@@ -1,5 +1,6 @@
 #include "Media.hpp"
 
+#include <algorithm>
 #include <opencv2/videoio.hpp>
 #include <opencv2/videoio/registry.hpp>
 
@@ -81,10 +82,25 @@ void unavailable(Fixtures &f, const std::string &path) {
       double(writer.open(path, CAP_FFMPEG, code, 12, {48, 32}, std::vector<int>{}))});
 }
 
+void fileBackendByIndex(Fixtures &f) {
+  // An explicit backend disables camera autodetection. Verify that CV_IMAGES has no index handler.
+  const auto cameras = getCameraBackends();
+  CV_Assert(std::find(cameras.begin(), cameras.end(), CAP_IMAGES) == cameras.end());
+  const std::vector<int> options{CAP_PROP_FRAME_WIDTH, 43, CAP_PROP_FRAME_HEIGHT, 27};
+  VideoCapture first(17, CAP_IMAGES), second(29, CAP_IMAGES, options);
+  std::vector<double> results{double(first.isOpened()), double(second.isOpened()),
+                              double(first.open(37, CAP_IMAGES)), double(second.open(41, CAP_IMAGES, options))};
+  first.setExceptionMode(true);
+  results.push_back(failure([&] { first.open(47, CAP_IMAGES); }));
+  results.push_back(failure([&] { second.open(53, CAP_IMAGES, {CAP_PROP_FRAME_WIDTH}); }));
+  numbers(f, "videoio/byIndex", results);
+}
+
 }  // namespace
 
 void videoio(Fixtures &f) {
   registry(f);
+  fileBackendByIndex(f);
   const MediaDirectory dir;
   unavailable(f, dir.file("absent.avi"));
   // Exercise backend selection on the reference host. Use a constant input so a

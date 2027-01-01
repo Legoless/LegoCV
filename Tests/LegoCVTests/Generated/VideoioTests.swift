@@ -49,6 +49,20 @@ import Testing
     }
   }
 
+  @Test func fileBackendCannotOpenACameraIndex() throws {
+    // Never use .any here. The file-only backend has no camera handler to invoke.
+    try #require(try !Registry.getCameraBackends().contains(.images))
+    let options = [VideoCaptureProperties.frameWidth.rawValue, 43, VideoCaptureProperties.frameHeight.rawValue, 27]
+    let first = try VideoCapture(index: 17, apiPreference: .images)
+    let second = try VideoCapture(index: 29, apiPreference: .images, params: options)
+    let states = try [first.isOpened(), second.isOpened(), first.open(37, apiPreference: .images),
+                      second.open(41, apiPreference: .images, params: options)]
+    try first.setExceptionMode(true)
+    let missing = try failure { try first.open(47, apiPreference: .images) }
+    let invalid = try failure { try second.open(53, apiPreference: .images, params: [VideoCaptureProperties.frameWidth.rawValue]) }
+    try expectNumbers(states.map { $0 ? 1 : 0 } + [missing, invalid], "videoio/byIndex")
+  }
+
   @Test func registeredAndAvailableBackends() throws {
     let lists = try [Registry.getBackends(), Registry.getCameraBackends(), Registry.getStreamBackends(),
                      Registry.getStreamBufferedBackends(), Registry.getWriterBackends()]

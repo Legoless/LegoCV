@@ -62,16 +62,12 @@ throws `OpenCVError`, as does a failed capture open with exception mode enabled.
 `VideoCapture.waitAny` requires open streams from one V4L2 backend. Closed streams,
 mixed backends and ordinary video files throw `OpenCVError`.
 
-The four untested Swift calls would open a physical camera and require device access
-and permission. No test requests either.
-
-- `VideoCapture.init(index:apiPreference:)`
-- `VideoCapture.init(index:apiPreference:params:)`
-- `VideoCapture.open(_:apiPreference:)` with an integer index
-- `VideoCapture.open(_:apiPreference:params:)` with an integer index
-
-Device enumeration uses a file-only backend. Live device discovery and a successful
-V4L2 wait require hardware and remain unverified.
+The four index-based `VideoCapture` initializers and `open` methods are exercised with
+the file-only `.images` backend. Both programs check that this backend has no camera
+handler before passing an index. They compare closed captures, failed opens and errors
+for exception mode and invalid parameters. Device enumeration also uses this backend.
+Live camera capture, device discovery and a successful V4L2 wait require hardware and
+remain unverified. No test requests camera permission.
 
 ## Stitching and tracking
 
