@@ -41,7 +41,16 @@
   "// depth": "Depth projection indexes the mask and sparse pixel coordinates directly. Normals use the configured rows and columns, and plane tiles require a positive block size.",
   "// volume": "The native setters store unchecked dimensions, divisors and ray increments. A zero increment prevents raycasting from advancing.",
   "// files": "The readers log missing files. Writers may truncate a file before reporting invalid attributes, and the PLY writer indexes every attribute by vertex.",
+  "// integration": "Volume integration expects a 4x4 pose. The color overload indexes the image using the depth coordinates.",
   "checks": {
+    "cv.Volume.integrate": ["lcv::mat(arg_pose).size() == cv::Size(4, 4)"],
+    "cv.Volume.integrate(depth, image, pose)": [
+      "lcv::mat(arg_pose).size() == cv::Size(4, 4)",
+      "!lcv::mat(arg_depth).empty() && lcv::mat(arg_image).size() == lcv::mat(arg_depth).size()"
+    ],
+    "cv.OdometryFrame.OdometryFrame": [
+      "lcv::matOrEmpty(arg_depth).empty() || lcv::matOrEmpty(arg_image).empty() || lcv::matOrEmpty(arg_depth).size() == lcv::matOrEmpty(arg_image).size()"
+    ],
     "cv.loadPointCloud": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))"],
     "cv.loadMesh": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))"],
     "cv.loadGaussianSplats": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))"],

@@ -261,11 +261,11 @@ lcv_status lcv_geometry_fisheye_solvePnPRansac_guess(const lcv_mat *arg_objectPo
   return lcv::guard([&] {
     using namespace cv;
     using namespace cv::fisheye;
-    auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     CV_Assert((arg_rvec->m.type() == CV_32F || arg_rvec->m.type() == CV_64F) && arg_rvec->m.checkVector(1) == 3);
     arg_rvec->m.reshape(1, 3).convertTo(arg_rvec->m, CV_64F);
     CV_Assert((arg_tvec->m.type() == CV_32F || arg_tvec->m.type() == CV_64F) && arg_tvec->m.checkVector(1) == 3);
     arg_tvec->m.reshape(1, 3).convertTo(arg_tvec->m, CV_64F);
+    auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     auto returned = cv::fisheye::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, true, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags, value_criteria);
     auto out_result = returned;
     *result = out_result;

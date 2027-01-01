@@ -150,6 +150,14 @@ class GeneratorTests(unittest.TestCase):
                 self.assertIn(test, body)
                 self.assertLess(body.index(test), body.index(call.source.simple_name + "(", body.index("lcv::guard")))
 
+    def test_only_the_color_volume_overload_has_an_image_to_check(self):
+        calls = [c for c in self.all.calls["ptcloud"] if c.source.name == "cv.Volume.integrate"]
+        self.assertEqual(len(calls), 3)
+        for call in calls:
+            has_image = any(p.name == "image" for p in call.inputs)
+            self.assertEqual("lcv::mat(arg_image).size()" in cpp.function(call), has_image)
+            self.assertIn("lcv::mat(arg_pose).size()", cpp.function(call))
+
     def test_volume_defaults_follow_the_selected_storage_type(self):
         constructor = next(c for c in self.all.calls["ptcloud"] if c.source.name == "cv.Volume.Volume")
         # A dense volume's 128-cubed grid is unsuitable for each of the 8192 hash units.

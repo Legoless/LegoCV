@@ -289,6 +289,7 @@ lcv_status lcv_ptcloud_Odometry_getNormalsComputer(lcv_ptcloud_Odometry *instanc
 
 lcv_status lcv_ptcloud_OdometryFrame_new(const lcv_mat *arg_depth, const lcv_mat *arg_image, const lcv_mat *arg_mask, const lcv_mat *arg_normals, lcv_ptcloud_OdometryFrame **result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::matOrEmpty(arg_depth).empty() || lcv::matOrEmpty(arg_image).empty() || lcv::matOrEmpty(arg_depth).size() == lcv::matOrEmpty(arg_image).size());
     auto returned = cv::makePtr<cv::OdometryFrame>(lcv::matOrEmpty(arg_depth), lcv::matOrEmpty(arg_image), lcv::matOrEmpty(arg_mask), lcv::matOrEmpty(arg_normals));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::OdometryFrame>>(results, returned);

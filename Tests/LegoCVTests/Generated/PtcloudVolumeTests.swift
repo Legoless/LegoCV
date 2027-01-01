@@ -133,6 +133,11 @@ import Testing
     #expect(throws: CVError.self) { try volume.fetchPointsNormalsColors() }
     #expect(throws: CVError.self) { try volume.fetchNormals(input("depthImage")) }
     #expect(throws: CVError.self) { try volume.raycast(pose, height: 0, width: 4, K: input("smallerK")) }
-    #expect(throws: CVError.self) { try Volume(vtype: .colorTsdf, settings: settings()).integrate(input("volumeDepth"), pose: pose) }
+    let color = try Volume(vtype: .colorTsdf, settings: settings())
+    let depth = try input("volumeDepth")
+    #expect(throws: CVError.self) { try color.integrate(depth, pose: pose) }
+    #expect(throws: CVError.self) { try color.integrate(depth, image: input("depthImage"), pose: pose) }
+    #expect(throws: CVError.self) { try OdometryFrame(depth: depth, image: input("depthImage")) }
+    #expect(throws: CVError.self) { try volume.integrate(depth, pose: input("smallerK")) }
   }
 }

@@ -280,15 +280,6 @@ def function(call):
         if source.name in ("cv.FileStorage.open", "cv.FileStorage.release", "cv.FileStorage.releaseAndGetString"):
             before.append("instance->invalidate();")
         name = f"lcv::ref<{owner.cpp}>(instance).{source.simple_name}"
-    args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
-    if call.requires_filesystem:
-        # OpenCV's disabled file readers and writers can silently return success.
-        # The public filesystem API throws StsNotImplemented for that same build.
-        before.append('(void)cv::utils::fs::exists(".");')
-    before.extend(f"CV_Assert({condition});" for condition in call.checks)
-    if source.name == "cv.MatShape.erase":
-        before.append("CV_Assert(arg_index >= 0 && arg_index < self.dims);")
-        args = ["self.begin() + arg_index"]
     if call.initial_guess and source.name in ("cv.solvePnPRansac", "cv.fisheye.solvePnPRansac"):
         # solvePnPRansac calls create(3, 1, CV_64F) before reading the guess. Any other
         # layout would be replaced by an uninitialized buffer. Normalize valid vectors.
@@ -296,6 +287,15 @@ def function(call):
             before += [f"CV_Assert(({vector}.type() == CV_32F || {vector}.type() == CV_64F) &&"
                        f" {vector}.checkVector(1) == 3);",
                        f"{vector}.reshape(1, 3).convertTo({vector}, CV_64F);"]
+    if call.requires_filesystem:
+        # OpenCV's disabled file readers and writers can silently return success.
+        # The public filesystem API throws StsNotImplemented for that same build.
+        before.append('(void)cv::utils::fs::exists(".");')
+    args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
+    before.extend(f"CV_Assert({check});" for check in call.checks)
+    if source.name == "cv.MatShape.erase":
+        before.append("CV_Assert(arg_index >= 0 && arg_index < self.dims);")
+        args = ["self.begin() + arg_index"]
     if source.name == "cv.batchDistance":
         # OpenCV asserts that nidx.needed() == (K > 0), even for a fresh empty Mat.
         args[4] = "(arg_K > 0 ? cv::_OutputArray(arg_nidx->m) : cv::_OutputArray())"

@@ -49,13 +49,13 @@ class Call:
     fluent: bool = False      # returns self
     variant: int = 0
     initial_guess: bool = False
-    checks: tuple = ()        # C++ conditions checked before entering OpenCV
     requires_filesystem: bool = False
     override: bool = False
     overridden: bool = False
     internal: bool = False
     accessor: str = ""       # get or set for a CV_PROP field of a reference type
     item: object = None
+    checks: tuple = ()       # preconditions not checked by the C++ implementation
 
     @property
     def static(self):
@@ -569,18 +569,19 @@ class Model:
                 self.calls[function.module].append(call)
                 if call.owner:
                     call.owner.functions.append(call)
+        # These public constructors are absent from the wrapped header inventory.
+        for qualified in self.overrides.default_constructors:
+            c = self.classes.get(qualified)
+            if c is None:
+                continue
+            if any(call.constructor for call in c.functions):
+                raise SystemExit(f"error: {qualified} already has a wrapped constructor")
+            name = qualified + "." + qualified.rsplit(".", 1)[-1]
+            init = Function(c.source.module, c.source.header, name, "", "", [], "", False, False, False, owner=qualified)
+            call, = self._calls(init, names)
+            c.functions.insert(0, call)
+            self.calls[c.source.module].append(call)
         for c in self.classes.values():
-            # A public constructor without CV_WRAP is absent from the parsed inventory.
-            # Only add a Swift convenience initializer for explicitly reviewed classes.
-            if c.source.name in self.overrides.default_constructors:
-                if any(call.constructor for call in c.functions):
-                    raise SystemExit(f"error: {c.source.name} already has a wrapped constructor")
-                name = c.source.name + "." + c.source.name.rsplit(".", 1)[-1]
-                init = Function(c.source.module, c.source.header, name, "", "", [], "", False, False, False,
-                                owner=c.source.name)
-                call, = self._calls(init, names)
-                c.functions.insert(0, call)
-                self.calls[c.source.module].append(call)
             for p in c.source.properties:
                 item = Item("property", c.source.module, f"{c.source.name}.{p.name}", "available")
                 self.items.append(item)
@@ -661,9 +662,9 @@ class Model:
             plans.add(tuple(sorted(variant.items())))
             params = [self._param(function, a, scope, docs, variant) for a in function.arguments]
             call = Call(function, owner, name, "", params, variant=len(result))
-            call.checks = tuple(self.overrides.get("checks", function.name, ()))
             call.requires_filesystem = function.name in self.overrides.requires_filesystem
             call.internal = any(fnmatch.fnmatchcase(function.name, p) for p in self.overrides.internal)
+            call.checks = self.overrides.get("checks", _signature(function)) or self.overrides.get("checks", function.name, ())
             call.constructor = function.is_constructor
             if not call.constructor and function.returns not in ("", "void"):
                 given = self.overrides.get("returns", function.name)

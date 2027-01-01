@@ -37,18 +37,22 @@ lcv_status lcv_ptcloud_Volume_new(int32_t arg_vtype, lcv_ptcloud_VolumeSettings 
 
 lcv_status lcv_ptcloud_Volume_integrate(lcv_ptcloud_Volume *instance, lcv_ptcloud_OdometryFrame *arg_frame, const lcv_mat *arg_pose) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_pose).size() == cv::Size(4, 4));
     lcv::ref<cv::Volume>(instance).integrate(lcv::ref<cv::OdometryFrame>(arg_frame), lcv::mat(arg_pose));
   });
 }
 
 lcv_status lcv_ptcloud_Volume_integrate_2(lcv_ptcloud_Volume *instance, const lcv_mat *arg_depth, const lcv_mat *arg_pose) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_pose).size() == cv::Size(4, 4));
     lcv::ref<cv::Volume>(instance).integrate(lcv::mat(arg_depth), lcv::mat(arg_pose));
   });
 }
 
 lcv_status lcv_ptcloud_Volume_integrate_3(lcv_ptcloud_Volume *instance, const lcv_mat *arg_depth, const lcv_mat *arg_image, const lcv_mat *arg_pose) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_pose).size() == cv::Size(4, 4));
+    CV_Assert(!lcv::mat(arg_depth).empty() && lcv::mat(arg_image).size() == lcv::mat(arg_depth).size());
     lcv::ref<cv::Volume>(instance).integrate(lcv::mat(arg_depth), lcv::mat(arg_image), lcv::mat(arg_pose));
   });
 }
@@ -475,8 +479,8 @@ lcv_status lcv_ptcloud_decodeGaussianSplatsPacked(const lcv_mat *arg_buf, lcv_ma
 
 lcv_status lcv_ptcloud_loadGaussianSplats(lcv_array arg_filename, lcv_mat *arg_splats, lcv_array arg_ply_properties) noexcept {
   return lcv::guard([&] {
-    auto value_ply_properties = lcv::in<std::vector<std::string>>(arg_ply_properties);
     (void)cv::utils::fs::exists(".");
+    auto value_ply_properties = lcv::in<std::vector<std::string>>(arg_ply_properties);
     CV_Assert(cv::utils::fs::exists(lcv::in<std::string>(arg_filename)));
     cv::loadGaussianSplats(lcv::in<std::string>(arg_filename), arg_splats->m, value_ply_properties);
   });
@@ -484,8 +488,8 @@ lcv_status lcv_ptcloud_loadGaussianSplats(lcv_array arg_filename, lcv_mat *arg_s
 
 lcv_status lcv_ptcloud_loadMesh(lcv_array arg_filename, lcv_mat *arg_vertices, lcv_array *arg_indices, lcv_mat *arg_normals, lcv_mat *arg_colors, lcv_mat *arg_texCoords) noexcept {
   return lcv::guard([&] {
-    std::vector<std::vector<int>> value_indices{};
     (void)cv::utils::fs::exists(".");
+    std::vector<std::vector<int>> value_indices{};
     CV_Assert(cv::utils::fs::exists(lcv::in<std::string>(arg_filename)));
     cv::loadMesh(lcv::in<std::string>(arg_filename), arg_vertices->m, value_indices, arg_normals->m, arg_colors->m, arg_texCoords->m);
     lcv::Results results;
@@ -497,8 +501,8 @@ lcv_status lcv_ptcloud_loadMesh(lcv_array arg_filename, lcv_mat *arg_vertices, l
 
 lcv_status lcv_ptcloud_saveMesh(lcv_array arg_filename, const lcv_mat *arg_vertices, lcv_array arg_indices, const lcv_mat *arg_normals, const lcv_mat *arg_colors, const lcv_mat *arg_texCoords) noexcept {
   return lcv::guard([&] {
-    auto value_indices = lcv::in<std::vector<std::vector<int>>>(arg_indices);
     (void)cv::utils::fs::exists(".");
+    auto value_indices = lcv::in<std::vector<std::vector<int>>>(arg_indices);
     CV_Assert(!lcv::mat(arg_vertices).empty());
     CV_Assert(lcv::matOrEmpty(arg_normals).empty() || lcv::matOrEmpty(arg_normals).total() == lcv::mat(arg_vertices).total());
     CV_Assert(lcv::matOrEmpty(arg_colors).empty() || lcv::matOrEmpty(arg_colors).total() == lcv::mat(arg_vertices).total());

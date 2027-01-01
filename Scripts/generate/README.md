@@ -101,22 +101,28 @@ Matrix property setters always store clones. A getter or method result must stay
 when the next operation changes the object's buffers. The all-module suite checks both
 directions with KalmanFilter and checks stored training descriptors with BFMatcher.
 
+## Additional override rules
+
+A variant can set a parameter to `null` to use its C++ default in just that form, with
+`$name` to give the Swift overload a distinct name. For example, omitting the scale
+pointer from `estimateAffine3D` fixes the scale at one and changes the translation.
+
+- `initial_guesses` adds an inout form when a flag makes output matrices inputs too.
+- `required` removes invalid defaults. `defaults` can replace a C++ default that depends
+  on another argument, as with the settings for a hash volume.
+- `default_constructors` exposes reviewed public constructors that lack `CV_WRAP`.
+- A `Ptr_Type?` result allows a documented empty smart pointer.
+- `checks` lists C++ conditions that OpenCV assumes before indexing inputs.
+  A check keyed by the full argument list takes precedence over the function-wide checks.
+- `requires_filesystem` makes calls that only log a warning without filesystem support
+  throw `CVError` with `stsNotImplemented` on the OpenCV 5.1.0 visionOS build.
+
 ## Updating OpenCV
 
 Update the pin one upstream release at a time and use a clean checkout of that tag.
 The header reader and model run before either emitter. Keep module-specific exceptions in
 `overrides/*.json`. Use `arguments` or `returns` for information lost to int or
 InputArray, `modes` for a missing direction, `variants` for valid alternative argument
-types and `rename` for an overload. A variant may set an argument to `null` to use its C++
-default in just that form and give the form a distinct `$name`. `omit` requires a C++ default.
-`exclude` requires a reason. Use `required` for header defaults that OpenCV rejects and
-`defaults` to replace a C++ default that depends on another argument. Use `initial_guesses`
-when a flag makes output matrices inputs too, and `default_constructors` only after verifying that
-an unwrapped public constructor is needed to use the class. A `Ptr_Type?` result allows a
-documented empty smart pointer. Use `checks` for C++ conditions that OpenCV assumes
-without checking before it accesses memory. They run inside the exception boundary.
-Mark file operations with `requires_filesystem` when OpenCV's disabled implementation
-only logs a warning. The bridge checks OpenCV's filesystem API so that these calls
-throw `CVError` with `stsNotImplemented` on the OpenCV 5.1.0 visionOS build.
-Review the coverage diff, build both configurations, regenerate the independent fixtures
-and rerun the tests. Never patch the generated sources.
+types and `rename` for an overload. `omit` requires a C++ default. `exclude` requires
+a reason. Review the coverage diff, build both configurations, regenerate the independent
+fixtures and rerun the tests. Never patch the generated sources.
