@@ -20,6 +20,8 @@
 #include <opencv2/photo/ccm.hpp>
 #include <opencv2/photo/segmentation.hpp>
 
+#include <mutex>
+
 struct lcv_photo_ccm_ColorCorrectionModel : lcv::Counted {
   cv::Ptr<cv::ccm::ColorCorrectionModel> object;
 };
@@ -30,6 +32,10 @@ struct lcv_photo_segmentation_IntelligentScissorsMB : lcv::Counted {
 };
 
 namespace lcv {
+
+// OpenCV 5.1 lazily fills process-wide RGB, XYZ and Lab caches
+// without synchronization. Different model instances share these caches.
+inline std::mutex colorSpaces;
 
 template <> struct Handle<cv::ccm::ColorCorrectionModel> { using type = lcv_photo_ccm_ColorCorrectionModel; };
 template <> struct Handle<cv::segmentation::IntelligentScissorsMB> { using type = lcv_photo_segmentation_IntelligentScissorsMB; };

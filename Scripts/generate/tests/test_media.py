@@ -193,3 +193,10 @@ class MediaTests(unittest.TestCase):
             self.assertEqual(api.count("public init("), 2)
             constructor = next(c for c in info.functions if c.constructor)
             self.assertIn("cv::detail::" + name + "()", cpp.function(constructor))
+
+    def test_color_models_share_one_lock_for_opencvs_color_space_cache(self):
+        methods = self.api.classes["cv.ccm.ColorCorrectionModel"].functions
+        self.assertIn("inline std::mutex colorSpaces", cpp.bridge(self.api, "photo"))
+        for method in methods:
+            self.assertIn("std::lock_guard<std::mutex> lock(lcv::colorSpaces)", cpp.function(method), method.name)
+        self.assertNotIn("colorSpaces", cpp.function(self.call("photo", "cv.ccm.gammaCorrection")))

@@ -155,6 +155,8 @@ def bridge(model, module):
         lines += [f"static_assert(CV_VERSION_MAJOR == {major} && CV_VERSION_MINOR == {minor} && "
                   f"CV_VERSION_REVISION == {revision},",
                   '              "Rebuild OpenCV and regenerate LegoCV from the same pin");', ""]
+    if module == "photo":
+        lines += ["#include <mutex>", ""]
     classes = [c for c in model.classes.values() if c.source.module == module]
     for cls in classes:
         if cls.base:
@@ -180,6 +182,10 @@ def bridge(model, module):
             lines += ["  bool initialized = false;", "  bool hasScore = false;"]
         lines += ["};", ""]
     lines += ["namespace lcv {", ""]
+    if module == "photo":
+        lines += ["// OpenCV 5.1 lazily fills process-wide RGB, XYZ and Lab caches",
+                  "// without synchronization. Different model instances share these caches.",
+                  "inline std::mutex colorSpaces;", ""]
     for cls in classes:
         lines.append(f"template <> struct Handle<{cls.cpp}> {{ using type = {cls.handle}; }};")
     for value in ordered_values(model):
@@ -274,6 +280,8 @@ def function(call):
     # temporary results and the caller still owns exactly what it did before this call.
     before, outputs = [], []
     owner, source = call.owner, call.source
+    if owner and owner.cpp == "cv::ccm::ColorCorrectionModel":
+        before.append("std::lock_guard<std::mutex> lock(lcv::colorSpaces);")
     if any(p.fallback is not None or p.fixed is not None for p in call.params):
         before.append("using namespace cv;")
         namespace = source.name.rsplit(".", 1)[0] if not owner else source.owner.rsplit(".", 1)[0]

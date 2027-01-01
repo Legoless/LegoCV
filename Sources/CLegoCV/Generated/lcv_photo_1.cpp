@@ -95,6 +95,7 @@ lcv_status lcv_photo_ccm_gammaCorrection(const lcv_mat *arg_src, lcv_mat *arg_ds
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_new(lcv_photo_ccm_ColorCorrectionModel **result) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     auto returned = cv::makePtr<cv::ccm::ColorCorrectionModel>();
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::ccm::ColorCorrectionModel>>(results, returned);
@@ -105,6 +106,7 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_new(lcv_photo_ccm_ColorCorrectionM
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_new_2(const lcv_mat *arg_src, int32_t arg_constColor, lcv_photo_ccm_ColorCorrectionModel **result) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     auto returned = cv::makePtr<cv::ccm::ColorCorrectionModel>(lcv::mat(arg_src), arg_constColor);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::ccm::ColorCorrectionModel>>(results, returned);
@@ -115,6 +117,7 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_new_2(const lcv_mat *arg_src, int3
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_new_3(const lcv_mat *arg_src, const lcv_mat *arg_colors, int32_t arg_refColorSpace, lcv_photo_ccm_ColorCorrectionModel **result) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     CV_Assert(arg_refColorSpace >= cv::ccm::COLOR_SPACE_SRGB && arg_refColorSpace <= cv::ccm::COLOR_SPACE_LAB_E_10);
     auto returned = cv::makePtr<cv::ccm::ColorCorrectionModel>(lcv::mat(arg_src), lcv::mat(arg_colors), lcv::in<cv::ccm::ColorSpace>(arg_refColorSpace));
     lcv::Results results;
@@ -126,6 +129,7 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_new_3(const lcv_mat *arg_src, cons
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_new_4(const lcv_mat *arg_src, const lcv_mat *arg_colors, int32_t arg_refColorSpace, const lcv_mat *arg_coloredPatchesMask, lcv_photo_ccm_ColorCorrectionModel **result) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     CV_Assert(arg_refColorSpace >= cv::ccm::COLOR_SPACE_SRGB && arg_refColorSpace <= cv::ccm::COLOR_SPACE_LAB_E_10);
     auto returned = cv::makePtr<cv::ccm::ColorCorrectionModel>(lcv::mat(arg_src), lcv::mat(arg_colors), lcv::in<cv::ccm::ColorSpace>(arg_refColorSpace), lcv::mat(arg_coloredPatchesMask));
     lcv::Results results;
@@ -137,6 +141,7 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_new_4(const lcv_mat *arg_src, cons
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_setColorSpace(lcv_photo_ccm_ColorCorrectionModel *instance, int32_t arg_cs) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     CV_Assert(arg_cs >= cv::ccm::COLOR_SPACE_SRGB && arg_cs <= cv::ccm::COLOR_SPACE_REC_2020_RGB);
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).setColorSpace(lcv::in<cv::ccm::ColorSpace>(arg_cs));
   });
@@ -144,90 +149,105 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_setColorSpace(lcv_photo_ccm_ColorC
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_setCcmType(lcv_photo_ccm_ColorCorrectionModel *instance, int32_t arg_ccmType) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).setCcmType(lcv::in<cv::ccm::CcmType>(arg_ccmType));
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_setDistance(lcv_photo_ccm_ColorCorrectionModel *instance, int32_t arg_distance) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).setDistance(lcv::in<cv::ccm::DistanceType>(arg_distance));
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_setLinearization(lcv_photo_ccm_ColorCorrectionModel *instance, int32_t arg_linearizationType) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).setLinearization(lcv::in<cv::ccm::LinearizationType>(arg_linearizationType));
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_setLinearizationGamma(lcv_photo_ccm_ColorCorrectionModel *instance, double arg_gamma) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).setLinearizationGamma(arg_gamma);
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_setLinearizationDegree(lcv_photo_ccm_ColorCorrectionModel *instance, int32_t arg_deg) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).setLinearizationDegree(arg_deg);
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_setSaturatedThreshold(lcv_photo_ccm_ColorCorrectionModel *instance, double arg_lower, double arg_upper) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).setSaturatedThreshold(arg_lower, arg_upper);
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_setWeightsList(lcv_photo_ccm_ColorCorrectionModel *instance, const lcv_mat *arg_weightsList) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).setWeightsList(lcv::mat(arg_weightsList));
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_setWeightCoeff(lcv_photo_ccm_ColorCorrectionModel *instance, double arg_weightsCoeff) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).setWeightCoeff(arg_weightsCoeff);
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_setInitialMethod(lcv_photo_ccm_ColorCorrectionModel *instance, int32_t arg_initialMethodType) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).setInitialMethod(lcv::in<cv::ccm::InitialMethodType>(arg_initialMethodType));
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_setMaxCount(lcv_photo_ccm_ColorCorrectionModel *instance, int32_t arg_maxCount) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).setMaxCount(arg_maxCount);
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_setEpsilon(lcv_photo_ccm_ColorCorrectionModel *instance, double arg_epsilon) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).setEpsilon(arg_epsilon);
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_setRGB(lcv_photo_ccm_ColorCorrectionModel *instance, bool arg_rgb) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).setRGB(arg_rgb);
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_compute(lcv_photo_ccm_ColorCorrectionModel *instance, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::assign(result, lcv::ref<cv::ccm::ColorCorrectionModel>(instance).compute());
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_getColorCorrectionMatrix(lcv_photo_ccm_ColorCorrectionModel *instance, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::assign(result, lcv::ref<cv::ccm::ColorCorrectionModel>(instance).getColorCorrectionMatrix());
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_getLoss(lcv_photo_ccm_ColorCorrectionModel *instance, double *result) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     CV_Assert(!instance->object->getColorCorrectionMatrix().empty());
     auto returned = lcv::ref<cv::ccm::ColorCorrectionModel>(instance).getLoss();
     auto out_result = returned;
@@ -237,36 +257,42 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_getLoss(lcv_photo_ccm_ColorCorrect
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_getSrcLinearRGB(lcv_photo_ccm_ColorCorrectionModel *instance, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::assign(result, lcv::ref<cv::ccm::ColorCorrectionModel>(instance).getSrcLinearRGB());
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_getRefLinearRGB(lcv_photo_ccm_ColorCorrectionModel *instance, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::assign(result, lcv::ref<cv::ccm::ColorCorrectionModel>(instance).getRefLinearRGB());
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_getMask(lcv_photo_ccm_ColorCorrectionModel *instance, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::assign(result, lcv::ref<cv::ccm::ColorCorrectionModel>(instance).getMask());
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_getWeights(lcv_photo_ccm_ColorCorrectionModel *instance, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::assign(result, lcv::ref<cv::ccm::ColorCorrectionModel>(instance).getWeights());
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_correctImage(lcv_photo_ccm_ColorCorrectionModel *instance, const lcv_mat *arg_src, lcv_mat *arg_dst, bool arg_islinear) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).correctImage(lcv::mat(arg_src), arg_dst->m, arg_islinear);
   });
 }
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_write(lcv_photo_ccm_ColorCorrectionModel *instance, lcv_core_FileStorage *arg_fs) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     CV_Assert(!instance->object->getColorCorrectionMatrix().empty());
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).write(lcv::ref<cv::FileStorage>(arg_fs));
   });
@@ -274,6 +300,7 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_write(lcv_photo_ccm_ColorCorrectio
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_read(lcv_photo_ccm_ColorCorrectionModel *instance, lcv_core_FileNode *arg_node) noexcept {
   return lcv::guard([&] {
+    std::lock_guard<std::mutex> lock(lcv::colorSpaces);
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).read(lcv::ref<cv::FileNode>(arg_node));
   });
 }

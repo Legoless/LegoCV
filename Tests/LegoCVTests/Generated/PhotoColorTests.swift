@@ -74,6 +74,28 @@ import Testing
                       "photo/loss", tolerance: fitted.maximum)
   }
 
+  @Test func independentModelsCanFitConcurrently() async throws {
+    let source = try fixture("photo/samples"), colors = try fixture("photo/target")
+    try await withThrowingTaskGroup(of: Mat.self) { group in
+      for _ in 0..<8 {
+        group.addTask {
+          let model = try Model(src: source, colors: colors, refColorSpace: .linearSrgb)
+          try model.setColorSpace(.srgb)
+          try model.setLinearization(.identity)
+          try model.setCcmType(.affine)
+          try model.setDistance(.linearRgb)
+          try model.setMaxCount(12000)
+          try model.setEpsilon(1e-12)
+          return try model.compute()
+        }
+      }
+      for try await matrix in group {
+        // The same squared-error stopping condition and SVD variation as the serial fit.
+        try expect(matrix, matches: "photo/affine", Tolerance(maximum: 2e-6, share: 1))
+      }
+    }
+  }
+
   @Test func unknownColorSpacesThrowBeforeLookup() throws {
     let source = try fixture("photo/samples"), colors = try fixture("photo/target")
     let mask = try fixture("photo/coloredMask")
