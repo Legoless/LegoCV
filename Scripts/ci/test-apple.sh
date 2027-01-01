@@ -1,5 +1,5 @@
 #!/bin/bash
-# Compile for an unsigned device and run the complete package on one available simulator.
+# Build without signing for devices and run the complete package on a simulator.
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/../.."
@@ -19,10 +19,13 @@ build=(xcodebuild -scheme LegoCV-Package -derivedDataPath "$PWD/local/ci/dd-$pla
        -jobs "${JOBS:-3}" -quiet -parallel-testing-enabled NO
        SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES)
 "${build[@]}" build-for-testing -destination "generic/platform=$platform" CODE_SIGNING_ALLOWED=NO
-build+=(-destination "$destination")
-"${build[@]}" build-for-testing
-"${build[@]}" test-without-building -enumerate-tests -test-enumeration-style flat \
+# Both operations consume the same test products. Reopening the package by
+# scheme for test-without-building can invalidate the test bundle in Xcode 27.3.
+products=(-destination "$destination" -testProductsPath "$results/LegoCV.xctestproducts")
+"${build[@]}" build-for-testing "${products[@]}"
+run=(xcodebuild test-without-building -quiet -parallel-testing-enabled NO "${products[@]}")
+"${run[@]}" -enumerate-tests -test-enumeration-style flat \
     -test-enumeration-format json -test-enumeration-output-path "$results/tests.json"
-"${build[@]}" test-without-building -resultBundlePath "$results/report.xcresult"
+"${run[@]}" -resultBundlePath "$results/report.xcresult"
 xcrun xcresulttool get test-results tests --path "$results/report.xcresult" > "$results/report.json"
 python3 Scripts/ci/check_results.py xcode "$results"
