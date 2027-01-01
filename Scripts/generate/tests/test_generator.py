@@ -150,6 +150,12 @@ class GeneratorTests(unittest.TestCase):
                 self.assertIn(test, body)
                 self.assertLess(body.index(test), body.index(call.source.simple_name + "(", body.index("lcv::guard")))
 
+    def test_volume_defaults_follow_the_selected_storage_type(self):
+        constructor = next(c for c in self.all.calls["ptcloud"] if c.source.name == "cv.Volume.Volume")
+        # A dense volume's 128-cubed grid is unsuitable for each of the 8192 hash units.
+        self.assertIn("VolumeSettings(lcv::in<cv::VolumeType>(arg_vtype))", cpp.function(constructor))
+        self.assertIn("settings: VolumeSettings? = nil", swift.functions(constructor))
+
     def test_file_apis_report_a_disabled_opencv_filesystem(self):
         names = {"loadMesh", "saveMesh", "loadPointCloud", "savePointCloud", "loadGaussianSplats"}
         probed = {c.name for c in self.all.calls["ptcloud"] if "cv::utils::fs::exists" in cpp.function(c)}

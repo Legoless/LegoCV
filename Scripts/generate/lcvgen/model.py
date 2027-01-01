@@ -107,7 +107,7 @@ class Overrides:
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
-               "initial_guesses", "required", "checks")
+               "initial_guesses", "required", "checks", "defaults")
     _LISTS = ("memberwise", "keeps_alive", "internal", "default_constructors", "requires_filesystem")
 
     def __init__(self, folder):
@@ -506,7 +506,8 @@ class Model:
             if not argument.default or mode != "I":
                 raise SystemExit(f"error: {function.name} requires {name}, which is not an optional input")
         elif argument.default and mode != "O":
-            self._set_default(param, argument.default.strip())
+            default = self.overrides.get("defaults", function.name, {}).get(name, argument.default)
+            self._set_default(param, default.strip())
         elif argument.default and type_.is_mat:
             param.nullable = True
         if type_.kind == "floatref" and mode != "IO":

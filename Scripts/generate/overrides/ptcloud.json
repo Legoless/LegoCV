@@ -11,6 +11,10 @@
   "required": {
     "cv.RgbdNormals.create": ["rows", "cols", "depth", "K"]
   },
+  "// defaults": "The header always builds TSDF settings. Each of the 8192 hash blocks needs the selected type's 16-cubed grid. The dense grid is 128-cubed.",
+  "defaults": {
+    "cv.Volume.Volume": {"settings": "VolumeSettings(lcv::in<cv::VolumeType>(arg_vtype))"}
+  },
   "// optional": "Odometry returns an empty pointer before normals are needed and for RGB-only tracking.",
   "returns": {
     "cv.Odometry.getNormalsComputer": "Ptr_RgbdNormals?",
@@ -35,7 +39,15 @@
   "// checks": "OpenCV accesses an absent root on empty trees, the last candidate for K=0 and the negative pyramid index without a bounds check.",
   "// rasterization": "The OpenCV vertex index bounds check is a debug-only assertion. Check each scalar index before drawing in every build.",
   "// depth": "Depth projection indexes the mask and sparse pixel coordinates directly. Normals use the configured rows and columns, and plane tiles require a positive block size.",
+  "// volume": "The native setters store unchecked dimensions, divisors and ray increments. A zero increment prevents raycasting from advancing.",
   "checks": {
+    "cv.VolumeSettings.setVolumeResolution": [
+      "lcv::mat(arg_val).empty() || (lcv::mat(arg_val).total() * lcv::mat(arg_val).channels() == 3 && cv::checkRange(lcv::mat(arg_val), true, nullptr, 1, INT_MAX))"
+    ],
+    "cv.VolumeSettings.setDepthFactor": ["arg_val > 0 && std::isfinite(arg_val)"],
+    "cv.VolumeSettings.setVoxelSize": ["arg_val > 0 && std::isfinite(arg_val)"],
+    "cv.VolumeSettings.setTsdfTruncateDistance": ["arg_val > 0 && std::isfinite(arg_val)"],
+    "cv.VolumeSettings.setRaycastStepFactor": ["arg_val > 0 && std::isfinite(arg_val)"],
     "cv.depthTo3d": ["lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size() == lcv::mat(arg_depth).size()"],
     "cv.depthTo3dSparse": [
       "lcv::mat(arg_in_K).size() == cv::Size(3, 3) && lcv::mat(arg_depth).channels() == 1",

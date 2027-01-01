@@ -109,8 +109,9 @@ The header reader and model run before either emitter. Keep module-specific exce
 InputArray, `modes` for a missing direction, `variants` for valid alternative argument
 types and `rename` for an overload. A variant may set an argument to `null` to use its C++
 default in just that form and give the form a distinct `$name`. `omit` requires a C++ default.
-`exclude` requires a reason. Use `required` for header defaults that OpenCV rejects, `initial_guesses` when a
-flag makes output matrices inputs too, and `default_constructors` only after verifying that
+`exclude` requires a reason. Use `required` for header defaults that OpenCV rejects and
+`defaults` to replace a C++ default that depends on another argument. Use `initial_guesses`
+when a flag makes output matrices inputs too, and `default_constructors` only after verifying that
 an unwrapped public constructor is needed to use the class. A `Ptr_Type?` result allows a
 documented empty smart pointer. Use `checks` for C++ conditions that OpenCV assumes
 without checking before it accesses memory. They run inside the exception boundary.

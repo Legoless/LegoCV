@@ -27,7 +27,7 @@ lcv_status lcv_ptcloud_slam_VisualOdometry_setParams(lcv_ptcloud_slam_VisualOdom
 lcv_status lcv_ptcloud_Volume_new(int32_t arg_vtype, lcv_ptcloud_VolumeSettings *arg_settings, lcv_ptcloud_Volume **result) noexcept {
   return lcv::guard([&] {
     using namespace cv;
-    auto returned = cv::makePtr<cv::Volume>(lcv::in<cv::VolumeType>(arg_vtype), (arg_settings ? lcv::ref<cv::VolumeSettings>(arg_settings) : VolumeSettings(VolumeType::TSDF)));
+    auto returned = cv::makePtr<cv::Volume>(lcv::in<cv::VolumeType>(arg_vtype), (arg_settings ? lcv::ref<cv::VolumeSettings>(arg_settings) : VolumeSettings(lcv::in<cv::VolumeType>(arg_vtype))));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::Volume>>(results, returned);
     results.commit();
@@ -205,6 +205,7 @@ lcv_status lcv_ptcloud_VolumeSettings_getRaycastHeight(lcv_ptcloud_VolumeSetting
 
 lcv_status lcv_ptcloud_VolumeSettings_setDepthFactor(lcv_ptcloud_VolumeSettings *instance, float arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_val > 0 && std::isfinite(arg_val));
     lcv::ref<cv::VolumeSettings>(instance).setDepthFactor(arg_val);
   });
 }
@@ -219,6 +220,7 @@ lcv_status lcv_ptcloud_VolumeSettings_getDepthFactor(lcv_ptcloud_VolumeSettings 
 
 lcv_status lcv_ptcloud_VolumeSettings_setVoxelSize(lcv_ptcloud_VolumeSettings *instance, float arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_val > 0 && std::isfinite(arg_val));
     lcv::ref<cv::VolumeSettings>(instance).setVoxelSize(arg_val);
   });
 }
@@ -233,6 +235,7 @@ lcv_status lcv_ptcloud_VolumeSettings_getVoxelSize(lcv_ptcloud_VolumeSettings *i
 
 lcv_status lcv_ptcloud_VolumeSettings_setTsdfTruncateDistance(lcv_ptcloud_VolumeSettings *instance, float arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_val > 0 && std::isfinite(arg_val));
     lcv::ref<cv::VolumeSettings>(instance).setTsdfTruncateDistance(arg_val);
   });
 }
@@ -303,6 +306,7 @@ lcv_status lcv_ptcloud_VolumeSettings_getMaxWeight(lcv_ptcloud_VolumeSettings *i
 
 lcv_status lcv_ptcloud_VolumeSettings_setRaycastStepFactor(lcv_ptcloud_VolumeSettings *instance, float arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_val > 0 && std::isfinite(arg_val));
     lcv::ref<cv::VolumeSettings>(instance).setRaycastStepFactor(arg_val);
   });
 }
@@ -329,6 +333,7 @@ lcv_status lcv_ptcloud_VolumeSettings_getVolumePose(lcv_ptcloud_VolumeSettings *
 
 lcv_status lcv_ptcloud_VolumeSettings_setVolumeResolution(lcv_ptcloud_VolumeSettings *instance, const lcv_mat *arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_val).empty() || (lcv::mat(arg_val).total() * lcv::mat(arg_val).channels() == 3 && cv::checkRange(lcv::mat(arg_val), true, nullptr, 1, INT_MAX)));
     lcv::ref<cv::VolumeSettings>(instance).setVolumeResolution(lcv::mat(arg_val));
   });
 }

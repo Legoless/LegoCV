@@ -116,6 +116,15 @@ import Testing
     try checkSurface("colored", surface.points, surface.normals, surface.colors)
   }
 
+  @Test func rejectsInvalidVolumeDimensionsAndNonAdvancingRaySteps() throws {
+    let v = try VolumeSettings()
+    #expect(throws: CVError.self) { try v.setVolumeResolution(Mat(rows: 3, cols: 1, elements: [Int32(16), 0, 8])) }
+    #expect(throws: CVError.self) { try v.setVoxelSize(-1) }
+    #expect(throws: CVError.self) { try v.setRaycastStepFactor(0) }
+    #expect(throws: CVError.self) { try v.setTsdfTruncateDistance(0) }
+    #expect(throws: CVError.self) { try v.setDepthFactor(0) }
+  }
+
   @Test func unsupportedVolumeInputsThrow() throws {
     let volume = try Volume(settings: settings())
     let pose = try input("cameraPose")
