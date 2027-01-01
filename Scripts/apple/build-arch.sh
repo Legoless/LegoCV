@@ -1,0 +1,58 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+
+cd "$(dirname "$0")/../.."
+source Scripts/opencv.conf
+sdk=$1
+arch=$2
+jobs=$3
+install=$4
+work="$PWD/local/apple"
+build="$work/$sdk-$arch"
+flags="-ffile-prefix-map=\"$work\"=."
+
+case "$sdk" in
+    macosx)                    system=Darwin;   minimum=15.0; xros=OFF ;;
+    iphoneos|iphonesimulator)  system=iOS;      minimum=18.0; xros=OFF ;;
+    xros|xrsimulator)          system=visionOS; minimum=2.0;  xros=ON ;;
+    *) echo "Unknown SDK: $sdk" >&2; exit 1 ;;
+esac
+
+# OpenCV uses XROS for its UIKit and mobile AVFoundation implementations.
+# Its LAPACK probe needs Accelerate on the executable link line, too.
+cmake -S "$work/opencv" -B "$build" -G Ninja -DXROS="$xros" \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opencv \
+    -DCMAKE_SYSTEM_NAME="$system" -DCMAKE_SYSTEM_PROCESSOR="$arch" \
+    -DCMAKE_OSX_ARCHITECTURES="$arch" -DCMAKE_OSX_SYSROOT="$sdk" \
+    -DCMAKE_OSX_DEPLOYMENT_TARGET="$minimum" \
+    -DCMAKE_C_COMPILER="$(xcrun --find clang)" -DCMAKE_CXX_COMPILER="$(xcrun --find clang++)" \
+    -DCMAKE_C_FLAGS="$flags" -DCMAKE_CXX_FLAGS="$flags" \
+    -DOPENCV_CMAKE_HOOKS_DIR="$PWD/Scripts/apple" \
+    -DBUILD_INFO_SKIP_TIMESTAMP=ON -DBUILD_INFO_SKIP_SYSTEM_VERSION=ON \
+    -DBUILD_LIST="$OPENCV_MODULES" -DBUILD_SHARED_LIBS=OFF -DBUILD_opencv_apps=OFF \
+    -DBUILD_opencv_highgui=OFF -DWITH_OPENGL=OFF \
+    -DBUILD_TESTS=OFF -DBUILD_PERF_TESTS=OFF -DBUILD_EXAMPLES=OFF \
+    -DBUILD_JAVA=OFF -DBUILD_OBJC=OFF -DBUILD_opencv_python3=OFF \
+    -DBUILD_JPEG=ON -DBUILD_PNG=ON -DBUILD_WEBP=ON -DBUILD_TIFF=ON -DBUILD_ZLIB=ON \
+    -DBUILD_PROTOBUF=ON -DBUILD_HARFBUZZ=ON \
+    -DWITH_AVIF=OFF -DWITH_OPENEXR=OFF -DWITH_JASPER=OFF -DWITH_OPENJPEG=OFF \
+    -DWITH_FFMPEG=OFF -DWITH_GSTREAMER=OFF -DWITH_AVFOUNDATION=ON -DWITH_CAP_IOS=OFF \
+    -DWITH_OPENCL=OFF -DWITH_IPP=OFF -DWITH_ITT=OFF -DWITH_EIGEN=OFF \
+    -DWITH_KLEIDICV=OFF -DWITH_CAROTENE=OFF -DWITH_OBSENSOR=OFF \
+    -DWITH_LAPACK=ON -DBLA_VENDOR=Apple -DOPENCV_LAPACK_FIND_PACKAGE_ONLY=ON \
+    -DCMAKE_EXE_LINKER_FLAGS="-framework Accelerate"
+
+cmake --build "$build" --parallel "$jobs"
+cmake --install "$build" --prefix "$install" --component dev
+cmake --install "$build" --prefix "$install" --component licenses
+xcrun libtool -static -D -no_warning_for_no_symbols -o "$install/libCOpenCV.a" \
+    "$install/lib/"*.a "$install/lib/opencv5/3rdparty/"*.a
+
+# Check each thin archive so the host architecture cannot hide an offending slice.
+xcrun strings -a "$install/libCOpenCV.a" > "$install/strings.txt"
+if grep -F -e "$PWD/" -e "$HOME/" -e /Users/ -e /Applications/ -e /opt/homebrew/ \
+    -e /private/var/ -e /Library/Developer/ "$install/strings.txt"; then
+    echo "Found a build-machine path in $sdk $arch" >&2
+    exit 1
+fi
