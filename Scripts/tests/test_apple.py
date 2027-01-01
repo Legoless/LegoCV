@@ -18,7 +18,7 @@ class AppleTests(unittest.TestCase):
         (ROOT / "local").mkdir(mode=0o700, exist_ok=True)
         tmp = tempfile.TemporaryDirectory(dir=ROOT / "local")
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
+        self.root = Path(tmp.name).resolve()
         shutil.copytree(ROOT / "Scripts", self.root / "Scripts")
         self.work = self.root / "scratch/apple"
         self.src = self.work / "opencv"
