@@ -295,16 +295,20 @@ lcv_status lcv_mat_region(const lcv_mat *m, const ptrdiff_t *starts, const ptrdi
   });
 }
 
-lcv_status lcv_mat_write_region(lcv_mat *m, ptrdiff_t row, ptrdiff_t col, ptrdiff_t rows, ptrdiff_t cols,
-                                const lcv_mat *part) noexcept {
+lcv_status lcv_mat_check_region(const lcv_mat *expected, const lcv_mat *part) noexcept {
   return lcv::guard([&] {
     const char *function = "Mat.withMutableRegion";
-    const auto &src = part->m;
-    if (src.dims != 2 || src.rows != rows || src.cols != cols)
+    if (part->m.size != expected->m.size)
       lcv::fail(cv::Error::StsUnmatchedSizes, "The result must have the size of the region", function);
-    if (src.type() != m->m.type())
+    if (part->m.type() != expected->m.type())
       lcv::fail(cv::Error::StsUnmatchedFormats, "The result must have the depth and channels of the image", function);
-    if (!src.empty()) src.copyTo(m->m(cv::Rect(static_cast<int>(col), static_cast<int>(row), src.cols, src.rows)));
+  });
+}
+
+lcv_status lcv_mat_write_region(lcv_mat *m, ptrdiff_t row, ptrdiff_t col, const lcv_mat *part) noexcept {
+  return lcv::guard([&] {
+    const auto &src = part->m;
+    src.copyTo(m->m(cv::Rect(static_cast<int>(col), static_cast<int>(row), src.cols, src.rows)));
   });
 }
 

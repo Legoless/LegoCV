@@ -91,9 +91,10 @@ lcv_status lcv_mat_clone(const lcv_mat *m, lcv_mat **out) LCV_NOEXCEPT;
 /// pixels outside it, unlike on a `cv::Mat` made with a `cv::Rect`.
 lcv_status lcv_mat_region(const lcv_mat *m, const ptrdiff_t *starts, const ptrdiff_t *ends, size_t dims,
                           lcv_mat **out) LCV_NOEXCEPT;
+/// Checks the result before a write can detach the image from its pixels.
+lcv_status lcv_mat_check_region(const lcv_mat *expected, const lcv_mat *part) LCV_NOEXCEPT;
 /// Writes a matching result into a previously checked region of an exclusive image.
-lcv_status lcv_mat_write_region(lcv_mat *m, ptrdiff_t row, ptrdiff_t col, ptrdiff_t rows, ptrdiff_t cols,
-                                const lcv_mat *part) LCV_NOEXCEPT;
+lcv_status lcv_mat_write_region(lcv_mat *m, ptrdiff_t row, ptrdiff_t col, const lcv_mat *part) LCV_NOEXCEPT;
 /// Shares pixels with `m`, or copies them first if rows are padded.
 lcv_status lcv_mat_reshape(const lcv_mat *m, const ptrdiff_t *shape, size_t dims, int32_t channels,
                            lcv_mat **out) LCV_NOEXCEPT;

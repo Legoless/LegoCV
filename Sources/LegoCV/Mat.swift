@@ -131,10 +131,22 @@ public struct Mat: @unchecked Sendable {
     rows: Range<Int>, cols: Range<Int>, _ body: (inout Mat) throws -> R
   ) throws -> R {
     var part = try region(rows: rows, cols: cols)
-    let result = try body(&part)
+    let result: R
+    do {
+      // Drop the original view before making the parent exclusive. An unchanged view needs no write.
+      let original = part
+      result = try body(&part)
+      guard part.storage !== original.storage else { return result }
+      try original.withHandle { expected throws(OpenCVError) in
+        try part.withHandle { source throws(OpenCVError) in
+          try unsafe check(lcv_mat_check_region(expected, source))
+        }
+      }
+    }
+    if part.isEmpty { return result }
     try withMutableHandle { image throws(OpenCVError) in
       try part.withHandle { source throws(OpenCVError) in
-        try unsafe check(lcv_mat_write_region(image, rows.lowerBound, cols.lowerBound, rows.count, cols.count, source))
+        try unsafe check(lcv_mat_write_region(image, rows.lowerBound, cols.lowerBound, source))
       }
     }
     return result

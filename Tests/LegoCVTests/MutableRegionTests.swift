@@ -55,4 +55,24 @@ import Testing
       }
     }
   }
+
+  @Test func unchangedAndRejectedResultsRetainTheOriginalStride() throws {
+    let parent = try counting(rows: 6, cols: 11)
+    var image = try parent.region(rows: 1..<5, cols: 2..<9)
+    let original = address(image)
+    let width = try image.withMutableRegion(rows: 1..<3, cols: 2..<6) { $0.cols }
+    #expect(width == 4 && image.bytesPerRow == 11 && address(image) == original)
+    var rejected = try parent.region(rows: 1..<5, cols: 2..<9)
+    #expect(throws: OpenCVError.self) {
+      try rejected.withMutableRegion(rows: 1..<3, cols: 2..<6) { $0 = Mat() }
+    }
+    #expect(rejected.bytesPerRow == 11 && address(rejected) == original)
+    var exclusive = try parent.copy()
+    let pixels = address(exclusive)
+    try exclusive.withMutableRegion(rows: 1..<4, cols: 2..<5) { region in
+      try region.setElement(UInt8(129), at: [1, 2])
+    }
+    #expect(address(exclusive) == pixels)
+    #expect(try exclusive.element(at: [2, 4], as: UInt8.self) == 129)
+  }
 }
