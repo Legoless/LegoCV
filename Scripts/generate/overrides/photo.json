@@ -38,6 +38,8 @@
   },
   "// checks": "Robertson indexes Vec3f, chromatic correction indexes three planes, and write dereferences the computed linearization.",
   "checks": {
+    "cv.segmentation.IntelligentScissorsMB.buildMap": ["instance->bounds.contains(value_sourcePt)"],
+    "cv.segmentation.IntelligentScissorsMB.getContour": ["instance->bounds.contains(value_targetPt)"],
     "cv.ccm.ColorCorrectionModel.write": ["!instance->object->getColorCorrectionMatrix().empty()"],
     "cv.ccm.ColorCorrectionModel.getLoss": ["!instance->object->getColorCorrectionMatrix().empty()"],
     "cv.CalibrateCRF.process": [

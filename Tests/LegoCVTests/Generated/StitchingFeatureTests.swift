@@ -122,6 +122,10 @@ import Testing
     try ordinary.collectGarbage()
     let invalid = try Mat(rows: 1, cols: 2)
     #expect(throws: CVError.self) { try factory.apply(images, mask: invalid) }
+    var incomplete = a
+    incomplete.keypoints.removeLast()
+    #expect(throws: CVError.self) { try factory.apply(incomplete, b) }
+    #expect(throws: CVError.self) { try factory.apply([a, incomplete]) }
   }
 
   private func verifyEstimators(_ features: [Features], _ pairs: [Pair]) throws {
@@ -171,5 +175,20 @@ import Testing
       try estimate(adjuster, name, cameras, tolerance: tolerance)
     }
     #expect(throws: CVError.self) { try adjusters[0].0.setRefinementMask(cameras[0].R) }
+    let adjuster = try Detail.BundleAdjusterAffine()
+    try adjuster.setConfThresh(0.5)
+    func reject(_ invalid: [Pair]) {
+      var input = cameras
+      #expect(throws: CVError.self) { try adjuster.apply(features, pairwise_matches: invalid, cameras: &input) }
+    }
+    var invalid = pairs
+    invalid[1].inliers_mask.removeLast()
+    reject(invalid)
+    invalid = pairs
+    invalid[1].matches[0].trainIdx = -1
+    reject(invalid)
+    invalid = pairs
+    invalid[1].num_inliers -= 1
+    reject(invalid)
   }
 }

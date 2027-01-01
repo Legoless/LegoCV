@@ -140,6 +140,29 @@ import Testing
     }
   }
 
+  @Test func webpPacksPaddedRowsAndRejectsMismatchedFrames() throws {
+    var animation = try CV.Animation(loopCount: 3, bgColor: Scalar(10, 20, 30, 255))
+    animation.durations = [40, 120, 70]
+    animation.frames = try frames().map { image in
+      let bgra = try CV.cvtColor(image, code: .bgr2bgra)
+      let padded = try CV.copyMakeBorder(bgra, top: 0, bottom: 0, left: 1, right: 2, borderType: .replicate)
+      return try padded.region(rows: 0..<8, cols: 1..<9)
+    }
+    #expect(animation.frames[0].bytesPerRow > 8 * 4)
+    let params = [ImwriteFlags.webpQuality.rawValue, 101]
+    let encoded = try CV.imencodeanimation(".webp", animation: animation, params: params)
+    try #require(encoded.result)
+    #expect(try encoded.buf == referenceBytes("animation-webp-encoded"))
+    animation.frames[1] = try Mat(rows: 7, cols: 8, channels: 4)
+    #expect(throws: CVError.self) { try CV.imencodeanimation(".png", animation: animation) }
+    animation.frames[1] = try Mat(rows: 8, cols: 8, channels: 3)
+    try withMediaDirectory { directory throws in
+      let path = directory.appendingPathComponent("bad.webp").path
+      #expect(throws: CVError.self) { try CV.imwriteanimation(path, animation: animation) }
+      #expect(!FileManager.default.fileExists(atPath: path))
+    }
+  }
+
   @Test func pngMetadataKeepsChunksWithTheirTypes() throws {
     let patch = try fixture("Generated/patch")
     let xmp = Array("<x:xmpmeta>sample</x:xmpmeta>\0".utf8)

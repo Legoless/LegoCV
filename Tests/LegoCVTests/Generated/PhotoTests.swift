@@ -80,7 +80,9 @@ import Testing
       .setGradientMagnitudeMaxLimit(gradient_magnitude_threshold_max: 130)
       .setEdgeFeatureZeroCrossingParameters(gradient_magnitude_min_value: 4).applyImage(src)
     #expect(applied === scissors)
+    #expect(throws: CVError.self) { try scissors.buildMap(Point(x: src.cols, y: 1)) }
     try scissors.buildMap(start)
+    #expect(throws: CVError.self) { try scissors.getContour(Point(x: -1, y: 0)) }
     try expect(scissors.getContour(end), matches: "photo/zeroCrossing")
     try scissors.setEdgeFeatureCannyParameters(18, 63, apertureSize: 3, L2gradient: true).applyImage(src)
     try scissors.buildMap(start)
@@ -93,6 +95,7 @@ import Testing
     let custom = try scissors.applyImageFeatures(edges, gradient_direction: directions, gradient_magnitude: magnitude)
     #expect(custom === scissors)
     try CV.setIdentity(&edges)
+    #expect(throws: CVError.self) { try scissors.buildMap(Point(x: 0, y: src.rows)) }
     try scissors.buildMap(start)
     try expect(scissors.getContour(end), matches: "photo/contour")
     #expect(throws: CVError.self) {

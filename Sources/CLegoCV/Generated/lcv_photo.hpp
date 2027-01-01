@@ -26,6 +26,7 @@ struct lcv_photo_ccm_ColorCorrectionModel : lcv::Counted {
 
 struct lcv_photo_segmentation_IntelligentScissorsMB : lcv::Counted {
   cv::Ptr<cv::segmentation::IntelligentScissorsMB> object;
+  cv::Rect bounds;
 };
 
 namespace lcv {

@@ -166,6 +166,8 @@ def bridge(model, module):
             lifetime = ", lcv::NodeOwner"
         lines += [f"struct {cls.handle} : lcv::Counted{lifetime} {{",
                   f"  cv::Ptr<{cls.cpp}> object;"]
+        if cls.cpp == "cv::segmentation::IntelligentScissorsMB":
+            lines.append("  cv::Rect bounds;")
         if cls.cpp == "cv::detail::Blender":
             lines.append("  cv::Rect prepared;")
         if cls.cpp == "cv::detail::Estimator":
@@ -296,6 +298,11 @@ def function(call):
             before.append("instance->invalidate();")
         name = f"lcv::ref<{owner.cpp}>(instance).{source.simple_name}"
     args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
+    if source.name in ("cv.imencodeanimation", "cv.imwriteanimation"):
+        before.append("lcv::prepareFrames(value_animation.frames);")
+    if source.name in ("cv.segmentation.IntelligentScissorsMB.applyImage",
+                       "cv.segmentation.IntelligentScissorsMB.applyImageFeatures"):
+        before.append("instance->bounds = {};")
     if source.name == "cv.Tracker.init":
         before.append("instance->initialized = instance->hasScore = false;")
     before.extend(f"CV_Assert({check});" for check in call.checks)
@@ -308,6 +315,9 @@ def function(call):
             before += ["if (!value_images.empty())",
                        "  for (int i : instance->object->component()) CV_Assert(size_t(i) < value_images.size());"]
         before.append("instance->hasSeams = false;")
+    if source.name == "cv.detail.Estimator.operator ()":
+        before += ["if (auto *adjuster = dynamic_cast<cv::detail::BundleAdjusterBase *>(instance->object.get()))",
+                   "  CV_Assert(lcv::validCorrespondences(value_features, value_pairwise_matches, adjuster->confThresh()));"]
     if source.name == "cv.detail.ExposureCompensator.apply":
         # Only the scalar implementation indexes gains without bounds checks.
         before += ["if (auto *gain = dynamic_cast<cv::detail::GainCompensator *>(instance->object.get()))",
@@ -348,6 +358,15 @@ def function(call):
             outputs.append(("result", _output(call.result, "returned"), False))
     body = before
     body.append(expression + ";")
+    if source.name == "cv.segmentation.IntelligentScissorsMB.applyImage":
+        body.append("instance->bounds = cv::Rect(cv::Point(), lcv::mat(arg_image).size());")
+    if source.name == "cv.segmentation.IntelligentScissorsMB.applyImageFeatures":
+        # At least one feature or the optional image is present after a successful call.
+        body += ["for (auto *input : {arg_non_edge, arg_gradient_direction, arg_gradient_magnitude, arg_image})",
+                 "  if (input && !input->m.empty()) {",
+                 "    instance->bounds = cv::Rect(cv::Point(), input->m.size());",
+                 "    break;",
+                 "  }"]
     if source.name == "cv.detail.Blender.prepare":
         roi = "value_dst_roi" if len(args) == 1 else "cv::detail::resultRoi(value_corners, value_sizes)"
         body.append(f"instance->prepared = {roi};")

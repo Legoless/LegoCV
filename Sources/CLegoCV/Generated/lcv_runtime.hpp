@@ -287,6 +287,47 @@ template <> struct Bridge<cv::MatShape> {
   }
 };
 
+/// Animation encoders use the first frame's layout for later frames. WebP
+/// also assumes that a four-channel frame has no padding between rows.
+inline void prepareFrames(std::vector<cv::Mat> &frames) {
+  for (auto &frame : frames) {
+    CV_Assert(!frame.empty() && frame.dims == 2);
+    CV_Assert(frame.size() == frames.front().size() && frame.type() == frames.front().type());
+    CV_Assert(frame.channels() == 1 || frame.channels() == 3 || frame.channels() == 4);
+    if (!frame.isContinuous()) frame = frame.clone();
+  }
+}
+
+/// One descriptor row per keypoint. The matcher uses row indices as unchecked
+/// offsets into the keypoint vector when estimating the homography.
+template <class Features> bool validDescriptors(const Features &image) {
+  if (image.descriptors.empty()) return image.keypoints.empty();
+  return size_t(image.descriptors.rows) == image.keypoints.size();
+}
+
+/// The bundle adjuster allocates its residual matrix from num_inliers but
+/// writes one residual for every set mask entry, using the match indices.
+template <class Features, class Pair>
+bool validCorrespondences(const std::vector<Features> &images, const std::vector<Pair> &pairs, double threshold) {
+  for (size_t i = 0; i < images.size(); ++i) {
+    for (size_t j = i + 1; j < images.size(); ++j) {
+      const auto &pair = pairs[i * images.size() + j];
+      if (pair.confidence <= threshold) continue;
+      if (pair.inliers_mask.size() != pair.matches.size()) return false;
+      int count = 0;
+      for (size_t k = 0; k < pair.matches.size(); ++k) {
+        if (!pair.inliers_mask[k]) continue;
+        const auto &match = pair.matches[k];
+        if (size_t(match.queryIdx) >= images[i].keypoints.size() ||
+            size_t(match.trainIdx) >= images[j].keypoints.size()) return false;
+        ++count;
+      }
+      if (count != pair.num_inliers) return false;
+    }
+  }
+  return true;
+}
+
 /// Stitching indexes corresponding masks without checking the length or pixel layout.
 template <class Image> bool validMasks(const std::vector<Image> &images, const std::vector<Image> &masks) {
   if (images.size() != masks.size()) return false;

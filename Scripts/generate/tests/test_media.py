@@ -145,3 +145,16 @@ class MediaTests(unittest.TestCase):
         for name in ("imdecode", "imdecodemulti", "imdecodeanimation", "imdecodeWithMetadata"):
             calls = [c for c in self.api.calls["imgcodecs"] if c.name == name]
             self.assertEqual({c.inputs[0].type.swift for c in calls}, {"Mat", "[UInt8]"}, name)
+
+    def test_native_indexing_requires_valid_frame_and_feature_shapes(self):
+        for name in ("imencodeanimation", "imwriteanimation"):
+            call = self.call("imgcodecs", "cv." + name)
+            self.assertIn("prepareFrames(value_animation.frames)", cpp.function(call))
+        for name in ("buildMap", "getContour"):
+            call = self.call("photo", "cv.segmentation.IntelligentScissorsMB." + name)
+            self.assertIn("instance->bounds.contains", cpp.function(call))
+        for call in self.api.calls["stitching"]:
+            if call.source.name == "cv.detail.FeaturesMatcher.operator ()":
+                self.assertIn("validDescriptors", cpp.function(call))
+            if call.source.name == "cv.detail.Estimator.operator ()":
+                self.assertIn("validCorrespondences", cpp.function(call))

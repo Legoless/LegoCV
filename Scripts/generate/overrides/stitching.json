@@ -65,7 +65,11 @@
     "cv.detail.BlocksGainCompensator.BlocksGainCompensator(bl_width, bl_height, nr_feeds)": ["arg_bl_width > 0 && arg_bl_height > 0 && arg_nr_feeds > 0"],
     "cv.detail.BlocksChannelsCompensator.BlocksChannelsCompensator": ["arg_bl_width > 0 && arg_bl_height > 0 && arg_nr_feeds > 0"],
     "cv.detail.computeImageFeatures(featuresFinder, images, features, masks)": ["value_masks.empty() || lcv::validMasks(value_images, value_masks)"],
+    "cv.detail.FeaturesMatcher.operator ()(features1, features2, matches_info)": [
+      "lcv::validDescriptors(value_features1) && lcv::validDescriptors(value_features2)"
+    ],
     "cv.detail.FeaturesMatcher.operator ()(features, pairwise_matches, mask)": [
+      "std::all_of(value_features.begin(), value_features.end(), lcv::validDescriptors<cv::detail::ImageFeatures>)",
       "lcv::matOrEmpty(arg_mask).empty() || size_t(lcv::mat(arg_mask).rows) == value_features.size()"
     ],
     "cv.detail.Estimator.operator ()": [

@@ -557,6 +557,7 @@ lcv_status lcv_stitching_detail_FeaturesMatcher_apply(lcv_stitching_detail_Featu
     auto value_features1 = lcv::in<cv::detail::ImageFeatures>(arg_features1);
     auto value_features2 = lcv::in<cv::detail::ImageFeatures>(arg_features2);
     cv::detail::MatchesInfo value_matches_info{};
+    CV_Assert(lcv::validDescriptors(value_features1) && lcv::validDescriptors(value_features2));
     lcv::ref<cv::detail::FeaturesMatcher>(instance).operator ()(value_features1, value_features2, value_matches_info);
     lcv::Results results;
     auto out_arg_matches_info = lcv::take(results, std::move(value_matches_info));
@@ -569,6 +570,7 @@ lcv_status lcv_stitching_detail_FeaturesMatcher_apply2(lcv_stitching_detail_Feat
   return lcv::guard([&] {
     auto value_features = lcv::in<std::vector<cv::detail::ImageFeatures>>(arg_features);
     std::vector<cv::detail::MatchesInfo> value_pairwise_matches{};
+    CV_Assert(std::all_of(value_features.begin(), value_features.end(), lcv::validDescriptors<cv::detail::ImageFeatures>));
     CV_Assert(lcv::matOrEmpty(arg_mask).empty() || size_t(lcv::mat(arg_mask).rows) == value_features.size());
     lcv::ref<cv::detail::FeaturesMatcher>(instance).operator ()(value_features, value_pairwise_matches, lcv::Bridge<cv::UMat>::in(arg_mask));
     lcv::Results results;
@@ -659,6 +661,8 @@ lcv_status lcv_stitching_detail_Estimator_apply(lcv_stitching_detail_Estimator *
     }
     CV_Assert(value_features.size() >= 2 && value_pairwise_matches.size() == value_features.size() * value_features.size());
     CV_Assert((!instance->suppliedFocals && !dynamic_cast<cv::detail::BundleAdjusterBase *>(instance->object.get())) || value_cameras.size() == value_features.size());
+    if (auto *adjuster = dynamic_cast<cv::detail::BundleAdjusterBase *>(instance->object.get()))
+      CV_Assert(lcv::validCorrespondences(value_features, value_pairwise_matches, adjuster->confThresh()));
     auto returned = lcv::ref<cv::detail::Estimator>(instance).operator ()(value_features, value_pairwise_matches, value_cameras);
     lcv::Results results;
     auto out_arg_cameras = lcv::take(results, std::move(value_cameras));

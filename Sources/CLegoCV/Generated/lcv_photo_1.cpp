@@ -311,19 +311,28 @@ lcv_status lcv_photo_segmentation_IntelligentScissorsMB_setEdgeFeatureCannyParam
 
 lcv_status lcv_photo_segmentation_IntelligentScissorsMB_applyImage(lcv_photo_segmentation_IntelligentScissorsMB *instance, const lcv_mat *arg_image) noexcept {
   return lcv::guard([&] {
+    instance->bounds = {};
     lcv::returnsItself<cv::segmentation::IntelligentScissorsMB>(lcv::ref<cv::segmentation::IntelligentScissorsMB>(instance).applyImage(lcv::mat(arg_image)));
+    instance->bounds = cv::Rect(cv::Point(), lcv::mat(arg_image).size());
   });
 }
 
 lcv_status lcv_photo_segmentation_IntelligentScissorsMB_applyImageFeatures(lcv_photo_segmentation_IntelligentScissorsMB *instance, const lcv_mat *arg_non_edge, const lcv_mat *arg_gradient_direction, const lcv_mat *arg_gradient_magnitude, const lcv_mat *arg_image) noexcept {
   return lcv::guard([&] {
+    instance->bounds = {};
     lcv::returnsItself<cv::segmentation::IntelligentScissorsMB>(lcv::ref<cv::segmentation::IntelligentScissorsMB>(instance).applyImageFeatures(lcv::mat(arg_non_edge), lcv::mat(arg_gradient_direction), lcv::mat(arg_gradient_magnitude), lcv::matOrEmpty(arg_image)));
+    for (auto *input : {arg_non_edge, arg_gradient_direction, arg_gradient_magnitude, arg_image})
+      if (input && !input->m.empty()) {
+        instance->bounds = cv::Rect(cv::Point(), input->m.size());
+        break;
+      }
   });
 }
 
 lcv_status lcv_photo_segmentation_IntelligentScissorsMB_buildMap(lcv_photo_segmentation_IntelligentScissorsMB *instance, lcv_core_Point arg_sourcePt) noexcept {
   return lcv::guard([&] {
     auto value_sourcePt = lcv::in<cv::Point>(arg_sourcePt);
+    CV_Assert(instance->bounds.contains(value_sourcePt));
     lcv::ref<cv::segmentation::IntelligentScissorsMB>(instance).buildMap(value_sourcePt);
   });
 }
@@ -331,6 +340,7 @@ lcv_status lcv_photo_segmentation_IntelligentScissorsMB_buildMap(lcv_photo_segme
 lcv_status lcv_photo_segmentation_IntelligentScissorsMB_getContour(lcv_photo_segmentation_IntelligentScissorsMB *instance, lcv_core_Point arg_targetPt, lcv_mat *arg_contour, bool arg_backward) noexcept {
   return lcv::guard([&] {
     auto value_targetPt = lcv::in<cv::Point>(arg_targetPt);
+    CV_Assert(instance->bounds.contains(value_targetPt));
     lcv::ref<cv::segmentation::IntelligentScissorsMB>(instance).getContour(value_targetPt, arg_contour->m, arg_backward);
   });
 }
