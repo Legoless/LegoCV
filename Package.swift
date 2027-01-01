@@ -1,23 +1,35 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
-let applePlatforms: [Platform] = [.macOS, .iOS, .visionOS]
-
-// What the static OpenCV library needs.
+// Built by Scripts/, see Scripts/opencv.conf for the release. The manifest picks the artifact for
+// the machine it runs on, so SwiftPM never needs the other one.
+#if os(Linux)
+let openCV = Target.binaryTarget(name: "COpenCV", path: "Artifacts/COpenCV.artifactbundle")
+// What the static OpenCV library needs beyond the C runtime.
+let openCVLinkerSettings: [LinkerSetting] = [.linkedLibrary("stdc++"), .linkedLibrary("m")]
+#else
+let openCV = Target.binaryTarget(name: "COpenCV", path: "Artifacts/COpenCV.xcframework")
+// What the static OpenCV library needs. LAPACK comes from Accelerate; videoio uses AVFoundation
+// and its macOS implementation Cocoa and QuartzCore as well.
 let openCVLinkerSettings: [LinkerSetting] = [
-  .linkedLibrary("c++", .when(platforms: applePlatforms)),
-  .linkedFramework("Accelerate", .when(platforms: applePlatforms)),
-  .linkedFramework("OpenCL", .when(platforms: [.macOS])),
-  .linkedFramework("AppKit", .when(platforms: [.macOS])),
+  .linkedLibrary("c++"),
+  .linkedFramework("Accelerate"),
+  .linkedFramework("AVFoundation"),
+  .linkedFramework("CoreGraphics"),
+  .linkedFramework("CoreMedia"),
+  .linkedFramework("CoreVideo"),
+  .linkedFramework("Foundation"),
+  .linkedFramework("Cocoa", .when(platforms: [.macOS])),
+  .linkedFramework("QuartzCore", .when(platforms: [.macOS])),
 ]
+#endif
 
 let package = Package(
   name: "LegoCV",
   platforms: [.macOS(.v15), .iOS(.v18), .visionOS(.v2)],
   products: [.library(name: "LegoCV", targets: ["LegoCV"])],
   targets: [
-    // Built by Scripts/, see Scripts/opencv.conf for the release.
-    .binaryTarget(name: "COpenCV", path: "Artifacts/COpenCV.xcframework"),
+    openCV,
     .target(name: "CLegoCV", dependencies: ["COpenCV"], linkerSettings: openCVLinkerSettings),
     .target(name: "LegoCV", dependencies: ["CLegoCV"], swiftSettings: [.strictMemorySafety()]),
 

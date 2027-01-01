@@ -45,19 +45,32 @@ import Testing
 
   @Test func orb() throws {
     let (points, descriptors) = try fixture("input/corners").orb(maxFeatures: 60)
-    let table = points.flatMap { [$0.x, $0.y, $0.size, $0.angle, $0.response, Float($0.octave), Float($0.classID)] }
     let reference = try fixture("features/ORB-keypoints")
     #expect(reference.rows > 40)
     try #require(points.count == reference.rows)
-    // The order is part of the result. Angles and responses are 32-bit floats, and the compiler
-    // may fuse their multiplications and additions.
+    try #require(descriptors.shape == [points.count, 32])
+
+    // OpenCV finds the same points in another order on Linux. Sort them as the fixture does, and
+    // each descriptor with its point.
+    let order = points.indices.sorted { a, b in
+      let (p, q) = (points[a], points[b])
+      return (p.octave, p.y, p.x) < (q.octave, q.y, q.x)
+    }
+    let table = order.map { points[$0] }.flatMap {
+      [$0.x, $0.y, $0.size, $0.angle, $0.response, Float($0.octave), Float($0.classID)]
+    }
+    let rows = try descriptors.elements(as: UInt8.self)
+    let sortedDescriptors = order.flatMap { rows[($0 * 32)..<($0 * 32 + 32)] }
+
+    // Angles and responses are 32-bit floats, and the compiler may fuse their multiplications and
+    // additions.
     for (actual, expected) in zip(table, try reference.elements(as: Float.self)) {
       #expect(abs(actual - expected) <= 1e-4 * max(1, abs(expected)))
     }
     // 1 %: a slightly different angle or blur can flip a comparison between two pixels.
     let expected = try fixture("features/ORB-descriptors")
     try #require(descriptors.shape == expected.shape)
-    let bits = zip(try descriptors.elements(as: UInt8.self), try expected.elements(as: UInt8.self))
+    let bits = zip(sortedDescriptors, try expected.elements(as: UInt8.self))
       .reduce(0) { $0 + ($1.0 ^ $1.1).nonzeroBitCount }
     #expect(Double(bits) <= 0.01 * Double(expected.elementCount * 8))
   }
