@@ -298,6 +298,25 @@ class GeneratorTests(unittest.TestCase):
             with self.subTest(table), self.assertRaisesRegex(SystemExit, "no effect:\\n  " + re.escape(message)):
                 model.Model(self.parsed, overrides, self.pin.modules)
 
+    def test_unused_nested_overrides_stop_generation(self):
+        distance = "cvflann.flann_distance_t"
+        index = "cv.flann.Index.Index(Mat features, IndexParams params, cvflann_flann_distance_t distType)"
+        for label, change in (
+                ("$nmae", lambda o: o.variants["cv.findHomography"][1].update({"$nmae": "fit"})),
+                ("FLANN_DITS_", lambda o: o.prefixes[distance].append("FLANN_DITS_")),
+                ("featuers", lambda o: o.mat_inputs[index].update({"featuers": "borrow"})),
+                ("distType", lambda o: o.mat_inputs[index].update({"distType": "borrow"}))):
+            overrides = model.Overrides(HERE / "overrides")
+            change(overrides)
+            with self.subTest(label), self.assertRaisesRegex(SystemExit, re.escape(label)):
+                model.Model(self.parsed, overrides, self.pin.modules)
+
+    def test_misspelled_enum_kind_stops_generation(self):
+        overrides = model.Overrides(HERE / "overrides")
+        overrides.enums["cvflann.flann_distance_t"] = "optons"
+        with self.assertRaisesRegex(SystemExit, "cvflann.flann_distance_t"):
+            model.Model(self.parsed, overrides, self.pin.modules)
+
     def test_a_table_that_a_merge_repeated_stops_generation(self):
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "core.json").write_text('{"checks": {"cv.a": ["b"]}, "checks": {}}')

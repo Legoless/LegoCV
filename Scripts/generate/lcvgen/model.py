@@ -185,7 +185,13 @@ class Overrides:
             for key, given in getattr(self, table).items():
                 names = {n for item in (given if table == "variants" else [given]) for n in item}
                 unused += [f"{table}: {key}: {n}" for n in sorted(names - arguments.get(key, names))
-                           if not n.startswith(("$", "//"))]
+                           if not n.startswith("//") and not (table == "variants" and n == "$name")]
+        # A valid sibling can mark a whole table entry as used. Check each
+        # prefix and matrix argument against the conversions actually planned.
+        for table in ("prefixes", "mat_inputs"):
+            for key, entries in getattr(self, table).items():
+                unused += [f"{table}: {key}: {n}" for n in entries
+                           if (table, key, n) not in self.used and not n.startswith("//")]
         if unused:
             raise SystemExit("error: these overrides have no effect:" + "".join(f"\n  {item}" for item in unused))
 
@@ -320,6 +326,8 @@ class Model:
                 item.state, item.reason = "missing", str(error)
                 continue
             kind = self.overrides.get("enums", enum.name)
+            if enum.name in self.overrides.enums and kind not in ("enum", "options"):
+                raise SystemExit(f"error: classify {enum.name} as enum or options, got {kind!r}")
             simple = enum.name.rsplit(".", 1)[-1]
             options = kind == "options" if kind else bool(re.search(r"Flags?$", simple))
             info = existing or EnumInfo(enum, self.swift_path(enum.name), options, module)
@@ -348,6 +356,8 @@ class Model:
         if prefixes is not None:
             for constant in enum.constants:
                 prefix = next((p for p in prefixes if constant.name.startswith(p)), "")
+                if prefix:
+                    self.overrides.used.add(("prefixes", enum.name, prefix))
                 names[constant.name] = naming.lower_camel(constant.name[len(prefix):])
         for constant in enum.constants:
             given = self.overrides.get("constants", f"{enum.name}.{constant.name}")
@@ -739,6 +749,7 @@ class Model:
                 continue
             choices = self.overrides.get("mat_inputs", signature, {})
             p.ownership = choices.get(p.name)
+            self.overrides.used.add(("mat_inputs", signature, p.name))
             allowed = ("inout",) if p.mode == "IO" else ("borrow", "retain", "clone")
             if p.ownership not in allowed:
                 raise SystemExit(f"error: review {signature} argument {p.name} in "
