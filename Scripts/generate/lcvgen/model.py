@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 
 from . import naming, types
 from .defaults import translate
+from .headers import Argument, Function
 from .types import ClassInfo, EnumInfo, Type, Unsupported, ValueField, ValueInfo, c_name
 
 # OpenCV modules, each after the ones it uses.
@@ -49,6 +50,8 @@ class Call:
     override: bool = False
     overridden: bool = False
     internal: bool = False
+    accessor: str = ""       # get or set for a CV_PROP field of a reference type
+    item: object = None
 
     @property
     def static(self):
@@ -461,6 +464,8 @@ class Model:
                 raise SystemExit(f"error: {function.name} omits {name}, which has no default")
             return Param(name, None, "I", fixed=argument.default)
         declared, pointer = argument.type, False
+        if function.name == "cv.MatShape.erase" and declared == "int*":
+            return Param("index", types.number("int"), "I")
         if declared.endswith("*"):
             if mode == "I":
                 if argument.default in ("0", "nullptr"):
@@ -540,16 +545,33 @@ class Model:
                 self.calls[function.module].append(call)
                 if call.owner:
                     call.owner.functions.append(call)
-        self._resolve_conflicts()
-        self._resolve_inheritance()
         for c in self.classes.values():
             for p in c.source.properties:
                 item = Item("property", c.source.module, f"{c.source.name}.{p.name}", "available")
                 self.items.append(item)
                 try:
-                    p.swift = self._argument_type(c.source, p, c.source.name)
+                    field_type = self._argument_type(c.source, p, c.source.name)
                 except Unsupported as error:
-                    p.swift, item.state, item.reason = None, "missing", str(error)
+                    item.state, item.reason = "missing", str(error)
+                    continue
+                self._accessor(c, p, field_type, item, "get")
+                if p.writable:
+                    self._accessor(c, p, field_type, item, "set")
+        self._resolve_conflicts()
+        self._resolve_inheritance()
+
+    def _accessor(self, cls, prop, type_, item, operation):
+        # A throwing Swift property cannot have a setter. Expose both operations as methods.
+        name = operation + prop.name[:1].upper() + prop.name[1:]
+        getter = operation == "get"
+        arguments = [] if getter else [Argument(prop.type, "value", "", "I")]
+        source = Function(cls.source.module, cls.source.header, item.name, "", prop.type if getter else "void",
+                          arguments, prop.doc, False, getter, False, owner=cls.source.name)
+        params = [] if getter else [Param("value", type_, "I", label="_")]
+        call = Call(source, cls, name, c_name(cls.source.module, item.name) + "_" + operation,
+                    params, result=type_ if getter else None, accessor=operation, item=item)
+        self.calls[cls.source.module].append(call)
+        cls.functions.append(call)
 
     def _calls(self, function, names):
         from .docs import parameter_docs

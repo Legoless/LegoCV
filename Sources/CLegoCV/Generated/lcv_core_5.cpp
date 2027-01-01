@@ -28,6 +28,15 @@
 #include "lcv_core.hpp"
 
 
+lcv_status lcv_core_sqrt(const lcv_mat *arg_src, lcv_mat *arg_dst) noexcept {
+  return lcv::guard([&] {
+    lcv::Output value_dst(arg_dst);
+    cv::sqrt(lcv::mat(arg_src), value_dst.m);
+    value_dst.prepare();
+    value_dst.commit();
+  });
+}
+
 lcv_status lcv_core_pow(const lcv_mat *arg_src, double arg_power, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
     lcv::Output value_dst(arg_dst);

@@ -83,7 +83,12 @@ func referenceString(_ name: String) throws -> String {
     let flattened = try #require(flat.sizes)
     let restored = try #require(expanded.sizes)
     let values = [sizes[1], sizes[2], sizes[3], converted.layout.rawValue, flattened[1], restored[1]]
-    try expectNumbers(values.map(Double.init) + [shape.hasSymbols() ? 1 : 0], "shape")
+    try expanded.erase(1)
+    let erased = try #require(expanded.sizes)
+    let tail = try [shape.hasSymbols() ? 1 : 0, erased.count, erased[1]]
+    try expectNumbers((values + tail).map(Double.init), "shape")
+    #expect(throws: CVError.self) { try expanded.erase(-1) }
+    #expect(throws: CVError.self) { try expanded.erase(erased.count) }
     try expanded.clear()
     #expect(try expanded.empty())
     #expect(try MatShape([]).isScalar())

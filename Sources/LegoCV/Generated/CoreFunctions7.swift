@@ -799,6 +799,18 @@ extension MatShape {
 }
 
 extension MatShape {
+  /// C++: `cv::MatShape::erase`
+  public mutating func erase(_ index: Int) throws(CVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    var _instance = try _arena.lower(self)
+    let _arg_index = try index.c
+    try unsafe check(lcv_core_MatShape_erase(&_instance, _arg_index))
+    self = MatShape.lift(_instance)
+  }
+}
+
+extension MatShape {
   /// C++: `cv::MatShape::channels`
   public func channels() throws(CVError) -> Int {
     var _arena = Arena()
@@ -968,22 +980,5 @@ extension CV.parallel {
     var _result = Bool()
     try unsafe check(lcv_core_parallel_setParallelForBackend(_arg_backendName, propagateNumThreads, &_result))
     return _result
-  }
-}
-
-extension RotatedRect {
-  /// returns 4 vertices of the rotated rectangle
-  ///
-  /// Note: _Bottom_, _Top_, _Left_ and _Right_ sides refer to the original rectangle (angle is 0),
-  ///   so after 180 degree rotation _bottomLeft_ point will be located at the top right corner of the
-  ///   rectangle.
-  ///
-  /// C++: `cv::RotatedRect::points`
-  /// - Returns: The points array for storing rectangle vertices. The order is _bottomLeft_, _topLeft_, topRight, bottomRight.
-  public func points() throws(CVError) -> [Point2f] {
-    let _instance = try self.c
-    var _arg_pts = unsafe lcv_array()
-    try unsafe check(lcv_core_RotatedRect_points(_instance, &_arg_pts))
-    return try unsafe [Point2f].lift(_arg_pts)
   }
 }

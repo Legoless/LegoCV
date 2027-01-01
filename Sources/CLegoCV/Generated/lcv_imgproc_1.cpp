@@ -907,7 +907,7 @@ lcv_status lcv_imgproc_createLineSegmentDetector(int32_t arg_refine, double arg_
 lcv_status lcv_imgproc_getGaussianKernel(int32_t arg_ksize, double arg_sigma, int32_t arg_ktype, lcv_mat *result) noexcept {
   return lcv::guard([&] {
     lcv::Output returned(result);
-    returned.m = cv::getGaussianKernel(arg_ksize, arg_sigma, lcv::depth(arg_ktype));
+    returned.assign(cv::getGaussianKernel(arg_ksize, arg_sigma, lcv::depth(arg_ktype)));
     returned.prepare();
     returned.commit();
   });
@@ -929,7 +929,7 @@ lcv_status lcv_imgproc_getGaborKernel(lcv_core_Size arg_ksize, double arg_sigma,
   return lcv::guard([&] {
     auto value_ksize = lcv::in<cv::Size>(arg_ksize);
     lcv::Output returned(result);
-    returned.m = cv::getGaborKernel(value_ksize, arg_sigma, arg_theta, arg_lambd, arg_gamma, arg_psi, lcv::depth(arg_ktype));
+    returned.assign(cv::getGaborKernel(value_ksize, arg_sigma, arg_theta, arg_lambd, arg_gamma, arg_psi, lcv::depth(arg_ktype)));
     returned.prepare();
     returned.commit();
   });
@@ -940,7 +940,7 @@ lcv_status lcv_imgproc_getStructuringElement(int32_t arg_shape, lcv_core_Size ar
     auto value_ksize = lcv::in<cv::Size>(arg_ksize);
     auto value_anchor = lcv::in<cv::Point>(arg_anchor);
     lcv::Output returned(result);
-    returned.m = cv::getStructuringElement(arg_shape, value_ksize, value_anchor);
+    returned.assign(cv::getStructuringElement(arg_shape, value_ksize, value_anchor));
     returned.prepare();
     returned.commit();
   });

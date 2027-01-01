@@ -256,6 +256,9 @@ def function(call):
             before.append("instance->invalidate();")
         name = f"lcv::ref<{owner.cpp}>(instance).{source.simple_name}"
     args = [_argument(p, a, before, outputs, matrices) for p, a in zip(call.params, source.arguments)]
+    if source.name == "cv.MatShape.erase":
+        before.append("CV_Assert(arg_index >= 0 && arg_index < self.dims);")
+        args = ["self.begin() + arg_index"]
     if source.name == "cv.batchDistance":
         # OpenCV asserts that nidx.needed() == (K > 0), even for a fresh empty Mat.
         args[4] = "(arg_K > 0 ? cv::_OutputArray(value_nidx.m) : cv::_OutputArray())"
@@ -263,6 +266,16 @@ def function(call):
         # Without the explicit array view C++ picks a deprecated vector overload.
         args[0] = f"cv::_InputArray({args[0]})"
     expression = f"{name}({', '.join(args)})"
+    if call.accessor == "get":
+        expression = name
+    elif call.accessor == "set":
+        t = call.params[0].type
+        value = args[0]
+        if t.is_mat:
+            value += ".clone()"
+        elif t.is_mat_list:
+            before.append(f"for (auto &mat : {value}) mat = mat.clone();")
+        expression = name + " = " + value
     if call.constructor:
         expression = "auto returned = " + expression
         t = owner.type(True) if isinstance(owner, ClassInfo) else owner.type()
@@ -272,7 +285,7 @@ def function(call):
     elif call.result:
         if call.result.is_mat:
             matrices.append(("returned", "result"))
-            expression = "returned.m = " + expression
+            expression = f"returned.assign({expression})"
         else:
             expression = "auto returned = " + expression
             outputs.append(("result", _output(call.result, "returned"), False))

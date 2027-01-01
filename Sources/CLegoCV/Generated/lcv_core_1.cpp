@@ -811,6 +811,18 @@ lcv_status lcv_core_MatShape_clear(lcv_core_MatShape *instance) noexcept {
   });
 }
 
+lcv_status lcv_core_MatShape_erase(lcv_core_MatShape *instance, int32_t arg_index) noexcept {
+  return lcv::guard([&] {
+    auto self = lcv::in<cv::MatShape>(*instance);
+    CV_Assert(arg_index >= 0 && arg_index < self.dims);
+    self.erase(self.begin() + arg_index);
+    lcv::Results results;
+    auto out_instance = lcv::out<cv::MatShape>(results, self);
+    results.commit();
+    *instance = out_instance;
+  });
+}
+
 lcv_status lcv_core_MatShape_channels(lcv_core_MatShape instance, int32_t *result) noexcept {
   return lcv::guard([&] {
     auto self = lcv::in<cv::MatShape>(instance);
@@ -1024,14 +1036,6 @@ lcv_status lcv_core_ocl_Device_OpenCLVersion(lcv_core_ocl_Device *instance, lcv_
 lcv_status lcv_core_ocl_Device_deviceVersionMajor(lcv_core_ocl_Device *instance, int32_t *result) noexcept {
   return lcv::guard([&] {
     auto returned = lcv::ref<cv::ocl::Device>(instance).deviceVersionMajor();
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_core_ocl_Device_deviceVersionMinor(lcv_core_ocl_Device *instance, int32_t *result) noexcept {
-  return lcv::guard([&] {
-    auto returned = lcv::ref<cv::ocl::Device>(instance).deviceVersionMinor();
     auto out_result = returned;
     *result = out_result;
   });

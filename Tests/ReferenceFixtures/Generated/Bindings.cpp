@@ -72,8 +72,11 @@ void core(Fixtures &f) {
   const auto converted = shape.toLayout(cv::DATA_LAYOUT_NHWC);
   const auto flat = shape.flatten(1, 2);
   const auto expanded = shape.squeeze({0}).unsqueeze({0});
+  auto erased = expanded;
+  erased.erase(erased.begin() + 1);
   numbers(f, "shape", {double(converted[1]), double(converted[2]), double(converted[3]), double(converted.layout),
-                       double(flat[1]), double(expanded[1]), double(shape.hasSymbols())});
+                       double(flat[1]), double(expanded[1]), double(shape.hasSymbols()),
+                       double(erased.dims), double(erased[1])});
   text(f, "version", cv::getVersionString());
 }
 

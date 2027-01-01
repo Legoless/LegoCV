@@ -36,6 +36,14 @@ inline cv::Mat owned(cv::Mat m, int headers = 1) {
 class Output {
  public:
   explicit Output(lcv_mat *handle) : m(handle ? handle->m : cv::Mat()), handle(handle) {}
+  // For a function returning a Mat by value, OpenCV chooses its own buffer. Keep the
+  // caller's allocation when it fits, or take ownership of the returned pixels.
+  void assign(cv::Mat value) {
+    if (!m.empty() && m.type() == value.type() && m.size == value.size)
+      value.copyTo(m);
+    else
+      m = std::move(value);
+  }
   void prepare() {
     if (!handle) return;
     const int headers = 1 + (handle->m.u == m.u);

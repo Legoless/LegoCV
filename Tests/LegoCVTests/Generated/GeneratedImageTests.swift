@@ -42,6 +42,9 @@ import Testing
                matches: "Generated/filter")
     var gaussian = Mat()
     try CV.getGaussianKernel(5, sigma: 1.5, into: &gaussian)
+    let before = address(gaussian)
+    try CV.getGaussianKernel(5, sigma: 1.5, into: &gaussian)
+    #expect(address(gaussian) == before)
     // The exponential in the kernel can differ by an ulp between math libraries.
     try expect(gaussian, matches: "Generated/gaussian", Tolerance(maximum: 1e-14, share: 1))
     try expect(CV.adaptiveThreshold(input, maxValue: 255, adaptiveMethod: .meanC, thresholdType: .binaryInv,

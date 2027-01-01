@@ -122,7 +122,6 @@
     "cv.Mat.*": "the memory layout of cv::Mat",
     "cv.SparseMat.*": "belongs to SparseMat, which OpenCV does not wrap",
     "cv.MatShape.<unnamed>": "the largest number of dimensions, used inside MatShape only",
-    "cv.MatShape.erase": "takes a pointer into the shape; change `sizes` instead",
     "cv.RNG.*": "belongs to cv::RNG, which OpenCV does not wrap",
     "cv.Quat*": "belongs to the Quat template, which OpenCV does not wrap",
     "cv.Param": "used by an interface that OpenCV 5 no longer has",

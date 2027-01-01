@@ -28,6 +28,12 @@
 #include "lcv_core.hpp"
 
 
+lcv_status lcv_core_samples_addSamplesDataSearchSubDirectory(lcv_array arg_subdir) noexcept {
+  return lcv::guard([&] {
+    cv::samples::addSamplesDataSearchSubDirectory(lcv::in<std::string>(arg_subdir));
+  });
+}
+
 lcv_status lcv_core_utils_logging_setLogLevel(int32_t arg_logLevel, int32_t *result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::utils::logging::setLogLevel(lcv::in<cv::utils::logging::LogLevel>(arg_logLevel));
@@ -800,15 +806,6 @@ lcv_status lcv_core_max_2(const lcv_mat *arg_src1, lcv_core_Scalar arg_src2, lcv
     auto value_src2 = lcv::in<cv::Scalar>(arg_src2);
     lcv::Output value_dst(arg_dst);
     cv::max(lcv::mat(arg_src1), value_src2, value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
-  });
-}
-
-lcv_status lcv_core_sqrt(const lcv_mat *arg_src, lcv_mat *arg_dst) noexcept {
-  return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::sqrt(lcv::mat(arg_src), value_dst.m);
     value_dst.prepare();
     value_dst.commit();
   });

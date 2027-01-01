@@ -16,7 +16,16 @@ class GeneratorTests(unittest.TestCase):
         pin = source.Pin()
         src = source.find_source(pin)
         parsed = headers.Headers(source.load_header_parser(src), src, pin, pin.modules, source.module_headers)
+        cls.all = model.Model(parsed, model.Overrides(HERE / "overrides"), pin.modules)
         cls.api = model.Model(parsed, model.Overrides(HERE / "overrides"), ["core", "imgproc"])
+
+    def test_all_object_fields_have_accessors(self):
+        for info in self.all.classes.values():
+            for field in info.source.properties:
+                names = {call.name for call in info.functions}
+                stem = field.name[:1].upper() + field.name[1:]
+                self.assertIn("get" + stem, names)
+                self.assertEqual("set" + stem in names, field.writable)
 
     def test_scored_circles_use_the_vector_overload(self):
         # The Python convenience wrapper takes &circles_acc.front() even for no detections.

@@ -380,6 +380,7 @@ lcv_status lcv_core_utils_fs_getCacheDirectoryForDownloads(lcv_array *result) LC
 lcv_status lcv_core_MatShape_empty(lcv_core_MatShape instance, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_core_MatShape_isScalar(lcv_core_MatShape instance, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_core_MatShape_clear(lcv_core_MatShape *instance) LCV_NOEXCEPT;
+lcv_status lcv_core_MatShape_erase(lcv_core_MatShape *instance, int32_t arg_index) LCV_NOEXCEPT;
 lcv_status lcv_core_MatShape_channels(lcv_core_MatShape instance, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_core_MatShape_hasSymbols(lcv_core_MatShape instance, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_core_MatShape_expand(lcv_core_MatShape instance, lcv_core_MatShape arg_another, lcv_core_MatShape *result) LCV_NOEXCEPT;

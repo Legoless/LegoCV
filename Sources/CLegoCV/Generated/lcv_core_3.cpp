@@ -28,6 +28,12 @@
 #include "lcv_core.hpp"
 
 
+lcv_status lcv_core_FileStorage_write_3(lcv_core_FileStorage *instance, lcv_array arg_name, int64_t arg_val) noexcept {
+  return lcv::guard([&] {
+    lcv::ref<cv::FileStorage>(instance).write(lcv::in<std::string>(arg_name), arg_val);
+  });
+}
+
 lcv_status lcv_core_FileStorage_write_4(lcv_core_FileStorage *instance, lcv_array arg_name, double arg_val) noexcept {
   return lcv::guard([&] {
     lcv::ref<cv::FileStorage>(instance).write(lcv::in<std::string>(arg_name), arg_val);
@@ -240,7 +246,7 @@ lcv_status lcv_core_FileNode_string(lcv_core_FileNode *instance, lcv_array *resu
 lcv_status lcv_core_FileNode_mat(lcv_core_FileNode *instance, lcv_mat *result) noexcept {
   return lcv::guard([&] {
     lcv::Output returned(result);
-    returned.m = lcv::ref<cv::FileNode>(instance).mat();
+    returned.assign(lcv::ref<cv::FileNode>(instance).mat());
     returned.prepare();
     returned.commit();
   });
@@ -707,11 +713,5 @@ lcv_status lcv_core_samples_findFileOrKeep(lcv_array arg_relative_path, bool arg
 lcv_status lcv_core_samples_addSamplesDataSearchPath(lcv_array arg_path) noexcept {
   return lcv::guard([&] {
     cv::samples::addSamplesDataSearchPath(lcv::in<std::string>(arg_path));
-  });
-}
-
-lcv_status lcv_core_samples_addSamplesDataSearchSubDirectory(lcv_array arg_subdir) noexcept {
-  return lcv::guard([&] {
-    cv::samples::addSamplesDataSearchSubDirectory(lcv::in<std::string>(arg_subdir));
   });
 }

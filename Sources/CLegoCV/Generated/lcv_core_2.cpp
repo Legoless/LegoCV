@@ -28,6 +28,14 @@
 #include "lcv_core.hpp"
 
 
+lcv_status lcv_core_ocl_Device_deviceVersionMinor(lcv_core_ocl_Device *instance, int32_t *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::ocl::Device>(instance).deviceVersionMinor();
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_core_ocl_Device_driverVersion(lcv_core_ocl_Device *instance, lcv_array *result) noexcept {
   return lcv::guard([&] {
     auto returned = lcv::ref<cv::ocl::Device>(instance).driverVersion();
@@ -682,12 +690,6 @@ lcv_status lcv_core_FileStorage_write(lcv_core_FileStorage *instance, lcv_array 
 }
 
 lcv_status lcv_core_FileStorage_write_2(lcv_core_FileStorage *instance, lcv_array arg_name, bool arg_val) noexcept {
-  return lcv::guard([&] {
-    lcv::ref<cv::FileStorage>(instance).write(lcv::in<std::string>(arg_name), arg_val);
-  });
-}
-
-lcv_status lcv_core_FileStorage_write_3(lcv_core_FileStorage *instance, lcv_array arg_name, int64_t arg_val) noexcept {
   return lcv::guard([&] {
     lcv::ref<cv::FileStorage>(instance).write(lcv::in<std::string>(arg_name), arg_val);
   });
