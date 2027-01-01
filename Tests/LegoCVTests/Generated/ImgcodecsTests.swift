@@ -246,6 +246,33 @@ import Testing
     }
   }
 
+  @Test func headerAndPixelFailuresHaveDifferentDestinationSemantics() throws {
+    let input = try fixture("Generated/patch")
+    let truncated = try Array(referenceBytes("png-encoded").prefix(24))
+    let corrupt = try referenceBytes("corrupt")
+    try withMediaDirectory { directory throws in
+      let file = directory.appendingPathComponent("damaged.png")
+      var previous = input
+      try CV.imread(file.path, dst: &previous)
+      try expect(previous, matches: "Generated/patch")
+      var empty = [Double]()
+      for data in [truncated, corrupt] {
+        try Data(data).write(to: file)
+        var destination = input
+        try CV.imread(file.path, dst: &destination)
+        empty.append(destination.isEmpty ? 1 : 0)
+        if !destination.isEmpty { try expect(destination, matches: "Generated/patch") }
+        try expect(input, matches: "Generated/patch")
+        let disk = try CV.imreadWithMetadata(file.path, flags: .colorBgr)
+        let memory = try CV.imdecodeWithMetadata(data, flags: .colorBgr)
+        for decoded in [disk, memory] {
+          #expect(decoded.result.isEmpty && decoded.metadataTypes.isEmpty && decoded.metadata.isEmpty)
+        }
+      }
+      try expectNumbers(empty, "imgcodecs/damaged")
+    }
+  }
+
   @Test func writeKeysAndMetadataValues() throws {
     try expectMediaEnums([
       ImwriteFlags.pngCompression, ImwriteJPEGSamplingFactorParams.factor422,

@@ -13,8 +13,10 @@ checks multipage TIFF, GIF, animated PNG, animated WebP and PNG metadata.
 All four decoders accept the `[UInt8]` buffer from an encoder or a `Mat`.
 
 `CV.imread(path, dst: &pixels)` passes an existing allocation to OpenCV, which checks
-its size, type and continuity. `CV.imread(path, into: &pixels)` replaces the destination
-with the result of the returning overload and can change shape or type.
+its size, type and continuity. In the 5.1.0 PNG reader, a missing file or broken
+header leaves existing pixels intact. A failure while decoding the pixels clears
+the matrix. `CV.imread(path, into: &pixels)` replaces the destination with the
+result of the returning overload and can change shape or type.
 
 ## Photo
 

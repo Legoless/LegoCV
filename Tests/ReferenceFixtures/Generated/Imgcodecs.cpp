@@ -11,6 +11,34 @@ void same(const Mat &a, const Mat &b) {
   CV_Assert(a.type() == b.type() && a.size() == b.size() && norm(a, b, NORM_INF) == 0);
 }
 
+void damaged(Fixtures &f, const MediaDirectory &dir, const Mat &input, const std::vector<uchar> &png) {
+  const auto path = dir.file("damaged.png");
+  Mat existing = input.clone();
+  imread(path, existing);
+  same(existing, input);
+  std::vector<double> results;
+  // Truncate IHDR, then give the decoder a complete file with a damaged
+  // compressed stream. The time of failure determines whether dst is released.
+  CV_Assert(png.size() > 41 && std::string(png.begin() + 37, png.begin() + 41) == "IDAT");
+  auto corrupt = png;
+  corrupt[41] ^= 64;
+  f.write("imgcodecs/corrupt", Mat(corrupt, true));
+  for (const auto &data : {std::vector<uchar>(png.begin(), png.begin() + 24), corrupt}) {
+    std::ofstream(path, std::ios::binary).write(reinterpret_cast<const char *>(data.data()), data.size());
+    existing = input.clone();
+    imread(path, existing);
+    if (!existing.empty()) same(existing, input);
+    results.push_back(existing.empty());
+    std::vector<int> types;
+    std::vector<Mat> chunks;
+    Mat image = imreadWithMetadata(path, types, chunks, IMREAD_COLOR_BGR);
+    CV_Assert(image.empty() && types.empty() && chunks.empty());
+    image = imdecodeWithMetadata(data, types, chunks, IMREAD_COLOR_BGR);
+    CV_Assert(image.empty() && types.empty() && chunks.empty());
+  }
+  numbers(f, "imgcodecs/damaged", results);
+}
+
 void still(Fixtures &f, const MediaDirectory &dir, const std::string &format, const Mat &input,
            const std::vector<int> &params = {}) {
   const auto name = "imgcodecs/" + format;
@@ -24,6 +52,7 @@ void still(Fixtures &f, const MediaDirectory &dir, const std::string &format, co
   f.write(name + "-encoded", Mat(bytes, true));
   f.write(name, decoded);
   if (format == "png") {
+    damaged(f, dir, input, bytes);
     Mat existing(input.size(), input.type());
     imread(path, existing, IMREAD_COLOR_RGB | IMREAD_IGNORE_ORIENTATION);
     f.write(name + "-rgb", existing);
