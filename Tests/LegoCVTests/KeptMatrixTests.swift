@@ -166,7 +166,6 @@ final class KeptArguments: Sendable {
     let keeper = Keeper()
     try keeper.setState(counting(rows: 2, cols: 2))
     var (first, second) = (try counting(rows: 2, cols: 2), Mat())
-    let before = address(first)
     let result = try first.withOutputHandle { a throws(CVError) in
       try second.withOutputHandle { b throws(CVError) in
         try check(lcvt_keeper_fill(keeper.handle, a))
@@ -177,7 +176,9 @@ final class KeptArguments: Sendable {
     #expect(result == 7)
     _ = try keeper.step()
     #expect(try first.elements() == values && second.elements() == values)
-    #expect(address(first) != before && address(second) != address(first))
+    // The allocator can give a copy the same address as the discarded destination.
+    // Compare the two live results instead.
+    #expect(address(second) != address(first))
     // An error from the inner body leaves both valid.
     #expect(throws: CVError.self) {
       try first.withOutputHandle { a throws(CVError) in
@@ -191,6 +192,21 @@ final class KeptArguments: Sendable {
     #expect(first.isEmpty && second.isEmpty)
     _ = try keeper.step()
     #expect(first.isEmpty)
+  }
+
+  /// An inner call can finish before the outer one writes, even for two results of the same size.
+  @Test func nestedOutputsReuseTheirOwnPixels() throws {
+    let source = try counting(rows: 2, cols: 2, channels: 3)
+    var first = try Mat(rows: 2, cols: 2)
+    var second = try Mat(rows: 2, cols: 2)
+    let (a, b) = (address(first), address(second))
+    try first.withOutputHandle { dst throws(CVError) in
+      try source.convert(.bgrToGray, into: &second)
+      try source.withHandle { src throws(CVError) in try check(lcv_cvt_color(src, dst, LCV_COLOR_BGR_TO_GRAY)) }
+    }
+    #expect(address(first) == a)
+    #expect(address(second) == b)
+    #expect(try first.elements(as: UInt8.self) == second.elements(as: UInt8.self))
   }
 
   @Test func kalmanFilter() throws {

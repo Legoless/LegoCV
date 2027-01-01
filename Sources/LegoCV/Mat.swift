@@ -225,8 +225,9 @@ extension Mat {
   }
 
   /// The handle for a result that replaces this value. OpenCV sees an empty matrix, so the result
-  /// is the same as in a new one. It reuses the pixels if nothing else shares them and it has the
-  /// same number of bytes. So `self` can also be an input: the input keeps the old pixels.
+  /// is the same as in a new one. A destination with at least two dimensions can reuse its entire
+  /// allocation for the same byte count if nothing else shares it. An input keeps its old pixels
+  /// even when `self` is also the destination.
   ///
   /// If `body` throws, this value may be empty, but it is still a valid matrix.
   @safe mutating func withOutputHandle<R>(_ body: (OpaquePointer) throws(CVError) -> R) throws(CVError) -> R {

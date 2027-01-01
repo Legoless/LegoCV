@@ -1,5 +1,6 @@
 #include "Internal.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstring>
 #include <limits>
@@ -338,12 +339,17 @@ size_t lcv_mat_share_count(const lcv_mat *m) noexcept {
 
 namespace {
 
-/// Gives a result the memory that `lcv_mat_begin_output` set aside on this thread, if it has the
-/// same number of bytes. Used only by the headers of outputs, so temporary matrices never get it.
+/// OpenCV sees an empty header, so it cannot keep a scalar, vector or transposed shape instead
+/// of the requested one. Only the matching output may take its old allocation.
 class ReusingAllocator final : public cv::MatAllocator {
  public:
-  /// Owned by the allocator, with a reference count of 0.
-  static thread_local std::vector<cv::UMatData *> spares;
+  struct Spare {
+    // Mat::create passes the header's own fixed-size step array to allocate(). It identifies
+    // the destination even when several outputs are nested and filled in a different order.
+    const size_t *step;
+    cv::Mat pixels;
+  };
+  static thread_local std::vector<Spare> spares;
 
   cv::UMatData *allocate(int dims, const int *sizes, int type, void *data, size_t *step, cv::AccessFlag flags,
                          cv::UMatUsageFlags usage) const override {
@@ -353,10 +359,11 @@ class ReusingAllocator final : public cv::MatAllocator {
         step[i] = bytes;
         bytes *= static_cast<size_t>(sizes[i]);
       }
-      for (auto it = spares.begin(); it != spares.end(); ++it) {
-        if ((*it)->size != bytes) continue;
-        cv::UMatData *u = *it;
-        spares.erase(it);
+      for (auto &spare : spares) {
+        if (spare.step != step || !spare.pixels.u || spare.pixels.u->size != bytes) continue;
+        // Mat::create adds its own reference after allocate() returns.
+        cv::UMatData *u = std::exchange(spare.pixels.u, nullptr);
+        CV_XADD(&u->refcount, -1);
         return u;
       }
     }
@@ -368,43 +375,35 @@ class ReusingAllocator final : public cv::MatAllocator {
   // Not reached: every buffer keeps the allocator that made it.
   void deallocate(cv::UMatData *data) const override { cv::Mat::getDefaultAllocator()->deallocate(data); }
 
-  static const ReusingAllocator &shared() {
-    static const ReusingAllocator *instance = new ReusingAllocator();
+  static ReusingAllocator &shared() {
+    static ReusingAllocator *const instance = new ReusingAllocator();
     return *instance;
   }
 };
-thread_local std::vector<cv::UMatData *> ReusingAllocator::spares;
+thread_local std::vector<ReusingAllocator::Spare> ReusingAllocator::spares;
 
 }  // namespace
 
 lcv_status lcv_mat_begin_output(lcv_mat *m) noexcept {
   return lcv::guard([&] {
     cv::Mat &mat = m->m;
-    if (mat.u && lcv_mat_is_exclusive(m)) {
-      auto &spares = ReusingAllocator::spares;
-      spares.reserve(spares.size() + 1);  // The only step that can fail.
-      cv::UMatData *u = mat.u;
-      mat.u = nullptr;
-      mat = cv::Mat();
-      CV_XADD(&u->refcount, -1);
-      spares.push_back(u);
+    if (mat.dims >= 2 && mat.u && mat.data == mat.u->data && mat.total() * mat.elemSize() == mat.u->size &&
+        lcv_mat_is_exclusive(m)) {
+      auto &allocator = ReusingAllocator::shared();
+      ReusingAllocator::spares.push_back({mat.step.p, std::move(mat)});
+      mat.allocator = &allocator;
     } else {
       mat = cv::Mat();
     }
-    mat.allocator = const_cast<ReusingAllocator *>(&ReusingAllocator::shared());
   });
 }
 
 void lcv_mat_end_output(lcv_mat *m) noexcept {
+  auto &spares = ReusingAllocator::spares;
+  auto it = std::find_if(spares.begin(), spares.end(), [&](const auto &s) { return s.step == m->m.step.p; });
+  if (it == spares.end()) return;
   if (m->m.allocator == &ReusingAllocator::shared()) m->m.allocator = nullptr;
-  for (cv::UMatData *u : ReusingAllocator::spares) {
-    try {
-      u->currAllocator->unmap(u);
-    } catch (...) {
-      // Releasing memory does not throw. If it did, leaking is the safe choice.
-    }
-  }
-  ReusingAllocator::spares.clear();
+  spares.erase(it);  // The saved Mat releases the buffer if the output didn't use it.
 }
 
 // MARK: Properties

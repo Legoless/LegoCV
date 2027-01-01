@@ -105,8 +105,8 @@ lcv_status lcv_mat_make_exclusive(lcv_mat *m) LCV_NOEXCEPT;
 size_t lcv_mat_share_count(const lcv_mat *m) LCV_NOEXCEPT;
 
 /// Prepares `m` to receive a result. OpenCV then sees an empty matrix, so the result has the same
-/// shape, type and values as in a new matrix. If nothing else shares the pixels, a result with the
-/// same number of bytes reuses them. Call `lcv_mat_end_output` on the same thread after the call.
+/// shape, type and values as in a new matrix. A destination of at least two dimensions can reuse
+/// its entire, unshared allocation for the same byte count. End each output on the same thread.
 lcv_status lcv_mat_begin_output(lcv_mat *m) LCV_NOEXCEPT;
 /// Releases the memory that no result reused. Call it even if the operation failed.
 void lcv_mat_end_output(lcv_mat *m) LCV_NOEXCEPT;
