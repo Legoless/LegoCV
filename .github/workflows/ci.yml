@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [feature/opencv-5, master]
   push:
-    branches: [feature/opencv-5, master, feature/22-ci]
+    branches: [feature/opencv-5, master]
   workflow_dispatch:
 
 permissions:
