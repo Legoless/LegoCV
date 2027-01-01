@@ -553,7 +553,7 @@ extension CV {
   ///
   /// See also: thresholdWithMask, adaptiveThreshold, findContours, compare, min, max
   ///
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
+  /// With `.dryrun`, the returned `dst` is empty.
   /// C++: `cv::threshold`
   ///
   /// - Parameters:
@@ -575,7 +575,7 @@ extension CV {
 
   /// Applies a fixed-level threshold to each array element.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// With `.dryrun`, `dst` stays unchanged.
   /// C++: `cv::threshold`
   public static func threshold(
     _ src: Mat,

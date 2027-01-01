@@ -13,6 +13,9 @@ void outputFlags(Fixtures &f) {
   const double level = threshold(input, dst, 0, 143, dry);
   f.write("imgproc/dryRun", dst);
   const double fresh = threshold(input, empty, 0, 143, dry);
+  Mat other = Mat_<short>({1, 3}, {11, -9, 5});
+  threshold(input, other, 0, 143, dry);
+  f.write("imgproc/dryRunOtherSize", other);
   const double partial = thresholdWithMask(input, dst, mask, 29, 151, THRESH_BINARY_INV);
   f.write("imgproc/thresholdMasked", dst);
   const double maskedDry = thresholdWithMask(input, dst, mask, 0, 171, dry);
@@ -25,7 +28,13 @@ void outputFlags(Fixtures &f) {
                                     1, KMEANS_USE_INITIAL_LABELS, centers);
   f.write("core/seededLabels", labels);
   f.write("core/seededCenters", centers);
-  numbers(f, "flags/compactness", {compactness});
+  // One row of two-channel points has five samples too. Reverse the initial cluster numbering.
+  Mat rowLabels = Mat_<int>({1, 5}, {1, 0, 1, 0, 0});
+  const double rowCompactness = kmeans(samples.reshape(2, 1), 2, rowLabels, TermCriteria(TermCriteria::COUNT, 8, 0),
+                                       1, KMEANS_USE_INITIAL_LABELS, centers);
+  f.write("core/seededRowLabels", rowLabels);
+  f.write("core/seededRowCenters", centers);
+  numbers(f, "flags/compactness", {compactness, rowCompactness});
   Mat mean = Mat_<float>({1, 2}, {1.5f, -2}), covariance;
   calcCovarMatrix(samples, covariance, mean, COVAR_ROWS | COVAR_NORMAL | COVAR_USE_AVG, CV_64F);
   f.write("core/seededMean", mean);

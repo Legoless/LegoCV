@@ -11,6 +11,9 @@ import Testing
     let level = try CV.threshold(source, thresh: 0, maxval: 143, type: dry, into: &dst)
     try expect(dst, matches: "imgproc/dryRun")
     let fresh = try CV.threshold(source, thresh: 0, maxval: 143, type: dry)
+    var other = try Mat(rows: 1, cols: 3, elements: [Int16(11), -9, 5])
+    _ = try CV.threshold(source, thresh: 0, maxval: 143, type: dry, into: &other)
+    try expect(other, matches: "imgproc/dryRunOtherSize")
     dst = before
     let partial = try CV.thresholdWithMask(source, dst: &dst, mask: mask, thresh: 29, maxval: 151, type: .binaryInv)
     try expect(dst, matches: "imgproc/thresholdMasked")
@@ -36,8 +39,13 @@ import Testing
     let fit = try CV.kmeans(samples, K: 2, bestLabels: &labels, criteria: criteria, attempts: 1, flags: .useInitialLabels)
     try expect(labels, matches: "core/seededLabels")
     try expect(fit.centers, matches: "core/seededCenters")
+    let row = try samples.reshaped(to: [1, 5], channels: 2)
+    var rowLabels = try Mat(rows: 1, cols: 5, elements: [Int32(1), 0, 1, 0, 0])
+    let reversed = try CV.kmeans(row, K: 2, bestLabels: &rowLabels, criteria: criteria, attempts: 1, flags: .useInitialLabels)
+    try expect(rowLabels, matches: "core/seededRowLabels")
+    try expect(reversed.centers, matches: "core/seededRowCenters")
     // Compactness sums squared Float distances. Fused multiply-add can change their last bit.
-    try expectNumbers([fit.result], "flags/compactness", tolerance: 2e-6)
+    try expectNumbers([fit.result, reversed.result], "flags/compactness", tolerance: 2e-6)
     var mean = try Mat(rows: 1, cols: 2, elements: [Float(1.5), -2])
     let original = mean
     try expect(CV.calcCovarMatrix(samples, mean: &mean, flags: [.rows, .normal, .useAvg]),

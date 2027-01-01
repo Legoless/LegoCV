@@ -8,7 +8,7 @@ import unittest
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 
-from lcvgen import headers, model, source
+from lcvgen import headers, model, source, swift
 
 
 class CoreAndImgprocTests(unittest.TestCase):
@@ -51,3 +51,10 @@ class CoreAndImgprocTests(unittest.TestCase):
         for call in self.api.calls["imgproc"]:
             if call.source.name == "cv.cornerSubPix":
                 self.assertEqual([p.name for p in call.inputs if p.mode == "IO"], ["corners"])
+
+    def test_threshold_documents_both_dry_run_results(self):
+        call = next(c for c in self.api.calls["imgproc"] if c.source.name == "cv.threshold")
+        generated = swift.functions(call)
+        self.assertIn("With `.dryrun`, the returned `dst` is empty.", generated)
+        self.assertIn("With `.dryrun`, `dst` stays unchanged.", generated)
+        self.assertNotIn("outside a mask", generated)

@@ -412,6 +412,8 @@ def _unwritten(call, returned=False):
     updated = " and ".join(f"`{p.swift}`" for p in call.mats if p.unwritten == "updates")
     if not updated:
         return []
+    if call.source.name == "cv.threshold":
+        return ["With `.dryrun`, the returned `dst` is empty." if returned else "With `.dryrun`, `dst` stays unchanged."]
     if returned:
         return [f"Elements of {updated} that OpenCV does not write, for example outside a mask, are 0."]
     return [f"Elements of {updated} that OpenCV does not write, for example outside a mask, keep their content, "
