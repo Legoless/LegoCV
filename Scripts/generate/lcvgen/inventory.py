@@ -92,9 +92,14 @@ def marks(text):
 def check(source, modules, functions, classes):
     """Stops when hdr_parser returned fewer or more declarations than the headers mark."""
     parsed = {}
+    extra = {c.name for c in classes if not c.wrapped}
     for function in functions:
+        if function.owner in extra:
+            continue
         parsed.setdefault(function.header, Counter())["function", function.simple_name] += 1
     for c in classes:
+        if not c.wrapped:
+            continue
         here = parsed.setdefault(c.header, Counter())
         here["class", c.name.rsplit(".", 1)[-1]] += 1
         here.update(("field", p.name) for p in c.properties)

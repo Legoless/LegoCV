@@ -16,6 +16,7 @@
 // modules/core/include/opencv2/core/utility.hpp
 // modules/core/include/opencv2/core/utils/logger.defines.hpp
 // modules/core/include/opencv2/core/utils/logger.hpp
+// modules/flann/include/opencv2/flann/defines.h
 // modules/flann/include/opencv2/flann/miniflann.hpp
 // modules/imgproc/include/opencv2/imgproc.hpp
 // modules/imgproc/include/opencv2/imgproc/bindings.hpp

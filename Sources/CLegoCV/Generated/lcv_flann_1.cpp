@@ -2,6 +2,7 @@
 
 // Declarations and documentation adapted for LegoCV from OpenCV 5.1.0.
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
+// modules/flann/include/opencv2/flann/defines.h
 // modules/flann/include/opencv2/flann/miniflann.hpp
 // Copyright (C) 2000-2008, Intel Corporation, all rights reserved.
 // Copyright (C) 2009, Willow Garage Inc., all rights reserved.
@@ -19,8 +20,247 @@ static_assert(static_cast<int64_t>(cv::flann::FLANN_INDEX_TYPE_64F) == 6);
 static_assert(static_cast<int64_t>(cv::flann::FLANN_INDEX_TYPE_STRING) == 7);
 static_assert(static_cast<int64_t>(cv::flann::FLANN_INDEX_TYPE_BOOL) == 8);
 static_assert(static_cast<int64_t>(cv::flann::FLANN_INDEX_TYPE_ALGORITHM) == 9);
+static_assert(static_cast<int64_t>(cvflann::FLANN_INDEX_LINEAR) == 0);
+static_assert(static_cast<int64_t>(cvflann::FLANN_INDEX_KDTREE) == 1);
+static_assert(static_cast<int64_t>(cvflann::FLANN_INDEX_KMEANS) == 2);
+static_assert(static_cast<int64_t>(cvflann::FLANN_INDEX_COMPOSITE) == 3);
+static_assert(static_cast<int64_t>(cvflann::FLANN_INDEX_KDTREE_SINGLE) == 4);
+static_assert(static_cast<int64_t>(cvflann::FLANN_INDEX_HIERARCHICAL) == 5);
+static_assert(static_cast<int64_t>(cvflann::FLANN_INDEX_LSH) == 6);
+static_assert(static_cast<int64_t>(cvflann::FLANN_INDEX_SAVED) == 254);
+static_assert(static_cast<int64_t>(cvflann::FLANN_INDEX_AUTOTUNED) == 255);
+static_assert(static_cast<int64_t>(cvflann::LINEAR) == 0);
+static_assert(static_cast<int64_t>(cvflann::KDTREE) == 1);
+static_assert(static_cast<int64_t>(cvflann::KMEANS) == 2);
+static_assert(static_cast<int64_t>(cvflann::COMPOSITE) == 3);
+static_assert(static_cast<int64_t>(cvflann::KDTREE_SINGLE) == 4);
+static_assert(static_cast<int64_t>(cvflann::SAVED) == 254);
+static_assert(static_cast<int64_t>(cvflann::AUTOTUNED) == 255);
+static_assert(static_cast<int64_t>(cvflann::FLANN_CENTERS_RANDOM) == 0);
+static_assert(static_cast<int64_t>(cvflann::FLANN_CENTERS_GONZALES) == 1);
+static_assert(static_cast<int64_t>(cvflann::FLANN_CENTERS_KMEANSPP) == 2);
+static_assert(static_cast<int64_t>(cvflann::FLANN_CENTERS_GROUPWISE) == 3);
+static_assert(static_cast<int64_t>(cvflann::CENTERS_RANDOM) == 0);
+static_assert(static_cast<int64_t>(cvflann::CENTERS_GONZALES) == 1);
+static_assert(static_cast<int64_t>(cvflann::CENTERS_KMEANSPP) == 2);
+static_assert(static_cast<int64_t>(cvflann::FLANN_DIST_EUCLIDEAN) == 1);
+static_assert(static_cast<int64_t>(cvflann::FLANN_DIST_L2) == 1);
+static_assert(static_cast<int64_t>(cvflann::FLANN_DIST_MANHATTAN) == 2);
+static_assert(static_cast<int64_t>(cvflann::FLANN_DIST_L1) == 2);
+static_assert(static_cast<int64_t>(cvflann::FLANN_DIST_MINKOWSKI) == 3);
+static_assert(static_cast<int64_t>(cvflann::FLANN_DIST_MAX) == 4);
+static_assert(static_cast<int64_t>(cvflann::FLANN_DIST_HIST_INTERSECT) == 5);
+static_assert(static_cast<int64_t>(cvflann::FLANN_DIST_HELLINGER) == 6);
+static_assert(static_cast<int64_t>(cvflann::FLANN_DIST_CHI_SQUARE) == 7);
+static_assert(static_cast<int64_t>(cvflann::FLANN_DIST_CS) == 7);
+static_assert(static_cast<int64_t>(cvflann::FLANN_DIST_KULLBACK_LEIBLER) == 8);
+static_assert(static_cast<int64_t>(cvflann::FLANN_DIST_KL) == 8);
+static_assert(static_cast<int64_t>(cvflann::FLANN_DIST_HAMMING) == 9);
+static_assert(static_cast<int64_t>(cvflann::FLANN_DIST_DNAMMING) == 10);
+static_assert(static_cast<int64_t>(cvflann::EUCLIDEAN) == 1);
+static_assert(static_cast<int64_t>(cvflann::MANHATTAN) == 2);
+static_assert(static_cast<int64_t>(cvflann::MINKOWSKI) == 3);
+static_assert(static_cast<int64_t>(cvflann::MAX_DIST) == 4);
+static_assert(static_cast<int64_t>(cvflann::HIST_INTERSECT) == 5);
+static_assert(static_cast<int64_t>(cvflann::HELLINGER) == 6);
+static_assert(static_cast<int64_t>(cvflann::CS) == 7);
+static_assert(static_cast<int64_t>(cvflann::KL) == 8);
+static_assert(static_cast<int64_t>(cvflann::KULLBACK_LEIBLER) == 8);
 
+void lcv_flann_flann_IndexParams_free(lcv_flann_flann_IndexParams *instance) noexcept { delete instance; }
 void lcv_flann_flann_Index_free(lcv_flann_flann_Index *instance) noexcept { delete instance; }
+
+lcv_status lcv_flann_flann_IndexParams_new(lcv_flann_flann_IndexParams **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::makePtr<cv::flann::IndexParams>();
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::flann::IndexParams>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_flann_flann_IndexParams_getString(lcv_flann_flann_IndexParams *instance, lcv_array arg_key, lcv_array arg_defaultVal, lcv_array *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::flann::IndexParams>(instance).getString(lcv::in<std::string>(arg_key), lcv::in<std::string>(arg_defaultVal));
+    lcv::Results results;
+    auto out_result = lcv::out<std::string>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_flann_flann_IndexParams_getInt(lcv_flann_flann_IndexParams *instance, lcv_array arg_key, int32_t arg_defaultVal, int32_t *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::flann::IndexParams>(instance).getInt(lcv::in<std::string>(arg_key), arg_defaultVal);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_flann_flann_IndexParams_getDouble(lcv_flann_flann_IndexParams *instance, lcv_array arg_key, double arg_defaultVal, double *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::flann::IndexParams>(instance).getDouble(lcv::in<std::string>(arg_key), arg_defaultVal);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_flann_flann_IndexParams_setString(lcv_flann_flann_IndexParams *instance, lcv_array arg_key, lcv_array arg_value) noexcept {
+  return lcv::guard([&] {
+    lcv::ref<cv::flann::IndexParams>(instance).setString(lcv::in<std::string>(arg_key), lcv::in<std::string>(arg_value));
+  });
+}
+
+lcv_status lcv_flann_flann_IndexParams_setInt(lcv_flann_flann_IndexParams *instance, lcv_array arg_key, int32_t arg_value) noexcept {
+  return lcv::guard([&] {
+    lcv::ref<cv::flann::IndexParams>(instance).setInt(lcv::in<std::string>(arg_key), arg_value);
+  });
+}
+
+lcv_status lcv_flann_flann_IndexParams_setDouble(lcv_flann_flann_IndexParams *instance, lcv_array arg_key, double arg_value) noexcept {
+  return lcv::guard([&] {
+    lcv::ref<cv::flann::IndexParams>(instance).setDouble(lcv::in<std::string>(arg_key), arg_value);
+  });
+}
+
+lcv_status lcv_flann_flann_IndexParams_setFloat(lcv_flann_flann_IndexParams *instance, lcv_array arg_key, float arg_value) noexcept {
+  return lcv::guard([&] {
+    lcv::ref<cv::flann::IndexParams>(instance).setFloat(lcv::in<std::string>(arg_key), arg_value);
+  });
+}
+
+lcv_status lcv_flann_flann_IndexParams_setBool(lcv_flann_flann_IndexParams *instance, lcv_array arg_key, bool arg_value) noexcept {
+  return lcv::guard([&] {
+    lcv::ref<cv::flann::IndexParams>(instance).setBool(lcv::in<std::string>(arg_key), arg_value);
+  });
+}
+
+lcv_status lcv_flann_flann_IndexParams_setAlgorithm(lcv_flann_flann_IndexParams *instance, int32_t arg_value) noexcept {
+  return lcv::guard([&] {
+    lcv::ref<cv::flann::IndexParams>(instance).setAlgorithm(arg_value);
+  });
+}
+
+lcv_status lcv_flann_flann_IndexParams_getAll(lcv_flann_flann_IndexParams *instance, lcv_array *arg_names, lcv_array *arg_types, lcv_array *arg_strValues, lcv_array *arg_numValues) noexcept {
+  return lcv::guard([&] {
+    std::vector<std::string> value_names{};
+    std::vector<cv::flann::FlannIndexType> value_types{};
+    std::vector<std::string> value_strValues{};
+    std::vector<double> value_numValues{};
+    lcv::ref<cv::flann::IndexParams>(instance).getAll(value_names, value_types, value_strValues, value_numValues);
+    lcv::Results results;
+    auto out_arg_names = lcv::out<std::vector<std::string>>(results, value_names);
+    auto out_arg_types = lcv::out<std::vector<cv::flann::FlannIndexType>>(results, value_types);
+    auto out_arg_strValues = lcv::out<std::vector<std::string>>(results, value_strValues);
+    auto out_arg_numValues = lcv::out<std::vector<double>>(results, value_numValues);
+    results.commit();
+    *arg_names = out_arg_names;
+    *arg_types = out_arg_types;
+    *arg_strValues = out_arg_strValues;
+    *arg_numValues = out_arg_numValues;
+  });
+}
+
+lcv_status lcv_flann_flann_KDTreeIndexParams_new(int32_t arg_trees, lcv_flann_flann_IndexParams **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::makePtr<cv::flann::KDTreeIndexParams>(arg_trees);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::flann::KDTreeIndexParams>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_flann_flann_LinearIndexParams_new(lcv_flann_flann_IndexParams **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::makePtr<cv::flann::LinearIndexParams>();
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::flann::LinearIndexParams>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_flann_flann_CompositeIndexParams_new(int32_t arg_trees, int32_t arg_branching, int32_t arg_iterations, int32_t arg_centers_init, float arg_cb_index, lcv_flann_flann_IndexParams **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::makePtr<cv::flann::CompositeIndexParams>(arg_trees, arg_branching, arg_iterations, lcv::in<cvflann::flann_centers_init_t>(arg_centers_init), arg_cb_index);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::flann::CompositeIndexParams>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_flann_flann_AutotunedIndexParams_new(float arg_target_precision, float arg_build_weight, float arg_memory_weight, float arg_sample_fraction, lcv_flann_flann_IndexParams **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::makePtr<cv::flann::AutotunedIndexParams>(arg_target_precision, arg_build_weight, arg_memory_weight, arg_sample_fraction);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::flann::AutotunedIndexParams>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_flann_flann_HierarchicalClusteringIndexParams_new(int32_t arg_branching, int32_t arg_centers_init, int32_t arg_trees, int32_t arg_leaf_size, lcv_flann_flann_IndexParams **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::makePtr<cv::flann::HierarchicalClusteringIndexParams>(arg_branching, lcv::in<cvflann::flann_centers_init_t>(arg_centers_init), arg_trees, arg_leaf_size);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::flann::HierarchicalClusteringIndexParams>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_flann_flann_KMeansIndexParams_new(int32_t arg_branching, int32_t arg_iterations, int32_t arg_centers_init, float arg_cb_index, lcv_flann_flann_IndexParams **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::makePtr<cv::flann::KMeansIndexParams>(arg_branching, arg_iterations, lcv::in<cvflann::flann_centers_init_t>(arg_centers_init), arg_cb_index);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::flann::KMeansIndexParams>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_flann_flann_LshIndexParams_new(int32_t arg_table_number, int32_t arg_key_size, int32_t arg_multi_probe_level, lcv_flann_flann_IndexParams **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::makePtr<cv::flann::LshIndexParams>(arg_table_number, arg_key_size, arg_multi_probe_level);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::flann::LshIndexParams>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_flann_flann_SavedIndexParams_new(lcv_array arg_filename, lcv_flann_flann_IndexParams **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::makePtr<cv::flann::SavedIndexParams>(lcv::in<std::string>(arg_filename));
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::flann::SavedIndexParams>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_flann_flann_SearchParams_new(int32_t arg_checks, float arg_eps, bool arg_sorted, bool arg_explore_all_trees, lcv_flann_flann_IndexParams **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::makePtr<cv::flann::SearchParams>(arg_checks, arg_eps, arg_sorted, arg_explore_all_trees);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::flann::SearchParams>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_flann_flann_SearchParams_new_2(int32_t arg_checks, float arg_eps, bool arg_sorted, lcv_flann_flann_IndexParams **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::makePtr<cv::flann::SearchParams>(arg_checks, arg_eps, arg_sorted);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::flann::SearchParams>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
 
 lcv_status lcv_flann_flann_Index_new(lcv_flann_flann_Index **result) noexcept {
   return lcv::guard([&] {
@@ -32,23 +272,45 @@ lcv_status lcv_flann_flann_Index_new(lcv_flann_flann_Index **result) noexcept {
   });
 }
 
-lcv_status lcv_flann_flann_Index_knnSearch(lcv_flann_flann_Index *instance, const lcv_mat *arg_query, lcv_mat *arg_indices, lcv_mat *arg_dists, int32_t arg_knn) noexcept {
+lcv_status lcv_flann_flann_Index_new_2(const lcv_mat *arg_features, lcv_flann_flann_IndexParams *arg_params, int32_t arg_distType, lcv_flann_flann_Index **result) noexcept {
   return lcv::guard([&] {
-    using namespace cv;
-    using namespace cv::flann;
-    CV_Assert(lcv::SearchIndex<cv::flann::Index>::built(*instance->object));
-    CV_Assert(lcv::mat(arg_query).cols == lcv::SearchIndex<cv::flann::Index>::columns(*instance->object));
-    lcv::ref<cv::flann::Index>(instance).knnSearch(lcv::mat(arg_query), arg_indices->m, arg_dists->m, arg_knn, SearchParams());
+    CV_Assert(!lcv::mat(arg_features).empty());
+    CV_Assert(lcv::flannFeatures(lcv::mat(arg_features)));
+    auto returned = cv::makePtr<cv::flann::Index>(lcv::mat(arg_features), lcv::ref<cv::flann::IndexParams>(arg_params), lcv::in<cvflann::flann_distance_t>(arg_distType));
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::flann::Index>>(results, returned);
+    results.commit();
+    *result = out_result;
   });
 }
 
-lcv_status lcv_flann_flann_Index_radiusSearch(lcv_flann_flann_Index *instance, const lcv_mat *arg_query, lcv_mat *arg_indices, lcv_mat *arg_dists, double arg_radius, int32_t arg_maxResults, int32_t *result) noexcept {
+lcv_status lcv_flann_flann_Index_build(lcv_flann_flann_Index *instance, const lcv_mat *arg_features, lcv_flann_flann_IndexParams *arg_params, int32_t arg_distType) noexcept {
+  return lcv::guard([&] {
+    CV_Assert(!lcv::mat(arg_features).empty());
+    CV_Assert(lcv::flannFeatures(lcv::mat(arg_features)));
+    lcv::ref<cv::flann::Index>(instance).build(lcv::mat(arg_features), lcv::ref<cv::flann::IndexParams>(arg_params), lcv::in<cvflann::flann_distance_t>(arg_distType));
+  });
+}
+
+lcv_status lcv_flann_flann_Index_knnSearch(lcv_flann_flann_Index *instance, const lcv_mat *arg_query, lcv_mat *arg_indices, lcv_mat *arg_dists, int32_t arg_knn, lcv_flann_flann_IndexParams *arg_params) noexcept {
   return lcv::guard([&] {
     using namespace cv;
     using namespace cv::flann;
     CV_Assert(lcv::SearchIndex<cv::flann::Index>::built(*instance->object));
+    CV_Assert(arg_knn > 0);
     CV_Assert(lcv::mat(arg_query).cols == lcv::SearchIndex<cv::flann::Index>::columns(*instance->object));
-    auto returned = lcv::ref<cv::flann::Index>(instance).radiusSearch(lcv::mat(arg_query), arg_indices->m, arg_dists->m, arg_radius, arg_maxResults, SearchParams());
+    lcv::ref<cv::flann::Index>(instance).knnSearch(lcv::mat(arg_query), arg_indices->m, arg_dists->m, arg_knn, (arg_params ? lcv::ref<cv::flann::SearchParams>(arg_params) : static_cast<const cv::flann::SearchParams &>(SearchParams())));
+  });
+}
+
+lcv_status lcv_flann_flann_Index_radiusSearch(lcv_flann_flann_Index *instance, const lcv_mat *arg_query, lcv_mat *arg_indices, lcv_mat *arg_dists, double arg_radius, int32_t arg_maxResults, lcv_flann_flann_IndexParams *arg_params, int32_t *result) noexcept {
+  return lcv::guard([&] {
+    using namespace cv;
+    using namespace cv::flann;
+    CV_Assert(lcv::SearchIndex<cv::flann::Index>::built(*instance->object));
+    CV_Assert(lcv::mat(arg_query).rows == 1);
+    CV_Assert(lcv::mat(arg_query).cols == lcv::SearchIndex<cv::flann::Index>::columns(*instance->object));
+    auto returned = lcv::ref<cv::flann::Index>(instance).radiusSearch(lcv::mat(arg_query), arg_indices->m, arg_dists->m, arg_radius, arg_maxResults, (arg_params ? lcv::ref<cv::flann::SearchParams>(arg_params) : static_cast<const cv::flann::SearchParams &>(SearchParams())));
     auto out_result = returned;
     *result = out_result;
   });
@@ -63,6 +325,7 @@ lcv_status lcv_flann_flann_Index_save(lcv_flann_flann_Index *instance, lcv_array
 
 lcv_status lcv_flann_flann_Index_load(lcv_flann_flann_Index *instance, const lcv_mat *arg_features, lcv_array arg_filename, bool *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::flannFeatures(lcv::mat(arg_features)));
     auto returned = lcv::ref<cv::flann::Index>(instance).load(lcv::mat(arg_features), lcv::in<std::string>(arg_filename));
     auto out_result = returned;
     *result = out_result;
@@ -72,5 +335,25 @@ lcv_status lcv_flann_flann_Index_load(lcv_flann_flann_Index *instance, const lcv
 lcv_status lcv_flann_flann_Index_release(lcv_flann_flann_Index *instance) noexcept {
   return lcv::guard([&] {
     lcv::ref<cv::flann::Index>(instance).release();
+  });
+}
+
+lcv_status lcv_flann_flann_Index_getDistance(lcv_flann_flann_Index *instance, int32_t *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::flann::Index>(instance).getDistance();
+    lcv::Results results;
+    auto out_result = lcv::out<cvflann::flann_distance_t>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_flann_flann_Index_getAlgorithm(lcv_flann_flann_Index *instance, int32_t *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::flann::Index>(instance).getAlgorithm();
+    lcv::Results results;
+    auto out_result = lcv::out<cvflann::flann_algorithm_t>(results, returned);
+    results.commit();
+    *result = out_result;
   });
 }

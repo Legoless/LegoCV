@@ -1,0 +1,83 @@
+"""Contracts for the feature, FLANN and object detection bindings."""
+
+from pathlib import Path
+import sys
+import unittest
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE))
+
+from lcvgen import cpp, headers, model, source, swift
+
+
+class FeatureTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        pin = source.Pin()
+        src = source.find_source(pin)
+        parsed = headers.Headers(source.load_header_parser(src), src, pin, pin.modules, source.module_headers)
+        cls.api = model.Model(parsed, model.Overrides(HERE / "overrides"), pin.modules)
+
+    def test_flann_index_can_be_built_and_configured(self):
+        missing = [i.name for i in self.api.items if i.module == "flann" and i.state != "available"]
+        self.assertEqual(missing, [])
+        params = self.api.classes["cv.flann.IndexParams"]
+        self.assertEqual({c.name for c in params.functions if not c.constructor},
+                         {"getString", "getInt", "getDouble", "setString", "setInt", "setFloat", "setDouble",
+                          "setBool", "setAlgorithm", "getAll"})
+        for name in ("LinearIndex", "KDTreeIndex", "CompositeIndex", "KMeansIndex", "HierarchicalClusteringIndex",
+                     "LshIndex", "AutotunedIndex", "SavedIndex", "Search"):
+            info = self.api.classes["cv.flann." + name + "Params"]
+            self.assertIs(info.base, params)
+            self.assertEqual(sum(c.constructor for c in info.functions), 2 if name == "Search" else 1)
+        index = self.api.classes["cv.flann.Index"]
+        build = next(c for c in index.functions if c.name == "build")
+        self.assertIn("params: CV.flann.IndexParams", swift.functions(build))
+        self.assertIn("distType: CV.flann.Distance = .l2", swift.functions(build))
+        for name in ("knnSearch", "radiusSearch"):
+            call = next(c for c in index.functions if c.name == name)
+            self.assertIn("params: CV.flann.SearchParams? = nil", swift.functions(call))
+            self.assertIn("static_cast<const cv::flann::SearchParams &>(SearchParams())", cpp.function(call))
+        matcher = next(c for c in self.api.classes["cv.FlannBasedMatcher"].functions if c.constructor)
+        self.assertEqual([p.swift_type for p in matcher.inputs], ["CV.flann.IndexParams?", "CV.flann.SearchParams?"])
+        self.assertIn("makePtr<flann::KDTreeIndexParams>()", cpp.function(matcher))
+
+    def test_flann_enums_come_from_the_header(self):
+        for name, swift_name, constant in (("algorithm", "Algorithm", "FLANN_INDEX_LINEAR"),
+                                           ("distance", "Distance", "FLANN_DIST_MANHATTAN"),
+                                           ("centers_init", "CentersInit", "FLANN_CENTERS_RANDOM")):
+            enum = self.api.enums["cvflann.flann_" + name + "_t"]
+            self.assertEqual(enum.swift, "CV.flann." + swift_name)
+            self.assertIn(constant, enum.by_constant)
+            self.assertIn("cvflann::" + constant, cpp.definitions(self.api, "flann"))
+            self.assertFalse(enum.options)
+
+    def test_flann_notice_ends_at_the_licence(self):
+        from lcvgen import notices
+        pin = source.Pin()
+        notice = notices.Notices(source.find_source(pin), pin, self.api).full()
+        self.assertIn("modules/flann/include/opencv2/flann/defines.h", notice)
+        self.assertIn("Software License Agreement (BSD License)", notice)
+        self.assertNotIn("OPENCV_FLANN_DEFINES_H_", notice)
+        self.assertNotIn("@cs.ubc.ca", notice)
+
+    def test_flann_rejects_empty_inputs_before_searching(self):
+        for call in self.api.classes["cv.flann.Index"].functions:
+            if call.name == "build" or (call.constructor and call.inputs):
+                self.assertIn("!lcv::mat(arg_features).empty()", call.checks)
+            if call.name == "knnSearch":
+                self.assertIn("arg_knn > 0", call.checks)
+            if call.name == "radiusSearch":
+                self.assertIn("lcv::mat(arg_query).rows == 1", call.checks)
+
+    def test_short_binary_descriptors_are_rejected_on_every_flann_training_path(self):
+        for module, name, args in (
+            ("flann", "cv.flann.Index", ("features",)),
+            ("features", "cv.DescriptorMatcher", ("trainDescriptors", "descriptors")),
+        ):
+            checked = []
+            for call in self.api.classes[name].functions:
+                if any(p.name in args for p in call.inputs):
+                    self.assertIn("flannFeatures", cpp.function(call), call.name)
+                    checked.append(call.name)
+            self.assertEqual(len(checked), 3 if module == "flann" else 4)

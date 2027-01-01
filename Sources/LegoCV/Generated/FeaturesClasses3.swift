@@ -397,9 +397,16 @@ internal import CLegoCV
 @safe public final class FlannBasedMatcher: DescriptorMatcher {
 
   /// C++: `cv::FlannBasedMatcher::FlannBasedMatcher`
-  public convenience init() throws(OpenCVError) {
+  public convenience init(
+    indexParams: CV.flann.IndexParams? = nil,
+    searchParams: CV.flann.SearchParams? = nil
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_indexParams = unsafe indexParams?.lower(&_arena)
+    let _arg_searchParams = unsafe searchParams?.lower(&_arena)
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_features_FlannBasedMatcher_new(&_result))
+    try unsafe check(lcv_features_FlannBasedMatcher_new(_arg_indexParams, _arg_searchParams, &_result))
     unsafe self.init(adopting: _result!)
   }
 

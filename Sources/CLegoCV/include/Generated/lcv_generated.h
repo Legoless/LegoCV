@@ -16,6 +16,7 @@
 // modules/core/include/opencv2/core/utility.hpp
 // modules/core/include/opencv2/core/utils/logger.defines.hpp
 // modules/core/include/opencv2/core/utils/logger.hpp
+// modules/flann/include/opencv2/flann/defines.h
 // modules/flann/include/opencv2/flann/miniflann.hpp
 // modules/imgproc/include/opencv2/imgproc.hpp
 // modules/imgproc/include/opencv2/imgproc/bindings.hpp
@@ -119,6 +120,8 @@ typedef struct lcv_dnn_dnn_Tokenizer lcv_dnn_dnn_Tokenizer;
 void lcv_dnn_dnn_Tokenizer_free(lcv_dnn_dnn_Tokenizer *instance) LCV_NOEXCEPT;
 typedef struct lcv_features_ANNIndex lcv_features_ANNIndex;
 void lcv_features_ANNIndex_free(lcv_features_ANNIndex *instance) LCV_NOEXCEPT;
+typedef struct lcv_flann_flann_IndexParams lcv_flann_flann_IndexParams;
+void lcv_flann_flann_IndexParams_free(lcv_flann_flann_IndexParams *instance) LCV_NOEXCEPT;
 typedef struct lcv_flann_flann_Index lcv_flann_flann_Index;
 void lcv_flann_flann_Index_free(lcv_flann_flann_Index *instance) LCV_NOEXCEPT;
 typedef struct lcv_geometry_Subdiv2D lcv_geometry_Subdiv2D;
@@ -1132,12 +1135,37 @@ lcv_status lcv_core_Algorithm_getDefaultName(lcv_core_Algorithm *instance, lcv_a
 
 // MARK: flann
 
+lcv_status lcv_flann_flann_IndexParams_new(lcv_flann_flann_IndexParams **result) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_IndexParams_getString(lcv_flann_flann_IndexParams *instance, lcv_array arg_key, lcv_array arg_defaultVal, lcv_array *result) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_IndexParams_getInt(lcv_flann_flann_IndexParams *instance, lcv_array arg_key, int32_t arg_defaultVal, int32_t *result) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_IndexParams_getDouble(lcv_flann_flann_IndexParams *instance, lcv_array arg_key, double arg_defaultVal, double *result) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_IndexParams_setString(lcv_flann_flann_IndexParams *instance, lcv_array arg_key, lcv_array arg_value) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_IndexParams_setInt(lcv_flann_flann_IndexParams *instance, lcv_array arg_key, int32_t arg_value) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_IndexParams_setDouble(lcv_flann_flann_IndexParams *instance, lcv_array arg_key, double arg_value) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_IndexParams_setFloat(lcv_flann_flann_IndexParams *instance, lcv_array arg_key, float arg_value) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_IndexParams_setBool(lcv_flann_flann_IndexParams *instance, lcv_array arg_key, bool arg_value) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_IndexParams_setAlgorithm(lcv_flann_flann_IndexParams *instance, int32_t arg_value) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_IndexParams_getAll(lcv_flann_flann_IndexParams *instance, lcv_array *arg_names, lcv_array *arg_types, lcv_array *arg_strValues, lcv_array *arg_numValues) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_KDTreeIndexParams_new(int32_t arg_trees, lcv_flann_flann_IndexParams **result) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_LinearIndexParams_new(lcv_flann_flann_IndexParams **result) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_CompositeIndexParams_new(int32_t arg_trees, int32_t arg_branching, int32_t arg_iterations, int32_t arg_centers_init, float arg_cb_index, lcv_flann_flann_IndexParams **result) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_AutotunedIndexParams_new(float arg_target_precision, float arg_build_weight, float arg_memory_weight, float arg_sample_fraction, lcv_flann_flann_IndexParams **result) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_HierarchicalClusteringIndexParams_new(int32_t arg_branching, int32_t arg_centers_init, int32_t arg_trees, int32_t arg_leaf_size, lcv_flann_flann_IndexParams **result) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_KMeansIndexParams_new(int32_t arg_branching, int32_t arg_iterations, int32_t arg_centers_init, float arg_cb_index, lcv_flann_flann_IndexParams **result) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_LshIndexParams_new(int32_t arg_table_number, int32_t arg_key_size, int32_t arg_multi_probe_level, lcv_flann_flann_IndexParams **result) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_SavedIndexParams_new(lcv_array arg_filename, lcv_flann_flann_IndexParams **result) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_SearchParams_new(int32_t arg_checks, float arg_eps, bool arg_sorted, bool arg_explore_all_trees, lcv_flann_flann_IndexParams **result) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_SearchParams_new_2(int32_t arg_checks, float arg_eps, bool arg_sorted, lcv_flann_flann_IndexParams **result) LCV_NOEXCEPT;
 lcv_status lcv_flann_flann_Index_new(lcv_flann_flann_Index **result) LCV_NOEXCEPT;
-lcv_status lcv_flann_flann_Index_knnSearch(lcv_flann_flann_Index *instance, const lcv_mat *arg_query, lcv_mat *arg_indices, lcv_mat *arg_dists, int32_t arg_knn) LCV_NOEXCEPT;
-lcv_status lcv_flann_flann_Index_radiusSearch(lcv_flann_flann_Index *instance, const lcv_mat *arg_query, lcv_mat *arg_indices, lcv_mat *arg_dists, double arg_radius, int32_t arg_maxResults, int32_t *result) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_Index_new_2(const lcv_mat *arg_features, lcv_flann_flann_IndexParams *arg_params, int32_t arg_distType, lcv_flann_flann_Index **result) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_Index_build(lcv_flann_flann_Index *instance, const lcv_mat *arg_features, lcv_flann_flann_IndexParams *arg_params, int32_t arg_distType) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_Index_knnSearch(lcv_flann_flann_Index *instance, const lcv_mat *arg_query, lcv_mat *arg_indices, lcv_mat *arg_dists, int32_t arg_knn, lcv_flann_flann_IndexParams *arg_params) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_Index_radiusSearch(lcv_flann_flann_Index *instance, const lcv_mat *arg_query, lcv_mat *arg_indices, lcv_mat *arg_dists, double arg_radius, int32_t arg_maxResults, lcv_flann_flann_IndexParams *arg_params, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_flann_flann_Index_save(lcv_flann_flann_Index *instance, lcv_array arg_filename) LCV_NOEXCEPT;
 lcv_status lcv_flann_flann_Index_load(lcv_flann_flann_Index *instance, const lcv_mat *arg_features, lcv_array arg_filename, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_flann_flann_Index_release(lcv_flann_flann_Index *instance) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_Index_getDistance(lcv_flann_flann_Index *instance, int32_t *result) LCV_NOEXCEPT;
+lcv_status lcv_flann_flann_Index_getAlgorithm(lcv_flann_flann_Index *instance, int32_t *result) LCV_NOEXCEPT;
 
 // MARK: imgproc
 
@@ -1564,7 +1592,7 @@ lcv_status lcv_features_DescriptorMatcher_create_2(int32_t arg_matcherType, lcv_
 lcv_status lcv_features_DescriptorMatcher_write_2(lcv_core_Algorithm *instance, lcv_core_FileStorage *arg_fs, lcv_array arg_name) LCV_NOEXCEPT;
 lcv_status lcv_features_BFMatcher_new(int32_t arg_normType, bool arg_crossCheck, lcv_core_Algorithm **result) LCV_NOEXCEPT;
 lcv_status lcv_features_BFMatcher_create(int32_t arg_normType, bool arg_crossCheck, lcv_core_Algorithm **result) LCV_NOEXCEPT;
-lcv_status lcv_features_FlannBasedMatcher_new(lcv_core_Algorithm **result) LCV_NOEXCEPT;
+lcv_status lcv_features_FlannBasedMatcher_new(lcv_flann_flann_IndexParams *arg_indexParams, lcv_flann_flann_IndexParams *arg_searchParams, lcv_core_Algorithm **result) LCV_NOEXCEPT;
 lcv_status lcv_features_FlannBasedMatcher_create(lcv_core_Algorithm **result) LCV_NOEXCEPT;
 lcv_status lcv_features_LightGlueMatcher_create(lcv_array arg_modelPath, float arg_scoreThreshold, int32_t arg_backend, int32_t arg_target, int32_t arg_type, lcv_core_Algorithm **result) LCV_NOEXCEPT;
 lcv_status lcv_features_LightGlueMatcher_create_2(lcv_array arg_modelData, float arg_scoreThreshold, int32_t arg_backend, int32_t arg_target, int32_t arg_type, lcv_core_Algorithm **result) LCV_NOEXCEPT;

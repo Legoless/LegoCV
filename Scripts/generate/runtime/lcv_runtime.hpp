@@ -171,6 +171,17 @@ inline bool matchesFit(const std::vector<cv::DMatch> &, const std::vector<char> 
 /// Whether a file can be created. A cv::ANNIndex that failed to do so crashes when it is used again.
 inline bool writable(const std::string &path) { return std::ofstream(path, std::ios::app).good(); }
 
+/// OpenCV 5.1 LSH reads a whole word even for shorter keys. The NEON
+/// Hamming loop reads 16-byte blocks without a scalar tail.
+inline bool flannFeatures(const cv::Mat &features) {
+  if (features.empty() || features.type() != CV_8U) return true;
+#if defined(__ARM_NEON)
+  return features.cols % 16 == 0;
+#else
+  return size_t(features.cols) >= sizeof(size_t);
+#endif
+}
+
 /// What cv::flann::Index keeps in protected members. A search needs an index and queries of its width.
 template <class Index> struct SearchIndex : Index {
   static bool built(const Index &object) { return object.*&SearchIndex::index; }

@@ -273,6 +273,9 @@ def _argument(p, declared, before, outputs):
     if p.fallback is not None:
         value = _input(t, name if t.kind in ("pointer", "object") else "*" + name)
         fallback = f"{t.cpp}({p.fallback})" if t.kind == "pointer" else p.fallback
+        if t.kind == "object":
+            # Keep both operands as references. SearchParams cannot be copied.
+            fallback = f"static_cast<const {t.cpp} &>({fallback})"
         value = f"({name} ? {value} : {fallback})"
     elif p.nullable and t.cpp == "cv::Mat":
         value = f"lcv::matOrEmpty({name})"

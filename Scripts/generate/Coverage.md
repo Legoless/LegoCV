@@ -10,7 +10,7 @@ Availability measures the generated surface. It does not measure runtime test co
 | Module | Calls | Classes | Enums | Available | Excluded | Missing | Parsed |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | core | 322 | 12 | 29 | 363 | 259 | 0 | 622 |
-| flann | 6 | 1 | 1 | 8 | 0 | 4 | 12 |
+| flann | 31 | 11 | 4 | 46 | 0 | 0 | 46 |
 | imgproc | 171 | 7 | 30 | 208 | 0 | 0 | 208 |
 | geometry | 106 | 3 | 17 | 126 | 0 | 0 | 126 |
 | features | 173 | 18 | 8 | 199 | 0 | 0 | 199 |
@@ -24,12 +24,14 @@ Availability measures the generated surface. It does not measure runtime test co
 | photo | 120 | 15 | 10 | 145 | 3 | 0 | 148 |
 | video | 148 | 20 | 4 | 172 | 0 | 0 | 172 |
 | stitching | 156 | 39 | 9 | 204 | 3 | 0 | 207 |
-| **Total** | **1824** | **169** | **209** | **2202** | **290** | **13** | **2505** |
+| **Total** | **1849** | **179** | **212** | **2240** | **290** | **9** | **2539** |
 
 ## What the parser sees
 
 The input is OpenCV’s wrapped public C++ headers, with the binding header filters in
-`lcvgen/source.py`. Desktop windows (`highgui`) are outside the configured modules.
+`lcvgen/source.py`. FLANN also includes the ten public parameter classes, their constructors
+and methods and the three enums used by the index and its parameters. These lack wrapper marks.
+Desktop windows (`highgui`) are outside the configured modules.
 Private interfaces, implementation headers, backend details and the legacy headers are
 outside this inventory. Public CUDA declarations and the `ptcloud` window API are
 listed below even though the builds omit them.
@@ -369,15 +371,7 @@ Each enum counts once in the table above regardless of how many constants it has
 | dnn | `cv.dnn.TextDetectionModel.detectTextRectangles(Mat frame, vector_RotatedRect detections)` | in Swift it is the same call as cv.dnn.TextDetectionModel.detectTextRectangles(Mat frame, vector_RotatedRect detections, vector_float confidences) |
 | dnn | `cv.dnn.blobFromImageWithParams(Mat image, Mat blob, Image2BlobParams param)` | in Swift it is the same call as cv.dnn.blobFromImageWithParams(Mat image, Image2BlobParams param) |
 | dnn | `cv.dnn.blobFromImagesWithParams(vector_Mat images, Mat blob, Image2BlobParams param)` | in Swift it is the same call as cv.dnn.blobFromImagesWithParams(vector_Mat images, Image2BlobParams param) |
-| flann | `cv.flann.Index.Index(Mat features, IndexParams params, cvflann_flann_distance_t distType)` | the type IndexParams |
-| flann | `cv.flann.Index.build(Mat features, IndexParams params, cvflann_flann_distance_t distType)` | the type IndexParams |
-| flann | `cv.flann.Index.getAlgorithm()` | the type cvflann_flann_algorithm_t |
-| flann | `cv.flann.Index.getDistance()` | the type cvflann_flann_distance_t |
 
 ## Arguments left at their C++ defaults
 
 - core — `cv.randShuffle` uses the default `0` for `rng` (RNG*)
-- features — `cv.FlannBasedMatcher.FlannBasedMatcher` has no argument `indexParams`: the type Ptr_flann_IndexParams
-- features — `cv.FlannBasedMatcher.FlannBasedMatcher` has no argument `searchParams`: the type Ptr_flann_SearchParams
-- flann — `cv.flann.Index.knnSearch` has no argument `params`: the type SearchParams
-- flann — `cv.flann.Index.radiusSearch` has no argument `params`: the type SearchParams

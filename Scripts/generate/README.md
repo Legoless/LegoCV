@@ -60,7 +60,11 @@ returned anything else, and every declaration it returned is generated or listed
   Qualify the constant by scope when names repeat. Several groups can share an option set.
   `combined` adds the constants of one enum to another when OpenCV takes both in one argument.
   When only C++ can compute a default, nil requests that expression in the wrapper.
-- DNN layer parameters, FLANN parameter objects and callbacks such as IStreamReader
+- OpenCV ships FLANN’s parameter classes without wrapper marks. The parser reads their
+  public methods and constructors from `miniflann.hpp`, plus the distance, algorithm
+  and center initialization enums from `defines.h`. These add 21 calls, 10 classes
+  and 3 enums to the wrapped inventory above.
+- DNN layer parameters and callbacks such as IStreamReader
   need additional handling. [Coverage.md](Coverage.md) lists the exact omissions and their
   reasons. The 39 OpenCV binding-test helpers in core are internal to the test suite.
 

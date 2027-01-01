@@ -2,11 +2,315 @@
 
 // Declarations and documentation adapted for LegoCV from OpenCV 5.1.0.
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
+// modules/flann/include/opencv2/flann/defines.h
 // modules/flann/include/opencv2/flann/miniflann.hpp
 // Copyright (C) 2000-2008, Intel Corporation, all rights reserved.
 // Copyright (C) 2009, Willow Garage Inc., all rights reserved.
 
 internal import CLegoCV
+
+extension CV.flann {
+  /// C++: `cv::flann::IndexParams`
+  @safe public class IndexParams: @unsafe Bridged {
+    let handle: OpaquePointer
+    required init(adopting handle: OpaquePointer) { unsafe self.handle = handle }
+    // A subclass that implements only the initializer above does not inherit the public ones. Those
+    // would make a C++ object of this class.
+    init(notInherited handle: OpaquePointer) { unsafe self.handle = handle }
+    deinit { unsafe lcv_flann_flann_IndexParams_free(handle) }
+
+    func lower(_ arena: inout Arena) -> OpaquePointer? {
+      arena.keep(self)
+      return unsafe handle
+    }
+    static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
+
+    /// C++: `cv::flann::IndexParams::IndexParams`
+    public convenience init() throws(OpenCVError) {
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_flann_flann_IndexParams_new(&_result))
+      unsafe self.init(adopting: _result!)
+    }
+
+    /// C++: `cv::flann::IndexParams::getString`
+    public func getString(_ key: String, defaultVal: String = "") throws(OpenCVError) -> String {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_key = try unsafe _arena.lower(key)
+      let _arg_defaultVal = try unsafe _arena.lower(defaultVal)
+      var _result = unsafe lcv_array()
+      try unsafe check(lcv_flann_flann_IndexParams_getString(_instance, _arg_key, _arg_defaultVal, &_result))
+      return try unsafe String.lift(_result)
+    }
+
+    /// C++: `cv::flann::IndexParams::getInt`
+    public func getInt(_ key: String, defaultVal: Int = -1) throws(OpenCVError) -> Int {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_key = try unsafe _arena.lower(key)
+      let _arg_defaultVal = try defaultVal.c
+      var _result = Int32()
+      try unsafe check(lcv_flann_flann_IndexParams_getInt(_instance, _arg_key, _arg_defaultVal, &_result))
+      return Int(_result)
+    }
+
+    /// C++: `cv::flann::IndexParams::getDouble`
+    public func getDouble(_ key: String, defaultVal: Double = -1) throws(OpenCVError) -> Double {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_key = try unsafe _arena.lower(key)
+      var _result = Double()
+      try unsafe check(lcv_flann_flann_IndexParams_getDouble(_instance, _arg_key, defaultVal, &_result))
+      return _result
+    }
+
+    /// C++: `cv::flann::IndexParams::setString`
+    public func setString(_ key: String, value: String) throws(OpenCVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_key = try unsafe _arena.lower(key)
+      let _arg_value = try unsafe _arena.lower(value)
+      try unsafe check(lcv_flann_flann_IndexParams_setString(_instance, _arg_key, _arg_value))
+    }
+
+    /// C++: `cv::flann::IndexParams::setInt`
+    public func setInt(_ key: String, value: Int) throws(OpenCVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_key = try unsafe _arena.lower(key)
+      let _arg_value = try value.c
+      try unsafe check(lcv_flann_flann_IndexParams_setInt(_instance, _arg_key, _arg_value))
+    }
+
+    /// C++: `cv::flann::IndexParams::setDouble`
+    public func setDouble(_ key: String, value: Double) throws(OpenCVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_key = try unsafe _arena.lower(key)
+      try unsafe check(lcv_flann_flann_IndexParams_setDouble(_instance, _arg_key, value))
+    }
+
+    /// C++: `cv::flann::IndexParams::setFloat`
+    public func setFloat(_ key: String, value: Float) throws(OpenCVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_key = try unsafe _arena.lower(key)
+      try unsafe check(lcv_flann_flann_IndexParams_setFloat(_instance, _arg_key, value))
+    }
+
+    /// C++: `cv::flann::IndexParams::setBool`
+    public func setBool(_ key: String, value: Bool) throws(OpenCVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_key = try unsafe _arena.lower(key)
+      try unsafe check(lcv_flann_flann_IndexParams_setBool(_instance, _arg_key, value))
+    }
+
+    /// C++: `cv::flann::IndexParams::setAlgorithm`
+    public func setAlgorithm(_ value: CV.flann.Algorithm) throws(OpenCVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_value = try value.c
+      try unsafe check(lcv_flann_flann_IndexParams_setAlgorithm(_instance, _arg_value))
+    }
+
+    /// C++: `cv::flann::IndexParams::getAll`
+    public func getAll() throws(OpenCVError) -> (names: [String], types: [CV.flann.FlannIndexType], strValues: [String], numValues: [Double]) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      var _arg_names = unsafe lcv_array()
+      var _arg_types = unsafe lcv_array()
+      var _arg_strValues = unsafe lcv_array()
+      var _arg_numValues = unsafe lcv_array()
+      try unsafe check(lcv_flann_flann_IndexParams_getAll(_instance, &_arg_names, &_arg_types, &_arg_strValues, &_arg_numValues))
+      return (names: try unsafe [String].lift(_arg_names), types: try unsafe [CV.flann.FlannIndexType].lift(_arg_types), strValues: try unsafe [String].lift(_arg_strValues), numValues: try unsafe [Double].lift(_arg_numValues))
+    }
+  }
+}
+
+extension CV.flann {
+  /// C++: `cv::flann::KDTreeIndexParams`
+  @safe public final class KDTreeIndexParams: CV.flann.IndexParams {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
+
+    /// C++: `cv::flann::KDTreeIndexParams::KDTreeIndexParams`
+    public convenience init(trees: Int = 4) throws(OpenCVError) {
+      let _arg_trees = try trees.c
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_flann_flann_KDTreeIndexParams_new(_arg_trees, &_result))
+      unsafe self.init(adopting: _result!)
+    }
+  }
+}
+
+extension CV.flann {
+  /// C++: `cv::flann::LinearIndexParams`
+  @safe public final class LinearIndexParams: CV.flann.IndexParams {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
+
+    /// C++: `cv::flann::LinearIndexParams::LinearIndexParams`
+    public convenience init() throws(OpenCVError) {
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_flann_flann_LinearIndexParams_new(&_result))
+      unsafe self.init(adopting: _result!)
+    }
+  }
+}
+
+extension CV.flann {
+  /// C++: `cv::flann::CompositeIndexParams`
+  @safe public final class CompositeIndexParams: CV.flann.IndexParams {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
+
+    /// C++: `cv::flann::CompositeIndexParams::CompositeIndexParams`
+    public convenience init(
+      trees: Int = 4,
+      branching: Int = 32,
+      iterations: Int = 11,
+      centersInit: CV.flann.CentersInit = .random,
+      cbIndex: Float = 0.2
+    ) throws(OpenCVError) {
+      let _arg_trees = try trees.c
+      let _arg_branching = try branching.c
+      let _arg_iterations = try iterations.c
+      let _arg_centersInit = try centersInit.c
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_flann_flann_CompositeIndexParams_new(_arg_trees, _arg_branching, _arg_iterations, _arg_centersInit, cbIndex, &_result))
+      unsafe self.init(adopting: _result!)
+    }
+  }
+}
+
+extension CV.flann {
+  /// C++: `cv::flann::AutotunedIndexParams`
+  @safe public final class AutotunedIndexParams: CV.flann.IndexParams {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
+
+    /// C++: `cv::flann::AutotunedIndexParams::AutotunedIndexParams`
+    public convenience init(
+      targetPrecision: Float = 0.8,
+      buildWeight: Float = 0.01,
+      memoryWeight: Float = 0,
+      sampleFraction: Float = 0.1
+    ) throws(OpenCVError) {
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_flann_flann_AutotunedIndexParams_new(targetPrecision, buildWeight, memoryWeight, sampleFraction, &_result))
+      unsafe self.init(adopting: _result!)
+    }
+  }
+}
+
+extension CV.flann {
+  /// C++: `cv::flann::HierarchicalClusteringIndexParams`
+  @safe public final class HierarchicalClusteringIndexParams: CV.flann.IndexParams {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
+
+    /// C++: `cv::flann::HierarchicalClusteringIndexParams::HierarchicalClusteringIndexParams`
+    public convenience init(
+      branching: Int = 32,
+      centersInit: CV.flann.CentersInit = .random,
+      trees: Int = 4,
+      leafSize: Int = 100
+    ) throws(OpenCVError) {
+      let _arg_branching = try branching.c
+      let _arg_centersInit = try centersInit.c
+      let _arg_trees = try trees.c
+      let _arg_leafSize = try leafSize.c
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_flann_flann_HierarchicalClusteringIndexParams_new(_arg_branching, _arg_centersInit, _arg_trees, _arg_leafSize, &_result))
+      unsafe self.init(adopting: _result!)
+    }
+  }
+}
+
+extension CV.flann {
+  /// C++: `cv::flann::KMeansIndexParams`
+  @safe public final class KMeansIndexParams: CV.flann.IndexParams {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
+
+    /// C++: `cv::flann::KMeansIndexParams::KMeansIndexParams`
+    public convenience init(
+      branching: Int = 32,
+      iterations: Int = 11,
+      centersInit: CV.flann.CentersInit = .random,
+      cbIndex: Float = 0.2
+    ) throws(OpenCVError) {
+      let _arg_branching = try branching.c
+      let _arg_iterations = try iterations.c
+      let _arg_centersInit = try centersInit.c
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_flann_flann_KMeansIndexParams_new(_arg_branching, _arg_iterations, _arg_centersInit, cbIndex, &_result))
+      unsafe self.init(adopting: _result!)
+    }
+  }
+}
+
+extension CV.flann {
+  /// C++: `cv::flann::LshIndexParams`
+  @safe public final class LshIndexParams: CV.flann.IndexParams {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
+
+    /// C++: `cv::flann::LshIndexParams::LshIndexParams`
+    public convenience init(tableNumber: Int, keySize: Int, multiProbeLevel: Int) throws(OpenCVError) {
+      let _arg_tableNumber = try tableNumber.c
+      let _arg_keySize = try keySize.c
+      let _arg_multiProbeLevel = try multiProbeLevel.c
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_flann_flann_LshIndexParams_new(_arg_tableNumber, _arg_keySize, _arg_multiProbeLevel, &_result))
+      unsafe self.init(adopting: _result!)
+    }
+  }
+}
+
+extension CV.flann {
+  /// C++: `cv::flann::SavedIndexParams`
+  @safe public final class SavedIndexParams: CV.flann.IndexParams {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
+
+    /// C++: `cv::flann::SavedIndexParams::SavedIndexParams`
+    public convenience init(filename: String) throws(OpenCVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _arg_filename = try unsafe _arena.lower(filename)
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_flann_flann_SavedIndexParams_new(_arg_filename, &_result))
+      unsafe self.init(adopting: _result!)
+    }
+  }
+}
+
+extension CV.flann {
+  /// C++: `cv::flann::SearchParams`
+  @safe public final class SearchParams: CV.flann.IndexParams {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
+
+    /// C++: `cv::flann::SearchParams::SearchParams`
+    public convenience init(checks: Int, eps: Float, sorted: Bool, exploreAllTrees: Bool) throws(OpenCVError) {
+      let _arg_checks = try checks.c
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_flann_flann_SearchParams_new(_arg_checks, eps, sorted, exploreAllTrees, &_result))
+      unsafe self.init(adopting: _result!)
+    }
+
+    /// C++: `cv::flann::SearchParams::SearchParams`
+    public convenience init(checks: Int = 32, eps: Float = 0, sorted: Bool = true) throws(OpenCVError) {
+      let _arg_checks = try checks.c
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_flann_flann_SearchParams_new_2(_arg_checks, eps, sorted, &_result))
+      unsafe self.init(adopting: _result!)
+    }
+  }
+}
 
 extension CV.flann {
   /// C++: `cv::flann::Index`
@@ -28,27 +332,71 @@ extension CV.flann {
       unsafe self.init(adopting: _result!)
     }
 
+    /// C++: `cv::flann::Index::Index`
+    public convenience init(
+      features: Mat,
+      params: CV.flann.IndexParams,
+      distType: CV.flann.Distance = .l2
+    ) throws(OpenCVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _arg_params = unsafe params.lower(&_arena)
+      let _arg_distType = try distType.c
+      var _result = unsafe OpaquePointer?.none
+      try features.withArgumentHandle("flann.Index.Index", keeping: .no) { _arg_features throws(OpenCVError) in
+        try unsafe check(lcv_flann_flann_Index_new_2(_arg_features, _arg_params, _arg_distType, &_result))
+      }
+      unsafe self.init(adopting: _result!)
+    }
+
+    /// C++: `cv::flann::Index::build`
+    public func build(
+      _ features: Mat,
+      params: CV.flann.IndexParams,
+      distType: CV.flann.Distance = .l2
+    ) throws(OpenCVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_params = unsafe params.lower(&_arena)
+      let _arg_distType = try distType.c
+      try features.withArgumentHandle("flann.Index.build", keeping: .no) { _arg_features throws(OpenCVError) in
+        try unsafe check(lcv_flann_flann_Index_build(_instance, _arg_features, _arg_params, _arg_distType))
+      }
+    }
+
     /// Elements of `indices` and `dists` that OpenCV does not write, for example outside a mask, are 0.
     /// C++: `cv::flann::Index::knnSearch`
-    public func knnSearch(_ query: Mat, knn: Int) throws(OpenCVError) -> (indices: Mat, dists: Mat) {
+    public func knnSearch(
+      _ query: Mat,
+      knn: Int,
+      params: CV.flann.SearchParams? = nil
+    ) throws(OpenCVError) -> (indices: Mat, dists: Mat) {
       var _out_indices = Mat()
       var _out_dists = Mat()
-      try self.knnSearch(query, knn: knn, into: &_out_indices, dists: &_out_dists)
+      try self.knnSearch(query, knn: knn, params: params, into: &_out_indices, dists: &_out_dists)
       return (indices: _out_indices, dists: _out_dists)
     }
 
     /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// Elements of `indices` and `dists` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
     /// C++: `cv::flann::Index::knnSearch`
-    public func knnSearch(_ query: Mat, knn: Int, into indices: inout Mat, dists: inout Mat) throws(OpenCVError) {
+    public func knnSearch(
+      _ query: Mat,
+      knn: Int,
+      params: CV.flann.SearchParams? = nil,
+      into indices: inout Mat,
+      dists: inout Mat
+    ) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_knn = try knn.c
+      let _arg_params = unsafe params?.lower(&_arena)
       try query.withArgumentHandle("flann.Index.knnSearch", keeping: .no) { _arg_query throws(OpenCVError) in
         try indices.withUpdatedHandle { _arg_indices throws(OpenCVError) in
           try dists.withUpdatedHandle { _arg_dists throws(OpenCVError) in
-            try unsafe check(lcv_flann_flann_Index_knnSearch(_instance, _arg_query, _arg_indices, _arg_dists, _arg_knn))
+            try unsafe check(lcv_flann_flann_Index_knnSearch(_instance, _arg_query, _arg_indices, _arg_dists, _arg_knn, _arg_params))
           }
         }
       }
@@ -58,11 +406,12 @@ extension CV.flann {
     public func radiusSearch(
       _ query: Mat,
       radius: Double,
-      maxResults: Int
+      maxResults: Int,
+      params: CV.flann.SearchParams? = nil
     ) throws(OpenCVError) -> (result: Int, indices: Mat, dists: Mat) {
       var _out_indices = Mat()
       var _out_dists = Mat()
-      let _other = try self.radiusSearch(query, radius: radius, maxResults: maxResults, into: &_out_indices, dists: &_out_dists)
+      let _other = try self.radiusSearch(query, radius: radius, maxResults: maxResults, params: params, into: &_out_indices, dists: &_out_dists)
       return (result: _other, indices: _out_indices, dists: _out_dists)
     }
 
@@ -72,6 +421,7 @@ extension CV.flann {
       _ query: Mat,
       radius: Double,
       maxResults: Int,
+      params: CV.flann.SearchParams? = nil,
       into indices: inout Mat,
       dists: inout Mat
     ) throws(OpenCVError) -> Int {
@@ -79,11 +429,12 @@ extension CV.flann {
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_maxResults = try maxResults.c
+      let _arg_params = unsafe params?.lower(&_arena)
       var _result = Int32()
       return try query.withArgumentHandle("flann.Index.radiusSearch", keeping: .no) { _arg_query throws(OpenCVError) in
         return try indices.withOutputHandle { _arg_indices throws(OpenCVError) in
           return try dists.withOutputHandle { _arg_dists throws(OpenCVError) in
-            try unsafe check(lcv_flann_flann_Index_radiusSearch(_instance, _arg_query, _arg_indices, _arg_dists, radius, _arg_maxResults, &_result))
+            try unsafe check(lcv_flann_flann_Index_radiusSearch(_instance, _arg_query, _arg_indices, _arg_dists, radius, _arg_maxResults, _arg_params, &_result))
             return Int(_result)
           }
         }
@@ -118,6 +469,26 @@ extension CV.flann {
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       try unsafe check(lcv_flann_flann_Index_release(_instance))
+    }
+
+    /// C++: `cv::flann::Index::getDistance`
+    public func getDistance() throws(OpenCVError) -> CV.flann.Distance {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      var _result = Int32()
+      try unsafe check(lcv_flann_flann_Index_getDistance(_instance, &_result))
+      return CV.flann.Distance(rawValue: Int(_result))
+    }
+
+    /// C++: `cv::flann::Index::getAlgorithm`
+    public func getAlgorithm() throws(OpenCVError) -> CV.flann.Algorithm {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      var _result = Int32()
+      try unsafe check(lcv_flann_flann_Index_getAlgorithm(_instance, &_result))
+      return CV.flann.Algorithm(rawValue: Int(_result))
     }
   }
 }

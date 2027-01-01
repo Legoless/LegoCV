@@ -233,6 +233,9 @@ class Model:
 
     def swift_path(self, dotted):
         """cv.aruco.Board -> CV.aruco.Board, cv.ORB -> ORB, cv.Range -> CV.Range."""
+        if dotted.startswith("cvflann.flann_"):
+            parts = dotted.removeprefix("cvflann.flann_").removesuffix("_t").split("_")
+            return "CV.flann." + "".join(part.capitalize() for part in parts)
         parts = dotted.split(".")
         space = 1
         while space < len(parts) and ".".join(parts[:space + 1]) in self.spaces:
@@ -355,7 +358,7 @@ class Model:
 
     def _remember(self, dotted, info):
         """Lets the parser's spelling find a type: A::B is written A_B in an argument."""
-        parts = dotted.split(".")[1:]
+        parts = dotted.removeprefix("cv.").split(".")
         for start in range(len(parts)):
             self._mangled.setdefault("_".join(parts[start:]), []).append((dotted, info))
 

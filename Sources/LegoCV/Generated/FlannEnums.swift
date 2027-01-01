@@ -2,6 +2,7 @@
 
 // Declarations and documentation adapted for LegoCV from OpenCV 5.1.0.
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
+// modules/flann/include/opencv2/flann/defines.h
 // modules/flann/include/opencv2/flann/miniflann.hpp
 // Copyright (C) 2000-2008, Intel Corporation, all rights reserved.
 // Copyright (C) 2009, Willow Garage Inc., all rights reserved.
@@ -62,6 +63,168 @@ extension CV.flann {
       case .string: 7
       case .bool: 8
       case .algorithm: 9
+      case .other(let value): value
+      }
+    }
+  }
+}
+
+extension CV.flann {
+  /// C++: `cvflann::flann_algorithm_t`
+  @nonexhaustive public enum Algorithm: OpenCVEnum, Bridged {
+    /// `FLANN_INDEX_LINEAR`, `LINEAR`
+    case linear
+    /// `FLANN_INDEX_KDTREE`, `KDTREE`
+    case kdtree
+    /// `FLANN_INDEX_KMEANS`, `KMEANS`
+    case kmeans
+    /// `FLANN_INDEX_COMPOSITE`, `COMPOSITE`
+    case composite
+    /// `FLANN_INDEX_KDTREE_SINGLE`, `KDTREE_SINGLE`
+    case kdtreeSingle
+    /// `FLANN_INDEX_HIERARCHICAL`
+    case hierarchical
+    /// `FLANN_INDEX_LSH`
+    case lsh
+    /// `FLANN_INDEX_SAVED`, `SAVED`
+    case saved
+    /// `FLANN_INDEX_AUTOTUNED`, `AUTOTUNED`
+    case autotuned
+    /// A raw value not named by these headers.
+    case other(Int)
+
+    public init(rawValue: Int) {
+      switch rawValue {
+      case 0: self = .linear
+      case 1: self = .kdtree
+      case 2: self = .kmeans
+      case 3: self = .composite
+      case 4: self = .kdtreeSingle
+      case 5: self = .hierarchical
+      case 6: self = .lsh
+      case 254: self = .saved
+      case 255: self = .autotuned
+      default: self = .other(rawValue)
+      }
+    }
+
+    public var rawValue: Int {
+      switch self {
+      case .linear: 0
+      case .kdtree: 1
+      case .kmeans: 2
+      case .composite: 3
+      case .kdtreeSingle: 4
+      case .hierarchical: 5
+      case .lsh: 6
+      case .saved: 254
+      case .autotuned: 255
+      case .other(let value): value
+      }
+    }
+  }
+}
+
+extension CV.flann {
+  /// C++: `cvflann::flann_centers_init_t`
+  @nonexhaustive public enum CentersInit: OpenCVEnum, Bridged {
+    /// `FLANN_CENTERS_RANDOM`, `CENTERS_RANDOM`
+    case random
+    /// `FLANN_CENTERS_GONZALES`, `CENTERS_GONZALES`
+    case gonzales
+    /// `FLANN_CENTERS_KMEANSPP`, `CENTERS_KMEANSPP`
+    case kmeanspp
+    /// `FLANN_CENTERS_GROUPWISE`
+    case groupwise
+    /// A raw value not named by these headers.
+    case other(Int)
+
+    public init(rawValue: Int) {
+      switch rawValue {
+      case 0: self = .random
+      case 1: self = .gonzales
+      case 2: self = .kmeanspp
+      case 3: self = .groupwise
+      default: self = .other(rawValue)
+      }
+    }
+
+    public var rawValue: Int {
+      switch self {
+      case .random: 0
+      case .gonzales: 1
+      case .kmeanspp: 2
+      case .groupwise: 3
+      case .other(let value): value
+      }
+    }
+  }
+}
+
+extension CV.flann {
+  /// C++: `cvflann::flann_distance_t`
+  @nonexhaustive public enum Distance: OpenCVEnum, Bridged {
+    /// `FLANN_DIST_EUCLIDEAN`, `EUCLIDEAN`
+    case euclidean
+    /// `FLANN_DIST_L2`
+    public static var l2: Self { .euclidean }
+    /// `FLANN_DIST_MANHATTAN`, `MANHATTAN`
+    case manhattan
+    /// `FLANN_DIST_L1`
+    public static var l1: Self { .manhattan }
+    /// `FLANN_DIST_MINKOWSKI`, `MINKOWSKI`
+    case minkowski
+    /// `FLANN_DIST_MAX`
+    case max
+    /// `FLANN_DIST_HIST_INTERSECT`, `HIST_INTERSECT`
+    case histIntersect
+    /// `FLANN_DIST_HELLINGER`, `HELLINGER`
+    case hellinger
+    /// `FLANN_DIST_CHI_SQUARE`
+    case chiSquare
+    /// `FLANN_DIST_CS`, `CS`
+    public static var cs: Self { .chiSquare }
+    /// `FLANN_DIST_KULLBACK_LEIBLER`, `KULLBACK_LEIBLER`
+    case kullbackLeibler
+    /// `FLANN_DIST_KL`, `KL`
+    public static var kl: Self { .kullbackLeibler }
+    /// `FLANN_DIST_HAMMING`
+    case hamming
+    /// `FLANN_DIST_DNAMMING`
+    case dnamming
+    /// `MAX_DIST`
+    public static var maxDist: Self { .max }
+    /// A raw value not named by these headers.
+    case other(Int)
+
+    public init(rawValue: Int) {
+      switch rawValue {
+      case 1: self = .euclidean
+      case 2: self = .manhattan
+      case 3: self = .minkowski
+      case 4: self = .max
+      case 5: self = .histIntersect
+      case 6: self = .hellinger
+      case 7: self = .chiSquare
+      case 8: self = .kullbackLeibler
+      case 9: self = .hamming
+      case 10: self = .dnamming
+      default: self = .other(rawValue)
+      }
+    }
+
+    public var rawValue: Int {
+      switch self {
+      case .euclidean: 1
+      case .manhattan: 2
+      case .minkowski: 3
+      case .max: 4
+      case .histIntersect: 5
+      case .hellinger: 6
+      case .chiSquare: 7
+      case .kullbackLeibler: 8
+      case .hamming: 9
+      case .dnamming: 10
       case .other(let value): value
       }
     }

@@ -6,9 +6,9 @@ from collections import defaultdict
 
 def _notice(text):
     # Keep the copyright holder and year. Do not copy upstream contact addresses.
-    text = re.sub(r"[ \t]+<[\w.+-]+@[\w.-]+\.\w+>", "", text)
+    text = re.sub(r"[ \t]+[<(][\w.+-]+@[\w.-]+\.\w+[>)]", "", text)
     if text.startswith("/*M"):
-        return text.partition("M*/")[0].rstrip() + "M*/"
+        return text.partition("*/")[0].rstrip() + "*/"
     return "\n".join(line.rstrip() for line in text.split("\n\n", 1)[0].splitlines()
                      if line.lstrip().startswith("//"))
 

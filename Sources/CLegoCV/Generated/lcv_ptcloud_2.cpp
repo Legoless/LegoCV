@@ -27,7 +27,7 @@ lcv_status lcv_ptcloud_slam_VisualOdometry_setParams(lcv_ptcloud_slam_VisualOdom
 lcv_status lcv_ptcloud_Volume_new(int32_t arg_vtype, lcv_ptcloud_VolumeSettings *arg_settings, lcv_ptcloud_Volume **result) noexcept {
   return lcv::guard([&] {
     using namespace cv;
-    auto returned = cv::makePtr<cv::Volume>(lcv::in<cv::VolumeType>(arg_vtype), (arg_settings ? lcv::ref<cv::VolumeSettings>(arg_settings) : VolumeSettings(lcv::in<cv::VolumeType>(arg_vtype))));
+    auto returned = cv::makePtr<cv::Volume>(lcv::in<cv::VolumeType>(arg_vtype), (arg_settings ? lcv::ref<cv::VolumeSettings>(arg_settings) : static_cast<const cv::VolumeSettings &>(VolumeSettings(lcv::in<cv::VolumeType>(arg_vtype)))));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::Volume>>(results, returned);
     results.commit();
@@ -533,7 +533,7 @@ lcv_status lcv_ptcloud_triangleRasterize(const lcv_mat *arg_vertices, const lcv_
   return lcv::guard([&] {
     using namespace cv;
     CV_Assert(lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3));
-    cv::triangleRasterize(lcv::mat(arg_vertices), lcv::mat(arg_indices), lcv::mat(arg_colors), arg_colorBuf->m, arg_depthBuf->m, lcv::mat(arg_world2cam), arg_fovY, arg_zNear, arg_zFar, (arg_settings ? lcv::ref<cv::TriangleRasterizeSettings>(arg_settings) : TriangleRasterizeSettings()));
+    cv::triangleRasterize(lcv::mat(arg_vertices), lcv::mat(arg_indices), lcv::mat(arg_colors), arg_colorBuf->m, arg_depthBuf->m, lcv::mat(arg_world2cam), arg_fovY, arg_zNear, arg_zFar, (arg_settings ? lcv::ref<cv::TriangleRasterizeSettings>(arg_settings) : static_cast<const cv::TriangleRasterizeSettings &>(TriangleRasterizeSettings())));
   });
 }
 
@@ -541,7 +541,7 @@ lcv_status lcv_ptcloud_triangleRasterizeDepth(const lcv_mat *arg_vertices, const
   return lcv::guard([&] {
     using namespace cv;
     CV_Assert(lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3));
-    cv::triangleRasterizeDepth(lcv::mat(arg_vertices), lcv::mat(arg_indices), arg_depthBuf->m, lcv::mat(arg_world2cam), arg_fovY, arg_zNear, arg_zFar, (arg_settings ? lcv::ref<cv::TriangleRasterizeSettings>(arg_settings) : TriangleRasterizeSettings()));
+    cv::triangleRasterizeDepth(lcv::mat(arg_vertices), lcv::mat(arg_indices), arg_depthBuf->m, lcv::mat(arg_world2cam), arg_fovY, arg_zNear, arg_zFar, (arg_settings ? lcv::ref<cv::TriangleRasterizeSettings>(arg_settings) : static_cast<const cv::TriangleRasterizeSettings &>(TriangleRasterizeSettings())));
   });
 }
 
@@ -549,7 +549,7 @@ lcv_status lcv_ptcloud_triangleRasterizeColor(const lcv_mat *arg_vertices, const
   return lcv::guard([&] {
     using namespace cv;
     CV_Assert(lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3));
-    cv::triangleRasterizeColor(lcv::mat(arg_vertices), lcv::mat(arg_indices), lcv::mat(arg_colors), arg_colorBuf->m, lcv::mat(arg_world2cam), arg_fovY, arg_zNear, arg_zFar, (arg_settings ? lcv::ref<cv::TriangleRasterizeSettings>(arg_settings) : TriangleRasterizeSettings()));
+    cv::triangleRasterizeColor(lcv::mat(arg_vertices), lcv::mat(arg_indices), lcv::mat(arg_colors), arg_colorBuf->m, lcv::mat(arg_world2cam), arg_fovY, arg_zNear, arg_zFar, (arg_settings ? lcv::ref<cv::TriangleRasterizeSettings>(arg_settings) : static_cast<const cv::TriangleRasterizeSettings &>(TriangleRasterizeSettings())));
   });
 }
 

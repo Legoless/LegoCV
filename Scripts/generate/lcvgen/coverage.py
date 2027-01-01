@@ -45,7 +45,9 @@ def report(api, pin, override_directory):
     lines += ["| **Total** | " + " | ".join(f"**{total[i]}**" for i in range(len(headings))) + " |", "",
               "## What the parser sees", "",
               "The input is OpenCV’s wrapped public C++ headers, with the binding header filters in",
-              "`lcvgen/source.py`. Desktop windows (`highgui`) are outside the configured modules.",
+              "`lcvgen/source.py`. FLANN also includes the ten public parameter classes, their constructors",
+              "and methods and the three enums used by the index and its parameters. These lack wrapper marks.",
+              "Desktop windows (`highgui`) are outside the configured modules.",
               "Private interfaces, implementation headers, backend details and the legacy headers are",
               "outside this inventory. Public CUDA declarations and the `ptcloud` window API are",
               "listed below even though the builds omit them.", ""]

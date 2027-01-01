@@ -99,6 +99,15 @@ def _complete(parser_class):
     It does the same with the two getters of CharucoBoard that are marked CV_PROP."""
 
     class Parser(parser_class):
+        # miniflann.hpp exports the parameter classes without wrapper marks.
+        # Use the normal parser for their public members, including defaults.
+        flann_params = False
+
+        def parse_stmt(self, stmt, end_token, mat="Mat", docstring=""):
+            if self.flann_params and re.match(r"struct CV_EXPORTS \w*Params\b", stmt):
+                stmt = stmt.replace("CV_EXPORTS ", "CV_EXPORTS_W ", 1)
+            return super().parse_stmt(stmt, end_token, mat, docstring)
+
         def parse_arg(self, arg_str, argno):
             type_, name, modifiers, argno = super().parse_arg(arg_str, argno)
             if "/Ref" in modifiers and not re.match(r"\s*(?:CV_\w+\s+)*const\b|\s*InputArray", arg_str):
@@ -106,6 +115,8 @@ def _complete(parser_class):
             return type_, name, modifiers, argno
 
         def parse_func_decl(self, decl_str, mat="Mat", docstring=""):
+            if self.flann_params and self.block_stack[-1][self.BLOCK_NAME].endswith("Params"):
+                decl_str = "CV_WRAP " + decl_str
             declared, _, default = decl_str.partition("=")
             if "CV_PROP" not in declared:
                 return super().parse_func_decl(decl_str, mat=mat, docstring=docstring)
@@ -145,6 +156,7 @@ class Headers:
             self.includes[module] = []
             for path, include in module_headers(source, module):
                 parser = parser_class(preprocessor_definitions=dict(definitions))
+                parser.flann_params = include == "opencv2/flann/miniflann.hpp"
                 declarations = parser.parse(str(path))
                 self.namespaces.update(parser.namespaces)
                 if declarations:
@@ -152,8 +164,16 @@ class Headers:
                 text = path.read_text(encoding="utf-8")
                 for declaration in declarations:
                     self._add(module, include, declaration, text)
-        inventory.check(source, modules, self.functions, self.classes)
+            if module == "flann":
+                include = "opencv2/flann/defines.h"
+                path = source / "modules/flann/include" / include
+                parser = parser_class(preprocessor_definitions=dict(definitions))
+                for decl in parser.parse(str(path)):
+                    if decl[0] in ("enum cvflann.flann_algorithm_t", "enum cvflann.flann_distance_t",
+                                   "enum cvflann.flann_centers_init_t"):
+                        self._add(module, include, decl, path.read_text(encoding="utf-8"))
         self._find_owners()
+        inventory.check(source, modules, self.functions, self.classes)
 
     def _add(self, module, header, declaration, text):
         name = declaration[0]
@@ -172,8 +192,9 @@ class Headers:
             docs = _field_docs(text, rest.rsplit(".", 1)[-1])
             properties = [Property(p[0], p[1], p[2].strip(), "/RW" in p[3], docs.get(p[1], ""))
                           for p in declaration[3]]
+            wrapped = not (module == "flann" and rest.endswith("Params"))
             self.classes.append(Class(module, header, rest, base,
-                                      "/Simple" in flags or "/Map" in flags, properties, doc))
+                                      "/Simple" in flags or "/Map" in flags, properties, doc, wrapped))
         else:
             flags = declaration[2]
             alias = next((f[1:] for f in flags if f.startswith("=")), "")

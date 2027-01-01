@@ -13,6 +13,7 @@
 #include "../include/Generated/lcv_generated.h"
 #include "lcv_core.hpp"
 #include "lcv_dnn.hpp"
+#include "lcv_flann.hpp"
 
 #include <opencv2/features.hpp>
 

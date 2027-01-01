@@ -311,6 +311,7 @@ lcv_status lcv_features_ALIKED_create(lcv_array arg_modelPath, const lcv_feature
 lcv_status lcv_features_DescriptorMatcher_add(lcv_core_Algorithm *instance, lcv_array arg_descriptors) noexcept {
   return lcv::guard([&] {
     auto value_descriptors = lcv::in<std::vector<cv::Mat>>(arg_descriptors);
+    CV_Assert(!dynamic_cast<cv::FlannBasedMatcher *>(instance->object.get()) || std::all_of(value_descriptors.begin(), value_descriptors.end(), lcv::flannFeatures));
     lcv::ref<cv::DescriptorMatcher>(instance).add(value_descriptors);
   });
 }
@@ -352,6 +353,7 @@ lcv_status lcv_features_DescriptorMatcher_train(lcv_core_Algorithm *instance) no
 lcv_status lcv_features_DescriptorMatcher_match(lcv_core_Algorithm *instance, const lcv_mat *arg_queryDescriptors, const lcv_mat *arg_trainDescriptors, lcv_array *arg_matches, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
     std::vector<cv::DMatch> value_matches{};
+    CV_Assert(!dynamic_cast<cv::FlannBasedMatcher *>(instance->object.get()) || lcv::flannFeatures(lcv::mat(arg_trainDescriptors)));
     lcv::ref<cv::DescriptorMatcher>(instance).match(lcv::mat(arg_queryDescriptors), lcv::mat(arg_trainDescriptors), value_matches, lcv::matOrEmpty(arg_mask));
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<cv::DMatch>>(results, value_matches);
@@ -363,6 +365,7 @@ lcv_status lcv_features_DescriptorMatcher_match(lcv_core_Algorithm *instance, co
 lcv_status lcv_features_DescriptorMatcher_knnMatch(lcv_core_Algorithm *instance, const lcv_mat *arg_queryDescriptors, const lcv_mat *arg_trainDescriptors, lcv_array *arg_matches, int32_t arg_k, const lcv_mat *arg_mask, bool arg_compactResult) noexcept {
   return lcv::guard([&] {
     std::vector<std::vector<cv::DMatch>> value_matches{};
+    CV_Assert(!dynamic_cast<cv::FlannBasedMatcher *>(instance->object.get()) || lcv::flannFeatures(lcv::mat(arg_trainDescriptors)));
     lcv::ref<cv::DescriptorMatcher>(instance).knnMatch(lcv::mat(arg_queryDescriptors), lcv::mat(arg_trainDescriptors), value_matches, arg_k, lcv::matOrEmpty(arg_mask), arg_compactResult);
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<std::vector<cv::DMatch>>>(results, value_matches);
@@ -374,6 +377,7 @@ lcv_status lcv_features_DescriptorMatcher_knnMatch(lcv_core_Algorithm *instance,
 lcv_status lcv_features_DescriptorMatcher_radiusMatch(lcv_core_Algorithm *instance, const lcv_mat *arg_queryDescriptors, const lcv_mat *arg_trainDescriptors, lcv_array *arg_matches, float arg_maxDistance, const lcv_mat *arg_mask, bool arg_compactResult) noexcept {
   return lcv::guard([&] {
     std::vector<std::vector<cv::DMatch>> value_matches{};
+    CV_Assert(!dynamic_cast<cv::FlannBasedMatcher *>(instance->object.get()) || lcv::flannFeatures(lcv::mat(arg_trainDescriptors)));
     lcv::ref<cv::DescriptorMatcher>(instance).radiusMatch(lcv::mat(arg_queryDescriptors), lcv::mat(arg_trainDescriptors), value_matches, arg_maxDistance, lcv::matOrEmpty(arg_mask), arg_compactResult);
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<std::vector<cv::DMatch>>>(results, value_matches);
@@ -486,10 +490,10 @@ lcv_status lcv_features_BFMatcher_create(int32_t arg_normType, bool arg_crossChe
   });
 }
 
-lcv_status lcv_features_FlannBasedMatcher_new(lcv_core_Algorithm **result) noexcept {
+lcv_status lcv_features_FlannBasedMatcher_new(lcv_flann_flann_IndexParams *arg_indexParams, lcv_flann_flann_IndexParams *arg_searchParams, lcv_core_Algorithm **result) noexcept {
   return lcv::guard([&] {
     using namespace cv;
-    auto returned = cv::makePtr<cv::FlannBasedMatcher>(makePtr<flann::KDTreeIndexParams>(), makePtr<flann::SearchParams>());
+    auto returned = cv::makePtr<cv::FlannBasedMatcher>((arg_indexParams ? lcv::ptr<cv::flann::IndexParams>(arg_indexParams) : cv::Ptr<cv::flann::IndexParams>(makePtr<flann::KDTreeIndexParams>())), (arg_searchParams ? lcv::ptr<cv::flann::SearchParams>(arg_searchParams) : cv::Ptr<cv::flann::SearchParams>(makePtr<flann::SearchParams>())));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::FlannBasedMatcher>>(results, returned);
     results.commit();

@@ -2,6 +2,7 @@
 
 // Declarations and documentation adapted for LegoCV from OpenCV 5.1.0.
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
+// modules/flann/include/opencv2/flann/defines.h
 // modules/flann/include/opencv2/flann/miniflann.hpp
 // Copyright (C) 2000-2008, Intel Corporation, all rights reserved.
 // Copyright (C) 2009, Willow Garage Inc., all rights reserved.
@@ -13,7 +14,12 @@
 #include "../include/Generated/lcv_generated.h"
 #include "lcv_core.hpp"
 
+#include <opencv2/flann/defines.h>
 #include <opencv2/flann/miniflann.hpp>
+
+struct lcv_flann_flann_IndexParams : lcv::Counted {
+  cv::Ptr<cv::flann::IndexParams> object;
+};
 
 struct lcv_flann_flann_Index : lcv::Counted {
   cv::Ptr<cv::flann::Index> object;
@@ -21,6 +27,16 @@ struct lcv_flann_flann_Index : lcv::Counted {
 
 namespace lcv {
 
+template <> struct Handle<cv::flann::IndexParams> { using type = lcv_flann_flann_IndexParams; };
+template <> struct Handle<cv::flann::KDTreeIndexParams> { using type = lcv_flann_flann_IndexParams; };
+template <> struct Handle<cv::flann::LinearIndexParams> { using type = lcv_flann_flann_IndexParams; };
+template <> struct Handle<cv::flann::CompositeIndexParams> { using type = lcv_flann_flann_IndexParams; };
+template <> struct Handle<cv::flann::AutotunedIndexParams> { using type = lcv_flann_flann_IndexParams; };
+template <> struct Handle<cv::flann::HierarchicalClusteringIndexParams> { using type = lcv_flann_flann_IndexParams; };
+template <> struct Handle<cv::flann::KMeansIndexParams> { using type = lcv_flann_flann_IndexParams; };
+template <> struct Handle<cv::flann::LshIndexParams> { using type = lcv_flann_flann_IndexParams; };
+template <> struct Handle<cv::flann::SavedIndexParams> { using type = lcv_flann_flann_IndexParams; };
+template <> struct Handle<cv::flann::SearchParams> { using type = lcv_flann_flann_IndexParams; };
 template <> struct Handle<cv::flann::Index> { using type = lcv_flann_flann_Index; };
 
 }  // namespace lcv
