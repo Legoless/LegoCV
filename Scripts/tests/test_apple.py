@@ -113,6 +113,20 @@ fi""")
             args = (self.work / f"macosx-{arch}.args").read_text().splitlines()
             self.assertIn("-DENABLE_LIBJPEG_TURBO_SIMD=" + setting, args)
 
+    def test_visionos_file_support(self):
+        (self.root / "CMakeLists.txt").write_text("""cmake_minimum_required(VERSION 3.16)
+project(Check NONE)
+include(Scripts/apple/POST_OPTIONS.cmake)
+get_directory_property(flags COMPILE_DEFINITIONS)
+message(STATUS "Flags: ${flags}, DNN plugins: ${DNN_ENABLE_PLUGINS}")
+""")
+        for system in ("macOS", "iOS", "visionOS"):
+            result = subprocess.run(["cmake", "-S", ".", "-B", system, f"-DIOS={int(system == 'iOS')}",
+                                     f"-DXROS={int(system == 'visionOS')}"], cwd=self.root, check=True,
+                                    capture_output=True, text=True)
+            self.assertEqual("OPENCV_HAVE_FILESYSTEM_SUPPORT=1" in result.stdout, system == "visionOS")
+            self.assertEqual("DNN plugins: OFF" in result.stdout, system == "visionOS")
+
     def test_physical_paths(self):
         self.assertEqual(self.build_arch().returncode, 0)
         args = (self.work / "macosx-x86_64.args").read_text().splitlines()
