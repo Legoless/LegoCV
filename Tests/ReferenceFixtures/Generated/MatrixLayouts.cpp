@@ -2,6 +2,7 @@
 #include "MediaNetworks.hpp"
 
 #include <opencv2/features.hpp>
+#include <opencv2/flann.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/objdetect.hpp>
 
@@ -154,6 +155,16 @@ void descriptors(Fixtures &f) {
     index->knnSearch(query, indices, distances, 1);
     f.write("Generated/layout/" + name + "Indices", indices);
     f.write("Generated/layout/" + name + "Distances", distances);
+    Mat keys = items, searches = query;
+    if (binary) {
+      copyMakeBorder(items, keys, 0, 0, 0, 13, BORDER_CONSTANT);
+      copyMakeBorder(query, searches, 0, 0, 0, 13, BORDER_CONSTANT);
+    }
+    const auto metric = binary ? cvflann::FLANN_DIST_HAMMING : cvflann::FLANN_DIST_L2;
+    flann::Index linear(keys, flann::LinearIndexParams(), metric);
+    linear.knnSearch(searches, indices, distances, 1);
+    f.write("Generated/layout/" + name + "LinearIndices", indices);
+    f.write("Generated/layout/" + name + "LinearDistances", distances);
     save(name, BFMatcher::create(binary ? NORM_HAMMING : NORM_L2), query, items);
     if (!binary) save("flann", FlannBasedMatcher::create(), query, items);
   }

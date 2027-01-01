@@ -14,6 +14,8 @@
     "cv.flann.FlannIndexType.LAST_VALUE_FLANN_INDEX_TYPE": "repeats the last index type"
   },
   "updates": {"cv.flann.Index.knnSearch": ["indices", "dists"]},
+  "// mat_layouts": "The nearest-neighbour search requires continuous query rows.",
+  "mat_layouts": {"cv.flann.Index.knnSearch": {"query": "contiguous"}},
   "mat_inputs": {
     "cv.flann.Index.knnSearch(Mat query, Mat indices, Mat dists, int knn, SearchParams params)": {"query": "borrow"},
     "cv.flann.Index.load(Mat features, String filename)": {"features": "borrow"},

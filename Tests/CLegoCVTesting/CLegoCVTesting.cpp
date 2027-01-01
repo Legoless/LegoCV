@@ -238,5 +238,8 @@ uint16_t lcvt_bfloat_bits(float value) noexcept {
 }
 
 lcv_status lcvt_save_search_index(const lcv_mat *features, const char *path) noexcept {
-  return lcv::guard([&] { cv::flann::Index(features->m, cv::flann::LinearIndexParams()).save(path); });
+  return lcv::guard([&] {
+    const auto distance = features->m.type() == CV_8U ? cvflann::FLANN_DIST_HAMMING : cvflann::FLANN_DIST_L2;
+    cv::flann::Index(features->m, cv::flann::LinearIndexParams(), distance).save(path);
+  });
 }

@@ -36,10 +36,11 @@ lcv_status lcv_flann_flann_Index_knnSearch(lcv_flann_flann_Index *instance, cons
   return lcv::guard([&] {
     using namespace cv;
     using namespace cv::flann;
-    auto packed_query = lcv::packShortRows(arg_query);
+    auto value_query = lcv::mat(arg_query);
+    if (!value_query.isContinuous()) value_query = value_query.clone();
     CV_Assert(lcv::SearchIndex<cv::flann::Index>::built(*instance->object));
     CV_Assert(lcv::mat(arg_query).cols == lcv::SearchIndex<cv::flann::Index>::columns(*instance->object));
-    lcv::ref<cv::flann::Index>(instance).knnSearch(lcv::mat(arg_query), arg_indices->m, arg_dists->m, arg_knn, SearchParams());
+    lcv::ref<cv::flann::Index>(instance).knnSearch(value_query, arg_indices->m, arg_dists->m, arg_knn, SearchParams());
   });
 }
 

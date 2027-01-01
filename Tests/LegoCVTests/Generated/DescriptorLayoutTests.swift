@@ -1,5 +1,7 @@
-import LegoCV
+import CLegoCVTesting
+import Foundation
 import Testing
+@testable import LegoCV
 
 extension PaddedInputTests {
   private func descriptorRows(_ binary: Bool) throws -> (query: Mat, items: Mat) {
@@ -27,6 +29,30 @@ extension PaddedInputTests {
       let result = try index.knnSearch(input, knn: 1)
       try expect(result.indices, matches: "Generated/layout/\(name)Indices")
       try expect(result.dists, matches: "Generated/layout/\(name)Distances")
+    }
+  }
+
+  @Test(arguments: [false, true])
+  func linearSearchWithMultipleRows(_ binary: Bool) throws {
+    var (query, items) = try descriptorRows(binary)
+    if binary {
+      // FLANN Hamming uses 32-byte binary descriptors here.
+      items = try CV.copyMakeBorder(items, top: 0, bottom: 0, left: 0, right: 13, borderType: .constant)
+      query = try CV.copyMakeBorder(query, top: 0, bottom: 0, left: 0, right: 13, borderType: .constant)
+    }
+    let name = binary ? "binary" : "float"
+    try withMediaDirectory { directory in
+      let path = directory.appendingPathComponent("linear.index").path
+      try items.withHandle { handle throws(OpenCVError) in
+        try unsafe check(lcvt_save_search_index(handle, path))
+      }
+      let index = try CV.flann.Index()
+      try #require(try index.load(items, filename: path))
+      for input in try [query, padded(query)] {
+        let result = try index.knnSearch(input, knn: 1)
+        try expect(result.indices, matches: "Generated/layout/\(name)LinearIndices")
+        try expect(result.dists, matches: "Generated/layout/\(name)LinearDistances")
+      }
     }
   }
 
