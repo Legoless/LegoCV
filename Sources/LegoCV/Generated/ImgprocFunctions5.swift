@@ -2,6 +2,7 @@
 
 // Declarations and documentation adapted for LegoCV from OpenCV 5.1.0.
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and complete original notices.
+// modules/geometry/include/opencv2/geometry/2d.hpp
 // modules/imgproc/include/opencv2/imgproc.hpp
 // modules/imgproc/include/opencv2/imgproc/bindings.hpp
 // Copyright (C) 2000-2008, Intel Corporation, all rights reserved.
@@ -31,7 +32,7 @@ extension CV {
   public static func EMD(
     _ signature1: Mat,
     _ signature2: Mat,
-    distType: Int,
+    distType: DistanceTypes,
     cost: Mat? = nil
   ) throws(CVError) -> (result: Float, flow: Mat) {
     var _out_flow = Mat()
@@ -45,7 +46,7 @@ extension CV {
   public static func EMD(
     _ signature1: Mat,
     _ signature2: Mat,
-    distType: Int,
+    distType: DistanceTypes,
     cost: Mat? = nil,
     into flow: inout Mat
   ) throws(CVError) -> Float {
@@ -84,7 +85,7 @@ extension CV {
   public static func EMD(
     _ signature1: Mat,
     _ signature2: Mat,
-    distType: Int,
+    distType: DistanceTypes,
     cost: Mat? = nil,
     lowerBound: inout Float
   ) throws(CVError) -> (result: Float, flow: Mat) {
@@ -99,7 +100,7 @@ extension CV {
   public static func EMD(
     _ signature1: Mat,
     _ signature2: Mat,
-    distType: Int,
+    distType: DistanceTypes,
     cost: Mat? = nil,
     lowerBound: inout Float,
     into flow: inout Mat
@@ -327,7 +328,7 @@ extension CV {
   /// - Returns: `dst`: Output image with calculated distances. It is a 8-bit or 32-bit floating-point, single-channel image of the same size as src. `labels`: Output 2D array of labels (the discrete Voronoi diagram). It has the type CV_32SC1 and the same size as src.
   public static func distanceTransformWithLabels(
     _ src: Mat,
-    distanceType: Int,
+    distanceType: DistanceTypes,
     maskSize: DistanceTransformMasks,
     labelType: DistanceTransformLabelTypes = .ccomp
   ) throws(CVError) -> (dst: Mat, labels: Mat) {
@@ -342,7 +343,7 @@ extension CV {
   /// C++: `cv::distanceTransform`
   public static func distanceTransformWithLabels(
     _ src: Mat,
-    distanceType: Int,
+    distanceType: DistanceTypes,
     maskSize: DistanceTransformMasks,
     labelType: DistanceTransformLabelTypes = .ccomp,
     into dst: inout Mat,
@@ -373,7 +374,7 @@ extension CV {
   /// - Returns: Output image with calculated distances. It is a 8-bit or 32-bit floating-point, single-channel image of the same size as src .
   public static func distanceTransform(
     _ src: Mat,
-    distanceType: Int,
+    distanceType: DistanceTypes,
     maskSize: DistanceTransformMasks,
     dstType: Mat.Depth = .float32
   ) throws(CVError) -> Mat {
@@ -386,7 +387,7 @@ extension CV {
   /// C++: `cv::distanceTransform`
   public static func distanceTransform(
     _ src: Mat,
-    distanceType: Int,
+    distanceType: DistanceTypes,
     maskSize: DistanceTransformMasks,
     dstType: Mat.Depth = .float32,
     into dst: inout Mat

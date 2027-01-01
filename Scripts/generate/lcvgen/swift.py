@@ -429,7 +429,7 @@ def files(model):
     yield "Namespaces.swift", namespaces(model)
     for module, calls in model.calls.items():
         name = module[:1].upper() + module[1:]
-        enums = [enum(e) for e in model.enums.values() if e.source.module == module]
+        enums = [enum(e) for e in model.enums.values() if e.module == module]
         for e, scope, constants in model.constants:
             if e.module == module:
                 lines = [f"extension {scope} {{"]

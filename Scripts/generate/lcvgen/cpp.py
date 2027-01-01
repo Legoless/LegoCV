@@ -112,7 +112,7 @@ def _includes(model, module):
     headers = [c.source.header for c in model.calls[module]]
     headers += [c.source.header for c in model.classes.values() if c.source.module == module]
     headers += [v.header for v in model.values.values() if v.module == module]
-    headers += [e.source.header for e in model.enums.values() if e.source.module == module]
+    headers += [e.source.header for e in model.enums.values() if e.module == module]
     headers += [e.header for e, _, _ in model.constants if e.module == module]
     return sorted(set(headers) - {"opencv2/core.hpp"})
 
@@ -130,7 +130,7 @@ def bridge(model, module):
         if t.element:
             require(t.element)
         if t.of:
-            used.add(t.of.module if t.kind == "value" else t.of.source.module)
+            used.add(t.of.module if t.kind in ("value", "enum") else t.of.source.module)
 
     for call in model.calls[module]:
         require(call.result)
@@ -176,7 +176,7 @@ def definitions(model, module):
     """Check all Swift raw values, including aliases and anonymous enums, in the real build."""
     lines = []
     for info in model.enums.values():
-        if info.source.module == module:
+        if info.module == module:
             values = {c.name: v for _, v, constants in info.cases for c in constants}
             lines.extend(_checks(info.source, values))
     for enum, _, values in model.constants:
@@ -240,8 +240,12 @@ def function(call):
     if call.constructor:
         name = f"cv::makePtr<{owner.cpp}>" if isinstance(owner, ClassInfo) else owner.cpp
     elif call.static:
-        # OpenCV's deprecated transposeND forwards to this overload in matrix_transform.cpp.
-        name = "cv::transpose" if source.name == "cv.transposeND" else source.name.replace(".", "::")
+        # transposeND forwards directly to transpose. The convenience functions in
+        # imgproc/bindings.hpp copy these same vectors, but one dereferences front() for
+        # an empty result. Give OpenCV the final vector type directly.
+        name = {"cv.transposeND": "cv::transpose",
+                "cv.HoughCirclesWithAccumulator": "cv::HoughCircles",
+                "cv.HoughLinesWithAccumulator": "cv::HoughLines"}.get(source.name, source.name.replace(".", "::"))
     elif isinstance(owner, ValueInfo):
         before.append(f"auto self = lcv::in<{owner.cpp}>({'*' if call.mutating else ''}instance);")
         if call.mutating:

@@ -113,6 +113,7 @@ class EnumInfo:
     source: object            # headers.Enum
     swift: str
     options: bool
+    module: str              # where to emit it if a different module needs the enum
     cases: list = field(default_factory=list)      # (swift name, value, [headers.Constant])
     by_constant: dict = field(default_factory=dict)
 

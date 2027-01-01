@@ -2,6 +2,7 @@
 
 // Declarations and documentation adapted for LegoCV from OpenCV 5.1.0.
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and complete original notices.
+// modules/geometry/include/opencv2/geometry/2d.hpp
 // modules/imgproc/include/opencv2/imgproc.hpp
 // modules/imgproc/include/opencv2/imgproc/bindings.hpp
 // Copyright (C) 2000-2008, Intel Corporation, all rights reserved.
@@ -10,6 +11,14 @@
 #include "lcv_imgproc.hpp"
 
 
+static_assert(static_cast<int64_t>(cv::DIST_USER) == -1);
+static_assert(static_cast<int64_t>(cv::DIST_L1) == 1);
+static_assert(static_cast<int64_t>(cv::DIST_L2) == 2);
+static_assert(static_cast<int64_t>(cv::DIST_C) == 3);
+static_assert(static_cast<int64_t>(cv::DIST_L12) == 4);
+static_assert(static_cast<int64_t>(cv::DIST_FAIR) == 5);
+static_assert(static_cast<int64_t>(cv::DIST_WELSCH) == 6);
+static_assert(static_cast<int64_t>(cv::DIST_HUBER) == 7);
 static_assert(static_cast<int64_t>(cv::FILTER_SCHARR) == -1);
 static_assert(static_cast<int64_t>(cv::MORPH_ERODE) == 0);
 static_assert(static_cast<int64_t>(cv::MORPH_DILATE) == 1);
@@ -458,7 +467,7 @@ void lcv_imgproc_FontFace_free(lcv_imgproc_FontFace *instance) noexcept { delete
 lcv_status lcv_imgproc_HoughLinesWithAccumulator(const lcv_mat *arg_image, lcv_array *arg_lines, double arg_rho, double arg_theta, int32_t arg_threshold, double arg_srn, double arg_stn, double arg_min_theta, double arg_max_theta, bool arg_use_edgeval) noexcept {
   return lcv::guard([&] {
     std::vector<cv::Vec3f> value_lines{};
-    cv::HoughLinesWithAccumulator(lcv::mat(arg_image), value_lines, arg_rho, arg_theta, arg_threshold, arg_srn, arg_stn, arg_min_theta, arg_max_theta, arg_use_edgeval);
+    cv::HoughLines(lcv::mat(arg_image), value_lines, arg_rho, arg_theta, arg_threshold, arg_srn, arg_stn, arg_min_theta, arg_max_theta, arg_use_edgeval);
     lcv::Results results;
     auto out_arg_lines = lcv::out<std::vector<cv::Vec3f>>(results, value_lines);
     results.commit();
@@ -469,7 +478,7 @@ lcv_status lcv_imgproc_HoughLinesWithAccumulator(const lcv_mat *arg_image, lcv_a
 lcv_status lcv_imgproc_HoughCirclesWithAccumulator(const lcv_mat *arg_image, lcv_array *arg_circles, int32_t arg_method, double arg_dp, double arg_minDist, double arg_param1, double arg_param2, int32_t arg_minRadius, int32_t arg_maxRadius) noexcept {
   return lcv::guard([&] {
     std::vector<cv::Vec4f> value_circles{};
-    cv::HoughCirclesWithAccumulator(lcv::mat(arg_image), value_circles, arg_method, arg_dp, arg_minDist, arg_param1, arg_param2, arg_minRadius, arg_maxRadius);
+    cv::HoughCircles(lcv::mat(arg_image), value_circles, arg_method, arg_dp, arg_minDist, arg_param1, arg_param2, arg_minRadius, arg_maxRadius);
     lcv::Results results;
     auto out_arg_circles = lcv::out<std::vector<cv::Vec4f>>(results, value_circles);
     results.commit();

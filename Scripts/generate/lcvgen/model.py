@@ -99,7 +99,7 @@ class Overrides:
     """The decisions that the headers cannot answer. README.md describes the keys."""
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
-               "constants", "values", "prefixes", "unnamed", "argument_names", "omit")
+               "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums")
     _LISTS = ("memberwise", "keeps_alive", "internal")
 
     def __init__(self, folder):
@@ -205,7 +205,8 @@ class Model:
 
     def _make_enums(self):
         for enum in self.headers.enums:
-            if enum.module not in self.generated:
+            module = enum.module if enum.module in self.generated else self.overrides.get("import_enums", enum.name)
+            if module not in self.generated:
                 continue
             reason = self.overrides.excluded(enum.name)
             first = enum.constants[0].name if enum.constants else ""
@@ -227,7 +228,7 @@ class Model:
             kind = self.overrides.get("enums", enum.name)
             simple = enum.name.rsplit(".", 1)[-1]
             options = kind == "options" if kind else bool(re.search(r"Flags?$", simple))
-            info = EnumInfo(enum, self.swift_path(enum.name), options)
+            info = EnumInfo(enum, self.swift_path(enum.name), options, module)
             names = self._case_names(enum)
             seen = {}
             for constant in enum.constants:

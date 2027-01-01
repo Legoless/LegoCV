@@ -458,6 +458,12 @@ modules/core/include/opencv2/core/utility.hpp
 //
 //M*/
 
+modules/geometry/include/opencv2/geometry/2d.hpp
+
+// This file is part of OpenCV project.
+// It is subject to the license terms in the LICENSE file found in the top-level directory
+// of this distribution and at http://opencv.org/license.html
+
 modules/imgproc/include/opencv2/imgproc.hpp
 
 /*M///////////////////////////////////////////////////////////////////////////////////////

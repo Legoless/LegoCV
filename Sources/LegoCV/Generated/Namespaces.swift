@@ -16,6 +16,7 @@
 // modules/core/include/opencv2/core/utility.hpp
 // modules/core/include/opencv2/core/utils/logger.defines.hpp
 // modules/core/include/opencv2/core/utils/logger.hpp
+// modules/geometry/include/opencv2/geometry/2d.hpp
 // modules/imgproc/include/opencv2/imgproc.hpp
 // modules/imgproc/include/opencv2/imgproc/bindings.hpp
 // Copyright (C) 2000-2008, Intel Corporation, all rights reserved.

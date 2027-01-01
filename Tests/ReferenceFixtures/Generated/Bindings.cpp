@@ -165,8 +165,11 @@ void algorithms(Fixtures &f) {
 
 }  // namespace
 
+void bindingImages(Fixtures &f);
+
 void bindings(Fixtures &f) {
   core(f);
   values(f);
   algorithms(f);
+  bindingImages(f);
 }
