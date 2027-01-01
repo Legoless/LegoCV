@@ -33,9 +33,12 @@ class AppleTests(unittest.TestCase):
         (self.root / "local").symlink_to(self.work.parent)
         self.link = self.root / "checkout"
         self.link.symlink_to(self.root)
-        self.env = dict(os.environ, PATH=f"{self.root}:{os.environ['PATH']}", JOBS="2", BLOCK="")
+        self.env = dict(os.environ, PATH=f"{self.root}:{os.environ['PATH']}", JOBS="2", BLOCK="",
+                        LLVM_OBJCOPY=str(ROOT / "Scripts/apple/llvm-objcopy.sh"))
         self.stub("cmake", """if [[ $1 == --fresh ]]; then
     printf '%s\\n' "$@" > "$5.args"
+    mkdir -p "$5"
+    echo '[]' > "$5/compile_commands.json"
     if [[ -n $BLOCK ]]; then echo "$$ $PPID" > "$5.pid"; exec sleep 30; fi
 fi""")
 

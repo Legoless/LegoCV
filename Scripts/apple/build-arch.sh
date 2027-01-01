@@ -55,5 +55,7 @@ cmake --install "$build" --prefix "$install" --component dev
 cmake --install "$build" --prefix "$install" --component licenses
 xcrun libtool -static -D -no_warning_for_no_symbols -o "$install/libCOpenCV.a" \
     "$install/lib/"*.a "$install/lib/opencv5/3rdparty/"*.a
+LLVM_OBJCOPY=${LLVM_OBJCOPY:-Scripts/apple/llvm-objcopy.sh} xcrun python3 Scripts/opencv-symbols.py \
+    "$install/libCOpenCV.a" "$build" "$install/lib/opencv5/3rdparty"
 xcrun lipo -verify_arch "$arch" "$install/libCOpenCV.a"
 xcrun python3 Scripts/apple/check-archive.py "$install/libCOpenCV.a" "$sdk" "$minimum"
