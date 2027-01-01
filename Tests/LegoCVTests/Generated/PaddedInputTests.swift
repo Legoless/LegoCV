@@ -72,11 +72,17 @@ struct PaddedInputTests {
   @Test func denseFlowWithPaddedImages() throws {
     let a = try fixture("video/first"), b = try fixture("video/second")
     let dis = try DISOpticalFlow.create(preset: .medium)
+    var packed = Mat()
+    try dis.calc(a, I1: b, flow: &packed)
+    // Float pyramid refinement differs by up to 1.365e-5 pixels between
+    // the Apple and Linux C++ builds. Changing row stride must be exact.
+    try expect(packed, matches: "video/disMedium", Tolerance(maximum: 1.5e-5, share: 1))
+    let expected = try packed.elements(as: Float.self)
     for (first, second) in try [(padded(a), b), (a, padded(b))] {
       var flow = Mat()
       try dis.calc(first, I1: second, flow: &flow)
-      // Float gradients and refinement accumulate rounding at patch boundaries.
-      try expect(flow, matches: "video/disMedium", Tolerance(maximum: 3e-6, share: 1))
+      #expect(flow.shape == packed.shape && flow.channels == packed.channels)
+      #expect(try flow.elements(as: Float.self) == expected)
     }
   }
 
