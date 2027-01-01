@@ -181,6 +181,7 @@ void bindings(Fixtures &f) {
   generated::linearAlgebra(f);
   generated::spectra(f);
   generated::runtime(f);
+  generated::coreValues(f);
   generated::conversions(f);
   generated::stereo(f);
   generated::geometry2D(f);
