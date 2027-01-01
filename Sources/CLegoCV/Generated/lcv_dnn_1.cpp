@@ -123,6 +123,7 @@ static_assert(static_cast<int64_t>(cv::dnn::DNN_PMODE_LETTERBOX) == 2);
 static_assert(static_cast<int64_t>(cv::dnn::SoftNMSMethod::SOFTNMS_LINEAR) == 1);
 static_assert(static_cast<int64_t>(cv::dnn::SoftNMSMethod::SOFTNMS_GAUSSIAN) == 2);
 
+void lcv_dnn_dnn_LayerParams_free(lcv_dnn_dnn_LayerParams *instance) noexcept { delete instance; }
 void lcv_dnn_dnn_DictValue_free(lcv_dnn_dnn_DictValue *instance) noexcept { delete instance; }
 void lcv_dnn_dnn_LayerInfo_free(lcv_dnn_dnn_LayerInfo *instance) noexcept { delete instance; }
 void lcv_dnn_dnn_Net_free(lcv_dnn_dnn_Net *instance) noexcept { delete instance; }
@@ -295,6 +296,22 @@ lcv_status lcv_dnn_dnn_Net_dumpToFile(lcv_dnn_dnn_Net *instance, lcv_array arg_p
 lcv_status lcv_dnn_dnn_Net_dumpToPbtxt(lcv_dnn_dnn_Net *instance, lcv_array arg_path) noexcept {
   return lcv::guard([&] {
     lcv::ref<cv::dnn::Net>(instance).dumpToPbtxt(lcv::in<std::string>(arg_path));
+  });
+}
+
+lcv_status lcv_dnn_dnn_Net_addLayer(lcv_dnn_dnn_Net *instance, lcv_array arg_name, lcv_array arg_type, int32_t arg_dtype, lcv_dnn_dnn_LayerParams *arg_params, int32_t *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::dnn::Net>(instance).addLayer(lcv::in<std::string>(arg_name), lcv::in<std::string>(arg_type), lcv::depth(arg_dtype), lcv::ref<cv::dnn::LayerParams>(arg_params));
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_dnn_dnn_Net_addLayerToPrev(lcv_dnn_dnn_Net *instance, lcv_array arg_name, lcv_array arg_type, int32_t arg_dtype, lcv_dnn_dnn_LayerParams *arg_params, int32_t *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::dnn::Net>(instance).addLayerToPrev(lcv::in<std::string>(arg_name), lcv::in<std::string>(arg_type), lcv::depth(arg_dtype), lcv::ref<cv::dnn::LayerParams>(arg_params));
+    auto out_result = returned;
+    *result = out_result;
   });
 }
 
@@ -840,30 +857,5 @@ lcv_status lcv_dnn_dnn_Image2BlobParams_blobRectToImageRect(lcv_dnn_dnn_Image2Bl
     results.commit();
     *instance = out_instance;
     *result = out_result;
-  });
-}
-
-lcv_status lcv_dnn_dnn_Image2BlobParams_blobRectsToImageRects(lcv_dnn_dnn_Image2BlobParams *instance, lcv_array arg_rBlob, lcv_array *arg_rImg, lcv_core_Size arg_size) noexcept {
-  return lcv::guard([&] {
-    auto self = lcv::in<cv::dnn::Image2BlobParams>(*instance);
-    auto value_rBlob = lcv::in<std::vector<cv::Rect>>(arg_rBlob);
-    std::vector<cv::Rect> value_rImg{};
-    auto value_size = lcv::in<cv::Size>(arg_size);
-    self.blobRectsToImageRects(value_rBlob, value_rImg, value_size);
-    lcv::Results results;
-    auto out_instance = lcv::out<cv::dnn::Image2BlobParams>(results, self);
-    auto out_arg_rImg = lcv::out<std::vector<cv::Rect>>(results, value_rImg);
-    results.commit();
-    *instance = out_instance;
-    *arg_rImg = out_arg_rImg;
-  });
-}
-
-lcv_status lcv_dnn_dnn_blobFromImageWithParams(const lcv_mat *arg_image, const lcv_dnn_dnn_Image2BlobParams *arg_param, lcv_mat *result) noexcept {
-  return lcv::guard([&] {
-    using namespace cv;
-    using namespace cv::dnn;
-    auto value_param = (arg_param ? lcv::in<cv::dnn::Image2BlobParams>(*arg_param) : Image2BlobParams());
-    lcv::assign(result, cv::dnn::blobFromImageWithParams(lcv::mat(arg_image), value_param));
   });
 }

@@ -137,6 +137,57 @@ extension CV.dnn {
       try unsafe check(lcv_dnn_dnn_Net_dumpToPbtxt(_instance, _arg_path))
     }
 
+    /// Adds new layer to the net.
+    ///
+    /// C++: `cv::dnn::Net::addLayer`
+    ///
+    /// - Parameters:
+    ///   - name: unique name of the adding layer.
+    ///   - type: typename of the adding layer (type must be registered in LayerRegister).
+    ///   - dtype: datatype of output blobs.
+    ///   - params: parameters which will be used to initialize the creating layer.
+    /// - Returns: unique identifier of created layer, or -1 if a failure will happen.
+    public func addLayer(
+      _ name: String,
+      type: String,
+      dtype: Mat.Depth,
+      params: CV.dnn.LayerParams
+    ) throws(OpenCVError) -> Int {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_name = try unsafe _arena.lower(name)
+      let _arg_type = try unsafe _arena.lower(type)
+      let _arg_dtype = dtype.c
+      let _arg_params = unsafe params.lower(&_arena)
+      var _result = Int32()
+      try unsafe check(lcv_dnn_dnn_Net_addLayer(_instance, _arg_name, _arg_type, _arg_dtype, _arg_params, &_result))
+      return Int(_result)
+    }
+
+    /// Adds new layer and connects its first input to the first output of previously added layer.
+    ///
+    /// See also: addLayer()
+    ///
+    /// C++: `cv::dnn::Net::addLayerToPrev`
+    public func addLayerToPrev(
+      _ name: String,
+      type: String,
+      dtype: Mat.Depth,
+      params: CV.dnn.LayerParams
+    ) throws(OpenCVError) -> Int {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_name = try unsafe _arena.lower(name)
+      let _arg_type = try unsafe _arena.lower(type)
+      let _arg_dtype = dtype.c
+      let _arg_params = unsafe params.lower(&_arena)
+      var _result = Int32()
+      try unsafe check(lcv_dnn_dnn_Net_addLayerToPrev(_instance, _arg_name, _arg_type, _arg_dtype, _arg_params, &_result))
+      return Int(_result)
+    }
+
     /// Converts string name of the layer to the integer identifier.
     ///
     /// C++: `cv::dnn::Net::getLayerId`

@@ -1,5 +1,6 @@
 #include "Fixtures.hpp"
 #include "Generated/Bindings.hpp"
+#include "Generated/Dnn.hpp"
 #include "Generated/Media.hpp"
 
 #include <cstdio>
@@ -98,6 +99,7 @@ int main(int argc, char **argv) {
     features(f);
     bindings(f);
     generated::media(f);
+    generated::dnnLayers(f);
   } catch (const std::exception &e) {
     std::fprintf(stderr, "%s\n", e.what());
     return 1;

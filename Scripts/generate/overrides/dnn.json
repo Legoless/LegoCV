@@ -6,6 +6,7 @@
     "cv.dnn.TextDetectionModel.detect(frame, detections)": "detectPolygons",
     "cv.dnn.TextDetectionModel.detectTextRectangles(frame, detections)": "detectRectangles"
   },
+  "default_constructors": ["cv.dnn.LayerParams"],
   "label_first": [
     "cv.dnn.readNetFromONNX(buffer, engine)",
     "cv.dnn.readNetFromTFLite(bufferModel, engine)"
@@ -61,8 +62,6 @@
   "modes": {"cv.dnn.Layer.finalize": {"outputs": "I"}},
   "exclude": {
     "cv.dnn.Layer.run": "Deprecated in OpenCV. It needs preallocated outputs and scratch buffers whose shapes the wrapped layer API cannot compute. Use Net.forward for inference",
-    "cv.dnn.Net.addLayer": "Requires LayerParams, a C++ dictionary and blob container without a wrapped constructor or setters",
-    "cv.dnn.Net.addLayerToPrev": "Requires LayerParams, a C++ dictionary and blob container without a wrapped constructor or setters",
     "cv.dnn.blobFromImageWithParams(image, blob, param)": "The Mat-returning overload already supplies both the returning and into: forms",
     "cv.dnn.blobFromImagesWithParams(images, blob, param)": "The Mat-returning overload already supplies both the returning and into: forms"
   }

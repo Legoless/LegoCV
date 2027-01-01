@@ -12,6 +12,63 @@
 internal import CLegoCV
 
 extension CV.dnn {
+  /// Scalar parameters and weights for a layer in a manually built network.
+  ///
+  /// C++: `cv::dnn::LayerParams`
+  @safe public final class LayerParams: @unsafe Bridged {
+    let handle: OpaquePointer
+    init(adopting handle: OpaquePointer) { unsafe self.handle = handle }
+    deinit { unsafe lcv_dnn_dnn_LayerParams_free(handle) }
+
+    func lower(_ arena: inout Arena) -> OpaquePointer? {
+      arena.keep(self)
+      return unsafe handle
+    }
+    static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
+
+    /// C++: `cv::dnn::LayerParams::LayerParams`
+    public convenience init() throws(OpenCVError) {
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_dnn_dnn_LayerParams_new(&_result))
+      unsafe self.init(adopting: _result!)
+    }
+
+    /// Sets a scalar parameter by name.
+    ///
+    /// C++: `cv::dnn::LayerParams::set`
+    public func set(_ key: String, value: CV.dnn.DictValue) throws(OpenCVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_key = try unsafe _arena.lower(key)
+      let _arg_value = unsafe value.lower(&_arena)
+      try unsafe check(lcv_dnn_dnn_LayerParams_set(_instance, _arg_key, _arg_value))
+    }
+
+    /// C++: `cv::dnn::LayerParams::blobs`
+    public func getBlobs() throws(OpenCVError) -> [Mat] {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      var _result = unsafe lcv_array()
+      try unsafe check(lcv_dnn_dnn_LayerParams_blobs_get(_instance, &_result))
+      return try unsafe Mat.liftArray(_result)
+    }
+
+    /// C++: `cv::dnn::LayerParams::blobs`
+    public func setBlobs(_ value: [Mat]) throws(OpenCVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      try value.withArgumentHandles("dnn.LayerParams.blobs", keeping: .writing) { _arg_value_items, _arg_value_count throws(OpenCVError) in
+        let _arg_value = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_value_items), count: _arg_value_count)
+        try unsafe check(lcv_dnn_dnn_LayerParams_blobs_set(_instance, _arg_value))
+      }
+    }
+  }
+}
+
+extension CV.dnn {
   /// This struct stores the scalar value (or array) of one of the following type: double, cv::String or int64.
   ///
   /// Note: Maybe int64 is useless because double type exactly stores at least 2^52 integers.

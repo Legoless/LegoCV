@@ -12,6 +12,60 @@
 #include "lcv_dnn.hpp"
 
 
+lcv_status lcv_dnn_dnn_LayerParams_blobs_get(lcv_dnn_dnn_LayerParams *instance, lcv_array *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::dnn::LayerParams>(instance).blobs;
+    lcv::Results results;
+    auto out_result = lcv::take(results, std::move(returned));
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_dnn_dnn_LayerParams_blobs_set(lcv_dnn_dnn_LayerParams *instance, lcv_array arg_value) noexcept {
+  return lcv::guard([&] {
+    auto value_value = lcv::in<std::vector<cv::Mat>>(arg_value);
+    lcv::ref<cv::dnn::LayerParams>(instance).blobs = value_value;
+  });
+}
+
+lcv_status lcv_dnn_dnn_LayerInfo_blobs_get(lcv_dnn_dnn_LayerInfo *instance, lcv_array *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::dnn::LayerInfo>(instance).blobs;
+    lcv::Results results;
+    auto out_result = lcv::take(results, std::move(returned));
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_dnn_dnn_LayerInfo_blobs_set(lcv_dnn_dnn_LayerInfo *instance, lcv_array arg_value) noexcept {
+  return lcv::guard([&] {
+    auto value_value = lcv::in<std::vector<cv::Mat>>(arg_value);
+    lcv::ref<cv::dnn::LayerInfo>(instance).blobs = value_value;
+  });
+}
+
+lcv_status lcv_dnn_dnn_LayerInfo_name_get(lcv_dnn_dnn_LayerInfo *instance, lcv_array *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::dnn::LayerInfo>(instance).name;
+    lcv::Results results;
+    auto out_result = lcv::out<std::string>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_dnn_dnn_LayerInfo_type_get(lcv_dnn_dnn_LayerInfo *instance, lcv_array *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::dnn::LayerInfo>(instance).type;
+    lcv::Results results;
+    auto out_result = lcv::out<std::string>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_dnn_dnn_Layer_preferableTarget_get(lcv_dnn_dnn_LayerInfo *instance, int32_t *result) noexcept {
   return lcv::guard([&] {
     auto returned = lcv::ref<cv::dnn::Layer>(instance).preferableTarget;

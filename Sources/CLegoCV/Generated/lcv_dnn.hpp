@@ -22,6 +22,10 @@
 #include <opencv2/dnn/dnn.hpp>
 #include <opencv2/dnn/utils/inference_engine.hpp>
 
+struct lcv_dnn_dnn_LayerParams : lcv::Counted {
+  cv::Ptr<cv::dnn::LayerParams> object;
+};
+
 struct lcv_dnn_dnn_DictValue : lcv::Counted {
   cv::Ptr<cv::dnn::DictValue> object;
 };
@@ -44,6 +48,7 @@ struct lcv_dnn_dnn_Tokenizer : lcv::Counted {
 
 namespace lcv {
 
+template <> struct Handle<cv::dnn::LayerParams> { using type = lcv_dnn_dnn_LayerParams; };
 template <> struct Handle<cv::dnn::DictValue> { using type = lcv_dnn_dnn_DictValue; };
 template <> struct Handle<cv::dnn::LayerInfo> { using type = lcv_dnn_dnn_LayerInfo; };
 template <> struct Handle<cv::dnn::Layer> { using type = lcv_dnn_dnn_LayerInfo; };

@@ -40,3 +40,12 @@ class DnnTests(unittest.TestCase):
         missing = [i.name for i in self.api.items if i.module == "dnn" and i.state == "missing"]
         self.assertEqual(missing, [])
         self.assertFalse(any("Layer.forward" in i.reason for i in self.api.items if i.module == "dnn"))
+
+    def test_classic_layers_accept_typed_parameters(self):
+        params = self.api.classes["cv.dnn.LayerParams"]
+        self.assertEqual({c.name for c in params.functions}, {"LayerParams", "set", "getBlobs", "setBlobs"})
+        self.assertEqual(next(c for c in params.functions if c.name == "setBlobs").inputs[0].ownership, "clone")
+        layers = {c.name: [p.type.swift for p in c.inputs] for c in self.api.calls["dnn"]
+                  if c.name in ("addLayer", "addLayerToPrev")}
+        for name in ("addLayer", "addLayerToPrev"):
+            self.assertEqual(layers[name], ["String", "String", "Mat.Depth", "CV.dnn.LayerParams"])

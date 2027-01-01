@@ -1,0 +1,10 @@
+LCVF uint8 1 1 410
+digraph G {
+	"leaky" [label="leaky\nReLU\noutput: [1 x 3 x 1 x 2]\lOCV/CPU\n" fillcolor="#ffffb3" style=filled shape=box]
+	"gain" [label="gain\nScale\noutput: [1 x 3 x 1 x 2]\lOCV/CPU\n" fillcolor="#ffffb3" style=filled shape=box]
+	"result" [label="result\nIdentity\noutput: [1 x 3 x 1 x 2]\lOCV/CPU\n" fillcolor="#ffffb3" style=filled shape=box]
+
+	"_input" -> "leaky"
+	"leaky" -> "gain"
+	"gain" -> "result"
+}

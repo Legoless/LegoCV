@@ -63,7 +63,7 @@ returned anything else, and every declaration it returned is generated or listed
   Qualify the constant by scope when names repeat. Several groups can share an option set.
   `combined` adds the constants of one enum to another when OpenCV takes both in one argument.
   When only C++ can compute a default, nil requests that expression in the wrapper.
-- DNN layer parameters, FLANN parameter objects and callbacks such as IStreamReader
+- FLANN parameter objects and callbacks such as IStreamReader
   need additional handling. [Coverage.md](Coverage.md) lists the exact omissions and their
   reasons. The 39 OpenCV binding-test helpers in core are internal to the test suite.
 
@@ -174,7 +174,9 @@ pointer from `estimateAffine3D` fixes the scale at one and changes the translati
   `CV_WRAP` for both classes and value types. Value types retain their Swift
   memberwise initializer. The spherical projector has a separate initializer
   that sets the scale and camera matrices before mapping a point. These extra
-  initializers do not change the parsed declaration count.
+  initializers do not change the parsed declaration count. The two wrapped layer
+  builders take an unmarked `LayerParams` class. It uses the same class and property
+  generators, with `Dict::set<DictValue>` for scalar parameters and `blobs` for weights.
 - A `Ptr_Type?` result allows a documented empty smart pointer.
 - `requires_filesystem` makes calls that only log a warning without filesystem support
   throw `OpenCVError` with `stsNotImplemented` on the OpenCV 5.1.0 visionOS build.

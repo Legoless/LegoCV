@@ -93,6 +93,8 @@
 extern "C" {
 #endif
 
+typedef struct lcv_dnn_dnn_LayerParams lcv_dnn_dnn_LayerParams;
+void lcv_dnn_dnn_LayerParams_free(lcv_dnn_dnn_LayerParams *instance) LCV_NOEXCEPT;
 typedef struct lcv_core_AsyncArray lcv_core_AsyncArray;
 void lcv_core_AsyncArray_free(lcv_core_AsyncArray *instance) LCV_NOEXCEPT;
 typedef struct lcv_core_utils_nested_OriginalClassName lcv_core_utils_nested_OriginalClassName;
@@ -1710,6 +1712,8 @@ lcv_status lcv_dnn_dnn_Net_empty(lcv_dnn_dnn_Net *instance, bool *result) LCV_NO
 lcv_status lcv_dnn_dnn_Net_dump(lcv_dnn_dnn_Net *instance, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_dumpToFile(lcv_dnn_dnn_Net *instance, lcv_array arg_path) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_dumpToPbtxt(lcv_dnn_dnn_Net *instance, lcv_array arg_path) LCV_NOEXCEPT;
+lcv_status lcv_dnn_dnn_Net_addLayer(lcv_dnn_dnn_Net *instance, lcv_array arg_name, lcv_array arg_type, int32_t arg_dtype, lcv_dnn_dnn_LayerParams *arg_params, int32_t *result) LCV_NOEXCEPT;
+lcv_status lcv_dnn_dnn_Net_addLayerToPrev(lcv_dnn_dnn_Net *instance, lcv_array arg_name, lcv_array arg_type, int32_t arg_dtype, lcv_dnn_dnn_LayerParams *arg_params, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_getLayerId(lcv_dnn_dnn_Net *instance, lcv_array arg_layer, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_getLayerNames(lcv_dnn_dnn_Net *instance, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_getLayer(lcv_dnn_dnn_Net *instance, int32_t arg_layerId, lcv_dnn_dnn_LayerInfo **result) LCV_NOEXCEPT;
@@ -1847,6 +1851,10 @@ lcv_status lcv_dnn_dnn_resetMyriadDevice(void) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_getInferenceEngineVPUType(lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_getInferenceEngineCPUType(lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_releaseHDDLPlugin(void) LCV_NOEXCEPT;
+lcv_status lcv_dnn_dnn_LayerParams_new(lcv_dnn_dnn_LayerParams **result) LCV_NOEXCEPT;
+lcv_status lcv_dnn_dnn_LayerParams_set(lcv_dnn_dnn_LayerParams *instance, lcv_array arg_key, lcv_dnn_dnn_DictValue *arg_value) LCV_NOEXCEPT;
+lcv_status lcv_dnn_dnn_LayerParams_blobs_get(lcv_dnn_dnn_LayerParams *instance, lcv_array *result) LCV_NOEXCEPT;
+lcv_status lcv_dnn_dnn_LayerParams_blobs_set(lcv_dnn_dnn_LayerParams *instance, lcv_array arg_value) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_LayerInfo_blobs_get(lcv_dnn_dnn_LayerInfo *instance, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_LayerInfo_blobs_set(lcv_dnn_dnn_LayerInfo *instance, lcv_array arg_value) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_LayerInfo_name_get(lcv_dnn_dnn_LayerInfo *instance, lcv_array *result) LCV_NOEXCEPT;

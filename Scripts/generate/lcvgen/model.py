@@ -10,7 +10,7 @@ from dataclasses import dataclass, replace
 
 from . import naming, types
 from .defaults import translate
-from .headers import Argument, Function
+from .headers import Argument, Class, Function, Property
 from .types import ClassInfo, EnumInfo, Type, Unsupported, ValueField, ValueInfo, c_name
 
 # OpenCV modules, each after the ones it uses.
@@ -426,6 +426,15 @@ class Model:
         return bool(c.simple and c.properties and not c.base and all(p.writable for p in c.properties))
 
     def _make_types(self):
+        if "dnn" in self.generated:
+            # Net.addLayer takes this public class by reference. Like Dict::set,
+            # it has no wrap mark and is outside the parsed declaration count.
+            cls = Class("dnn", "opencv2/dnn/dnn.hpp", "cv.dnn.LayerParams", "", False,
+                        [Property("vector_Mat", "blobs", "", True)],
+                        "Scalar parameters and weights for a layer in a manually built network.", wrapped=False)
+            info = ClassInfo(cls, self.swift_path(cls.name))
+            self.classes[cls.name] = info
+            self._remember(cls.name, info)
         for name, given in self.overrides.values.items():
             self.overrides.used.add(("values", name))
             dotted = f"cv.{name}"
@@ -688,6 +697,15 @@ class Model:
             info.functions.insert(0, call)
             self.calls[cls.module].append(call)
         for c in self.classes.values():
+            if c.cpp == "cv::dnn::LayerParams":
+                # Instantiate Dict::set with DictValue. Its return is just the borrowed input.
+                cls = c.source
+                args = [Argument("String", "key", "", "I"), Argument("DictValue", "value", "", "I")]
+                setter = Function(cls.module, cls.header, cls.name + ".set", "", "void", args,
+                                  "Sets a scalar parameter by name.", False, False, False, owner=cls.name)
+                call, = self._calls(setter, names)
+                c.functions.append(call)
+                self.calls[cls.module].append(call)
             if c.cpp == "cv::detail::SphericalProjector":
                 # No wrapped constructor. The mapping methods need both the scale
                 # and the camera arrays populated by ProjectorBase::setCameraParams.
