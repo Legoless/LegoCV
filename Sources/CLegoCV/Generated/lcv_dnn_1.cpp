@@ -842,8 +842,10 @@ lcv_status lcv_dnn_dnn_blobFromImagesWithParams(lcv_array arg_images, const lcv_
 
 lcv_status lcv_dnn_dnn_imagesFromBlob(const lcv_mat *arg_blob_, lcv_array *arg_images_) noexcept {
   return lcv::guard([&] {
+    auto value_blob_ = lcv::mat(arg_blob_);
+    if (!value_blob_.isContinuous()) value_blob_ = value_blob_.clone();
     std::vector<cv::Mat> value_images_{};
-    cv::dnn::imagesFromBlob(lcv::mat(arg_blob_), value_images_);
+    cv::dnn::imagesFromBlob(value_blob_, value_images_);
     lcv::Results results;
     auto out_arg_images_ = lcv::take(results, std::move(value_images_));
     results.commit();

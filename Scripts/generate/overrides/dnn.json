@@ -26,6 +26,8 @@
     "cv.dnn.Net.getFLOPS": {"netInputTypes": "vector_MatType"},
     "cv.dnn.Net.getMemoryConsumption": {"netInputTypes": "vector_MatType"}
   },
+  "// contiguous": "imagesFromBlob builds channel planes with a packed row stride.",
+  "contiguous": {"cv.dnn.imagesFromBlob": ["blob_"]},
   "mat_inputs": {
     "cv.dnn.ClassificationModel.classify(Mat frame, int classId, float conf)": {"frame": "borrow"},
     "cv.dnn.DetectionModel.detect(Mat frame, vector_int classIds, vector_float confidences, vector_Rect boxes, float confThreshold, float nmsThreshold)": {"frame": "borrow"},
