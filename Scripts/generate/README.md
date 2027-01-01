@@ -56,7 +56,8 @@ the unsupported CUDA and viz3d interfaces so each exclusion has a reason. The pa
 With the matching OpenCV artifact installed in `Artifacts/`, run the package checks.
 ReferenceFixtures is a separate C++ executable linked directly against OpenCV. Its
 [generated-API cases](../../Tests/ReferenceFixtures/Generated) are written by hand.
-They exercise the conversions independently of the generator.
+They exercise the conversions independently of the generator. See the [media test notes](../../Tests/Media.md)
+for codec support, video backends, hardware limits and fixture comparisons.
 
 ```sh
 swift run ReferenceFixtures Tests/LegoCVTests/Fixtures
