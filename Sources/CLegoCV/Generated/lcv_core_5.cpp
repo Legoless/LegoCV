@@ -429,6 +429,7 @@ lcv_status lcv_core_randShuffle(lcv_mat *arg_dst, double arg_iterFactor) noexcep
 lcv_status lcv_core_kmeans(const lcv_mat *arg_data, int32_t arg_K, lcv_mat *arg_bestLabels, lcv_core_TermCriteria arg_criteria, int32_t arg_attempts, int32_t arg_flags, lcv_mat *arg_centers, double *result) noexcept {
   return lcv::guard([&] {
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
+    CV_Assert(!(arg_flags & cv::KMEANS_USE_INITIAL_LABELS) || (arg_bestLabels->m.dims <= 2 && arg_bestLabels->m.checkVector(1, CV_32S) == (lcv::mat(arg_data).rows == 1 ? lcv::mat(arg_data).cols : lcv::mat(arg_data).rows)));
     auto returned = cv::kmeans(lcv::mat(arg_data), arg_K, arg_bestLabels->m, value_criteria, arg_attempts, arg_flags, arg_centers->m);
     auto out_result = returned;
     *result = out_result;

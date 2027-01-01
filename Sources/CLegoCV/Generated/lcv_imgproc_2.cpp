@@ -308,7 +308,7 @@ lcv_status lcv_imgproc_threshold(const lcv_mat *arg_src, lcv_mat *arg_dst, doubl
 lcv_status lcv_imgproc_thresholdWithMask(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv_mat *arg_mask, double arg_thresh, double arg_maxval, int32_t arg_type, double *result) noexcept {
   return lcv::guard([&] {
     CV_Assert((arg_type & cv::THRESH_MASK) <= cv::THRESH_TOZERO_INV);
-    CV_Assert(lcv::mat(arg_mask).empty() || lcv::mat(arg_mask).size == lcv::mat(arg_src).size);
+    CV_Assert(lcv::mat(arg_mask).empty() || (lcv::mat(arg_mask).size == lcv::mat(arg_src).size && (lcv::mat(arg_mask).type() == CV_8U || lcv::mat(arg_mask).type() == CV_Bool)));
     auto returned = cv::thresholdWithMask(lcv::mat(arg_src), arg_dst->m, lcv::mat(arg_mask), arg_thresh, arg_maxval, arg_type);
     auto out_result = returned;
     *result = out_result;

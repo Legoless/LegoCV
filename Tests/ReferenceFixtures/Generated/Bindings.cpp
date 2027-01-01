@@ -175,6 +175,7 @@ void bindings(Fixtures &f) {
   generated::bindingImages(f);
   generated::storage(f);
   generated::pointVectors(f);
+  generated::outputFlags(f);
   generated::conversions(f);
   generated::stereo(f);
   generated::geometry2D(f);

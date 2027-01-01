@@ -553,6 +553,7 @@ extension CV {
   ///
   /// See also: thresholdWithMask, adaptiveThreshold, findContours, compare, min, max
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::threshold`
   ///
   /// - Parameters:
@@ -574,6 +575,7 @@ extension CV {
 
   /// Applies a fixed-level threshold to each array element.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::threshold`
   public static func threshold(
     _ src: Mat,
@@ -585,7 +587,7 @@ extension CV {
     let _arg_type = try type.c
     var _result = Double()
     return try src.withHandle { _arg_src throws(OpenCVError) in
-      return try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+      return try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_threshold(_arg_src, _arg_dst, thresh, maxval, _arg_type, &_result))
         return _result
       }

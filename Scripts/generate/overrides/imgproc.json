@@ -44,7 +44,7 @@
     "cv.threshold": ["(arg_type & cv::THRESH_MASK) <= cv::THRESH_TOZERO_INV"],
     "cv.thresholdWithMask": [
       "(arg_type & cv::THRESH_MASK) <= cv::THRESH_TOZERO_INV",
-      "lcv::mat(arg_mask).empty() || lcv::mat(arg_mask).size == lcv::mat(arg_src).size"
+      "$mask.empty() || ($mask.size == $src.size && ($mask.type() == CV_8U || $mask.type() == CV_Bool))"
     ],
     "cv.pyrUp": ["!lcv::mat(arg_src).empty()"],
     "cv.calcHist": ["std::all_of(value_histSize.begin(), value_histSize.end(), [](int n) { return n > 0; })"],
@@ -78,6 +78,7 @@
     "cv.ConnectedComponentsTypes.CC_STAT_MAX": "counts the statistics"
   },
   "updates": {
+    "cv.threshold": ["dst"],
     "cv.calcHist": ["hist"],
     "cv.remap": ["dst"],
     "cv.warpAffine": ["dst"],
