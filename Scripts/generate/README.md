@@ -100,6 +100,25 @@ command. The generator brings in the distance enum that imgproc needs from geome
 Scripts/generate/generate.py --modules core,imgproc --output local/preview
 ```
 
+## Checking matrix inputs and results
+
+Run `Scripts/check-inputs.sh` with the matching OpenCV artifact installed. Use
+`JOBS` for the Swift build jobs and `LCV_CHECK_DIR` to place the temporary package
+on another volume. As for generation, the pinned source must be in `local/opencv`
+if the machine has no network access.
+
+The script generates a separate test package with `--input-checks`. Its C++ wrappers
+watch the bytes of read-only matrices across every call, even on an exception. This
+includes fields and vector elements. In/out arguments, updated destinations and
+private copies made by Swift for OpenCV to change are outside that contract.
+
+Two runs fill new OpenCV allocations with different bytes. The script compares
+matrix type, dimensions, position within each result and every logical pixel byte.
+It counts repeated results independently of test order. A third run substitutes
+isolated regions with padding on all sides and checks the usual C++ references.
+The tests run serially with one OpenCV worker so parallel extraction order cannot
+obscure a difference. The ordinary package contains no instrumentation.
+
 ## Matrices kept by an object
 
 For each constructor, factory and method taking matrices, the owning module's

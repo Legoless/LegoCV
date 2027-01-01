@@ -287,7 +287,7 @@ def _argument(p, declared, before, outputs):
     return value + ".c_str()" if declared.type == "c_string" else value
 
 
-def function(call):
+def function(call, *, input_checks=False):
     # Stage conversions before writing any out pointers. If one fails, C++ destroys all
     # temporary results and the caller still owns exactly what it did before this call.
     before, outputs = [], []
@@ -445,16 +445,21 @@ def function(call):
         body.append("results.commit();")
     for p, value, conditional in outputs:
         body.append(f"if ({p}) *{p} = out_{p};" if conditional else f"*{p} = out_{p};")
+    if input_checks:
+        from .input_checks import instrument
+        body = instrument(call, body)
     return "\n".join([_signature(call) + " noexcept {", "  return lcv::guard([&] {"] +
                      ["    " + line for line in body] + ["  });", "}", ""])
 
 
-def files(model):
+def files(model, *, input_checks=False):
     yield "include/Generated/lcv_generated.h", header(model)
     for module, calls in model.calls.items():
         yield f"Generated/lcv_{module}.hpp", bridge(model, module)
         start = f'#include "lcv_{module}.hpp"\n\n'
+        if input_checks:
+            start += '#include "InputChecks.hpp"\n\n'
         for i in range(0, max(1, len(calls)), 80):
             contents = [start, definitions(model, module)] if i == 0 else [start]
-            contents.extend(function(c) for c in calls[i:i+80])
+            contents.extend(function(c, input_checks=input_checks) for c in calls[i:i+80])
             yield f"Generated/lcv_{module}_{i//80 + 1}.cpp", "\n".join(contents)

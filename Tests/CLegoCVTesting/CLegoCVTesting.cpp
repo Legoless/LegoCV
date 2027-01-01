@@ -28,6 +28,11 @@ class TrackingAllocator final : public cv::MatAllocator {
                          cv::UMatUsageFlags usage) const override {
     if (failAllocations) throw std::bad_alloc();
     cv::UMatData *u = cv::Mat::getStdAllocator()->allocate(dims, sizes, type, data, step, flags, usage);
+#if LCV_CHECK_INPUTS
+    // Cover OpenCV's own allocations too, including matrices it assigns to a result.
+    static const char *fill = std::getenv("LCV_OUTPUT_FILL");
+    if (fill && !data && u->data) std::memset(u->data, std::atoi(fill), u->size);
+#endif
     u->prevAllocator = u->currAllocator = this;
     if (current) {
       ++current->allocated;
@@ -49,6 +54,10 @@ class TrackingAllocator final : public cv::MatAllocator {
 // Installed before main(), because changing it later would race with running tests.
 const bool installed = [] {
   cv::Mat::setDefaultAllocator(new TrackingAllocator());
+#if LCV_CHECK_INPUTS
+  // Point-cloud extraction appends groups of rows as its worker threads finish.
+  cv::setNumThreads(1);
+#endif
   return true;
 }();
 
