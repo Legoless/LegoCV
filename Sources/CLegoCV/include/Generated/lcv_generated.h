@@ -1043,6 +1043,7 @@ lcv_status lcv_core_concat(lcv_array arg_src, int32_t arg_axis, lcv_mat *arg_dst
 lcv_status lcv_core_split_2(const lcv_mat *arg_src, int32_t arg_axis, lcv_array arg_sizes, lcv_array *arg_dst) LCV_NOEXCEPT;
 lcv_status lcv_core_slice(const lcv_mat *arg_src, lcv_array arg_starts, lcv_array arg_ends, lcv_array arg_steps, lcv_mat *arg_dst) LCV_NOEXCEPT;
 lcv_status lcv_core_broadcast(const lcv_mat *arg_src, const lcv_mat *arg_shape, lcv_mat *arg_dst) LCV_NOEXCEPT;
+lcv_status lcv_core_broadcast_2(const lcv_mat *arg_src, lcv_array arg_shape, lcv_mat *arg_dst) LCV_NOEXCEPT;
 lcv_status lcv_core_texpr(lcv_array arg_expr, lcv_array arg_inputs, lcv_array *arg_outputs) LCV_NOEXCEPT;
 lcv_status lcv_core_rotate(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_rotateCode) LCV_NOEXCEPT;
 lcv_status lcv_core_repeat(const lcv_mat *arg_src, int32_t arg_ny, int32_t arg_nx, lcv_mat *arg_dst) LCV_NOEXCEPT;

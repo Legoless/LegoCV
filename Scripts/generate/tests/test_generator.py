@@ -395,7 +395,11 @@ class GeneratorTests(unittest.TestCase):
                     continue
                 args = {p.name: p.ownership for p in call.inputs if p.ownership}
                 if args:
-                    decisions[model._signature(call.source, typed=True)] = args
+                    # A variant can take a list in place of a matrix, as in broadcast(shape:).
+                    # Check every matrix of the declaration, including those absent in the last form.
+                    reviewed = decisions.setdefault(model._signature(call.source, typed=True), {})
+                    for name, decision in args.items():
+                        self.assertEqual(reviewed.setdefault(name, decision), decision)
         self.assertEqual(self.all.overrides.mat_inputs, decisions)
 
     def test_object_inputs_use_the_shared_matrix_helpers(self):

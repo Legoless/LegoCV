@@ -42,11 +42,15 @@
     "cv.invert": ["lcv::mat(arg_src).dims <= 2"],
     "cv.eigen": ["lcv::mat(arg_src).dims <= 2"],
     "cv.eigenNonSymmetric": ["lcv::mat(arg_src).dims <= 2"],
+    "cv.MatShape.channels": ["self.layout != cv::DATA_LAYOUT_NCHW || self.dims >= 2"],
     "cv.MatShape.toLayout": [
+      "self.layout == arg_newLayout || self.dims >= 2",
       "arg_newLayout != cv::DATA_LAYOUT_BLOCK || self.layout == cv::DATA_LAYOUT_BLOCK || (self.dims > 0 && self.dims < cv::MatShape::MAX_DIMS)"
     ]
   },
+  "// broadcast": "OpenCV reads the shape as packed int32 values, ignoring the row stride of a column region.",
   "mat_inputs": {
+    "cv.broadcast(Mat src, Mat shape, Mat dst)": {"src": "borrow", "shape": "clone"},
     "cv.FileStorage.write(String name, Mat val)": {"val": "borrow"},
     "cv.utils.testAsyncArray(Mat argument)": {"argument": "borrow"}
   },
@@ -128,6 +132,7 @@
   },
   "point_inputs": {"cv.transform": ["src"]},
   "variants": {
+    "cv.broadcast": [{}, {"shape": "vector_int"}],
     "cv.perspectiveTransform": [{}, {"src": "vector_Point2f"}, {"src": "vector_Point2d"}],
     "cv.inRange": [{"lowerb": "Scalar", "upperb": "Scalar"}, {}],
     "cv.randu": [{"low": "Scalar", "high": "Scalar"}, {}],

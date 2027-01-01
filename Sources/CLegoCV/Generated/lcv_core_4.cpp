@@ -468,6 +468,13 @@ lcv_status lcv_core_broadcast(const lcv_mat *arg_src, const lcv_mat *arg_shape, 
   });
 }
 
+lcv_status lcv_core_broadcast_2(const lcv_mat *arg_src, lcv_array arg_shape, lcv_mat *arg_dst) noexcept {
+  return lcv::guard([&] {
+    auto value_shape = lcv::in<std::vector<int>>(arg_shape);
+    cv::broadcast(lcv::mat(arg_src), value_shape, arg_dst->m);
+  });
+}
+
 lcv_status lcv_core_texpr(lcv_array arg_expr, lcv_array arg_inputs, lcv_array *arg_outputs) noexcept {
   return lcv::guard([&] {
     auto value_inputs = lcv::in<std::vector<cv::Mat>>(arg_inputs);
@@ -638,12 +645,5 @@ lcv_status lcv_core_min_2(const lcv_mat *arg_src1, lcv_core_Scalar arg_src2, lcv
 lcv_status lcv_core_max(const lcv_mat *arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
     cv::max(lcv::mat(arg_src1), lcv::mat(arg_src2), arg_dst->m);
-  });
-}
-
-lcv_status lcv_core_max_2(const lcv_mat *arg_src1, lcv_core_Scalar arg_src2, lcv_mat *arg_dst) noexcept {
-  return lcv::guard([&] {
-    auto value_src2 = lcv::in<cv::Scalar>(arg_src2);
-    cv::max(lcv::mat(arg_src1), value_src2, arg_dst->m);
   });
 }

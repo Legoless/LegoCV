@@ -898,8 +898,8 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::broadcast`
   public static func broadcast(_ src: Mat, shape: Mat, into dst: inout Mat) throws(OpenCVError) {
-    try src.withHandle { _arg_src throws(OpenCVError) in
-      try shape.withHandle { _arg_shape throws(OpenCVError) in
+    try src.withArgumentHandle("broadcast", keeping: .no) { _arg_src throws(OpenCVError) in
+      try shape.withArgumentHandle("broadcast", keeping: .writing) { _arg_shape throws(OpenCVError) in
         try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_broadcast(_arg_src, _arg_shape, _arg_dst))
         }
@@ -909,29 +909,25 @@ extension CV {
 }
 
 extension CV {
-  /// Evaluate a broadcasting element-wise expression over the input arrays.
-  ///
-  /// The expression is a small std::format-like string over placeholders `{0}`, `{1}`, ... (the entries of
-  /// `inputs`), C-style arithmetic / comparison / bitwise operators, type-cast and math function calls
-  /// (`uint8(...)`, `min`, `max`, `absdiff`, `pow`, ...), `;`-separated named temporaries and a
-  /// parenthesized tuple for multiple results. All operands broadcast against each other (numpy rules,
-  /// channels innermost) and the whole expression is fused into a single traversal of the data.
-  ///
-  /// C++: `cv::texpr`
-  ///
-  /// - Parameters:
-  ///   - expr: the expression string, e.g. `"{0} * 2.5 + {1}"` or `"({0} + {1}, {0} - {1})"`.
-  ///   - inputs: the arrays bound to `{0}`, `{1}`, ...
-  /// - Returns: receives one array per top-level result (one entry, or several for a tuple).
-  public static func texpr(_ expr: String, inputs: [Mat]) throws(OpenCVError) -> [Mat] {
+  /// Broadcast the given Mat to the given shape.
+  /// C++: `cv::broadcast`
+  public static func broadcast(_ src: Mat, shape: [Int]) throws(OpenCVError) -> Mat {
+    var _out_dst = Mat()
+    try Self.broadcast(src, shape: shape, into: &_out_dst)
+    return _out_dst
+  }
+
+  /// Broadcast the given Mat to the given shape.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::broadcast`
+  public static func broadcast(_ src: Mat, shape: [Int], into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
-    let _arg_expr = try unsafe _arena.lower(expr)
-    var _arg_outputs = unsafe lcv_array()
-    return try inputs.withHandles { _arg_inputs_items, _arg_inputs_count throws(OpenCVError) in
-      let _arg_inputs = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_inputs_items), count: _arg_inputs_count)
-      try unsafe check(lcv_core_texpr(_arg_expr, _arg_inputs, &_arg_outputs))
-      return try unsafe Mat.liftArray(_arg_outputs)
+    let _arg_shape = try unsafe _arena.lower(shape)
+    try src.withArgumentHandle("broadcast", keeping: .no) { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try unsafe check(lcv_core_broadcast_2(_arg_src, _arg_shape, _arg_dst))
+      }
     }
   }
 }

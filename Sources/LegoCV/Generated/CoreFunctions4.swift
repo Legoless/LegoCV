@@ -28,6 +28,34 @@
 internal import CLegoCV
 
 extension CV {
+  /// Evaluate a broadcasting element-wise expression over the input arrays.
+  ///
+  /// The expression is a small std::format-like string over placeholders `{0}`, `{1}`, ... (the entries of
+  /// `inputs`), C-style arithmetic / comparison / bitwise operators, type-cast and math function calls
+  /// (`uint8(...)`, `min`, `max`, `absdiff`, `pow`, ...), `;`-separated named temporaries and a
+  /// parenthesized tuple for multiple results. All operands broadcast against each other (numpy rules,
+  /// channels innermost) and the whole expression is fused into a single traversal of the data.
+  ///
+  /// C++: `cv::texpr`
+  ///
+  /// - Parameters:
+  ///   - expr: the expression string, e.g. `"{0} * 2.5 + {1}"` or `"({0} + {1}, {0} - {1})"`.
+  ///   - inputs: the arrays bound to `{0}`, `{1}`, ...
+  /// - Returns: receives one array per top-level result (one entry, or several for a tuple).
+  public static func texpr(_ expr: String, inputs: [Mat]) throws(OpenCVError) -> [Mat] {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_expr = try unsafe _arena.lower(expr)
+    var _arg_outputs = unsafe lcv_array()
+    return try inputs.withHandles { _arg_inputs_items, _arg_inputs_count throws(OpenCVError) in
+      let _arg_inputs = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_inputs_items), count: _arg_inputs_count)
+      try unsafe check(lcv_core_texpr(_arg_expr, _arg_inputs, &_arg_outputs))
+      return try unsafe Mat.liftArray(_arg_outputs)
+    }
+  }
+}
+
+extension CV {
   /// Rotates a 2D array in multiples of 90 degrees.
   /// The function cv::rotate rotates the array in one of three different ways:
   ///   Rotate by 90 degrees clockwise (rotateCode = ROTATE_90_CLOCKWISE).
