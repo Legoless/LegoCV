@@ -18,6 +18,7 @@ void linearAlgebra(Fixtures &f);
 void spectra(Fixtures &f);
 void runtime(Fixtures &f);
 void coreValues(Fixtures &f);
+void imageFilters(Fixtures &f);
 void conversions(Fixtures &f);
 void stereo(Fixtures &f);
 void geometry2D(Fixtures &f);

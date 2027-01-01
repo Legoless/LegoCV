@@ -182,6 +182,7 @@ void bindings(Fixtures &f) {
   generated::spectra(f);
   generated::runtime(f);
   generated::coreValues(f);
+  generated::imageFilters(f);
   generated::conversions(f);
   generated::stereo(f);
   generated::geometry2D(f);
