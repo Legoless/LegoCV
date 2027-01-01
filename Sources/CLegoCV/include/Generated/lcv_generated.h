@@ -1714,12 +1714,14 @@ lcv_status lcv_dnn_dnn_Net_getLayerId(lcv_dnn_dnn_Net *instance, lcv_array arg_l
 lcv_status lcv_dnn_dnn_Net_getLayerNames(lcv_dnn_dnn_Net *instance, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_getLayer(lcv_dnn_dnn_Net *instance, int32_t arg_layerId, lcv_dnn_dnn_LayerInfo **result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_getLayer_2(lcv_dnn_dnn_Net *instance, lcv_array arg_layerName, lcv_dnn_dnn_LayerInfo **result) LCV_NOEXCEPT;
+lcv_status lcv_dnn_dnn_Net_getLayer_3(lcv_dnn_dnn_Net *instance, lcv_dnn_dnn_DictValue *arg_layerId, lcv_dnn_dnn_LayerInfo **result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_connect(lcv_dnn_dnn_Net *instance, lcv_array arg_outPin, lcv_array arg_inpPin) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_registerOutput(lcv_dnn_dnn_Net *instance, lcv_array arg_outputName, int32_t arg_layerId, int32_t arg_outputPort, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_setInputsNames(lcv_dnn_dnn_Net *instance, lcv_array arg_inputBlobNames) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_setInputShape(lcv_dnn_dnn_Net *instance, lcv_array arg_inputName, lcv_core_MatShape arg_shape) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_forward(lcv_dnn_dnn_Net *instance, lcv_array arg_outputName, lcv_mat *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_forwardAsync(lcv_dnn_dnn_Net *instance, lcv_array arg_outputName, lcv_core_AsyncArray **result) LCV_NOEXCEPT;
+lcv_status lcv_dnn_dnn_Net_forward_2(lcv_dnn_dnn_Net *instance, lcv_array *arg_outputBlobs, lcv_array arg_outputName) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_forward_3(lcv_dnn_dnn_Net *instance, lcv_array *arg_outputBlobs, lcv_array arg_outBlobNames) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_forward_4(lcv_dnn_dnn_Net *instance, lcv_array *arg_outputBlobs, lcv_array arg_outBlobNames) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_setPreferableBackend(lcv_dnn_dnn_Net *instance, int32_t arg_backendId) LCV_NOEXCEPT;
@@ -1750,6 +1752,7 @@ lcv_status lcv_dnn_dnn_Net_enableKVCache(lcv_dnn_dnn_Net *instance) LCV_NOEXCEPT
 lcv_status lcv_dnn_dnn_Net_disableKVCache(lcv_dnn_dnn_Net *instance) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_resetKVCache(lcv_dnn_dnn_Net *instance) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_reserveKVCache(lcv_dnn_dnn_Net *instance, int32_t arg_maxSequenceLength) LCV_NOEXCEPT;
+lcv_status lcv_dnn_dnn_Net_getPerfProfile_2(lcv_dnn_dnn_Net *instance, lcv_array *arg_names, lcv_array *arg_timems, lcv_array *arg_counts) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_printPerfProfile(lcv_dnn_dnn_Net *instance) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_readNetFromTFLite(lcv_array arg_model, int32_t arg_engine, lcv_dnn_dnn_Net **result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_readNetFromTFLite_2(lcv_array arg_bufferModel, int32_t arg_engine, lcv_dnn_dnn_Net **result) LCV_NOEXCEPT;
@@ -1815,7 +1818,9 @@ lcv_status lcv_dnn_dnn_TextRecognitionModel_getVocabulary(lcv_dnn_dnn_Model *ins
 lcv_status lcv_dnn_dnn_TextRecognitionModel_recognize(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_TextRecognitionModel_recognize_2(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, lcv_array arg_roiRects, lcv_array *arg_results) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_TextDetectionModel_detect(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, lcv_array *arg_detections, lcv_array *arg_confidences) LCV_NOEXCEPT;
+lcv_status lcv_dnn_dnn_TextDetectionModel_detect_2(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, lcv_array *arg_detections) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_TextDetectionModel_detectTextRectangles(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, lcv_array *arg_detections, lcv_array *arg_confidences) LCV_NOEXCEPT;
+lcv_status lcv_dnn_dnn_TextDetectionModel_detectTextRectangles_2(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, lcv_array *arg_detections) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_TextDetectionModel_EAST_new(lcv_dnn_dnn_Net *arg_network, lcv_dnn_dnn_Model **result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_TextDetectionModel_EAST_new_2(lcv_array arg_model, lcv_array arg_config, lcv_dnn_dnn_Model **result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_TextDetectionModel_EAST_setConfidenceThreshold(lcv_dnn_dnn_Model *instance, float arg_confThreshold) LCV_NOEXCEPT;

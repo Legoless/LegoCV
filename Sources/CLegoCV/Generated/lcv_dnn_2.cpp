@@ -12,6 +12,40 @@
 #include "lcv_dnn.hpp"
 
 
+lcv_status lcv_dnn_dnn_blobFromImagesWithParams(lcv_array arg_images, const lcv_dnn_dnn_Image2BlobParams *arg_param, lcv_mat *result) noexcept {
+  return lcv::guard([&] {
+    using namespace cv;
+    using namespace cv::dnn;
+    auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
+    auto value_param = (arg_param ? lcv::in<cv::dnn::Image2BlobParams>(*arg_param) : Image2BlobParams());
+    lcv::assign(result, cv::dnn::blobFromImagesWithParams(value_images, value_param));
+  });
+}
+
+lcv_status lcv_dnn_dnn_imagesFromBlob(const lcv_mat *arg_blob_, lcv_array *arg_images_) noexcept {
+  return lcv::guard([&] {
+    std::vector<cv::Mat> value_images_{};
+    cv::dnn::imagesFromBlob(lcv::mat(arg_blob_), value_images_);
+    lcv::Results results;
+    auto out_arg_images_ = lcv::take(results, std::move(value_images_));
+    results.commit();
+    *arg_images_ = out_arg_images_;
+  });
+}
+
+lcv_status lcv_dnn_dnn_NMSBoxes(lcv_array arg_bboxes, lcv_array arg_scores, float arg_score_threshold, float arg_nms_threshold, lcv_array *arg_indices, float arg_eta, int32_t arg_top_k) noexcept {
+  return lcv::guard([&] {
+    auto value_bboxes = lcv::in<std::vector<cv::Rect2d>>(arg_bboxes);
+    auto value_scores = lcv::in<std::vector<float>>(arg_scores);
+    std::vector<int> value_indices{};
+    cv::dnn::NMSBoxes(value_bboxes, value_scores, arg_score_threshold, arg_nms_threshold, value_indices, arg_eta, arg_top_k);
+    lcv::Results results;
+    auto out_arg_indices = lcv::out<std::vector<int>>(results, value_indices);
+    results.commit();
+    *arg_indices = out_arg_indices;
+  });
+}
+
 lcv_status lcv_dnn_dnn_NMSBoxes_2(lcv_array arg_bboxes, lcv_array arg_scores, float arg_score_threshold, float arg_nms_threshold, lcv_array *arg_indices, float arg_eta, int32_t arg_top_k) noexcept {
   return lcv::guard([&] {
     auto value_bboxes = lcv::in<std::vector<cv::RotatedRect>>(arg_bboxes);
@@ -413,6 +447,17 @@ lcv_status lcv_dnn_dnn_TextDetectionModel_detect(lcv_dnn_dnn_Model *instance, co
   });
 }
 
+lcv_status lcv_dnn_dnn_TextDetectionModel_detect_2(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, lcv_array *arg_detections) noexcept {
+  return lcv::guard([&] {
+    std::vector<std::vector<cv::Point>> value_detections{};
+    lcv::ref<cv::dnn::TextDetectionModel>(instance).detect(lcv::mat(arg_frame), value_detections);
+    lcv::Results results;
+    auto out_arg_detections = lcv::out<std::vector<std::vector<cv::Point>>>(results, value_detections);
+    results.commit();
+    *arg_detections = out_arg_detections;
+  });
+}
+
 lcv_status lcv_dnn_dnn_TextDetectionModel_detectTextRectangles(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, lcv_array *arg_detections, lcv_array *arg_confidences) noexcept {
   return lcv::guard([&] {
     std::vector<cv::RotatedRect> value_detections{};
@@ -424,6 +469,17 @@ lcv_status lcv_dnn_dnn_TextDetectionModel_detectTextRectangles(lcv_dnn_dnn_Model
     results.commit();
     *arg_detections = out_arg_detections;
     *arg_confidences = out_arg_confidences;
+  });
+}
+
+lcv_status lcv_dnn_dnn_TextDetectionModel_detectTextRectangles_2(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, lcv_array *arg_detections) noexcept {
+  return lcv::guard([&] {
+    std::vector<cv::RotatedRect> value_detections{};
+    lcv::ref<cv::dnn::TextDetectionModel>(instance).detectTextRectangles(lcv::mat(arg_frame), value_detections);
+    lcv::Results results;
+    auto out_arg_detections = lcv::out<std::vector<cv::RotatedRect>>(results, value_detections);
+    results.commit();
+    *arg_detections = out_arg_detections;
   });
 }
 
@@ -678,14 +734,6 @@ lcv_status lcv_dnn_dnn_LayerInfo_type_get(lcv_dnn_dnn_LayerInfo *instance, lcv_a
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
     results.commit();
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_dnn_dnn_Layer_preferableTarget_get(lcv_dnn_dnn_LayerInfo *instance, int32_t *result) noexcept {
-  return lcv::guard([&] {
-    auto returned = lcv::ref<cv::dnn::Layer>(instance).preferableTarget;
-    auto out_result = returned;
     *result = out_result;
   });
 }

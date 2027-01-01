@@ -51,6 +51,9 @@ returned anything else, and every declaration it returned is generated or listed
   such as K, R and P1 stay, because the formulas in the documentation tell R from r. The comments
   name the C++ function, and the overrides use the C++ argument names.
   Overloads that collapse to the same Swift call use the binding alias or an explicit rename.
+  A `rename` key can include C++ types when two overloads share all argument names.
+  Use `label_first` with the argument names of an overload to keep the first label, for
+  example to distinguish a byte buffer from a file path even for `.init()`.
 - Enum cases drop shared prefixes and use lower camel case. Two numbers next to each other
   keep their underscore, as in dict4x4_50. Duplicate values are aliases,
   unrecognised values round-trip through `other(Int)`, `@nonexhaustive` lets a later release add cases

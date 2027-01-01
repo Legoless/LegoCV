@@ -115,7 +115,7 @@ import Testing
   @Test func preloadedNetworksAreRetainedByTrackers() throws {
     func models() throws -> (TrackerDaSiamRPN, TrackerNano, TrackerVit) {
       func load(_ name: String) throws -> CV.dnn.Net {
-        try CV.dnn.readNetFromONNX(fixture("video/" + name).elements(as: UInt8.self))
+        try CV.dnn.readNetFromONNX(buffer: fixture("video/" + name).elements(as: UInt8.self))
       }
       let proposal = try load("siamRPN"), classes = try load("siamClasses"), boxes = try load("siamBoxes")
       let backbone = try load("nanoBackbone"), head = try load("nanoHead")
@@ -132,7 +132,7 @@ import Testing
     try expectNumbers(predictions(vit, count: 1), "video/preloaded", tolerance: 1e-6)
     var results = [Double]()
     for threshold in [Float(0.25), 0.98] {
-      let net = try CV.dnn.readNetFromONNX(fixture("video/network").elements(as: UInt8.self))
+      let net = try CV.dnn.readNetFromONNX(buffer: fixture("video/network").elements(as: UInt8.self))
       let tracker = try TrackerVit.create(net, meanvalue: Scalar(0.35, 0.5, 0.6),
                                          stdvalue: Scalar(0.25, 0.375, 0.5), trackingScoreThreshold: threshold)
       results += try predictions(tracker, count: 1)

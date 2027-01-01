@@ -17,14 +17,14 @@ Availability measures the generated surface. It does not measure runtime test co
 | imgcodecs | 22 | 1 | 16 | 39 | 0 | 0 | 39 |
 | videoio | 50 | 3 | 29 | 82 | 6 | 0 | 88 |
 | calib | 17 | 0 | 16 | 33 | 0 | 0 | 33 |
-| dnn | 151 | 15 | 14 | 180 | 1 | 9 | 190 |
+| dnn | 156 | 15 | 14 | 185 | 5 | 0 | 190 |
 | objdetect | 166 | 22 | 10 | 198 | 0 | 0 | 198 |
 | stereo | 48 | 3 | 4 | 55 | 0 | 0 | 55 |
 | ptcloud | 168 | 10 | 12 | 190 | 18 | 0 | 208 |
 | photo | 120 | 15 | 10 | 145 | 3 | 0 | 148 |
 | video | 148 | 20 | 4 | 172 | 0 | 0 | 172 |
 | stitching | 156 | 39 | 9 | 204 | 3 | 0 | 207 |
-| **Total** | **1824** | **169** | **209** | **2202** | **290** | **13** | **2505** |
+| **Total** | **1829** | **169** | **209** | **2207** | **294** | **4** | **2505** |
 
 ## What the parser sees
 
@@ -324,7 +324,11 @@ Each enum counts once in the table above regardless of how many constants it has
 | core | `cv.utils.testReservedKeywordConversion(int positional_argument, int lambda, int from)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.testRotatedRect(float x, float y, float w, float h, float angle)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.testRotatedRectVector(float x, float y, float w, float h, float angle)` | OpenCV binding test helper. Available to LegoCV tests only |
-| dnn | `cv.dnn.Layer.run(vector_Mat inputs, vector_Mat outputs, vector_Mat internals)` | deprecated upstream and scheduled for removal. Use Layer.forward |
+| dnn | `cv.dnn.Layer.run(vector_Mat inputs, vector_Mat outputs, vector_Mat internals)` | Deprecated in OpenCV. It needs preallocated outputs and scratch buffers whose shapes the wrapped layer API cannot compute. Use Net.forward for inference |
+| dnn | `cv.dnn.Net.addLayer(String name, String type, int dtype, LayerParams params)` | Requires LayerParams, a C++ dictionary and blob container without a wrapped constructor or setters |
+| dnn | `cv.dnn.Net.addLayerToPrev(String name, String type, int dtype, LayerParams params)` | Requires LayerParams, a C++ dictionary and blob container without a wrapped constructor or setters |
+| dnn | `cv.dnn.blobFromImageWithParams(Mat image, Mat blob, Image2BlobParams param)` | The Mat-returning overload already supplies both the returning and into: forms |
+| dnn | `cv.dnn.blobFromImagesWithParams(vector_Mat images, Mat blob, Image2BlobParams param)` | The Mat-returning overload already supplies both the returning and into: forms |
 | photo | `cv.cuda.fastNlMeansDenoising(GpuMat src, GpuMat dst, float h, int search_window, int block_size, Stream stream)` | CUDA is not enabled in the OpenCV builds |
 | photo | `cv.cuda.fastNlMeansDenoisingColored(GpuMat src, GpuMat dst, float h_luminance, float photo_render, int search_window, int block_size, Stream stream)` | CUDA is not enabled in the OpenCV builds |
 | photo | `cv.cuda.nonLocalMeans(GpuMat src, GpuMat dst, float h, int search_window, int block_size, int borderMode, Stream stream)` | CUDA is not enabled in the OpenCV builds |
@@ -360,15 +364,6 @@ Each enum counts once in the table above regardless of how many constants it has
 
 | Module | Declaration | Reason |
 |---|---|---|
-| dnn | `cv.dnn.Net.addLayer(String name, String type, int dtype, LayerParams params)` | the type LayerParams |
-| dnn | `cv.dnn.Net.addLayerToPrev(String name, String type, int dtype, LayerParams params)` | the type LayerParams |
-| dnn | `cv.dnn.Net.forward(vector_Mat outputBlobs, String outputName)` | in Swift it is the same call as cv.dnn.Net.forward(String outputName) |
-| dnn | `cv.dnn.Net.getLayer(LayerId layerId)` | the type LayerId |
-| dnn | `cv.dnn.Net.getPerfProfile(vector_string names, vector_string timems, vector_string counts)` | in Swift it is the same call as cv.dnn.Net.getPerfProfile(vector_double timings) |
-| dnn | `cv.dnn.TextDetectionModel.detect(Mat frame, vector_vector_Point detections)` | in Swift it is the same call as cv.dnn.TextDetectionModel.detect(Mat frame, vector_vector_Point detections, vector_float confidences) |
-| dnn | `cv.dnn.TextDetectionModel.detectTextRectangles(Mat frame, vector_RotatedRect detections)` | in Swift it is the same call as cv.dnn.TextDetectionModel.detectTextRectangles(Mat frame, vector_RotatedRect detections, vector_float confidences) |
-| dnn | `cv.dnn.blobFromImageWithParams(Mat image, Mat blob, Image2BlobParams param)` | in Swift it is the same call as cv.dnn.blobFromImageWithParams(Mat image, Image2BlobParams param) |
-| dnn | `cv.dnn.blobFromImagesWithParams(vector_Mat images, Mat blob, Image2BlobParams param)` | in Swift it is the same call as cv.dnn.blobFromImagesWithParams(vector_Mat images, Image2BlobParams param) |
 | flann | `cv.flann.Index.Index(Mat features, IndexParams params, cvflann_flann_distance_t distType)` | the type IndexParams |
 | flann | `cv.flann.Index.build(Mat features, IndexParams params, cvflann_flann_distance_t distType)` | the type IndexParams |
 | flann | `cv.flann.Index.getAlgorithm()` | the type cvflann_flann_algorithm_t |

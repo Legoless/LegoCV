@@ -50,19 +50,19 @@ extension CV.dnn {
   /// C++: `cv::dnn::readNetFromTFLite`
   ///
   /// - Parameters:
-  ///   - bufferModel: buffer containing the content of the tflite file
+  ///   - buffer: buffer containing the content of the tflite file
   ///   - engine: select DNN engine to be used. ENGINE_AUTO (the default) resolves to ENGINE_OPENCV; ENGINE_ORT selects the ONNX Runtime wrapper (ONNX models only, requires WITH_ONNXRUNTIME=ON). Please pay attention that the new DNN does not support non-CPU back-ends for now.
   /// - Returns: Net object.
   public static func readNetFromTFLite(
-    _ bufferModel: [UInt8],
+    buffer: [UInt8],
     engine: CV.dnn.EngineType = .auto
   ) throws(OpenCVError) -> CV.dnn.Net {
     var _arena = Arena()
     defer { _arena.end() }
-    let _arg_bufferModel = try unsafe _arena.lower(bufferModel)
+    let _arg_buffer = try unsafe _arena.lower(buffer)
     let _arg_engine = try engine.c
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_dnn_dnn_readNetFromTFLite_2(_arg_bufferModel, _arg_engine, &_result))
+    try unsafe check(lcv_dnn_dnn_readNetFromTFLite_2(_arg_buffer, _arg_engine, &_result))
     return unsafe CV.dnn.Net.lift(_result)
   }
 }
@@ -234,7 +234,7 @@ extension CV.dnn {
   ///   - engine: select DNN engine to be used. ENGINE_AUTO (the default) resolves to ENGINE_OPENCV; ENGINE_ORT selects the ONNX Runtime wrapper (ONNX models only, requires WITH_ONNXRUNTIME=ON). Please pay attention that the new DNN does not support non-CPU back-ends for now.
   /// - Returns: Network object that ready to do forward, throw an exception in failure cases.
   public static func readNetFromONNX(
-    _ buffer: [UInt8],
+    buffer: [UInt8],
     engine: CV.dnn.EngineType = .auto
   ) throws(OpenCVError) -> CV.dnn.Net {
     var _arena = Arena()
@@ -532,7 +532,7 @@ extension CV.dnn {
 
 extension CV.dnn {
   /// C++: `cv::dnn::NMSBoxes`
-  public static func NMSBoxes(
+  public static func NMSBoxesRotated(
     _ bboxes: [RotatedRect],
     scores: [Float],
     scoreThreshold: Float,

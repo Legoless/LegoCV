@@ -1,4 +1,19 @@
 {
+  "rename": {
+    "cv.dnn.NMSBoxes(vector_RotatedRect bboxes, vector_float scores, float score_threshold, float nms_threshold, vector_int indices, float eta, int top_k)": "NMSBoxesRotated",
+    "cv.dnn.Net.forward(outputBlobs, outputName)": "forwardOutputs",
+    "cv.dnn.Net.getPerfProfile(names, timems, counts)": "getPerfProfileReport",
+    "cv.dnn.TextDetectionModel.detect(frame, detections)": "detectPolygons",
+    "cv.dnn.TextDetectionModel.detectTextRectangles(frame, detections)": "detectRectangles"
+  },
+  "label_first": [
+    "cv.dnn.readNetFromONNX(buffer, engine)",
+    "cv.dnn.readNetFromTFLite(bufferModel, engine)"
+  ],
+  "parameter_names": {
+    "cv.dnn.readNetFromTFLite": {"bufferModel": "buffer"},
+    "cv.dnn.Net.getPerfProfile": {"timems": "timeMs"}
+  },
   "checks": {
     "cv.dnn.Net.getMemoryConsumption": ["!value_netInputShapes.empty()"],
     "cv.dnn.Net.getFLOPS": ["!value_netInputShapes.empty() || instance->object->getMainGraph()"],
@@ -36,13 +51,19 @@
     "cv.dnn.Net.setParam(String layerName, int numParam, Mat blob)": {"blob": "clone"},
     "cv.dnn.Net.setParam(int layer, int numParam, Mat blob)": {"blob": "clone"},
     "cv.dnn.SegmentationModel.segment(Mat frame, Mat mask)": {"frame": "borrow"},
+    "cv.dnn.TextDetectionModel.detect(Mat frame, vector_vector_Point detections)": {"frame": "borrow"},
     "cv.dnn.TextDetectionModel.detect(Mat frame, vector_vector_Point detections, vector_float confidences)": {"frame": "borrow"},
+    "cv.dnn.TextDetectionModel.detectTextRectangles(Mat frame, vector_RotatedRect detections)": {"frame": "borrow"},
     "cv.dnn.TextDetectionModel.detectTextRectangles(Mat frame, vector_RotatedRect detections, vector_float confidences)": {"frame": "borrow"},
     "cv.dnn.TextRecognitionModel.recognize(Mat frame)": {"frame": "borrow"},
     "cv.dnn.TextRecognitionModel.recognize(Mat frame, vector_Mat roiRects, vector_string results)": {"frame": "borrow", "roiRects": "borrow"}
   },
   "modes": {"cv.dnn.Layer.finalize": {"outputs": "I"}},
   "exclude": {
-    "cv.dnn.Layer.run": "deprecated upstream and scheduled for removal. Use Layer.forward"
+    "cv.dnn.Layer.run": "Deprecated in OpenCV. It needs preallocated outputs and scratch buffers whose shapes the wrapped layer API cannot compute. Use Net.forward for inference",
+    "cv.dnn.Net.addLayer": "Requires LayerParams, a C++ dictionary and blob container without a wrapped constructor or setters",
+    "cv.dnn.Net.addLayerToPrev": "Requires LayerParams, a C++ dictionary and blob container without a wrapped constructor or setters",
+    "cv.dnn.blobFromImageWithParams(image, blob, param)": "The Mat-returning overload already supplies both the returning and into: forms",
+    "cv.dnn.blobFromImagesWithParams(images, blob, param)": "The Mat-returning overload already supplies both the returning and into: forms"
   }
 }

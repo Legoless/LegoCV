@@ -1,0 +1,42 @@
+"""Public DNN overloads with the same spelling or the same Swift inputs."""
+
+from pathlib import Path
+import sys
+import unittest
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE))
+
+from lcvgen import headers, model, source
+
+
+class DnnTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        pin = source.Pin()
+        src = source.find_source(pin)
+        parsed = headers.Headers(source.load_header_parser(src), src, pin, pin.modules, source.module_headers)
+        cls.api = model.Model(parsed, model.Overrides(HERE / "overrides"), pin.modules)
+
+    def test_empty_literals_pick_one_overload(self):
+        for name in ("readNetFromONNX", "readNetFromTFLite"):
+            loaders = {(c.inputs[0].type.swift, c.inputs[0].label) for c in self.api.calls["dnn"] if c.name == name}
+            self.assertEqual(loaders, {("String", "_"), ("[UInt8]", "buffer")})
+        boxes = {c.name: c.inputs[0].type.swift for c in self.api.calls["dnn"] if c.source.name == "cv.dnn.NMSBoxes"}
+        self.assertEqual(boxes, {"NMSBoxes": "[Rect2d]", "NMSBoxesRotated": "[RotatedRect]"})
+
+    def test_all_outputs_remain_available(self):
+        calls = {c.name: [p.swift for p in c.outputs] for c in self.api.calls["dnn"]}
+        self.assertEqual(calls["getPerfProfile"], ["timings"])
+        self.assertEqual(calls["getPerfProfileReport"], ["names", "timeMs", "counts"])
+        self.assertEqual(calls["forwardOutputs"], ["outputBlobs"])
+        self.assertEqual(calls["forwardAndRetrieve"], ["outputBlobs"])
+        for name in ("detect", "detectTextRectangles"):
+            self.assertEqual(calls[name], ["detections", "confidences"])
+        for name in ("detectPolygons", "detectRectangles"):
+            self.assertEqual(calls[name], ["detections"])
+
+    def test_no_unexplained_omissions(self):
+        missing = [i.name for i in self.api.items if i.module == "dnn" and i.state == "missing"]
+        self.assertEqual(missing, [])
+        self.assertFalse(any("Layer.forward" in i.reason for i in self.api.items if i.module == "dnn"))

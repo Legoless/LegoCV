@@ -88,7 +88,7 @@ _NUMBERS = {
 _ALIASES = {
     "string": "String", "c_string": "String", "std_string": "String", "int64_t": "int64", "long long": "int64",
     "uint8_t": "uchar", "unsigned char": "uchar", "int32_t": "int", "unsigned int": "unsigned",
-    "FeatureDetector": "Feature2D", "DescriptorExtractor": "Feature2D",
+    "LayerId": "DictValue", "FeatureDetector": "Feature2D", "DescriptorExtractor": "Feature2D",
 }
 
 

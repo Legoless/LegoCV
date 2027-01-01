@@ -128,7 +128,8 @@ class Overrides:
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
                "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "parameter_names",
                "initial_guesses", "required", "defaults")
-    _LISTS = ("memberwise", "keeps_alive", "internal", "readonly", "default_constructors", "requires_filesystem")
+    _LISTS = ("memberwise", "keeps_alive", "internal", "readonly", "default_constructors", "requires_filesystem",
+              "label_first")
 
     def __init__(self, folder):
         for key in self._TABLES:
@@ -829,14 +830,16 @@ class Model:
         return result
 
     def _name(self, function):
-        given = self.overrides.get("rename", function.name) or self.overrides.get("rename", _signature(function))
+        given = (self.overrides.get("rename", _signature(function, typed=True))
+                 or self.overrides.get("rename", _signature(function)) or self.overrides.get("rename", function.name))
         name = given or function.simple_name
         return name if re.match(r"^\w+$", name) else function.alias
 
     def _label(self, call):
         inputs = call.inputs
         for index, param in enumerate(inputs):
-            bare = index == 0 and param.default is None and not call.constructor
+            bare = (index == 0 and param.default is None and not call.constructor
+                    and not self.overrides.listed("label_first", _signature(call.source)))
             param.label = "_" if bare else param.swift
         if len(inputs) > 1 and not call.constructor and inputs[1].default is None:
             # Unnamed parameters called arg1 and arg2 need not be a pair.

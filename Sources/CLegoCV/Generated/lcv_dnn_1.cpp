@@ -336,6 +336,16 @@ lcv_status lcv_dnn_dnn_Net_getLayer_2(lcv_dnn_dnn_Net *instance, lcv_array arg_l
   });
 }
 
+lcv_status lcv_dnn_dnn_Net_getLayer_3(lcv_dnn_dnn_Net *instance, lcv_dnn_dnn_DictValue *arg_layerId, lcv_dnn_dnn_LayerInfo **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::dnn::Net>(instance).getLayer(lcv::ref<cv::dnn::DictValue>(arg_layerId));
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::dnn::Layer>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_dnn_dnn_Net_connect(lcv_dnn_dnn_Net *instance, lcv_array arg_outPin, lcv_array arg_inpPin) noexcept {
   return lcv::guard([&] {
     lcv::ref<cv::dnn::Net>(instance).connect(lcv::in<std::string>(arg_outPin), lcv::in<std::string>(arg_inpPin));
@@ -378,6 +388,17 @@ lcv_status lcv_dnn_dnn_Net_forwardAsync(lcv_dnn_dnn_Net *instance, lcv_array arg
     auto out_result = results.keep(lcv::newObject(cv::makePtr<cv::AsyncArray>(std::move(returned))));
     results.commit();
     *result = out_result;
+  });
+}
+
+lcv_status lcv_dnn_dnn_Net_forward_2(lcv_dnn_dnn_Net *instance, lcv_array *arg_outputBlobs, lcv_array arg_outputName) noexcept {
+  return lcv::guard([&] {
+    std::vector<cv::Mat> value_outputBlobs{};
+    lcv::ref<cv::dnn::Net>(instance).forward(value_outputBlobs, lcv::in<std::string>(arg_outputName));
+    lcv::Results results;
+    auto out_arg_outputBlobs = lcv::take(results, std::move(value_outputBlobs));
+    results.commit();
+    *arg_outputBlobs = out_arg_outputBlobs;
   });
 }
 
@@ -639,6 +660,23 @@ lcv_status lcv_dnn_dnn_Net_reserveKVCache(lcv_dnn_dnn_Net *instance, int32_t arg
   });
 }
 
+lcv_status lcv_dnn_dnn_Net_getPerfProfile_2(lcv_dnn_dnn_Net *instance, lcv_array *arg_names, lcv_array *arg_timems, lcv_array *arg_counts) noexcept {
+  return lcv::guard([&] {
+    std::vector<std::string> value_names{};
+    std::vector<std::string> value_timems{};
+    std::vector<std::string> value_counts{};
+    lcv::ref<cv::dnn::Net>(instance).getPerfProfile(value_names, value_timems, value_counts);
+    lcv::Results results;
+    auto out_arg_names = lcv::out<std::vector<std::string>>(results, value_names);
+    auto out_arg_timems = lcv::out<std::vector<std::string>>(results, value_timems);
+    auto out_arg_counts = lcv::out<std::vector<std::string>>(results, value_counts);
+    results.commit();
+    *arg_names = out_arg_names;
+    *arg_timems = out_arg_timems;
+    *arg_counts = out_arg_counts;
+  });
+}
+
 lcv_status lcv_dnn_dnn_Net_printPerfProfile(lcv_dnn_dnn_Net *instance) noexcept {
   return lcv::guard([&] {
     lcv::ref<cv::dnn::Net>(instance).printPerfProfile();
@@ -827,39 +865,5 @@ lcv_status lcv_dnn_dnn_blobFromImageWithParams(const lcv_mat *arg_image, const l
     using namespace cv::dnn;
     auto value_param = (arg_param ? lcv::in<cv::dnn::Image2BlobParams>(*arg_param) : Image2BlobParams());
     lcv::assign(result, cv::dnn::blobFromImageWithParams(lcv::mat(arg_image), value_param));
-  });
-}
-
-lcv_status lcv_dnn_dnn_blobFromImagesWithParams(lcv_array arg_images, const lcv_dnn_dnn_Image2BlobParams *arg_param, lcv_mat *result) noexcept {
-  return lcv::guard([&] {
-    using namespace cv;
-    using namespace cv::dnn;
-    auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
-    auto value_param = (arg_param ? lcv::in<cv::dnn::Image2BlobParams>(*arg_param) : Image2BlobParams());
-    lcv::assign(result, cv::dnn::blobFromImagesWithParams(value_images, value_param));
-  });
-}
-
-lcv_status lcv_dnn_dnn_imagesFromBlob(const lcv_mat *arg_blob_, lcv_array *arg_images_) noexcept {
-  return lcv::guard([&] {
-    std::vector<cv::Mat> value_images_{};
-    cv::dnn::imagesFromBlob(lcv::mat(arg_blob_), value_images_);
-    lcv::Results results;
-    auto out_arg_images_ = lcv::take(results, std::move(value_images_));
-    results.commit();
-    *arg_images_ = out_arg_images_;
-  });
-}
-
-lcv_status lcv_dnn_dnn_NMSBoxes(lcv_array arg_bboxes, lcv_array arg_scores, float arg_score_threshold, float arg_nms_threshold, lcv_array *arg_indices, float arg_eta, int32_t arg_top_k) noexcept {
-  return lcv::guard([&] {
-    auto value_bboxes = lcv::in<std::vector<cv::Rect2d>>(arg_bboxes);
-    auto value_scores = lcv::in<std::vector<float>>(arg_scores);
-    std::vector<int> value_indices{};
-    cv::dnn::NMSBoxes(value_bboxes, value_scores, arg_score_threshold, arg_nms_threshold, value_indices, arg_eta, arg_top_k);
-    lcv::Results results;
-    auto out_arg_indices = lcv::out<std::vector<int>>(results, value_indices);
-    results.commit();
-    *arg_indices = out_arg_indices;
   });
 }

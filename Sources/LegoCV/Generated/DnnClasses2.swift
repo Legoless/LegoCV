@@ -188,6 +188,20 @@ extension CV.dnn {
       return unsafe CV.dnn.Layer.lift(_result)
     }
 
+    /// Deprecated: to be removed
+    ///
+    /// C++: `cv::dnn::Net::getLayer`
+    @available(*, deprecated)
+    public func getLayer(_ layerId: CV.dnn.DictValue) throws(OpenCVError) -> CV.dnn.Layer {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_layerId = unsafe layerId.lower(&_arena)
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_dnn_dnn_Net_getLayer_3(_instance, _arg_layerId, &_result))
+      return unsafe CV.dnn.Layer.lift(_result)
+    }
+
     /// Connects output of the first layer to input of the second layer.
     ///
     /// Descriptors have the following template <DFN>&lt;layer_name&gt;[.input_number]</DFN>:
@@ -319,6 +333,25 @@ extension CV.dnn {
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_dnn_dnn_Net_forwardAsync(_instance, _arg_outputName, &_result))
       return unsafe AsyncArray.lift(_result)
+    }
+
+    /// Runs forward pass to compute output of layer with name `outputName`.
+    ///
+    /// Note: Python output dtype handling is described in forward(const String&).
+    ///
+    /// C++: `cv::dnn::Net::forward`
+    ///
+    /// - Parameters:
+    ///   - outputName: name for layer which output is needed to get @details If `outputName` is empty, runs forward pass for the whole network.
+    /// - Returns: contains all output blobs for specified layer.
+    public func forwardOutputs(outputName: String = "") throws(OpenCVError) -> [Mat] {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      var _arg_outputBlobs = unsafe lcv_array()
+      let _arg_outputName = try unsafe _arena.lower(outputName)
+      try unsafe check(lcv_dnn_dnn_Net_forward_2(_instance, &_arg_outputBlobs, _arg_outputName))
+      return try unsafe Mat.liftArray(_arg_outputBlobs)
     }
 
     /// Runs forward pass to compute outputs of layers listed in `outBlobNames`.
@@ -836,6 +869,23 @@ extension CV.dnn {
       let _instance = unsafe self.lower(&_arena)
       let _arg_maxSequenceLength = try maxSequenceLength.c
       try unsafe check(lcv_dnn_dnn_Net_reserveKVCache(_instance, _arg_maxSequenceLength))
+    }
+
+    /// Returns profiling data captured during the last forward pass.
+    ///
+    /// Entries are sorted by time in descending order. Empty vectors are returned
+    /// if profiling is disabled (DNN_PROFILE_NONE).
+    ///
+    /// C++: `cv::dnn::Net::getPerfProfile`
+    public func getPerfProfileReport() throws(OpenCVError) -> (names: [String], timeMs: [String], counts: [String]) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      var _arg_names = unsafe lcv_array()
+      var _arg_timeMs = unsafe lcv_array()
+      var _arg_counts = unsafe lcv_array()
+      try unsafe check(lcv_dnn_dnn_Net_getPerfProfile_2(_instance, &_arg_names, &_arg_timeMs, &_arg_counts))
+      return (names: try unsafe [String].lift(_arg_names), timeMs: try unsafe [String].lift(_arg_timeMs), counts: try unsafe [String].lift(_arg_counts))
     }
 
     /// Prints the profile captured during the last forward pass in a formatted table using CV_LOG_INFO.

@@ -801,6 +801,18 @@ extension CV.dnn {
       }
     }
 
+    /// C++: `cv::dnn::TextDetectionModel::detect`
+    public func detectPolygons(_ frame: Mat) throws(OpenCVError) -> [[Point]] {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      var _arg_detections = unsafe lcv_array()
+      return try frame.withArgumentHandle("dnn.TextDetectionModel.detect", keeping: .no) { _arg_frame throws(OpenCVError) in
+        try unsafe check(lcv_dnn_dnn_TextDetectionModel_detect_2(_instance, _arg_frame, &_arg_detections))
+        return try unsafe [[Point]].lift(_arg_detections)
+      }
+    }
+
     /// Performs detection
     ///
     /// Given the input `frame`, prepare network input, run network inference, post-process network output and return result detections.
@@ -825,6 +837,18 @@ extension CV.dnn {
       return try frame.withArgumentHandle("dnn.TextDetectionModel.detectTextRectangles", keeping: .no) { _arg_frame throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_TextDetectionModel_detectTextRectangles(_instance, _arg_frame, &_arg_detections, &_arg_confidences))
         return (detections: try unsafe [RotatedRect].lift(_arg_detections), confidences: try unsafe [Float].lift(_arg_confidences))
+      }
+    }
+
+    /// C++: `cv::dnn::TextDetectionModel::detectTextRectangles`
+    public func detectRectangles(_ frame: Mat) throws(OpenCVError) -> [RotatedRect] {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      var _arg_detections = unsafe lcv_array()
+      return try frame.withArgumentHandle("dnn.TextDetectionModel.detectTextRectangles", keeping: .no) { _arg_frame throws(OpenCVError) in
+        try unsafe check(lcv_dnn_dnn_TextDetectionModel_detectTextRectangles_2(_instance, _arg_frame, &_arg_detections))
+        return try unsafe [RotatedRect].lift(_arg_detections)
       }
     }
   }

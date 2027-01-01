@@ -354,7 +354,7 @@ import Testing
     rejected { _ = try empty.getParam(0, numParam: -1) }
     rejected { _ = try empty.registerOutput("out", layerId: 0, outputPort: -9_999_999) }
 
-    let network = try CV.dnn.readNetFromONNX(fixture("Generated/network").elements())
+    let network = try CV.dnn.readNetFromONNX(buffer: fixture("Generated/network").elements())
     for index in [-1, 2] {
       rejected { _ = try network.getParam(0, numParam: index) }
       rejected { _ = try network.getParam("gemm", numParam: index) }

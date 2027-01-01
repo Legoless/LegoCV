@@ -31,6 +31,14 @@ accept "_ = try CV.detail.BestOf2NearestRangeMatcher()"
 accept "_ = try CV.detail.AffineBestOf2NearestMatcher()"
 accept '_ = try CV.dnn.TextDetectionModel_DB(model: "")'
 
+# Empty literals must select a single overload, even without an explicit type.
+accept '_ = try CV.dnn.NMSBoxes([], scores: [], scoreThreshold: 0.6, nmsThreshold: 0.3)'
+accept '_ = try CV.dnn.readNetFromONNX(.init())'
+accept '_ = try CV.dnn.readNetFromTFLite(.init())'
+accept 'func send<T: Sendable>(_: T.Type) {}; send(CV.dnn.Image2BlobParams.self)'
+reject 'func send<T: Sendable>(_: T.Type) {}; send(CV.dnn.Net.self)' "type .* does not conform to the 'Sendable' protocol"
+reject 'func send<T: Sendable>(_: T.Type) {}; send(CV.dnn.Model.self)' "type .* does not conform to the 'Sendable' protocol"
+
 reject "$let _ = try CV.aruco.CharucoBoard(objPoints: [], dictionary: dictionary, ids: Mat())" "$initializer"
 reject "$let _ = try CV.aruco.GridBoard(objPoints: [], dictionary: dictionary, ids: Mat())" "$initializer"
 reject "_ = try CV.detail.BestOf2NearestRangeMatcher(matchesConfidenceThresh: 3)" "$initializer"

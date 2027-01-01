@@ -41,7 +41,7 @@ import Testing
     #expect(try sift.descriptorType() == .uint8)
     #expect(try CV.aruco.DetectorParameters().cornerRefinementMethod == .none)
 
-    let network = try CV.dnn.readNetFromONNX(fixture("Generated/network").elements())
+    let network = try CV.dnn.readNetFromONNX(buffer: fixture("Generated/network").elements())
     try network.setPreferableBackend(.opencv)
     try network.setPreferableTarget(.cpu)
     let cost = try network.getFLOPS([MatShape([1, 3])], netInputTypes: [MatType(.float32)])
@@ -193,7 +193,7 @@ import Testing
 
   /// A network keeps its parameters. Later writes to the matrix in Swift must not reach it.
   @Test func networkParametersAreCopied() throws {
-    let network = try CV.dnn.readNetFromONNX(fixture("Generated/network").elements())
+    let network = try CV.dnn.readNetFromONNX(buffer: fixture("Generated/network").elements())
     let input = try Mat(rows: 1, cols: 3, elements: [Float(1), 2, 3])
     for set in [{ try network.setParam(0, numParam: 0, blob: $0) }, { try network.setParam("gemm", numParam: 0, blob: $0) }]
       as [(Mat) throws -> Void] {
