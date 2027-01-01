@@ -36,6 +36,17 @@ results; KleidiCV would also be an extra download from outside OpenCV's
 source tree with its own licence. The video backends are Linux V4L2 and
 OpenCV's built-in MJPEG. Camera hardware is unnecessary for the tests.
 
+## Licences
+
+`licenses/` has OpenCV's `LICENSE` and `COPYRIGHT`, the notices OpenCV installs
+for its bundled libraries, the libwebp and MLAS licences it leaves out, and
+`OpenCV-source-notices.txt`. OpenCV also compiles in adapted code whose
+notices exist only inside its source files. The build runs
+[opencv-notices.py](../opencv-notices.py) on the compilation databases of both
+slices and the installed headers to collect them; its command line is at the
+top of the script, and the Apple build uses the same script. It fails if a
+known author of adapted code is compiled in but missing from the notices.
+
 ## SwiftPM
 
 Use one binary target named `COpenCV`. Select it when the manifest runs so

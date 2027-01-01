@@ -22,6 +22,19 @@ bundle=/work/COpenCV.artifactbundle
 src=/work/opencv
 mkdir "$bundle"
 
+# Stop when grep finds a match, and also when grep itself fails: under
+# pipefail, `if cmd | grep` would treat a failing cmd as "nothing found".
+forbid() {
+    local message=$1 status=0
+    shift
+    grep "$@" || status=$?
+    case $status in
+        0) echo "$message" >&2; exit 1 ;;
+        1) ;;
+        *) echo "grep failed with status $status: $message" >&2; exit 1 ;;
+    esac
+}
+
 # In 5.1.0, ptcloud requires highgui only for its viz3d windows. Disabling
 # highgui alone drops all of ptcloud. Exclude the window API from this clone.
 ptcloud=$src/modules/ptcloud
@@ -36,10 +49,8 @@ sed -i -e '\|^#include "opencv2/ptcloud/viz3d.hpp"|c// LegoCV omits window APIs 
     "$ptcloud/include/opencv2/ptcloud.hpp"
 # One comment in src/splat.hpp still mentions the viz3d shaders. Nothing may
 # include or call viz3d, and no installed header may mention it (checked below).
-if grep -rnE 'viz3d(/|\.hpp|::)' "$ptcloud/include" "$ptcloud/src" "$ptcloud/test"; then
-    echo "viz3d is still used in ptcloud" >&2
-    exit 1
-fi
+forbid "viz3d is still used in ptcloud" \
+    -rnE 'viz3d(/|\.hpp|::)' "$ptcloud/include" "$ptcloud/src" "$ptcloud/test"
 
 build_slice() {
     local arch=$1 jobs=$2
@@ -58,6 +69,7 @@ build_slice() {
         -DCMAKE_C_COMPILER="$triple-gcc" -DCMAKE_CXX_COMPILER="$triple-g++" \
         -DCMAKE_ASM_COMPILER="$triple-gcc" -DCMAKE_C_FLAGS="$flags" -DCMAKE_CXX_FLAGS="$flags" \
         -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local -DENABLE_PIC=ON -DBUILD_SHARED_LIBS=OFF \
+        -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
         -DOPENCV_VCSVERSION="$OPENCV_VERSION" -DOPENCV_DOWNLOAD_PATH="$build/downloads" \
         -DBUILD_INFO_SKIP_TIMESTAMP=ON -DBUILD_INFO_SKIP_SYSTEM_VERSION=ON \
         -DBUILD_LIST="$OPENCV_MODULES" -DBUILD_opencv_highgui=OFF \
@@ -92,10 +104,9 @@ build_slice() {
 
     cmake --build "$build" --parallel "$jobs"
     cmake --install "$build" --prefix "$install"
-    if find "$install/include" -iname '*highgui*' | grep . || grep -rn viz3d "$install/include"; then
-        echo "Found window API headers for $arch" >&2
-        exit 1
-    fi
+    find "$install/include" -iname '*highgui*' > "$build/highgui-headers.txt"
+    forbid "Found highgui headers for $arch" . "$build/highgui-headers.txt"
+    forbid "Found viz3d in the installed headers for $arch" -rn viz3d "$install/include"
     mkdir "$slice"
 
     # MRI ADDLIB keeps all objects, even when two archives use the same filename.
@@ -112,15 +123,11 @@ build_slice() {
     "$triple-g++" -shared -Wl,-z,defs -Wl,--whole-archive "$archive" -Wl,--no-whole-archive \
         -o "$build/audit.so"
     # /tmp/ and /var/tmp/ are runtime defaults in cv::tempfile and the cache.
-    if strings -a "$archive" | grep -E '/(work|scripts|home|root|Users|usr/(bin|include|lib|local))/'; then
-        echo "Found build paths in $archive" >&2
-        exit 1
-    fi
+    strings -a "$archive" > "$build/strings.txt"
+    forbid "Found build paths in $archive" \
+        -E '/(work|scripts|home|root|Users|usr/(bin|include|lib|local))/' "$build/strings.txt"
     "$triple-nm" -C "$archive" > "$build/symbols.txt"
-    if grep -E 'viz3d|highgui|imshow|namedWindow' "$build/symbols.txt"; then
-        echo "Found window API symbols in $archive" >&2
-        exit 1
-    fi
+    forbid "Found window API symbols in $archive" -E 'viz3d|highgui|imshow|namedWindow' "$build/symbols.txt"
     sha256sum "$archive"
     readelf -d "$build/audit.so" | grep NEEDED
     # These are the newest versions in this image. Scripts/linux/test.sh links
@@ -152,9 +159,15 @@ cp "$src/LICENSE" "$src/COPYRIGHT" "$licenses"
 # OpenCV's licenses install component omits these two vendored libraries.
 cp "$src/3rdparty/libwebp/COPYING" "$licenses/libwebp-COPYING"
 cp "$src/3rdparty/mlas/LICENSE" "$licenses/mlas-LICENSE"
+# Notices of adapted code that exist only inside OpenCV's own source files.
+python3 /scripts/opencv-notices.py --source "$src" \
+    --compile-commands aarch64/compile_commands.json \
+    --compile-commands x86_64/compile_commands.json \
+    --headers "$bundle/include" --output "$licenses/OpenCV-source-notices.txt"
 cat > "$licenses/NOTICE" <<EOF
 OpenCV $OPENCV_VERSION ($OPENCV_COMMIT), built without ptcloud's viz3d window API.
 This software is based in part on the work of the Independent JPEG Group.
+OpenCV-source-notices.txt has the notices found in the compiled OpenCV sources.
 EOF
 cat > "$bundle/info.json" <<EOF
 {
