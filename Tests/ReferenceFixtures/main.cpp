@@ -1,5 +1,6 @@
 #include "Fixtures.hpp"
 #include "Generated/Bindings.hpp"
+#include "Generated/Media.hpp"
 
 #include <cstdio>
 #include <fstream>
@@ -96,6 +97,7 @@ int main(int argc, char **argv) {
     imgproc(f);
     features(f);
     bindings(f);
+    generated::media(f);
   } catch (const std::exception &e) {
     std::fprintf(stderr, "%s\n", e.what());
     return 1;
