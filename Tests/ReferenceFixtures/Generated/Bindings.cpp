@@ -174,4 +174,5 @@ void bindings(Fixtures &f) {
   generated::algorithms(f);
   generated::bindingImages(f);
   generated::conversions(f);
+  generated::modules(f);
 }

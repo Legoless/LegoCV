@@ -90,4 +90,60 @@ import Testing
     try expect(snapshot, matches: "Generated/trainingData")
     try expect(stored, matches: "Generated/trainingData")
   }
+
+  @Test func codecsAndNetworkInput() throws {
+    let patch = try fixture("Generated/patch")
+    let png = try CV.imencode(".png", img: patch)
+    try #require(png.result && !png.buf.isEmpty)
+    let encoded = try Mat(rows: 1, cols: png.buf.count, elements: png.buf)
+    try expect(CV.imdecode(encoded, flags: .color), matches: "Generated/decoded")
+    try expect(CV.ccm.gammaCorrection(patch, gamma: 2), matches: "Generated/gamma")
+    let blob = try CV.dnn.blobFromImage(patch, scalefactor: 0.5, mean: Scalar(1, 2, 3), swapRB: true)
+    try expect(blob, matches: "Generated/blob")
+    let images = try CV.dnn.imagesFromBlob(blob)
+    try #require(images.count == 1)
+    try expect(images[0], matches: "Generated/plane")
+  }
+
+  @Test func detectorGeometryAndImageRegions() throws {
+    let dictionary = try CV.aruco.getPredefinedDictionary(.dict4x450)
+    let marker = try CV.aruco.generateImageMarker(dictionary, id: 7, sidePixels: 24)
+    try expect(marker, matches: "Generated/marker")
+    let m = try CV.moments(marker, binaryImage: true)
+    // Higher-order moment invariants combine intermediate floating point products.
+    try expect(CV.HuMoments(m), matches: "Generated/hu", Tolerance(maximum: 1e-12, share: 1))
+    let valid = try CV.getValidDisparityROI(Rect(x: 1, y: 2, width: 120, height: 80),
+                                            Rect(x: 3, y: 4, width: 90, height: 75),
+                                            minDisparity: 0, numberOfDisparities: 16, blockSize: 5)
+    let bounds = try CV.detail.resultRoi([Point(x: 1, y: 2), Point(x: 5, y: 6)],
+                                         sizes: [Size(width: 8, height: 9), Size(width: 4, height: 7)])
+    let code = try VideoWriter.fourcc(UInt8(ascii: "M"), UInt8(ascii: "J"), c3: UInt8(ascii: "P"), c4: UInt8(ascii: "G"))
+    let numbers = [valid.x, valid.y, valid.width, valid.height, bounds.x, bounds.y, bounds.width, bounds.height, code]
+    try expectNumbers(numbers.map(Double.init) + [m.m00, m.m10, m.m01], "modules")
+  }
+
+  @Test func calibrationAndPointClouds() throws {
+    let grid = try fixture("Generated/grid")
+    let views = try [fixture("Generated/view1"), fixture("Generated/view2")]
+    let camera = try CV.initCameraMatrix2D([grid, grid], imagePoints: views, imageSize: Size(width: 101, height: 81))
+    // The estimated focal lengths come from least squares on single-precision input points.
+    try expect(camera, matches: "Generated/camera", Tolerance(maximum: 1e-4, share: 1))
+    let cloud = try Mat(rows: 4, cols: 3, elements: [Float(1), 4, -2, 3, 7, -5, 4, 2, 9, -1, 6, 8])
+    let bounds = try CV.boundingBox3D(cloud)
+    try expect(bounds.minBound, matches: "Generated/lower")
+    try expect(bounds.maxBound, matches: "Generated/upper")
+  }
+
+  @Test func indexAndMatcherLifetimes() throws {
+    try expectNoLeaks {
+      for _ in 0..<32 {
+        let index = try CV.flann.Index()
+        try index.release()
+        let matcher = try BFMatcher.create()
+        try matcher.add([fixture("Generated/trainingData")])
+        _ = try matcher.getTrainDescriptors()
+        try matcher.clear()
+      }
+    }
+  }
 }

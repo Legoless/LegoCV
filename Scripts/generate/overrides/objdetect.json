@@ -1,4 +1,7 @@
 {
+  "arguments": {
+    "cv.aruco.getPredefinedDictionary": {"dict": "aruco_PredefinedDictionaryType"}
+  },
   "mat_inputs": {
     "cv.FaceDetectorYN.detect(Mat image, Mat faces)": {"image": "borrow"},
     "cv.FaceRecognizerSF.alignCrop(Mat src_img, Mat face_box, Mat aligned_img)": {"face_box": "borrow", "src_img": "borrow"},
