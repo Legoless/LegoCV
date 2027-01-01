@@ -4,6 +4,10 @@
     "cv.aruco.Board.matchImagePoints": [{}, {"detectedCorners": "Mat"}]
   },
   "checks": {
+    "cv.QRCodeEncoder.create": [
+      "value_parameters.version >= 0 && value_parameters.version <= 40",
+      "unsigned(value_parameters.correction_level) <= unsigned(cv::QRCodeEncoder::CORRECT_LEVEL_H)"
+    ],
     "cv.FaceRecognizerSF.alignCrop": [
       "lcv::mat(arg_face_box).type() == CV_32F",
       "lcv::mat(arg_face_box).rows > 0 && lcv::mat(arg_face_box).cols >= 14"

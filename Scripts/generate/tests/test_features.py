@@ -104,3 +104,8 @@ class FeatureTests(unittest.TestCase):
         align = next(c for c in self.api.calls["objdetect"] if c.source.name == "cv.FaceRecognizerSF.alignCrop")
         for condition in ("type() == CV_32F", "rows > 0", "cols >= 14"):
             self.assertIn(condition, " ".join(align.checks))
+
+    def test_qr_version_and_correction_level_are_table_indices(self):
+        make = next(c for c in self.api.calls["objdetect"] if c.source.name == "cv.QRCodeEncoder.create")
+        self.assertIn("value_parameters.version <= 40", " ".join(make.checks))
+        self.assertIn("value_parameters.correction_level", " ".join(make.checks))

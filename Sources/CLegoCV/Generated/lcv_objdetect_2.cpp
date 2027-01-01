@@ -572,6 +572,8 @@ lcv_status lcv_objdetect_QRCodeEncoder_create(const lcv_objdetect_QRCodeEncoder_
   return lcv::guard([&] {
     using namespace cv;
     auto value_parameters = (arg_parameters ? lcv::in<cv::QRCodeEncoder::Params>(*arg_parameters) : QRCodeEncoder::Params());
+    CV_Assert(value_parameters.version >= 0 && value_parameters.version <= 40);
+    CV_Assert(unsigned(value_parameters.correction_level) <= unsigned(cv::QRCodeEncoder::CORRECT_LEVEL_H));
     auto returned = cv::QRCodeEncoder::create(value_parameters);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::QRCodeEncoder>>(results, returned);

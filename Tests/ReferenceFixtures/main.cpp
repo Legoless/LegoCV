@@ -101,6 +101,7 @@ int main(int argc, char **argv) {
     generated::media(f);
     generated::boards(f);
     generated::faces(f);
+    generated::qrCodes(f);
   } catch (const std::exception &e) {
     std::fprintf(stderr, "%s\n", e.what());
     return 1;
