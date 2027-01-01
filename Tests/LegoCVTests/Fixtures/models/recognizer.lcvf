@@ -1,0 +1,20 @@
+LCVF uint8 1 1 197
+B:¼
+recognizerZ
+face
+
+
+
+p
+p
+E
+facepatches"AveragePool*
+kernel_shape @8@8*
+strides @8@8
+*
+patches	embedding"Flatten*
+axis b
+	embedding
+
+
+

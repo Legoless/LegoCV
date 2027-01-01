@@ -158,6 +158,8 @@ lcv_status lcv_objdetect_FaceDetectorYN_create_2(lcv_array arg_framework, lcv_ar
 
 lcv_status lcv_objdetect_FaceRecognizerSF_alignCrop(lcv_objdetect_FaceRecognizerSF *instance, const lcv_mat *arg_src_img, const lcv_mat *arg_face_box, lcv_mat *arg_aligned_img) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_face_box).type() == CV_32F);
+    CV_Assert(lcv::mat(arg_face_box).rows > 0 && lcv::mat(arg_face_box).cols >= 14);
     lcv::ref<cv::FaceRecognizerSF>(instance).alignCrop(lcv::mat(arg_src_img), lcv::mat(arg_face_box), arg_aligned_img->m);
   });
 }

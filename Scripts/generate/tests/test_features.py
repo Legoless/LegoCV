@@ -99,3 +99,8 @@ class FeatureTests(unittest.TestCase):
         for call in draw:
             nested = call.inputs[4].type.swift == "[[DMatch]]"
             self.assertEqual("@_disfavoredOverload" in swift.functions(call), nested)
+
+    def test_face_alignment_needs_the_landmark_columns(self):
+        align = next(c for c in self.api.calls["objdetect"] if c.source.name == "cv.FaceRecognizerSF.alignCrop")
+        for condition in ("type() == CV_32F", "rows > 0", "cols >= 14"):
+            self.assertIn(condition, " ".join(align.checks))

@@ -4,4 +4,5 @@
 
 namespace generated {
 void boards(Fixtures &f);
+void faces(Fixtures &f);
 }  // namespace generated
