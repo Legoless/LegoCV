@@ -41,6 +41,7 @@ void stitching(Fixtures &f);
 void panorama(Fixtures &f);
 void stitchingProjection(Fixtures &f);
 void stitchingBlend(Fixtures &f);
+void stitchingFeatures(Fixtures &f);
 void videoio(Fixtures &f);
 void videoTracking(Fixtures &f);
 void videoState(Fixtures &f);
@@ -55,6 +56,7 @@ inline void media(Fixtures &f) {
   panorama(f);
   stitchingProjection(f);
   stitchingBlend(f);
+  stitchingFeatures(f);
   videoio(f);
   videoTracking(f);
   videoState(f);
