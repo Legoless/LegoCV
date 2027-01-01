@@ -37,8 +37,6 @@ schemes=$(nice xcodebuild -list -json -scheme "$scheme" -derivedDataPath "$packa
 if [[ $schemes == *'"LegoCV-Package"'* ]]; then scheme=LegoCV-Package; fi
 # The package's out-of-memory test expects allocation failure to reach OpenCV.
 export TEST_RUNNER_ASAN_OPTIONS="allocator_may_return_null=1${TEST_RUNNER_ASAN_OPTIONS:+:$TEST_RUNNER_ASAN_OPTIONS}"
-# The package uses @testable even in Release. The registry check pulls in AVFoundation.
+# Keep the package's linker settings intact. Its tests use @testable even in Release.
 nice xcodebuild -scheme "$scheme" -derivedDataPath "$package/dd" -jobs 4 \
-    -parallel-testing-enabled NO ENABLE_TESTABILITY=YES \
-    'OTHER_LDFLAGS=$(inherited) -framework AVFoundation -framework CoreMedia -framework CoreVideo -framework CoreGraphics' \
-    "$@"
+    -parallel-testing-enabled NO ENABLE_TESTABILITY=YES "$@"

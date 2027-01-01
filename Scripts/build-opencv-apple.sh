@@ -109,7 +109,11 @@ cp "$src/LICENSE" "$src/COPYRIGHT" "$licenses/"
 cp "$src/3rdparty/libwebp/COPYING" "$licenses/libwebp-COPYING"
 cp "$src/3rdparty/mlas/LICENSE" "$licenses/mlas-LICENSE"
 cp "$src/3rdparty/mlas/README.md" "$licenses/mlas-README.md"
-echo "This software is based in part on the work of the Independent JPEG Group." > "$licenses/NOTICE"
+cat > "$licenses/NOTICE" <<EOF
+OpenCV $OPENCV_VERSION ($OPENCV_COMMIT) was modified for LegoCV.
+The build removes the viz3d window API from ptcloud and remaps local build paths.
+This software is based in part on the work of the Independent JPEG Group.
+EOF
 
 if [[ -e Artifacts/$framework ]]; then
     mv "Artifacts/$framework" "$stage/previous"
