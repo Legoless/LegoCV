@@ -31,7 +31,8 @@ def label(name):
 
 def argument(name):
     """OpenCV's argument name without the underscores some headers put in front of it."""
-    return name.lstrip("_") or name
+    stripped = name.lstrip("_")
+    return stripped if stripped and not stripped[0].isdigit() else name
 
 
 def _words(name):

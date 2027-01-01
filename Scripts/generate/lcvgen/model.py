@@ -504,6 +504,9 @@ class Model:
         value = translate(default, param.type)
         if param.mode == "IO":
             raise Unsupported(f"a default for the in/out argument {param.name}")
+        if param.type.kind == "value" and param.type.of.source and any(
+                f.owner == param.type.of.name and f.is_constructor for f in self.headers.functions):
+            value = None  # a throwing initializer cannot be a Swift default
         if value is not None:
             param.default = value
         else:

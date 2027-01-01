@@ -36,7 +36,7 @@ protocol Bridged {
 
 /// Memory that only has to live as long as one call into the C layer.
 @safe struct Arena {
-  private var blocks: [UnsafeMutableRawPointer] = []
+  private var blocks: [UnsafeMutableRawPointer] = unsafe []
   private var owners: [AnyObject] = []
 
   mutating func allocate<T>(_ type: T.Type, count: Int) -> UnsafeMutablePointer<T> {
@@ -64,7 +64,7 @@ protocol Bridged {
   }
 }
 
-extension Array: Bridged where Element: Bridged {
+extension Array: @unsafe Bridged where Element: Bridged {
   func lower(_ arena: inout Arena) throws(CVError) -> lcv_array {
     let pointer = unsafe arena.allocate(Element.CValue.self, count: count)
     for index in indices {
@@ -85,10 +85,10 @@ extension Array: Bridged where Element: Bridged {
   }
 }
 
-extension String: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_array { try Array(utf8).lower(&arena) }
+extension String: @unsafe Bridged {
+  func lower(_ arena: inout Arena) throws(CVError) -> lcv_array { try unsafe Array(utf8).lower(&arena) }
   static func lift(_ value: lcv_array) throws(CVError) -> String {
-    String(decoding: try [UInt8].lift(value), as: UTF8.self)
+    String(decoding: try unsafe [UInt8].lift(value), as: UTF8.self)
   }
 }
 
@@ -139,7 +139,7 @@ extension Mat {
   /// The handle. The caller keeps the matrix alive while it uses it.
   var handle: OpaquePointer { unsafe storage.handle }
 }
-extension Mat: Bridged {
+extension Mat: @unsafe Bridged {
   func lower(_ arena: inout Arena) -> OpaquePointer? {
     arena.keep(storage)
     return unsafe handle

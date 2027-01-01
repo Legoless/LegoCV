@@ -31,6 +31,8 @@ class Type:
 
     def lower(self, value):
         """Swift expression for the C value of a Swift value."""
+        if self.kind == "floatref":
+            return value
         if self.kind == "number":
             return {"int32_t": f"{value}.c", "size_t": f"{value}.size",
                     "int64_t": value}.get(self.c, value)
@@ -52,13 +54,13 @@ class Type:
             return f"Mat.Depth?.lift({value})" if self.swift.endswith("?") else f"Mat.Depth(lcv_depth(rawValue: {value}))", False
         if self.kind == "value" and (self.plain or self.of.style == "handwritten"):
             return f"{self.swift}.lift({value})", False
-        if self.kind in ("number", "enum", "value", "text", "list", "object", "pointer"):
+        if self.kind in ("number", "enum", "value", "text", "list", "object", "pointer", "mat"):
             return f"{self.swift}.lift({value})", True
         raise Unsupported(f"no way to return {self.cpp}")
 
     @property
     def zero(self):
-        return "OpaquePointer?.none" if self.swift_c == "OpaquePointer?" else f"{self.swift_c}()"
+        return "unsafe OpaquePointer?.none" if self.swift_c == "OpaquePointer?" else f"{self.swift_c}()"
 
 
 _NUMBERS = {
