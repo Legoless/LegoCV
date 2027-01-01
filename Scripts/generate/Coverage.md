@@ -65,19 +65,19 @@ Each enum counts once in the table above regardless of how many constants it has
 
 | Module | Declaration | Reason |
 |---|---|---|
-| core | `cv.AccessFlag` | belongs to Mat::getMat and UMat, which Swift does not need |
+| core | `cv.AccessFlag` | controls Mat::getUMat, UMat::getMat and native memory mapping. Swift copies UMat pixels |
 | core | `cv.Mat.<unnamed> (MAGIC_MASK, …)` | the memory layout of cv::Mat |
 | core | `cv.Mat.<unnamed> (MAGIC_VAL, …)` | the memory layout of cv::Mat |
-| core | `cv.MatShape.<unnamed> (MAX_DIMS, …)` | the largest number of dimensions, used inside MatShape only |
-| core | `cv.Param` | used by an interface that OpenCV 5 no longer has |
+| core | `cv.MatShape.<unnamed> (MAX_DIMS, …)` | fixed array capacity (MAX_DIMS), enforced when converting a Swift shape |
+| core | `cv.Param` | type tags for the C++ ParamType template. No wrapped call takes or returns one |
 | core | `cv.QuatAssumeType` | belongs to the Quat template, which OpenCV does not wrap |
 | core | `cv.QuatEnum.EulerAnglesType` | belongs to the Quat template, which OpenCV does not wrap |
 | core | `cv.RNG.<unnamed> (UNIFORM, …)` | belongs to cv::RNG, which OpenCV does not wrap |
 | core | `cv.SparseMat.<unnamed> (MAGIC_VAL, …)` | belongs to SparseMat, which OpenCV does not wrap |
-| core | `cv.UMat.<unnamed> (MAGIC_MASK, …)` | belongs to UMat, which is not wrapped |
-| core | `cv.UMat.<unnamed> (MAGIC_VAL, …)` | belongs to UMat, which is not wrapped |
-| core | `cv.UMatData.MemoryFlag` | belongs to UMat, which is not wrapped |
-| core | `cv.UMatUsageFlags` | belongs to UMat, which is not wrapped |
+| core | `cv.UMat.<unnamed> (MAGIC_MASK, …)` | native storage and allocation flags. Swift represents UMat values as Mat copies |
+| core | `cv.UMat.<unnamed> (MAGIC_VAL, …)` | native storage and allocation flags. Swift represents UMat values as Mat copies |
+| core | `cv.UMatData.MemoryFlag` | native storage and allocation flags. Swift represents UMat values as Mat copies |
+| core | `cv.UMatUsageFlags` | native storage and allocation flags. Swift represents UMat values as Mat copies |
 | core | `cv._InputArray.KindFlag` | internal to OpenCV's argument passing |
 | core | `cv._OutputArray.DepthMask` | internal to OpenCV's argument passing |
 | core | `cv.cuda.BufferPool` | CUDA is not enabled in the OpenCV builds |
@@ -263,10 +263,10 @@ Each enum counts once in the table above regardless of how many constants it has
 | core | `cv.cuda.setDevice(int device)` | CUDA is not enabled in the OpenCV builds |
 | core | `cv.cuda.unregisterPageLocked(Mat m)` | CUDA is not enabled in the OpenCV builds |
 | core | `cv.cuda.wrapStream(size_t cudaStreamMemoryAddress)` | CUDA is not enabled in the OpenCV builds |
-| core | `cv.detail.TestOp` | internal to OpenCV |
-| core | `cv.instr.FLAGS` | OpenCV's own instrumentation, off in release builds |
-| core | `cv.instr.IMPL` | OpenCV's own instrumentation, off in release builds |
-| core | `cv.instr.TYPE` | OpenCV's own instrumentation, off in release builds |
+| core | `cv.detail.TestOp` | internal comparison code for OpenCV's CheckContext diagnostics |
+| core | `cv.instr.FLAGS` | trace settings for OpenCV's optional ENABLE_INSTRUMENTATION build, disabled here |
+| core | `cv.instr.IMPL` | trace settings for OpenCV's optional ENABLE_INSTRUMENTATION build, disabled here |
+| core | `cv.instr.TYPE` | trace settings for OpenCV's optional ENABLE_INSTRUMENTATION build, disabled here |
 | core | `cv.ocl.KernelArg.<unnamed> (LOCAL, …)` | belongs to OpenCL kernels, which OpenCV does not wrap |
 | core | `cv.ocl.OclVectorStrategy` | belongs to OpenCL kernels, which OpenCV does not wrap |
 | core | `cv.ocl.OpenCLExecutionContext` | has no methods that OpenCV wraps |

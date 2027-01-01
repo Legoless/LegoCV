@@ -62,7 +62,8 @@ returned anything else, and every declaration it returned is generated or listed
   When only C++ can compute a default, nil requests that expression in the wrapper.
 - DNN layer parameters, FLANN parameter objects and callbacks such as IStreamReader
   need additional handling. [Coverage.md](Coverage.md) lists the exact omissions and their
-  reasons. The 39 OpenCV binding-test helpers in core are internal to the test suite.
+  reasons. The 39 functions and three types used to test OpenCV bindings in core
+  are internal to the test suite. Two Python keyword declarations are omitted.
 
 ## Testing
 

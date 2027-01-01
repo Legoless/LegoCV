@@ -1,0 +1,38 @@
+"""Decisions about core and imgproc that the parsed signatures alone cannot verify."""
+
+from collections import Counter
+from pathlib import Path
+import sys
+import unittest
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE))
+
+from lcvgen import headers, model, source
+
+
+class CoreAndImgprocTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        pin = source.Pin()
+        src = source.find_source(pin)
+        cls.headers = headers.Headers(source.load_header_parser(src), src, pin, pin.modules, source.module_headers)
+        cls.api = model.Model(cls.headers, model.Overrides(HERE / "overrides"), pin.modules)
+
+    def test_only_reviewed_headers_contribute_exclusions(self):
+        # Catch new declarations hidden by a wildcard when the OpenCV pin changes.
+        declarations = self.headers.classes + self.headers.functions + self.headers.enums
+        files = {d.name: d.header for d in declarations if d.module == "core"}
+        omitted = [i for i in self.api.items if i.module == "core" and i.state == "excluded"]
+        by_header = Counter(files[i.name.partition("(")[0].strip()] for i in omitted)
+        self.assertEqual(by_header, {
+            "opencv2/core/cuda.hpp": 183, "opencv2/core/opengl.hpp": 10,
+            "opencv2/core/bindings_utils.hpp": 44, "opencv2/core/mat.hpp": 11,
+            "opencv2/core/ocl.hpp": 3, "opencv2/core/utils/instrumentation.hpp": 3,
+            "opencv2/core/quaternion.hpp": 2, "opencv2/core.hpp": 2, "opencv2/core/check.hpp": 1,
+        })
+        reasons = {i.name: i.reason for i in omitted}
+        self.assertIn("ParamType", reasons["cv.Param"])
+        self.assertIn("UMat::getMat", reasons["cv.AccessFlag"])
+        self.assertIn("CheckContext", reasons["cv.detail.TestOp"])
+        self.assertEqual([i.name for i in self.api.items if i.module == "imgproc" and i.state != "available"], [])
