@@ -96,3 +96,8 @@ KZBootstrapUserMacros.h
 # Local-only notes, builds, credentials and worktrees
 /local/
 /.worktrees/
+
+# OpenCV binaries built by Scripts/, and SwiftPM output
+/Artifacts/
+/.build/
+/.swiftpm/
