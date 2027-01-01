@@ -9,8 +9,8 @@ let openCV = Target.binaryTarget(name: "COpenCV", path: "Artifacts/COpenCV.artif
 let openCVLinkerSettings: [LinkerSetting] = [.linkedLibrary("stdc++"), .linkedLibrary("m")]
 #else
 let openCV = Target.binaryTarget(name: "COpenCV", path: "Artifacts/COpenCV.xcframework")
-// What the static OpenCV library needs. LAPACK comes from Accelerate; videoio uses AVFoundation
-// and its macOS implementation Cocoa and QuartzCore as well.
+// What the static OpenCV library needs when all of it is linked: LAPACK from Accelerate, the
+// camera and video files in videoio, and image conversions in imgcodecs.
 let openCVLinkerSettings: [LinkerSetting] = [
   .linkedLibrary("c++"),
   .linkedFramework("Accelerate"),
@@ -19,8 +19,8 @@ let openCVLinkerSettings: [LinkerSetting] = [
   .linkedFramework("CoreMedia"),
   .linkedFramework("CoreVideo"),
   .linkedFramework("Foundation"),
-  .linkedFramework("Cocoa", .when(platforms: [.macOS])),
-  .linkedFramework("QuartzCore", .when(platforms: [.macOS])),
+  .linkedFramework("AppKit", .when(platforms: [.macOS])),
+  .linkedFramework("UIKit", .when(platforms: [.iOS, .visionOS])),
 ]
 #endif
 
