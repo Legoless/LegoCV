@@ -12,6 +12,9 @@ The OpenCV library has to be in `Artifacts/`, see `Scripts/`: `COpenCV.xcframewo
 platforms and `COpenCV.artifactbundle` on Linux, where `swift test` runs in the official `swift`
 image. For iOS and visionOS use `xcodebuild -scheme LegoCV-Package` with a simulator destination.
 
+See [Core and image processing](CoreAndImgproc.md) for contour and corner pipelines, mutable regions,
+file storage and partial outputs. [Media](Media.md) covers codecs, photography, stitching and video.
+
 ## Expected results
 
 `ReferenceFixtures` is a C++ program that uses only OpenCV, not LegoCV. It writes the files in
