@@ -931,7 +931,7 @@ extension FileStorage {
     public static let formatJson: Self = Self(rawValue: 24)
     /// flag, Legacy YAML 1.0 format (strict headers, booleans as ints)
     /// `FORMAT_YAML_1_0`
-    public static let formatYaml10: Self = Self(rawValue: 32)
+    public static let formatYaml1_0: Self = Self(rawValue: 32)
     /// flag, write rawdata in Base64 by default. (consider using WRITE_BASE64)
     /// `BASE64`
     public static let base64: Self = Self(rawValue: 64)

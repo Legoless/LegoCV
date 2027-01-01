@@ -44,7 +44,12 @@ def _words(name):
 
 
 def _join(words):
-    return words[0].lower() + "".join(w[:1].upper() + w[1:].lower() for w in words[1:])
+    """["XYZ", "D65", "10"] -> xyzD65_10. Two numbers keep the underscore between them."""
+    result = words[0].lower()
+    for word in words[1:]:
+        gap = "_" if result[-1:].isdigit() and word[:1].isdigit() else ""
+        result += gap + word[:1].upper() + word[1:].lower()
+    return result
 
 
 def lower_camel(name):

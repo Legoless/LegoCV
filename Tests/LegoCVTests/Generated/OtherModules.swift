@@ -121,7 +121,7 @@ import Testing
   }
 
   @Test func detectorGeometryAndImageRegions() throws {
-    let dictionary = try CV.aruco.getPredefinedDictionary(.dict4x450)
+    let dictionary = try CV.aruco.getPredefinedDictionary(.dict4x4_50)
     let marker = try CV.aruco.generateImageMarker(dictionary, id: 7, sidePixels: 24)
     try expect(marker, matches: "Generated/marker")
     let m = try CV.moments(marker, binaryImage: true)

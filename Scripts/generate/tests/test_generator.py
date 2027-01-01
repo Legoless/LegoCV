@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 
 import generate
-from lcvgen import cpp, headers, model, source, swift
+from lcvgen import cpp, headers, model, naming, source, swift
 
 
 class GeneratorTests(unittest.TestCase):
@@ -165,6 +165,12 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("cv::HoughCircles(", cpp.function(call))
         self.assertIn("std::vector<cv::Vec4f>", cpp.function(call))
         self.assertIn("method: HoughModes", swift.functions(call))
+
+    def test_digits_of_neighbouring_words_stay_apart(self):
+        names = naming.constant_names(["DICT_4X4_50", "DICT_4X4_100", "DICT_ARUCO_ORIGINAL"])
+        self.assertEqual(list(names.values()), ["dict4x4_50", "dict4x4_100", "arucoOriginal"])
+        names = naming.constant_names(["COLOR_SPACE_XYZ_D65_2", "COLOR_SPACE_XYZ_D65_10", "COLOR_SPACE_REC_709_RGB"])
+        self.assertEqual(list(names.values()), ["xyzD65_2", "xyzD65_10", "rec709Rgb"])
 
 
 class CommandTests(unittest.TestCase):

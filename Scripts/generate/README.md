@@ -40,7 +40,8 @@ the unsupported CUDA and viz3d interfaces so each exclusion has a reason. The pa
   in which case they also go under CV, as in CV.Range. A nested Type gets its owner's name
   as a prefix. A required first argument and paired inputs such as src1 and src2 omit labels.
   Overloads that collapse to the same Swift call use the binding alias or an explicit rename.
-- Enum cases drop shared prefixes and use lower camel case. Duplicate values are aliases,
+- Enum cases drop shared prefixes and use lower camel case. Two numbers next to each other
+  keep their underscore, as in dict4x4_50. Duplicate values are aliases,
   unrecognised values round-trip through `other(Int)`, and flags use OptionSet. Every
   emitted constant has a C++ static assertion, including dependencies on macros and other enums.
   In the overrides, `unnamed` gives each anonymous group a type named by its first constant.

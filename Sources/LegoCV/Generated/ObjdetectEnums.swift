@@ -69,52 +69,52 @@ extension CV.aruco {
   public enum PredefinedDictionaryType: OpenCVEnum, Bridged {
     /// 4x4 bits, minimum hamming distance between any two codes = 4, 50 codes
     /// `DICT_4X4_50`
-    case dict4x450
+    case dict4x4_50
     /// 4x4 bits, minimum hamming distance between any two codes = 3, 100 codes
     /// `DICT_4X4_100`
-    case dict4x4100
+    case dict4x4_100
     /// 4x4 bits, minimum hamming distance between any two codes = 3, 250 codes
     /// `DICT_4X4_250`
-    case dict4x4250
+    case dict4x4_250
     /// 4x4 bits, minimum hamming distance between any two codes = 2, 1000 codes
     /// `DICT_4X4_1000`
-    case dict4x41000
+    case dict4x4_1000
     /// 5x5 bits, minimum hamming distance between any two codes = 8, 50 codes
     /// `DICT_5X5_50`
-    case dict5x550
+    case dict5x5_50
     /// 5x5 bits, minimum hamming distance between any two codes = 7, 100 codes
     /// `DICT_5X5_100`
-    case dict5x5100
+    case dict5x5_100
     /// 5x5 bits, minimum hamming distance between any two codes = 6, 250 codes
     /// `DICT_5X5_250`
-    case dict5x5250
+    case dict5x5_250
     /// 5x5 bits, minimum hamming distance between any two codes = 5, 1000 codes
     /// `DICT_5X5_1000`
-    case dict5x51000
+    case dict5x5_1000
     /// 6x6 bits, minimum hamming distance between any two codes = 13, 50 codes
     /// `DICT_6X6_50`
-    case dict6x650
+    case dict6x6_50
     /// 6x6 bits, minimum hamming distance between any two codes = 12, 100 codes
     /// `DICT_6X6_100`
-    case dict6x6100
+    case dict6x6_100
     /// 6x6 bits, minimum hamming distance between any two codes = 11, 250 codes
     /// `DICT_6X6_250`
-    case dict6x6250
+    case dict6x6_250
     /// 6x6 bits, minimum hamming distance between any two codes = 9, 1000 codes
     /// `DICT_6X6_1000`
-    case dict6x61000
+    case dict6x6_1000
     /// 7x7 bits, minimum hamming distance between any two codes = 19, 50 codes
     /// `DICT_7X7_50`
-    case dict7x750
+    case dict7x7_50
     /// 7x7 bits, minimum hamming distance between any two codes = 18, 100 codes
     /// `DICT_7X7_100`
-    case dict7x7100
+    case dict7x7_100
     /// 7x7 bits, minimum hamming distance between any two codes = 17, 250 codes
     /// `DICT_7X7_250`
-    case dict7x7250
+    case dict7x7_250
     /// 7x7 bits, minimum hamming distance between any two codes = 14, 1000 codes
     /// `DICT_7X7_1000`
-    case dict7x71000
+    case dict7x7_1000
     /// 6x6 bits, minimum hamming distance between any two codes = 3, 1024 codes
     /// `DICT_ARUCO_ORIGINAL`
     case arucoOriginal
@@ -138,22 +138,22 @@ extension CV.aruco {
 
     public init(rawValue: Int) {
       switch rawValue {
-      case 0: self = .dict4x450
-      case 1: self = .dict4x4100
-      case 2: self = .dict4x4250
-      case 3: self = .dict4x41000
-      case 4: self = .dict5x550
-      case 5: self = .dict5x5100
-      case 6: self = .dict5x5250
-      case 7: self = .dict5x51000
-      case 8: self = .dict6x650
-      case 9: self = .dict6x6100
-      case 10: self = .dict6x6250
-      case 11: self = .dict6x61000
-      case 12: self = .dict7x750
-      case 13: self = .dict7x7100
-      case 14: self = .dict7x7250
-      case 15: self = .dict7x71000
+      case 0: self = .dict4x4_50
+      case 1: self = .dict4x4_100
+      case 2: self = .dict4x4_250
+      case 3: self = .dict4x4_1000
+      case 4: self = .dict5x5_50
+      case 5: self = .dict5x5_100
+      case 6: self = .dict5x5_250
+      case 7: self = .dict5x5_1000
+      case 8: self = .dict6x6_50
+      case 9: self = .dict6x6_100
+      case 10: self = .dict6x6_250
+      case 11: self = .dict6x6_1000
+      case 12: self = .dict7x7_50
+      case 13: self = .dict7x7_100
+      case 14: self = .dict7x7_250
+      case 15: self = .dict7x7_1000
       case 16: self = .arucoOriginal
       case 17: self = .apriltag16h5
       case 18: self = .apriltag25h9
@@ -166,22 +166,22 @@ extension CV.aruco {
 
     public var rawValue: Int {
       switch self {
-      case .dict4x450: 0
-      case .dict4x4100: 1
-      case .dict4x4250: 2
-      case .dict4x41000: 3
-      case .dict5x550: 4
-      case .dict5x5100: 5
-      case .dict5x5250: 6
-      case .dict5x51000: 7
-      case .dict6x650: 8
-      case .dict6x6100: 9
-      case .dict6x6250: 10
-      case .dict6x61000: 11
-      case .dict7x750: 12
-      case .dict7x7100: 13
-      case .dict7x7250: 14
-      case .dict7x71000: 15
+      case .dict4x4_50: 0
+      case .dict4x4_100: 1
+      case .dict4x4_250: 2
+      case .dict4x4_1000: 3
+      case .dict5x5_50: 4
+      case .dict5x5_100: 5
+      case .dict5x5_250: 6
+      case .dict5x5_1000: 7
+      case .dict6x6_50: 8
+      case .dict6x6_100: 9
+      case .dict6x6_250: 10
+      case .dict6x6_1000: 11
+      case .dict7x7_50: 12
+      case .dict7x7_100: 13
+      case .dict7x7_250: 14
+      case .dict7x7_1000: 15
       case .arucoOriginal: 16
       case .apriltag16h5: 17
       case .apriltag25h9: 18

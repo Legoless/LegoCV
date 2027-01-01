@@ -19,7 +19,7 @@ internal import CLegoCV
   public static func create(
     threshold: Int = 10,
     nonmaxSuppression: Bool = true,
-    type: FastFeatureDetector.DetectorType = .type916
+    type: FastFeatureDetector.DetectorType = .type9_16
   ) throws(CVError) -> FastFeatureDetector {
     let _arg_threshold = try threshold.c
     let _arg_type = try type.c

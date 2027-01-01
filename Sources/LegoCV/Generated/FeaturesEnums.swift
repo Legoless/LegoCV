@@ -40,28 +40,28 @@ extension FastFeatureDetector {
   /// C++: `cv::FastFeatureDetector::DetectorType`
   public enum DetectorType: OpenCVEnum, Bridged {
     /// `TYPE_5_8`
-    case type58
+    case type5_8
     /// `TYPE_7_12`
-    case type712
+    case type7_12
     /// `TYPE_9_16`
-    case type916
+    case type9_16
     /// A raw value not named by these headers.
     case other(Int)
 
     public init(rawValue: Int) {
       switch rawValue {
-      case 0: self = .type58
-      case 1: self = .type712
-      case 2: self = .type916
+      case 0: self = .type5_8
+      case 1: self = .type7_12
+      case 2: self = .type9_16
       default: self = .other(rawValue)
       }
     }
 
     public var rawValue: Int {
       switch self {
-      case .type58: 0
-      case .type712: 1
-      case .type916: 2
+      case .type5_8: 0
+      case .type7_12: 1
+      case .type9_16: 2
       case .other(let value): value
       }
     }

@@ -167,16 +167,16 @@ extension CV.ccm {
     case rec2020Rgbl
     /// https://en.wikipedia.org/wiki/CIE_1931_color_space , XYZ color space, D65 illuminant, 2 degree
     /// `COLOR_SPACE_XYZ_D65_2`
-    case xyzD652
+    case xyzD65_2
     /// https://en.wikipedia.org/wiki/CIE_1931_color_space , XYZ color space, D50 illuminant, 2 degree
     /// `COLOR_SPACE_XYZ_D50_2`
-    case xyzD502
+    case xyzD50_2
     /// https://en.wikipedia.org/wiki/CIE_1931_color_space , XYZ color space, D65 illuminant, 10 degree
     /// `COLOR_SPACE_XYZ_D65_10`
-    case xyzD6510
+    case xyzD65_10
     /// https://en.wikipedia.org/wiki/CIE_1931_color_space , XYZ color space, D50 illuminant, 10 degree
     /// `COLOR_SPACE_XYZ_D50_10`
-    case xyzD5010
+    case xyzD50_10
     /// https://en.wikipedia.org/wiki/CIE_1931_color_space , XYZ color space, A illuminant, 2 degree
     /// `COLOR_SPACE_XYZ_A_2`
     case xyzA2
@@ -185,16 +185,16 @@ extension CV.ccm {
     case xyzA10
     /// https://en.wikipedia.org/wiki/CIE_1931_color_space , XYZ color space, D55 illuminant, 2 degree
     /// `COLOR_SPACE_XYZ_D55_2`
-    case xyzD552
+    case xyzD55_2
     /// https://en.wikipedia.org/wiki/CIE_1931_color_space , XYZ color space, D55 illuminant, 10 degree
     /// `COLOR_SPACE_XYZ_D55_10`
-    case xyzD5510
+    case xyzD55_10
     /// https://en.wikipedia.org/wiki/CIE_1931_color_space , XYZ color space, D75 illuminant, 2 degree
     /// `COLOR_SPACE_XYZ_D75_2`
-    case xyzD752
+    case xyzD75_2
     /// https://en.wikipedia.org/wiki/CIE_1931_color_space , XYZ color space, D75 illuminant, 10 degree
     /// `COLOR_SPACE_XYZ_D75_10`
-    case xyzD7510
+    case xyzD75_10
     /// https://en.wikipedia.org/wiki/CIE_1931_color_space , XYZ color space, E illuminant, 2 degree
     /// `COLOR_SPACE_XYZ_E_2`
     case xyzE2
@@ -203,16 +203,16 @@ extension CV.ccm {
     case xyzE10
     /// https://en.wikipedia.org/wiki/CIELAB_color_space , Lab color space, D65 illuminant, 2 degree
     /// `COLOR_SPACE_LAB_D65_2`
-    case labD652
+    case labD65_2
     /// https://en.wikipedia.org/wiki/CIELAB_color_space , Lab color space, D50 illuminant, 2 degree
     /// `COLOR_SPACE_LAB_D50_2`
-    case labD502
+    case labD50_2
     /// https://en.wikipedia.org/wiki/CIELAB_color_space , Lab color space, D65 illuminant, 10 degree
     /// `COLOR_SPACE_LAB_D65_10`
-    case labD6510
+    case labD65_10
     /// https://en.wikipedia.org/wiki/CIELAB_color_space , Lab color space, D50 illuminant, 10 degree
     /// `COLOR_SPACE_LAB_D50_10`
-    case labD5010
+    case labD50_10
     /// https://en.wikipedia.org/wiki/CIELAB_color_space , Lab color space, A illuminant, 2 degree
     /// `COLOR_SPACE_LAB_A_2`
     case labA2
@@ -221,16 +221,16 @@ extension CV.ccm {
     case labA10
     /// https://en.wikipedia.org/wiki/CIELAB_color_space , Lab color space, D55 illuminant, 2 degree
     /// `COLOR_SPACE_LAB_D55_2`
-    case labD552
+    case labD55_2
     /// https://en.wikipedia.org/wiki/CIELAB_color_space , Lab color space, D55 illuminant, 10 degree
     /// `COLOR_SPACE_LAB_D55_10`
-    case labD5510
+    case labD55_10
     /// https://en.wikipedia.org/wiki/CIELAB_color_space , Lab color space, D75 illuminant, 2 degree
     /// `COLOR_SPACE_LAB_D75_2`
-    case labD752
+    case labD75_2
     /// https://en.wikipedia.org/wiki/CIELAB_color_space , Lab color space, D75 illuminant, 10 degree
     /// `COLOR_SPACE_LAB_D75_10`
-    case labD7510
+    case labD75_10
     /// https://en.wikipedia.org/wiki/CIELAB_color_space , Lab color space, E illuminant, 2 degree
     /// `COLOR_SPACE_LAB_E_2`
     case labE2
@@ -258,28 +258,28 @@ extension CV.ccm {
       case 13: self = .rec709Rgbl
       case 14: self = .rec2020Rgb
       case 15: self = .rec2020Rgbl
-      case 16: self = .xyzD652
-      case 17: self = .xyzD502
-      case 18: self = .xyzD6510
-      case 19: self = .xyzD5010
+      case 16: self = .xyzD65_2
+      case 17: self = .xyzD50_2
+      case 18: self = .xyzD65_10
+      case 19: self = .xyzD50_10
       case 20: self = .xyzA2
       case 21: self = .xyzA10
-      case 22: self = .xyzD552
-      case 23: self = .xyzD5510
-      case 24: self = .xyzD752
-      case 25: self = .xyzD7510
+      case 22: self = .xyzD55_2
+      case 23: self = .xyzD55_10
+      case 24: self = .xyzD75_2
+      case 25: self = .xyzD75_10
       case 26: self = .xyzE2
       case 27: self = .xyzE10
-      case 28: self = .labD652
-      case 29: self = .labD502
-      case 30: self = .labD6510
-      case 31: self = .labD5010
+      case 28: self = .labD65_2
+      case 29: self = .labD50_2
+      case 30: self = .labD65_10
+      case 31: self = .labD50_10
       case 32: self = .labA2
       case 33: self = .labA10
-      case 34: self = .labD552
-      case 35: self = .labD5510
-      case 36: self = .labD752
-      case 37: self = .labD7510
+      case 34: self = .labD55_2
+      case 35: self = .labD55_10
+      case 36: self = .labD75_2
+      case 37: self = .labD75_10
       case 38: self = .labE2
       case 39: self = .labE10
       default: self = .other(rawValue)
@@ -304,28 +304,28 @@ extension CV.ccm {
       case .rec709Rgbl: 13
       case .rec2020Rgb: 14
       case .rec2020Rgbl: 15
-      case .xyzD652: 16
-      case .xyzD502: 17
-      case .xyzD6510: 18
-      case .xyzD5010: 19
+      case .xyzD65_2: 16
+      case .xyzD50_2: 17
+      case .xyzD65_10: 18
+      case .xyzD50_10: 19
       case .xyzA2: 20
       case .xyzA10: 21
-      case .xyzD552: 22
-      case .xyzD5510: 23
-      case .xyzD752: 24
-      case .xyzD7510: 25
+      case .xyzD55_2: 22
+      case .xyzD55_10: 23
+      case .xyzD75_2: 24
+      case .xyzD75_10: 25
       case .xyzE2: 26
       case .xyzE10: 27
-      case .labD652: 28
-      case .labD502: 29
-      case .labD6510: 30
-      case .labD5010: 31
+      case .labD65_2: 28
+      case .labD50_2: 29
+      case .labD65_10: 30
+      case .labD50_10: 31
       case .labA2: 32
       case .labA10: 33
-      case .labD552: 34
-      case .labD5510: 35
-      case .labD752: 36
-      case .labD7510: 37
+      case .labD55_2: 34
+      case .labD55_10: 35
+      case .labD75_2: 36
+      case .labD75_10: 37
       case .labE2: 38
       case .labE10: 39
       case .other(let value): value
