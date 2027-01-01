@@ -216,7 +216,7 @@ extension CV {
         try prevPts.withHandle { _arg_prevPts throws(OpenCVError) in
           try nextPts.withMutableHandle { _arg_nextPts throws(OpenCVError) in
             try status.withOutputHandle { _arg_status throws(OpenCVError) in
-              try err.withOutputHandle { _arg_err throws(OpenCVError) in
+              try err.withZeroedHandle { _arg_err throws(OpenCVError) in
                 try unsafe check(lcv_video_calcOpticalFlowPyrLK(_arg_prevImg, _arg_nextImg, _arg_prevPts, _arg_nextPts, _arg_status, _arg_err, _arg_winSize, _arg_maxLevel, _arg_criteria, _arg_flags, minEigThreshold))
               }
             }

@@ -198,6 +198,26 @@ class GeneratorTests(unittest.TestCase):
         for name in ("cv.GaussianBlur", "cv.drawMatches"):
             self.assertFalse([a for f, a in writable if f == name])
 
+    def test_outputs_that_keep_content_are_passed_as_they_are(self):
+        # A new function with a mask, a border or an accumulate flag needs a look at its implementation.
+        overwritten = {"cv.colorChange", "cv.depthTo3d", "cv.goodFeaturesToTrack", "cv.illuminationChange",
+                       "cv.matchTemplate", "cv.recoverPose", "cv.seamlessClone", "cv.textureFlattening",
+                       "cv.warpFrame"}
+        for calls in self.all.calls.values():
+            for call in calls:
+                names = {p.name for p in call.inputs}
+                if not call.mats or not names & {"mask", "borderMode", "border_mode", "accumulate", "update"}:
+                    continue
+                with self.subTest(call.source.name):
+                    self.assertTrue([p for p in call.mats if p.unwritten] or call.source.name in overwritten)
+
+    def test_partly_written_outputs_must_be_matrices(self):
+        for table, name, argument in (("updates", "cv.copyTo", "src"), ("zeroed", "cv.solveCubic", "coeffs")):
+            overrides = model.Overrides(HERE / "overrides")
+            getattr(overrides, table)[name] = [argument]
+            with self.subTest(name), self.assertRaisesRegex(SystemExit, f"{table} lists {argument}"):
+                model.Model(self.parsed, overrides, self.pin.modules)
+
     def test_ownership_decisions_match_the_exact_input_lists(self):
         decisions = {}
         for calls in self.all.calls.values():

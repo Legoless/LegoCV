@@ -128,7 +128,7 @@ extension CV {
     var _result = Bool()
     return try src1.withHandle { _arg_src1 throws(OpenCVError) in
       return try src2.withHandle { _arg_src2 throws(OpenCVError) in
-        return try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        return try dst.withZeroedHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_solve(_arg_src1, _arg_src2, _arg_dst, _arg_flags, &_result))
           return _result
         }
@@ -248,7 +248,7 @@ extension CV {
   public static func solveCubic(_ coeffs: Mat, into roots: inout Mat) throws(OpenCVError) -> Int {
     var _result = Int32()
     return try coeffs.withHandle { _arg_coeffs throws(OpenCVError) in
-      return try roots.withOutputHandle { _arg_roots throws(OpenCVError) in
+      return try roots.withZeroedHandle { _arg_roots throws(OpenCVError) in
         try unsafe check(lcv_core_solveCubic(_arg_coeffs, _arg_roots, &_result))
         return Int(_result)
       }
@@ -844,7 +844,7 @@ extension CV {
     let _arg_flags = try flags.c
     let _arg_nonzeroRows = try nonzeroRows.c
     try src.withHandle { _arg_src throws(OpenCVError) in
-      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+      try dst.withZeroedHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_dft(_arg_src, _arg_dst, _arg_flags, _arg_nonzeroRows))
       }
     }

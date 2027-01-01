@@ -526,7 +526,7 @@ internal import CLegoCV
         try prevPts.withArgumentHandle("SparseOpticalFlow.calc", keeping: .no) { _arg_prevPts throws(OpenCVError) in
           try nextPts.withMutableHandle { _arg_nextPts throws(OpenCVError) in
             try status.withOutputHandle { _arg_status throws(OpenCVError) in
-              try err.withOutputHandle { _arg_err throws(OpenCVError) in
+              try err.withZeroedHandle { _arg_err throws(OpenCVError) in
                 try unsafe check(lcv_video_SparseOpticalFlow_calc(_instance, _arg_prevImg, _arg_nextImg, _arg_prevPts, _arg_nextPts, _arg_status, _arg_err))
               }
             }

@@ -1687,7 +1687,7 @@ lcv_status lcv_dnn_dnn_DictValue_getRealValue(lcv_dnn_dnn_DictValue *instance, i
 lcv_status lcv_dnn_dnn_DictValue_getStringValue(lcv_dnn_dnn_DictValue *instance, int32_t arg_idx, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_getAvailableTargets(int32_t arg_be, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_LayerInfo_outputNameToIndex(lcv_dnn_dnn_LayerInfo *instance, lcv_array arg_outputName, int32_t *result) LCV_NOEXCEPT;
-lcv_status lcv_dnn_dnn_Layer_finalize(lcv_dnn_dnn_LayerInfo *instance, lcv_array arg_inputs, lcv_array *arg_outputs) LCV_NOEXCEPT;
+lcv_status lcv_dnn_dnn_Layer_finalize(lcv_dnn_dnn_LayerInfo *instance, lcv_array arg_inputs, lcv_array arg_outputs) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_new(lcv_dnn_dnn_Net **result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_readFromModelOptimizer(lcv_array arg_xml, lcv_array arg_bin, lcv_dnn_dnn_Net **result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_readFromModelOptimizer_2(lcv_array arg_bufferModelConfig, lcv_array arg_bufferWeights, lcv_dnn_dnn_Net **result) LCV_NOEXCEPT;

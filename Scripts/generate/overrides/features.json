@@ -3,6 +3,8 @@
     "THRESHOLD": "Property"
   },
   "modes": {"cv.AffineFeature.getViewParams": {"tilts": "O", "rolls": "O"}},
+  "updates": {"cv.ANNIndex.knnSearch": ["indices", "dists"]},
+  "zeroed": {"cv.Feature2D.compute(image, keypoints, descriptors)": ["descriptors"], "cv.Feature2D.detectAndCompute": ["descriptors"]},
   "mat_inputs": {
     "cv.ANNIndex.addItems(Mat features)": {"features": "borrow"},
     "cv.ANNIndex.knnSearch(Mat query, Mat indices, Mat dists, int knn, int search_k)": {"query": "borrow"},

@@ -5,6 +5,7 @@
 #include <opencv2/objdetect.hpp>
 #include <opencv2/stitching/detail/autocalib.hpp>
 #include <opencv2/stitching/detail/util.hpp>
+#include <opencv2/stitching/warpers.hpp>
 
 namespace generated {
 
@@ -53,8 +54,77 @@ static void unmarkedOutputs(Fixtures &f) {
   numbers(f, "overlapRoi", {double(overlap), double(roi.x), double(roi.y), double(roi.width), double(roi.height)});
 }
 
+/// Writes what `call` leaves in a destination that had content, and in `fresh`. That one starts as
+/// zeros if OpenCV would leave its elements uninitialised.
+template <class Call> static void kept(Fixtures &f, const std::string &name, cv::Mat destination, cv::Mat fresh, Call call) {
+  call(destination);
+  call(fresh);
+  f.write("Generated/kept/" + name, destination);
+  f.write("Generated/fresh/" + name, fresh);
+}
+
+/// Functions that leave elements of their output unchanged.
+static void keptContent(Fixtures &f) {
+  cv::Mat source, other;
+  cv::cvtColor(f.scene(cv::Rect(5, 3, 16, 16)), source, cv::COLOR_BGR2GRAY);
+  cv::rotate(source, other, cv::ROTATE_180);
+  const cv::Mat mask = source > 120, filled(16, 16, CV_8U, cv::Scalar(77));
+  auto copy = [&] { return filled.clone(); };
+  auto zeros = [&] { return cv::Mat(cv::Mat::zeros(16, 16, CV_8U)); };
+  kept(f, "copyTo", copy(), zeros(), [&](cv::Mat &d) { cv::copyTo(source, d, mask); });
+  kept(f, "add", copy(), zeros(), [&](cv::Mat &d) { cv::add(source, other, d, mask); });
+  kept(f, "subtract", copy(), zeros(), [&](cv::Mat &d) { cv::subtract(source, other, d, mask); });
+  kept(f, "bitwiseAnd", copy(), zeros(), [&](cv::Mat &d) { cv::bitwise_and(source, other, d, mask); });
+  kept(f, "bitwiseOr", copy(), zeros(), [&](cv::Mat &d) { cv::bitwise_or(source, other, d, mask); });
+  kept(f, "bitwiseXor", copy(), zeros(), [&](cv::Mat &d) { cv::bitwise_xor(source, other, d, mask); });
+  kept(f, "bitwiseNot", copy(), zeros(), [&](cv::Mat &d) { cv::bitwise_not(source, d, mask); });
+  kept(f, "normalize", copy(), zeros(), [&](cv::Mat &d) { cv::normalize(source, d, 10, 200, cv::NORM_MINMAX, -1, mask); });
+
+  // Moves the image by whole pixels, so that no CPU rounds differently.
+  const cv::Mat affine = cv::Mat_<double>({2, 3}, {1, 0, 4, 0, 1, -3});
+  const cv::Mat perspective = cv::Mat_<double>({3, 3}, {1, 0, 4, 0, 1, -3, 0, 0, 1});
+  cv::Mat maps[] = {cv::Mat(16, 16, CV_32F), cv::Mat(16, 16, CV_32F)};
+  for (int y = 0; y < 16; ++y)
+    for (int x = 0; x < 16; ++x) maps[0].at<float>(y, x) = x - 4, maps[1].at<float>(y, x) = y + 3;
+  const auto nearest = cv::INTER_NEAREST;
+  const auto border = cv::BORDER_TRANSPARENT;
+  kept(f, "warpAffine", copy(), zeros(), [&](cv::Mat &d) { cv::warpAffine(source, d, affine, {16, 16}, nearest, border); });
+  kept(f, "warpPerspective", copy(), zeros(),
+       [&](cv::Mat &d) { cv::warpPerspective(source, d, perspective, {16, 16}, nearest, border); });
+  kept(f, "remap", copy(), zeros(), [&](cv::Mat &d) { cv::remap(source, d, maps[0], maps[1], nearest, border); });
+  kept(f, "warpPolar", copy(), zeros(), [&](cv::Mat &d) { cv::warpPolar(source, d, {16, 16}, {8, 8}, 20, nearest); });
+  const cv::Mat camera = cv::Mat_<float>({3, 3}, {20, 0, 8, 0, 20, 8, 0, 0, 1});
+  const float angle = 0.3f;
+  const cv::Mat rotation =
+      cv::Mat_<float>({3, 3}, {std::cos(angle), -std::sin(angle), 0, std::sin(angle), std::cos(angle), 0, 0, 0, 1});
+  cv::PyRotationWarper warper("plane", 20);
+  const cv::Size size = warper.warpRoi(source.size(), camera, rotation).size();
+  kept(f, "rotationWarper", cv::Mat(size, CV_8U, cv::Scalar(77)), cv::Mat::zeros(size, CV_8U),
+       [&](cv::Mat &d) { warper.warp(source, camera, rotation, nearest, border, d); });
+  kept(f, "rotationWarperBackward", copy(), zeros(), [&](cv::Mat &d) {
+    cv::Mat warped;
+    warper.warp(source, camera, rotation, nearest, cv::BORDER_CONSTANT, warped);
+    warper.warpBackward(warped, camera, rotation, nearest, border, {16, 16}, d);
+  });
+
+  const std::vector<cv::Mat> images{source};
+  kept(f, "histogram", cv::Mat(8, 1, CV_32F, cv::Scalar(100)), cv::Mat(),
+       [&](cv::Mat &d) { cv::calcHist(images, {0}, cv::Mat(), d, {8}, {0, 256}, true); });
+
+  const cv::Mat query = cv::Mat_<float>({2, 2}, {0, 0, 5, 5}), train = cv::Mat_<float>({2, 2}, {1, 0, 9, 9});
+  for (const bool filled : {true, false}) {
+    cv::Mat distances = filled ? cv::Mat(cv::Mat_<float>({2, 2}, {0.5f, 3, 1, 2})) : cv::Mat::zeros(2, 2, CV_32F);
+    cv::Mat indices = filled ? cv::Mat(cv::Mat_<int>({2, 2}, {3, 4, 5, 6})) : cv::Mat::zeros(2, 2, CV_32S);
+    cv::batchDistance(query, train, distances, CV_32F, indices, cv::NORM_L2, 2, cv::noArray(), 10);
+    const std::string folder = filled ? "Generated/kept/" : "Generated/fresh/";
+    f.write(folder + "distances", distances);
+    f.write(folder + "indices", indices);
+  }
+}
+
 void rules(Fixtures &f) {
   recovered(f);
+  keptContent(f);
   unmarkedOutputs(f);
 }
 

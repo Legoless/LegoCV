@@ -1,5 +1,7 @@
 {
   "arguments": {
+    "cv.PyRotationWarper.warp": {"interp_mode": "InterpolationFlags", "border_mode": "BorderTypes"},
+    "cv.PyRotationWarper.warpBackward": {"interp_mode": "InterpolationFlags", "border_mode": "BorderTypes"},
     "cv.detail.Blender.createDefault": {"type": "Blender_Kind"},
     "cv.detail.ExposureCompensator.createDefault": {"type": "ExposureCompensator_Kind"},
     "cv.detail.SeamFinder.createDefault": {"type": "SeamFinder_Kind"},
@@ -20,6 +22,7 @@
     "cv.detail.BlocksGainCompensator.setMatGains": ["umv"],
     "cv.detail.matchesGraphAsString": ["paths", "pairwise_matches"]
   },
+  "updates": {"cv.PyRotationWarper.warp": ["dst"], "cv.PyRotationWarper.warpBackward": ["dst"]},
   "mat_inputs": {
     "cv.PyRotationWarper.buildMaps(Size src_size, Mat K, Mat R, Mat xmap, Mat ymap)": {"K": "borrow", "R": "borrow"},
     "cv.PyRotationWarper.warp(Mat src, Mat K, Mat R, int interp_mode, int border_mode, Mat dst)": {"K": "borrow", "R": "borrow", "src": "borrow"},

@@ -249,6 +249,7 @@ extension CV {
   /// independently. In the second and third cases above, the scalar is first
   /// converted to the array type.
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::bitwise_and`
   ///
   /// - Parameters:
@@ -266,6 +267,7 @@ extension CV {
   /// Calculates the per-element bit-wise conjunction of two arrays or an
   /// array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::bitwise_and`
   public static func bitwise_and(
     _ src1: Mat,
@@ -276,7 +278,7 @@ extension CV {
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
       try src2.withHandle { _arg_src2 throws(OpenCVError) in
         try mask.withHandle { _arg_mask throws(OpenCVError) in
-          try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+          try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_core_bitwise_and(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
           }
         }
@@ -300,6 +302,7 @@ extension CV {
   /// Calculates the per-element bit-wise conjunction of two arrays or an
   /// array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::bitwise_and`
   public static func bitwise_and(
     _ src1: Mat,
@@ -310,7 +313,7 @@ extension CV {
     let _arg_src2 = try src2.c
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
       try mask.withHandle { _arg_mask throws(OpenCVError) in
-        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_bitwise_and_2(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
         }
       }
@@ -346,6 +349,7 @@ extension CV {
   /// independently. In the second and third cases above, the scalar is first
   /// converted to the array type.
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::bitwise_or`
   ///
   /// - Parameters:
@@ -362,12 +366,13 @@ extension CV {
   /// Calculates the per-element bit-wise disjunction of two arrays or an
   /// array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::bitwise_or`
   public static func bitwise_or(_ src1: Mat, _ src2: Mat, mask: Mat? = nil, into dst: inout Mat) throws(OpenCVError) {
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
       try src2.withHandle { _arg_src2 throws(OpenCVError) in
         try mask.withHandle { _arg_mask throws(OpenCVError) in
-          try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+          try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_core_bitwise_or(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
           }
         }
@@ -389,6 +394,7 @@ extension CV {
   /// Calculates the per-element bit-wise disjunction of two arrays or an
   /// array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::bitwise_or`
   public static func bitwise_or(
     _ src1: Mat,
@@ -399,7 +405,7 @@ extension CV {
     let _arg_src2 = try src2.c
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
       try mask.withHandle { _arg_mask throws(OpenCVError) in
-        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_bitwise_or_2(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
         }
       }
@@ -436,6 +442,7 @@ extension CV {
   /// independently. In the 2nd and 3rd cases above, the scalar is first
   /// converted to the array type.
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::bitwise_xor`
   ///
   /// - Parameters:
@@ -452,6 +459,7 @@ extension CV {
   /// Calculates the per-element bit-wise "exclusive or" operation on two
   /// arrays or an array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::bitwise_xor`
   public static func bitwise_xor(
     _ src1: Mat,
@@ -462,7 +470,7 @@ extension CV {
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
       try src2.withHandle { _arg_src2 throws(OpenCVError) in
         try mask.withHandle { _arg_mask throws(OpenCVError) in
-          try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+          try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_core_bitwise_xor(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
           }
         }
@@ -484,6 +492,7 @@ extension CV {
   /// Calculates the per-element bit-wise "exclusive or" operation on two
   /// arrays or an array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::bitwise_xor`
   public static func bitwise_xor(
     _ src1: Mat,
@@ -494,7 +503,7 @@ extension CV {
     let _arg_src2 = try src2.c
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
       try mask.withHandle { _arg_mask throws(OpenCVError) in
-        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_bitwise_xor_2(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
         }
       }
@@ -515,6 +524,7 @@ extension CV {
   /// representation (usually IEEE754-compliant) is used for the operation. In
   /// case of multi-channel arrays, each channel is processed independently.
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::bitwise_not`
   ///
   /// - Parameters:
@@ -529,11 +539,12 @@ extension CV {
 
   /// Inverts every bit of an array.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::bitwise_not`
   public static func bitwise_not(_ src: Mat, mask: Mat? = nil, into dst: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try mask.withHandle { _arg_mask throws(OpenCVError) in
-        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_bitwise_not(_arg_src, _arg_dst, _arg_mask))
         }
       }
@@ -652,6 +663,7 @@ extension CV {
   /// Copies the matrix to another one.
   /// When the operation mask is specified, if the Mat::create call shown above reallocates the matrix, the newly allocated matrix is initialized with all zeros before copying the data.
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::copyTo`
   ///
   /// - Parameters:
@@ -668,11 +680,12 @@ extension CV {
   /// Copies the matrix to another one.
   /// When the operation mask is specified, if the Mat::create call shown above reallocates the matrix, the newly allocated matrix is initialized with all zeros before copying the data.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::copyTo`
   public static func copyTo(_ src: Mat, mask: Mat, into dst: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try mask.withHandle { _arg_mask throws(OpenCVError) in
-        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_copyTo(_arg_src, _arg_dst, _arg_mask))
         }
       }
@@ -895,47 +908,6 @@ extension CV {
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
       try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_min_2(_arg_src1, _arg_src2, _arg_dst))
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Calculates per-element maximum of two arrays or an array and a scalar.
-  ///
-  /// The function cv::max calculates the per-element maximum of two arrays:
-  /// ```tex
-  /// \texttt{dst} (I)= \max ( \texttt{src1} (I), \texttt{src2} (I))
-  /// ```
-  ///
-  /// or array and a scalar:
-  /// ```tex
-  /// \texttt{dst} (I)= \max ( \texttt{src1} (I), \texttt{value} )
-  /// ```
-  ///
-  /// See also: min, compare, inRange, minMaxLoc, `MatrixExpressions`
-  ///
-  /// C++: `cv::max`
-  ///
-  /// - Parameters:
-  ///   - src1: first input array.
-  ///   - src2: second input array of the same size and type as src1 .
-  /// - Returns: output array of the same size and type as src1.
-  public static func max(_ src1: Mat, _ src2: Mat) throws(OpenCVError) -> Mat {
-    var _out_dst = Mat()
-    try Self.max(src1, src2, into: &_out_dst)
-    return _out_dst
-  }
-
-  /// Calculates per-element maximum of two arrays or an array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::max`
-  public static func max(_ src1: Mat, _ src2: Mat, into dst: inout Mat) throws(OpenCVError) {
-    try src1.withHandle { _arg_src1 throws(OpenCVError) in
-      try src2.withHandle { _arg_src2 throws(OpenCVError) in
-        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
-          try unsafe check(lcv_core_max(_arg_src1, _arg_src2, _arg_dst))
-        }
       }
     }
   }

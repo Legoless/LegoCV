@@ -29,6 +29,47 @@ internal import CLegoCV
 
 extension CV {
   /// Calculates per-element maximum of two arrays or an array and a scalar.
+  ///
+  /// The function cv::max calculates the per-element maximum of two arrays:
+  /// ```tex
+  /// \texttt{dst} (I)= \max ( \texttt{src1} (I), \texttt{src2} (I))
+  /// ```
+  ///
+  /// or array and a scalar:
+  /// ```tex
+  /// \texttt{dst} (I)= \max ( \texttt{src1} (I), \texttt{value} )
+  /// ```
+  ///
+  /// See also: min, compare, inRange, minMaxLoc, `MatrixExpressions`
+  ///
+  /// C++: `cv::max`
+  ///
+  /// - Parameters:
+  ///   - src1: first input array.
+  ///   - src2: second input array of the same size and type as src1 .
+  /// - Returns: output array of the same size and type as src1.
+  public static func max(_ src1: Mat, _ src2: Mat) throws(OpenCVError) -> Mat {
+    var _out_dst = Mat()
+    try Self.max(src1, src2, into: &_out_dst)
+    return _out_dst
+  }
+
+  /// Calculates per-element maximum of two arrays or an array and a scalar.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::max`
+  public static func max(_ src1: Mat, _ src2: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+          try unsafe check(lcv_core_max(_arg_src1, _arg_src2, _arg_dst))
+        }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Calculates per-element maximum of two arrays or an array and a scalar.
   /// C++: `cv::max`
   public static func max(_ src1: Mat, _ src2: Scalar) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()

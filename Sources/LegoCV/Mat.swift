@@ -157,6 +157,7 @@ public struct Mat: @unchecked Sendable {
 //   factory input               try src.withArgumentHandle("KalmanFilter.correct", keeping: ...) { ... }
 //   new output                  try Mat.output { ... }
 //   reused output (`into:`)     try dst.withOutputHandle { ... }
+//   result that keeps content   try dst.withUpdatedHandle { ... }, or withZeroedHandle
 //   in and out                  try image.withMutableHandle { ... }
 //   returned handle             try Mat.make { ... }, or Mat.makeView for regions and the like
 //   vectors                     try mats.withHandles { ... }, mats.withArgumentHandles(...),
@@ -252,6 +253,27 @@ extension Mat {
       defer { unsafe lcv_mat_end_output(handle) }
       return try unsafe body(handle)
     }
+  }
+
+  /// The handle for a result that OpenCV may write only in part, for example inside a mask. The rest
+  /// keeps this value's content if the shape and type fit, and is 0 otherwise.
+  @safe mutating func withUpdatedHandle<R>(
+    _ body: (OpaquePointer) throws(OpenCVError) -> R
+  ) throws(OpenCVError) -> R {
+    try withMutableHandle { handle throws(OpenCVError) in
+      unsafe lcv_mat_begin_update(handle)
+      defer { unsafe lcv_mat_end_update(handle) }
+      return try unsafe body(handle)
+    }
+  }
+
+  /// The handle for a result that OpenCV may leave partly unwritten by mistake, where neither the old
+  /// content nor uninitialized memory means anything. Those elements are 0.
+  @safe mutating func withZeroedHandle<R>(
+    _ body: (OpaquePointer) throws(OpenCVError) -> R
+  ) throws(OpenCVError) -> R {
+    self = Mat()
+    return try withUpdatedHandle(body)
   }
 
   /// The handle for changing the pixels, which are copied first if they are shared, and again

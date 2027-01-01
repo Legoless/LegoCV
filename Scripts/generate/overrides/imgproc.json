@@ -9,6 +9,13 @@
     "cv.LineSegmentDetector.detect(Mat image, Mat lines, Mat width, Mat prec, Mat nfa)": {"image": "retain"},
     "cv.LineSegmentDetector.drawSegments(Mat image, Mat lines)": {"image": "inout"}
   },
+  "updates": {
+    "cv.calcHist": ["hist"],
+    "cv.remap": ["dst"],
+    "cv.warpAffine": ["dst"],
+    "cv.warpPerspective": ["dst"],
+    "cv.warpPolar": ["dst"]
+  },
   "rename": {
     "cv.wrapperEMD": "EMD",
     "cv.findContoursLinkRuns(image, contours, hierarchy)": "findContoursLinkRunsWithHierarchy"

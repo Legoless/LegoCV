@@ -111,6 +111,12 @@ lcv_status lcv_mat_begin_output(lcv_mat *m) LCV_NOEXCEPT;
 /// Releases the memory that no result reused. Call it even if the operation failed.
 void lcv_mat_end_output(lcv_mat *m) LCV_NOEXCEPT;
 
+/// Prepares `m` for a function that can leave elements of its result unchanged, for example outside
+/// a mask. OpenCV sees the pixels of `m`. If it allocates others, they start as zeros.
+void lcv_mat_begin_update(lcv_mat *m) LCV_NOEXCEPT;
+/// Call it even if the operation failed.
+void lcv_mat_end_update(lcv_mat *m) LCV_NOEXCEPT;
+
 /// -1 if there are more than two dimensions.
 int32_t lcv_mat_rows(const lcv_mat *m) LCV_NOEXCEPT;
 int32_t lcv_mat_cols(const lcv_mat *m) LCV_NOEXCEPT;

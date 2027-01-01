@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import LegoCV
 
@@ -38,5 +39,145 @@ import Testing
     let (overlap, roi) = try CV.detail.overlapRoi(Point(x: 3, y: 4), Point(x: 10, y: -2),
                                                   sz1: Size(width: 20, height: 30), sz2: Size(width: 40, height: 25))
     try expectNumbers([overlap ? 1 : 0] + [roi.x, roi.y, roi.width, roi.height].map(Double.init), "overlapRoi")
+  }
+
+  /// Calls the `into:` form with a destination that has content, one that other values share, one
+  /// that doesn't fit, and an empty one, which is also how the returning form starts.
+  private func expectKept(
+    _ name: String, _ destination: Mat, _ call: (inout Mat) throws(OpenCVError) -> Void,
+    returning: () throws(OpenCVError) -> Mat
+  ) throws {
+    let before = try destination.copy()
+    var exclusive = try destination.copy()
+    try call(&exclusive)
+    try expect(exclusive, matches: "Generated/kept/" + name)
+    var shared = destination
+    try call(&shared)
+    try expect(shared, matches: "Generated/kept/" + name)
+    #expect(try doubles(destination) == doubles(before), "\(name) changed another value")
+    var other = try Mat(rows: 3, cols: 5, elements: [Int32](repeating: 9, count: 15))
+    try call(&other)
+    try expect(other, matches: "Generated/fresh/" + name)
+    // The allocator often returns the pixels of the last matrix. They must not show up again.
+    for _ in 0..<4 {
+      do { _ = try destination.copy() }
+      try expect(returning(), matches: "Generated/fresh/" + name)
+    }
+  }
+
+  @Test func outputsKeepWhatOpenCVDoesNotWrite() throws {
+    let input = try fixture("Generated/input")
+    let other = try CV.rotate(input, rotateCode: .rotate180)
+    let mask = try CV.compare(input, Scalar(120), cmpop: .gt)
+    let filled = try Mat(rows: 16, cols: 16, elements: [UInt8](repeating: 77, count: 256))
+    try expectKept("copyTo", filled) { d throws(OpenCVError) in try CV.copyTo(input, mask: mask, into: &d) }
+      returning: { () throws(OpenCVError) in try CV.copyTo(input, mask: mask) }
+    try expectKept("add", filled) { d throws(OpenCVError) in try CV.add(input, other, mask: mask, into: &d) }
+      returning: { () throws(OpenCVError) in try CV.add(input, other, mask: mask) }
+    try expectKept("subtract", filled) { d throws(OpenCVError) in try CV.subtract(input, other, mask: mask, into: &d) }
+      returning: { () throws(OpenCVError) in try CV.subtract(input, other, mask: mask) }
+    try expectKept("bitwiseAnd", filled) { d throws(OpenCVError) in
+      try CV.bitwise_and(input, other, mask: mask, into: &d)
+    } returning: { () throws(OpenCVError) in try CV.bitwise_and(input, other, mask: mask) }
+    try expectKept("bitwiseOr", filled) { d throws(OpenCVError) in
+      try CV.bitwise_or(input, other, mask: mask, into: &d)
+    } returning: { () throws(OpenCVError) in try CV.bitwise_or(input, other, mask: mask) }
+    try expectKept("bitwiseXor", filled) { d throws(OpenCVError) in
+      try CV.bitwise_xor(input, other, mask: mask, into: &d)
+    } returning: { () throws(OpenCVError) in try CV.bitwise_xor(input, other, mask: mask) }
+    try expectKept("bitwiseNot", filled) { d throws(OpenCVError) in try CV.bitwise_not(input, mask: mask, into: &d) }
+      returning: { () throws(OpenCVError) in try CV.bitwise_not(input, mask: mask) }
+    try expectKept("normalize", filled) { d throws(OpenCVError) in
+      try CV.normalize(input, alpha: 10, beta: 200, norm_type: .minmax, mask: mask, into: &d)
+    } returning: { () throws(OpenCVError) in
+      try CV.normalize(input, alpha: 10, beta: 200, norm_type: .minmax, mask: mask)
+    }
+  }
+
+  @Test func transparentBordersKeepTheDestination() throws {
+    let input = try fixture("Generated/input"), size = Size(width: 16, height: 16)
+    let filled = try Mat(rows: 16, cols: 16, elements: [UInt8](repeating: 77, count: 256))
+    let affine = try Mat(rows: 2, cols: 3, elements: [1.0, 0, 4, 0, 1, -3])
+    let perspective = try Mat(rows: 3, cols: 3, elements: [1.0, 0, 4, 0, 1, -3, 0, 0, 1])
+    let x = try Mat(rows: 16, cols: 16, elements: (0..<256).map { Float($0 % 16 - 4) })
+    let y = try Mat(rows: 16, cols: 16, elements: (0..<256).map { Float($0 / 16 + 3) })
+    try expectKept("warpAffine", filled) { d throws(OpenCVError) in
+      try CV.warpAffine(input, M: affine, dsize: size, flags: .nearest, borderMode: .transparent, into: &d)
+    } returning: { () throws(OpenCVError) in
+      try CV.warpAffine(input, M: affine, dsize: size, flags: .nearest, borderMode: .transparent)
+    }
+    try expectKept("warpPerspective", filled) { d throws(OpenCVError) in
+      try CV.warpPerspective(input, M: perspective, dsize: size, flags: .nearest, borderMode: .transparent, into: &d)
+    } returning: { () throws(OpenCVError) in
+      try CV.warpPerspective(input, M: perspective, dsize: size, flags: .nearest, borderMode: .transparent)
+    }
+    try expectKept("remap", filled) { d throws(OpenCVError) in
+      try CV.remap(input, map1: x, map2: y, interpolation: .nearest, borderMode: .transparent, into: &d)
+    } returning: { () throws(OpenCVError) in
+      try CV.remap(input, map1: x, map2: y, interpolation: .nearest, borderMode: .transparent)
+    }
+    let center = Point2f(x: 8, y: 8)
+    try expectKept("warpPolar", filled) { d throws(OpenCVError) in
+      try CV.warpPolar(input, dsize: size, center: center, maxRadius: 20, flags: 0, into: &d)
+    } returning: { () throws(OpenCVError) in
+      try CV.warpPolar(input, dsize: size, center: center, maxRadius: 20, flags: 0)
+    }
+
+    let K = try Mat(rows: 3, cols: 3, elements: [Float(20), 0, 8, 0, 20, 8, 0, 0, 1])
+    let (c, s) = (Foundation.cos(Float(0.3)), Foundation.sin(Float(0.3)))
+    let R = try Mat(rows: 3, cols: 3, elements: [c, -s, 0, s, c, 0, 0, 0, 1])
+    let warper = try PyRotationWarper(type: "plane", scale: 20)
+    let warped = try fixture("Generated/fresh/rotationWarper")
+    let canvas = try Mat(rows: warped.rows, cols: warped.cols,
+                         elements: [UInt8](repeating: 77, count: warped.rows * warped.cols))
+    try expectKept("rotationWarper", canvas) { d throws(OpenCVError) in
+      _ = try warper.warp(input, K: K, R: R, interp_mode: .nearest, border_mode: .transparent, into: &d)
+    } returning: { () throws(OpenCVError) in
+      try warper.warp(input, K: K, R: R, interp_mode: .nearest, border_mode: .transparent).dst
+    }
+    let flat = try warper.warp(input, K: K, R: R, interp_mode: .nearest, border_mode: .constant).dst
+    try expectKept("rotationWarperBackward", filled) { d throws(OpenCVError) in
+      try warper.warpBackward(flat, K: K, R: R, interp_mode: .nearest, border_mode: .transparent, dst_size: size, into: &d)
+    } returning: { () throws(OpenCVError) in
+      try warper.warpBackward(flat, K: K, R: R, interp_mode: .nearest, border_mode: .transparent, dst_size: size)
+    }
+  }
+
+  @Test func resultsAccumulate() throws {
+    let input = try fixture("Generated/input")
+    let counts = try Mat(rows: 8, cols: 1, elements: [Float](repeating: 100, count: 8))
+    try expectKept("histogram", counts) { d throws(OpenCVError) in
+      try CV.calcHist([input], channels: [0], mask: Mat(), histSize: [8], ranges: [0, 256], accumulate: true, into: &d)
+    } returning: { () throws(OpenCVError) in
+      try CV.calcHist([input], channels: [0], mask: Mat(), histSize: [8], ranges: [0, 256], accumulate: true)
+    }
+
+    let query = try Mat(rows: 2, cols: 2, elements: [Float(0), 0, 5, 5])
+    let train = try Mat(rows: 2, cols: 2, elements: [Float(1), 0, 9, 9])
+    var distances = try Mat(rows: 2, cols: 2, elements: [Float(0.5), 3, 1, 2])
+    var indices = try Mat(rows: 2, cols: 2, elements: [Int32(3), 4, 5, 6])
+    try CV.batchDistance(query, train, dtype: .float32, K: 2, update: 10, into: &distances, nidx: &indices)
+    try expect(distances, matches: "Generated/kept/distances")
+    try expect(indices, matches: "Generated/kept/indices")
+    let fresh = try CV.batchDistance(query, train, dtype: .float32, K: 2, update: 10)
+    try expect(fresh.dist, matches: "Generated/fresh/distances")
+    try expect(fresh.nidx, matches: "Generated/fresh/indices")
+  }
+
+  /// OpenCV creates these results and then returns without filling them.
+  @Test func partlyWrittenResultsAreZero() throws {
+    for _ in 0..<8 {
+      do { _ = try Mat(rows: 3, cols: 1, elements: [Double](repeating: 5, count: 3)) }
+      let singular = try Mat(rows: 3, cols: 3, elements: [1.0, 2, 3, 2, 4, 6, 1, 1, 1])
+      let solution = try CV.solve(singular, Mat(rows: 3, cols: 1, elements: [1.0, 2, 3]))
+      #expect(!solution.result)
+      #expect(try doubles(solution.dst) == [0, 0, 0])
+      let cubic = try CV.solveCubic(Mat(rows: 4, cols: 1, elements: [0.0, 0, 0, 0]))
+      #expect(cubic.result == -1)
+      #expect(try doubles(cubic.roots) == [0, 0, 0])
+      var reused = try Mat(rows: 3, cols: 1, elements: [5.0, 5, 5])
+      _ = try CV.solveCubic(Mat(rows: 4, cols: 1, elements: [0.0, 0, 0, 0]), into: &reused)
+      #expect(try doubles(reused) == [0, 0, 0])
+    }
   }
 }

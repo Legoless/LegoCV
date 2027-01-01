@@ -28,6 +28,7 @@ extension CV.flann {
       unsafe self.init(adopting: _result!)
     }
 
+    /// Elements of `indices` and `dists` that OpenCV does not write, for example outside a mask, are 0.
     /// C++: `cv::flann::Index::knnSearch`
     public func knnSearch(_ query: Mat, knn: Int) throws(OpenCVError) -> (indices: Mat, dists: Mat) {
       var _out_indices = Mat()
@@ -37,6 +38,7 @@ extension CV.flann {
     }
 
     /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+    /// Elements of `indices` and `dists` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
     /// C++: `cv::flann::Index::knnSearch`
     public func knnSearch(_ query: Mat, knn: Int, into indices: inout Mat, dists: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
@@ -44,8 +46,8 @@ extension CV.flann {
       let _instance = unsafe self.lower(&_arena)
       let _arg_knn = try knn.c
       try query.withArgumentHandle("flann.Index.knnSearch", keeping: .no) { _arg_query throws(OpenCVError) in
-        try indices.withOutputHandle { _arg_indices throws(OpenCVError) in
-          try dists.withOutputHandle { _arg_dists throws(OpenCVError) in
+        try indices.withUpdatedHandle { _arg_indices throws(OpenCVError) in
+          try dists.withUpdatedHandle { _arg_dists throws(OpenCVError) in
             try unsafe check(lcv_flann_flann_Index_knnSearch(_instance, _arg_query, _arg_indices, _arg_dists, _arg_knn))
           }
         }

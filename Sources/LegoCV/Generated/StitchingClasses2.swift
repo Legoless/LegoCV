@@ -394,6 +394,7 @@ extension CV.detail {
 
   /// Projects the image.
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::PyRotationWarper::warp`
   ///
   /// - Parameters:
@@ -407,8 +408,8 @@ extension CV.detail {
     _ src: Mat,
     K: Mat,
     R: Mat,
-    interp_mode: Int,
-    border_mode: Int
+    interp_mode: InterpolationFlags,
+    border_mode: BorderTypes
   ) throws(OpenCVError) -> (result: Point, dst: Mat) {
     var _out_dst = Mat()
     let _other = try self.warp(src, K: K, R: R, interp_mode: interp_mode, border_mode: border_mode, into: &_out_dst)
@@ -417,13 +418,14 @@ extension CV.detail {
 
   /// Projects the image.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::PyRotationWarper::warp`
   public func warp(
     _ src: Mat,
     K: Mat,
     R: Mat,
-    interp_mode: Int,
-    border_mode: Int,
+    interp_mode: InterpolationFlags,
+    border_mode: BorderTypes,
     into dst: inout Mat
   ) throws(OpenCVError) -> Point {
     var _arena = Arena()
@@ -435,7 +437,7 @@ extension CV.detail {
     return try src.withArgumentHandle("PyRotationWarper.warp", keeping: .no) { _arg_src throws(OpenCVError) in
       return try K.withArgumentHandle("PyRotationWarper.warp", keeping: .no) { _arg_K throws(OpenCVError) in
         return try R.withArgumentHandle("PyRotationWarper.warp", keeping: .no) { _arg_R throws(OpenCVError) in
-          return try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+          return try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_stitching_PyRotationWarper_warp(_instance, _arg_src, _arg_K, _arg_R, _arg_interp_mode, _arg_border_mode, _arg_dst, &_result))
             return Point.lift(_result)
           }
@@ -446,6 +448,7 @@ extension CV.detail {
 
   /// Projects the image backward.
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::PyRotationWarper::warpBackward`
   ///
   /// - Parameters:
@@ -460,8 +463,8 @@ extension CV.detail {
     _ src: Mat,
     K: Mat,
     R: Mat,
-    interp_mode: Int,
-    border_mode: Int,
+    interp_mode: InterpolationFlags,
+    border_mode: BorderTypes,
     dst_size: Size
   ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
@@ -471,13 +474,14 @@ extension CV.detail {
 
   /// Projects the image backward.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::PyRotationWarper::warpBackward`
   public func warpBackward(
     _ src: Mat,
     K: Mat,
     R: Mat,
-    interp_mode: Int,
-    border_mode: Int,
+    interp_mode: InterpolationFlags,
+    border_mode: BorderTypes,
     dst_size: Size,
     into dst: inout Mat
   ) throws(OpenCVError) {
@@ -490,7 +494,7 @@ extension CV.detail {
     try src.withArgumentHandle("PyRotationWarper.warpBackward", keeping: .no) { _arg_src throws(OpenCVError) in
       try K.withArgumentHandle("PyRotationWarper.warpBackward", keeping: .no) { _arg_K throws(OpenCVError) in
         try R.withArgumentHandle("PyRotationWarper.warpBackward", keeping: .no) { _arg_R throws(OpenCVError) in
-          try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+          try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_stitching_PyRotationWarper_warpBackward(_instance, _arg_src, _arg_K, _arg_R, _arg_interp_mode, _arg_border_mode, _arg_dst_size, _arg_dst))
           }
         }

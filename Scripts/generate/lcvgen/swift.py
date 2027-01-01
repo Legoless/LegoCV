@@ -383,7 +383,8 @@ def _body(call, inputs):
         before = ["var _arena = Arena()", "defer { _arena.end() }"] + before
     for p in call.mats:
         arg = "_result" if p.name == "result" and result and result.is_mat else "_arg_" + p.name
-        mutable.append((escaped(p.name) + ".withOutputHandle", arg, False))
+        handle = {"updates": ".withUpdatedHandle", "zeroed": ".withZeroedHandle"}.get(p.unwritten, ".withOutputHandle")
+        mutable.append((escaped(p.name) + handle, arg, False))
     operation = f"{call.c}({', '.join(args)})"
     scopes = borrowed + mutable
     unsafe = "unsafe " if scopes or any(a.startswith(("&", "nil")) for a in args) or any(
@@ -415,6 +416,17 @@ def _body(call, inputs):
     return before + body + tail
 
 
+def _unwritten(call, returned=False):
+    """What the caller gets where OpenCV does not write, for example outside a mask."""
+    updated = " and ".join(f"`{p.name}`" for p in call.mats if p.unwritten == "updates")
+    if not updated:
+        return []
+    if returned:
+        return [f"Elements of {updated} that OpenCV does not write, for example outside a mask, are 0."]
+    return [f"Elements of {updated} that OpenCV does not write, for example outside a mask, keep their content, "
+            "or are 0 if the shape or type does not fit."]
+
+
 def functions(call):
     methods = []
     optional = any(p.mode == "IO" and p.nullable for p in call.inputs)
@@ -432,9 +444,11 @@ def functions(call):
                 comment = docs.brief(call.source.doc)
                 if into:
                     comment += ["Reuses the destination's pixels when they are exclusive and the shape and type fit."]
+                    comment += _unwritten(call)
                 comment.append(f"C++: `{cpp}`")
             else:
-                comment = docs.function(call.source.doc, provided, outputs, label_, cpp)
+                comment = docs.function(call.source.doc, provided, outputs, label_, cpp,
+                                        _unwritten(call, returned=True))
             lines = [docs.comment(comment, 0).rstrip()]
             if call.fluent:
                 lines.append("@discardableResult")

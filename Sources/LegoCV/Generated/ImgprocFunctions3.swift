@@ -161,6 +161,7 @@ extension CV {
   ///
   /// See also: warpPerspective, resize, remap, getRectSubPix, transform
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::warpAffine`
   ///
   /// - Parameters:
@@ -188,6 +189,7 @@ extension CV {
 
   /// Applies an affine transformation to an image.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::warpAffine`
   public static func warpAffine(
     _ src: Mat,
@@ -206,7 +208,7 @@ extension CV {
     let _arg_hint = try hint.c
     try src.withHandle { _arg_src throws(OpenCVError) in
       try M.withHandle { _arg_M throws(OpenCVError) in
-        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_warpAffine(_arg_src, _arg_dst, _arg_M, _arg_dsize, _arg_flags, _arg_borderMode, _arg_borderValue, _arg_hint))
         }
       }
@@ -229,6 +231,7 @@ extension CV {
   ///
   /// See also: warpAffine, resize, remap, getRectSubPix, perspectiveTransform
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::warpPerspective`
   ///
   /// - Parameters:
@@ -256,6 +259,7 @@ extension CV {
 
   /// Applies a perspective transformation to an image.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::warpPerspective`
   public static func warpPerspective(
     _ src: Mat,
@@ -274,7 +278,7 @@ extension CV {
     let _arg_hint = try hint.c
     try src.withHandle { _arg_src throws(OpenCVError) in
       try M.withHandle { _arg_M throws(OpenCVError) in
-        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_warpPerspective(_arg_src, _arg_dst, _arg_M, _arg_dsize, _arg_flags, _arg_borderMode, _arg_borderValue, _arg_hint))
         }
       }
@@ -312,6 +316,7 @@ extension CV {
   /// Note:
   /// Due to current implementation limitations the size of an input and output images should be less than 32767x32767.
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::remap`
   ///
   /// - Parameters:
@@ -339,6 +344,7 @@ extension CV {
 
   /// Applies a generic geometrical transformation to an image.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::remap`
   public static func remap(
     _ src: Mat,
@@ -357,7 +363,7 @@ extension CV {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try map1.withHandle { _arg_map1 throws(OpenCVError) in
         try map2.withHandle { _arg_map2 throws(OpenCVError) in
-          try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+          try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_imgproc_remap(_arg_src, _arg_dst, _arg_map1, _arg_map2, _arg_interpolation, _arg_borderMode, _arg_borderValue, _arg_hint))
           }
         }
@@ -844,6 +850,7 @@ extension CV {
   ///
   /// See also: cv::remap
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::warpPolar`
   ///
   /// - Parameters:
@@ -867,6 +874,7 @@ extension CV {
 
   /// Remaps an image to polar or semilog-polar coordinates space
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::warpPolar`
   public static func warpPolar(
     _ src: Mat,
@@ -880,7 +888,7 @@ extension CV {
     let _arg_center = try center.c
     let _arg_flags = try flags.c
     try src.withHandle { _arg_src throws(OpenCVError) in
-      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+      try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_warpPolar(_arg_src, _arg_dst, _arg_dsize, _arg_center, maxRadius, _arg_flags))
       }
     }

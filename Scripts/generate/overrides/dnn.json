@@ -3,7 +3,7 @@
     "cv.dnn.ClassificationModel.classify(Mat frame, int classId, float conf)": {"frame": "borrow"},
     "cv.dnn.DetectionModel.detect(Mat frame, vector_int classIds, vector_float confidences, vector_Rect boxes, float confThreshold, float nmsThreshold)": {"frame": "borrow"},
     "cv.dnn.KeypointsModel.estimate(Mat frame, float thresh)": {"frame": "borrow"},
-    "cv.dnn.Layer.finalize(vector_Mat inputs, vector_Mat outputs)": {"inputs": "clone"},
+    "cv.dnn.Layer.finalize(vector_Mat inputs, vector_Mat outputs)": {"inputs": "clone", "outputs": "clone"},
     "cv.dnn.Model.predict(Mat frame, vector_Mat outs)": {"frame": "borrow"},
     "cv.dnn.Net.setInput(Mat blob, String name, double scalefactor, Scalar mean)": {"blob": "borrow"},
     "cv.dnn.Net.setParam(String layerName, int numParam, Mat blob)": {"blob": "clone"},
@@ -14,6 +14,7 @@
     "cv.dnn.TextRecognitionModel.recognize(Mat frame)": {"frame": "borrow"},
     "cv.dnn.TextRecognitionModel.recognize(Mat frame, vector_Mat roiRects, vector_string results)": {"frame": "borrow", "roiRects": "borrow"}
   },
+  "modes": {"cv.dnn.Layer.finalize": {"outputs": "I"}},
   "exclude": {
     "cv.dnn.Layer.run": "deprecated upstream and scheduled for removal. Use Layer.forward"
   }

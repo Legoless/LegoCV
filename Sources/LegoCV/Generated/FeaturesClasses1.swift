@@ -80,7 +80,7 @@ internal import CLegoCV
     let _instance = unsafe self.lower(&_arena)
     var _arg_keypoints = try unsafe _arena.lower(keypoints)
     try image.withArgumentHandle("Feature2D.compute", keeping: .no) { _arg_image throws(OpenCVError) in
-      try descriptors.withOutputHandle { _arg_descriptors throws(OpenCVError) in
+      try descriptors.withZeroedHandle { _arg_descriptors throws(OpenCVError) in
         try unsafe check(lcv_features_Feature2D_compute(_instance, _arg_image, &_arg_keypoints, _arg_descriptors))
         keypoints = try unsafe [KeyPoint].lift(_arg_keypoints)
       }
@@ -135,7 +135,7 @@ internal import CLegoCV
     var _arg_keypoints = unsafe lcv_array()
     return try image.withArgumentHandle("Feature2D.detectAndCompute", keeping: .no) { _arg_image throws(OpenCVError) in
       return try mask.withArgumentHandle("Feature2D.detectAndCompute", keeping: .no) { _arg_mask throws(OpenCVError) in
-        return try descriptors.withOutputHandle { _arg_descriptors throws(OpenCVError) in
+        return try descriptors.withZeroedHandle { _arg_descriptors throws(OpenCVError) in
           try unsafe check(lcv_features_Feature2D_detectAndCompute(_instance, _arg_image, _arg_mask, &_arg_keypoints, _arg_descriptors, useProvidedKeypoints))
           return try unsafe [KeyPoint].lift(_arg_keypoints)
         }

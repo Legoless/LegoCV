@@ -690,6 +690,7 @@ extension CV {
   ///
   /// See also: subtract, addWeighted, scaleAdd, Mat::convertTo
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::add`
   ///
   /// - Parameters:
@@ -711,6 +712,7 @@ extension CV {
 
   /// Calculates the per-element sum of two arrays or an array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::add`
   public static func add(
     _ src1: Mat,
@@ -723,7 +725,7 @@ extension CV {
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
       try src2.withHandle { _arg_src2 throws(OpenCVError) in
         try mask.withHandle { _arg_mask throws(OpenCVError) in
-          try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+          try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_core_add(_arg_src1, _arg_src2, _arg_dst, _arg_mask, _arg_dtype))
           }
         }
@@ -748,6 +750,7 @@ extension CV {
 
   /// Calculates the per-element sum of two arrays or an array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::add`
   public static func add(
     _ src1: Mat,
@@ -760,7 +763,7 @@ extension CV {
     let _arg_dtype = dtype.c
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
       try mask.withHandle { _arg_mask throws(OpenCVError) in
-        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_add_2(_arg_src1, _arg_src2, _arg_dst, _arg_mask, _arg_dtype))
         }
       }
@@ -784,6 +787,7 @@ extension CV {
 
   /// Calculates the per-element sum of two arrays or an array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::add`
   public static func add(
     _ src1: Scalar,
@@ -796,7 +800,7 @@ extension CV {
     let _arg_dtype = dtype.c
     try src2.withHandle { _arg_src2 throws(OpenCVError) in
       try mask.withHandle { _arg_mask throws(OpenCVError) in
-        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_add_3(_arg_src1, _arg_src2, _arg_dst, _arg_mask, _arg_dtype))
         }
       }
@@ -855,6 +859,7 @@ extension CV {
   ///
   /// See also: add, addWeighted, scaleAdd, Mat::convertTo
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::subtract`
   ///
   /// - Parameters:
@@ -876,6 +881,7 @@ extension CV {
 
   /// Calculates the per-element difference between two arrays or array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::subtract`
   public static func subtract(
     _ src1: Mat,
@@ -888,7 +894,7 @@ extension CV {
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
       try src2.withHandle { _arg_src2 throws(OpenCVError) in
         try mask.withHandle { _arg_mask throws(OpenCVError) in
-          try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+          try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_core_subtract(_arg_src1, _arg_src2, _arg_dst, _arg_mask, _arg_dtype))
           }
         }
@@ -913,6 +919,7 @@ extension CV {
 
   /// Calculates the per-element difference between two arrays or array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::subtract`
   public static func subtract(
     _ src1: Mat,
@@ -925,7 +932,7 @@ extension CV {
     let _arg_dtype = dtype.c
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
       try mask.withHandle { _arg_mask throws(OpenCVError) in
-        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_subtract_2(_arg_src1, _arg_src2, _arg_dst, _arg_mask, _arg_dtype))
         }
       }

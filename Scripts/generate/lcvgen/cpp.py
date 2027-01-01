@@ -282,6 +282,7 @@ def function(call):
         args = ["self.begin() + arg_index"]
     if source.name == "cv.batchDistance":
         # OpenCV asserts that nidx.needed() == (K > 0), even for a fresh empty Mat.
+        before.append("if (arg_K <= 0) arg_nidx->m.release();")
         args[4] = "(arg_K > 0 ? cv::_OutputArray(arg_nidx->m) : cv::_OutputArray())"
     if source.name == "cv.dnn.Layer.finalize":
         # Without the explicit array view C++ picks a deprecated vector overload.

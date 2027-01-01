@@ -227,15 +227,11 @@ lcv_status lcv_dnn_dnn_LayerInfo_outputNameToIndex(lcv_dnn_dnn_LayerInfo *instan
   });
 }
 
-lcv_status lcv_dnn_dnn_Layer_finalize(lcv_dnn_dnn_LayerInfo *instance, lcv_array arg_inputs, lcv_array *arg_outputs) noexcept {
+lcv_status lcv_dnn_dnn_Layer_finalize(lcv_dnn_dnn_LayerInfo *instance, lcv_array arg_inputs, lcv_array arg_outputs) noexcept {
   return lcv::guard([&] {
     auto value_inputs = lcv::in<std::vector<cv::Mat>>(arg_inputs);
-    std::vector<cv::Mat> value_outputs{};
+    auto value_outputs = lcv::in<std::vector<cv::Mat>>(arg_outputs);
     lcv::ref<cv::dnn::Layer>(instance).finalize(cv::_InputArray(value_inputs), value_outputs);
-    lcv::Results results;
-    auto out_arg_outputs = lcv::take(results, std::move(value_outputs));
-    results.commit();
-    *arg_outputs = out_arg_outputs;
   });
 }
 

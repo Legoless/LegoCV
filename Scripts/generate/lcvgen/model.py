@@ -29,6 +29,7 @@ class Param:
     pointer: bool = False     # the C++ output is a pointer
     ownership: str = ""       # borrow, retain, clone or inout for an object's matrix input
     fixed: str = None         # C++ expression for an argument that Swift does not have
+    unwritten: str = ""       # an output that OpenCV can fill only in part: "updates" or "zeroed"
 
     @property
     def swift_type(self):
@@ -104,7 +105,7 @@ class Overrides:
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
-               "inputs")
+               "inputs", "updates", "zeroed")
     _LISTS = ("memberwise", "keeps_alive", "internal")
 
     def __init__(self, folder):
@@ -501,6 +502,11 @@ class Model:
             raise SystemExit(f"error: {function.name} takes {name} as a non-const reference. Read the implementation "
                              f"and list it in overrides/{function.module}.json, in modes or, if it is only read, inputs")
         param = Param(name, type_, mode, pointer=pointer)
+        for table in ("updates", "zeroed"):
+            if name in self.overrides.get(table, _signature(function), self.overrides.get(table, function.name, [])):
+                if mode != "O" or not type_.is_mat:
+                    raise SystemExit(f"error: {table} lists {name} of {function.name}, which is not an output matrix")
+                param.unwritten = table
         if argument.default and mode != "O":
             self._set_default(param, argument.default.strip())
         elif argument.default and type_.is_mat:

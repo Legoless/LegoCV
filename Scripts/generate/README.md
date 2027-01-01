@@ -103,6 +103,21 @@ Matrix property setters always store clones. A getter or method result must stay
 when the next operation changes the object's buffers. The all-module suite checks both
 directions with KalmanFilter and checks stored training descriptors with BFMatcher.
 
+## Outputs that OpenCV writes in part
+
+The `into:` form normally shows OpenCV an empty matrix, so a result never depends on the destination's
+old shape or pixels. That is wrong for a function that leaves elements alone, such as those outside a
+mask or behind a transparent border, or that adds to what is there. Two tables list such outputs:
+
+- `updates`: OpenCV sees the destination. Elements it doesn't write keep their content. If the shape
+  or type doesn't fit, and in the form that returns a new matrix, they start as zeros.
+- `zeroed`: OpenCV creates the output and can return without filling it, as `solve` does for a
+  singular matrix. Neither the old content nor uninitialised memory means anything, so they are zeros.
+
+A name can include the argument names to pick one overload. A test lists the other functions with a
+mask, border or accumulate flag, whose implementation writes every element. Outputs that OpenCV leaves
+untouched as a whole when it finds nothing need no entry. They are empty then.
+
 ## Updating OpenCV
 
 Update the pin one upstream release at a time and use a clean checkout of that tag.

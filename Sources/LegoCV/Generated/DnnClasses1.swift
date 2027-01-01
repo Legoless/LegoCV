@@ -224,16 +224,17 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - inputs: vector of already allocated input blobs
-    /// - Returns: vector of already allocated output blobs
-    public func finalize(_ inputs: [Mat]) throws(OpenCVError) -> [Mat] {
+    ///   - outputs: vector of already allocated output blobs
+    public func finalize(_ inputs: [Mat], outputs: [Mat]) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      var _arg_outputs = unsafe lcv_array()
-      return try inputs.withArgumentHandles("dnn.Layer.finalize", keeping: .writing) { _arg_inputs_items, _arg_inputs_count throws(OpenCVError) in
+      try inputs.withArgumentHandles("dnn.Layer.finalize", keeping: .writing) { _arg_inputs_items, _arg_inputs_count throws(OpenCVError) in
         let _arg_inputs = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_inputs_items), count: _arg_inputs_count)
-        try unsafe check(lcv_dnn_dnn_Layer_finalize(_instance, _arg_inputs, &_arg_outputs))
-        return try unsafe Mat.liftArray(_arg_outputs)
+        try outputs.withArgumentHandles("dnn.Layer.finalize", keeping: .writing) { _arg_outputs_items, _arg_outputs_count throws(OpenCVError) in
+          let _arg_outputs = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_outputs_items), count: _arg_outputs_count)
+          try unsafe check(lcv_dnn_dnn_Layer_finalize(_instance, _arg_inputs, _arg_outputs))
+        }
       }
     }
 

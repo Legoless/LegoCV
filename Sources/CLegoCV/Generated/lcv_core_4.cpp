@@ -273,6 +273,7 @@ lcv_status lcv_core_PSNR(const lcv_mat *arg_src1, const lcv_mat *arg_src2, doubl
 
 lcv_status lcv_core_batchDistance(const lcv_mat *arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dist, int32_t arg_dtype, lcv_mat *arg_nidx, int32_t arg_normType, int32_t arg_K, const lcv_mat *arg_mask, int32_t arg_update, bool arg_crosscheck) noexcept {
   return lcv::guard([&] {
+    if (arg_K <= 0) arg_nidx->m.release();
     cv::batchDistance(lcv::mat(arg_src1), lcv::mat(arg_src2), arg_dist->m, lcv::depth(arg_dtype), (arg_K > 0 ? cv::_OutputArray(arg_nidx->m) : cv::_OutputArray()), arg_normType, arg_K, lcv::matOrEmpty(arg_mask), arg_update, arg_crosscheck);
   });
 }

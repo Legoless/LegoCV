@@ -43,6 +43,7 @@ extension CV {
 
   /// Calculates the per-element difference between two arrays or array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::subtract`
   public static func subtract(
     _ src1: Scalar,
@@ -55,7 +56,7 @@ extension CV {
     let _arg_dtype = dtype.c
     try src2.withHandle { _arg_src2 throws(OpenCVError) in
       try mask.withHandle { _arg_mask throws(OpenCVError) in
-        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_subtract_3(_arg_src1, _arg_src2, _arg_dst, _arg_mask, _arg_dtype))
         }
       }

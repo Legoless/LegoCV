@@ -693,6 +693,7 @@ extension CV {
   /// (histSize.size() element pairs). The first and second elements of each pair specify the lower and
   /// upper boundaries.
   ///
+  /// Elements of `hist` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::calcHist`
   public static func calcHist(
     _ images: [Mat],
@@ -709,6 +710,7 @@ extension CV {
 
   /// this variant supports only uniform histograms.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `hist` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::calcHist`
   public static func calcHist(
     _ images: [Mat],
@@ -727,7 +729,7 @@ extension CV {
     try images.withHandles { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
       try mask.withHandle { _arg_mask throws(OpenCVError) in
-        try hist.withOutputHandle { _arg_hist throws(OpenCVError) in
+        try hist.withUpdatedHandle { _arg_hist throws(OpenCVError) in
           try unsafe check(lcv_imgproc_calcHist(_arg_images, _arg_channels, _arg_mask, _arg_hist, _arg_histSize, _arg_ranges, accumulate))
         }
       }

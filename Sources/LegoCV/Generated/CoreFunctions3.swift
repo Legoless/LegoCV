@@ -34,6 +34,7 @@ extension CV {
   ///
   /// Note: document
   ///
+  /// Elements of `dist` and `nidx` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::batchDistance`
   public static func batchDistance(
     _ src1: Mat,
@@ -53,6 +54,7 @@ extension CV {
 
   /// naive nearest neighbor finder
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dist` and `nidx` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::batchDistance`
   public static func batchDistance(
     _ src1: Mat,
@@ -73,8 +75,8 @@ extension CV {
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
       try src2.withHandle { _arg_src2 throws(OpenCVError) in
         try mask.withHandle { _arg_mask throws(OpenCVError) in
-          try dist.withOutputHandle { _arg_dist throws(OpenCVError) in
-            try nidx.withOutputHandle { _arg_nidx throws(OpenCVError) in
+          try dist.withUpdatedHandle { _arg_dist throws(OpenCVError) in
+            try nidx.withUpdatedHandle { _arg_nidx throws(OpenCVError) in
               try unsafe check(lcv_core_batchDistance(_arg_src1, _arg_src2, _arg_dist, _arg_dtype, _arg_nidx, _arg_normType, _arg_K, _arg_mask, _arg_update, crosscheck))
             }
           }
@@ -143,6 +145,7 @@ extension CV {
   ///
   /// See also: norm, Mat::convertTo, SparseMat::convertTo
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::normalize`
   ///
   /// - Parameters:
@@ -168,6 +171,7 @@ extension CV {
 
   /// Normalizes the norm or value range of an array.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::normalize`
   public static func normalize(
     _ src: Mat,
@@ -182,7 +186,7 @@ extension CV {
     let _arg_dtype = dtype.c
     try src.withHandle { _arg_src throws(OpenCVError) in
       try mask.withHandle { _arg_mask throws(OpenCVError) in
-        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_normalize(_arg_src, _arg_dst, alpha, beta, _arg_norm_type, _arg_dtype, _arg_mask))
         }
       }

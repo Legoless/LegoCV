@@ -91,6 +91,12 @@
     "cv.bitwise_xor": [{}, {"src2": "Scalar"}]
   },
   "modes": {"cv.normalize": {"dst": "O"}},
+  "updates": {
+    "cv.add": ["dst"], "cv.subtract": ["dst"], "cv.copyTo": ["dst"], "cv.normalize": ["dst"],
+    "cv.bitwise_and": ["dst"], "cv.bitwise_not": ["dst"], "cv.bitwise_or": ["dst"], "cv.bitwise_xor": ["dst"],
+    "cv.batchDistance": ["dist", "nidx"]
+  },
+  "zeroed": {"cv.dft": ["dst"], "cv.solve": ["dst"], "cv.solveCubic": ["roots"]},
   "omit": {"cv.randShuffle": ["rng"]},
   "enums": {
     "cv.BorderTypes": "options",
