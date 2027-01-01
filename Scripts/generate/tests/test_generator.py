@@ -379,9 +379,10 @@ class GeneratorTests(unittest.TestCase):
         self.assertNotIn(".withMutableHandle", maps)
 
     def test_exposure_alignment_returns_the_matrices_it_fills(self):
-        for call in self.all.calls["photo"]:
-            if call.source.name in ("cv.AlignExposures.process", "cv.AlignMTB.process"):
-                self.assertEqual([p.name for p in call.outputs], ["dst"])
+        expected = {"cv.AlignExposures.process": ["dst"], "cv.AlignMTB.process": ["dst"]}
+        actual = {c.source.name: [p.name for p in c.outputs]
+                  for c in self.all.calls["photo"] if c.source.name in expected}
+        self.assertEqual(actual, expected)
 
     def test_scored_circles_use_the_vector_overload(self):
         # The Python convenience wrapper takes &circles_acc.front() even for no detections.

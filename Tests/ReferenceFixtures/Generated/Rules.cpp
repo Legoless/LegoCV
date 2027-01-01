@@ -186,6 +186,13 @@ void rules(Fixtures &f) {
   recovered(f);
   keptContent(f);
   unmarkedOutputs(f);
+
+  cv::Mat random(2, 2, CV_64SC3);
+  cv::setRNGSeed(12345);
+  cv::randu(random, cv::Scalar(0), cv::Scalar(100, 100, 100));
+  f.write("Generated/randu", random);
+  cv::randu(random, cv::Scalar(0), cv::Scalar(64));
+  f.write("Generated/randuPowerOfTwo", random);
 }
 
 }  // namespace generated
