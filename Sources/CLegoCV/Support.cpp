@@ -60,4 +60,11 @@ lcv_status lcv_fail_int32(int64_t value) noexcept {
   });
 }
 
-void lcv_free(void *pointer) noexcept { std::free(pointer); }
+thread_local int64_t lcv::balance = 0;
+
+void lcv_free(void *pointer) noexcept {
+  if (pointer) --lcv::balance;
+  std::free(pointer);
+}
+
+int64_t lcv_balance(void) noexcept { return lcv::balance; }

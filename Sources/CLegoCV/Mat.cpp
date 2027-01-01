@@ -5,8 +5,6 @@
 #include <limits>
 #include <memory>
 
-thread_local int64_t lcv_mat::balance = 0;
-
 // MARK: Element types
 
 namespace {
@@ -180,7 +178,8 @@ size_t offset(const cv::Mat &m, const ptrdiff_t *indices, size_t count, int expe
   for (int i = 0; i < expected; ++i) {
     if (indices[i] < 0 || indices[i] >= m.size[i])
       lcv::fail(cv::Error::StsOutOfRange,
-                cv::format("Index %td is out of range for dimension %d of size %d", indices[i], i, m.size[i]), function);
+                cv::format("Index %td is out of range for dimension %d of size %d", indices[i], i, m.size[i]),
+                function);
     result += static_cast<size_t>(indices[i]) * m.step[i];
   }
   return result;
@@ -342,7 +341,8 @@ ptrdiff_t lcv_mat_stride(const lcv_mat *m, size_t dim) noexcept {
 }
 ptrdiff_t lcv_mat_bytes_per_row(const lcv_mat *m) noexcept {
   const cv::Mat &mat = m->m;
-  return static_cast<ptrdiff_t>(mat.dims >= 2 ? mat.step[mat.dims - 2] : static_cast<size_t>(mat.cols) * mat.elemSize());
+  const size_t packed = static_cast<size_t>(mat.cols) * mat.elemSize();
+  return static_cast<ptrdiff_t>(mat.dims >= 2 ? mat.step[mat.dims - 2] : packed);
 }
 lcv_depth lcv_mat_depth(const lcv_mat *m) noexcept { return lcv::depthFromCV(m->m.depth()); }
 int32_t lcv_mat_channels(const lcv_mat *m) noexcept { return m->m.channels(); }
@@ -368,7 +368,8 @@ lcv_status lcv_mat_element(const lcv_mat *m, const ptrdiff_t *indices, size_t co
     checkElementType(mat, depth, element_size, function);
     const size_t start = offset(mat, indices, count, mat.dims, function);
     if (channel < 0 || channel >= mat.channels())
-      lcv::fail(cv::Error::StsOutOfRange, cv::format("Channel %d is out of range, there are %d", channel, mat.channels()),
+      lcv::fail(cv::Error::StsOutOfRange,
+                cv::format("Channel %d is out of range, there are %d", channel, mat.channels()),
                 function);
     if (mat.empty()) lcv::fail(cv::Error::StsOutOfRange, "The matrix is empty", function);
     *out = mat.data + start + static_cast<size_t>(channel) * element_size;
@@ -401,5 +402,3 @@ lcv_status lcv_mat_copy_elements(const lcv_mat *m, lcv_depth depth, size_t eleme
     });
   });
 }
-
-int64_t lcv_mat_balance(void) noexcept { return lcv_mat::balance; }

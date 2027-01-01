@@ -87,11 +87,11 @@ struct UnsupportedFixture: Error { var depth: Mat.Depth }
 func expectNoLeaks(sourceLocation: SourceLocation = #_sourceLocation, _ body: () throws -> Void) rethrows {
   lcvt_start_tracking()
   defer { lcvt_stop_tracking() }
-  let handles = lcv_mat_balance()
+  let balance = lcv_balance()
   try body()
   #expect(lcvt_allocated_buffers() > 0, "Nothing was tracked", sourceLocation: sourceLocation)
   #expect(lcvt_live_buffers() == 0, "Pixel buffers were not released", sourceLocation: sourceLocation)
-  #expect(lcv_mat_balance() == handles, "Handles were not released", sourceLocation: sourceLocation)
+  #expect(lcv_balance() == balance, "Handles or arrays were not released", sourceLocation: sourceLocation)
 }
 
 /// How many pixel buffers `body` allocates.
