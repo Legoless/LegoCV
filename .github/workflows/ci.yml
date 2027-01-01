@@ -28,15 +28,13 @@ jobs:
         if: hashFiles('Scripts/generate/**', 'Sources/LegoCV/Generated/**') != ''
         run: Scripts/generate/generate.py --check
 
-  # Populate each cache once, before the test matrix. A warm build needs only a lookup.
-  opencv-apple:
-    name: OpenCV for Apple
+  # One Mac avoids three more waits for a hosted runner. Save before testing.
+  apple:
+    name: macOS, iOS and visionOS
     runs-on: xcode-27
     timeout-minutes: 350
-    env: &xcode
+    env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
-    outputs:
-      key: ${{ steps.key.outputs.key }}
     steps:
       - *checkout
       - &key
@@ -45,14 +43,37 @@ jobs:
         run: |
           key=$(Scripts/ci/opencv-key.sh)
           echo "key=$key" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: cache
-        with:
+        with: &framework
           path: Artifacts/COpenCV.xcframework
           key: ${{ steps.key.outputs.key }}
-          lookup-only: true
-      - if: steps.cache.outputs.cache-hit != 'true'
-        run: JOBS=4 Scripts/build-opencv-apple.sh
+      - name: Build the XCFramework
+        id: build
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          JOBS: 4
+          GIT_HTTP_LOW_SPEED_LIMIT: 1024
+          GIT_HTTP_LOW_SPEED_TIME: 60
+        run: |
+          # Retry only a dropped initial clone, before compilation starts.
+          Scripts/build-opencv-apple.sh || {
+            result=$?
+            if [[ $result != 128 || -e local/apple/opencv ]]; then exit "$result"; fi
+            Scripts/build-opencv-apple.sh
+          }
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.build.outcome == 'success'
+        with: *framework
+      - name: Test macOS in debug, release and AddressSanitizer
+        if: &built ${{ !cancelled() && (steps.cache.outputs.cache-hit == 'true' || steps.build.outcome == 'success') }}
+        run: Scripts/ci/test-apple.sh macOS
+      - name: Build for iOS devices and test on the simulator
+        if: *built
+        run: Scripts/ci/test-apple.sh iOS
+      - name: Build for visionOS devices and test on the simulator
+        if: *built
+        run: Scripts/ci/test-apple.sh visionOS
 
   opencv-linux:
     name: OpenCV for Linux
@@ -71,26 +92,6 @@ jobs:
           lookup-only: true
       - if: steps.cache.outputs.cache-hit != 'true'
         run: JOBS=4 Scripts/build-opencv-linux.sh
-
-  apple:
-    name: ${{ matrix.platform }}
-    needs: opencv-apple
-    runs-on: xcode-27
-    env: *xcode
-    strategy:
-      fail-fast: false
-      matrix:
-        platform: [macOS, iOS, visionOS]
-    steps:
-      - *checkout
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: Artifacts/COpenCV.xcframework
-          key: ${{ needs.opencv-apple.outputs.key }}
-          fail-on-cache-miss: true
-      - run: Scripts/ci/test-apple.sh "$PLATFORM"
-        env:
-          PLATFORM: ${{ matrix.platform }}
 
   linux:
     name: Linux ${{ matrix.arch }}

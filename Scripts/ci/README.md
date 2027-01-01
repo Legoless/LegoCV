@@ -40,9 +40,11 @@ Run `python3 -B -m unittest discover -s Scripts/ci` to test the CI helpers witho
 
 ## GitHub Actions
 
-Each build job looks up one whole artifact by the key from `Scripts/ci/opencv-key.sh`.
-A miss builds it before the native test jobs start. Only the finished framework
-and bundle go into the cache. A pull request can reuse its base branch's caches.
+One Mac builds or restores the XCFramework and runs the three Apple checks.
+Each platform still runs if another platform fails. One Linux job prepares the
+bundle for the two native test runners. Only the finished framework and bundle
+go into the cache, using keys from `Scripts/ci/opencv-key.sh`.
+A pull request can reuse its base branch's caches.
 New caches built for a pull request stay in its merge ref, including on forks.
 The workflow never uploads the binaries as release or workflow artifacts.
 
