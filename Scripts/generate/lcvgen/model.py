@@ -1,0 +1,689 @@
+"""Decides what the Swift API looks like. The emitters only write down what is planned here."""
+
+import fnmatch
+import functools
+import json
+import re
+from dataclasses import dataclass, field
+
+from . import naming, types
+from .defaults import translate
+from .types import ClassInfo, EnumInfo, Type, Unsupported, ValueField, ValueInfo, c_name
+
+# OpenCV modules, each after the ones it uses.
+MODULE_ORDER = ["core", "flann", "imgproc", "geometry", "features", "imgcodecs", "videoio", "calib",
+                "dnn", "objdetect", "stereo", "ptcloud", "photo", "video", "stitching"]
+
+
+@dataclass
+class Param:
+    name: str                 # argument name in C, C++ and Swift
+    type: Type
+    mode: str                 # I, O or IO
+    label: str = ""           # "_" when the argument has no label
+    default: str = None       # Swift expression
+    fallback: str = None      # C++ expression used when Swift passes nil
+    nullable: bool = False    # an array or object that may be left out
+    pointer: bool = False     # the C++ output is a pointer
+    fixed: str = None         # C++ expression for an argument that Swift does not have
+
+    @property
+    def swift_type(self):
+        optional = self.fallback is not None or (self.nullable and self.mode == "I")
+        return self.type.swift + ("?" if optional else "")
+
+
+@dataclass
+class Call:
+    """One C function and its Swift method."""
+    source: object
+    owner: object             # ClassInfo, ValueInfo or None
+    name: str                 # Swift name
+    c: str
+    params: list
+    result: Type = None
+    constructor: bool = False
+    fluent: bool = False      # returns self
+    variant: int = 0
+    override: bool = False
+    overridden: bool = False
+    internal: bool = False
+
+    @property
+    def static(self):
+        return self.owner is None or self.source.static
+
+    @property
+    def mutating(self):
+        return isinstance(self.owner, ValueInfo) and not (self.static or self.constructor or self.source.const)
+
+    @property
+    def inputs(self):
+        return [p for p in self.params if p.fixed is None and p.mode != "O"]
+
+    @property
+    def outputs(self):
+        return [p for p in self.params if p.fixed is None and p.mode == "O"]
+
+    @property
+    def mats(self):
+        """Outputs that can reuse an existing matrix."""
+        return [p for p in self.outputs if p.type.is_mat]
+
+    def forms(self):
+        """The Swift methods of this function, each as a list of (label, type, has a default)."""
+        optional = [p for p in self.inputs if p.mode == "IO" and p.nullable]
+        for without in ([True, False] if optional else [False]):
+            arguments = [(p.label, ("inout " if p.mode == "IO" else "") + p.swift_type.rstrip("?"),
+                          p.default is not None) for p in self.inputs
+                         if not (without and p in optional)]
+            yield arguments
+            if self.mats:
+                yield arguments + [("into" if i == 0 else p.name, "inout Mat", False)
+                                   for i, p in enumerate(self.mats)]
+
+
+@dataclass
+class Item:
+    """One line of the coverage report."""
+    kind: str                 # function, class, enum or property
+    module: str
+    name: str
+    state: str                # available, excluded or missing
+    reason: str = ""
+
+
+class Overrides:
+    """The decisions that the headers cannot answer. README.md describes the keys."""
+
+    _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
+               "constants", "values", "prefixes", "unnamed", "argument_names", "omit")
+    _LISTS = ("memberwise", "keeps_alive", "internal")
+
+    def __init__(self, folder):
+        for key in self._TABLES:
+            setattr(self, key, {})
+        for key in self._LISTS:
+            setattr(self, key, [])
+        self.used = set()
+        for path in sorted(folder.glob("*.json")):
+            for key, value in json.loads(path.read_text()).items():
+                if key in self._LISTS:
+                    getattr(self, key).extend(value)
+                elif key in self._TABLES:
+                    repeated = set(value) & set(getattr(self, key))
+                    if repeated:
+                        raise SystemExit(f"error: {path.name} repeats {sorted(repeated)} in {key}")
+                    getattr(self, key).update(value)
+                elif not key.startswith("//"):
+                    raise SystemExit(f"error: {path.name} has the unknown key {key!r}")
+
+    def excluded(self, name):
+        for pattern, reason in self.exclude.items():
+            if fnmatch.fnmatchcase(name, pattern.replace("[", "[[]")):
+                self.used.add(("exclude", pattern))
+                return reason
+        return None
+
+    def get(self, table, name, default=None):
+        if name in getattr(self, table):
+            self.used.add((table, name))
+            return getattr(self, table)[name]
+        return default
+
+
+class Model:
+    def __init__(self, headers, overrides, generated):
+        self.headers, self.overrides = headers, overrides
+        self.generated = [m for m in MODULE_ORDER if m in generated]
+        self.items = []
+        self.notes = []              # (module, text) about declarations that are only partly covered
+        self.inferred = []           # (module, function, argument, enum, where it was found)
+        self.enums, self.classes, self.values, self.constants = {}, {}, {}, []
+        self.calls = {m: [] for m in self.generated}
+        self.top_level = []
+        self._mangled = {}
+        self._evaluated = {}
+        self._make_names()
+        self._make_enums()
+        self._make_types()
+        self._plan()
+
+    # Names
+
+    def _make_names(self):
+        for enum in self.headers.enums:
+            if enum.name.endswith("<unnamed>") and enum.constants:
+                given = self.overrides.get("unnamed", enum.constants[0].name)
+                if given:
+                    enum.name = enum.name.replace("<unnamed>", given)
+                    enum.named_here = True
+        exported = {c.name for c in self.headers.classes}
+        self.spaces = {n for n in self.headers.namespaces if n.startswith("cv") and "<" not in n}
+        self.exported = exported
+
+    def swift_path(self, dotted):
+        """cv.aruco.Board -> CV.aruco.Board, cv.ORB -> ORB, cv.Range -> CV.Range."""
+        parts = dotted.split(".")
+        space = 1
+        while space < len(parts) and ".".join(parts[:space + 1]) in self.spaces:
+            space += 1
+        names = parts[space:]
+        for i, name in enumerate(names):
+            if name in ("Type", "Protocol"):     # X.Type means something else in Swift
+                names[i] = (names[i - 1] if i else "") + name
+        path = ["CV"] + parts[1:space] if space > 1 or not names or names[0] in naming.TAKEN else []
+        return ".".join(path + names)
+
+    # Enums
+
+    def _evaluate(self, enum, constant):
+        """The value of a constant. The generated C++ checks it against the real one."""
+        key = (enum.name, constant.name)
+        if key in self._evaluated:
+            return self._evaluated[key]
+        expression = re.sub(r"\b(0[xX][0-9a-fA-F]+|\d+)[uUlL]+\b", r"\1", constant.expression)
+        expression = re.sub(r"\(int\)", "", expression)
+        names = {}
+        for word in set(re.findall(r"(?:\w+::)*[A-Za-z_]\w*", expression)):
+            if re.match(r"0[xX]", word):
+                continue
+            simple = word.rsplit("::", 1)[-1]
+            same = [(enum, c) for c in enum.constants if c.name == simple and c is not constant]
+            other = same or [(e, c) for e in self.headers.enums for c in e.constants if c.name == simple]
+            if other:
+                names[word] = self._evaluate(*other[0])
+            elif simple in _MACROS:
+                names[word] = _MACROS[simple]
+            else:
+                raise Unsupported(f"the value of {constant.name} depends on {word}")
+        for word in sorted(names, key=len, reverse=True):
+            expression = re.sub(rf"(?<![\w:]){re.escape(word)}(?!\w)", f"({names[word]})", expression)
+        value = int(eval(expression, {"__builtins__": {}}, {}))
+        self._evaluated[key] = value
+        return value
+
+    def _make_enums(self):
+        for enum in self.headers.enums:
+            if enum.module not in self.generated:
+                continue
+            reason = self.overrides.excluded(enum.name)
+            first = enum.constants[0].name if enum.constants else ""
+            reason = reason or self.overrides.excluded(f"{enum.name}:{first}")
+            item = Item("enum", enum.module, f"{enum.name} ({first}, …)" if "<" in enum.name else enum.name,
+                        "available")
+            self.items.append(item)
+            if reason:
+                item.state, item.reason = "excluded", reason
+                continue
+            try:
+                values = {c.name: self._evaluate(enum, c) for c in enum.constants}
+            except (Unsupported, SyntaxError, NameError) as error:
+                item.state, item.reason = "missing", str(error)
+                continue
+            if enum.name.endswith("<unnamed>"):
+                self.constants.append((enum, self.swift_path(enum.name.rsplit(".", 1)[0]), values))
+                continue
+            kind = self.overrides.get("enums", enum.name)
+            simple = enum.name.rsplit(".", 1)[-1]
+            options = kind == "options" if kind else bool(re.search(r"Flags?$", simple))
+            info = EnumInfo(enum, self.swift_path(enum.name), options)
+            names = self._case_names(enum)
+            seen = {}
+            for constant in enum.constants:
+                name, value = names[constant.name], values[constant.name]
+                if name in seen:
+                    if seen[name][1] != value:
+                        raise SystemExit(f"error: {enum.name} has two constants called {name}")
+                    seen[name][2].append(constant)
+                else:
+                    seen[name] = (name, value, [constant])
+                info.by_constant[constant.name] = name
+            if {"other", "self", "init", "allCases", "rawValue"} & set(seen):
+                raise SystemExit(f"error: {enum.name} needs a name in overrides: {sorted(seen)}")
+            info.cases = list(seen.values())
+            self.enums[enum.name] = info
+            self._remember(enum.name, info)
+
+    def _case_names(self, enum):
+        prefixes = self.overrides.get("prefixes", enum.name)
+        names = naming.constant_names([c.name for c in enum.constants])
+        if prefixes is not None:
+            for constant in enum.constants:
+                prefix = next((p for p in prefixes if constant.name.startswith(p)), "")
+                names[constant.name] = naming.lower_camel(constant.name[len(prefix):])
+        for constant in enum.constants:
+            given = self.overrides.get("constants", f"{enum.name}.{constant.name}")
+            if given:
+                names[constant.name] = given
+        return names
+
+    # Types
+
+    def _remember(self, dotted, info):
+        """Lets the parser's spelling find a type: A::B is written A_B in an argument."""
+        parts = dotted.split(".")[1:]
+        for start in range(len(parts)):
+            self._mangled.setdefault("_".join(parts[start:]), []).append((dotted, info))
+
+    def _find(self, name, scope):
+        found = self._mangled.get(name, [])
+        if len(found) > 1:
+            parts = scope.split(".")
+            for length in range(len(parts), 0, -1):
+                here = [f for f in found if f[0] == ".".join(parts[:length]) + "." + name.replace("_", ".")]
+                if here:
+                    return here[0][1]
+            raise Unsupported(f"{name} could be {' or '.join(f[0] for f in found)}")
+        return found[0][1] if found else None
+
+    def type(self, name, scope, as_int=False):
+        """The type behind hdr_parser's spelling, as seen from a class or namespace."""
+        name = types._ALIASES.get(name.strip(), name.strip())
+        if name == "Mat":
+            return types.mat()
+        if name == "String":
+            return types.text()
+        if name == "NativeByteArray":
+            return types.text(swift="[UInt8]")
+        if name in types._NUMBERS:
+            return types.number(name)
+        if name == "Depth?":
+            return types.depth(True)
+        if name == "Depth":
+            return types.depth(False)
+        if name == "MatType":
+            return types.mat_type()
+        if name.startswith("vector_"):
+            element = self.type(name[len("vector_"):], scope)
+            if element.kind == "object":
+                raise Unsupported(f"a list of {element.cpp} objects held by value")
+            if element.cpp in ("size_t", "int64_t", "bool"):
+                raise Unsupported(f"a list of {element.cpp}")
+            return types.array(element)
+        if name == "Ptr_float":
+            return Type("floatref", "cv::Ptr<float>", "float", "Float", "Float")
+        pointer = name.startswith("Ptr_")
+        found = self._find(name[len("Ptr_"):] if pointer else name, scope)
+        if found is None:
+            short = (name[len("Ptr_"):] if pointer else name).split("_")[-1]
+            for declared in self.headers.classes + self.headers.enums:
+                if declared.name.rsplit(".", 1)[-1] == short and declared.module not in self.generated:
+                    raise Unsupported(f"{declared.name} belongs to {declared.module}, which is not generated yet")
+            raise Unsupported(f"the type {name}")
+        if isinstance(found, EnumInfo):
+            return found.type(as_int)
+        if isinstance(found, ValueInfo):
+            if pointer:
+                raise Unsupported(f"a shared pointer to the struct {found.name}")
+            return found.type()
+        return found.type(pointer)
+
+    def _is_value(self, c):
+        kind = self.overrides.get("classes", c.name)
+        if kind:
+            return kind == "value"
+        return bool(c.simple and c.properties and not c.base and all(p.writable for p in c.properties))
+
+    def _make_types(self):
+        for name, given in self.overrides.values.items():
+            self.overrides.used.add(("values", name))
+            dotted = f"cv.{name}"
+            source = next((c for c in self.headers.classes if c.name == dotted), None)
+            info = ValueInfo(dotted, f"cv::{name}", self.swift_path(dotted), c_name("core", dotted), "core",
+                             "opencv2/core.hpp", doc=given.get("doc", ""), style=given["style"],
+                             shape=tuple(given.get("shape", ())), source=source)
+            self.values[dotted] = info
+            self._remember(dotted, info)
+        planned = []
+        for c in self.headers.classes:
+            if c.module not in self.generated or c.name in self.values:
+                if c.module in self.generated:
+                    self.items.append(Item("class", c.module, c.name, "available"))
+                continue
+            item = Item("class", c.module, c.name, "available")
+            self.items.append(item)
+            reason = self.overrides.excluded(c.name)
+            if reason:
+                item.state, item.reason = "excluded", reason
+                continue
+            if self._is_value(c):
+                style = "memberwise" if c.name in self.overrides.memberwise else "wrapped"
+                info = ValueInfo(c.name, c.name.replace(".", "::"), self.swift_path(c.name),
+                                 c_name(c.module, c.name), c.module, c.header, doc=c.doc, style=style, source=c)
+                self.values[c.name] = info
+            else:
+                info = ClassInfo(c, self.swift_path(c.name), keeps_alive=c.name in self.overrides.keeps_alive)
+                self.classes[c.name] = info
+            planned.append((c, info, item))
+            self._remember(c.name, info)
+        for name, info in list(self.classes.items()):
+            if info.source.base:
+                base = self.classes.get(info.source.base) or self.classes.get("cv." + info.source.base)
+                if base:
+                    info.base, base.derived = base, True
+                elif info.source.base in self.exported:
+                    self._drop(name, f"its base class {info.source.base} is not generated")
+        for name, given in self.overrides.values.items():
+            info = self.values[f"cv.{name}"]
+            count = 1
+            for size in info.shape:
+                count *= size
+            if info.shape:
+                element = types.number(given["element"])
+                info.fields = [ValueField(f"v{i}", element, f"{given.get('access', '')}[{i}]") for i in range(count)]
+            else:
+                info.fields = [ValueField(f[0], self.type(f[1], f"cv.{name}", as_int=len(f) > 2 and f[2] == "int"),
+                                          f".{f[0]}") for f in given.get("fields", [])]
+        for c, info, item in planned:
+            if isinstance(info, ValueInfo):
+                try:
+                    info.fields = [ValueField(p.name, self._argument_type(c, p, c.name), f".{p.name}", p.doc)
+                                   for p in c.properties]
+                except Unsupported as error:
+                    item.state, item.reason = "missing", f"a field needs {error}"
+                    self._drop(c.name, item.reason)
+        changed = True
+        while changed:
+            changed = False
+            for info in self.values.values():
+                plain = info.style != "handwritten" and all(
+                    f.type.plain and f.type.kind not in ("mat", "object", "pointer") for f in info.fields)
+                if info.plain != plain:
+                    info.plain, changed = plain, True
+                for f in info.fields:
+                    if f.type.kind == "value":
+                        f.type.plain = f.type.of.plain
+
+    def _drop(self, dotted, reason):
+        self.classes.pop(dotted, None)
+        self.values.pop(dotted, None)
+        for found in self._mangled.values():
+            found[:] = [f for f in found if f[0] != dotted]
+        for item in self.items:
+            if item.kind == "class" and item.name == dotted:
+                item.state, item.reason = "missing", reason
+
+    # Arguments
+
+    def _enum_from_text(self, name, scope):
+        try:
+            found = self._find(name.replace("::", "_").removeprefix("cv_"), scope)
+        except Unsupported:
+            return None
+        return found if isinstance(found, EnumInfo) else None
+
+    def _infer(self, function_name, argument, default, doc, scope, module):
+        """The enum behind an `int` argument: from its default value, or from `#Name` in its text."""
+        words = [w.strip().strip("()").rsplit("::", 1)[-1] for w in re.split(r"[|+]", default or "") if w.strip()]
+        found = {id(e): e for e in self.enums.values() for w in words if w in e.by_constant}
+        if len(found) == 1 and words:
+            enum = next(iter(found.values()))
+            self.inferred.append((module, function_name, argument, enum.swift, "default"))
+            return enum
+        mentioned = {}
+        for name in re.findall(r"(?:#|@ref\s+|\bcv::)([A-Z][\w:]*)", doc or ""):
+            enum = self._enum_from_text(name, scope)
+            if enum:
+                mentioned[id(enum)] = enum
+        if len(mentioned) == 1:
+            enum = next(iter(mentioned.values()))
+            self.inferred.append((module, function_name, argument, enum.swift, "documentation"))
+            return enum
+        return None
+
+    def _argument_type(self, source, argument, scope, doc="", given=None):
+        """The type of an argument or a field, after overrides and inference."""
+        name = naming.argument(argument.name)
+        given = given or self.overrides.get("arguments", source.name, {}).get(name)
+        declared = argument.type
+        if given is None and declared == "int":
+            common = self.overrides.get("argument_names", name)
+            if common:
+                given = common
+                if common == "Depth" and argument.default == "-1":
+                    given = "Depth?"
+            else:
+                enum = self._infer(source.name, name, argument.default, doc or getattr(argument, "doc", ""),
+                                   scope, source.module)
+                if enum:
+                    return enum.type(as_int=True)
+        return self.type(given or declared, scope, as_int=declared == "int")
+
+    def _param(self, function, argument, scope, docs, variant):
+        name = naming.argument(argument.name)
+        mode = self.overrides.get("modes", function.name, {}).get(name, argument.mode)
+        if name in self.overrides.get("omit", function.name, []):
+            if not argument.default:
+                raise SystemExit(f"error: {function.name} omits {name}, which has no default")
+            return Param(name, None, "I", fixed=argument.default)
+        declared, pointer = argument.type, False
+        if declared.endswith("*"):
+            if mode == "I":
+                if argument.default in ("0", "nullptr"):
+                    self.notes.append((function.module, f"`{function.name}` has no argument `{name}` ({declared})"))
+                    return Param(name, None, "I", fixed=argument.default)
+                raise Unsupported(f"the C pointer {declared} {name}")
+            pointer = True
+            argument = type(argument)(declared[:-1], argument.name, argument.default, mode)
+        try:
+            type_ = self._argument_type(function, argument, scope, docs.get(argument.name, ""), variant.get(name))
+        except Unsupported as error:
+            if mode == "I" and argument.default:
+                self.notes.append((function.module, f"`{function.name}` has no argument `{name}`: {error}"))
+                return Param(name, None, "I", fixed=argument.default)
+            raise
+        param = Param(name, type_, mode, pointer=pointer)
+        if argument.default and mode != "O":
+            self._set_default(param, argument.default.strip())
+        elif argument.default and type_.is_mat:
+            param.nullable = True
+        if type_.kind == "floatref" and mode != "IO":
+            raise Unsupported("cv::Ptr<float>")
+        if mode == "IO" and type_.kind not in ("mat", "list", "value", "floatref"):
+            raise Unsupported(f"{type_.cpp} that is both input and output")
+        return param
+
+    def _set_default(self, param, default):
+        empty = re.match(r"^(cv::)?(Mat|noArray|vector_Mat|InputArray)\(\)$", default)
+        if param.type.kind in ("mat", "object", "pointer", "floatref"):
+            if param.type.kind in ("mat", "floatref") or re.match(r"^(cv::|std::)?Ptr<.*>\(\)$", default):
+                if param.type.is_mat and not empty:
+                    raise Unsupported(f"a matrix that defaults to {default}")
+                param.nullable, param.default = True, "nil"
+            else:
+                param.fallback, param.default = default, "nil"
+            if param.mode == "IO":
+                param.default = None
+            return
+        if param.type.is_mat_list and empty:
+            param.default = "[]"
+            return
+        value = translate(default, param.type)
+        if param.mode == "IO":
+            raise Unsupported(f"a default for the in/out argument {param.name}")
+        if value is not None:
+            param.default = value
+        else:
+            param.default, param.fallback = "nil", default
+
+    # Functions
+
+    def _plan(self):
+        names = {}
+        for function in self.headers.functions:
+            if function.module not in self.generated:
+                continue
+            item = Item("function", function.module, _signature(function), "available")
+            self.items.append(item)
+            reason = self.overrides.excluded(function.name) or self.overrides.excluded(_signature(function))
+            owner_reason = function.owner and self.overrides.excluded(function.owner)
+            if reason or owner_reason:
+                item.state, item.reason = "excluded", reason or owner_reason
+                continue
+            try:
+                calls = self._calls(function, names)
+            except Unsupported as error:
+                item.state, item.reason = "missing", str(error)
+                continue
+            for call in calls:
+                call.item = item
+                self.calls[function.module].append(call)
+                if call.owner:
+                    call.owner.functions.append(call)
+        self._resolve_conflicts()
+        self._resolve_inheritance()
+        for c in self.classes.values():
+            for p in c.source.properties:
+                item = Item("property", c.source.module, f"{c.source.name}.{p.name}", "available")
+                self.items.append(item)
+                try:
+                    p.swift = self._argument_type(c.source, p, c.source.name)
+                except Unsupported as error:
+                    p.swift, item.state, item.reason = None, "missing", str(error)
+
+    def _calls(self, function, names):
+        from .docs import parameter_docs
+        if function.phantom:
+            raise Unsupported("it only exists in OpenCV's Python module")
+        owner = None
+        if function.owner:
+            owner = self.classes.get(function.owner) or self.values.get(function.owner)
+            if owner is None:
+                raise Unsupported(f"the class {function.owner} is not available")
+        scope = function.owner or function.name.rsplit(".", 1)[0]
+        docs = parameter_docs(function.doc)
+        variants = self.overrides.get("variants", function.name)
+        if variants is None:
+            operands = [naming.argument(a.name) for a in function.arguments if a.operand and a.type == "Mat"]
+            variants = [{}]
+            if "src2" in operands:
+                variants.append({"src2": "Scalar"})
+                if "src1" in operands:
+                    variants.append({"src1": "Scalar"})
+        known = {naming.argument(a.name) for a in function.arguments}
+        result, plans = [], set()
+        for index, variant in enumerate(variants):
+            variant = {k: v for k, v in variant.items() if k in known}
+            if tuple(sorted(variant.items())) in plans:
+                continue        # written for another overload
+            plans.add(tuple(sorted(variant.items())))
+            params = [self._param(function, a, scope, docs, variant) for a in function.arguments]
+            call = Call(function, owner, self._name(function), "", params, variant=len(result))
+            call.internal = any(fnmatch.fnmatchcase(function.name, p) for p in self.overrides.internal)
+            call.constructor = function.is_constructor
+            if not call.constructor and function.returns not in ("", "void"):
+                given = self.overrides.get("returns", function.name)
+                call.result = self.type(given or function.returns, scope, as_int=function.returns == "int")
+                if call.result.kind == "object" and not (function.static or function.const) and owner \
+                        and isinstance(owner, ClassInfo) and call.result.of in _ancestors(owner):
+                    call.fluent = True
+            self._label(call)
+            base = c_name(function.module, function.name)
+            if call.constructor:
+                base = c_name(function.module, function.owner) + "_new"
+            elif "operator" in base:
+                base = c_name(function.module, f"{function.owner}.{function.alias}")
+            names[base] = names.get(base, 0) + 1
+            call.c = base if names[base] == 1 else f"{base}_{names[base]}"
+            result.append(call)
+        return result
+
+    def _name(self, function):
+        given = self.overrides.get("rename", function.name) or self.overrides.get("rename", _signature(function))
+        name = given or function.simple_name
+        return name if re.match(r"^\w+$", name) else function.alias
+
+    def _label(self, call):
+        inputs = call.inputs
+        for index, param in enumerate(inputs):
+            bare = index == 0 and param.default is None and not call.constructor
+            param.label = "_" if bare else param.name
+        if len(inputs) > 1 and not call.constructor and inputs[1].default is None:
+            first, second = re.match(r"(\w*?)1$", inputs[0].name), re.match(r"(\w*?)2$", inputs[1].name)
+            if first and second and first.group(1) == second.group(1) and inputs[0].mode == inputs[1].mode == "I":
+                inputs[1].label = "_"
+
+    def _resolve_conflicts(self):
+        """Overloads that one Swift call could both mean get OpenCV's other name for them."""
+        scopes = {}
+        for module in self.generated:
+            for call in self.calls[module]:
+                scope = call.owner.swift if call.owner else self.swift_path(call.source.name.rsplit(".", 1)[0])
+                scopes.setdefault((scope, call.static, call.constructor), []).append(call)
+        for (scope, _, _), calls in scopes.items():
+            for _ in range(3):
+                clash = None
+                for i, first in enumerate(calls):
+                    for second in calls[i + 1:]:
+                        if first.name == second.name and first.source is not second.source and any(
+                                _overlap(tuple(a), tuple(b)) for a in first.forms() for b in second.forms()):
+                            clash = clash or []
+                            clash.append((first, second))
+                if not clash:
+                    break
+                for first, second in clash:
+                    if first.name != second.name:
+                        continue
+                    target = next((c for c in (first, second)
+                                   if c.source.alias and c.name != c.source.alias), None)
+                    if target:
+                        for call in calls:
+                            if call.source is target.source:
+                                call.name = target.source.alias
+                    elif second.item.state == "available":
+                        second.item.state = "missing"
+                        second.item.reason = f"in Swift it is the same call as {_signature(first.source)}"
+                        self._remove(second)
+                        calls[:] = [c for c in calls if c.source is not second.source]
+
+    def _remove(self, call):
+        for calls in [self.calls[call.source.module]] + ([call.owner.functions] if call.owner else []):
+            calls[:] = [c for c in calls if c.source is not call.source]
+
+    def _resolve_inheritance(self):
+        for info in self.classes.values():
+            for call in list(info.functions):
+                if call.constructor:
+                    continue
+                for ancestor in _ancestors(info)[1:]:
+                    same = next((c for c in ancestor.functions if c.name == call.name and not c.constructor
+                                 and c.static == call.static and list(c.forms()) == list(call.forms())), None)
+                    if not same:
+                        continue
+                    if same.source.virtual and not call.static:
+                        call.item.reason = f"inherited from {ancestor.source.name}"
+                        self._remove(call)
+                    else:
+                        call.override, same.overridden = True, True
+                    break
+
+
+def _ancestors(info):
+    result = []
+    while info:
+        result.append(info)
+        info = info.base
+    return result
+
+
+@functools.lru_cache(maxsize=None)
+def _overlap(first, second):
+    """Whether one Swift call fits both argument lists, leaving out defaults where needed."""
+    if not first and not second:
+        return True
+    if first and second and first[0][:2] == second[0][:2] and _overlap(first[1:], second[1:]):
+        return True
+    return bool(first and first[0][2] and _overlap(first[1:], second)) or \
+        bool(second and second[0][2] and _overlap(first, second[1:]))
+
+
+def _signature(function):
+    return f"{function.name}({', '.join(naming.argument(a.name) for a in function.arguments)})"
+
+
+# Macros that enum values are made of. The generated static_asserts check the results.
+_MACROS = {
+    "CV_8U": 0, "CV_8S": 1, "CV_16U": 2, "CV_16S": 3, "CV_32S": 4, "CV_32F": 5, "CV_64F": 6,
+    "CV_16F": 7, "CV_16BF": 8, "CV_Bool": 9, "CV_64U": 10, "CV_64S": 11, "CV_32U": 12,
+}

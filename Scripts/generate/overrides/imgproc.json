@@ -1,0 +1,29 @@
+{
+  "rename": {"cv.wrapperEMD": "EMD"},
+  "enums": {
+    "cv.HersheyFonts": "options",
+    "cv.ThresholdTypes": "options"
+  },
+  "arguments": {
+    "cv.createHanningWindow": {"type": "Depth"},
+    "cv.getRectSubPix": {"patchType": "Depth?"},
+    "cv.distanceTransform": {"dstType": "Depth"},
+    "cv.cornerSubPix": {"corners": "vector_Point2f"},
+    "cv.ellipse2Poly": {"pts": "vector_Point"},
+    "cv.HoughLines": {"lines": "vector_Vec2f"},
+    "cv.HoughLinesWithAccumulator": {"lines": "vector_Vec3f"},
+    "cv.HoughLinesP": {"lines": "vector_Vec4i"},
+    "cv.HoughLinesPointSet": {"lines": "vector_Vec3d", "point": "vector_Point2f"},
+    "cv.HoughCircles": {"circles": "vector_Vec3f"},
+    "cv.HoughCirclesWithAccumulator": {"circles": "vector_Vec4f"},
+    "cv.LineSegmentDetector.detect": {"lines": "vector_Vec4f", "width": "vector_double", "prec": "vector_double", "nfa": "vector_double"},
+    "cv.LineSegmentDetector.drawSegments": {"lines": "vector_Vec4f"},
+    "cv.LineSegmentDetector.compareSegments": {"lines1": "vector_Vec4f", "lines2": "vector_Vec4f"},
+    "cv.findContours": {"contours": "vector_vector_Point", "hierarchy": "vector_Vec4i"},
+    "cv.findContoursLinkRuns": {"contours": "vector_vector_Point", "hierarchy": "vector_Vec4i"},
+    "cv.drawContours": {"contours": "vector_vector_Point", "hierarchy": "vector_Vec4i"},
+    "cv.fillConvexPoly": {"points": "vector_Point"},
+    "cv.fillPoly": {"pts": "vector_vector_Point"},
+    "cv.polylines": {"pts": "vector_vector_Point"}
+  }
+}

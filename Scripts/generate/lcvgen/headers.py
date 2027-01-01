@@ -1,0 +1,246 @@
+"""Turns hdr_parser declarations into plain records, and adds what the parser leaves out.
+
+hdr_parser drops the documentation of enum constants and fields, so it is read from the
+header text here.
+"""
+
+import re
+from dataclasses import dataclass, field
+
+# What OpenCV's own binding generators define (cmake/OpenCVBindingsPreprocessorDefinitions.cmake),
+# plus the few names that our build decides.
+_DEFINITIONS = {
+    "__OPENCV_BUILD": 0, "__cplusplus": 201703, "CV_CXX11": 1,
+    "EIGEN_WORLD_VERSION": 0, "EIGEN_MAJOR_VERSION": 0, "EIGEN_MINOR_VERSION": 0,
+    "OPENCV_HAVE_FILESYSTEM_SUPPORT": 1, "OPENCV_BINDINGS_PARSER": 1,
+    "CV_ENABLE_UNROLLED": 0, "CV__EXCEPTION_PTR": 0, "CV_NEON": 0, "CV_SSE2": 0, "CV_VSX": 0,
+    "TBB_INTERFACE_VERSION": 0, "OPENCV_SUPPORTS_FP_DENORMALS_HINT": 0, "CERES_FOUND": 0,
+    "CV_LOG_STRIP_LEVEL": 0, "CV_LOG_LEVEL_SILENT": 0, "CV_LOG_LEVEL_FATAL": 1,
+    "CV_LOG_LEVEL_ERROR": 2, "CV_LOG_LEVEL_WARN": 3, "CV_LOG_LEVEL_INFO": 4,
+    "CV_LOG_LEVEL_DEBUG": 5, "CV_LOG_LEVEL_VERBOSE": 6,
+}
+
+
+@dataclass
+class Argument:
+    type: str          # hdr_parser's spelling, for example "vector_Point2f"
+    name: str
+    default: str       # C++ expression, "" when there is none
+    mode: str          # "I", "O" or "IO"
+    operand: bool = False   # "/AOS": an array or a scalar in the arithmetic functions
+
+
+@dataclass
+class Function:
+    module: str
+    header: str
+    name: str          # dotted, for example "cv.CLAHE.apply"
+    alias: str
+    returns: str
+    arguments: list
+    doc: str
+    static: bool
+    const: bool
+    virtual: bool
+    owner: str = ""    # dotted name of the class, "" for a free function
+    phantom: bool = False
+
+    @property
+    def simple_name(self):
+        return self.name.rsplit(".", 1)[-1]
+
+    @property
+    def is_constructor(self):
+        return bool(self.owner) and self.simple_name == self.owner.rsplit(".", 1)[-1]
+
+
+@dataclass
+class Property:
+    type: str
+    name: str
+    default: str
+    writable: bool
+    doc: str = ""
+
+
+@dataclass
+class Class:
+    module: str
+    header: str
+    name: str
+    base: str
+    simple: bool       # copied by value (CV_EXPORTS_W_SIMPLE and friends)
+    properties: list
+    doc: str
+    wrapped: bool = True
+
+
+@dataclass
+class Constant:
+    name: str
+    expression: str
+    doc: str = ""
+
+
+@dataclass
+class Enum:
+    module: str
+    header: str
+    name: str          # dotted; ends in "<unnamed>" when it has no name
+    scoped: bool       # enum class / enum struct
+    constants: list = field(default_factory=list)
+    doc: str = ""
+
+
+class Headers:
+    """Every declaration of the requested modules."""
+
+    def __init__(self, parser_module, source, pin, modules, module_headers):
+        self.functions, self.classes, self.enums = [], [], []
+        self.namespaces = {"cv"}
+        self.includes = {}
+        major, minor, patch = pin.version.split(".")[:3]
+        definitions = dict(_DEFINITIONS, CV_VERSION_MAJOR=int(major), CV_VERSION_MINOR=int(minor),
+                           CV_VERSION_PATCH=int(re.match(r"\d+", patch).group()),
+                           OPENCV_ABI_COMPATIBILITY=int(major) * 100)
+        definitions.update({f"HAVE_{m.upper()}": 1 for m in modules})
+        for module in modules:
+            self.includes[module] = []
+            for path, include in module_headers(source, module):
+                parser = parser_module.CppHeaderParser(preprocessor_definitions=dict(definitions))
+                declarations = parser.parse(str(path))
+                self.namespaces.update(parser.namespaces)
+                if declarations:
+                    self.includes[module].append(include)
+                text = path.read_text(encoding="utf-8")
+                for declaration in declarations:
+                    self._add(module, include, declaration, text)
+        self._find_owners()
+
+    def _add(self, module, header, declaration, text):
+        name = declaration[0]
+        doc = declaration[5] or ""
+        kind, _, rest = name.partition(" ")
+        if kind == "enum":
+            scoped = rest.split(" ")[0] in ("class", "struct")
+            full = rest.split(" ")[-1]
+            body_docs, enum_doc = _enum_docs(text, full.rsplit(".", 1)[-1])
+            constants = [Constant(c[0].split(".")[-1], c[1], body_docs.get(c[0].split(".")[-1], ""))
+                         for c in declaration[3]]
+            self.enums.append(Enum(module, header, full, scoped, constants, enum_doc))
+        elif kind in ("class", "struct"):
+            flags = declaration[2]
+            base = declaration[1].lstrip(": ").split(",")[0].strip().replace("::", ".")
+            docs = _field_docs(text, rest.rsplit(".", 1)[-1])
+            properties = [Property(p[0], p[1], p[2].strip(), "/RW" in p[3], docs.get(p[1], ""))
+                          for p in declaration[3]]
+            self.classes.append(Class(module, header, rest, base,
+                                      "/Simple" in flags or "/Map" in flags, properties, doc))
+        else:
+            flags = declaration[2]
+            alias = next((f[1:] for f in flags if f.startswith("=")), "")
+            arguments = []
+            for type_, argument, default, modifiers in declaration[3]:
+                mode = "IO" if "/IO" in modifiers else "O" if "/O" in modifiers else "I"
+                arguments.append(Argument(type_, argument, default, mode, "/AOS" in modifiers))
+            self.functions.append(Function(
+                module, header, name, alias, declaration[1] or "", arguments, doc,
+                "/S" in flags, "/C" in flags, "/V" in flags,
+                phantom=any(f.startswith(("/phantom", "/mappable")) for f in flags)))
+
+    def _find_owners(self):
+        classes = {c.name for c in self.classes}
+        for function in self.functions:
+            scope = function.name.rsplit(".", 1)[0]
+            if scope in classes:
+                function.owner = scope
+            elif scope not in self.namespaces:
+                function.owner = scope     # a class that is not exported itself
+
+
+def _clean(comment):
+    lines = []
+    for line in comment.strip().splitlines():
+        line = line.strip()
+        line = re.sub(r"^(/\*\*<?|/\*!<?|//!<?|///<?|//)\s?", "", line)
+        line = re.sub(r"\s*\*/$", "", line)
+        line = re.sub(r"^\*\s?", "", line)
+        lines.append(line)
+    return "\n".join(lines).strip()
+
+
+_COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
+
+
+def _tokens(body):
+    """Splits text into ("comment", text) and ("code", text) pieces, in order."""
+    position = 0
+    for match in _COMMENT.finditer(body):
+        if match.start() > position:
+            yield "code", body[position:match.start()]
+        yield "comment", match.group()
+        position = match.end()
+    yield "code", body[position:]
+
+
+def _documented(comment):
+    return comment.startswith(("/**", "/*!", "//!", "///"))
+
+
+def _enum_docs(text, name):
+    """Documentation of an enum and of its constants: ({constant: text}, text)."""
+    if name == "<unnamed>":
+        return {}, ""
+    match = re.search(r"((?:/\*(?:(?!\*/).)*\*/|(?:[ \t]*//[!/][^\n]*\n)+)\s*)?"
+                      r"enum\s+(?:class\s+|struct\s+)?(?:CV_EXPORTS\w*\s+)?" + re.escape(name)
+                      + r"\s*(?::[^{;]*)?\{(.*?)\}\s*;", text, re.S)
+    if not match:
+        return {}, ""
+    leading = match.group(1) or ""
+    enum_doc = _clean(leading) if _documented(leading.strip()) and "@addtogroup" not in leading else ""
+    docs, pending, last = {}, "", None
+    for kind, piece in _tokens(match.group(2)):
+        if kind == "comment":
+            if not _documented(piece):
+                continue
+            if re.match(r"(/\*\*|/\*!|//!|///)<", piece):
+                if last:
+                    docs[last] = (docs.get(last, "") + "\n" + _clean(piece)).strip()
+            else:
+                pending = (pending + "\n" + _clean(piece)).strip()
+        else:
+            for word in re.finditer(r"(?:^|,)\s*([A-Za-z_]\w*)", re.sub(r"\([^()]*\)", "", piece)):
+                last = word.group(1)
+                if pending:
+                    docs[last], pending = pending, ""
+    return docs, enum_doc
+
+
+def _field_docs(text, name):
+    """Documentation of the CV_PROP fields of a class: {field: text}."""
+    match = re.search(r"(?:class|struct)\s+CV_EXPORTS\w*(?:\([^)]*\))?\s+" + re.escape(name)
+                      + r"\b[^;{]*\{(.*?)\n\s*\};", text, re.S)
+    if not match:
+        return {}
+    docs, pending, last = {}, "", []
+    for kind, piece in _tokens(match.group(1)):
+        if kind == "comment":
+            if not _documented(piece):
+                continue
+            if re.match(r"(/\*\*|/\*!|//!|///)<", piece):
+                for field_name in last:
+                    docs[field_name] = (docs.get(field_name, "") + "\n" + _clean(piece)).strip()
+            else:
+                pending = (pending + "\n" + _clean(piece)).strip()
+        elif piece.strip():
+            last = []
+            for line in piece.split(";"):
+                found = re.match(r"\s*CV_PROP(?:_RW)?\s+[\w:<>, ]*?[\s>](\w+(?:\s*,\s*\w+)*)\s*(?:=.*)?$",
+                                 line, re.S)
+                if found:
+                    last = [n.strip() for n in found.group(1).split(",")]
+                    if pending:
+                        docs.update({n: pending for n in last})
+                if line.strip():
+                    pending = ""
+    return docs
