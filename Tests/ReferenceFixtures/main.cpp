@@ -94,6 +94,7 @@ int main(int argc, char **argv) {
   try {
     std::printf("OpenCV %s\n", cv::getVersionString().c_str());
     Fixtures f(argv[1]);
+    regions(f);
     imgproc(f);
     features(f);
     bindings(f);

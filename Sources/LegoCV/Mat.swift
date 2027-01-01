@@ -122,6 +122,24 @@ public struct Mat: @unchecked Sendable {
     try region([rows, cols])
   }
 
+  /// Writes the result of `body` back into this image, like passing `image(rect)` to OpenCV.
+  ///
+  /// The region starts with the current pixels. It can be an `into:` destination, and values
+  /// that escape the closure stay independent. If the closure throws or changes the region's
+  /// size, depth or channel count, the image stays unchanged.
+  public mutating func withMutableRegion<R>(
+    rows: Range<Int>, cols: Range<Int>, _ body: (inout Mat) throws -> R
+  ) throws -> R {
+    var part = try region(rows: rows, cols: cols)
+    let result = try body(&part)
+    try withMutableHandle { image throws(OpenCVError) in
+      try part.withHandle { source throws(OpenCVError) in
+        try unsafe check(lcv_mat_write_region(image, rows.lowerBound, cols.lowerBound, rows.count, cols.count, source))
+      }
+    }
+    return result
+  }
+
   /// Part of a matrix, with one range for every dimension. See ``region(rows:cols:)``.
   public func region(_ ranges: [Range<Int>]) throws(OpenCVError) -> Mat {
     let starts = ranges.map(\.lowerBound)
