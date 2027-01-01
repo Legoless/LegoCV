@@ -21,7 +21,7 @@ import Testing
     try expect(CV.fastNlMeansDenoisingColoredMulti(frames, imgToDenoiseIndex: 1, temporalWindowSize: 3,
                                                    h: 6, hColor: 10, templateWindowSize: 3, searchWindowSize: 7),
                matches: "photo/multiColor")
-    try expect(CV.denoise_TVL1(observations, lambda: 0.75, niters: 8), matches: "photo/tvl1")
+    try expect(CV.denoise_TVL1(observations, lambda: 0.75, iterations: 8), matches: "photo/tvl1")
     #expect(throws: CVError.self) { try CV.fastNlMeansDenoising(source, h: [1, 2]) }
     #expect(throws: CVError.self) {
       try CV.fastNlMeansDenoisingMulti(frames, imgToDenoiseIndex: 0, temporalWindowSize: 3)
@@ -85,7 +85,7 @@ import Testing
     try scissors.buildMap(start)
     #expect(throws: CVError.self) { try scissors.getContour(Point(x: -1, y: 0)) }
     try expect(scissors.getContour(end), matches: "photo/zeroCrossing")
-    try scissors.setEdgeFeatureCannyParameters(18, 63, apertureSize: 3, L2gradient: true).applyImage(src)
+    try scissors.setEdgeFeatureCannyParameters(18, 63, apertureSize: 3, l2Gradient: true).applyImage(src)
     try scissors.buildMap(start)
     try expect(scissors.getContour(end, backward: true), matches: "photo/canny")
 

@@ -387,9 +387,9 @@ lcv_status lcv_video_calcOpticalFlowPyrLK(const lcv_mat *arg_prevImg, const lcv_
   });
 }
 
-lcv_status lcv_video_calcOpticalFlowFarneback(const lcv_mat *arg_prev, const lcv_mat *arg_next, lcv_mat *arg_flow, double arg_pyr_scale, int32_t arg_levels, int32_t arg_winsize, int32_t arg_iterations, int32_t arg_poly_n, double arg_poly_sigma, int32_t arg_flags) noexcept {
+lcv_status lcv_video_calcOpticalFlowFarneback(const lcv_mat *arg_prev, const lcv_mat *arg_next, lcv_mat *arg_flow, double arg_pyr_scale, int32_t arg_levels, int32_t arg_winSize, int32_t arg_iterations, int32_t arg_poly_n, double arg_poly_sigma, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
-    cv::calcOpticalFlowFarneback(lcv::mat(arg_prev), lcv::mat(arg_next), arg_flow->m, arg_pyr_scale, arg_levels, arg_winsize, arg_iterations, arg_poly_n, arg_poly_sigma, arg_flags);
+    cv::calcOpticalFlowFarneback(lcv::mat(arg_prev), lcv::mat(arg_next), arg_flow->m, arg_pyr_scale, arg_levels, arg_winSize, arg_iterations, arg_poly_n, arg_poly_sigma, arg_flags);
   });
 }
 

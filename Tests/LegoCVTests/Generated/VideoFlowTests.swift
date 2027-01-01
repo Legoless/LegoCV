@@ -68,7 +68,7 @@ import Testing
     let a = try fixture("video/first"), b = try fixture("video/second")
     let initial = try fixture("video/initialFlow")
     var flow = initial
-    try CV.calcOpticalFlowFarneback(a, next: b, flow: &flow, pyr_scale: 0.65, levels: 2, winsize: 9,
+    try CV.calcOpticalFlowFarneback(a, next: b, flow: &flow, pyr_scale: 0.65, levels: 2, winSize: 9,
                                     iterations: 3, poly_n: 5, poly_sigma: 1.1, flags: .useInitialFlow)
     // Polynomial expansion and repeated Float interpolation use different SIMD
     // reductions. The maximum measured difference was 2.7e-6 pixels.
@@ -95,7 +95,7 @@ import Testing
     try expect(flow, matches: "video/gaussianFlow", floating)
     var invalid = a
     #expect(throws: CVError.self) {
-      try CV.calcOpticalFlowFarneback(a, next: b, flow: &invalid, pyr_scale: 0.5, levels: 2, winsize: 9,
+      try CV.calcOpticalFlowFarneback(a, next: b, flow: &invalid, pyr_scale: 0.5, levels: 2, winSize: 9,
                                       iterations: 3, poly_n: 5, poly_sigma: 1.1, flags: .useInitialFlow)
     }
   }

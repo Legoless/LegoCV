@@ -247,7 +247,7 @@ extension CV {
   ///   - flow: computed flow image that has the same size as prev and type CV_32FC2.
   ///   - pyr_scale: parameter, specifying the image scale (\<1) to build pyramids for each image; pyr_scale=0.5 means a classical pyramid, where each next layer is twice smaller than the previous one.
   ///   - levels: number of pyramid layers including the initial image; levels=1 means that no extra layers are created and only the original images are used.
-  ///   - winsize: averaging window size; larger values increase the algorithm robustness to image noise and give more chances for fast motion detection, but yield more blurred motion field.
+  ///   - winSize: averaging window size; larger values increase the algorithm robustness to image noise and give more chances for fast motion detection, but yield more blurred motion field.
   ///   - iterations: number of iterations the algorithm does at each pyramid level.
   ///   - poly_n: size of the pixel neighborhood used to find polynomial expansion in each pixel; larger values mean that the image will be approximated with smoother surfaces, yielding more robust algorithm and more blurred motion field, typically poly_n =5 or 7.
   ///   - poly_sigma: standard deviation of the Gaussian that is used to smooth derivatives used as a basis for the polynomial expansion; for poly_n=5, you can set poly_sigma=1.1, for poly_n=7, a good value would be poly_sigma=1.5.
@@ -258,21 +258,21 @@ extension CV {
     flow: inout Mat,
     pyr_scale: Double,
     levels: Int,
-    winsize: Int,
+    winSize: Int,
     iterations: Int,
     poly_n: Int,
     poly_sigma: Double,
     flags: OpticalFlowFlags
   ) throws(CVError) {
     let _arg_levels = try levels.c
-    let _arg_winsize = try winsize.c
+    let _arg_winSize = try winSize.c
     let _arg_iterations = try iterations.c
     let _arg_poly_n = try poly_n.c
     let _arg_flags = try flags.c
     try prev.withHandle { _arg_prev throws(CVError) in
       try next.withHandle { _arg_next throws(CVError) in
         try flow.withMutableHandle { _arg_flow throws(CVError) in
-          try unsafe check(lcv_video_calcOpticalFlowFarneback(_arg_prev, _arg_next, _arg_flow, pyr_scale, _arg_levels, _arg_winsize, _arg_iterations, _arg_poly_n, poly_sigma, _arg_flags))
+          try unsafe check(lcv_video_calcOpticalFlowFarneback(_arg_prev, _arg_next, _arg_flow, pyr_scale, _arg_levels, _arg_winSize, _arg_iterations, _arg_poly_n, poly_sigma, _arg_flags))
         }
       }
     }

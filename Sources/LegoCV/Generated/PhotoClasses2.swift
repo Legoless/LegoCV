@@ -500,11 +500,11 @@ internal import CLegoCV
   }
 
   /// C++: `cv::MergeMertens::setContrastWeight`
-  public func setContrastWeight(_ contrast_weiht: Float) throws(CVError) {
+  public func setContrastWeight(_ contrastWeight: Float) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_photo_MergeMertens_setContrastWeight(_instance, contrast_weiht))
+    try unsafe check(lcv_photo_MergeMertens_setContrastWeight(_instance, contrastWeight))
   }
 
   /// C++: `cv::MergeMertens::getSaturationWeight`

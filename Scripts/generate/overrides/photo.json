@@ -18,6 +18,12 @@
     "cv.ccm.ColorSpace.COLOR_SPACE_REC_2020_RGBL": "linearRec2020Rgb"
   },
   "enums": {"cv.SeamlessCloneFlags": "enum"},
+  "parameter_names": {
+    "cv.ccm.ColorCorrectionModel.correctImage": {"islinear": "isLinear"},
+    "cv.segmentation.IntelligentScissorsMB.setEdgeFeatureCannyParameters": {"L2gradient": "l2Gradient"},
+    "cv.MergeMertens.setContrastWeight": {"contrast_weiht": "contrastWeight"},
+    "cv.denoise_TVL1": {"niters": "iterations"}
+  },
   "arguments": {
     "cv.ccm.ColorCorrectionModel.ColorCorrectionModel": {"constColor": "ccm_ColorCheckerType"},
     "cv.correctChromaticAberration": {"bayer_pattern": "ColorConversionCodes"},

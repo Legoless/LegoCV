@@ -288,13 +288,13 @@ extension CV.detail {
     }
 
     /// C++: `cv::detail::ExposureCompensator::setMatGains`
-    public func setMatGains(_ arg1: [Mat]) throws(CVError) {
+    public func setMatGains(_ gains: [Mat]) throws(CVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try arg1.withArgumentHandles("detail.ExposureCompensator.setMatGains", keeping: .no) { _arg_arg1_items, _arg_arg1_count throws(CVError) in
-        let _arg_arg1 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_arg1_items), count: _arg_arg1_count)
-        try unsafe check(lcv_stitching_detail_ExposureCompensator_setMatGains(_instance, _arg_arg1))
+      try gains.withArgumentHandles("detail.ExposureCompensator.setMatGains", keeping: .no) { _arg_gains_items, _arg_gains_count throws(CVError) in
+        let _arg_gains = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_gains_items), count: _arg_gains_count)
+        try unsafe check(lcv_stitching_detail_ExposureCompensator_setMatGains(_instance, _arg_gains))
       }
     }
 

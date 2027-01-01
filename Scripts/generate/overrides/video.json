@@ -11,6 +11,9 @@
     "cv.Tracker.init": "initialize",
     "cv.detail.TrackerSamplerCSC.MODE": "Mode"
   },
+  "parameter_names": {
+    "cv.calcOpticalFlowFarneback": {"winsize": "winSize"}
+  },
   "// tracker": "MIL samples Haar rectangles of area at least 9 and its default boost classifier always reads 250 features.",
   "checks": {
     "cv.BackgroundSubtractorKNN.setNSamples": ["arg_nN > 0"],

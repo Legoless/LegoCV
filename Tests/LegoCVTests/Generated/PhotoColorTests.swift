@@ -68,7 +68,7 @@ import Testing
     try restored.read(node)
     try stored.release()
     try expect(restored.getColorCorrectionMatrix(), matches: "photo/matrix", fitted)
-    try expect(restored.correctImage(input, islinear: true), matches: "photo/restored")
+    try expect(restored.correctImage(input, isLinear: true), matches: "photo/restored")
     // Loss is evaluated at the same platform-dependent solution as the matrices above.
     try expectNumbers([chart.getLoss(), simple.getLoss(), weighted.getLoss(), restored.getLoss()],
                       "photo/loss", tolerance: fitted.maximum)

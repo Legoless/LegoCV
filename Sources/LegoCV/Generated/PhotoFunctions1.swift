@@ -458,15 +458,15 @@ extension CV {
   /// - Parameters:
   ///   - observations: This array should contain one or more noised versions of the image that is to be restored.
   ///   - lambda: Corresponds to `\lambda` in the formulas above. As it is enlarged, the smooth (blurred) images are treated more favorably than detailed (but maybe more noised) ones. Roughly speaking, as it becomes smaller, the result will be more blur but more sever outliers will be removed.
-  ///   - niters: Number of iterations that the algorithm will run. Of course, as more iterations as better, but it is hard to quantitatively refine this statement, so just use the default and increase it if the results are poor.
+  ///   - iterations: Number of iterations that the algorithm will run. Of course, as more iterations as better, but it is hard to quantitatively refine this statement, so just use the default and increase it if the results are poor.
   /// - Returns: Here the denoised image will be stored. There is no need to do pre-allocation of storage space, as it will be automatically allocated, if necessary.
   public static func denoise_TVL1(
     _ observations: [Mat],
     lambda: Double = 1.0,
-    niters: Int = 30
+    iterations: Int = 30
   ) throws(CVError) -> Mat {
     var _out_result = Mat()
-    try Self.denoise_TVL1(observations, lambda: lambda, niters: niters, into: &_out_result)
+    try Self.denoise_TVL1(observations, lambda: lambda, iterations: iterations, into: &_out_result)
     return _out_result
   }
 
@@ -479,14 +479,14 @@ extension CV {
   public static func denoise_TVL1(
     _ observations: [Mat],
     lambda: Double = 1.0,
-    niters: Int = 30,
+    iterations: Int = 30,
     into result: inout Mat
   ) throws(CVError) {
-    let _arg_niters = try niters.c
+    let _arg_iterations = try iterations.c
     try observations.withHandles { _arg_observations_items, _arg_observations_count throws(CVError) in
       let _arg_observations = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_observations_items), count: _arg_observations_count)
       try result.withOutputHandle { _arg_result throws(CVError) in
-        try unsafe check(lcv_photo_denoise_TVL1(_arg_observations, _arg_result, lambda, _arg_niters))
+        try unsafe check(lcv_photo_denoise_TVL1(_arg_observations, _arg_result, lambda, _arg_iterations))
       }
     }
   }

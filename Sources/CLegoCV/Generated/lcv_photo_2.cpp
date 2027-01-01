@@ -138,9 +138,9 @@ lcv_status lcv_photo_MergeMertens_getContrastWeight(lcv_core_Algorithm *instance
   });
 }
 
-lcv_status lcv_photo_MergeMertens_setContrastWeight(lcv_core_Algorithm *instance, float arg_contrast_weiht) noexcept {
+lcv_status lcv_photo_MergeMertens_setContrastWeight(lcv_core_Algorithm *instance, float arg_contrastWeight) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::MergeMertens>(instance).setContrastWeight(arg_contrast_weiht);
+    lcv::ref<cv::MergeMertens>(instance).setContrastWeight(arg_contrastWeight);
   });
 }
 

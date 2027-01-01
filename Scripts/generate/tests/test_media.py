@@ -193,6 +193,18 @@ class MediaTests(unittest.TestCase):
         change = self.call("photo", "cv.ccm.ColorCorrectionModel.setColorSpace")
         self.assertIn("COLOR_SPACE_REC_2020_RGB", cpp.function(change))
 
+    def test_media_parameter_spelling(self):
+        for module, name, parameter in (
+            ("photo", "cv.ccm.ColorCorrectionModel.correctImage", "isLinear: Bool = false"),
+            ("photo", "cv.segmentation.IntelligentScissorsMB.setEdgeFeatureCannyParameters", "l2Gradient: Bool"),
+            ("photo", "cv.MergeMertens.setContrastWeight", "_ contrastWeight: Float"),
+            ("photo", "cv.denoise_TVL1", "iterations: Int = 30"),
+            ("video", "cv.calcOpticalFlowFarneback", "winSize: Int"),
+            ("stitching", "cv.detail.ExposureCompensator.setMatGains", "_ gains: [Mat]"),
+        ):
+            with self.subTest(name=name):
+                self.assertIn(parameter, swift.functions(self.call(module, name)))
+
     def test_native_value_initializers_also_keep_memberwise_construction(self):
         for name in ("CameraParams", "ImageFeatures", "MatchesInfo"):
             info = self.api.values["cv.detail." + name]

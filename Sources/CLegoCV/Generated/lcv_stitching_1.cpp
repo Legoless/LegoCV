@@ -283,10 +283,10 @@ lcv_status lcv_stitching_detail_ExposureCompensator_getMatGains(lcv_stitching_de
   });
 }
 
-lcv_status lcv_stitching_detail_ExposureCompensator_setMatGains(lcv_stitching_detail_ExposureCompensator *instance, lcv_array arg_arg1) noexcept {
+lcv_status lcv_stitching_detail_ExposureCompensator_setMatGains(lcv_stitching_detail_ExposureCompensator *instance, lcv_array arg_gains) noexcept {
   return lcv::guard([&] {
-    auto value_arg1 = lcv::in<std::vector<cv::Mat>>(arg_arg1);
-    lcv::ref<cv::detail::ExposureCompensator>(instance).setMatGains(value_arg1);
+    auto value_gains = lcv::in<std::vector<cv::Mat>>(arg_gains);
+    lcv::ref<cv::detail::ExposureCompensator>(instance).setMatGains(value_gains);
   });
 }
 

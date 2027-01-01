@@ -433,24 +433,24 @@ extension CV.ccm {
     ///
     /// - Parameters:
     ///   - src: Input 8-bit, 16-bit unsigned or 32-bit float 3-channel image..
-    ///   - islinear: default false.
+    ///   - isLinear: default false.
     /// - Returns: Output image of the same size and datatype as src.
-    public func correctImage(_ src: Mat, islinear: Bool = false) throws(CVError) -> Mat {
+    public func correctImage(_ src: Mat, isLinear: Bool = false) throws(CVError) -> Mat {
       var _out_dst = Mat()
-      try self.correctImage(src, islinear: islinear, into: &_out_dst)
+      try self.correctImage(src, isLinear: isLinear, into: &_out_dst)
       return _out_dst
     }
 
     /// Applies color correction to the input image using a fitted color correction matrix.
     /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::ccm::ColorCorrectionModel::correctImage`
-    public func correctImage(_ src: Mat, islinear: Bool = false, into dst: inout Mat) throws(CVError) {
+    public func correctImage(_ src: Mat, isLinear: Bool = false, into dst: inout Mat) throws(CVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       try src.withArgumentHandle("ccm.ColorCorrectionModel.correctImage", keeping: .no) { _arg_src throws(CVError) in
         try dst.withOutputHandle { _arg_dst throws(CVError) in
-          try unsafe check(lcv_photo_ccm_ColorCorrectionModel_correctImage(_instance, _arg_src, _arg_dst, islinear))
+          try unsafe check(lcv_photo_ccm_ColorCorrectionModel_correctImage(_instance, _arg_src, _arg_dst, isLinear))
         }
       }
     }
@@ -587,13 +587,13 @@ extension CV.segmentation {
       _ threshold1: Double,
       _ threshold2: Double,
       apertureSize: Int = 3,
-      L2gradient: Bool = false
+      l2Gradient: Bool = false
     ) throws(CVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_apertureSize = try apertureSize.c
-      try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_setEdgeFeatureCannyParameters(_instance, threshold1, threshold2, _arg_apertureSize, L2gradient))
+      try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_setEdgeFeatureCannyParameters(_instance, threshold1, threshold2, _arg_apertureSize, l2Gradient))
       return self
     }
 

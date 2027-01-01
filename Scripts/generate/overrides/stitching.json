@@ -27,6 +27,7 @@
     "cv.detail.MatchesInfo.getInliers"
   ],
   "parameter_names": {
+    "cv.detail.ExposureCompensator.setMatGains": {"arg1": "gains"},
     "cv.detail.NoSeamFinder.find": {"arg1": "src", "arg2": "corners", "arg3": "masks"},
     "cv.detail.NoExposureCompensator.apply": {"arg1": "index", "arg2": "corner", "arg3": "image", "arg4": "mask"},
     "cv.PyRotationWarper.setScale": {"arg1": "scale"}
@@ -138,7 +139,7 @@
     "cv.detail.Blender.feed(Mat img, Mat mask, Point tl)": {"img": "borrow", "mask": "borrow"},
     "cv.detail.BundleAdjusterBase.setRefinementMask(Mat mask)": {"mask": "borrow"},
     "cv.detail.ExposureCompensator.apply(int index, Point corner, Mat image, Mat mask)": {"image": "inout", "mask": "borrow"},
-    "cv.detail.ExposureCompensator.setMatGains(vector_Mat arg1)": {"arg1": "borrow"},
+    "cv.detail.ExposureCompensator.setMatGains(vector_Mat arg1)": {"gains": "borrow"},
     "cv.detail.Timelapser.process(Mat img, Mat mask, Point tl)": {"img": "borrow", "mask": "borrow"}
   },
   "modes": {
