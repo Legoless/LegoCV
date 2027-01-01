@@ -179,6 +179,35 @@ import Testing
     }
   }
 
+  @Test func motionJPEGRequiresUnsignedBytes() throws {
+    try withMediaDirectory { directory throws in
+      let file = directory.appendingPathComponent("wrong-depth.avi").path
+      let writer = try VideoWriter(filename: file, apiPreference: .opencvMjpeg, fourcc: mjpeg(),
+                                   fps: 12, frameSize: size)
+      try #require(try writer.isOpened())
+      let input = try Mat(rows: size.height, cols: size.width, channels: 3,
+                          elements: [UInt16](repeating: 0x8080, count: size.width * size.height * 3))
+      #expect(throws: CVError.self) { try writer.write(input) }
+      try writer.release()
+    }
+  }
+
+  @Test func imageSequencesRetainSixteenBitSamples() throws {
+    try withMediaDirectory { directory throws in
+      let file = directory.appendingPathComponent("deep%02d.png").path
+      let writer = try VideoWriter(filename: file, apiPreference: .images, fourcc: 0, fps: 0,
+                                   frameSize: Size(width: 3, height: 2), isColor: false)
+      let samples = try Mat(rows: 2, cols: 3, elements: [UInt16(1), 257, 513, 255, 32768, 65535])
+      try #require(try writer.write(samples))
+      try writer.release()
+      let reader = try VideoCapture(filename: file, apiPreference: .images)
+      let frame = try reader.read()
+      try #require(frame.result)
+      try expect(frame.image, matches: "videoio/deep")
+      try reader.release()
+    }
+  }
+
   @Test func writerSelectionAndInvalidParameters() throws {
     try withMediaDirectory { directory throws in
       let code = try mjpeg()

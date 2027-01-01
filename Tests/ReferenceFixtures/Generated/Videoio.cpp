@@ -137,6 +137,16 @@ void videoio(Fixtures &f) {
   CV_Assert(grayReader.read(decoded));
   f.write("videoio/grayFrame", decoded);
 
+  // The image sequence backend preserves PNG's 16-bit samples.
+  const auto deep = dir.file("deep%02d.png");
+  const Mat samples = Mat_<ushort>({2, 3}, {1, 257, 513, 255, 32768, 65535});
+  VideoWriter deepWriter(deep, CAP_IMAGES, 0, 0, samples.size(), false);
+  CV_Assert(deepWriter.write(samples));
+  deepWriter.release();
+  VideoCapture deepReader(deep, CAP_IMAGES);
+  CV_Assert(deepReader.read(decoded) && norm(decoded, samples, NORM_INF) == 0);
+  f.write("videoio/deep", decoded);
+
   VideoWriter writer(path, CAP_OPENCV_MJPEG, code, 12, size, options), png;
   CV_Assert(writer.isOpened() && png.open(sequence, CAP_IMAGES, 0, 0, size, true));
   text(f, "videoio/writer", writer.getBackendName());

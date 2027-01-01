@@ -53,6 +53,13 @@
     "CAP_PROP_GPHOTO2_PREVIEW": "GPhoto2Property",
     "CAP_PROP_IMAGES_BASE": "ImageSequenceProperty"
   },
+  "// depth": "MJPEG reads unsigned bytes and AVFoundation creates an 8-bit image. Image sequences support other depths.",
+  "checks": {
+    "cv.VideoWriter.write": [
+      "lcv::mat(arg_image).depth() == CV_8U || instance->object->get(cv::CAP_PROP_BACKEND) != cv::CAP_OPENCV_MJPEG",
+      "lcv::mat(arg_image).depth() == CV_8U || instance->object->get(cv::CAP_PROP_BACKEND) != cv::CAP_AVFOUNDATION"
+    ]
+  },
   "mat_inputs": {
     "cv.VideoWriter.write(Mat image)": {"image": "borrow"}
   },
