@@ -163,6 +163,22 @@ import Testing
     }
   }
 
+  @Test func singleChannelWritingRequiresTheColorParameter() throws {
+    try withMediaDirectory { directory throws in
+      let file = directory.appendingPathComponent("mono.avi").path
+      let writer = try VideoWriter()
+      try #require(try writer.open(file, apiPreference: .opencvMjpeg, fourcc: mjpeg(), fps: 12, frameSize: size,
+                                   params: [VideoWriterProperties.isColor.rawValue, 0]))
+      try #require(try writer.write(fixture("videoio/plane")))
+      try writer.release()
+      let reader = try VideoCapture(filename: file, apiPreference: .opencvMjpeg)
+      let frame = try reader.read()
+      try #require(frame.result)
+      try expect(frame.image, matches: "videoio/grayFrame")
+      try reader.release()
+    }
+  }
+
   @Test func writerSelectionAndInvalidParameters() throws {
     try withMediaDirectory { directory throws in
       let code = try mjpeg()
@@ -182,26 +198,32 @@ import Testing
       let filename = "automatic.avi"
       let backend = "CV_MJPEG"
       #endif
-      let movie = directory.appendingPathComponent(filename).path
-      let automatic = try VideoWriter(filename: movie, fourcc: code, fps: 12, frameSize: size)
-      try #require(try automatic.isOpened())
-      #expect(try automatic.getBackendName() == backend)
       let gray = try Mat(rows: 32, cols: 48, channels: 3, elements: [UInt8](repeating: 48, count: 32 * 48 * 3))
-      try #require(try automatic.write(gray))
-      try automatic.release()
-      let reader = try VideoCapture(filename: movie)
-      try #require(try reader.isOpened())
-      #expect(try reader.getBackendName() == backend)
-      let first = try reader.read()
-      try #require(first.result)
-      // Hardware JPEG and the software MJPEG reader can round flat fields one level apart.
-      try expect(first.image, matches: "videoio/automatic", .rounding)
-      try reader.release()
+      func roundTrip(_ output: VideoWriter, _ file: String) throws {
+        try #require(try output.isOpened())
+        #expect(try output.getBackendName() == backend)
+        try #require(try output.write(gray))
+        try output.release()
+        let reader = try VideoCapture(filename: file)
+        try #require(try reader.isOpened())
+        #expect(try reader.getBackendName() == backend)
+        let first = try reader.read()
+        try #require(first.result)
+        // Hardware JPEG and the software MJPEG reader can round flat fields one level apart.
+        try expect(first.image, matches: "videoio/automatic", .rounding)
+        try reader.release()
+      }
+      let movie = directory.appendingPathComponent(filename).path
+      try roundTrip(VideoWriter(filename: movie, fourcc: code, fps: 12, frameSize: size), movie)
       let second = directory.appendingPathComponent("second-" + filename).path
       try #require(try writer.open(second, fourcc: code, fps: 12, frameSize: size))
-      #expect(try writer.getBackendName() == backend)
-      try #require(try writer.write(gray))
-      try writer.release()
+      try roundTrip(writer, second)
+      let options = [VideoWriterProperties.isColor.rawValue, 1]
+      let third = directory.appendingPathComponent("third-" + filename).path
+      try roundTrip(VideoWriter(filename: third, fourcc: code, fps: 12, frameSize: size, params: options), third)
+      let fourth = directory.appendingPathComponent("fourth-" + filename).path
+      try #require(try writer.open(fourth, fourcc: code, fps: 12, frameSize: size, params: options))
+      try roundTrip(writer, fourth)
       #else
       // The mobile AVFoundation writer finishes asynchronously. Use the synchronous
       // MJPEG path above for files and check narrowing before automatic dispatch.

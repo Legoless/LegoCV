@@ -99,14 +99,43 @@ void videoio(Fixtures &f) {
   const Size size(48, 32);
   const std::vector<int> options{VIDEOWRITER_PROP_IS_COLOR, 1};
   const Mat grey(size, CV_8UC3, Scalar::all(48));
+  auto roundTrip = [&](VideoWriter &output, const std::string &filename) {
+    CV_Assert(output.isOpened() && output.write(grey));
+    output.release();
+    VideoCapture reader(filename);
+    Mat decoded;
+    CV_Assert(reader.read(decoded));
+    return decoded;
+  };
   VideoWriter automaticWriter(automatic, code, 12, size);
-  CV_Assert(automaticWriter.isOpened() && automaticWriter.write(grey));
-  automaticWriter.release();
-  VideoCapture automaticReader(automatic);
+  const Mat automaticFrame = roundTrip(automaticWriter, automatic);
+  f.write("videoio/automatic", automaticFrame);
+  const std::string ext = std::filesystem::path(automatic).extension().string();
+  const auto second = dir.file("second" + ext), third = dir.file("third" + ext), fourth = dir.file("fourth" + ext);
+  CV_Assert(automaticWriter.open(second, code, 12, size));
+  CV_Assert(norm(roundTrip(automaticWriter, second), automaticFrame, NORM_INF) == 0);
+  VideoWriter parameterized(third, code, 12, size, options);
+  CV_Assert(norm(roundTrip(parameterized, third), automaticFrame, NORM_INF) == 0);
+  CV_Assert(parameterized.open(fourth, code, 12, size, options));
+  CV_Assert(norm(roundTrip(parameterized, fourth), automaticFrame, NORM_INF) == 0);
+
+  // A dropped isColor parameter would make the MJPEG backend interpret the
+  // one-channel frame as planar YUV and require three times the image height.
+  const auto mono = dir.file("mono.avi");
+  VideoWriter grayWriter;
+  CV_Assert(grayWriter.open(mono, CAP_OPENCV_MJPEG, code, 12, size,
+                            std::vector<int>{VIDEOWRITER_PROP_IS_COLOR, 0}));
+  // OpenCV's mono MJPEG encoder magnifies the deviation from 128 by four.
+  // Keep the block levels in range, away from platform-specific clipping.
+  Mat plane(size, CV_8U, Scalar(116));
+  plane(Rect(8, 8, 16, 8)).setTo(140);
+  f.write("videoio/plane", plane);
+  CV_Assert(grayWriter.write(plane));
+  grayWriter.release();
+  VideoCapture grayReader(mono, CAP_OPENCV_MJPEG);
   Mat decoded;
-  CV_Assert(automaticReader.read(decoded));
-  f.write("videoio/automatic", decoded);
-  automaticReader.release();
+  CV_Assert(grayReader.read(decoded));
+  f.write("videoio/grayFrame", decoded);
 
   VideoWriter writer(path, CAP_OPENCV_MJPEG, code, 12, size, options), png;
   CV_Assert(writer.isOpened() && png.open(sequence, CAP_IMAGES, 0, 0, size, true));
