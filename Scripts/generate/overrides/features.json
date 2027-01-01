@@ -34,6 +34,13 @@
     "THRESHOLD": "Property"
   },
   "modes": {"cv.AffineFeature.getViewParams": {"tilts": "O", "rolls": "O"}},
+  "// mat_layouts": "ANN and FLANN require continuous query rows. LightGlue reshapes both descriptor matrices, including training sets supplied through add.",
+  "mat_layouts": {
+    "cv.ANNIndex.knnSearch": {"query": "contiguous"},
+    "cv.DescriptorMatcher.add": {"descriptors": "contiguous"},
+    "cv.DescriptorMatcher.match": {"queryDescriptors": "contiguous", "trainDescriptors": "contiguous"},
+    "cv.DescriptorMatcher.knnMatch": {"queryDescriptors": "contiguous", "trainDescriptors": "contiguous"}
+  },
   "updates": {"cv.ANNIndex.knnSearch": ["indices", "dists"]},
   "zeroed": {"cv.Feature2D.compute(image, keypoints, descriptors)": ["descriptors"], "cv.Feature2D.detectAndCompute": ["descriptors"]},
   "mat_inputs": {

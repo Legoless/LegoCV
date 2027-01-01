@@ -1,5 +1,7 @@
 #include "Bindings.hpp"
+#include "MediaNetworks.hpp"
 
+#include <opencv2/features.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/objdetect.hpp>
 
@@ -127,6 +129,61 @@ void codes(Fixtures &f) {
                                       double(ok), double(info.size()), double(types.size())});
 }
 
+void descriptors(Fixtures &f) {
+  auto save = [&](const std::string &name, const Ptr<DescriptorMatcher> &matcher, const Mat &a, const Mat &b) {
+    std::vector<DMatch> matches;
+    matcher->match(a, b, matches);
+    std::vector<double> fields;
+    for (const auto &m : matches)
+      fields.insert(fields.end(), {double(m.queryIdx), double(m.trainIdx), double(m.imgIdx), m.distance});
+    numbers(f, "layout/" + name, fields);
+  };
+  for (bool binary : {false, true}) {
+    const std::string name = binary ? "binary" : "float";
+    Mat items(3, 19, binary ? CV_8U : CV_32F), query;
+    items.row(0).setTo(9);
+    items.row(1).setTo(1);
+    items.row(2).setTo(4);
+    flip(items.rowRange(0, 2), query, 0);
+    // Each query differs from its nearest neighbour in the last column.
+    query.col(18).setTo(3);
+    auto index = ANNIndex::create(19, binary ? ANNIndex::DIST_HAMMING : ANNIndex::DIST_EUCLIDEAN);
+    index->addItems(items);
+    index->build(2);
+    Mat indices, distances;
+    index->knnSearch(query, indices, distances, 1);
+    f.write("Generated/layout/" + name + "Indices", indices);
+    f.write("Generated/layout/" + name + "Distances", distances);
+    save(name, BFMatcher::create(binary ? NORM_HAMMING : NORM_L2), query, items);
+    if (!binary) save("flann", FlannBasedMatcher::create(), query, items);
+  }
+
+  // LightGlue reshapes both descriptor matrices to three dimensions. A tiny
+  // network uses the maximum of each 19-element row as the index or score.
+  using namespace network;
+  Bytes graph = message(2, "wide");
+  for (auto input : {"kpts0", "kpts1"}) graph += message(11, tensor(input, {1, 3, 2}));
+  for (auto input : {"desc0", "desc1"}) graph += message(11, tensor(input, {1, 3, 19}));
+  graph += node("Sub", {"kpts0", "kpts1"}, "zero");
+  graph += node("ReduceMax", {"desc0"}, "ids", list("axes", {2}) + attribute("keepdims", 1));
+  graph += node("Add", {"ids", "zero"}, "pairs");
+  graph += node("Flatten", {"pairs"}, "indices", attribute("axis", 2));
+  graph += node("Cast", {"indices"}, "matches0", attribute("to", 7));
+  graph += node("ReduceMax", {"desc1"}, "mscores0", list("axes", {2}) + attribute("keepdims", 0));
+  graph += message(12, tensor("matches0", {3, 2}, 7)) + message(12, tensor("mscores0", {1, 3}));
+  auto bytes = model(graph);
+  f.write("Generated/layout/network", Mat(bytes, true));
+  auto matcher = LightGlueMatcher::create(bytes);
+  const Mat points = Mat_<float>({3, 2}, {0, 1, 1, 2, 2, 0});
+  matcher->setPairInfo(points, points);
+  Mat a = Mat::zeros(3, 19, CV_32F), b = a.clone();
+  for (int i = 0; i < 3; ++i) {
+    a.at<float>(i, 18) = float(i);
+    b.at<float>(i, 18) = 0.75f - i * 0.25f;
+  }
+  save("lightGlue", matcher, a, b);
+}
+
 }  // namespace
 
 void matrixLayouts(Fixtures &f) {
@@ -135,6 +192,7 @@ void matrixLayouts(Fixtures &f) {
   wideRows(f);
   board(f);
   codes(f);
+  descriptors(f);
 }
 
 }  // namespace generated

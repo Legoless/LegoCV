@@ -311,6 +311,8 @@ lcv_status lcv_features_ALIKED_create(lcv_array arg_modelPath, const lcv_feature
 lcv_status lcv_features_DescriptorMatcher_add(lcv_core_Algorithm *instance, lcv_array arg_descriptors) noexcept {
   return lcv::guard([&] {
     auto value_descriptors = lcv::in<std::vector<cv::Mat>>(arg_descriptors);
+    for (auto &image : value_descriptors)
+      if (!image.isContinuous()) image = image.clone();
     lcv::ref<cv::DescriptorMatcher>(instance).add(value_descriptors);
   });
 }
@@ -351,11 +353,13 @@ lcv_status lcv_features_DescriptorMatcher_train(lcv_core_Algorithm *instance) no
 
 lcv_status lcv_features_DescriptorMatcher_match(lcv_core_Algorithm *instance, const lcv_mat *arg_queryDescriptors, const lcv_mat *arg_trainDescriptors, lcv_array *arg_matches, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
-    auto packed_queryDescriptors = lcv::packShortRows(arg_queryDescriptors);
-    auto packed_trainDescriptors = lcv::packShortRows(arg_trainDescriptors);
+    auto value_queryDescriptors = lcv::mat(arg_queryDescriptors);
+    if (!value_queryDescriptors.isContinuous()) value_queryDescriptors = value_queryDescriptors.clone();
+    auto value_trainDescriptors = lcv::mat(arg_trainDescriptors);
+    if (!value_trainDescriptors.isContinuous()) value_trainDescriptors = value_trainDescriptors.clone();
     std::vector<cv::DMatch> value_matches{};
     auto packed_mask = lcv::packShortRows(arg_mask);
-    lcv::ref<cv::DescriptorMatcher>(instance).match(lcv::mat(arg_queryDescriptors), lcv::mat(arg_trainDescriptors), value_matches, lcv::matOrEmpty(arg_mask));
+    lcv::ref<cv::DescriptorMatcher>(instance).match(value_queryDescriptors, value_trainDescriptors, value_matches, lcv::matOrEmpty(arg_mask));
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<cv::DMatch>>(results, value_matches);
     results.commit();
@@ -365,11 +369,13 @@ lcv_status lcv_features_DescriptorMatcher_match(lcv_core_Algorithm *instance, co
 
 lcv_status lcv_features_DescriptorMatcher_knnMatch(lcv_core_Algorithm *instance, const lcv_mat *arg_queryDescriptors, const lcv_mat *arg_trainDescriptors, lcv_array *arg_matches, int32_t arg_k, const lcv_mat *arg_mask, bool arg_compactResult) noexcept {
   return lcv::guard([&] {
-    auto packed_queryDescriptors = lcv::packShortRows(arg_queryDescriptors);
-    auto packed_trainDescriptors = lcv::packShortRows(arg_trainDescriptors);
+    auto value_queryDescriptors = lcv::mat(arg_queryDescriptors);
+    if (!value_queryDescriptors.isContinuous()) value_queryDescriptors = value_queryDescriptors.clone();
+    auto value_trainDescriptors = lcv::mat(arg_trainDescriptors);
+    if (!value_trainDescriptors.isContinuous()) value_trainDescriptors = value_trainDescriptors.clone();
     std::vector<std::vector<cv::DMatch>> value_matches{};
     auto packed_mask = lcv::packShortRows(arg_mask);
-    lcv::ref<cv::DescriptorMatcher>(instance).knnMatch(lcv::mat(arg_queryDescriptors), lcv::mat(arg_trainDescriptors), value_matches, arg_k, lcv::matOrEmpty(arg_mask), arg_compactResult);
+    lcv::ref<cv::DescriptorMatcher>(instance).knnMatch(value_queryDescriptors, value_trainDescriptors, value_matches, arg_k, lcv::matOrEmpty(arg_mask), arg_compactResult);
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<std::vector<cv::DMatch>>>(results, value_matches);
     results.commit();
@@ -393,11 +399,12 @@ lcv_status lcv_features_DescriptorMatcher_radiusMatch(lcv_core_Algorithm *instan
 
 lcv_status lcv_features_DescriptorMatcher_match_2(lcv_core_Algorithm *instance, const lcv_mat *arg_queryDescriptors, lcv_array *arg_matches, lcv_array arg_masks) noexcept {
   return lcv::guard([&] {
-    auto packed_queryDescriptors = lcv::packShortRows(arg_queryDescriptors);
+    auto value_queryDescriptors = lcv::mat(arg_queryDescriptors);
+    if (!value_queryDescriptors.isContinuous()) value_queryDescriptors = value_queryDescriptors.clone();
     std::vector<cv::DMatch> value_matches{};
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
     lcv::packShortRows(value_masks);
-    lcv::ref<cv::DescriptorMatcher>(instance).match(lcv::mat(arg_queryDescriptors), value_matches, value_masks);
+    lcv::ref<cv::DescriptorMatcher>(instance).match(value_queryDescriptors, value_matches, value_masks);
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<cv::DMatch>>(results, value_matches);
     results.commit();
@@ -407,11 +414,12 @@ lcv_status lcv_features_DescriptorMatcher_match_2(lcv_core_Algorithm *instance, 
 
 lcv_status lcv_features_DescriptorMatcher_knnMatch_2(lcv_core_Algorithm *instance, const lcv_mat *arg_queryDescriptors, lcv_array *arg_matches, int32_t arg_k, lcv_array arg_masks, bool arg_compactResult) noexcept {
   return lcv::guard([&] {
-    auto packed_queryDescriptors = lcv::packShortRows(arg_queryDescriptors);
+    auto value_queryDescriptors = lcv::mat(arg_queryDescriptors);
+    if (!value_queryDescriptors.isContinuous()) value_queryDescriptors = value_queryDescriptors.clone();
     std::vector<std::vector<cv::DMatch>> value_matches{};
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
     lcv::packShortRows(value_masks);
-    lcv::ref<cv::DescriptorMatcher>(instance).knnMatch(lcv::mat(arg_queryDescriptors), value_matches, arg_k, value_masks, arg_compactResult);
+    lcv::ref<cv::DescriptorMatcher>(instance).knnMatch(value_queryDescriptors, value_matches, arg_k, value_masks, arg_compactResult);
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<std::vector<cv::DMatch>>>(results, value_matches);
     results.commit();
@@ -645,9 +653,10 @@ lcv_status lcv_features_ANNIndex_build(lcv_features_ANNIndex *instance, int32_t 
 
 lcv_status lcv_features_ANNIndex_knnSearch(lcv_features_ANNIndex *instance, const lcv_mat *arg_query, lcv_mat *arg_indices, lcv_mat *arg_dists, int32_t arg_knn, int32_t arg_search_k) noexcept {
   return lcv::guard([&] {
-    auto packed_query = lcv::packShortRows(arg_query);
+    auto value_query = lcv::mat(arg_query);
+    if (!value_query.isContinuous()) value_query = value_query.clone();
     CV_Assert(lcv::mat(arg_query).cols == instance->dimension);
-    lcv::ref<cv::ANNIndex>(instance).knnSearch(lcv::mat(arg_query), arg_indices->m, arg_dists->m, arg_knn, arg_search_k);
+    lcv::ref<cv::ANNIndex>(instance).knnSearch(value_query, arg_indices->m, arg_dists->m, arg_knn, arg_search_k);
   });
 }
 
