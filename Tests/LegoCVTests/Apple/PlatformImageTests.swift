@@ -5,7 +5,7 @@ import LegoCV
 import Testing
 import UIKit
 
-@MainActor @Suite struct UIImageTests {
+@MainActor @Suite(.checksKeptArguments) struct UIImageTests {
   @Test func orientationsAndScale() throws {
     let cg = try asymmetricImage()
     // In EXIF order, as in the independent expected pixels for CGImage.
@@ -49,7 +49,7 @@ import AppKit
 import LegoCV
 import Testing
 
-@MainActor @Suite struct NSImageTests {
+@MainActor @Suite(.checksKeptArguments) struct NSImageTests {
   @Test func representationAndScale() throws {
     let original = NSImage(cgImage: try asymmetricImage(), size: NSSize(width: 1.5, height: 1))
     let mat = try Mat(copying: original, layout: .rgb)

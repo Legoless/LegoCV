@@ -44,7 +44,7 @@ func expectUpright(_ mat: Mat, orientation: CGImagePropertyOrientation, reds: [U
   #expect(try mat.elements(as: UInt8.self) == reds.flatMap { [0, 0, $0, 255] })
 }
 
-@Suite struct CGImageTests {
+@Suite(.checksKeptArguments) struct CGImageTests {
   @Test(arguments: uprightPixels)
   func orientations(orientation: CGImagePropertyOrientation, reds: [UInt8]) throws {
     let result = try Mat(copying: asymmetricImage(), orientation: orientation)

@@ -6,7 +6,7 @@ import Foundation
 import LegoCV
 import Testing
 
-@Suite struct ImageMemoryTests {
+@Suite(.checksKeptArguments) struct ImageMemoryTests {
   /// Account for every frame independently. Allocator caches and sanitizer quarantine can keep
   /// resident memory high even after the last object and native allocation have been released.
   @Test func fullHDFrames() throws {

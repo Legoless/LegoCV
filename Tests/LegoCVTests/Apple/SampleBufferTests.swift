@@ -9,7 +9,7 @@ private let timing = CMSampleTimingInfo(
   duration: CMTime(value: 1, timescale: 30), presentationTimeStamp: CMTime(value: 42, timescale: 30),
   decodeTimeStamp: .invalid)
 
-@Suite struct SampleBufferTests {
+@Suite(.checksKeptArguments) struct SampleBufferTests {
   @Test func timingAndLayout() throws {
     let rgb = try Mat(rows: 1, cols: 2, channels: 3, elements: [1, 2, 3, 10, 20, 30] as [UInt8])
     let sample = try rgb.sampleBuffer(timing: timing, layout: .rgb)

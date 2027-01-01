@@ -38,7 +38,7 @@ private let cameraCases = [
     lumaRGB: [63, 173, 32], chromaRGB: [102, 240, 42, 26, 240, 118]),
 ]
 
-@Suite struct CameraTests {
+@Suite(.checksKeptArguments) struct CameraTests {
   @Test(arguments: cameraCases)
   func decode(frame: CameraCase) throws {
     let buffer = try frame.buffer()

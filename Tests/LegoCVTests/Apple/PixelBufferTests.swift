@@ -62,7 +62,7 @@ func testPixels(
   }
 }
 
-@Suite struct PixelBufferTests {
+@Suite(.checksKeptArguments) struct PixelBufferTests {
   @Test func paddedBGRAAndSharedWrites() throws {
     let buffer = try testBuffer(kCVPixelFormatType_32BGRA, width: 1, height: 2)
     let native: [UInt8] = [10, 20, 30, 128, 40, 50, 60, 255]
