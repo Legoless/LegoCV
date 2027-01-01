@@ -28,15 +28,15 @@ internal import CLegoCV
   /// (to avoid extra splits/merges)
   ///
   /// C++: `cv::VariationalRefinement::calcUV`
-  public func calcUV(_ I0: Mat, I1: Mat, flow_u: inout Mat, flow_v: inout Mat) throws(CVError) {
+  public func calcUV(_ I0: Mat, I1: Mat, flowU: inout Mat, flowV: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try I0.withArgumentHandle("VariationalRefinement.calcUV", keeping: .no) { _arg_I0 throws(CVError) in
-      try I1.withArgumentHandle("VariationalRefinement.calcUV", keeping: .no) { _arg_I1 throws(CVError) in
-        try flow_u.withMutableHandle { _arg_flow_u throws(CVError) in
-          try flow_v.withMutableHandle { _arg_flow_v throws(CVError) in
-            try unsafe check(lcv_video_VariationalRefinement_calcUV(_instance, _arg_I0, _arg_I1, _arg_flow_u, _arg_flow_v))
+    try I0.withArgumentHandle("VariationalRefinement.calcUV", keeping: .no) { _arg_I0 throws(OpenCVError) in
+      try I1.withArgumentHandle("VariationalRefinement.calcUV", keeping: .no) { _arg_I1 throws(OpenCVError) in
+        try flowU.withMutableHandle { _arg_flowU throws(OpenCVError) in
+          try flowV.withMutableHandle { _arg_flowV throws(OpenCVError) in
+            try unsafe check(lcv_video_VariationalRefinement_calcUV(_instance, _arg_I0, _arg_I1, _arg_flowU, _arg_flowV))
           }
         }
       }
@@ -48,7 +48,7 @@ internal import CLegoCV
   /// See also: setFixedPointIterations
   ///
   /// C++: `cv::VariationalRefinement::getFixedPointIterations`
-  public func getFixedPointIterations() throws(CVError) -> Int {
+  public func getFixedPointIterations() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -60,7 +60,7 @@ internal import CLegoCV
   /// @copybrief getFixedPointIterations @see getFixedPointIterations
   ///
   /// C++: `cv::VariationalRefinement::setFixedPointIterations`
-  public func setFixedPointIterations(_ val: Int) throws(CVError) {
+  public func setFixedPointIterations(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -74,7 +74,7 @@ internal import CLegoCV
   /// See also: setSorIterations
   ///
   /// C++: `cv::VariationalRefinement::getSorIterations`
-  public func getSorIterations() throws(CVError) -> Int {
+  public func getSorIterations() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -86,7 +86,7 @@ internal import CLegoCV
   /// @copybrief getSorIterations @see getSorIterations
   ///
   /// C++: `cv::VariationalRefinement::setSorIterations`
-  public func setSorIterations(_ val: Int) throws(CVError) {
+  public func setSorIterations(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -99,7 +99,7 @@ internal import CLegoCV
   /// See also: setOmega
   ///
   /// C++: `cv::VariationalRefinement::getOmega`
-  public func getOmega() throws(CVError) -> Float {
+  public func getOmega() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -111,7 +111,7 @@ internal import CLegoCV
   /// @copybrief getOmega @see getOmega
   ///
   /// C++: `cv::VariationalRefinement::setOmega`
-  public func setOmega(_ val: Float) throws(CVError) {
+  public func setOmega(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -123,7 +123,7 @@ internal import CLegoCV
   /// See also: setAlpha
   ///
   /// C++: `cv::VariationalRefinement::getAlpha`
-  public func getAlpha() throws(CVError) -> Float {
+  public func getAlpha() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -135,7 +135,7 @@ internal import CLegoCV
   /// @copybrief getAlpha @see getAlpha
   ///
   /// C++: `cv::VariationalRefinement::setAlpha`
-  public func setAlpha(_ val: Float) throws(CVError) {
+  public func setAlpha(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -147,7 +147,7 @@ internal import CLegoCV
   /// See also: setDelta
   ///
   /// C++: `cv::VariationalRefinement::getDelta`
-  public func getDelta() throws(CVError) -> Float {
+  public func getDelta() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -159,7 +159,7 @@ internal import CLegoCV
   /// @copybrief getDelta @see getDelta
   ///
   /// C++: `cv::VariationalRefinement::setDelta`
-  public func setDelta(_ val: Float) throws(CVError) {
+  public func setDelta(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -171,7 +171,7 @@ internal import CLegoCV
   /// See also: setGamma
   ///
   /// C++: `cv::VariationalRefinement::getGamma`
-  public func getGamma() throws(CVError) -> Float {
+  public func getGamma() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -183,7 +183,7 @@ internal import CLegoCV
   /// @copybrief getGamma @see getGamma
   ///
   /// C++: `cv::VariationalRefinement::setGamma`
-  public func setGamma(_ val: Float) throws(CVError) {
+  public func setGamma(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -195,7 +195,7 @@ internal import CLegoCV
   /// See also: setEpsilon
   ///
   /// C++: `cv::VariationalRefinement::getEpsilon`
-  public func getEpsilon() throws(CVError) -> Float {
+  public func getEpsilon() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -207,7 +207,7 @@ internal import CLegoCV
   /// @copybrief getEpsilon @see getEpsilon
   ///
   /// C++: `cv::VariationalRefinement::setEpsilon`
-  public func setEpsilon(_ val: Float) throws(CVError) {
+  public func setEpsilon(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -217,7 +217,7 @@ internal import CLegoCV
   /// Creates an instance of VariationalRefinement
   ///
   /// C++: `cv::VariationalRefinement::create`
-  public static func create() throws(CVError) -> VariationalRefinement {
+  public static func create() throws(OpenCVError) -> VariationalRefinement {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_video_VariationalRefinement_create(&_result))
     return unsafe VariationalRefinement.lift(_result)
@@ -245,7 +245,7 @@ internal import CLegoCV
   /// See also: setFinestScale
   ///
   /// C++: `cv::DISOpticalFlow::getFinestScale`
-  public func getFinestScale() throws(CVError) -> Int {
+  public func getFinestScale() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -257,7 +257,7 @@ internal import CLegoCV
   /// @copybrief getFinestScale @see getFinestScale
   ///
   /// C++: `cv::DISOpticalFlow::setFinestScale`
-  public func setFinestScale(_ val: Int) throws(CVError) {
+  public func setFinestScale(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -271,7 +271,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - val: Coarsest level of the Gaussian pyramid on which the flow is computed. If set to -1, the auto-computed coarsest scale will be used.
-  public func setCoarsestScale(_ val: Int) throws(CVError) {
+  public func setCoarsestScale(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -282,7 +282,7 @@ internal import CLegoCV
   /// Gets the coarsest scale
   ///
   /// C++: `cv::DISOpticalFlow::getCoarsestScale`
-  public func getCoarsestScale() throws(CVError) -> Int {
+  public func getCoarsestScale() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -297,7 +297,7 @@ internal import CLegoCV
   /// See also: setPatchSize
   ///
   /// C++: `cv::DISOpticalFlow::getPatchSize`
-  public func getPatchSize() throws(CVError) -> Int {
+  public func getPatchSize() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -309,7 +309,7 @@ internal import CLegoCV
   /// @copybrief getPatchSize @see getPatchSize
   ///
   /// C++: `cv::DISOpticalFlow::setPatchSize`
-  public func setPatchSize(_ val: Int) throws(CVError) {
+  public func setPatchSize(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -323,7 +323,7 @@ internal import CLegoCV
   /// See also: setPatchStride
   ///
   /// C++: `cv::DISOpticalFlow::getPatchStride`
-  public func getPatchStride() throws(CVError) -> Int {
+  public func getPatchStride() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -335,7 +335,7 @@ internal import CLegoCV
   /// @copybrief getPatchStride @see getPatchStride
   ///
   /// C++: `cv::DISOpticalFlow::setPatchStride`
-  public func setPatchStride(_ val: Int) throws(CVError) {
+  public func setPatchStride(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -349,7 +349,7 @@ internal import CLegoCV
   /// See also: setGradientDescentIterations
   ///
   /// C++: `cv::DISOpticalFlow::getGradientDescentIterations`
-  public func getGradientDescentIterations() throws(CVError) -> Int {
+  public func getGradientDescentIterations() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -361,7 +361,7 @@ internal import CLegoCV
   /// @copybrief getGradientDescentIterations @see getGradientDescentIterations
   ///
   /// C++: `cv::DISOpticalFlow::setGradientDescentIterations`
-  public func setGradientDescentIterations(_ val: Int) throws(CVError) {
+  public func setGradientDescentIterations(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -376,7 +376,7 @@ internal import CLegoCV
   /// See also: setGradientDescentIterations
   ///
   /// C++: `cv::DISOpticalFlow::getVariationalRefinementIterations`
-  public func getVariationalRefinementIterations() throws(CVError) -> Int {
+  public func getVariationalRefinementIterations() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -388,7 +388,7 @@ internal import CLegoCV
   /// @copybrief getGradientDescentIterations @see getGradientDescentIterations
   ///
   /// C++: `cv::DISOpticalFlow::setVariationalRefinementIterations`
-  public func setVariationalRefinementIterations(_ val: Int) throws(CVError) {
+  public func setVariationalRefinementIterations(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -401,7 +401,7 @@ internal import CLegoCV
   /// See also: setVariationalRefinementAlpha
   ///
   /// C++: `cv::DISOpticalFlow::getVariationalRefinementAlpha`
-  public func getVariationalRefinementAlpha() throws(CVError) -> Float {
+  public func getVariationalRefinementAlpha() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -413,7 +413,7 @@ internal import CLegoCV
   /// @copybrief getVariationalRefinementAlpha @see getVariationalRefinementAlpha
   ///
   /// C++: `cv::DISOpticalFlow::setVariationalRefinementAlpha`
-  public func setVariationalRefinementAlpha(_ val: Float) throws(CVError) {
+  public func setVariationalRefinementAlpha(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -425,7 +425,7 @@ internal import CLegoCV
   /// See also: setVariationalRefinementDelta
   ///
   /// C++: `cv::DISOpticalFlow::getVariationalRefinementDelta`
-  public func getVariationalRefinementDelta() throws(CVError) -> Float {
+  public func getVariationalRefinementDelta() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -437,7 +437,7 @@ internal import CLegoCV
   /// @copybrief getVariationalRefinementDelta @see getVariationalRefinementDelta
   ///
   /// C++: `cv::DISOpticalFlow::setVariationalRefinementDelta`
-  public func setVariationalRefinementDelta(_ val: Float) throws(CVError) {
+  public func setVariationalRefinementDelta(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -449,7 +449,7 @@ internal import CLegoCV
   /// See also: setVariationalRefinementGamma
   ///
   /// C++: `cv::DISOpticalFlow::getVariationalRefinementGamma`
-  public func getVariationalRefinementGamma() throws(CVError) -> Float {
+  public func getVariationalRefinementGamma() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -461,7 +461,7 @@ internal import CLegoCV
   /// @copybrief getVariationalRefinementGamma @see getVariationalRefinementGamma
   ///
   /// C++: `cv::DISOpticalFlow::setVariationalRefinementGamma`
-  public func setVariationalRefinementGamma(_ val: Float) throws(CVError) {
+  public func setVariationalRefinementGamma(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -473,7 +473,7 @@ internal import CLegoCV
   /// See also: setVariationalRefinementEpsilon
   ///
   /// C++: `cv::DISOpticalFlow::getVariationalRefinementEpsilon`
-  public func getVariationalRefinementEpsilon() throws(CVError) -> Float {
+  public func getVariationalRefinementEpsilon() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -485,7 +485,7 @@ internal import CLegoCV
   /// @copybrief getVariationalRefinementEpsilon @see getVariationalRefinementEpsilon
   ///
   /// C++: `cv::DISOpticalFlow::setVariationalRefinementEpsilon`
-  public func setVariationalRefinementEpsilon(_ val: Float) throws(CVError) {
+  public func setVariationalRefinementEpsilon(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -500,7 +500,7 @@ internal import CLegoCV
   /// See also: setUseMeanNormalization
   ///
   /// C++: `cv::DISOpticalFlow::getUseMeanNormalization`
-  public func getUseMeanNormalization() throws(CVError) -> Bool {
+  public func getUseMeanNormalization() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -512,7 +512,7 @@ internal import CLegoCV
   /// @copybrief getUseMeanNormalization @see getUseMeanNormalization
   ///
   /// C++: `cv::DISOpticalFlow::setUseMeanNormalization`
-  public func setUseMeanNormalization(_ val: Bool) throws(CVError) {
+  public func setUseMeanNormalization(_ val: Bool) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -527,7 +527,7 @@ internal import CLegoCV
   /// See also: setUseSpatialPropagation
   ///
   /// C++: `cv::DISOpticalFlow::getUseSpatialPropagation`
-  public func getUseSpatialPropagation() throws(CVError) -> Bool {
+  public func getUseSpatialPropagation() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -539,7 +539,7 @@ internal import CLegoCV
   /// @copybrief getUseSpatialPropagation @see getUseSpatialPropagation
   ///
   /// C++: `cv::DISOpticalFlow::setUseSpatialPropagation`
-  public func setUseSpatialPropagation(_ val: Bool) throws(CVError) {
+  public func setUseSpatialPropagation(_ val: Bool) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -552,7 +552,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - preset: one of PRESET_ULTRAFAST, PRESET_FAST and PRESET_MEDIUM
-  public static func create(preset: DISOpticalFlow.Preset = .fast) throws(CVError) -> DISOpticalFlow {
+  public static func create(preset: DISOpticalFlow.Preset = .fast) throws(OpenCVError) -> DISOpticalFlow {
     let _arg_preset = try preset.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_video_DISOpticalFlow_create(_arg_preset, &_result))
@@ -571,7 +571,7 @@ internal import CLegoCV
 @safe public final class SparsePyrLKOpticalFlow: SparseOpticalFlow {
 
   /// C++: `cv::SparsePyrLKOpticalFlow::getWinSize`
-  public func getWinSize() throws(CVError) -> Size {
+  public func getWinSize() throws(OpenCVError) -> Size {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -581,7 +581,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::SparsePyrLKOpticalFlow::setWinSize`
-  public func setWinSize(_ winSize: Size) throws(CVError) {
+  public func setWinSize(_ winSize: Size) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -590,7 +590,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::SparsePyrLKOpticalFlow::getMaxLevel`
-  public func getMaxLevel() throws(CVError) -> Int {
+  public func getMaxLevel() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -600,7 +600,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::SparsePyrLKOpticalFlow::setMaxLevel`
-  public func setMaxLevel(_ maxLevel: Int) throws(CVError) {
+  public func setMaxLevel(_ maxLevel: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -609,7 +609,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::SparsePyrLKOpticalFlow::getTermCriteria`
-  public func getTermCriteria() throws(CVError) -> TermCriteria {
+  public func getTermCriteria() throws(OpenCVError) -> TermCriteria {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -619,7 +619,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::SparsePyrLKOpticalFlow::setTermCriteria`
-  public func setTermCriteria(_ crit: TermCriteria) throws(CVError) {
+  public func setTermCriteria(_ crit: TermCriteria) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -628,7 +628,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::SparsePyrLKOpticalFlow::getFlags`
-  public func getFlags() throws(CVError) -> OpticalFlowFlags {
+  public func getFlags() throws(OpenCVError) -> OpticalFlowFlags {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -638,7 +638,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::SparsePyrLKOpticalFlow::setFlags`
-  public func setFlags(_ flags: OpticalFlowFlags) throws(CVError) {
+  public func setFlags(_ flags: OpticalFlowFlags) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -647,7 +647,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::SparsePyrLKOpticalFlow::getMinEigThreshold`
-  public func getMinEigThreshold() throws(CVError) -> Double {
+  public func getMinEigThreshold() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -657,7 +657,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::SparsePyrLKOpticalFlow::setMinEigThreshold`
-  public func setMinEigThreshold(_ minEigThreshold: Double) throws(CVError) {
+  public func setMinEigThreshold(_ minEigThreshold: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -671,7 +671,7 @@ internal import CLegoCV
     crit: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 30, epsilon: 0.01),
     flags: OpticalFlowFlags = [],
     minEigThreshold: Double = 1e-4
-  ) throws(CVError) -> SparsePyrLKOpticalFlow {
+  ) throws(OpenCVError) -> SparsePyrLKOpticalFlow {
     let _arg_winSize = try winSize.c
     let _arg_maxLevel = try maxLevel.c
     let _arg_crit = try crit.c
@@ -703,12 +703,12 @@ internal import CLegoCV
   /// - Parameters:
   ///   - image: The initial frame
   ///   - boundingBox: The initial bounding box
-  public func `init`(_ image: Mat, boundingBox: Rect) throws(CVError) {
+  public func `init`(_ image: Mat, boundingBox: Rect) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_boundingBox = try boundingBox.c
-    try image.withArgumentHandle("Tracker.init", keeping: .no) { _arg_image throws(CVError) in
+    try image.withArgumentHandle("Tracker.init", keeping: .no) { _arg_image throws(OpenCVError) in
       try unsafe check(lcv_video_Tracker_init(_instance, _arg_image, _arg_boundingBox))
     }
   }
@@ -720,13 +720,13 @@ internal import CLegoCV
   /// - Parameters:
   ///   - image: The current frame
   /// - Returns: `result`: True means that target was located and false means that tracker cannot locate target in current frame. Note, that latter *does not* imply that tracker has failed, maybe target is indeed missing from the frame (say, out of sight). `boundingBox`: The bounding box that represent the new target location, if true was returned, not modified otherwise.
-  public func update(_ image: Mat) throws(CVError) -> (result: Bool, boundingBox: Rect) {
+  public func update(_ image: Mat) throws(OpenCVError) -> (result: Bool, boundingBox: Rect) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _arg_boundingBox = lcv_core_Rect()
     var _result = Bool()
-    return try image.withArgumentHandle("Tracker.update", keeping: .no) { _arg_image throws(CVError) in
+    return try image.withArgumentHandle("Tracker.update", keeping: .no) { _arg_image throws(OpenCVError) in
       try unsafe check(lcv_video_Tracker_update(_instance, _arg_image, &_arg_boundingBox, &_result))
       return (result: _result, boundingBox: Rect.lift(_arg_boundingBox))
     }
@@ -735,7 +735,7 @@ internal import CLegoCV
   /// Return tracking score
   ///
   /// C++: `cv::Tracker::getTrackingScore`
-  public func getTrackingScore() throws(CVError) -> Float {
+  public func getTrackingScore() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -762,7 +762,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - parameters: MIL parameters TrackerMIL::Params
-  public static func create(parameters: TrackerMIL.Params? = nil) throws(CVError) -> TrackerMIL {
+  public static func create(parameters: TrackerMIL.Params? = nil) throws(OpenCVError) -> TrackerMIL {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_parameters = try unsafe _arena.lower(optional: parameters)
@@ -781,12 +781,35 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - parameters: DaSiamRPN parameters TrackerDaSiamRPN::Params
-  public static func create(parameters: TrackerDaSiamRPN.Params? = nil) throws(CVError) -> TrackerDaSiamRPN {
+  public static func create(parameters: TrackerDaSiamRPN.Params? = nil) throws(OpenCVError) -> TrackerDaSiamRPN {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_parameters = try unsafe _arena.lower(optional: parameters)
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_video_TrackerDaSiamRPN_create(_arg_parameters, &_result))
+    return unsafe TrackerDaSiamRPN.lift(_result)
+  }
+
+  /// Constructor
+  ///
+  /// C++: `cv::TrackerDaSiamRPN::create`
+  ///
+  /// - Parameters:
+  ///   - siamRpn: pre-loaded SiamRPN model
+  ///   - kernelCls1: pre-loaded CLS model
+  ///   - kernelR1: pre-loaded R1 model
+  public static func create(
+    _ siamRpn: CV.dnn.Net,
+    kernelCls1: CV.dnn.Net,
+    kernelR1: CV.dnn.Net
+  ) throws(OpenCVError) -> TrackerDaSiamRPN {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_siamRpn = unsafe siamRpn.lower(&_arena)
+    let _arg_kernelCls1 = unsafe kernelCls1.lower(&_arena)
+    let _arg_kernelR1 = unsafe kernelR1.lower(&_arena)
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_video_TrackerDaSiamRPN_create_2(_arg_siamRpn, _arg_kernelCls1, _arg_kernelR1, &_result))
     return unsafe TrackerDaSiamRPN.lift(_result)
   }
 }
@@ -807,12 +830,29 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - parameters: NanoTrack parameters TrackerNano::Params
-  public static func create(parameters: TrackerNano.Params? = nil) throws(CVError) -> TrackerNano {
+  public static func create(parameters: TrackerNano.Params? = nil) throws(OpenCVError) -> TrackerNano {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_parameters = try unsafe _arena.lower(optional: parameters)
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_video_TrackerNano_create(_arg_parameters, &_result))
+    return unsafe TrackerNano.lift(_result)
+  }
+
+  /// Constructor
+  ///
+  /// C++: `cv::TrackerNano::create`
+  ///
+  /// - Parameters:
+  ///   - backbone: pre-loaded backbone model
+  ///   - neckhead: pre-loaded neckhead model
+  public static func create(_ backbone: CV.dnn.Net, neckhead: CV.dnn.Net) throws(OpenCVError) -> TrackerNano {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_backbone = unsafe backbone.lower(&_arena)
+    let _arg_neckhead = unsafe neckhead.lower(&_arena)
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_video_TrackerNano_create_2(_arg_backbone, _arg_neckhead, &_result))
     return unsafe TrackerNano.lift(_result)
   }
 }
@@ -831,12 +871,37 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - parameters: vit tracker parameters TrackerVit::Params
-  public static func create(parameters: TrackerVit.Params? = nil) throws(CVError) -> TrackerVit {
+  public static func create(parameters: TrackerVit.Params? = nil) throws(OpenCVError) -> TrackerVit {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_parameters = try unsafe _arena.lower(optional: parameters)
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_video_TrackerVit_create(_arg_parameters, &_result))
+    return unsafe TrackerVit.lift(_result)
+  }
+
+  /// Constructor
+  ///
+  /// C++: `cv::TrackerVit::create`
+  ///
+  /// - Parameters:
+  ///   - model: pre-loaded DNN model
+  ///   - meanvalue: mean value for image preprocessing
+  ///   - stdvalue: std value for image preprocessing
+  ///   - trackingScoreThreshold: threshold for tracking score
+  public static func create(
+    _ model: CV.dnn.Net,
+    meanvalue: Scalar = Scalar(0.485, 0.456, 0.406),
+    stdvalue: Scalar = Scalar(0.229, 0.224, 0.225),
+    trackingScoreThreshold: Float = 0.20
+  ) throws(OpenCVError) -> TrackerVit {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_model = unsafe model.lower(&_arena)
+    let _arg_meanvalue = try meanvalue.c
+    let _arg_stdvalue = try stdvalue.c
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_video_TrackerVit_create_2(_arg_model, _arg_meanvalue, _arg_stdvalue, trackingScoreThreshold, &_result))
     return unsafe TrackerVit.lift(_result)
   }
 }

@@ -10,7 +10,7 @@ internal import CLegoCV
 
 extension ORB {
   /// C++: `cv::ORB::ScoreType`
-  public enum ScoreType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum ScoreType: OpenCVEnum, Bridged {
     /// `HARRIS_SCORE`
     case harrisScore
     /// `FAST_SCORE`
@@ -38,7 +38,7 @@ extension ORB {
 
 extension FastFeatureDetector {
   /// C++: `cv::FastFeatureDetector::DetectorType`
-  public enum DetectorType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum DetectorType: OpenCVEnum, Bridged {
     /// `TYPE_5_8`
     case type5_8
     /// `TYPE_7_12`
@@ -70,7 +70,7 @@ extension FastFeatureDetector {
 
 extension FastFeatureDetector {
   /// OpenCV constants in `cv::FastFeatureDetector`.
-  public enum Property: OpenCVEnum, Bridged {
+  @nonexhaustive public enum Property: OpenCVEnum, Bridged {
     /// `THRESHOLD`
     case threshold
     /// `NONMAX_SUPPRESSION`
@@ -102,7 +102,7 @@ extension FastFeatureDetector {
 
 extension DescriptorMatcher {
   /// C++: `cv::DescriptorMatcher::MatcherType`
-  public enum MatcherType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum MatcherType: OpenCVEnum, Bridged {
     /// `FLANNBASED`
     case flannbased
     /// `BRUTEFORCE`
@@ -147,7 +147,7 @@ extension DescriptorMatcher {
 /// LightGlue model variant (namespace-scoped like dnn::EngineType)
 ///
 /// C++: `cv::LightGlueType`
-public enum LightGlueType: OpenCVEnum, Bridged {
+@nonexhaustive public enum LightGlueType: OpenCVEnum, Bridged {
   /// ALIKED model: keypoints normalized to [-1, 1]
   /// `LG_ALIKED`
   case aliked
@@ -177,7 +177,7 @@ public enum LightGlueType: OpenCVEnum, Bridged {
 /// Keypoint normalization applied by LightGlueMatcher to pixel coordinates, see LightGlueMatcher::setKeypointNormalization()
 ///
 /// C++: `cv::LightGlueNormalization`
-public enum LightGlueNormalization: OpenCVEnum, Bridged {
+@nonexhaustive public enum LightGlueNormalization: OpenCVEnum, Bridged {
   /// Per-axis mapping implied by the LightGlueType given at creation (default)
   /// `LG_NORM_MODEL`
   case model
@@ -233,7 +233,7 @@ extension ANNIndex {
   /// Metrics used to calculate the distance between two feature vectors.
   ///
   /// C++: `cv::ANNIndex::Distance`
-  public enum Distance: OpenCVEnum, Bridged {
+  @nonexhaustive public enum Distance: OpenCVEnum, Bridged {
     /// `DIST_EUCLIDEAN`
     case euclidean
     /// `DIST_MANHATTAN`

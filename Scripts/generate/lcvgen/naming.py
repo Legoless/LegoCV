@@ -35,6 +35,20 @@ def argument(name):
     return stripped if stripped and not stripped[0].isdigit() else name
 
 
+def parameter(name):
+    """The Swift name of an argument or field: try_use_gpu -> tryUseGpu, Func -> func. Symbols such as
+    K, R or P1 stay, because the formulas in OpenCV's documentation tell R from r."""
+    words = [w for w in name.split("_") if w]
+    if words[0][0].isdigit():
+        return name                 # _3dImage
+    if len(words) == 1 and re.fullmatch(r"[A-Z]\d*", words[0]):
+        return words[0]
+    result = words[0][:1].lower() + words[0][1:]
+    for word in words[1:]:
+        result += ("_" if result[-1].isdigit() and word[0].isdigit() else "") + word[0].upper() + word[1:]
+    return result
+
+
 def _words(name):
     """COLOR_BayerBG2BGR -> ["COLOR", "Bayer", "BG2BGR"]; StsNoMem -> ["Sts", "No", "Mem"]."""
     words = []

@@ -33,7 +33,7 @@ extension CV {
     _ signature2: Mat,
     distType: DistanceTypes,
     cost: Mat? = nil
-  ) throws(CVError) -> (result: Float, flow: Mat) {
+  ) throws(OpenCVError) -> (result: Float, flow: Mat) {
     var _out_flow = Mat()
     let _other = try Self.EMD(signature1, signature2, distType: distType, cost: cost, into: &_out_flow)
     return (result: _other, flow: _out_flow)
@@ -48,13 +48,13 @@ extension CV {
     distType: DistanceTypes,
     cost: Mat? = nil,
     into flow: inout Mat
-  ) throws(CVError) -> Float {
+  ) throws(OpenCVError) -> Float {
     let _arg_distType = try distType.c
     var _result = Float()
-    return try signature1.withHandle { _arg_signature1 throws(CVError) in
-      return try signature2.withHandle { _arg_signature2 throws(CVError) in
-        return try cost.withHandle { _arg_cost throws(CVError) in
-          return try flow.withOutputHandle { _arg_flow throws(CVError) in
+    return try signature1.withHandle { _arg_signature1 throws(OpenCVError) in
+      return try signature2.withHandle { _arg_signature2 throws(OpenCVError) in
+        return try cost.withHandle { _arg_cost throws(OpenCVError) in
+          return try flow.withOutputHandle { _arg_flow throws(OpenCVError) in
             try unsafe check(lcv_imgproc_wrapperEMD(_arg_signature1, _arg_signature2, _arg_distType, _arg_cost, nil, _arg_flow, &_result))
             return _result
           }
@@ -88,7 +88,7 @@ extension CV {
     distType: DistanceTypes,
     cost: Mat? = nil,
     lowerBound: inout Float
-  ) throws(CVError) -> (result: Float, flow: Mat) {
+  ) throws(OpenCVError) -> (result: Float, flow: Mat) {
     var _out_flow = Mat()
     let _other = try Self.EMD(signature1, signature2, distType: distType, cost: cost, lowerBound: &lowerBound, into: &_out_flow)
     return (result: _other, flow: _out_flow)
@@ -104,14 +104,14 @@ extension CV {
     cost: Mat? = nil,
     lowerBound: inout Float,
     into flow: inout Mat
-  ) throws(CVError) -> Float {
+  ) throws(OpenCVError) -> Float {
     let _arg_distType = try distType.c
     var _arg_lowerBound = lowerBound
     var _result = Float()
-    return try signature1.withHandle { _arg_signature1 throws(CVError) in
-      return try signature2.withHandle { _arg_signature2 throws(CVError) in
-        return try cost.withHandle { _arg_cost throws(CVError) in
-          return try flow.withOutputHandle { _arg_flow throws(CVError) in
+    return try signature1.withHandle { _arg_signature1 throws(OpenCVError) in
+      return try signature2.withHandle { _arg_signature2 throws(OpenCVError) in
+        return try cost.withHandle { _arg_cost throws(OpenCVError) in
+          return try flow.withOutputHandle { _arg_flow throws(OpenCVError) in
             try unsafe check(lcv_imgproc_wrapperEMD(_arg_signature1, _arg_signature2, _arg_distType, _arg_cost, &_arg_lowerBound, _arg_flow, &_result))
             lowerBound = _arg_lowerBound
             return _result
@@ -148,9 +148,9 @@ extension CV {
   /// - Parameters:
   ///   - image: Input 8-bit 3-channel image.
   ///   - markers: Input/output 32-bit single-channel image (map) of markers. It should have the same size as image .
-  public static func watershed(_ image: Mat, markers: inout Mat) throws(CVError) {
-    try image.withHandle { _arg_image throws(CVError) in
-      try markers.withMutableHandle { _arg_markers throws(CVError) in
+  public static func watershed(_ image: Mat, markers: inout Mat) throws(OpenCVError) {
+    try image.withHandle { _arg_image throws(OpenCVError) in
+      try markers.withMutableHandle { _arg_markers throws(OpenCVError) in
         try unsafe check(lcv_imgproc_watershed(_arg_image, _arg_markers))
       }
     }
@@ -208,7 +208,7 @@ extension CV {
     sr: Double,
     maxLevel: Int = 1,
     termcrit: TermCriteria = TermCriteria(type: [.maxIter, .eps], maxCount: 5, epsilon: 1)
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.pyrMeanShiftFiltering(src, sp: sp, sr: sr, maxLevel: maxLevel, termcrit: termcrit, into: &_out_dst)
     return _out_dst
@@ -224,11 +224,11 @@ extension CV {
     maxLevel: Int = 1,
     termcrit: TermCriteria = TermCriteria(type: [.maxIter, .eps], maxCount: 5, epsilon: 1),
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_maxLevel = try maxLevel.c
     let _arg_termcrit = try termcrit.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_pyrMeanShiftFiltering(_arg_src, _arg_dst, sp, sr, _arg_maxLevel, _arg_termcrit))
       }
     }
@@ -258,14 +258,14 @@ extension CV {
     fgdModel: inout Mat,
     iterCount: Int,
     mode: GrabCutModes = .eval
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_rect = try rect.c
     let _arg_iterCount = try iterCount.c
     let _arg_mode = try mode.c
-    try img.withHandle { _arg_img throws(CVError) in
-      try mask.withMutableHandle { _arg_mask throws(CVError) in
-        try bgdModel.withMutableHandle { _arg_bgdModel throws(CVError) in
-          try fgdModel.withMutableHandle { _arg_fgdModel throws(CVError) in
+    try img.withHandle { _arg_img throws(OpenCVError) in
+      try mask.withMutableHandle { _arg_mask throws(OpenCVError) in
+        try bgdModel.withMutableHandle { _arg_bgdModel throws(OpenCVError) in
+          try fgdModel.withMutableHandle { _arg_fgdModel throws(OpenCVError) in
             try unsafe check(lcv_imgproc_grabCut(_arg_img, _arg_mask, _arg_rect, _arg_bgdModel, _arg_fgdModel, _arg_iterCount, _arg_mode))
           }
         }
@@ -329,7 +329,7 @@ extension CV {
     distanceType: DistanceTypes,
     maskSize: DistanceTransformMasks,
     labelType: DistanceTransformLabelTypes = .ccomp
-  ) throws(CVError) -> (dst: Mat, labels: Mat) {
+  ) throws(OpenCVError) -> (dst: Mat, labels: Mat) {
     var _out_dst = Mat()
     var _out_labels = Mat()
     try Self.distanceTransformWithLabels(src, distanceType: distanceType, maskSize: maskSize, labelType: labelType, into: &_out_dst, labels: &_out_labels)
@@ -346,13 +346,13 @@ extension CV {
     labelType: DistanceTransformLabelTypes = .ccomp,
     into dst: inout Mat,
     labels: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_distanceType = try distanceType.c
     let _arg_maskSize = try maskSize.c
     let _arg_labelType = try labelType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
-        try labels.withOutputHandle { _arg_labels throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try labels.withOutputHandle { _arg_labels throws(OpenCVError) in
           try unsafe check(lcv_imgproc_distanceTransform(_arg_src, _arg_dst, _arg_labels, _arg_distanceType, _arg_maskSize, _arg_labelType))
         }
       }
@@ -374,7 +374,7 @@ extension CV {
     distanceType: DistanceTypes,
     maskSize: DistanceTransformMasks,
     dstType: Mat.Depth = .float32
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.distanceTransform(src, distanceType: distanceType, maskSize: maskSize, dstType: dstType, into: &_out_dst)
     return _out_dst
@@ -388,12 +388,12 @@ extension CV {
     maskSize: DistanceTransformMasks,
     dstType: Mat.Depth = .float32,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_distanceType = try distanceType.c
     let _arg_maskSize = try maskSize.c
     let _arg_dstType = dstType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_distanceTransform_2(_arg_src, _arg_dst, _arg_distanceType, _arg_maskSize, _arg_dstType))
       }
     }
@@ -479,7 +479,7 @@ extension CV {
     loDiff: Scalar = Scalar(),
     upDiff: Scalar = Scalar(),
     flags: FloodFillFlags? = nil
-  ) throws(CVError) -> (result: Int, rect: Rect) {
+  ) throws(OpenCVError) -> (result: Int, rect: Rect) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_seedPoint = try seedPoint.c
@@ -489,8 +489,8 @@ extension CV {
     let _arg_upDiff = try upDiff.c
     let _arg_flags = try unsafe _arena.lower(optional: flags)
     var _result = Int32()
-    return try image.withMutableHandle { _arg_image throws(CVError) in
-      return try mask.withMutableHandle { _arg_mask throws(CVError) in
+    return try image.withMutableHandle { _arg_image throws(OpenCVError) in
+      return try mask.withMutableHandle { _arg_mask throws(OpenCVError) in
         try unsafe check(lcv_imgproc_floodFill(_arg_image, _arg_mask, _arg_seedPoint, _arg_newVal, &_arg_rect, _arg_loDiff, _arg_upDiff, _arg_flags, &_result))
         return (result: Int(_result), rect: Rect.lift(_arg_rect))
       }
@@ -502,7 +502,7 @@ extension CV {
   /// variant without `mask` parameter
   ///
   /// C++: `cv::blendLinear`
-  public static func blendLinear(_ src1: Mat, _ src2: Mat, weights1: Mat, weights2: Mat) throws(CVError) -> Mat {
+  public static func blendLinear(_ src1: Mat, _ src2: Mat, weights1: Mat, weights2: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.blendLinear(src1, src2, weights1: weights1, weights2: weights2, into: &_out_dst)
     return _out_dst
@@ -517,12 +517,12 @@ extension CV {
     weights1: Mat,
     weights2: Mat,
     into dst: inout Mat
-  ) throws(CVError) {
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try src2.withHandle { _arg_src2 throws(CVError) in
-        try weights1.withHandle { _arg_weights1 throws(CVError) in
-          try weights2.withHandle { _arg_weights2 throws(CVError) in
-            try dst.withOutputHandle { _arg_dst throws(CVError) in
+  ) throws(OpenCVError) {
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try weights1.withHandle { _arg_weights1 throws(OpenCVError) in
+          try weights2.withHandle { _arg_weights2 throws(OpenCVError) in
+            try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
               try unsafe check(lcv_imgproc_blendLinear(_arg_src1, _arg_src2, _arg_weights1, _arg_weights2, _arg_dst))
             }
           }
@@ -574,7 +574,7 @@ extension CV {
     background: Mat,
     op: AlphaCompositeOperations = .over,
     premultiplied: Bool = false
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.alphaComposite(overlay, background: background, op: op, premultiplied: premultiplied, into: &_out_dst)
     return _out_dst
@@ -589,11 +589,11 @@ extension CV {
     op: AlphaCompositeOperations = .over,
     premultiplied: Bool = false,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_op = try op.c
-    try overlay.withHandle { _arg_overlay throws(CVError) in
-      try background.withHandle { _arg_background throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try overlay.withHandle { _arg_overlay throws(OpenCVError) in
+      try background.withHandle { _arg_background throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_alphaComposite(_arg_overlay, _arg_background, _arg_dst, _arg_op, premultiplied))
         }
       }
@@ -652,7 +652,7 @@ extension CV {
     code: ColorConversionCodes,
     dstCn: Int = 0,
     hint: AlgorithmHint = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.cvtColor(src, code: code, dstCn: dstCn, hint: hint, into: &_out_dst)
     return _out_dst
@@ -667,12 +667,12 @@ extension CV {
     dstCn: Int = 0,
     hint: AlgorithmHint = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_code = try code.c
     let _arg_dstCn = try dstCn.c
     let _arg_hint = try hint.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_cvtColor(_arg_src, _arg_dst, _arg_code, _arg_dstCn, _arg_hint))
       }
     }
@@ -698,7 +698,7 @@ extension CV {
     _ src2: Mat,
     code: ColorConversionCodes,
     hint: AlgorithmHint = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.cvtColorTwoPlane(src1, src2, code: code, hint: hint, into: &_out_dst)
     return _out_dst
@@ -714,12 +714,12 @@ extension CV {
     code: ColorConversionCodes,
     hint: AlgorithmHint = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_code = try code.c
     let _arg_hint = try hint.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try src2.withHandle { _arg_src2 throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_cvtColorTwoPlane(_arg_src1, _arg_src2, _arg_dst, _arg_code, _arg_hint))
         }
       }
@@ -761,7 +761,7 @@ extension CV {
   ///   - code: Color space conversion code (see the description below).
   ///   - dstCn: number of channels in the destination image; if the parameter is 0, the number of the channels is derived automatically from src and code.
   /// - Returns: output image of the same size and depth as src.
-  public static func demosaicing(_ src: Mat, code: Int, dstCn: Int = 0) throws(CVError) -> Mat {
+  public static func demosaicing(_ src: Mat, code: ColorConversionCodes, dstCn: Int = 0) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.demosaicing(src, code: code, dstCn: dstCn, into: &_out_dst)
     return _out_dst
@@ -770,11 +770,16 @@ extension CV {
   /// main function for all demosaicing processes
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::demosaicing`
-  public static func demosaicing(_ src: Mat, code: Int, dstCn: Int = 0, into dst: inout Mat) throws(CVError) {
+  public static func demosaicing(
+    _ src: Mat,
+    code: ColorConversionCodes,
+    dstCn: Int = 0,
+    into dst: inout Mat
+  ) throws(OpenCVError) {
     let _arg_code = try code.c
     let _arg_dstCn = try dstCn.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_demosaicing(_arg_src, _arg_dst, _arg_code, _arg_dstCn))
       }
     }
@@ -810,7 +815,7 @@ extension CV {
     templ: Mat,
     method: TemplateMatchModes,
     mask: Mat? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.matchTemplate(image, templ: templ, method: method, mask: mask, into: &_out_result)
     return _out_result
@@ -825,12 +830,12 @@ extension CV {
     method: TemplateMatchModes,
     mask: Mat? = nil,
     into result: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_method = try method.c
-    try image.withHandle { _arg_image throws(CVError) in
-      try templ.withHandle { _arg_templ throws(CVError) in
-        try mask.withHandle { _arg_mask throws(CVError) in
-          try result.withOutputHandle { _arg_result throws(CVError) in
+    try image.withHandle { _arg_image throws(OpenCVError) in
+      try templ.withHandle { _arg_templ throws(OpenCVError) in
+        try mask.withHandle { _arg_mask throws(OpenCVError) in
+          try result.withOutputHandle { _arg_result throws(OpenCVError) in
             try unsafe check(lcv_imgproc_matchTemplate(_arg_image, _arg_templ, _arg_result, _arg_method, _arg_mask))
           }
         }
@@ -865,7 +870,7 @@ extension CV {
     connectivity: Int,
     ltype: Mat.Depth,
     ccltype: ConnectedComponentsAlgorithmsTypes
-  ) throws(CVError) -> (result: Int, labels: Mat) {
+  ) throws(OpenCVError) -> (result: Int, labels: Mat) {
     var _out_labels = Mat()
     let _other = try Self.connectedComponents(image, connectivity: connectivity, ltype: ltype, ccltype: ccltype, into: &_out_labels)
     return (result: _other, labels: _out_labels)
@@ -880,13 +885,13 @@ extension CV {
     ltype: Mat.Depth,
     ccltype: ConnectedComponentsAlgorithmsTypes,
     into labels: inout Mat
-  ) throws(CVError) -> Int {
+  ) throws(OpenCVError) -> Int {
     let _arg_connectivity = try connectivity.c
     let _arg_ltype = ltype.c
     let _arg_ccltype = try ccltype.c
     var _result = Int32()
-    return try image.withHandle { _arg_image throws(CVError) in
-      return try labels.withOutputHandle { _arg_labels throws(CVError) in
+    return try image.withHandle { _arg_image throws(OpenCVError) in
+      return try labels.withOutputHandle { _arg_labels throws(OpenCVError) in
         try unsafe check(lcv_imgproc_connectedComponents(_arg_image, _arg_labels, _arg_connectivity, _arg_ltype, _arg_ccltype, &_result))
         return Int(_result)
       }

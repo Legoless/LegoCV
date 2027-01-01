@@ -123,7 +123,7 @@ public struct NormTypes: OpenCVOptions, Bridged {
 /// comparison types
 ///
 /// C++: `cv::CmpTypes`
-public enum CmpTypes: OpenCVEnum, Bridged {
+@nonexhaustive public enum CmpTypes: OpenCVEnum, Bridged {
   /// src1 is equal to src2.
   /// `CMP_EQ`
   case eq
@@ -342,7 +342,7 @@ extension CV.Error {
   /// error codes
   ///
   /// C++: `cv::Error::Code`
-  public enum Code: OpenCVEnum, Bridged {
+  @nonexhaustive public enum Code: OpenCVEnum, Bridged {
     /// everything is ok
     /// `StsOk`
     case stsOk
@@ -631,7 +631,7 @@ extension CV.Error {
 /// See also: Image2BlobParams
 ///
 /// C++: `cv::DataLayout`
-public enum DataLayout: OpenCVEnum, Bridged {
+@nonexhaustive public enum DataLayout: OpenCVEnum, Bridged {
   /// `DATA_LAYOUT_UNKNOWN`, `DNN_LAYOUT_UNKNOWN`
   case unknown
   /// OpenCV data layout for 2D data.
@@ -750,7 +750,7 @@ extension CV.ocl.Device {
 
 extension CV.ocl.Device {
   /// OpenCV constants in `cv::ocl::Device`.
-  public enum CacheType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum CacheType: OpenCVEnum, Bridged {
     /// `NO_CACHE`
     case noCache
     /// `READ_ONLY_CACHE`
@@ -782,7 +782,7 @@ extension CV.ocl.Device {
 
 extension CV.ocl.Device {
   /// OpenCV constants in `cv::ocl::Device`.
-  public enum LocalMemoryType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum LocalMemoryType: OpenCVEnum, Bridged {
     /// `NO_LOCAL_MEM`
     case noLocalMem
     /// `LOCAL_IS_LOCAL`
@@ -814,7 +814,7 @@ extension CV.ocl.Device {
 
 extension CV.ocl.Device {
   /// OpenCV constants in `cv::ocl::Device`.
-  public enum Vendor: OpenCVEnum, Bridged {
+  @nonexhaustive public enum Vendor: OpenCVEnum, Bridged {
     /// `UNKNOWN_VENDOR`
     case unknownVendor
     /// `VENDOR_AMD`
@@ -851,7 +851,7 @@ extension CV.ocl.Device {
 /// return codes for cv::solveLP() function
 ///
 /// C++: `cv::SolveLPResult`
-public enum SolveLPResult: OpenCVEnum, Bridged {
+@nonexhaustive public enum SolveLPResult: OpenCVEnum, Bridged {
   /// problem is feasible, but solver lost solution due to floating-point arithmetic errors
   /// `SOLVELP_LOST`
   case lost

@@ -28,7 +28,7 @@ extension CV.ccm {
     static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
     /// C++: `cv::ccm::ColorCorrectionModel::ColorCorrectionModel`
-    public convenience init() throws(CVError) {
+    public convenience init() throws(OpenCVError) {
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_photo_ccm_ColorCorrectionModel_new(&_result))
       unsafe self.init(adopting: _result!)
@@ -46,10 +46,10 @@ extension CV.ccm {
     /// - Parameters:
     ///   - src: detected colors of ColorChecker patches; the color type is RGB not BGR, and the color values are in [0, 1];
     ///   - constColor: the Built-in color card
-    public convenience init(src: Mat, constColor: Int) throws(CVError) {
+    public convenience init(src: Mat, constColor: Int) throws(OpenCVError) {
       let _arg_constColor = try constColor.c
       var _result = unsafe OpaquePointer?.none
-      try src.withArgumentHandle("ccm.ColorCorrectionModel.ColorCorrectionModel", keeping: .writing) { _arg_src throws(CVError) in
+      try src.withArgumentHandle("ccm.ColorCorrectionModel.ColorCorrectionModel", keeping: .writing) { _arg_src throws(OpenCVError) in
         try unsafe check(lcv_photo_ccm_ColorCorrectionModel_new_2(_arg_src, _arg_constColor, &_result))
       }
       unsafe self.init(adopting: _result!)
@@ -63,11 +63,11 @@ extension CV.ccm {
     ///   - src: detected colors of ColorChecker patches; the color type is RGB not BGR, and the color values are in [0, 1];
     ///   - colors: the reference color values, the color values are in [0, 1].
     ///   - refColorSpace: the corresponding color space If the color type is some RGB, the format is RGB not BGR;
-    public convenience init(src: Mat, colors: Mat, refColorSpace: CV.ccm.ColorSpace) throws(CVError) {
+    public convenience init(src: Mat, colors: Mat, refColorSpace: CV.ccm.ColorSpace) throws(OpenCVError) {
       let _arg_refColorSpace = try refColorSpace.c
       var _result = unsafe OpaquePointer?.none
-      try src.withArgumentHandle("ccm.ColorCorrectionModel.ColorCorrectionModel", keeping: .writing) { _arg_src throws(CVError) in
-        try colors.withArgumentHandle("ccm.ColorCorrectionModel.ColorCorrectionModel", keeping: .writing) { _arg_colors throws(CVError) in
+      try src.withArgumentHandle("ccm.ColorCorrectionModel.ColorCorrectionModel", keeping: .writing) { _arg_src throws(OpenCVError) in
+        try colors.withArgumentHandle("ccm.ColorCorrectionModel.ColorCorrectionModel", keeping: .writing) { _arg_colors throws(OpenCVError) in
           try unsafe check(lcv_photo_ccm_ColorCorrectionModel_new_3(_arg_src, _arg_colors, _arg_refColorSpace, &_result))
         }
       }
@@ -88,12 +88,12 @@ extension CV.ccm {
       colors: Mat,
       refColorSpace: CV.ccm.ColorSpace,
       coloredPatchesMask: Mat
-    ) throws(CVError) {
+    ) throws(OpenCVError) {
       let _arg_refColorSpace = try refColorSpace.c
       var _result = unsafe OpaquePointer?.none
-      try src.withArgumentHandle("ccm.ColorCorrectionModel.ColorCorrectionModel", keeping: .writing) { _arg_src throws(CVError) in
-        try colors.withArgumentHandle("ccm.ColorCorrectionModel.ColorCorrectionModel", keeping: .writing) { _arg_colors throws(CVError) in
-          try coloredPatchesMask.withArgumentHandle("ccm.ColorCorrectionModel.ColorCorrectionModel", keeping: .writing) { _arg_coloredPatchesMask throws(CVError) in
+      try src.withArgumentHandle("ccm.ColorCorrectionModel.ColorCorrectionModel", keeping: .writing) { _arg_src throws(OpenCVError) in
+        try colors.withArgumentHandle("ccm.ColorCorrectionModel.ColorCorrectionModel", keeping: .writing) { _arg_colors throws(OpenCVError) in
+          try coloredPatchesMask.withArgumentHandle("ccm.ColorCorrectionModel.ColorCorrectionModel", keeping: .writing) { _arg_coloredPatchesMask throws(OpenCVError) in
             try unsafe check(lcv_photo_ccm_ColorCorrectionModel_new_4(_arg_src, _arg_colors, _arg_refColorSpace, _arg_coloredPatchesMask, &_result))
           }
         }
@@ -118,7 +118,7 @@ extension CV.ccm {
     ///
     /// - Parameters:
     ///   - cs: the absolute color space that detected colors convert to; default: `COLOR_SPACE_SRGB`
-    public func setColorSpace(_ cs: CV.ccm.ColorSpace) throws(CVError) {
+    public func setColorSpace(_ cs: CV.ccm.ColorSpace) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -132,7 +132,7 @@ extension CV.ccm {
     ///
     /// - Parameters:
     ///   - ccmType: the shape of color correction matrix(CCM); default: `CCM_LINEAR`
-    public func setCcmType(_ ccmType: CV.ccm.CcmType) throws(CVError) {
+    public func setCcmType(_ ccmType: CV.ccm.CcmType) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -146,7 +146,7 @@ extension CV.ccm {
     ///
     /// - Parameters:
     ///   - distance: the type of color distance; default: `DISTANCE_CIE2000`
-    public func setDistance(_ distance: CV.ccm.DistanceType) throws(CVError) {
+    public func setDistance(_ distance: CV.ccm.DistanceType) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -160,7 +160,7 @@ extension CV.ccm {
     ///
     /// - Parameters:
     ///   - linearizationType: the method of linearization; default: `LINEARIZATION_GAMMA`
-    public func setLinearization(_ linearizationType: CV.ccm.LinearizationType) throws(CVError) {
+    public func setLinearization(_ linearizationType: CV.ccm.LinearizationType) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -176,7 +176,7 @@ extension CV.ccm {
     ///
     /// - Parameters:
     ///   - gamma: the gamma value of gamma correction; default: 2.2;
-    public func setLinearizationGamma(_ gamma: Double) throws(CVError) {
+    public func setLinearizationGamma(_ gamma: Double) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -195,7 +195,7 @@ extension CV.ccm {
     ///
     /// - Parameters:
     ///   - deg: the degree of linearization polynomial default: 3
-    public func setLinearizationDegree(_ deg: Int) throws(CVError) {
+    public func setLinearizationDegree(_ deg: Int) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -212,7 +212,7 @@ extension CV.ccm {
     /// - Parameters:
     ///   - lower: the lower threshold to determine saturation; default: 0;
     ///   - upper: the upper threshold to determine saturation; default: 0
-    public func setSaturatedThreshold(_ lower: Double, upper: Double) throws(CVError) {
+    public func setSaturatedThreshold(_ lower: Double, upper: Double) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -225,11 +225,11 @@ extension CV.ccm {
     ///
     /// - Parameters:
     ///   - weightsList: the list of weight of each color; default: empty array
-    public func setWeightsList(_ weightsList: Mat) throws(CVError) {
+    public func setWeightsList(_ weightsList: Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try weightsList.withArgumentHandle("ccm.ColorCorrectionModel.setWeightsList", keeping: .writing) { _arg_weightsList throws(CVError) in
+      try weightsList.withArgumentHandle("ccm.ColorCorrectionModel.setWeightsList", keeping: .writing) { _arg_weightsList throws(OpenCVError) in
         try unsafe check(lcv_photo_ccm_ColorCorrectionModel_setWeightsList(_instance, _arg_weightsList))
       }
     }
@@ -240,7 +240,7 @@ extension CV.ccm {
     ///
     /// - Parameters:
     ///   - weightsCoeff: the exponent number of L* component of the reference color in CIE Lab color space; default: 0
-    public func setWeightCoeff(_ weightsCoeff: Double) throws(CVError) {
+    public func setWeightCoeff(_ weightsCoeff: Double) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -253,7 +253,7 @@ extension CV.ccm {
     ///
     /// - Parameters:
     ///   - initialMethodType: the method of calculating CCM initial value; default: INITIAL_METHOD_LEAST_SQUARE
-    public func setInitialMethod(_ initialMethodType: CV.ccm.InitialMethodType) throws(CVError) {
+    public func setInitialMethod(_ initialMethodType: CV.ccm.InitialMethodType) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -267,7 +267,7 @@ extension CV.ccm {
     ///
     /// - Parameters:
     ///   - maxCount: used in MinProblemSolver-DownhillSolver; Terminal criteria to the algorithm; default: 5000;
-    public func setMaxCount(_ maxCount: Int) throws(CVError) {
+    public func setMaxCount(_ maxCount: Int) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -281,7 +281,7 @@ extension CV.ccm {
     ///
     /// - Parameters:
     ///   - epsilon: used in MinProblemSolver-DownhillSolver; Terminal criteria to the algorithm; default: 1e-4;
-    public func setEpsilon(_ epsilon: Double) throws(CVError) {
+    public func setEpsilon(_ epsilon: Double) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -294,7 +294,7 @@ extension CV.ccm {
     ///
     /// - Parameters:
     ///   - rgb: If true, the model expects input images in RGB format. If false, input is assumed to be in BGR (default).
-    public func setRGB(_ rgb: Bool) throws(CVError) {
+    public func setRGB(_ rgb: Bool) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -304,7 +304,7 @@ extension CV.ccm {
     /// make color correction
     ///
     /// C++: `cv::ccm::ColorCorrectionModel::compute`
-    public func compute() throws(CVError) -> Mat {
+    public func compute() throws(OpenCVError) -> Mat {
       var _out_result = Mat()
       try self.compute(into: &_out_result)
       return _out_result
@@ -313,17 +313,17 @@ extension CV.ccm {
     /// make color correction
     /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::ccm::ColorCorrectionModel::compute`
-    public func compute(into result: inout Mat) throws(CVError) {
+    public func compute(into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try result.withOutputHandle { _result throws(CVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_photo_ccm_ColorCorrectionModel_compute(_instance, _result))
       }
     }
 
     /// C++: `cv::ccm::ColorCorrectionModel::getColorCorrectionMatrix`
-    public func getColorCorrectionMatrix() throws(CVError) -> Mat {
+    public func getColorCorrectionMatrix() throws(OpenCVError) -> Mat {
       var _out_result = Mat()
       try self.getColorCorrectionMatrix(into: &_out_result)
       return _out_result
@@ -331,17 +331,17 @@ extension CV.ccm {
 
     /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::ccm::ColorCorrectionModel::getColorCorrectionMatrix`
-    public func getColorCorrectionMatrix(into result: inout Mat) throws(CVError) {
+    public func getColorCorrectionMatrix(into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try result.withOutputHandle { _result throws(CVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_photo_ccm_ColorCorrectionModel_getColorCorrectionMatrix(_instance, _result))
       }
     }
 
     /// C++: `cv::ccm::ColorCorrectionModel::getLoss`
-    public func getLoss() throws(CVError) -> Double {
+    public func getLoss() throws(OpenCVError) -> Double {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -351,7 +351,7 @@ extension CV.ccm {
     }
 
     /// C++: `cv::ccm::ColorCorrectionModel::getSrcLinearRGB`
-    public func getSrcLinearRGB() throws(CVError) -> Mat {
+    public func getSrcLinearRGB() throws(OpenCVError) -> Mat {
       var _out_result = Mat()
       try self.getSrcLinearRGB(into: &_out_result)
       return _out_result
@@ -359,17 +359,17 @@ extension CV.ccm {
 
     /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::ccm::ColorCorrectionModel::getSrcLinearRGB`
-    public func getSrcLinearRGB(into result: inout Mat) throws(CVError) {
+    public func getSrcLinearRGB(into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try result.withOutputHandle { _result throws(CVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_photo_ccm_ColorCorrectionModel_getSrcLinearRGB(_instance, _result))
       }
     }
 
     /// C++: `cv::ccm::ColorCorrectionModel::getRefLinearRGB`
-    public func getRefLinearRGB() throws(CVError) -> Mat {
+    public func getRefLinearRGB() throws(OpenCVError) -> Mat {
       var _out_result = Mat()
       try self.getRefLinearRGB(into: &_out_result)
       return _out_result
@@ -377,17 +377,17 @@ extension CV.ccm {
 
     /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::ccm::ColorCorrectionModel::getRefLinearRGB`
-    public func getRefLinearRGB(into result: inout Mat) throws(CVError) {
+    public func getRefLinearRGB(into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try result.withOutputHandle { _result throws(CVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_photo_ccm_ColorCorrectionModel_getRefLinearRGB(_instance, _result))
       }
     }
 
     /// C++: `cv::ccm::ColorCorrectionModel::getMask`
-    public func getMask() throws(CVError) -> Mat {
+    public func getMask() throws(OpenCVError) -> Mat {
       var _out_result = Mat()
       try self.getMask(into: &_out_result)
       return _out_result
@@ -395,17 +395,17 @@ extension CV.ccm {
 
     /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::ccm::ColorCorrectionModel::getMask`
-    public func getMask(into result: inout Mat) throws(CVError) {
+    public func getMask(into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try result.withOutputHandle { _result throws(CVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_photo_ccm_ColorCorrectionModel_getMask(_instance, _result))
       }
     }
 
     /// C++: `cv::ccm::ColorCorrectionModel::getWeights`
-    public func getWeights() throws(CVError) -> Mat {
+    public func getWeights() throws(OpenCVError) -> Mat {
       var _out_result = Mat()
       try self.getWeights(into: &_out_result)
       return _out_result
@@ -413,11 +413,11 @@ extension CV.ccm {
 
     /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::ccm::ColorCorrectionModel::getWeights`
-    public func getWeights(into result: inout Mat) throws(CVError) {
+    public func getWeights(into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try result.withOutputHandle { _result throws(CVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_photo_ccm_ColorCorrectionModel_getWeights(_instance, _result))
       }
     }
@@ -435,7 +435,7 @@ extension CV.ccm {
     ///   - src: Input 8-bit, 16-bit unsigned or 32-bit float 3-channel image..
     ///   - islinear: default false.
     /// - Returns: Output image of the same size and datatype as src.
-    public func correctImage(_ src: Mat, islinear: Bool = false) throws(CVError) -> Mat {
+    public func correctImage(_ src: Mat, islinear: Bool = false) throws(OpenCVError) -> Mat {
       var _out_dst = Mat()
       try self.correctImage(src, islinear: islinear, into: &_out_dst)
       return _out_dst
@@ -444,19 +444,19 @@ extension CV.ccm {
     /// Applies color correction to the input image using a fitted color correction matrix.
     /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::ccm::ColorCorrectionModel::correctImage`
-    public func correctImage(_ src: Mat, islinear: Bool = false, into dst: inout Mat) throws(CVError) {
+    public func correctImage(_ src: Mat, islinear: Bool = false, into dst: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try src.withArgumentHandle("ccm.ColorCorrectionModel.correctImage", keeping: .no) { _arg_src throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+      try src.withArgumentHandle("ccm.ColorCorrectionModel.correctImage", keeping: .no) { _arg_src throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_photo_ccm_ColorCorrectionModel_correctImage(_instance, _arg_src, _arg_dst, islinear))
         }
       }
     }
 
     /// C++: `cv::ccm::ColorCorrectionModel::write`
-    public func write(_ fs: FileStorage) throws(CVError) {
+    public func write(_ fs: FileStorage) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -465,7 +465,7 @@ extension CV.ccm {
     }
 
     /// C++: `cv::ccm::ColorCorrectionModel::read`
-    public func read(_ node: FileNode) throws(CVError) {
+    public func read(_ node: FileNode) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -499,7 +499,7 @@ extension CV.segmentation {
     static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
     /// C++: `cv::segmentation::IntelligentScissorsMB::IntelligentScissorsMB`
-    public convenience init() throws(CVError) {
+    public convenience init() throws(OpenCVError) {
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_new(&_result))
       unsafe self.init(adopting: _result!)
@@ -513,19 +513,19 @@ extension CV.segmentation {
     /// C++: `cv::segmentation::IntelligentScissorsMB::setWeights`
     ///
     /// - Parameters:
-    ///   - weight_non_edge: Specify cost of non-edge pixels (default: 0.43f)
-    ///   - weight_gradient_direction: Specify cost of gradient direction function (default: 0.43f)
-    ///   - weight_gradient_magnitude: Specify cost of gradient magnitude function (default: 0.14f)
+    ///   - weightNonEdge: Specify cost of non-edge pixels (default: 0.43f)
+    ///   - weightGradientDirection: Specify cost of gradient direction function (default: 0.43f)
+    ///   - weightGradientMagnitude: Specify cost of gradient magnitude function (default: 0.14f)
     @discardableResult
     public func setWeights(
-      _ weight_non_edge: Float,
-      weight_gradient_direction: Float,
-      weight_gradient_magnitude: Float
-    ) throws(CVError) -> Self {
+      _ weightNonEdge: Float,
+      weightGradientDirection: Float,
+      weightGradientMagnitude: Float
+    ) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_setWeights(_instance, weight_non_edge, weight_gradient_direction, weight_gradient_magnitude))
+      try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_setWeights(_instance, weightNonEdge, weightGradientDirection, weightGradientMagnitude))
       return self
     }
 
@@ -539,13 +539,13 @@ extension CV.segmentation {
     /// C++: `cv::segmentation::IntelligentScissorsMB::setGradientMagnitudeMaxLimit`
     ///
     /// - Parameters:
-    ///   - gradient_magnitude_threshold_max: Specify gradient magnitude max value threshold (default: 0, disabled)
+    ///   - gradientMagnitudeThresholdMax: Specify gradient magnitude max value threshold (default: 0, disabled)
     @discardableResult
-    public func setGradientMagnitudeMaxLimit(gradient_magnitude_threshold_max: Float = 0.0) throws(CVError) -> Self {
+    public func setGradientMagnitudeMaxLimit(gradientMagnitudeThresholdMax: Float = 0.0) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_setGradientMagnitudeMaxLimit(_instance, gradient_magnitude_threshold_max))
+      try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_setGradientMagnitudeMaxLimit(_instance, gradientMagnitudeThresholdMax))
       return self
     }
 
@@ -563,15 +563,15 @@ extension CV.segmentation {
     /// C++: `cv::segmentation::IntelligentScissorsMB::setEdgeFeatureZeroCrossingParameters`
     ///
     /// - Parameters:
-    ///   - gradient_magnitude_min_value: Minimal gradient magnitude value for edge pixels (default: 0, check is disabled)
+    ///   - gradientMagnitudeMinValue: Minimal gradient magnitude value for edge pixels (default: 0, check is disabled)
     @discardableResult
     public func setEdgeFeatureZeroCrossingParameters(
-      gradient_magnitude_min_value: Float = 0.0
-    ) throws(CVError) -> Self {
+      gradientMagnitudeMinValue: Float = 0.0
+    ) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_setEdgeFeatureZeroCrossingParameters(_instance, gradient_magnitude_min_value))
+      try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_setEdgeFeatureZeroCrossingParameters(_instance, gradientMagnitudeMinValue))
       return self
     }
 
@@ -587,13 +587,13 @@ extension CV.segmentation {
       _ threshold1: Double,
       _ threshold2: Double,
       apertureSize: Int = 3,
-      L2gradient: Bool = false
-    ) throws(CVError) -> Self {
+      l2gradient: Bool = false
+    ) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_apertureSize = try apertureSize.c
-      try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_setEdgeFeatureCannyParameters(_instance, threshold1, threshold2, _arg_apertureSize, L2gradient))
+      try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_setEdgeFeatureCannyParameters(_instance, threshold1, threshold2, _arg_apertureSize, l2gradient))
       return self
     }
 
@@ -604,11 +604,11 @@ extension CV.segmentation {
     /// - Parameters:
     ///   - image: input image. Type is `CV_8UC1` / `CV_8UC3`
     @discardableResult
-    public func applyImage(_ image: Mat) throws(CVError) -> Self {
+    public func applyImage(_ image: Mat) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      return try image.withArgumentHandle("segmentation.IntelligentScissorsMB.applyImage", keeping: .no) { _arg_image throws(CVError) in
+      return try image.withArgumentHandle("segmentation.IntelligentScissorsMB.applyImage", keeping: .no) { _arg_image throws(OpenCVError) in
         try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_applyImage(_instance, _arg_image))
         return self
       }
@@ -621,25 +621,25 @@ extension CV.segmentation {
     /// C++: `cv::segmentation::IntelligentScissorsMB::applyImageFeatures`
     ///
     /// - Parameters:
-    ///   - non_edge: Specify cost of non-edge pixels. Type is CV_8UC1. Expected values are `{0, 1}`.
-    ///   - gradient_direction: Specify gradient direction feature. Type is CV_32FC2. Values are expected to be normalized: `x^2 + y^2 == 1`
-    ///   - gradient_magnitude: Specify cost of gradient magnitude function: Type is CV_32FC1. Values should be in range `[0, 1]`.
+    ///   - nonEdge: Specify cost of non-edge pixels. Type is CV_8UC1. Expected values are `{0, 1}`.
+    ///   - gradientDirection: Specify gradient direction feature. Type is CV_32FC2. Values are expected to be normalized: `x^2 + y^2 == 1`
+    ///   - gradientMagnitude: Specify cost of gradient magnitude function: Type is CV_32FC1. Values should be in range `[0, 1]`.
     ///   - image: **Optional parameter**. Must be specified if subset of features is specified (non-specified features are calculated internally)
     @discardableResult
     public func applyImageFeatures(
-      _ non_edge: Mat,
-      gradient_direction: Mat,
-      gradient_magnitude: Mat,
+      _ nonEdge: Mat,
+      gradientDirection: Mat,
+      gradientMagnitude: Mat,
       image: Mat? = nil
-    ) throws(CVError) -> Self {
+    ) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      return try non_edge.withArgumentHandle("segmentation.IntelligentScissorsMB.applyImageFeatures", keeping: .reading) { _arg_non_edge throws(CVError) in
-        return try gradient_direction.withArgumentHandle("segmentation.IntelligentScissorsMB.applyImageFeatures", keeping: .reading) { _arg_gradient_direction throws(CVError) in
-          return try gradient_magnitude.withArgumentHandle("segmentation.IntelligentScissorsMB.applyImageFeatures", keeping: .reading) { _arg_gradient_magnitude throws(CVError) in
-            return try image.withArgumentHandle("segmentation.IntelligentScissorsMB.applyImageFeatures", keeping: .no) { _arg_image throws(CVError) in
-              try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_applyImageFeatures(_instance, _arg_non_edge, _arg_gradient_direction, _arg_gradient_magnitude, _arg_image))
+      return try nonEdge.withArgumentHandle("segmentation.IntelligentScissorsMB.applyImageFeatures", keeping: .reading) { _arg_nonEdge throws(OpenCVError) in
+        return try gradientDirection.withArgumentHandle("segmentation.IntelligentScissorsMB.applyImageFeatures", keeping: .reading) { _arg_gradientDirection throws(OpenCVError) in
+          return try gradientMagnitude.withArgumentHandle("segmentation.IntelligentScissorsMB.applyImageFeatures", keeping: .reading) { _arg_gradientMagnitude throws(OpenCVError) in
+            return try image.withArgumentHandle("segmentation.IntelligentScissorsMB.applyImageFeatures", keeping: .no) { _arg_image throws(OpenCVError) in
+              try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_applyImageFeatures(_instance, _arg_nonEdge, _arg_gradientDirection, _arg_gradientMagnitude, _arg_image))
               return self
             }
           }
@@ -655,7 +655,7 @@ extension CV.segmentation {
     ///
     /// - Parameters:
     ///   - sourcePt: The source point used to find the paths
-    public func buildMap(_ sourcePt: Point) throws(CVError) {
+    public func buildMap(_ sourcePt: Point) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -673,7 +673,7 @@ extension CV.segmentation {
     ///   - targetPt: The target point
     ///   - backward: Flag to indicate reverse order of retrieved pixels (use "true" value to fetch points from the target to the source point)
     /// - Returns: The list of pixels which contains optimal path between the source and the target points of the image. Type is CV_32SC2 (compatible with `std::vector<Point>`)
-    public func getContour(_ targetPt: Point, backward: Bool = false) throws(CVError) -> Mat {
+    public func getContour(_ targetPt: Point, backward: Bool = false) throws(OpenCVError) -> Mat {
       var _out_contour = Mat()
       try self.getContour(targetPt, backward: backward, into: &_out_contour)
       return _out_contour
@@ -682,12 +682,12 @@ extension CV.segmentation {
     /// Extracts optimal contour for the given target point on the image
     /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::segmentation::IntelligentScissorsMB::getContour`
-    public func getContour(_ targetPt: Point, backward: Bool = false, into contour: inout Mat) throws(CVError) {
+    public func getContour(_ targetPt: Point, backward: Bool = false, into contour: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_targetPt = try targetPt.c
-      try contour.withOutputHandle { _arg_contour throws(CVError) in
+      try contour.withOutputHandle { _arg_contour throws(OpenCVError) in
         try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_getContour(_instance, _arg_targetPt, _arg_contour, backward))
       }
     }
@@ -706,7 +706,7 @@ extension CV.segmentation {
   /// - Parameters:
   ///   - src: source image - CV_32FC3 Mat (float 32 bits 3 channels)
   /// - Returns: destination image - CV_32FC3 Mat with values in [0, 1] range
-  public func process(_ src: Mat) throws(CVError) -> Mat {
+  public func process(_ src: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try self.process(src, into: &_out_dst)
     return _out_dst
@@ -715,19 +715,19 @@ extension CV.segmentation {
   /// Tonemaps image
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Tonemap::process`
-  public func process(_ src: Mat, into dst: inout Mat) throws(CVError) {
+  public func process(_ src: Mat, into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try src.withArgumentHandle("Tonemap.process", keeping: .no) { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withArgumentHandle("Tonemap.process", keeping: .no) { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_photo_Tonemap_process(_instance, _arg_src, _arg_dst))
       }
     }
   }
 
   /// C++: `cv::Tonemap::getGamma`
-  public func getGamma() throws(CVError) -> Float {
+  public func getGamma() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -737,7 +737,7 @@ extension CV.segmentation {
   }
 
   /// C++: `cv::Tonemap::setGamma`
-  public func setGamma(_ gamma: Float) throws(CVError) {
+  public func setGamma(_ gamma: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -759,7 +759,7 @@ extension CV.segmentation {
 @safe public final class TonemapDrago: Tonemap {
 
   /// C++: `cv::TonemapDrago::getSaturation`
-  public func getSaturation() throws(CVError) -> Float {
+  public func getSaturation() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -769,7 +769,7 @@ extension CV.segmentation {
   }
 
   /// C++: `cv::TonemapDrago::setSaturation`
-  public func setSaturation(_ saturation: Float) throws(CVError) {
+  public func setSaturation(_ saturation: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -777,7 +777,7 @@ extension CV.segmentation {
   }
 
   /// C++: `cv::TonemapDrago::getBias`
-  public func getBias() throws(CVError) -> Float {
+  public func getBias() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -787,7 +787,7 @@ extension CV.segmentation {
   }
 
   /// C++: `cv::TonemapDrago::setBias`
-  public func setBias(_ bias: Float) throws(CVError) {
+  public func setBias(_ bias: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -806,7 +806,7 @@ extension CV.segmentation {
 @safe public final class TonemapReinhard: Tonemap {
 
   /// C++: `cv::TonemapReinhard::getIntensity`
-  public func getIntensity() throws(CVError) -> Float {
+  public func getIntensity() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -816,7 +816,7 @@ extension CV.segmentation {
   }
 
   /// C++: `cv::TonemapReinhard::setIntensity`
-  public func setIntensity(_ intensity: Float) throws(CVError) {
+  public func setIntensity(_ intensity: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -824,7 +824,7 @@ extension CV.segmentation {
   }
 
   /// C++: `cv::TonemapReinhard::getLightAdaptation`
-  public func getLightAdaptation() throws(CVError) -> Float {
+  public func getLightAdaptation() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -834,15 +834,15 @@ extension CV.segmentation {
   }
 
   /// C++: `cv::TonemapReinhard::setLightAdaptation`
-  public func setLightAdaptation(_ light_adapt: Float) throws(CVError) {
+  public func setLightAdaptation(_ lightAdapt: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_photo_TonemapReinhard_setLightAdaptation(_instance, light_adapt))
+    try unsafe check(lcv_photo_TonemapReinhard_setLightAdaptation(_instance, lightAdapt))
   }
 
   /// C++: `cv::TonemapReinhard::getColorAdaptation`
-  public func getColorAdaptation() throws(CVError) -> Float {
+  public func getColorAdaptation() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -852,11 +852,11 @@ extension CV.segmentation {
   }
 
   /// C++: `cv::TonemapReinhard::setColorAdaptation`
-  public func setColorAdaptation(_ color_adapt: Float) throws(CVError) {
+  public func setColorAdaptation(_ colorAdapt: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_photo_TonemapReinhard_setColorAdaptation(_instance, color_adapt))
+    try unsafe check(lcv_photo_TonemapReinhard_setColorAdaptation(_instance, colorAdapt))
   }
 }
 
@@ -870,7 +870,7 @@ extension CV.segmentation {
 @safe public final class TonemapMantiuk: Tonemap {
 
   /// C++: `cv::TonemapMantiuk::getScale`
-  public func getScale() throws(CVError) -> Float {
+  public func getScale() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -880,7 +880,7 @@ extension CV.segmentation {
   }
 
   /// C++: `cv::TonemapMantiuk::setScale`
-  public func setScale(_ scale: Float) throws(CVError) {
+  public func setScale(_ scale: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -888,7 +888,7 @@ extension CV.segmentation {
   }
 
   /// C++: `cv::TonemapMantiuk::getSaturation`
-  public func getSaturation() throws(CVError) -> Float {
+  public func getSaturation() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -898,7 +898,7 @@ extension CV.segmentation {
   }
 
   /// C++: `cv::TonemapMantiuk::setSaturation`
-  public func setSaturation(_ saturation: Float) throws(CVError) {
+  public func setSaturation(_ saturation: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)

@@ -20,6 +20,8 @@
     "MOTION_TRANSLATION": "MotionType",
     "PRESET_ULTRAFAST": "Preset"
   },
+  "inputs": {"cv.SparsePyrLKOpticalFlow.setTermCriteria": ["crit"]},
+  "zeroed": {"cv.SparseOpticalFlow.calc": ["err"], "cv.calcOpticalFlowPyrLK": ["err"]},
   "mat_inputs": {
     "cv.BackgroundSubtractor.apply(Mat image, Mat fgmask, double learningRate)": {"image": "borrow"},
     "cv.BackgroundSubtractor.apply(Mat image, Mat knownForegroundMask, Mat fgmask, double learningRate)": {"image": "borrow", "knownForegroundMask": "borrow"},

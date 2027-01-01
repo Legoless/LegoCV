@@ -72,7 +72,7 @@ import Testing
     try expect(distortion, matches: "Generated/calib/d1")
     // In OpenCV 5.1 the Schur solver rejects this combination. The C++ reference
     // above uses the alternative engine so the board can actually be released.
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) {
       try CV.calibrateCameraRO(objects, imagePoints: left, imageSize: size, iFixedPoint: 4,
                                cameraMatrix: &k, distCoeffs: &d, flags: .useIntrinsicGuess)
     }
@@ -146,7 +146,7 @@ import Testing
     let objects = try Array(repeating: input("board"), count: left.count)
     var a = try input("k1"), da = try input("f1")
     let single = try CV.fisheye.calibrate(
-      objects, imagePoints: left, image_size: size, K: &a, D: &da,
+      objects, imagePoints: left, imageSize: size, K: &a, D: &da,
       flags: [.useIntrinsicGuess, .fixSkew, .recomputeExtrinsic, .fixK3, .fixK4],
       criteria: TermCriteria(type: .count, maxCount: 8, epsilon: 0))
     try checkSingle("fish", single.result, a, da, single.rvecs, single.tvecs)
@@ -179,7 +179,7 @@ import Testing
     let mask = try input("visibility"), models = try input("models")
     var ks = cameras, ds = distortion, rs = [Mat](), ts = [Mat]()
     let rms = try CV.calibrateMultiview(objects, imagePoints: observations, imageSize: [size, size], detectionMask: mask,
-                                        models: models, Ks: &ks, distortions: &ds, Rs: &rs, Ts: &ts, flags: .useIntrinsicGuess)
+                                        models: models, ks: &ks, distortions: &ds, rs: &rs, ts: &ts, flags: .useIntrinsicGuess)
     try expectNumbers([rms], "calib/multiRMS", tolerance: fit.maximum)
     try expectViews(ks, matches: "calib/multiKs", 0)
     try expectViews(ds, matches: "calib/multiDs", 0)
@@ -193,7 +193,7 @@ import Testing
     let perCamera = try Mat(rows: 2, cols: 1, elements: [Int32](repeating: Int32(flags.rawValue), count: 2))
     let detailed = try CV.calibrateMultiviewExtended(
       objects, imagePoints: observations, imageSize: [size, size], detectionMask: mask, models: models,
-      Ks: &ks, distortions: &ds, Rs: &rs, Ts: &ts, flagsForIntrinsics: perCamera, flags: .useIntrinsicGuess,
+      ks: &ks, distortions: &ds, rs: &rs, ts: &ts, flagsForIntrinsics: perCamera, flags: .useIntrinsicGuess,
       criteria: TermCriteria(type: .count, maxCount: 7, epsilon: 0))
     try expectNumbers([detailed.result], "calib/multiExtendedRMS", tolerance: fit.maximum)
     try expectViews(ks, matches: "calib/multiExtendedKs", 0)
@@ -208,18 +208,18 @@ import Testing
 
   @Test func handEyeAndRobotWorld() throws {
     let r = try views("targetR"), t = try views("targetT")
-    let hand = try CV.calibrateHandEye(views("gripR"), t_gripper2base: views("gripT"),
-                                       R_target2cam: r, t_target2cam: t, method: .park)
-    let robot = try CV.calibrateRobotWorldHandEye(r, t_world2cam: t, R_base2gripper: views("baseR"),
-                                                 t_base2gripper: views("baseT"))
+    let hand = try CV.calibrateHandEye(views("gripR"), tGripper2base: views("gripT"),
+                                       rTarget2cam: r, tTarget2cam: t, method: .park)
+    let robot = try CV.calibrateRobotWorldHandEye(r, tWorld2cam: t, rBase2gripper: views("baseR"),
+                                                 tBase2gripper: views("baseT"))
     // The hand-eye solvers use double-precision SVD on rotation and translation systems.
     let solve = Tolerance(maximum: 1e-10, share: 1)
-    try expect(hand.R_cam2gripper, matches: "Generated/calib/cameraToGripR", solve)
-    try expect(hand.t_cam2gripper, matches: "Generated/calib/cameraToGripT", solve)
-    try expect(robot.R_base2world, matches: "Generated/calib/baseToWorldR", solve)
-    try expect(robot.t_base2world, matches: "Generated/calib/baseToWorldT", solve)
-    try expect(robot.R_gripper2cam, matches: "Generated/calib/gripToCameraR", solve)
-    try expect(robot.t_gripper2cam, matches: "Generated/calib/gripToCameraT", solve)
+    try expect(hand.rCam2gripper, matches: "Generated/calib/cameraToGripR", solve)
+    try expect(hand.tCam2gripper, matches: "Generated/calib/cameraToGripT", solve)
+    try expect(robot.rBase2world, matches: "Generated/calib/baseToWorldR", solve)
+    try expect(robot.tBase2world, matches: "Generated/calib/baseToWorldT", solve)
+    try expect(robot.rGripper2cam, matches: "Generated/calib/gripToCameraR", solve)
+    try expect(robot.tGripper2cam, matches: "Generated/calib/gripToCameraT", solve)
     let methods = try input("modelsAndMethods").elements(as: Double.self).map(Int.init)
     #expect(CameraModel(rawValue: methods[0]) == .fisheye)
     #expect(HandEyeCalibrationMethod(rawValue: methods[1]) == .park)
@@ -229,29 +229,29 @@ import Testing
   @Test func rejectsInvalidViewsAndPointTypes() throws {
     let board = try input("board"), left = try views("left")
     var k = Mat(), d = Mat()
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) {
       try CV.calibrateCamera([board], imagePoints: left, imageSize: size, cameraMatrix: &k, distCoeffs: &d)
     }
-    #expect(throws: CVError.self) {
-      try CV.fisheye.calibrate([board], imagePoints: [board], image_size: size, K: &k, D: &d)
+    #expect(throws: OpenCVError.self) {
+      try CV.fisheye.calibrate([board], imagePoints: [board], imageSize: size, K: &k, D: &d)
     }
-    #expect(throws: CVError.self) { try CV.calibrateHandEye([], t_gripper2base: [], R_target2cam: [], t_target2cam: []) }
+    #expect(throws: OpenCVError.self) { try CV.calibrateHandEye([], tGripper2base: [], rTarget2cam: [], tTarget2cam: []) }
     var k2 = Mat(), d2 = Mat()
     let objects = Array(repeating: board, count: left.count)
     let short = Array(left.dropLast())
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) {
       try CV.fisheye.stereoCalibrate(objects, imagePoints1: left, imagePoints2: short, K1: &k, D1: &d,
                                      K2: &k2, D2: &d2, imageSize: size)
     }
     var ks = [Mat](), ds = [Mat](), rs = [Mat](), ts = [Mat]()
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) {
       try CV.calibrateMultiview(objects, imagePoints: [left, short], imageSize: [size, size],
                                  detectionMask: input("visibility"), models: input("models"),
-                                 Ks: &ks, distortions: &ds, Rs: &rs, Ts: &ts)
+                                 ks: &ks, distortions: &ds, rs: &rs, ts: &ts)
     }
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) {
       try CV.calibrateMultiview([board], imagePoints: [left], imageSize: [size], detectionMask: board,
-                                 models: input("models"), Ks: &ks, distortions: &ds, Rs: &rs, Ts: &ts)
+                                 models: input("models"), ks: &ks, distortions: &ds, rs: &rs, ts: &ts)
     }
   }
 }

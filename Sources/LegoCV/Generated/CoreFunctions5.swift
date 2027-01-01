@@ -28,6 +28,69 @@
 internal import CLegoCV
 
 extension CV {
+  /// Calculates per-element maximum of two arrays or an array and a scalar.
+  ///
+  /// The function cv::max calculates the per-element maximum of two arrays:
+  /// ```tex
+  /// \texttt{dst} (I)= \max ( \texttt{src1} (I), \texttt{src2} (I))
+  /// ```
+  ///
+  /// or array and a scalar:
+  /// ```tex
+  /// \texttt{dst} (I)= \max ( \texttt{src1} (I), \texttt{value} )
+  /// ```
+  ///
+  /// See also: min, compare, inRange, minMaxLoc, `MatrixExpressions`
+  ///
+  /// C++: `cv::max`
+  ///
+  /// - Parameters:
+  ///   - src1: first input array.
+  ///   - src2: second input array of the same size and type as src1 .
+  /// - Returns: output array of the same size and type as src1.
+  public static func max(_ src1: Mat, _ src2: Mat) throws(OpenCVError) -> Mat {
+    var _out_dst = Mat()
+    try Self.max(src1, src2, into: &_out_dst)
+    return _out_dst
+  }
+
+  /// Calculates per-element maximum of two arrays or an array and a scalar.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::max`
+  public static func max(_ src1: Mat, _ src2: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+          try unsafe check(lcv_core_max(_arg_src1, _arg_src2, _arg_dst))
+        }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Calculates per-element maximum of two arrays or an array and a scalar.
+  /// C++: `cv::max`
+  public static func max(_ src1: Mat, _ src2: Scalar) throws(OpenCVError) -> Mat {
+    var _out_dst = Mat()
+    try Self.max(src1, src2, into: &_out_dst)
+    return _out_dst
+  }
+
+  /// Calculates per-element maximum of two arrays or an array and a scalar.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::max`
+  public static func max(_ src1: Mat, _ src2: Scalar, into dst: inout Mat) throws(OpenCVError) {
+    let _arg_src2 = try src2.c
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try unsafe check(lcv_core_max_2(_arg_src1, _arg_src2, _arg_dst))
+      }
+    }
+  }
+}
+
+extension CV {
   /// Calculates a square root of array elements.
   ///
   /// The function cv::sqrt calculates a square root of each input array element.
@@ -40,7 +103,7 @@ extension CV {
   /// - Parameters:
   ///   - src: input floating-point array.
   /// - Returns: output array of the same size and type as src.
-  public static func sqrt(_ src: Mat) throws(CVError) -> Mat {
+  public static func sqrt(_ src: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.sqrt(src, into: &_out_dst)
     return _out_dst
@@ -49,9 +112,9 @@ extension CV {
   /// Calculates a square root of array elements.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::sqrt`
-  public static func sqrt(_ src: Mat, into dst: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func sqrt(_ src: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_sqrt(_arg_src, _arg_dst))
       }
     }
@@ -89,7 +152,7 @@ extension CV {
   ///   - src: input array.
   ///   - power: exponent of power.
   /// - Returns: output array of the same size and type as src.
-  public static func pow(_ src: Mat, power: Double) throws(CVError) -> Mat {
+  public static func pow(_ src: Mat, power: Double) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.pow(src, power: power, into: &_out_dst)
     return _out_dst
@@ -98,9 +161,9 @@ extension CV {
   /// Raises every array element to a power.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::pow`
-  public static func pow(_ src: Mat, power: Double, into dst: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func pow(_ src: Mat, power: Double, into dst: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_pow(_arg_src, power, _arg_dst))
       }
     }
@@ -128,7 +191,7 @@ extension CV {
   /// - Parameters:
   ///   - src: input array.
   /// - Returns: output array of the same size and type as src.
-  public static func exp(_ src: Mat) throws(CVError) -> Mat {
+  public static func exp(_ src: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.exp(src, into: &_out_dst)
     return _out_dst
@@ -137,9 +200,9 @@ extension CV {
   /// Calculates the exponent of every array element.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::exp`
-  public static func exp(_ src: Mat, into dst: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func exp(_ src: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_exp(_arg_src, _arg_dst))
       }
     }
@@ -163,7 +226,7 @@ extension CV {
   /// - Parameters:
   ///   - src: input array.
   /// - Returns: output array of the same size and type as src .
-  public static func log(_ src: Mat) throws(CVError) -> Mat {
+  public static func log(_ src: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.log(src, into: &_out_dst)
     return _out_dst
@@ -172,9 +235,9 @@ extension CV {
   /// Calculates the natural logarithm of every array element.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::log`
-  public static func log(_ src: Mat, into dst: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func log(_ src: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_log(_arg_src, _arg_dst))
       }
     }
@@ -205,7 +268,7 @@ extension CV {
     _ magnitude: Mat,
     angle: Mat,
     angleInDegrees: Bool = false
-  ) throws(CVError) -> (x: Mat, y: Mat) {
+  ) throws(OpenCVError) -> (x: Mat, y: Mat) {
     var _out_x = Mat()
     var _out_y = Mat()
     try Self.polarToCart(magnitude, angle: angle, angleInDegrees: angleInDegrees, into: &_out_x, y: &_out_y)
@@ -221,11 +284,11 @@ extension CV {
     angleInDegrees: Bool = false,
     into x: inout Mat,
     y: inout Mat
-  ) throws(CVError) {
-    try magnitude.withHandle { _arg_magnitude throws(CVError) in
-      try angle.withHandle { _arg_angle throws(CVError) in
-        try x.withOutputHandle { _arg_x throws(CVError) in
-          try y.withOutputHandle { _arg_y throws(CVError) in
+  ) throws(OpenCVError) {
+    try magnitude.withHandle { _arg_magnitude throws(OpenCVError) in
+      try angle.withHandle { _arg_angle throws(OpenCVError) in
+        try x.withOutputHandle { _arg_x throws(OpenCVError) in
+          try y.withOutputHandle { _arg_y throws(OpenCVError) in
             try unsafe check(lcv_core_polarToCart(_arg_magnitude, _arg_angle, _arg_x, _arg_y, angleInDegrees))
           }
         }
@@ -259,7 +322,7 @@ extension CV {
     _ x: Mat,
     y: Mat,
     angleInDegrees: Bool = false
-  ) throws(CVError) -> (magnitude: Mat, angle: Mat) {
+  ) throws(OpenCVError) -> (magnitude: Mat, angle: Mat) {
     var _out_magnitude = Mat()
     var _out_angle = Mat()
     try Self.cartToPolar(x, y: y, angleInDegrees: angleInDegrees, into: &_out_magnitude, angle: &_out_angle)
@@ -275,11 +338,11 @@ extension CV {
     angleInDegrees: Bool = false,
     into magnitude: inout Mat,
     angle: inout Mat
-  ) throws(CVError) {
-    try x.withHandle { _arg_x throws(CVError) in
-      try y.withHandle { _arg_y throws(CVError) in
-        try magnitude.withOutputHandle { _arg_magnitude throws(CVError) in
-          try angle.withOutputHandle { _arg_angle throws(CVError) in
+  ) throws(OpenCVError) {
+    try x.withHandle { _arg_x throws(OpenCVError) in
+      try y.withHandle { _arg_y throws(OpenCVError) in
+        try magnitude.withOutputHandle { _arg_magnitude throws(OpenCVError) in
+          try angle.withOutputHandle { _arg_angle throws(OpenCVError) in
             try unsafe check(lcv_core_cartToPolar(_arg_x, _arg_y, _arg_magnitude, _arg_angle, angleInDegrees))
           }
         }
@@ -307,7 +370,7 @@ extension CV {
   ///   - y: input array of y-coordinates of 2D vectors; it must have the same size and the same type as x.
   ///   - angleInDegrees: when true, the function calculates the angle in degrees, otherwise, they are measured in radians.
   /// - Returns: output array of vector angles; it has the same size and same type as x .
-  public static func phase(_ x: Mat, y: Mat, angleInDegrees: Bool = false) throws(CVError) -> Mat {
+  public static func phase(_ x: Mat, y: Mat, angleInDegrees: Bool = false) throws(OpenCVError) -> Mat {
     var _out_angle = Mat()
     try Self.phase(x, y: y, angleInDegrees: angleInDegrees, into: &_out_angle)
     return _out_angle
@@ -316,10 +379,15 @@ extension CV {
   /// Calculates the rotation angle of 2D vectors.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::phase`
-  public static func phase(_ x: Mat, y: Mat, angleInDegrees: Bool = false, into angle: inout Mat) throws(CVError) {
-    try x.withHandle { _arg_x throws(CVError) in
-      try y.withHandle { _arg_y throws(CVError) in
-        try angle.withOutputHandle { _arg_angle throws(CVError) in
+  public static func phase(
+    _ x: Mat,
+    y: Mat,
+    angleInDegrees: Bool = false,
+    into angle: inout Mat
+  ) throws(OpenCVError) {
+    try x.withHandle { _arg_x throws(OpenCVError) in
+      try y.withHandle { _arg_y throws(OpenCVError) in
+        try angle.withOutputHandle { _arg_angle throws(OpenCVError) in
           try unsafe check(lcv_core_phase(_arg_x, _arg_y, _arg_angle, angleInDegrees))
         }
       }
@@ -344,7 +412,7 @@ extension CV {
   ///   - x: floating-point array of x-coordinates of the vectors.
   ///   - y: floating-point array of y-coordinates of the vectors; it must have the same size as x.
   /// - Returns: output array of the same size and type as x.
-  public static func magnitude(_ x: Mat, y: Mat) throws(CVError) -> Mat {
+  public static func magnitude(_ x: Mat, y: Mat) throws(OpenCVError) -> Mat {
     var _out_magnitude = Mat()
     try Self.magnitude(x, y: y, into: &_out_magnitude)
     return _out_magnitude
@@ -353,10 +421,10 @@ extension CV {
   /// Calculates the magnitude of 2D vectors.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::magnitude`
-  public static func magnitude(_ x: Mat, y: Mat, into magnitude: inout Mat) throws(CVError) {
-    try x.withHandle { _arg_x throws(CVError) in
-      try y.withHandle { _arg_y throws(CVError) in
-        try magnitude.withOutputHandle { _arg_magnitude throws(CVError) in
+  public static func magnitude(_ x: Mat, y: Mat, into magnitude: inout Mat) throws(OpenCVError) {
+    try x.withHandle { _arg_x throws(OpenCVError) in
+      try y.withHandle { _arg_y throws(OpenCVError) in
+        try magnitude.withOutputHandle { _arg_magnitude throws(OpenCVError) in
           try unsafe check(lcv_core_magnitude(_arg_x, _arg_y, _arg_magnitude))
         }
       }
@@ -386,10 +454,10 @@ extension CV {
     quiet: Bool = true,
     minVal: Double = -Double.greatestFiniteMagnitude,
     maxVal: Double = Double.greatestFiniteMagnitude
-  ) throws(CVError) -> (result: Bool, pos: Point) {
+  ) throws(OpenCVError) -> (result: Bool, pos: Point) {
     var _arg_pos = lcv_core_Point()
     var _result = Bool()
-    return try a.withHandle { _arg_a throws(CVError) in
+    return try a.withHandle { _arg_a throws(OpenCVError) in
       try unsafe check(lcv_core_checkRange(_arg_a, quiet, &_arg_pos, minVal, maxVal, &_result))
       return (result: _result, pos: Point.lift(_arg_pos))
     }
@@ -407,8 +475,8 @@ extension CV {
   /// - Parameters:
   ///   - a: Input/output matrix (CV_16F, CV_16BF, CV_32F or CV_64F type).
   ///   - val: Value used to replace NaNs (defaults to 0).
-  public static func patchNaNs(_ a: inout Mat, val: Double = 0) throws(CVError) {
-    try a.withMutableHandle { _arg_a throws(CVError) in
+  public static func patchNaNs(_ a: inout Mat, val: Double = 0) throws(OpenCVError) {
+    try a.withMutableHandle { _arg_a throws(OpenCVError) in
       try unsafe check(lcv_core_patchNaNs(_arg_a, val))
     }
   }
@@ -424,7 +492,7 @@ extension CV {
   /// - Parameters:
   ///   - src: Input matrix, should contain float or double elements of 1 to 4 channels
   /// - Returns: Output matrix of the same size as input of type CV_8UC1
-  public static func finiteMask(_ src: Mat) throws(CVError) -> Mat {
+  public static func finiteMask(_ src: Mat) throws(OpenCVError) -> Mat {
     var _out_mask = Mat()
     try Self.finiteMask(src, into: &_out_mask)
     return _out_mask
@@ -433,9 +501,9 @@ extension CV {
   /// Generates a mask of finite float values, i.e. not NaNs nor Infs.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::finiteMask`
-  public static func finiteMask(_ src: Mat, into mask: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try mask.withOutputHandle { _arg_mask throws(CVError) in
+  public static func finiteMask(_ src: Mat, into mask: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
         try unsafe check(lcv_core_finiteMask(_arg_src, _arg_mask))
       }
     }
@@ -481,7 +549,7 @@ extension CV {
     src3: Mat,
     beta: Double,
     flags: GemmFlags = []
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.gemm(src1, src2, alpha: alpha, src3: src3, beta: beta, flags: flags, into: &_out_dst)
     return _out_dst
@@ -498,12 +566,12 @@ extension CV {
     beta: Double,
     flags: GemmFlags = [],
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_flags = try flags.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try src2.withHandle { _arg_src2 throws(CVError) in
-        try src3.withHandle { _arg_src3 throws(CVError) in
-          try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try src3.withHandle { _arg_src3 throws(OpenCVError) in
+          try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_core_gemm(_arg_src1, _arg_src2, alpha, _arg_src3, beta, _arg_dst, _arg_flags))
           }
         }
@@ -547,7 +615,7 @@ extension CV {
     delta: Mat? = nil,
     scale: Double = 1,
     dtype: Mat.Depth? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.mulTransposed(src, aTa: aTa, delta: delta, scale: scale, dtype: dtype, into: &_out_dst)
     return _out_dst
@@ -563,11 +631,11 @@ extension CV {
     scale: Double = 1,
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_dtype = dtype.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try delta.withHandle { _arg_delta throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try delta.withHandle { _arg_delta throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_mulTransposed(_arg_src, _arg_dst, aTa, _arg_delta, scale, _arg_dtype))
         }
       }
@@ -591,7 +659,7 @@ extension CV {
   /// - Parameters:
   ///   - src: input array.
   /// - Returns: output array of the same type as src.
-  public static func transpose(_ src: Mat) throws(CVError) -> Mat {
+  public static func transpose(_ src: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.transpose(src, into: &_out_dst)
     return _out_dst
@@ -600,9 +668,9 @@ extension CV {
   /// Transposes a matrix.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::transpose`
-  public static func transpose(_ src: Mat, into dst: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func transpose(_ src: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_transpose(_arg_src, _arg_dst))
       }
     }
@@ -621,7 +689,7 @@ extension CV {
   ///   - src: input array.
   ///   - order: a permutation of [0,1,..,N-1] where N is the number of axes of src. The i'th axis of dst will correspond to the axis numbered order[i] of the input.
   /// - Returns: output array of the same type as src.
-  public static func transpose(_ src: Mat, order: [Int]) throws(CVError) -> Mat {
+  public static func transpose(_ src: Mat, order: [Int]) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.transpose(src, order: order, into: &_out_dst)
     return _out_dst
@@ -630,12 +698,12 @@ extension CV {
   /// Transpose for n-dimensional matrices.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::transpose`
-  public static func transpose(_ src: Mat, order: [Int], into dst: inout Mat) throws(CVError) {
+  public static func transpose(_ src: Mat, order: [Int], into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_order = try unsafe _arena.lower(order)
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_transpose_2(_arg_src, _arg_order, _arg_dst))
       }
     }
@@ -647,7 +715,7 @@ extension CV {
   ///
   /// C++: `cv::transposeND`
   @available(*, deprecated)
-  public static func transposeND(_ src: Mat, order: [Int]) throws(CVError) -> Mat {
+  public static func transposeND(_ src: Mat, order: [Int]) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.transposeND(src, order: order, into: &_out_dst)
     return _out_dst
@@ -657,12 +725,12 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::transposeND`
   @available(*, deprecated)
-  public static func transposeND(_ src: Mat, order: [Int], into dst: inout Mat) throws(CVError) {
+  public static func transposeND(_ src: Mat, order: [Int], into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_order = try unsafe _arena.lower(order)
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_transposeND(_arg_src, _arg_order, _arg_dst))
       }
     }
@@ -702,7 +770,7 @@ extension CV {
   ///   - src: input array that must have as many channels (1 to 4) as m.cols or m.cols-1.
   ///   - m: transformation 2x2 or 2x3 floating-point matrix.
   /// - Returns: output array of the same size and depth as src; it has as many channels as m.rows.
-  public static func transform(_ src: Mat, m: Mat) throws(CVError) -> Mat {
+  public static func transform(_ src: Mat, m: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.transform(src, m: m, into: &_out_dst)
     return _out_dst
@@ -711,10 +779,10 @@ extension CV {
   /// Performs the matrix transformation of every array element.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::transform`
-  public static func transform(_ src: Mat, m: Mat, into dst: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try m.withHandle { _arg_m throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func transform(_ src: Mat, m: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try m.withHandle { _arg_m throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_transform(_arg_src, _arg_dst, _arg_m))
         }
       }
@@ -759,7 +827,7 @@ extension CV {
   ///   - src: input two-channel or three-channel floating-point array; each element is a 2D/3D vector to be transformed.
   ///   - m: 3x3 or 4x4 floating-point transformation matrix.
   /// - Returns: output array of the same size and type as src.
-  public static func perspectiveTransform(_ src: Mat, m: Mat) throws(CVError) -> Mat {
+  public static func perspectiveTransform(_ src: Mat, m: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.perspectiveTransform(src, m: m, into: &_out_dst)
     return _out_dst
@@ -768,10 +836,10 @@ extension CV {
   /// Performs the perspective matrix transformation of vectors.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::perspectiveTransform`
-  public static func perspectiveTransform(_ src: Mat, m: Mat, into dst: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try m.withHandle { _arg_m throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func perspectiveTransform(_ src: Mat, m: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try m.withHandle { _arg_m throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_perspectiveTransform(_arg_src, _arg_dst, _arg_m))
         }
       }
@@ -796,8 +864,8 @@ extension CV {
   /// - Parameters:
   ///   - m: input-output floating-point square matrix.
   ///   - lowerToUpper: operation flag; if true, the lower half is copied to the upper half. Otherwise, the upper half is copied to the lower half.
-  public static func completeSymm(_ m: inout Mat, lowerToUpper: Bool = false) throws(CVError) {
-    try m.withMutableHandle { _arg_m throws(CVError) in
+  public static func completeSymm(_ m: inout Mat, lowerToUpper: Bool = false) throws(OpenCVError) {
+    try m.withMutableHandle { _arg_m throws(OpenCVError) in
       try unsafe check(lcv_core_completeSymm(_arg_m, lowerToUpper))
     }
   }
@@ -825,9 +893,9 @@ extension CV {
   /// - Parameters:
   ///   - mtx: matrix to initialize (not necessarily square).
   ///   - s: value to assign to diagonal elements.
-  public static func setIdentity(_ mtx: inout Mat, s: Scalar = Scalar(1)) throws(CVError) {
+  public static func setIdentity(_ mtx: inout Mat, s: Scalar = Scalar(1)) throws(OpenCVError) {
     let _arg_s = try s.c
-    try mtx.withMutableHandle { _arg_mtx throws(CVError) in
+    try mtx.withMutableHandle { _arg_mtx throws(OpenCVError) in
       try unsafe check(lcv_core_setIdentity(_arg_mtx, _arg_s))
     }
   }
@@ -850,9 +918,9 @@ extension CV {
   ///
   /// - Parameters:
   ///   - mtx: input matrix that must have CV_32FC1 or CV_64FC1 type and square size.
-  public static func determinant(_ mtx: Mat) throws(CVError) -> Double {
+  public static func determinant(_ mtx: Mat) throws(OpenCVError) -> Double {
     var _result = Double()
-    return try mtx.withHandle { _arg_mtx throws(CVError) in
+    return try mtx.withHandle { _arg_mtx throws(OpenCVError) in
       try unsafe check(lcv_core_determinant(_arg_mtx, &_result))
       return _result
     }
@@ -872,61 +940,11 @@ extension CV {
   ///
   /// - Parameters:
   ///   - mtx: input matrix.
-  public static func trace(_ mtx: Mat) throws(CVError) -> Scalar {
+  public static func trace(_ mtx: Mat) throws(OpenCVError) -> Scalar {
     var _result = lcv_core_Scalar()
-    return try mtx.withHandle { _arg_mtx throws(CVError) in
+    return try mtx.withHandle { _arg_mtx throws(OpenCVError) in
       try unsafe check(lcv_core_trace(_arg_mtx, &_result))
       return Scalar.lift(_result)
-    }
-  }
-}
-
-extension CV {
-  /// Finds the inverse or pseudo-inverse of a matrix.
-  ///
-  /// The function cv::invert inverts the matrix src and stores the result in dst
-  /// . When the matrix src is singular or non-square, the function calculates
-  /// the pseudo-inverse matrix (the dst matrix) so that norm(src\*dst - I) is
-  /// minimal, where I is an identity matrix.
-  ///
-  /// In case of the `DECOMP_LU` method, the function returns non-zero value if
-  /// the inverse has been successfully calculated and 0 if src is singular.
-  ///
-  /// In case of the `DECOMP_SVD` method, the function returns the inverse
-  /// condition number of src (the ratio of the smallest singular value to the
-  /// largest singular value) and 0 if src is singular. The SVD method
-  /// calculates a pseudo-inverse matrix if src is singular.
-  ///
-  /// Similarly to `DECOMP_LU`, the method `DECOMP_CHOLESKY` works only with
-  /// non-singular square matrices that should also be symmetrical and
-  /// positively defined. In this case, the function stores the inverted
-  /// matrix in dst and returns non-zero. Otherwise, it returns 0.
-  ///
-  /// See also: solve, SVD
-  ///
-  /// C++: `cv::invert`
-  ///
-  /// - Parameters:
-  ///   - src: input floating-point M x N matrix.
-  ///   - flags: inversion method (cv::DecompTypes)
-  /// - Returns: `dst`: output matrix of N x M size and the same type as src.
-  public static func invert(_ src: Mat, flags: DecompTypes = .lu) throws(CVError) -> (result: Double, dst: Mat) {
-    var _out_dst = Mat()
-    let _other = try Self.invert(src, flags: flags, into: &_out_dst)
-    return (result: _other, dst: _out_dst)
-  }
-
-  /// Finds the inverse or pseudo-inverse of a matrix.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::invert`
-  public static func invert(_ src: Mat, flags: DecompTypes = .lu, into dst: inout Mat) throws(CVError) -> Double {
-    let _arg_flags = try flags.c
-    var _result = Double()
-    return try src.withHandle { _arg_src throws(CVError) in
-      return try dst.withOutputHandle { _arg_dst throws(CVError) in
-        try unsafe check(lcv_core_invert(_arg_src, _arg_dst, _arg_flags, &_result))
-        return _result
-      }
     }
   }
 }

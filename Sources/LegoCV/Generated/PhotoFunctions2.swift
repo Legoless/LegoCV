@@ -19,17 +19,17 @@ extension CV {
   /// - Parameters:
   ///   - src: Input 8-bit 3-channel image.
   ///   - flags: Edge preserving filters: cv::RECURS_FILTER or cv::NORMCONV_FILTER
-  ///   - sigma_s: %Range between 0 to 200.
-  ///   - sigma_r: %Range between 0 to 1.
+  ///   - sigmaS: %Range between 0 to 200.
+  ///   - sigmaR: %Range between 0 to 1.
   /// - Returns: Output 8-bit 3-channel image.
   public static func edgePreservingFilter(
     _ src: Mat,
     flags: EdgePreservingFilter = .recursFilter,
-    sigma_s: Float = 60,
-    sigma_r: Float = 0.4
-  ) throws(CVError) -> Mat {
+    sigmaS: Float = 60,
+    sigmaR: Float = 0.4
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
-    try Self.edgePreservingFilter(src, flags: flags, sigma_s: sigma_s, sigma_r: sigma_r, into: &_out_dst)
+    try Self.edgePreservingFilter(src, flags: flags, sigmaS: sigmaS, sigmaR: sigmaR, into: &_out_dst)
     return _out_dst
   }
 
@@ -40,14 +40,14 @@ extension CV {
   public static func edgePreservingFilter(
     _ src: Mat,
     flags: EdgePreservingFilter = .recursFilter,
-    sigma_s: Float = 60,
-    sigma_r: Float = 0.4,
+    sigmaS: Float = 60,
+    sigmaR: Float = 0.4,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_flags = try flags.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
-        try unsafe check(lcv_photo_edgePreservingFilter(_arg_src, _arg_dst, _arg_flags, sigma_s, sigma_r))
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try unsafe check(lcv_photo_edgePreservingFilter(_arg_src, _arg_dst, _arg_flags, sigmaS, sigmaR))
       }
     }
   }
@@ -60,12 +60,12 @@ extension CV {
   ///
   /// - Parameters:
   ///   - src: Input 8-bit 3-channel image.
-  ///   - sigma_s: %Range between 0 to 200.
-  ///   - sigma_r: %Range between 0 to 1.
+  ///   - sigmaS: %Range between 0 to 200.
+  ///   - sigmaR: %Range between 0 to 1.
   /// - Returns: Output image with the same size and type as src.
-  public static func detailEnhance(_ src: Mat, sigma_s: Float = 10, sigma_r: Float = 0.15) throws(CVError) -> Mat {
+  public static func detailEnhance(_ src: Mat, sigmaS: Float = 10, sigmaR: Float = 0.15) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
-    try Self.detailEnhance(src, sigma_s: sigma_s, sigma_r: sigma_r, into: &_out_dst)
+    try Self.detailEnhance(src, sigmaS: sigmaS, sigmaR: sigmaR, into: &_out_dst)
     return _out_dst
   }
 
@@ -74,13 +74,13 @@ extension CV {
   /// C++: `cv::detailEnhance`
   public static func detailEnhance(
     _ src: Mat,
-    sigma_s: Float = 10,
-    sigma_r: Float = 0.15,
+    sigmaS: Float = 10,
+    sigmaR: Float = 0.15,
     into dst: inout Mat
-  ) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
-        try unsafe check(lcv_photo_detailEnhance(_arg_src, _arg_dst, sigma_s, sigma_r))
+  ) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try unsafe check(lcv_photo_detailEnhance(_arg_src, _arg_dst, sigmaS, sigmaR))
       }
     }
   }
@@ -93,19 +93,19 @@ extension CV {
   ///
   /// - Parameters:
   ///   - src: Input 8-bit 3-channel image.
-  ///   - sigma_s: %Range between 0 to 200.
-  ///   - sigma_r: %Range between 0 to 1.
-  ///   - shade_factor: %Range between 0 to 0.1.
+  ///   - sigmaS: %Range between 0 to 200.
+  ///   - sigmaR: %Range between 0 to 1.
+  ///   - shadeFactor: %Range between 0 to 0.1.
   /// - Returns: `dst1`: Output 8-bit 1-channel image. `dst2`: Output image with the same size and type as src.
   public static func pencilSketch(
     _ src: Mat,
-    sigma_s: Float = 60,
-    sigma_r: Float = 0.07,
-    shade_factor: Float = 0.02
-  ) throws(CVError) -> (dst1: Mat, dst2: Mat) {
+    sigmaS: Float = 60,
+    sigmaR: Float = 0.07,
+    shadeFactor: Float = 0.02
+  ) throws(OpenCVError) -> (dst1: Mat, dst2: Mat) {
     var _out_dst1 = Mat()
     var _out_dst2 = Mat()
-    try Self.pencilSketch(src, sigma_s: sigma_s, sigma_r: sigma_r, shade_factor: shade_factor, into: &_out_dst1, dst2: &_out_dst2)
+    try Self.pencilSketch(src, sigmaS: sigmaS, sigmaR: sigmaR, shadeFactor: shadeFactor, into: &_out_dst1, dst2: &_out_dst2)
     return (dst1: _out_dst1, dst2: _out_dst2)
   }
 
@@ -114,16 +114,16 @@ extension CV {
   /// C++: `cv::pencilSketch`
   public static func pencilSketch(
     _ src: Mat,
-    sigma_s: Float = 60,
-    sigma_r: Float = 0.07,
-    shade_factor: Float = 0.02,
+    sigmaS: Float = 60,
+    sigmaR: Float = 0.07,
+    shadeFactor: Float = 0.02,
     into dst1: inout Mat,
     dst2: inout Mat
-  ) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst1.withOutputHandle { _arg_dst1 throws(CVError) in
-        try dst2.withOutputHandle { _arg_dst2 throws(CVError) in
-          try unsafe check(lcv_photo_pencilSketch(_arg_src, _arg_dst1, _arg_dst2, sigma_s, sigma_r, shade_factor))
+  ) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst1.withOutputHandle { _arg_dst1 throws(OpenCVError) in
+        try dst2.withOutputHandle { _arg_dst2 throws(OpenCVError) in
+          try unsafe check(lcv_photo_pencilSketch(_arg_src, _arg_dst1, _arg_dst2, sigmaS, sigmaR, shadeFactor))
         }
       }
     }
@@ -139,12 +139,12 @@ extension CV {
   ///
   /// - Parameters:
   ///   - src: Input 8-bit 3-channel image.
-  ///   - sigma_s: %Range between 0 to 200.
-  ///   - sigma_r: %Range between 0 to 1.
+  ///   - sigmaS: %Range between 0 to 200.
+  ///   - sigmaR: %Range between 0 to 1.
   /// - Returns: Output image with the same size and type as src.
-  public static func stylization(_ src: Mat, sigma_s: Float = 60, sigma_r: Float = 0.45) throws(CVError) -> Mat {
+  public static func stylization(_ src: Mat, sigmaS: Float = 60, sigmaR: Float = 0.45) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
-    try Self.stylization(src, sigma_s: sigma_s, sigma_r: sigma_r, into: &_out_dst)
+    try Self.stylization(src, sigmaS: sigmaS, sigmaR: sigmaR, into: &_out_dst)
     return _out_dst
   }
 
@@ -155,13 +155,13 @@ extension CV {
   /// C++: `cv::stylization`
   public static func stylization(
     _ src: Mat,
-    sigma_s: Float = 60,
-    sigma_r: Float = 0.45,
+    sigmaS: Float = 60,
+    sigmaR: Float = 0.45,
     into dst: inout Mat
-  ) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
-        try unsafe check(lcv_photo_stylization(_arg_src, _arg_dst, sigma_s, sigma_r))
+  ) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try unsafe check(lcv_photo_stylization(_arg_src, _arg_dst, sigmaS, sigmaR))
       }
     }
   }
@@ -190,42 +190,44 @@ extension CV {
   /// C++: `cv::correctChromaticAberration`
   ///
   /// - Parameters:
-  ///   - input_image: Input BGR image to correct
+  ///   - inputImage: Input BGR image to correct
   ///   - coefficients: Coefficient model
-  ///   - image_size: Size of images for the calibration coefficient model
-  ///   - calib_degree: Degree of the calibration coefficient model
-  ///   - bayer_pattern: Bayer pattern code (e.g. cv::COLOR_BayerBG2BGR) used for demosaicing when `input_image` has one channel; ignored otherwise.
+  ///   - imageSize: Size of images for the calibration coefficient model
+  ///   - calibDegree: Degree of the calibration coefficient model
+  ///   - bayerPattern: Bayer pattern code (e.g. cv::COLOR_BayerBG2BGR) used for demosaicing when `input_image` has one channel; ignored otherwise.
   /// - Returns: Corrected BGR image
   public static func correctChromaticAberration(
-    _ input_image: Mat,
+    _ inputImage: Mat,
     coefficients: Mat,
-    image_size: Size,
-    calib_degree: Int,
-    bayer_pattern: Int = -1
-  ) throws(CVError) -> Mat {
-    var _out_output_image = Mat()
-    try Self.correctChromaticAberration(input_image, coefficients: coefficients, image_size: image_size, calib_degree: calib_degree, bayer_pattern: bayer_pattern, into: &_out_output_image)
-    return _out_output_image
+    imageSize: Size,
+    calibDegree: Int,
+    bayerPattern: ColorConversionCodes? = nil
+  ) throws(OpenCVError) -> Mat {
+    var _out_outputImage = Mat()
+    try Self.correctChromaticAberration(inputImage, coefficients: coefficients, imageSize: imageSize, calibDegree: calibDegree, bayerPattern: bayerPattern, into: &_out_outputImage)
+    return _out_outputImage
   }
 
   /// Corrects lateral chromatic aberration in an image using polynomial distortion model.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::correctChromaticAberration`
   public static func correctChromaticAberration(
-    _ input_image: Mat,
+    _ inputImage: Mat,
     coefficients: Mat,
-    image_size: Size,
-    calib_degree: Int,
-    bayer_pattern: Int = -1,
-    into output_image: inout Mat
-  ) throws(CVError) {
-    let _arg_image_size = try image_size.c
-    let _arg_calib_degree = try calib_degree.c
-    let _arg_bayer_pattern = try bayer_pattern.c
-    try input_image.withHandle { _arg_input_image throws(CVError) in
-      try coefficients.withHandle { _arg_coefficients throws(CVError) in
-        try output_image.withOutputHandle { _arg_output_image throws(CVError) in
-          try unsafe check(lcv_photo_correctChromaticAberration(_arg_input_image, _arg_coefficients, _arg_output_image, _arg_image_size, _arg_calib_degree, _arg_bayer_pattern))
+    imageSize: Size,
+    calibDegree: Int,
+    bayerPattern: ColorConversionCodes? = nil,
+    into outputImage: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_imageSize = try imageSize.c
+    let _arg_calibDegree = try calibDegree.c
+    let _arg_bayerPattern = try unsafe _arena.lower(optional: bayerPattern)
+    try inputImage.withHandle { _arg_inputImage throws(OpenCVError) in
+      try coefficients.withHandle { _arg_coefficients throws(OpenCVError) in
+        try outputImage.withOutputHandle { _arg_outputImage throws(OpenCVError) in
+          try unsafe check(lcv_photo_correctChromaticAberration(_arg_inputImage, _arg_coefficients, _arg_outputImage, _arg_imageSize, _arg_calibDegree, _arg_bayerPattern))
         }
       }
     }
@@ -248,13 +250,13 @@ extension CV {
   ///
   /// - Parameters:
   ///   - node: Node of opened cv::FileStorage object.
-  /// - Returns: `coeffMat`: Output 4xN coefficient matrix (CV_32F). `calib_size`: Calibration image size read from file. `degree`: Polynomial degree inferred from N.
+  /// - Returns: `coeffMat`: Output 4xN coefficient matrix (CV_32F). `calibSize`: Calibration image size read from file. `degree`: Polynomial degree inferred from N.
   public static func loadChromaticAberrationParams(
     _ node: FileNode
-  ) throws(CVError) -> (coeffMat: Mat, calib_size: Size, degree: Int) {
+  ) throws(OpenCVError) -> (coeffMat: Mat, calibSize: Size, degree: Int) {
     var _out_coeffMat = Mat()
     let _other = try Self.loadChromaticAberrationParams(node, into: &_out_coeffMat)
-    return (coeffMat: _out_coeffMat, calib_size: _other.calib_size, degree: _other.degree)
+    return (coeffMat: _out_coeffMat, calibSize: _other.calibSize, degree: _other.degree)
   }
 
   /// Load chromatic-aberration calibration parameters from opened FileStorage.
@@ -263,15 +265,15 @@ extension CV {
   public static func loadChromaticAberrationParams(
     _ node: FileNode,
     into coeffMat: inout Mat
-  ) throws(CVError) -> (calib_size: Size, degree: Int) {
+  ) throws(OpenCVError) -> (calibSize: Size, degree: Int) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_node = unsafe node.lower(&_arena)
-    var _arg_calib_size = lcv_core_Size()
+    var _arg_calibSize = lcv_core_Size()
     var _arg_degree = Int32()
-    return try coeffMat.withOutputHandle { _arg_coeffMat throws(CVError) in
-      try unsafe check(lcv_photo_loadChromaticAberrationParams(_arg_node, _arg_coeffMat, &_arg_calib_size, &_arg_degree))
-      return (calib_size: Size.lift(_arg_calib_size), degree: Int(_arg_degree))
+    return try coeffMat.withOutputHandle { _arg_coeffMat throws(OpenCVError) in
+      try unsafe check(lcv_photo_loadChromaticAberrationParams(_arg_node, _arg_coeffMat, &_arg_calibSize, &_arg_degree))
+      return (calibSize: Size.lift(_arg_calibSize), degree: Int(_arg_degree))
     }
   }
 }

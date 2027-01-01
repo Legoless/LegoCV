@@ -12,6 +12,24 @@
 #include "lcv_video.hpp"
 
 
+lcv_status lcv_video_KalmanFilter_errorCovPre_get(lcv_video_KalmanFilter *instance, lcv_mat *result) noexcept {
+  return lcv::guard([&] {
+    lcv::assign(result, lcv::ref<cv::KalmanFilter>(instance).errorCovPre);
+  });
+}
+
+lcv_status lcv_video_KalmanFilter_errorCovPre_set(lcv_video_KalmanFilter *instance, const lcv_mat *arg_value) noexcept {
+  return lcv::guard([&] {
+    lcv::ref<cv::KalmanFilter>(instance).errorCovPre = lcv::mat(arg_value);
+  });
+}
+
+lcv_status lcv_video_KalmanFilter_gain_get(lcv_video_KalmanFilter *instance, lcv_mat *result) noexcept {
+  return lcv::guard([&] {
+    lcv::assign(result, lcv::ref<cv::KalmanFilter>(instance).gain);
+  });
+}
+
 lcv_status lcv_video_KalmanFilter_gain_set(lcv_video_KalmanFilter *instance, const lcv_mat *arg_value) noexcept {
   return lcv::guard([&] {
     lcv::ref<cv::KalmanFilter>(instance).gain = lcv::mat(arg_value);

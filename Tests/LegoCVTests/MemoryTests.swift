@@ -16,18 +16,18 @@ import Testing
         _ = try region.reshaped(to: [45 * 45], channels: 3)
         let shared = image
         try image.withMutableRow(3, as: UInt8.self) { $0[0] = 1 }
-        var gray = try shared.converted(.bgrToGray)
-        try image.convert(.bgrToGray, into: &gray)
-        let small = try gray.resized(width: 20, height: 20)
-        try small.gaussianBlur(kernel: (3, 3), sigmaX: 1, into: &gray)
+        var gray = try shared.converted(.bgr2gray)
+        try image.convert(.bgr2gray, into: &gray)
+        let small = try gray.resized(to: size(20, 20))
+        try small.gaussianBlur(kernel: size(3, 3), sigmaX: 1, into: &gray)
         _ = try gray.canny(low: 10, high: 20)
         _ = try Mat(shape: [2, 3, 4], depth: .float64)
         _ = try Mat(rows: 1, cols: 3, elements: [1, 2, 3] as [Float])
-        #expect(throws: CVError.self) { try Mat().converted(.bgrToGray) }
-        #expect(throws: CVError.self) { try image.region(rows: 0..<1000, cols: 0..<1) }
-        #expect(throws: CVError.self) { try gray.gaussianBlur(kernel: (2, 2), sigmaX: 1, into: &image) }
+        #expect(throws: OpenCVError.self) { try Mat().converted(.bgr2gray) }
+        #expect(throws: OpenCVError.self) { try image.region(rows: 0..<1000, cols: 0..<1) }
+        #expect(throws: OpenCVError.self) { try gray.gaussianBlur(kernel: size(2, 2), sigmaX: 1, into: &image) }
       }
-      for _ in 0..<5 { _ = try corners.orb(maxFeatures: 20) }
+      for _ in 0..<5 { _ = try ORB.create(nfeatures: 20).detectAndCompute(corners, mask: Mat()) }
     }
   }
 
@@ -50,7 +50,7 @@ import Testing
       if live.value != 1 { Issue.record("The owner is gone while it is needed") }
       try m.withUnsafeMutableBytes { bytes, _ in bytes[0] = 1 }
       withExtendedLifetime(region) {}
-      #expect(throws: CVError.self) { try Mat(wrapping: bytes, rows: 9, cols: 8, owner: Owner(live)) }
+      #expect(throws: OpenCVError.self) { try Mat(wrapping: bytes, rows: 9, cols: 8, owner: Owner(live)) }
     }
     #expect(live.value == 0)
     #expect(lcv_balance() == balance)
@@ -76,6 +76,56 @@ import Testing
     }
   }
 
+  /// New outputs, returned handles and vectors stay local until all their copies succeed.
+  @Test func failedResultsReleaseEveryHandle() throws {
+    try expectNoLeaks {
+      let source = try counting(rows: 4, cols: 4, channels: 3)
+      let keeper = Keeper()
+      try keeper.setState(source)
+      try keeper.keepAll([source, source], keeping: .reading)
+      expectAllocationFailure { _ = try source.converted(.bgr2gray) }
+      expectAllocationFailure { _ = try source.copy() }
+      expectAllocationFailure { _ = try keeper.state }
+      expectAllocationFailure { _ = try keeper.all() }
+      #expect(try keeper.state.shape == source.shape)
+      #expect(try keeper.all().count == 2)
+    }
+  }
+
+  @Test func newHandleCopiesUnownedPixels() throws {
+    try expectNoLeaks {
+      let padded = try counting(rows: 4, cols: 4).region(rows: 1..<3, cols: 1..<3)
+      // makeView leaves the handle untouched, so a later Swift copy cannot hide a missing clone.
+      let result = try padded.withHandle { input throws(OpenCVError) in
+        try Mat.makeView { lcvt_unowned(input, &$0) }
+      }
+      try #require(address(result) != address(padded))
+      #expect(result.withHandle { lcv_mat_share_count($0) } == 1)
+      #expect(result.bytesPerRow == 2 && padded.bytesPerRow == 4)
+      #expect(try result.elements() == [5, 6, 9, 10] as [UInt8])
+    }
+  }
+
+  @Test func copyOutReleasesEarlierHandlesWhenTheMiddleCopyFails() throws {
+    try expectNoLeaks {
+      let image = try counting(rows: 2, cols: 2)
+      let before = lcv_balance()
+      for _ in 0..<100 {
+        expectAllocationFailure {
+          _ = try image.withHandle { input throws(OpenCVError) in
+            try Mat.makeArray { items, count in
+              let status = lcvt_mixed_vector(input, &items, &count)
+              #expect(status == Code.noMemory && items == nil && count == 0)
+              return status
+            }
+          }
+        }
+        #expect(lcv_balance() == before)
+        #expect(image.withHandle { lcv_mat_share_count($0) } == 1)
+      }
+    }
+  }
+
   /// Proves that `expectNoLeaks` sees a matrix whose release is missing.
   @Test func aMissingReleaseIsNoticed() throws {
     lcvt_start_tracking()
@@ -92,10 +142,10 @@ import Testing
 @Suite(.checksKeptArguments) struct ConcurrencyTests {
   @Test func manyReaders() async throws {
     let scene = try fixture("input/scene")
-    let expected = try scene.converted(.bgrToGray).canny(low: 50, high: 150).elements(as: UInt8.self)
+    let expected = try scene.converted(.bgr2gray).canny(low: 50, high: 150).elements(as: UInt8.self)
     try await withThrowingTaskGroup(of: [UInt8].self) { group in
       for _ in 0..<64 {
-        group.addTask { try scene.converted(.bgrToGray).canny(low: 50, high: 150).elements() }
+        group.addTask { try scene.converted(.bgr2gray).canny(low: 50, high: 150).elements() }
       }
       for try await result in group { #expect(result == expected) }
     }
@@ -130,7 +180,7 @@ import Testing
       for _ in 0..<200 { group.addTask { try empty.elements() } }
       for try await result in group { #expect(result.isEmpty) }
     }
-    #expect(throws: CVError.self) { try empty.elements(as: Float.self) }
+    #expect(throws: OpenCVError.self) { try empty.elements(as: Float.self) }
   }
 
   /// The last owner writes in place, right after another task let go of the same pixels.

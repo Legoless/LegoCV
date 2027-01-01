@@ -60,6 +60,7 @@ lcv_status lcv_features_goodFeaturesToTrack_3(const lcv_mat *arg_image, lcv_mat 
 lcv_status lcv_features_Feature2D_detect(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_array *arg_keypoints, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
     std::vector<cv::KeyPoint> value_keypoints{};
+    CV_Assert(lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size == lcv::mat(arg_image).size);
     lcv::ref<cv::Feature2D>(instance).detect(lcv::mat(arg_image), value_keypoints, lcv::matOrEmpty(arg_mask));
     lcv::Results results;
     auto out_arg_keypoints = lcv::out<std::vector<cv::KeyPoint>>(results, value_keypoints);
@@ -73,6 +74,7 @@ lcv_status lcv_features_Feature2D_detect_2(lcv_core_Algorithm *instance, lcv_arr
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
     std::vector<std::vector<cv::KeyPoint>> value_keypoints{};
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
+    CV_Assert(lcv::sizesFit(value_masks, value_images));
     lcv::ref<cv::Feature2D>(instance).detect(value_images, value_keypoints, value_masks);
     lcv::Results results;
     auto out_arg_keypoints = lcv::out<std::vector<std::vector<cv::KeyPoint>>>(results, value_keypoints);
@@ -110,6 +112,7 @@ lcv_status lcv_features_Feature2D_compute_2(lcv_core_Algorithm *instance, lcv_ar
 lcv_status lcv_features_Feature2D_detectAndCompute(lcv_core_Algorithm *instance, const lcv_mat *arg_image, const lcv_mat *arg_mask, lcv_array *arg_keypoints, lcv_mat *arg_descriptors, bool arg_useProvidedKeypoints) noexcept {
   return lcv::guard([&] {
     std::vector<cv::KeyPoint> value_keypoints{};
+    CV_Assert(lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size == lcv::mat(arg_image).size);
     lcv::ref<cv::Feature2D>(instance).detectAndCompute(lcv::mat(arg_image), lcv::mat(arg_mask), value_keypoints, arg_descriptors->m, arg_useProvidedKeypoints);
     lcv::Results results;
     auto out_arg_keypoints = lcv::out<std::vector<cv::KeyPoint>>(results, value_keypoints);
@@ -129,7 +132,7 @@ lcv_status lcv_features_Feature2D_descriptorSize(lcv_core_Algorithm *instance, i
 lcv_status lcv_features_Feature2D_descriptorType(lcv_core_Algorithm *instance, int32_t *result) noexcept {
   return lcv::guard([&] {
     auto returned = lcv::ref<cv::Feature2D>(instance).descriptorType();
-    auto out_result = returned;
+    auto out_result = lcv::depthToC(returned);
     *result = out_result;
   });
 }
@@ -178,11 +181,17 @@ lcv_status lcv_features_AffineFeature_setViewParams(lcv_core_Algorithm *instance
   });
 }
 
-lcv_status lcv_features_AffineFeature_getViewParams(lcv_core_Algorithm *instance, lcv_array arg_tilts, lcv_array arg_rolls) noexcept {
+lcv_status lcv_features_AffineFeature_getViewParams(lcv_core_Algorithm *instance, lcv_array *arg_tilts, lcv_array *arg_rolls) noexcept {
   return lcv::guard([&] {
-    auto value_tilts = lcv::in<std::vector<float>>(arg_tilts);
-    auto value_rolls = lcv::in<std::vector<float>>(arg_rolls);
+    std::vector<float> value_tilts{};
+    std::vector<float> value_rolls{};
     lcv::ref<cv::AffineFeature>(instance).getViewParams(value_tilts, value_rolls);
+    lcv::Results results;
+    auto out_arg_tilts = lcv::out<std::vector<float>>(results, value_tilts);
+    auto out_arg_rolls = lcv::out<std::vector<float>>(results, value_rolls);
+    results.commit();
+    *arg_tilts = out_arg_tilts;
+    *arg_rolls = out_arg_rolls;
   });
 }
 
@@ -198,7 +207,7 @@ lcv_status lcv_features_SIFT_create(int32_t arg_nfeatures, int32_t arg_nOctaveLa
 
 lcv_status lcv_features_SIFT_create_2(int32_t arg_nfeatures, int32_t arg_nOctaveLayers, double arg_contrastThreshold, double arg_edgeThreshold, double arg_sigma, int32_t arg_descriptorType, bool arg_enable_precise_upscale, lcv_core_Algorithm **result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::SIFT::create(arg_nfeatures, arg_nOctaveLayers, arg_contrastThreshold, arg_edgeThreshold, arg_sigma, arg_descriptorType, arg_enable_precise_upscale);
+    auto returned = cv::SIFT::create(arg_nfeatures, arg_nOctaveLayers, arg_contrastThreshold, arg_edgeThreshold, arg_sigma, lcv::depth(arg_descriptorType), arg_enable_precise_upscale);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::SIFT>>(results, returned);
     results.commit();

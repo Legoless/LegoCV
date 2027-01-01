@@ -28,6 +28,56 @@
 internal import CLegoCV
 
 extension CV {
+  /// Finds the inverse or pseudo-inverse of a matrix.
+  ///
+  /// The function cv::invert inverts the matrix src and stores the result in dst
+  /// . When the matrix src is singular or non-square, the function calculates
+  /// the pseudo-inverse matrix (the dst matrix) so that norm(src\*dst - I) is
+  /// minimal, where I is an identity matrix.
+  ///
+  /// In case of the `DECOMP_LU` method, the function returns non-zero value if
+  /// the inverse has been successfully calculated and 0 if src is singular.
+  ///
+  /// In case of the `DECOMP_SVD` method, the function returns the inverse
+  /// condition number of src (the ratio of the smallest singular value to the
+  /// largest singular value) and 0 if src is singular. The SVD method
+  /// calculates a pseudo-inverse matrix if src is singular.
+  ///
+  /// Similarly to `DECOMP_LU`, the method `DECOMP_CHOLESKY` works only with
+  /// non-singular square matrices that should also be symmetrical and
+  /// positively defined. In this case, the function stores the inverted
+  /// matrix in dst and returns non-zero. Otherwise, it returns 0.
+  ///
+  /// See also: solve, SVD
+  ///
+  /// C++: `cv::invert`
+  ///
+  /// - Parameters:
+  ///   - src: input floating-point M x N matrix.
+  ///   - flags: inversion method (cv::DecompTypes)
+  /// - Returns: `dst`: output matrix of N x M size and the same type as src.
+  public static func invert(_ src: Mat, flags: DecompTypes = .lu) throws(OpenCVError) -> (result: Double, dst: Mat) {
+    var _out_dst = Mat()
+    let _other = try Self.invert(src, flags: flags, into: &_out_dst)
+    return (result: _other, dst: _out_dst)
+  }
+
+  /// Finds the inverse or pseudo-inverse of a matrix.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::invert`
+  public static func invert(_ src: Mat, flags: DecompTypes = .lu, into dst: inout Mat) throws(OpenCVError) -> Double {
+    let _arg_flags = try flags.c
+    var _result = Double()
+    return try src.withHandle { _arg_src throws(OpenCVError) in
+      return try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try unsafe check(lcv_core_invert(_arg_src, _arg_dst, _arg_flags, &_result))
+        return _result
+      }
+    }
+  }
+}
+
+extension CV {
   /// Solves one or more linear systems or least-squares problems.
   ///
   /// The function cv::solve solves a linear system or least-squares problem (the
@@ -59,7 +109,7 @@ extension CV {
     _ src1: Mat,
     _ src2: Mat,
     flags: DecompTypes = .lu
-  ) throws(CVError) -> (result: Bool, dst: Mat) {
+  ) throws(OpenCVError) -> (result: Bool, dst: Mat) {
     var _out_dst = Mat()
     let _other = try Self.solve(src1, src2, flags: flags, into: &_out_dst)
     return (result: _other, dst: _out_dst)
@@ -73,12 +123,12 @@ extension CV {
     _ src2: Mat,
     flags: DecompTypes = .lu,
     into dst: inout Mat
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     let _arg_flags = try flags.c
     var _result = Bool()
-    return try src1.withHandle { _arg_src1 throws(CVError) in
-      return try src2.withHandle { _arg_src2 throws(CVError) in
-        return try dst.withOutputHandle { _arg_dst throws(CVError) in
+    return try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      return try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        return try dst.withZeroedHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_solve(_arg_src1, _arg_src2, _arg_dst, _arg_flags, &_result))
           return _result
         }
@@ -104,7 +154,7 @@ extension CV {
   ///   - src: input single-channel array.
   ///   - flags: operation flags, a combination of `SortFlags`
   /// - Returns: output array of the same size and type as src.
-  public static func sort(_ src: Mat, flags: SortFlags) throws(CVError) -> Mat {
+  public static func sort(_ src: Mat, flags: SortFlags) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.sort(src, flags: flags, into: &_out_dst)
     return _out_dst
@@ -113,10 +163,10 @@ extension CV {
   /// Sorts each row or each column of a matrix.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::sort`
-  public static func sort(_ src: Mat, flags: SortFlags, into dst: inout Mat) throws(CVError) {
+  public static func sort(_ src: Mat, flags: SortFlags, into dst: inout Mat) throws(OpenCVError) {
     let _arg_flags = try flags.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_sort(_arg_src, _arg_dst, _arg_flags))
       }
     }
@@ -146,7 +196,7 @@ extension CV {
   ///   - src: input single-channel array.
   ///   - flags: operation flags that could be a combination of cv::SortFlags
   /// - Returns: output integer array of the same size as src.
-  public static func sortIdx(_ src: Mat, flags: SortFlags) throws(CVError) -> Mat {
+  public static func sortIdx(_ src: Mat, flags: SortFlags) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.sortIdx(src, flags: flags, into: &_out_dst)
     return _out_dst
@@ -155,10 +205,10 @@ extension CV {
   /// Sorts each row or each column of a matrix.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::sortIdx`
-  public static func sortIdx(_ src: Mat, flags: SortFlags, into dst: inout Mat) throws(CVError) {
+  public static func sortIdx(_ src: Mat, flags: SortFlags, into dst: inout Mat) throws(OpenCVError) {
     let _arg_flags = try flags.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_sortIdx(_arg_src, _arg_dst, _arg_flags))
       }
     }
@@ -186,7 +236,7 @@ extension CV {
   /// - Parameters:
   ///   - coeffs: equation coefficients, an array of 3 or 4 elements.
   /// - Returns: `result`: number of real roots. It can be -1 (all real numbers), 0, 1, 2 or 3. `roots`: output array of real roots that has 0, 1, 2 or 3 elements.
-  public static func solveCubic(_ coeffs: Mat) throws(CVError) -> (result: Int, roots: Mat) {
+  public static func solveCubic(_ coeffs: Mat) throws(OpenCVError) -> (result: Int, roots: Mat) {
     var _out_roots = Mat()
     let _other = try Self.solveCubic(coeffs, into: &_out_roots)
     return (result: _other, roots: _out_roots)
@@ -195,10 +245,10 @@ extension CV {
   /// Finds the real roots of a cubic equation.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::solveCubic`
-  public static func solveCubic(_ coeffs: Mat, into roots: inout Mat) throws(CVError) -> Int {
+  public static func solveCubic(_ coeffs: Mat, into roots: inout Mat) throws(OpenCVError) -> Int {
     var _result = Int32()
-    return try coeffs.withHandle { _arg_coeffs throws(CVError) in
-      return try roots.withOutputHandle { _arg_roots throws(CVError) in
+    return try coeffs.withHandle { _arg_coeffs throws(OpenCVError) in
+      return try roots.withZeroedHandle { _arg_roots throws(OpenCVError) in
         try unsafe check(lcv_core_solveCubic(_arg_coeffs, _arg_roots, &_result))
         return Int(_result)
       }
@@ -220,7 +270,10 @@ extension CV {
   ///   - coeffs: array of polynomial coefficients.
   ///   - maxIters: maximum number of iterations the algorithm does.
   /// - Returns: `roots`: output (complex) array of roots.
-  public static func solvePoly(_ coeffs: Mat, maxIters: Int = 300) throws(CVError) -> (result: Double, roots: Mat) {
+  public static func solvePoly(
+    _ coeffs: Mat,
+    maxIters: Int = 300
+  ) throws(OpenCVError) -> (result: Double, roots: Mat) {
     var _out_roots = Mat()
     let _other = try Self.solvePoly(coeffs, maxIters: maxIters, into: &_out_roots)
     return (result: _other, roots: _out_roots)
@@ -229,11 +282,15 @@ extension CV {
   /// Finds the real or complex roots of a polynomial equation.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::solvePoly`
-  public static func solvePoly(_ coeffs: Mat, maxIters: Int = 300, into roots: inout Mat) throws(CVError) -> Double {
+  public static func solvePoly(
+    _ coeffs: Mat,
+    maxIters: Int = 300,
+    into roots: inout Mat
+  ) throws(OpenCVError) -> Double {
     let _arg_maxIters = try maxIters.c
     var _result = Double()
-    return try coeffs.withHandle { _arg_coeffs throws(CVError) in
-      return try roots.withOutputHandle { _arg_roots throws(CVError) in
+    return try coeffs.withHandle { _arg_coeffs throws(OpenCVError) in
+      return try roots.withOutputHandle { _arg_roots throws(OpenCVError) in
         try unsafe check(lcv_core_solvePoly(_arg_coeffs, _arg_roots, _arg_maxIters, &_result))
         return _result
       }
@@ -259,7 +316,7 @@ extension CV {
   /// - Parameters:
   ///   - src: input matrix that must have CV_32FC1 or CV_64FC1 type, square size and be symmetrical (src ^T^ == src).
   /// - Returns: `eigenvalues`: output vector of eigenvalues of the same type as src; the eigenvalues are stored in the descending order. `eigenvectors`: output matrix of eigenvectors; it has the same size and type as src; the eigenvectors are stored as subsequent matrix rows, in the same order as the corresponding eigenvalues.
-  public static func eigen(_ src: Mat) throws(CVError) -> (result: Bool, eigenvalues: Mat, eigenvectors: Mat) {
+  public static func eigen(_ src: Mat) throws(OpenCVError) -> (result: Bool, eigenvalues: Mat, eigenvectors: Mat) {
     var _out_eigenvalues = Mat()
     var _out_eigenvectors = Mat()
     let _other = try Self.eigen(src, into: &_out_eigenvalues, eigenvectors: &_out_eigenvectors)
@@ -269,11 +326,15 @@ extension CV {
   /// Calculates eigenvalues and eigenvectors of a symmetric matrix.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::eigen`
-  public static func eigen(_ src: Mat, into eigenvalues: inout Mat, eigenvectors: inout Mat) throws(CVError) -> Bool {
+  public static func eigen(
+    _ src: Mat,
+    into eigenvalues: inout Mat,
+    eigenvectors: inout Mat
+  ) throws(OpenCVError) -> Bool {
     var _result = Bool()
-    return try src.withHandle { _arg_src throws(CVError) in
-      return try eigenvalues.withOutputHandle { _arg_eigenvalues throws(CVError) in
-        return try eigenvectors.withOutputHandle { _arg_eigenvectors throws(CVError) in
+    return try src.withHandle { _arg_src throws(OpenCVError) in
+      return try eigenvalues.withOutputHandle { _arg_eigenvalues throws(OpenCVError) in
+        return try eigenvectors.withOutputHandle { _arg_eigenvectors throws(OpenCVError) in
           try unsafe check(lcv_core_eigen(_arg_src, _arg_eigenvalues, _arg_eigenvectors, &_result))
           return _result
         }
@@ -299,7 +360,7 @@ extension CV {
   /// - Parameters:
   ///   - src: input matrix (CV_32FC1 or CV_64FC1 type).
   /// - Returns: `eigenvalues`: output vector of eigenvalues (type is the same type as src). `eigenvectors`: output matrix of eigenvectors (type is the same type as src). The eigenvectors are stored as subsequent matrix rows, in the same order as the corresponding eigenvalues.
-  public static func eigenNonSymmetric(_ src: Mat) throws(CVError) -> (eigenvalues: Mat, eigenvectors: Mat) {
+  public static func eigenNonSymmetric(_ src: Mat) throws(OpenCVError) -> (eigenvalues: Mat, eigenvectors: Mat) {
     var _out_eigenvalues = Mat()
     var _out_eigenvectors = Mat()
     try Self.eigenNonSymmetric(src, into: &_out_eigenvalues, eigenvectors: &_out_eigenvectors)
@@ -313,10 +374,10 @@ extension CV {
     _ src: Mat,
     into eigenvalues: inout Mat,
     eigenvectors: inout Mat
-  ) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try eigenvalues.withOutputHandle { _arg_eigenvalues throws(CVError) in
-        try eigenvectors.withOutputHandle { _arg_eigenvectors throws(CVError) in
+  ) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try eigenvalues.withOutputHandle { _arg_eigenvalues throws(OpenCVError) in
+        try eigenvectors.withOutputHandle { _arg_eigenvectors throws(OpenCVError) in
           try unsafe check(lcv_core_eigenNonSymmetric(_arg_src, _arg_eigenvalues, _arg_eigenvectors))
         }
       }
@@ -340,7 +401,7 @@ extension CV {
     mean: inout Mat,
     flags: CovarFlags,
     ctype: Mat.Depth = .float64
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_covar = Mat()
     try Self.calcCovarMatrix(samples, mean: &mean, flags: flags, ctype: ctype, into: &_out_covar)
     return _out_covar
@@ -355,12 +416,12 @@ extension CV {
     flags: CovarFlags,
     ctype: Mat.Depth = .float64,
     into covar: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_flags = try flags.c
     let _arg_ctype = ctype.c
-    try samples.withHandle { _arg_samples throws(CVError) in
-      try mean.withMutableHandle { _arg_mean throws(CVError) in
-        try covar.withOutputHandle { _arg_covar throws(CVError) in
+    try samples.withHandle { _arg_samples throws(OpenCVError) in
+      try mean.withMutableHandle { _arg_mean throws(OpenCVError) in
+        try covar.withOutputHandle { _arg_covar throws(OpenCVError) in
           try unsafe check(lcv_core_calcCovarMatrix(_arg_samples, _arg_covar, _arg_mean, _arg_flags, _arg_ctype))
         }
       }
@@ -372,7 +433,7 @@ extension CV {
   /// wrap PCA::operator()
   ///
   /// C++: `cv::PCACompute`
-  public static func PCACompute(_ data: Mat, mean: inout Mat, maxComponents: Int = 0) throws(CVError) -> Mat {
+  public static func PCACompute(_ data: Mat, mean: inout Mat, maxComponents: Int = 0) throws(OpenCVError) -> Mat {
     var _out_eigenvectors = Mat()
     try Self.PCACompute(data, mean: &mean, maxComponents: maxComponents, into: &_out_eigenvectors)
     return _out_eigenvectors
@@ -386,11 +447,11 @@ extension CV {
     mean: inout Mat,
     maxComponents: Int = 0,
     into eigenvectors: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_maxComponents = try maxComponents.c
-    try data.withHandle { _arg_data throws(CVError) in
-      try mean.withMutableHandle { _arg_mean throws(CVError) in
-        try eigenvectors.withOutputHandle { _arg_eigenvectors throws(CVError) in
+    try data.withHandle { _arg_data throws(OpenCVError) in
+      try mean.withMutableHandle { _arg_mean throws(OpenCVError) in
+        try eigenvectors.withOutputHandle { _arg_eigenvectors throws(OpenCVError) in
           try unsafe check(lcv_core_PCACompute(_arg_data, _arg_mean, _arg_eigenvectors, _arg_maxComponents))
         }
       }
@@ -406,7 +467,7 @@ extension CV {
     _ data: Mat,
     mean: inout Mat,
     maxComponents: Int = 0
-  ) throws(CVError) -> (eigenvectors: Mat, eigenvalues: Mat) {
+  ) throws(OpenCVError) -> (eigenvectors: Mat, eigenvalues: Mat) {
     var _out_eigenvectors = Mat()
     var _out_eigenvalues = Mat()
     try Self.PCACompute2(data, mean: &mean, maxComponents: maxComponents, into: &_out_eigenvectors, eigenvalues: &_out_eigenvalues)
@@ -422,12 +483,12 @@ extension CV {
     maxComponents: Int = 0,
     into eigenvectors: inout Mat,
     eigenvalues: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_maxComponents = try maxComponents.c
-    try data.withHandle { _arg_data throws(CVError) in
-      try mean.withMutableHandle { _arg_mean throws(CVError) in
-        try eigenvectors.withOutputHandle { _arg_eigenvectors throws(CVError) in
-          try eigenvalues.withOutputHandle { _arg_eigenvalues throws(CVError) in
+    try data.withHandle { _arg_data throws(OpenCVError) in
+      try mean.withMutableHandle { _arg_mean throws(OpenCVError) in
+        try eigenvectors.withOutputHandle { _arg_eigenvectors throws(OpenCVError) in
+          try eigenvalues.withOutputHandle { _arg_eigenvalues throws(OpenCVError) in
             try unsafe check(lcv_core_PCACompute_2(_arg_data, _arg_mean, _arg_eigenvectors, _arg_eigenvalues, _arg_maxComponents))
           }
         }
@@ -440,7 +501,7 @@ extension CV {
   /// wrap PCA::operator()
   ///
   /// C++: `cv::PCACompute`
-  public static func PCACompute(_ data: Mat, mean: inout Mat, retainedVariance: Double) throws(CVError) -> Mat {
+  public static func PCACompute(_ data: Mat, mean: inout Mat, retainedVariance: Double) throws(OpenCVError) -> Mat {
     var _out_eigenvectors = Mat()
     try Self.PCACompute(data, mean: &mean, retainedVariance: retainedVariance, into: &_out_eigenvectors)
     return _out_eigenvectors
@@ -454,10 +515,10 @@ extension CV {
     mean: inout Mat,
     retainedVariance: Double,
     into eigenvectors: inout Mat
-  ) throws(CVError) {
-    try data.withHandle { _arg_data throws(CVError) in
-      try mean.withMutableHandle { _arg_mean throws(CVError) in
-        try eigenvectors.withOutputHandle { _arg_eigenvectors throws(CVError) in
+  ) throws(OpenCVError) {
+    try data.withHandle { _arg_data throws(OpenCVError) in
+      try mean.withMutableHandle { _arg_mean throws(OpenCVError) in
+        try eigenvectors.withOutputHandle { _arg_eigenvectors throws(OpenCVError) in
           try unsafe check(lcv_core_PCACompute_3(_arg_data, _arg_mean, _arg_eigenvectors, retainedVariance))
         }
       }
@@ -473,7 +534,7 @@ extension CV {
     _ data: Mat,
     mean: inout Mat,
     retainedVariance: Double
-  ) throws(CVError) -> (eigenvectors: Mat, eigenvalues: Mat) {
+  ) throws(OpenCVError) -> (eigenvectors: Mat, eigenvalues: Mat) {
     var _out_eigenvectors = Mat()
     var _out_eigenvalues = Mat()
     try Self.PCACompute2(data, mean: &mean, retainedVariance: retainedVariance, into: &_out_eigenvectors, eigenvalues: &_out_eigenvalues)
@@ -489,11 +550,11 @@ extension CV {
     retainedVariance: Double,
     into eigenvectors: inout Mat,
     eigenvalues: inout Mat
-  ) throws(CVError) {
-    try data.withHandle { _arg_data throws(CVError) in
-      try mean.withMutableHandle { _arg_mean throws(CVError) in
-        try eigenvectors.withOutputHandle { _arg_eigenvectors throws(CVError) in
-          try eigenvalues.withOutputHandle { _arg_eigenvalues throws(CVError) in
+  ) throws(OpenCVError) {
+    try data.withHandle { _arg_data throws(OpenCVError) in
+      try mean.withMutableHandle { _arg_mean throws(OpenCVError) in
+        try eigenvectors.withOutputHandle { _arg_eigenvectors throws(OpenCVError) in
+          try eigenvalues.withOutputHandle { _arg_eigenvalues throws(OpenCVError) in
             try unsafe check(lcv_core_PCACompute_4(_arg_data, _arg_mean, _arg_eigenvectors, _arg_eigenvalues, retainedVariance))
           }
         }
@@ -506,7 +567,7 @@ extension CV {
   /// wrap PCA::project
   ///
   /// C++: `cv::PCAProject`
-  public static func PCAProject(_ data: Mat, mean: Mat, eigenvectors: Mat) throws(CVError) -> Mat {
+  public static func PCAProject(_ data: Mat, mean: Mat, eigenvectors: Mat) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.PCAProject(data, mean: mean, eigenvectors: eigenvectors, into: &_out_result)
     return _out_result
@@ -515,11 +576,16 @@ extension CV {
   /// wrap PCA::project
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::PCAProject`
-  public static func PCAProject(_ data: Mat, mean: Mat, eigenvectors: Mat, into result: inout Mat) throws(CVError) {
-    try data.withHandle { _arg_data throws(CVError) in
-      try mean.withHandle { _arg_mean throws(CVError) in
-        try eigenvectors.withHandle { _arg_eigenvectors throws(CVError) in
-          try result.withOutputHandle { _arg_result throws(CVError) in
+  public static func PCAProject(
+    _ data: Mat,
+    mean: Mat,
+    eigenvectors: Mat,
+    into result: inout Mat
+  ) throws(OpenCVError) {
+    try data.withHandle { _arg_data throws(OpenCVError) in
+      try mean.withHandle { _arg_mean throws(OpenCVError) in
+        try eigenvectors.withHandle { _arg_eigenvectors throws(OpenCVError) in
+          try result.withOutputHandle { _arg_result throws(OpenCVError) in
             try unsafe check(lcv_core_PCAProject(_arg_data, _arg_mean, _arg_eigenvectors, _arg_result))
           }
         }
@@ -532,7 +598,7 @@ extension CV {
   /// wrap PCA::backProject
   ///
   /// C++: `cv::PCABackProject`
-  public static func PCABackProject(_ data: Mat, mean: Mat, eigenvectors: Mat) throws(CVError) -> Mat {
+  public static func PCABackProject(_ data: Mat, mean: Mat, eigenvectors: Mat) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.PCABackProject(data, mean: mean, eigenvectors: eigenvectors, into: &_out_result)
     return _out_result
@@ -546,11 +612,11 @@ extension CV {
     mean: Mat,
     eigenvectors: Mat,
     into result: inout Mat
-  ) throws(CVError) {
-    try data.withHandle { _arg_data throws(CVError) in
-      try mean.withHandle { _arg_mean throws(CVError) in
-        try eigenvectors.withHandle { _arg_eigenvectors throws(CVError) in
-          try result.withOutputHandle { _arg_result throws(CVError) in
+  ) throws(OpenCVError) {
+    try data.withHandle { _arg_data throws(OpenCVError) in
+      try mean.withHandle { _arg_mean throws(OpenCVError) in
+        try eigenvectors.withHandle { _arg_eigenvectors throws(OpenCVError) in
+          try result.withOutputHandle { _arg_result throws(OpenCVError) in
             try unsafe check(lcv_core_PCABackProject(_arg_data, _arg_mean, _arg_eigenvectors, _arg_result))
           }
         }
@@ -563,7 +629,7 @@ extension CV {
   /// wrap SVD::compute
   ///
   /// C++: `cv::SVDecomp`
-  public static func SVDecomp(_ src: Mat, flags: SVD.Flags = []) throws(CVError) -> (w: Mat, u: Mat, vt: Mat) {
+  public static func SVDecomp(_ src: Mat, flags: SVD.Flags = []) throws(OpenCVError) -> (w: Mat, u: Mat, vt: Mat) {
     var _out_w = Mat()
     var _out_u = Mat()
     var _out_vt = Mat()
@@ -580,12 +646,12 @@ extension CV {
     into w: inout Mat,
     u: inout Mat,
     vt: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_flags = try flags.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try w.withOutputHandle { _arg_w throws(CVError) in
-        try u.withOutputHandle { _arg_u throws(CVError) in
-          try vt.withOutputHandle { _arg_vt throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try w.withOutputHandle { _arg_w throws(OpenCVError) in
+        try u.withOutputHandle { _arg_u throws(OpenCVError) in
+          try vt.withOutputHandle { _arg_vt throws(OpenCVError) in
             try unsafe check(lcv_core_SVDecomp(_arg_src, _arg_w, _arg_u, _arg_vt, _arg_flags))
           }
         }
@@ -598,7 +664,7 @@ extension CV {
   /// wrap SVD::backSubst
   ///
   /// C++: `cv::SVBackSubst`
-  public static func SVBackSubst(_ w: Mat, u: Mat, vt: Mat, rhs: Mat) throws(CVError) -> Mat {
+  public static func SVBackSubst(_ w: Mat, u: Mat, vt: Mat, rhs: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.SVBackSubst(w, u: u, vt: vt, rhs: rhs, into: &_out_dst)
     return _out_dst
@@ -607,12 +673,12 @@ extension CV {
   /// wrap SVD::backSubst
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::SVBackSubst`
-  public static func SVBackSubst(_ w: Mat, u: Mat, vt: Mat, rhs: Mat, into dst: inout Mat) throws(CVError) {
-    try w.withHandle { _arg_w throws(CVError) in
-      try u.withHandle { _arg_u throws(CVError) in
-        try vt.withHandle { _arg_vt throws(CVError) in
-          try rhs.withHandle { _arg_rhs throws(CVError) in
-            try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func SVBackSubst(_ w: Mat, u: Mat, vt: Mat, rhs: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try w.withHandle { _arg_w throws(OpenCVError) in
+      try u.withHandle { _arg_u throws(OpenCVError) in
+        try vt.withHandle { _arg_vt throws(OpenCVError) in
+          try rhs.withHandle { _arg_rhs throws(OpenCVError) in
+            try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
               try unsafe check(lcv_core_SVBackSubst(_arg_w, _arg_u, _arg_vt, _arg_rhs, _arg_dst))
             }
           }
@@ -639,11 +705,11 @@ extension CV {
   ///   - v1: first 1D input vector.
   ///   - v2: second 1D input vector.
   ///   - icovar: inverse covariance matrix.
-  public static func Mahalanobis(_ v1: Mat, _ v2: Mat, icovar: Mat) throws(CVError) -> Double {
+  public static func Mahalanobis(_ v1: Mat, _ v2: Mat, icovar: Mat) throws(OpenCVError) -> Double {
     var _result = Double()
-    return try v1.withHandle { _arg_v1 throws(CVError) in
-      return try v2.withHandle { _arg_v2 throws(CVError) in
-        return try icovar.withHandle { _arg_icovar throws(CVError) in
+    return try v1.withHandle { _arg_v1 throws(OpenCVError) in
+      return try v2.withHandle { _arg_v2 throws(OpenCVError) in
+        return try icovar.withHandle { _arg_icovar throws(OpenCVError) in
           try unsafe check(lcv_core_Mahalanobis(_arg_v1, _arg_v2, _arg_icovar, &_result))
           return _result
         }
@@ -760,7 +826,7 @@ extension CV {
   ///   - flags: transformation flags, representing a combination of the `DftFlags`
   ///   - nonzeroRows: when the parameter is not zero, the function assumes that only the first nonzeroRows rows of the input array (`DFT_INVERSE` is not set) or only the first nonzeroRows of the output array (`DFT_INVERSE` is set) contain non-zeros, thus, the function can handle the rest of the rows more efficiently and save some time; this technique is very useful for calculating array cross-correlation or convolution using DFT.
   /// - Returns: output array whose size and type depends on the flags .
-  public static func dft(_ src: Mat, flags: DftFlags = [], nonzeroRows: Int = 0) throws(CVError) -> Mat {
+  public static func dft(_ src: Mat, flags: DftFlags = [], nonzeroRows: Int = 0) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.dft(src, flags: flags, nonzeroRows: nonzeroRows, into: &_out_dst)
     return _out_dst
@@ -774,11 +840,11 @@ extension CV {
     flags: DftFlags = [],
     nonzeroRows: Int = 0,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_flags = try flags.c
     let _arg_nonzeroRows = try nonzeroRows.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withZeroedHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_dft(_arg_src, _arg_dst, _arg_flags, _arg_nonzeroRows))
       }
     }
@@ -802,7 +868,7 @@ extension CV {
   ///   - flags: operation flags (see dft and `DftFlags`).
   ///   - nonzeroRows: number of dst rows to process; the rest of the rows have undefined content (see the convolution sample in dft description.
   /// - Returns: output array whose size and type depend on the flags.
-  public static func idft(_ src: Mat, flags: DftFlags = [], nonzeroRows: Int = 0) throws(CVError) -> Mat {
+  public static func idft(_ src: Mat, flags: DftFlags = [], nonzeroRows: Int = 0) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.idft(src, flags: flags, nonzeroRows: nonzeroRows, into: &_out_dst)
     return _out_dst
@@ -816,121 +882,12 @@ extension CV {
     flags: DftFlags = [],
     nonzeroRows: Int = 0,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_flags = try flags.c
     let _arg_nonzeroRows = try nonzeroRows.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_idft(_arg_src, _arg_dst, _arg_flags, _arg_nonzeroRows))
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Performs a forward or inverse discrete Cosine transform of 1D or 2D array.
-  ///
-  /// The function cv::dct performs a forward or inverse discrete Cosine transform (DCT) of a 1D or 2D
-  /// floating-point array:
-  /// -   Forward Cosine transform of a 1D vector of N elements:
-  /// ```tex
-  /// Y = C^{(N)}  \cdot X
-  /// ```
-  ///
-  ///   where
-  /// ```tex
-  /// C^{(N)}_{jk}= \sqrt{\alpha_j/N} \cos \left ( \frac{\pi(2k+1)j}{2N} \right )
-  /// ```
-  ///
-  ///   and
-  ///   `\alpha_0=1`, `\alpha_j=2` for *j \> 0*.
-  /// -   Inverse Cosine transform of a 1D vector of N elements:
-  /// ```tex
-  /// X =  \left (C^{(N)} \right )^{-1}  \cdot Y =  \left (C^{(N)} \right )^T  \cdot Y
-  /// ```
-  ///
-  ///   (since `C^{(N)}` is an orthogonal matrix, `C^{(N)} \cdot \left(C^{(N)}\right)^T = I` )
-  /// -   Forward 2D Cosine transform of M x N matrix:
-  /// ```tex
-  /// Y = C^{(N)}  \cdot X  \cdot \left (C^{(N)} \right )^T
-  /// ```
-  ///
-  /// -   Inverse 2D Cosine transform of M x N matrix:
-  /// ```tex
-  /// X =  \left (C^{(N)} \right )^T  \cdot X  \cdot C^{(N)}
-  /// ```
-  ///
-  /// The function chooses the mode of operation by looking at the flags and size of the input array:
-  /// -   If (flags & `DCT_INVERSE`) == 0, the function does a forward 1D or 2D transform. Otherwise, it
-  ///   is an inverse 1D or 2D transform.
-  /// -   If (flags & `DCT_ROWS`) != 0, the function performs a 1D transform of each row.
-  /// -   If the array is a single column or a single row, the function performs a 1D transform.
-  /// -   If none of the above is true, the function performs a 2D transform.
-  ///
-  /// Note: Currently dct supports even-size arrays (2, 4, 6 ...). For data analysis and approximation, you
-  /// can pad the array when necessary.
-  /// Also, the function performance depends very much, and not monotonically, on the array size (see
-  /// getOptimalDFTSize ). In the current implementation DCT of a vector of size N is calculated via DFT
-  /// of a vector of size N/2 . Thus, the optimal DCT size N1 \>= N can be calculated as:
-  /// ```cpp
-  /// size_t getOptimalDCTSize(size_t N) { return 2*getOptimalDFTSize((N+1)/2); }
-  /// N1 = getOptimalDCTSize(N);
-  /// ```
-  ///
-  /// See also: dft, getOptimalDFTSize, idct
-  ///
-  /// C++: `cv::dct`
-  ///
-  /// - Parameters:
-  ///   - src: input floating-point array.
-  ///   - flags: transformation flags as a combination of cv::DftFlags (DCT_*)
-  /// - Returns: output array of the same size and type as src .
-  public static func dct(_ src: Mat, flags: DftFlags = []) throws(CVError) -> Mat {
-    var _out_dst = Mat()
-    try Self.dct(src, flags: flags, into: &_out_dst)
-    return _out_dst
-  }
-
-  /// Performs a forward or inverse discrete Cosine transform of 1D or 2D array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::dct`
-  public static func dct(_ src: Mat, flags: DftFlags = [], into dst: inout Mat) throws(CVError) {
-    let _arg_flags = try flags.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
-        try unsafe check(lcv_core_dct(_arg_src, _arg_dst, _arg_flags))
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Calculates the inverse Discrete Cosine Transform of a 1D or 2D array.
-  ///
-  /// idct(src, dst, flags) is equivalent to dct(src, dst, flags | DCT_INVERSE).
-  ///
-  /// See also: dct, dft, idft, getOptimalDFTSize
-  ///
-  /// C++: `cv::idct`
-  ///
-  /// - Parameters:
-  ///   - src: input floating-point single-channel array.
-  ///   - flags: operation flags.
-  /// - Returns: output array of the same size and type as src.
-  public static func idct(_ src: Mat, flags: DftFlags = []) throws(CVError) -> Mat {
-    var _out_dst = Mat()
-    try Self.idct(src, flags: flags, into: &_out_dst)
-    return _out_dst
-  }
-
-  /// Calculates the inverse Discrete Cosine Transform of a 1D or 2D array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::idct`
-  public static func idct(_ src: Mat, flags: DftFlags = [], into dst: inout Mat) throws(CVError) {
-    let _arg_flags = try flags.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
-        try unsafe check(lcv_core_idct(_arg_src, _arg_dst, _arg_flags))
       }
     }
   }

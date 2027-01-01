@@ -23,11 +23,11 @@ public struct UsacParams: Sendable, Hashable {
   public var sampler: SamplingMethod
   public var score: ScoreMethod
   public var threshold: Double
-  public var final_polisher: PolishingMethod
-  public var final_polisher_iterations: Int
+  public var finalPolisher: PolishingMethod
+  public var finalPolisherIterations: Int
 
   /// C++: `cv::UsacParams::UsacParams`
-  public init() throws(CVError) {
+  public init() throws(OpenCVError) {
     var _result = lcv_geometry_UsacParams()
     try unsafe check(lcv_geometry_UsacParams_new(&_result))
     self = UsacParams.lift(_result)
@@ -35,10 +35,10 @@ public struct UsacParams: Sendable, Hashable {
 }
 
 extension UsacParams: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_geometry_UsacParams { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_geometry_UsacParams { try c }
 
   var c: lcv_geometry_UsacParams {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_geometry_UsacParams()
       value.confidence = confidence
       value.isParallel = isParallel
@@ -51,8 +51,8 @@ extension UsacParams: Bridged {
       value.sampler = try sampler.c
       value.score = try score.c
       value.threshold = threshold
-      value.final_polisher = try final_polisher.c
-      value.final_polisher_iterations = try final_polisher_iterations.c
+      value.finalPolisher = try finalPolisher.c
+      value.finalPolisherIterations = try finalPolisherIterations.c
       return value
     }
   }
@@ -71,8 +71,8 @@ extension UsacParams: Bridged {
     self.sampler = SamplingMethod(rawValue: Int(value.sampler))
     self.score = ScoreMethod(rawValue: Int(value.score))
     self.threshold = value.threshold
-    self.final_polisher = PolishingMethod(rawValue: Int(value.final_polisher))
-    self.final_polisher_iterations = Int(value.final_polisher_iterations)
+    self.finalPolisher = PolishingMethod(rawValue: Int(value.finalPolisher))
+    self.finalPolisherIterations = Int(value.finalPolisherIterations)
   }
 }
 
@@ -86,7 +86,7 @@ public struct MSTEdge: Sendable, Hashable {
   public var target: Int
   public var weight: Double
 
-  public init(source: Int = 0, target: Int = 0, weight: Double = 0) {
+  public init(source: Int, target: Int, weight: Double) {
     self.source = source
     self.target = target
     self.weight = weight
@@ -94,10 +94,10 @@ public struct MSTEdge: Sendable, Hashable {
 }
 
 extension MSTEdge: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_geometry_MSTEdge { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_geometry_MSTEdge { try c }
 
   var c: lcv_geometry_MSTEdge {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_geometry_MSTEdge()
       value.source = try source.c
       value.target = try target.c

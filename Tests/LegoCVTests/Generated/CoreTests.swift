@@ -35,7 +35,7 @@ func referenceString(_ name: String) throws -> String {
     try expect(mean, matches: "Generated/average")
     let objective = try Mat(rows: 1, cols: 2, elements: [2.0, 3])
     let constraints = try Mat(rows: 3, cols: 3, elements: [1.0, 0, 4, 0, 1, 3, 1, 1, 5])
-    let lp = try CV.solveLP(objective, Constr: constraints)
+    let lp = try CV.solveLP(objective, constr: constraints)
     try expect(lp.z, matches: "Generated/lp")
     let assignment = try CV.linearAssignment(a)
     let extrema = try CV.minMaxLoc(a)
@@ -87,12 +87,12 @@ func referenceString(_ name: String) throws -> String {
     let erased = try #require(expanded.sizes)
     let tail = try [shape.hasSymbols() ? 1 : 0, erased.count, erased[1]]
     try expectNumbers((values + tail).map(Double.init), "shape")
-    #expect(throws: CVError.self) { try expanded.erase(-1) }
-    #expect(throws: CVError.self) { try expanded.erase(erased.count) }
+    #expect(throws: OpenCVError.self) { try expanded.erase(-1) }
+    #expect(throws: OpenCVError.self) { try expanded.erase(erased.count) }
     try expanded.clear()
     #expect(try expanded.empty())
     #expect(try MatShape([]).isScalar())
-    #expect(throws: CVError.self) { try MatShape([Int](repeating: 1, count: 11)).empty() }
+    #expect(throws: OpenCVError.self) { try MatShape([Int](repeating: 1, count: 11)).empty() }
   }
 
   @Test func geometryAndInoutValues() throws {
@@ -117,15 +117,15 @@ func referenceString(_ name: String) throws -> String {
   }
 
   @Test func keypointsAndMatches() throws {
-    let first = try KeyPoint(x: 2, y: 3, size: 6, angle: 45, response: 0.75, octave: 4, class_id: 9)
+    let first = try KeyPoint(x: 2, y: 3, size: 6, angle: 45, response: 0.75, octave: 4, classId: 9)
     let second = try KeyPoint(x: 3, y: 4, size: 6)
     let points = try KeyPoint.convert([first, second], keypointIndexes: [1, 0])
-    let keys = try KeyPoint.convert(points, size: 2, response: 3, octave: 4, class_id: 5)
+    let keys = try KeyPoint.convert(points, size: 2, response: 3, octave: 4, classId: 5)
     let match = try DMatch(queryIdx: 3, trainIdx: 4, imgIdx: 5, distance: 0.25)
     let a = [first.pt.x, first.pt.y, first.size, first.angle, first.response].map(Double.init)
-    let b = [first.octave, first.classID].map(Double.init)
+    let b = [first.octave, first.classId].map(Double.init)
     let c = try [KeyPoint.overlap(first, second), points[0].x, points[1].y, keys[0].pt.x, keys[1].size, keys[0].response]
-    let d = [keys[1].octave, keys[0].class_id, match.queryIdx, match.trainIdx, match.imgIdx].map(Double.init)
+    let d = [keys[1].octave, keys[0].classId, match.queryIdx, match.trainIdx, match.imgIdx].map(Double.init)
     // KeyPoint.overlap returns a Float after circle intersection math.
     try expectNumbers(a + b + c.map(Double.init) + d + [Double(match.distance)], "keys", tolerance: 1e-6)
   }

@@ -254,10 +254,11 @@ lcv_status lcv_photo_stylization(const lcv_mat *arg_src, lcv_mat *arg_dst, float
   });
 }
 
-lcv_status lcv_photo_correctChromaticAberration(const lcv_mat *arg_input_image, const lcv_mat *arg_coefficients, lcv_mat *arg_output_image, lcv_core_Size arg_image_size, int32_t arg_calib_degree, int32_t arg_bayer_pattern) noexcept {
+lcv_status lcv_photo_correctChromaticAberration(const lcv_mat *arg_input_image, const lcv_mat *arg_coefficients, lcv_mat *arg_output_image, lcv_core_Size arg_image_size, int32_t arg_calib_degree, const int32_t *arg_bayer_pattern) noexcept {
   return lcv::guard([&] {
+    using namespace cv;
     auto value_image_size = lcv::in<cv::Size>(arg_image_size);
-    cv::correctChromaticAberration(lcv::mat(arg_input_image), lcv::mat(arg_coefficients), arg_output_image->m, value_image_size, arg_calib_degree, arg_bayer_pattern);
+    cv::correctChromaticAberration(lcv::mat(arg_input_image), lcv::mat(arg_coefficients), arg_output_image->m, value_image_size, arg_calib_degree, (arg_bayer_pattern ? *arg_bayer_pattern : -1));
   });
 }
 

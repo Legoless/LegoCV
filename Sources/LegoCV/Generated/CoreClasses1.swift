@@ -47,14 +47,14 @@ internal import CLegoCV
   static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
   /// C++: `cv::AsyncArray::AsyncArray`
-  public convenience init() throws(CVError) {
+  public convenience init() throws(OpenCVError) {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_core_AsyncArray_new(&_result))
     unsafe self.init(adopting: _result!)
   }
 
   /// C++: `cv::AsyncArray::release`
-  public func release() throws(CVError) {
+  public func release() throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -72,7 +72,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::AsyncArray::get`
   /// - Returns: destination array
-  public func get() throws(CVError) -> Mat {
+  public func get() throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try self.get(into: &_out_dst)
     return _out_dst
@@ -81,11 +81,11 @@ internal import CLegoCV
   /// Fetch the result.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::AsyncArray::get`
-  public func get(into dst: inout Mat) throws(CVError) {
+  public func get(into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
       try unsafe check(lcv_core_AsyncArray_get(_instance, _arg_dst))
     }
   }
@@ -99,7 +99,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - timeoutNs: timeout in nanoseconds, -1 for infinite wait
   /// - Returns: `result`: true if result is ready, false if the timeout has expired. `dst`: destination array.
-  public func get(_ timeoutNs: Double) throws(CVError) -> (result: Bool, dst: Mat) {
+  public func get(_ timeoutNs: Double) throws(OpenCVError) -> (result: Bool, dst: Mat) {
     var _out_dst = Mat()
     let _other = try self.get(timeoutNs, into: &_out_dst)
     return (result: _other, dst: _out_dst)
@@ -108,19 +108,19 @@ internal import CLegoCV
   /// Retrieving the result with timeout
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::AsyncArray::get`
-  public func get(_ timeoutNs: Double, into dst: inout Mat) throws(CVError) -> Bool {
+  public func get(_ timeoutNs: Double, into dst: inout Mat) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Bool()
-    return try dst.withOutputHandle { _arg_dst throws(CVError) in
+    return try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
       try unsafe check(lcv_core_AsyncArray_get_2(_instance, _arg_dst, timeoutNs, &_result))
       return _result
     }
   }
 
   /// C++: `cv::AsyncArray::wait_for`
-  public func wait_for(_ timeoutNs: Double) throws(CVError) -> Bool {
+  public func wait_for(_ timeoutNs: Double) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -130,7 +130,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::AsyncArray::valid`
-  public func valid() throws(CVError) -> Bool {
+  public func valid() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -142,7 +142,7 @@ internal import CLegoCV
 
 extension CV.utils.nested {
   /// C++: `cv::utils::nested::OriginalClassName`
-  @safe public final class OriginalClassName: @unsafe Bridged {
+  @safe final class OriginalClassName: @unsafe Bridged {
     let handle: OpaquePointer
     init(adopting handle: OpaquePointer) { unsafe self.handle = handle }
     deinit { unsafe lcv_core_utils_nested_OriginalClassName_free(handle) }
@@ -154,7 +154,7 @@ extension CV.utils.nested {
     static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
     /// C++: `cv::utils::nested::OriginalClassName::getIntParam`
-    func getIntParam() throws(CVError) -> Int {
+    func getIntParam() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -164,7 +164,7 @@ extension CV.utils.nested {
     }
 
     /// C++: `cv::utils::nested::OriginalClassName::getFloatParam`
-    func getFloatParam() throws(CVError) -> Float {
+    func getFloatParam() throws(OpenCVError) -> Float {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -174,7 +174,7 @@ extension CV.utils.nested {
     }
 
     /// C++: `cv::utils::nested::OriginalClassName::originalName`
-    static func originalName() throws(CVError) -> String {
+    static func originalName() throws(OpenCVError) -> String {
       var _result = unsafe lcv_array()
       try unsafe check(lcv_core_utils_nested_OriginalClassName_originalName(&_result))
       return try unsafe String.lift(_result)
@@ -183,7 +183,7 @@ extension CV.utils.nested {
     /// C++: `cv::utils::nested::OriginalClassName::create`
     static func create(
       params: CV.utils.nested.OriginalClassName.Params? = nil
-    ) throws(CVError) -> CV.utils.nested.OriginalClassName {
+    ) throws(OpenCVError) -> CV.utils.nested.OriginalClassName {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_params = try unsafe _arena.lower(optional: params)

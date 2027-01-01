@@ -34,7 +34,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - volumeType: volume type.
-  public convenience init(volumeType: VolumeType = .tsdf) throws(CVError) {
+  public convenience init(volumeType: VolumeType = .tsdf) throws(OpenCVError) {
     let _arg_volumeType = try volumeType.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_ptcloud_VolumeSettings_new(_arg_volumeType, &_result))
@@ -47,7 +47,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - val: input value.
-  public func setIntegrateWidth(_ val: Int) throws(CVError) {
+  public func setIntegrateWidth(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -58,7 +58,7 @@ internal import CLegoCV
   /// Returns the width of the image for integration.
   ///
   /// C++: `cv::VolumeSettings::getIntegrateWidth`
-  public func getIntegrateWidth() throws(CVError) -> Int {
+  public func getIntegrateWidth() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -73,7 +73,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - val: input value.
-  public func setIntegrateHeight(_ val: Int) throws(CVError) {
+  public func setIntegrateHeight(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -84,7 +84,7 @@ internal import CLegoCV
   /// Returns the height of the image for integration.
   ///
   /// C++: `cv::VolumeSettings::getIntegrateHeight`
-  public func getIntegrateHeight() throws(CVError) -> Int {
+  public func getIntegrateHeight() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -99,7 +99,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - val: input value.
-  public func setRaycastWidth(_ val: Int) throws(CVError) {
+  public func setRaycastWidth(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -110,7 +110,7 @@ internal import CLegoCV
   /// Returns the width of the raycasted image, used when user does not provide it at raycast() call.
   ///
   /// C++: `cv::VolumeSettings::getRaycastWidth`
-  public func getRaycastWidth() throws(CVError) -> Int {
+  public func getRaycastWidth() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -125,7 +125,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - val: input value.
-  public func setRaycastHeight(_ val: Int) throws(CVError) {
+  public func setRaycastHeight(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -136,7 +136,7 @@ internal import CLegoCV
   /// Returns the height of the raycasted image, used when user does not provide it at raycast() call.
   ///
   /// C++: `cv::VolumeSettings::getRaycastHeight`
-  public func getRaycastHeight() throws(CVError) -> Int {
+  public func getRaycastHeight() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -151,7 +151,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - val: input value.
-  public func setDepthFactor(_ val: Float) throws(CVError) {
+  public func setDepthFactor(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -161,7 +161,7 @@ internal import CLegoCV
   /// Returns depth factor, witch is the number for depth scaling.
   ///
   /// C++: `cv::VolumeSettings::getDepthFactor`
-  public func getDepthFactor() throws(CVError) -> Float {
+  public func getDepthFactor() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -176,7 +176,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - val: input value.
-  public func setVoxelSize(_ val: Float) throws(CVError) {
+  public func setVoxelSize(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -186,7 +186,7 @@ internal import CLegoCV
   /// Returns the size of voxel.
   ///
   /// C++: `cv::VolumeSettings::getVoxelSize`
-  public func getVoxelSize() throws(CVError) -> Float {
+  public func getVoxelSize() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -201,7 +201,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - val: input value.
-  public func setTsdfTruncateDistance(_ val: Float) throws(CVError) {
+  public func setTsdfTruncateDistance(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -211,7 +211,7 @@ internal import CLegoCV
   /// Returns TSDF truncation distance. Distances greater than value from surface will be truncated to 1.0.
   ///
   /// C++: `cv::VolumeSettings::getTsdfTruncateDistance`
-  public func getTsdfTruncateDistance() throws(CVError) -> Float {
+  public func getTsdfTruncateDistance() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -226,7 +226,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - val: input value.
-  public func setGradientDeltaFactor(_ val: Float) throws(CVError) {
+  public func setGradientDeltaFactor(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -236,7 +236,7 @@ internal import CLegoCV
   /// Returns gradient delta factor used for normal estimation in TSDF volumes.
   ///
   /// C++: `cv::VolumeSettings::getGradientDeltaFactor`
-  public func getGradientDeltaFactor() throws(CVError) -> Float {
+  public func getGradientDeltaFactor() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -252,7 +252,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - val: input value.
-  public func setVolumeUnitHideThreshold(_ val: Int) throws(CVError) {
+  public func setVolumeUnitHideThreshold(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -264,7 +264,7 @@ internal import CLegoCV
   /// For HashTSDF and ColorHashTSDF volumes, units that haven't been visible for this many frames will be removed.
   ///
   /// C++: `cv::VolumeSettings::getVolumeUnitHideThreshold`
-  public func getVolumeUnitHideThreshold() throws(CVError) -> Int {
+  public func getVolumeUnitHideThreshold() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -279,7 +279,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - val: input value.
-  public func setMaxDepth(_ val: Float) throws(CVError) {
+  public func setMaxDepth(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -289,7 +289,7 @@ internal import CLegoCV
   /// Returns threshold for depth truncation in meters. Truncates the depth greater than threshold to 0.
   ///
   /// C++: `cv::VolumeSettings::getMaxDepth`
-  public func getMaxDepth() throws(CVError) -> Float {
+  public func getMaxDepth() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -305,7 +305,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - val: input value.
-  public func setMaxWeight(_ val: Int) throws(CVError) {
+  public func setMaxWeight(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -317,7 +317,7 @@ internal import CLegoCV
   ///   Represents the max number of frames over which a running average of the TSDF is calculated for a voxel.
   ///
   /// C++: `cv::VolumeSettings::getMaxWeight`
-  public func getMaxWeight() throws(CVError) -> Int {
+  public func getMaxWeight() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -333,7 +333,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - val: input value.
-  public func setRaycastStepFactor(_ val: Float) throws(CVError) {
+  public func setRaycastStepFactor(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -344,7 +344,7 @@ internal import CLegoCV
   ///   Describes the percentage of voxel length that is skipped per march.
   ///
   /// C++: `cv::VolumeSettings::getRaycastStepFactor`
-  public func getRaycastStepFactor() throws(CVError) -> Float {
+  public func getRaycastStepFactor() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -359,11 +359,11 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - val: input value.
-  public func setVolumePose(_ val: Mat) throws(CVError) {
+  public func setVolumePose(_ val: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withArgumentHandle("VolumeSettings.setVolumePose", keeping: .no) { _arg_val throws(CVError) in
+    try val.withArgumentHandle("VolumeSettings.setVolumePose", keeping: .no) { _arg_val throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_VolumeSettings_setVolumePose(_instance, _arg_val))
     }
   }
@@ -372,7 +372,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::VolumeSettings::getVolumePose`
   /// - Returns: output value.
-  public func getVolumePose() throws(CVError) -> Mat {
+  public func getVolumePose() throws(OpenCVError) -> Mat {
     var _out_val = Mat()
     try self.getVolumePose(into: &_out_val)
     return _out_val
@@ -381,11 +381,11 @@ internal import CLegoCV
   /// Sets volume pose.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::VolumeSettings::getVolumePose`
-  public func getVolumePose(into val: inout Mat) throws(CVError) {
+  public func getVolumePose(into val: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withOutputHandle { _arg_val throws(CVError) in
+    try val.withOutputHandle { _arg_val throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_VolumeSettings_getVolumePose(_instance, _arg_val))
     }
   }
@@ -399,11 +399,11 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - val: input value.
-  public func setVolumeResolution(_ val: Mat) throws(CVError) {
+  public func setVolumeResolution(_ val: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withArgumentHandle("VolumeSettings.setVolumeResolution", keeping: .no) { _arg_val throws(CVError) in
+    try val.withArgumentHandle("VolumeSettings.setVolumeResolution", keeping: .no) { _arg_val throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_VolumeSettings_setVolumeResolution(_instance, _arg_val))
     }
   }
@@ -415,7 +415,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::VolumeSettings::getVolumeResolution`
   /// - Returns: output value.
-  public func getVolumeResolution() throws(CVError) -> Mat {
+  public func getVolumeResolution() throws(OpenCVError) -> Mat {
     var _out_val = Mat()
     try self.getVolumeResolution(into: &_out_val)
     return _out_val
@@ -427,11 +427,11 @@ internal import CLegoCV
   ///   HashTSDF and ColorHashTSDF volumes only support equal resolution in all three dimensions.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::VolumeSettings::getVolumeResolution`
-  public func getVolumeResolution(into val: inout Mat) throws(CVError) {
+  public func getVolumeResolution(into val: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withOutputHandle { _arg_val throws(CVError) in
+    try val.withOutputHandle { _arg_val throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_VolumeSettings_getVolumeResolution(_instance, _arg_val))
     }
   }
@@ -441,7 +441,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::VolumeSettings::getVolumeStrides`
   /// - Returns: output value.
-  public func getVolumeStrides() throws(CVError) -> Mat {
+  public func getVolumeStrides() throws(OpenCVError) -> Mat {
     var _out_val = Mat()
     try self.getVolumeStrides(into: &_out_val)
     return _out_val
@@ -451,11 +451,11 @@ internal import CLegoCV
   ///   Can be used to iterate over raw volume unit data.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::VolumeSettings::getVolumeStrides`
-  public func getVolumeStrides(into val: inout Mat) throws(CVError) {
+  public func getVolumeStrides(into val: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withOutputHandle { _arg_val throws(CVError) in
+    try val.withOutputHandle { _arg_val throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_VolumeSettings_getVolumeStrides(_instance, _arg_val))
     }
   }
@@ -471,11 +471,11 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - val: input value.
-  public func setCameraIntegrateIntrinsics(_ val: Mat) throws(CVError) {
+  public func setCameraIntegrateIntrinsics(_ val: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withArgumentHandle("VolumeSettings.setCameraIntegrateIntrinsics", keeping: .no) { _arg_val throws(CVError) in
+    try val.withArgumentHandle("VolumeSettings.setCameraIntegrateIntrinsics", keeping: .no) { _arg_val throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_VolumeSettings_setCameraIntegrateIntrinsics(_instance, _arg_val))
     }
   }
@@ -489,7 +489,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::VolumeSettings::getCameraIntegrateIntrinsics`
   /// - Returns: output value.
-  public func getCameraIntegrateIntrinsics() throws(CVError) -> Mat {
+  public func getCameraIntegrateIntrinsics() throws(OpenCVError) -> Mat {
     var _out_val = Mat()
     try self.getCameraIntegrateIntrinsics(into: &_out_val)
     return _out_val
@@ -503,11 +503,11 @@ internal import CLegoCV
   /// where fx and fy are focus points of Ox and Oy axises, and cx and cy are central points of Ox and Oy axises.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::VolumeSettings::getCameraIntegrateIntrinsics`
-  public func getCameraIntegrateIntrinsics(into val: inout Mat) throws(CVError) {
+  public func getCameraIntegrateIntrinsics(into val: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withOutputHandle { _arg_val throws(CVError) in
+    try val.withOutputHandle { _arg_val throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_VolumeSettings_getCameraIntegrateIntrinsics(_instance, _arg_val))
     }
   }
@@ -523,11 +523,11 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - val: input value.
-  public func setCameraRaycastIntrinsics(_ val: Mat) throws(CVError) {
+  public func setCameraRaycastIntrinsics(_ val: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withArgumentHandle("VolumeSettings.setCameraRaycastIntrinsics", keeping: .no) { _arg_val throws(CVError) in
+    try val.withArgumentHandle("VolumeSettings.setCameraRaycastIntrinsics", keeping: .no) { _arg_val throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_VolumeSettings_setCameraRaycastIntrinsics(_instance, _arg_val))
     }
   }
@@ -541,7 +541,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::VolumeSettings::getCameraRaycastIntrinsics`
   /// - Returns: output value.
-  public func getCameraRaycastIntrinsics() throws(CVError) -> Mat {
+  public func getCameraRaycastIntrinsics() throws(OpenCVError) -> Mat {
     var _out_val = Mat()
     try self.getCameraRaycastIntrinsics(into: &_out_val)
     return _out_val
@@ -555,11 +555,11 @@ internal import CLegoCV
   /// where fx and fy are focus points of Ox and Oy axises, and cx and cy are central points of Ox and Oy axises.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::VolumeSettings::getCameraRaycastIntrinsics`
-  public func getCameraRaycastIntrinsics(into val: inout Mat) throws(CVError) {
+  public func getCameraRaycastIntrinsics(into val: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withOutputHandle { _arg_val throws(CVError) in
+    try val.withOutputHandle { _arg_val throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_VolumeSettings_getCameraRaycastIntrinsics(_instance, _arg_val))
     }
   }
@@ -580,7 +580,7 @@ internal import CLegoCV
   static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
   /// C++: `cv::TriangleRasterizeSettings::TriangleRasterizeSettings`
-  public convenience init() throws(CVError) {
+  public convenience init() throws(OpenCVError) {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_ptcloud_TriangleRasterizeSettings_new(&_result))
     unsafe self.init(adopting: _result!)
@@ -588,7 +588,7 @@ internal import CLegoCV
 
   /// C++: `cv::TriangleRasterizeSettings::setShadingType`
   @discardableResult
-  public func setShadingType(_ st: TriangleShadingType) throws(CVError) -> Self {
+  public func setShadingType(_ st: TriangleShadingType) throws(OpenCVError) -> Self {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -599,7 +599,7 @@ internal import CLegoCV
 
   /// C++: `cv::TriangleRasterizeSettings::setCullingMode`
   @discardableResult
-  public func setCullingMode(_ cm: TriangleCullingMode) throws(CVError) -> Self {
+  public func setCullingMode(_ cm: TriangleCullingMode) throws(OpenCVError) -> Self {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -610,7 +610,7 @@ internal import CLegoCV
 
   /// C++: `cv::TriangleRasterizeSettings::setGlCompatibleMode`
   @discardableResult
-  public func setGlCompatibleMode(_ gm: TriangleGlCompatibleMode) throws(CVError) -> Self {
+  public func setGlCompatibleMode(_ gm: TriangleGlCompatibleMode) throws(OpenCVError) -> Self {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)

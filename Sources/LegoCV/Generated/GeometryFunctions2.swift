@@ -35,7 +35,7 @@ extension CV {
   ///   - center: Center of the rotation in the source image.
   ///   - angle: Rotation angle in degrees. Positive values mean counter-clockwise rotation (the coordinate origin is assumed to be the top-left corner).
   ///   - scale: Isotropic scale factor.
-  public static func getRotationMatrix2D(_ center: Point2f, angle: Double, scale: Double) throws(CVError) -> Mat {
+  public static func getRotationMatrix2D(_ center: Point2f, angle: Double, scale: Double) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.getRotationMatrix2D(center, angle: angle, scale: scale, into: &_out_result)
     return _out_result
@@ -49,9 +49,9 @@ extension CV {
     angle: Double,
     scale: Double,
     into result: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_center = try center.c
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_geometry_getRotationMatrix2D(_arg_center, angle, scale, _result))
     }
   }
@@ -73,7 +73,7 @@ extension CV {
   /// - Parameters:
   ///   - M: Original affine transformation.
   /// - Returns: Output reverse affine transformation.
-  public static func invertAffineTransform(_ M: Mat) throws(CVError) -> Mat {
+  public static func invertAffineTransform(_ M: Mat) throws(OpenCVError) -> Mat {
     var _out_iM = Mat()
     try Self.invertAffineTransform(M, into: &_out_iM)
     return _out_iM
@@ -82,9 +82,9 @@ extension CV {
   /// Inverts an affine transformation.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::invertAffineTransform`
-  public static func invertAffineTransform(_ M: Mat, into iM: inout Mat) throws(CVError) {
-    try M.withHandle { _arg_M throws(CVError) in
-      try iM.withOutputHandle { _arg_iM throws(CVError) in
+  public static func invertAffineTransform(_ M: Mat, into iM: inout Mat) throws(OpenCVError) {
+    try M.withHandle { _arg_M throws(OpenCVError) in
+      try iM.withOutputHandle { _arg_iM throws(OpenCVError) in
         try unsafe check(lcv_geometry_invertAffineTransform(_arg_M, _arg_iM))
       }
     }
@@ -118,7 +118,7 @@ extension CV {
     _ src: Mat,
     dst: Mat,
     solveMethod: DecompTypes = .lu
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.getPerspectiveTransform(src, dst: dst, solveMethod: solveMethod, into: &_out_result)
     return _out_result
@@ -132,11 +132,11 @@ extension CV {
     dst: Mat,
     solveMethod: DecompTypes = .lu,
     into result: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_solveMethod = try solveMethod.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withHandle { _arg_dst throws(CVError) in
-        try result.withOutputHandle { _result throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withHandle { _arg_dst throws(OpenCVError) in
+        try result.withOutputHandle { _result throws(OpenCVError) in
           try unsafe check(lcv_geometry_getPerspectiveTransform(_arg_src, _arg_dst, _arg_solveMethod, _result))
         }
       }
@@ -146,7 +146,7 @@ extension CV {
 
 extension CV {
   /// C++: `cv::getAffineTransform`
-  public static func getAffineTransform(_ src: Mat, dst: Mat) throws(CVError) -> Mat {
+  public static func getAffineTransform(_ src: Mat, dst: Mat) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.getAffineTransform(src, dst: dst, into: &_out_result)
     return _out_result
@@ -154,10 +154,10 @@ extension CV {
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::getAffineTransform`
-  public static func getAffineTransform(_ src: Mat, dst: Mat, into result: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withHandle { _arg_dst throws(CVError) in
-        try result.withOutputHandle { _result throws(CVError) in
+  public static func getAffineTransform(_ src: Mat, dst: Mat, into result: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withHandle { _arg_dst throws(OpenCVError) in
+        try result.withOutputHandle { _result throws(OpenCVError) in
           try unsafe check(lcv_geometry_getAffineTransform(_arg_src, _arg_dst, _result))
         }
       }
@@ -196,7 +196,7 @@ extension CV {
   /// - Parameters:
   ///   - src: Input rotation vector (3x1 or 1x3) or rotation matrix (3x3).
   /// - Returns: `dst`: Output rotation matrix (3x3) or rotation vector (3x1 or 1x3), respectively. `jacobian`: Optional output Jacobian matrix, 3x9 or 9x3, which is a matrix of partial derivatives of the output array components with respect to the input array components.
-  public static func Rodrigues(_ src: Mat) throws(CVError) -> (dst: Mat, jacobian: Mat) {
+  public static func Rodrigues(_ src: Mat) throws(OpenCVError) -> (dst: Mat, jacobian: Mat) {
     var _out_dst = Mat()
     var _out_jacobian = Mat()
     try Self.Rodrigues(src, into: &_out_dst, jacobian: &_out_jacobian)
@@ -206,10 +206,10 @@ extension CV {
   /// Converts a rotation matrix to a rotation vector or vice versa.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Rodrigues`
-  public static func Rodrigues(_ src: Mat, into dst: inout Mat, jacobian: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
-        try jacobian.withOutputHandle { _arg_jacobian throws(CVError) in
+  public static func Rodrigues(_ src: Mat, into dst: inout Mat, jacobian: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try jacobian.withOutputHandle { _arg_jacobian throws(OpenCVError) in
           try unsafe check(lcv_geometry_Rodrigues(_arg_src, _arg_dst, _arg_jacobian))
         }
       }
@@ -280,7 +280,7 @@ extension CV {
     ransacReprojThreshold: Double = 3,
     maxIters: Int = 2000,
     confidence: Double = 0.995
-  ) throws(CVError) -> (result: Mat, mask: Mat) {
+  ) throws(OpenCVError) -> (result: Mat, mask: Mat) {
     var _out_result = Mat()
     var _out_mask = Mat()
     try Self.findHomography(srcPoints, dstPoints: dstPoints, method: method, ransacReprojThreshold: ransacReprojThreshold, maxIters: maxIters, confidence: confidence, into: &_out_result, mask: &_out_mask)
@@ -299,15 +299,15 @@ extension CV {
     confidence: Double = 0.995,
     into result: inout Mat,
     mask: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_method = try unsafe _arena.lower(optional: method)
     let _arg_maxIters = try maxIters.c
-    try srcPoints.withHandle { _arg_srcPoints throws(CVError) in
-      try dstPoints.withHandle { _arg_dstPoints throws(CVError) in
-        try result.withOutputHandle { _result throws(CVError) in
-          try mask.withOutputHandle { _arg_mask throws(CVError) in
+    try srcPoints.withHandle { _arg_srcPoints throws(OpenCVError) in
+      try dstPoints.withHandle { _arg_dstPoints throws(OpenCVError) in
+        try result.withOutputHandle { _result throws(OpenCVError) in
+          try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
             try unsafe check(lcv_geometry_findHomography(_arg_srcPoints, _arg_dstPoints, _arg_method, ransacReprojThreshold, _arg_mask, _arg_maxIters, confidence, _result))
           }
         }
@@ -322,7 +322,7 @@ extension CV {
     _ srcPoints: Mat,
     dstPoints: Mat,
     params: UsacParams
-  ) throws(CVError) -> (result: Mat, mask: Mat) {
+  ) throws(OpenCVError) -> (result: Mat, mask: Mat) {
     var _out_result = Mat()
     var _out_mask = Mat()
     try Self.findHomography(srcPoints, dstPoints: dstPoints, params: params, into: &_out_result, mask: &_out_mask)
@@ -337,12 +337,12 @@ extension CV {
     params: UsacParams,
     into result: inout Mat,
     mask: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_params = try params.c
-    try srcPoints.withHandle { _arg_srcPoints throws(CVError) in
-      try dstPoints.withHandle { _arg_dstPoints throws(CVError) in
-        try result.withOutputHandle { _result throws(CVError) in
-          try mask.withOutputHandle { _arg_mask throws(CVError) in
+    try srcPoints.withHandle { _arg_srcPoints throws(OpenCVError) in
+      try dstPoints.withHandle { _arg_dstPoints throws(OpenCVError) in
+        try result.withOutputHandle { _result throws(OpenCVError) in
+          try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
             try unsafe check(lcv_geometry_findHomography_2(_arg_srcPoints, _arg_dstPoints, _arg_mask, _arg_params, _result))
           }
         }
@@ -368,17 +368,17 @@ extension CV {
   ///
   /// - Parameters:
   ///   - src: 3x3 input matrix.
-  /// - Returns: `mtxR`: Output 3x3 upper-triangular matrix. `mtxQ`: Output 3x3 orthogonal matrix. `Qx`: Optional output 3x3 rotation matrix around x-axis. `Qy`: Optional output 3x3 rotation matrix around y-axis. `Qz`: Optional output 3x3 rotation matrix around z-axis.
+  /// - Returns: `mtxR`: Output 3x3 upper-triangular matrix. `mtxQ`: Output 3x3 orthogonal matrix. `qx`: Optional output 3x3 rotation matrix around x-axis. `qy`: Optional output 3x3 rotation matrix around y-axis. `qz`: Optional output 3x3 rotation matrix around z-axis.
   public static func RQDecomp3x3(
     _ src: Mat
-  ) throws(CVError) -> (result: Vec3d, mtxR: Mat, mtxQ: Mat, Qx: Mat, Qy: Mat, Qz: Mat) {
+  ) throws(OpenCVError) -> (result: Vec3d, mtxR: Mat, mtxQ: Mat, qx: Mat, qy: Mat, qz: Mat) {
     var _out_mtxR = Mat()
     var _out_mtxQ = Mat()
-    var _out_Qx = Mat()
-    var _out_Qy = Mat()
-    var _out_Qz = Mat()
-    let _other = try Self.RQDecomp3x3(src, into: &_out_mtxR, mtxQ: &_out_mtxQ, Qx: &_out_Qx, Qy: &_out_Qy, Qz: &_out_Qz)
-    return (result: _other, mtxR: _out_mtxR, mtxQ: _out_mtxQ, Qx: _out_Qx, Qy: _out_Qy, Qz: _out_Qz)
+    var _out_qx = Mat()
+    var _out_qy = Mat()
+    var _out_qz = Mat()
+    let _other = try Self.RQDecomp3x3(src, into: &_out_mtxR, mtxQ: &_out_mtxQ, qx: &_out_qx, qy: &_out_qy, qz: &_out_qz)
+    return (result: _other, mtxR: _out_mtxR, mtxQ: _out_mtxQ, qx: _out_qx, qy: _out_qy, qz: _out_qz)
   }
 
   /// Computes an RQ decomposition of 3x3 matrices.
@@ -388,18 +388,18 @@ extension CV {
     _ src: Mat,
     into mtxR: inout Mat,
     mtxQ: inout Mat,
-    Qx: inout Mat,
-    Qy: inout Mat,
-    Qz: inout Mat
-  ) throws(CVError) -> Vec3d {
+    qx: inout Mat,
+    qy: inout Mat,
+    qz: inout Mat
+  ) throws(OpenCVError) -> Vec3d {
     var _result = lcv_core_Vec3d()
-    return try src.withHandle { _arg_src throws(CVError) in
-      return try mtxR.withOutputHandle { _arg_mtxR throws(CVError) in
-        return try mtxQ.withOutputHandle { _arg_mtxQ throws(CVError) in
-          return try Qx.withOutputHandle { _arg_Qx throws(CVError) in
-            return try Qy.withOutputHandle { _arg_Qy throws(CVError) in
-              return try Qz.withOutputHandle { _arg_Qz throws(CVError) in
-                try unsafe check(lcv_geometry_RQDecomp3x3(_arg_src, _arg_mtxR, _arg_mtxQ, _arg_Qx, _arg_Qy, _arg_Qz, &_result))
+    return try src.withHandle { _arg_src throws(OpenCVError) in
+      return try mtxR.withOutputHandle { _arg_mtxR throws(OpenCVError) in
+        return try mtxQ.withOutputHandle { _arg_mtxQ throws(OpenCVError) in
+          return try qx.withOutputHandle { _arg_qx throws(OpenCVError) in
+            return try qy.withOutputHandle { _arg_qy throws(OpenCVError) in
+              return try qz.withOutputHandle { _arg_qz throws(OpenCVError) in
+                try unsafe check(lcv_geometry_RQDecomp3x3(_arg_src, _arg_mtxR, _arg_mtxQ, _arg_qx, _arg_qy, _arg_qz, &_result))
                 return Vec3d.lift(_result)
               }
             }
@@ -430,7 +430,7 @@ extension CV {
   /// - Returns: `cameraMatrix`: Output 3x3 camera intrinsic matrix `\cameramatrix{A}`. `rotMatrix`: Output 3x3 external rotation matrix R. `transVect`: Output 4x1 vector representing the camera position in homogeneous coordinates. To obtain the translation vector, use t = -rotMatrix * transVect[:3]. `rotMatrixX`: Optional 3x3 rotation matrix around x-axis. `rotMatrixY`: Optional 3x3 rotation matrix around y-axis. `rotMatrixZ`: Optional 3x3 rotation matrix around z-axis. `eulerAngles`: Optional three-element vector containing three Euler angles of rotation in degrees.
   public static func decomposeProjectionMatrix(
     _ projMatrix: Mat
-  ) throws(CVError) -> (cameraMatrix: Mat, rotMatrix: Mat, transVect: Mat, rotMatrixX: Mat, rotMatrixY: Mat, rotMatrixZ: Mat, eulerAngles: Mat) {
+  ) throws(OpenCVError) -> (cameraMatrix: Mat, rotMatrix: Mat, transVect: Mat, rotMatrixX: Mat, rotMatrixY: Mat, rotMatrixZ: Mat, eulerAngles: Mat) {
     var _out_cameraMatrix = Mat()
     var _out_rotMatrix = Mat()
     var _out_transVect = Mat()
@@ -454,15 +454,15 @@ extension CV {
     rotMatrixY: inout Mat,
     rotMatrixZ: inout Mat,
     eulerAngles: inout Mat
-  ) throws(CVError) {
-    try projMatrix.withHandle { _arg_projMatrix throws(CVError) in
-      try cameraMatrix.withOutputHandle { _arg_cameraMatrix throws(CVError) in
-        try rotMatrix.withOutputHandle { _arg_rotMatrix throws(CVError) in
-          try transVect.withOutputHandle { _arg_transVect throws(CVError) in
-            try rotMatrixX.withOutputHandle { _arg_rotMatrixX throws(CVError) in
-              try rotMatrixY.withOutputHandle { _arg_rotMatrixY throws(CVError) in
-                try rotMatrixZ.withOutputHandle { _arg_rotMatrixZ throws(CVError) in
-                  try eulerAngles.withOutputHandle { _arg_eulerAngles throws(CVError) in
+  ) throws(OpenCVError) {
+    try projMatrix.withHandle { _arg_projMatrix throws(OpenCVError) in
+      try cameraMatrix.withOutputHandle { _arg_cameraMatrix throws(OpenCVError) in
+        try rotMatrix.withOutputHandle { _arg_rotMatrix throws(OpenCVError) in
+          try transVect.withOutputHandle { _arg_transVect throws(OpenCVError) in
+            try rotMatrixX.withOutputHandle { _arg_rotMatrixX throws(OpenCVError) in
+              try rotMatrixY.withOutputHandle { _arg_rotMatrixY throws(OpenCVError) in
+                try rotMatrixZ.withOutputHandle { _arg_rotMatrixZ throws(OpenCVError) in
+                  try eulerAngles.withOutputHandle { _arg_eulerAngles throws(OpenCVError) in
                     try unsafe check(lcv_geometry_decomposeProjectionMatrix(_arg_projMatrix, _arg_cameraMatrix, _arg_rotMatrix, _arg_transVect, _arg_rotMatrixX, _arg_rotMatrixY, _arg_rotMatrixZ, _arg_eulerAngles))
                   }
                 }
@@ -488,7 +488,7 @@ extension CV {
   ///   - A: First multiplied matrix.
   ///   - B: Second multiplied matrix.
   /// - Returns: `dABdA`: First output derivative matrix d(A\*B)/dA of size `\texttt{A.rows*B.cols} \times {A.rows*A.cols}` . `dABdB`: Second output derivative matrix d(A\*B)/dB of size `\texttt{A.rows*B.cols} \times {B.rows*B.cols}` .
-  public static func matMulDeriv(_ A: Mat, B: Mat) throws(CVError) -> (dABdA: Mat, dABdB: Mat) {
+  public static func matMulDeriv(_ A: Mat, B: Mat) throws(OpenCVError) -> (dABdA: Mat, dABdB: Mat) {
     var _out_dABdA = Mat()
     var _out_dABdB = Mat()
     try Self.matMulDeriv(A, B: B, into: &_out_dABdA, dABdB: &_out_dABdB)
@@ -498,11 +498,11 @@ extension CV {
   /// Computes partial derivatives of the matrix product for each multiplied matrix.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::matMulDeriv`
-  public static func matMulDeriv(_ A: Mat, B: Mat, into dABdA: inout Mat, dABdB: inout Mat) throws(CVError) {
-    try A.withHandle { _arg_A throws(CVError) in
-      try B.withHandle { _arg_B throws(CVError) in
-        try dABdA.withOutputHandle { _arg_dABdA throws(CVError) in
-          try dABdB.withOutputHandle { _arg_dABdB throws(CVError) in
+  public static func matMulDeriv(_ A: Mat, B: Mat, into dABdA: inout Mat, dABdB: inout Mat) throws(OpenCVError) {
+    try A.withHandle { _arg_A throws(OpenCVError) in
+      try B.withHandle { _arg_B throws(OpenCVError) in
+        try dABdA.withOutputHandle { _arg_dABdA throws(OpenCVError) in
+          try dABdB.withOutputHandle { _arg_dABdB throws(OpenCVError) in
             try unsafe check(lcv_geometry_matMulDeriv(_arg_A, _arg_B, _arg_dABdA, _arg_dABdB))
           }
         }
@@ -541,7 +541,7 @@ extension CV {
     tvec1: Mat,
     rvec2: Mat,
     tvec2: Mat
-  ) throws(CVError) -> (rvec3: Mat, tvec3: Mat, dr3dr1: Mat, dr3dt1: Mat, dr3dr2: Mat, dr3dt2: Mat, dt3dr1: Mat, dt3dt1: Mat, dt3dr2: Mat, dt3dt2: Mat) {
+  ) throws(OpenCVError) -> (rvec3: Mat, tvec3: Mat, dr3dr1: Mat, dr3dt1: Mat, dr3dr2: Mat, dr3dt2: Mat, dt3dr1: Mat, dt3dt1: Mat, dt3dr2: Mat, dt3dt2: Mat) {
     var _out_rvec3 = Mat()
     var _out_tvec3 = Mat()
     var _out_dr3dr1 = Mat()
@@ -574,21 +574,21 @@ extension CV {
     dt3dt1: inout Mat,
     dt3dr2: inout Mat,
     dt3dt2: inout Mat
-  ) throws(CVError) {
-    try rvec1.withHandle { _arg_rvec1 throws(CVError) in
-      try tvec1.withHandle { _arg_tvec1 throws(CVError) in
-        try rvec2.withHandle { _arg_rvec2 throws(CVError) in
-          try tvec2.withHandle { _arg_tvec2 throws(CVError) in
-            try rvec3.withOutputHandle { _arg_rvec3 throws(CVError) in
-              try tvec3.withOutputHandle { _arg_tvec3 throws(CVError) in
-                try dr3dr1.withOutputHandle { _arg_dr3dr1 throws(CVError) in
-                  try dr3dt1.withOutputHandle { _arg_dr3dt1 throws(CVError) in
-                    try dr3dr2.withOutputHandle { _arg_dr3dr2 throws(CVError) in
-                      try dr3dt2.withOutputHandle { _arg_dr3dt2 throws(CVError) in
-                        try dt3dr1.withOutputHandle { _arg_dt3dr1 throws(CVError) in
-                          try dt3dt1.withOutputHandle { _arg_dt3dt1 throws(CVError) in
-                            try dt3dr2.withOutputHandle { _arg_dt3dr2 throws(CVError) in
-                              try dt3dt2.withOutputHandle { _arg_dt3dt2 throws(CVError) in
+  ) throws(OpenCVError) {
+    try rvec1.withHandle { _arg_rvec1 throws(OpenCVError) in
+      try tvec1.withHandle { _arg_tvec1 throws(OpenCVError) in
+        try rvec2.withHandle { _arg_rvec2 throws(OpenCVError) in
+          try tvec2.withHandle { _arg_tvec2 throws(OpenCVError) in
+            try rvec3.withOutputHandle { _arg_rvec3 throws(OpenCVError) in
+              try tvec3.withOutputHandle { _arg_tvec3 throws(OpenCVError) in
+                try dr3dr1.withOutputHandle { _arg_dr3dr1 throws(OpenCVError) in
+                  try dr3dt1.withOutputHandle { _arg_dr3dt1 throws(OpenCVError) in
+                    try dr3dr2.withOutputHandle { _arg_dr3dr2 throws(OpenCVError) in
+                      try dr3dt2.withOutputHandle { _arg_dr3dt2 throws(OpenCVError) in
+                        try dt3dr1.withOutputHandle { _arg_dt3dr1 throws(OpenCVError) in
+                          try dt3dt1.withOutputHandle { _arg_dt3dt1 throws(OpenCVError) in
+                            try dt3dr2.withOutputHandle { _arg_dt3dr2 throws(OpenCVError) in
+                              try dt3dt2.withOutputHandle { _arg_dt3dt2 throws(OpenCVError) in
                                 try unsafe check(lcv_geometry_composeRT(_arg_rvec1, _arg_tvec1, _arg_rvec2, _arg_tvec2, _arg_rvec3, _arg_tvec3, _arg_dr3dr1, _arg_dr3dt1, _arg_dr3dr2, _arg_dr3dt2, _arg_dt3dr1, _arg_dt3dt1, _arg_dt3dr2, _arg_dt3dt2))
                               }
                             }
@@ -648,7 +648,7 @@ extension CV {
     cameraMatrix: Mat,
     distCoeffs: Mat,
     aspectRatio: Double = 0
-  ) throws(CVError) -> (imagePoints: Mat, jacobian: Mat) {
+  ) throws(OpenCVError) -> (imagePoints: Mat, jacobian: Mat) {
     var _out_imagePoints = Mat()
     var _out_jacobian = Mat()
     try Self.projectPoints(objectPoints, rvec: rvec, tvec: tvec, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, aspectRatio: aspectRatio, into: &_out_imagePoints, jacobian: &_out_jacobian)
@@ -667,14 +667,14 @@ extension CV {
     aspectRatio: Double = 0,
     into imagePoints: inout Mat,
     jacobian: inout Mat
-  ) throws(CVError) {
-    try objectPoints.withHandle { _arg_objectPoints throws(CVError) in
-      try rvec.withHandle { _arg_rvec throws(CVError) in
-        try tvec.withHandle { _arg_tvec throws(CVError) in
-          try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
-            try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
-              try imagePoints.withOutputHandle { _arg_imagePoints throws(CVError) in
-                try jacobian.withOutputHandle { _arg_jacobian throws(CVError) in
+  ) throws(OpenCVError) {
+    try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
+      try rvec.withHandle { _arg_rvec throws(OpenCVError) in
+        try tvec.withHandle { _arg_tvec throws(OpenCVError) in
+          try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+            try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+              try imagePoints.withOutputHandle { _arg_imagePoints throws(OpenCVError) in
+                try jacobian.withOutputHandle { _arg_jacobian throws(OpenCVError) in
                   try unsafe check(lcv_geometry_projectPoints(_arg_objectPoints, _arg_rvec, _arg_tvec, _arg_cameraMatrix, _arg_distCoeffs, _arg_imagePoints, _arg_jacobian, aspectRatio))
                 }
               }
@@ -695,7 +695,7 @@ extension CV {
     cameraMatrix: Mat,
     distCoeffs: Mat,
     aspectRatio: Double = 0.0
-  ) throws(CVError) -> (imagePoints: Mat, dpdr: Mat, dpdt: Mat, dpdf: Mat, dpdc: Mat, dpdk: Mat, dpdo: Mat) {
+  ) throws(OpenCVError) -> (imagePoints: Mat, dpdr: Mat, dpdt: Mat, dpdf: Mat, dpdc: Mat, dpdk: Mat, dpdo: Mat) {
     var _out_imagePoints = Mat()
     var _out_dpdr = Mat()
     var _out_dpdt = Mat()
@@ -723,19 +723,19 @@ extension CV {
     dpdc: inout Mat,
     dpdk: inout Mat,
     dpdo: inout Mat
-  ) throws(CVError) {
-    try objectPoints.withHandle { _arg_objectPoints throws(CVError) in
-      try rvec.withHandle { _arg_rvec throws(CVError) in
-        try tvec.withHandle { _arg_tvec throws(CVError) in
-          try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
-            try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
-              try imagePoints.withOutputHandle { _arg_imagePoints throws(CVError) in
-                try dpdr.withOutputHandle { _arg_dpdr throws(CVError) in
-                  try dpdt.withOutputHandle { _arg_dpdt throws(CVError) in
-                    try dpdf.withOutputHandle { _arg_dpdf throws(CVError) in
-                      try dpdc.withOutputHandle { _arg_dpdc throws(CVError) in
-                        try dpdk.withOutputHandle { _arg_dpdk throws(CVError) in
-                          try dpdo.withOutputHandle { _arg_dpdo throws(CVError) in
+  ) throws(OpenCVError) {
+    try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
+      try rvec.withHandle { _arg_rvec throws(OpenCVError) in
+        try tvec.withHandle { _arg_tvec throws(OpenCVError) in
+          try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+            try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+              try imagePoints.withOutputHandle { _arg_imagePoints throws(OpenCVError) in
+                try dpdr.withOutputHandle { _arg_dpdr throws(OpenCVError) in
+                  try dpdt.withOutputHandle { _arg_dpdt throws(OpenCVError) in
+                    try dpdf.withOutputHandle { _arg_dpdf throws(OpenCVError) in
+                      try dpdc.withOutputHandle { _arg_dpdc throws(OpenCVError) in
+                        try dpdk.withOutputHandle { _arg_dpdk throws(OpenCVError) in
+                          try dpdo.withOutputHandle { _arg_dpdo throws(OpenCVError) in
                             try unsafe check(lcv_geometry_projectPoints_2(_arg_objectPoints, _arg_rvec, _arg_tvec, _arg_cameraMatrix, _arg_distCoeffs, _arg_imagePoints, _arg_dpdr, _arg_dpdt, _arg_dpdf, _arg_dpdc, _arg_dpdk, _arg_dpdo, aspectRatio))
                           }
                         }
@@ -815,7 +815,7 @@ extension CV {
     cameraMatrix: Mat,
     distCoeffs: Mat,
     flags: SolvePnPMethod = .iterative
-  ) throws(CVError) -> (result: Bool, rvec: Mat, tvec: Mat) {
+  ) throws(OpenCVError) -> (result: Bool, rvec: Mat, tvec: Mat) {
     var _out_rvec = Mat()
     var _out_tvec = Mat()
     let _other = try Self.solvePnP(objectPoints, imagePoints: imagePoints, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, flags: flags, into: &_out_rvec, tvec: &_out_tvec)
@@ -833,15 +833,15 @@ extension CV {
     flags: SolvePnPMethod = .iterative,
     into rvec: inout Mat,
     tvec: inout Mat
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     let _arg_flags = try flags.c
     var _result = Bool()
-    return try objectPoints.withHandle { _arg_objectPoints throws(CVError) in
-      return try imagePoints.withHandle { _arg_imagePoints throws(CVError) in
-        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
-          return try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
-            return try rvec.withOutputHandle { _arg_rvec throws(CVError) in
-              return try tvec.withOutputHandle { _arg_tvec throws(CVError) in
+    return try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
+      return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
+        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+          return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+            return try rvec.withOutputHandle { _arg_rvec throws(OpenCVError) in
+              return try tvec.withOutputHandle { _arg_tvec throws(OpenCVError) in
                 try unsafe check(lcv_geometry_solvePnP(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_flags, &_result))
                 return _result
               }
@@ -865,15 +865,15 @@ extension CV {
     rvec: inout Mat,
     tvec: inout Mat,
     flags: SolvePnPMethod = .iterative
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     let _arg_flags = try flags.c
     var _result = Bool()
-    return try objectPoints.withHandle { _arg_objectPoints throws(CVError) in
-      return try imagePoints.withHandle { _arg_imagePoints throws(CVError) in
-        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
-          return try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
-            return try rvec.withMutableHandle { _arg_rvec throws(CVError) in
-              return try tvec.withMutableHandle { _arg_tvec throws(CVError) in
+    return try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
+      return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
+        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+          return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+            return try rvec.withMutableHandle { _arg_rvec throws(OpenCVError) in
+              return try tvec.withMutableHandle { _arg_tvec throws(OpenCVError) in
                 try unsafe check(lcv_geometry_solvePnP_guess(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_flags, &_result))
                 return _result
               }

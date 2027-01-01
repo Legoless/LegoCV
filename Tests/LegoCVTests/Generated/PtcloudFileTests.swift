@@ -20,7 +20,7 @@ import Testing
       try #require(expectedError == nil, "OpenCV unexpectedly accepted file I/O", sourceLocation: sourceLocation)
       try verify(output)
     case .failure(let error):
-      let cv = try #require(error as? CVError, sourceLocation: sourceLocation)
+      let cv = try #require(error as? OpenCVError, sourceLocation: sourceLocation)
       #expect(cv.code == expectedError, "\(cv)", sourceLocation: sourceLocation)
     }
   }
@@ -64,7 +64,7 @@ import Testing
       for indices in mesh.indices { faces += [indices.count] + indices }
       try expectNumbers(faces.map(Double.init), "ptcloud/faces")
     }
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) {
       try CV.saveMesh(obj.path, vertices: vertices, indices: [[0, 1, Int.max]])
     }
   }
@@ -75,15 +75,15 @@ import Testing
     defer { try? FileManager.default.removeItem(at: directory) }
     let obj = directory.appendingPathComponent("invalid.obj")
     let ply = directory.appendingPathComponent("invalid.ply")
-    #expect(throws: CVError.self) { try CV.loadPointCloud(ply.path) }
-    #expect(throws: CVError.self) { try CV.loadMesh(obj.path) }
-    #expect(throws: CVError.self) { try CV.loadGaussianSplats(ply.path) }
-    #expect(throws: CVError.self) { try CV.savePointCloud(ply.path, vertices: Mat()) }
+    #expect(throws: OpenCVError.self) { try CV.loadPointCloud(ply.path) }
+    #expect(throws: OpenCVError.self) { try CV.loadMesh(obj.path) }
+    #expect(throws: OpenCVError.self) { try CV.loadGaussianSplats(ply.path) }
+    #expect(throws: OpenCVError.self) { try CV.savePointCloud(ply.path, vertices: Mat()) }
     let colors = try input("fileColors").region(rows: 0..<1, cols: 0..<2)
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) {
       try CV.saveMesh(obj.path, vertices: input("fileVertices"), indices: [[0, 1, 2]], colors: colors)
     }
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) {
       try CV.savePointCloud(ply.path, vertices: input("fileVertices"), normals: colors)
     }
     #expect(!FileManager.default.fileExists(atPath: obj.path))
@@ -107,8 +107,8 @@ import Testing
     try fileCall({ try CV.loadGaussianSplats(file.path) }) { splats in
       try expect(splats, matches: "Generated/ptcloud/loadedSplats", rounding)
     }
-    #expect(throws: CVError.self) { try CV.decodeGaussianSplats(bytes) }
-    #expect(throws: CVError.self) { try CV.decodeGaussianSplatsPacked(bytes.region(rows: 0..<1, cols: 0..<31)) }
+    #expect(throws: OpenCVError.self) { try CV.decodeGaussianSplats(bytes) }
+    #expect(throws: OpenCVError.self) { try CV.decodeGaussianSplatsPacked(bytes.region(rows: 0..<1, cols: 0..<31)) }
   }
 
   @Test func rasterizationPreservesTheBackgroundAndUsesTheSelectedModes() throws {
@@ -140,11 +140,11 @@ import Testing
                                   fovY: 1.4, zNear: 0.25, zFar: 8, settings: settings)
     try expect(color, matches: "Generated/ptcloud/colorOnly")
     let invalid = try Mat(rows: 1, cols: 3, elements: [Int32(1), 2, 4])
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) {
       try CV.triangleRasterizeDepth(vertices, indices: invalid, depthBuf: &z, world2cam: camera,
                                     fovY: 1.4, zNear: 0.25, zFar: 8)
     }
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) {
       try CV.triangleRasterizeColor(vertices, indices: indices, colors: input("fileColors"),
                                     colorBuf: &color, world2cam: camera, fovY: 1.4, zNear: 0.25, zFar: 8)
     }

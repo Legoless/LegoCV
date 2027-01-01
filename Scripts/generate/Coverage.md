@@ -9,22 +9,22 @@ Availability measures the generated surface. It does not measure runtime test co
 
 | Module | Calls | Classes | Enums | Available | Excluded | Missing | Parsed |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| core | 322 | 15 | 29 | 366 | 256 | 0 | 622 |
+| core | 322 | 12 | 29 | 363 | 259 | 0 | 622 |
 | flann | 6 | 1 | 1 | 8 | 0 | 4 | 12 |
 | imgproc | 171 | 7 | 30 | 208 | 0 | 0 | 208 |
 | geometry | 106 | 3 | 17 | 126 | 0 | 0 | 126 |
-| features | 152 | 15 | 8 | 175 | 0 | 0 | 175 |
+| features | 173 | 18 | 8 | 199 | 0 | 0 | 199 |
 | imgcodecs | 21 | 1 | 16 | 38 | 0 | 1 | 39 |
 | videoio | 49 | 3 | 29 | 81 | 6 | 1 | 88 |
 | calib | 17 | 0 | 16 | 33 | 0 | 0 | 33 |
 | dnn | 151 | 15 | 14 | 180 | 1 | 9 | 190 |
-| objdetect | 161 | 22 | 10 | 193 | 0 | 0 | 193 |
+| objdetect | 166 | 22 | 10 | 198 | 0 | 0 | 198 |
 | stereo | 48 | 3 | 4 | 55 | 0 | 0 | 55 |
 | ptcloud | 168 | 10 | 12 | 190 | 18 | 0 | 208 |
 | photo | 120 | 15 | 10 | 145 | 3 | 0 | 148 |
-| video | 145 | 20 | 4 | 169 | 0 | 0 | 169 |
+| video | 148 | 20 | 4 | 172 | 0 | 0 | 172 |
 | stitching | 138 | 39 | 9 | 186 | 0 | 21 | 207 |
-| **Total** | **1775** | **169** | **209** | **2153** | **284** | **36** | **2473** |
+| **Total** | **1804** | **169** | **209** | **2182** | **287** | **36** | **2505** |
 
 ## What the parser sees
 
@@ -34,8 +34,8 @@ Private interfaces, implementation headers, backend details and the legacy heade
 outside this inventory. Public CUDA declarations and the `ptcloud` window API are
 listed below even though the builds omit them.
 
-The 288 wrapped fields are counted separately. In the all-module plan,
-280 have Swift fields or accessors, 4 are excluded and
+The 289 wrapped fields are counted separately. In the all-module plan,
+277 have Swift fields or accessors, 8 are excluded and
 4 are missing. Fields of an unavailable class share its reason.
 
 - `cv.cuda.GpuMat.step` — CUDA is not enabled in the OpenCV builds
@@ -46,13 +46,21 @@ The 288 wrapped fields are counted separately. In the all-module plan,
 - `cv.detail.ImageFeatures.keypoints` — a field needs the type UMat
 - `cv.utils.ClassWithKeywordProperties.except` — a test of Python keywords in OpenCV's Python bindings
 - `cv.utils.ClassWithKeywordProperties.lambda` — a test of Python keywords in OpenCV's Python bindings
+- `cv.utils.FunctionParams.lambda` — OpenCV binding test helper. Available to LegoCV tests only
+- `cv.utils.FunctionParams.sigma` — OpenCV binding test helper. Available to LegoCV tests only
+- `cv.utils.nested.OriginalClassName.Params.float_value` — OpenCV binding test helper. Available to LegoCV tests only
+- `cv.utils.nested.OriginalClassName.Params.int_value` — OpenCV binding test helper. Available to LegoCV tests only
 
 ## Excluded enum constants
 
 Each enum counts once in the table above regardless of how many constants it has.
 
+- `cv.ColorConversionCodes.COLOR_COLORCVT_MAX` — counts the conversion codes
+- `cv.ConnectedComponentsTypes.CC_STAT_MAX` — counts the statistics
 - `cv.OdometryFramePyramidType.N_PYRAMIDS` — counts the frame pyramids and is outside the valid range for getPyramidAt
 - `cv.SolvePnPMethod.SOLVEPNP_MAX_COUNT` — counts the solvePnP methods and cannot select a solver
+- `cv.flann.FlannIndexType.LAST_VALUE_FLANN_INDEX_TYPE` — repeats the last index type
+- `cv.utils.logging.LogLevel.ENUM_LOG_LEVEL_FORCE_INT` — only makes the C++ enum as wide as an int
 
 ## Excluded from the public API
 
@@ -275,6 +283,7 @@ Each enum counts once in the table above regardless of how many constants it has
 | core | `cv.ogl.TextureBuffer.Format` | OpenGL interop needs a build with OpenGL, which we don't ship |
 | core | `cv.utils.ClassWithKeywordProperties` | a test of Python keywords in OpenCV's Python bindings |
 | core | `cv.utils.ClassWithKeywordProperties.ClassWithKeywordProperties(int lambda_arg, int except_arg)` | a test of Python keywords in OpenCV's Python bindings |
+| core | `cv.utils.FunctionParams` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.copyMatAndDumpNamedArguments(Mat src, Mat dst, FunctionParams params)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.dumpBool(bool argument)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.dumpCString(c_string argument)` | OpenCV binding test helper. Available to LegoCV tests only |
@@ -299,6 +308,8 @@ Each enum counts once in the table above regardless of how many constants it has
 | core | `cv.utils.generateVectorOfInt(size_t len, vector_int vec)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.generateVectorOfMat(size_t len, int rows, int cols, int dtype, vector_Mat vec)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.generateVectorOfRect(size_t len, vector_Rect vec)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.nested.OriginalClassName` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.nested.OriginalClassName.Params` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.nested.OriginalClassName.Params.Params(int int_param, float float_param)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.nested.OriginalClassName.create(OriginalClassName_Params params)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.nested.OriginalClassName.getFloatParam()` | OpenCV binding test helper. Available to LegoCV tests only |
@@ -387,5 +398,7 @@ Each enum counts once in the table above regardless of how many constants it has
 ## Arguments left at their C++ defaults
 
 - core — `cv.randShuffle` uses the default `0` for `rng` (RNG*)
+- features — `cv.FlannBasedMatcher.FlannBasedMatcher` has no argument `indexParams`: the type Ptr_flann_IndexParams
+- features — `cv.FlannBasedMatcher.FlannBasedMatcher` has no argument `searchParams`: the type Ptr_flann_SearchParams
 - flann — `cv.flann.Index.knnSearch` has no argument `params`: the type SearchParams
 - flann — `cv.flann.Index.radiusSearch` has no argument `params`: the type SearchParams

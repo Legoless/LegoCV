@@ -5,6 +5,7 @@ import fnmatch
 import functools
 import json
 import re
+from collections import Counter
 from dataclasses import dataclass, replace
 
 from . import naming, types
@@ -19,7 +20,7 @@ MODULE_ORDER = ["core", "flann", "imgproc", "geometry", "features", "imgcodecs",
 
 @dataclass
 class Param:
-    name: str                 # argument name in C, C++ and Swift
+    name: str                 # argument name in C, C++ and the overrides
     type: Type
     mode: str                 # I, O or IO
     label: str = ""           # "_" when the argument has no label
@@ -29,6 +30,11 @@ class Param:
     pointer: bool = False     # the C++ output is a pointer
     ownership: str = ""       # borrow, retain, clone or inout for an object's matrix input
     fixed: str = None         # C++ expression for an argument that Swift does not have
+    unwritten: str = ""       # an output that OpenCV can fill only in part: "updates" or "zeroed"
+
+    @property
+    def swift(self):
+        return naming.parameter(self.name)
 
     @property
     def swift_type(self):
@@ -88,7 +94,7 @@ class Call:
                          if not (without and p in optional)]
             yield arguments
             if self.mats:
-                yield arguments + [("into" if i == 0 else p.name, "inout Mat", False)
+                yield arguments + [("into" if i == 0 else p.swift, "inout Mat", False)
                                    for i, p in enumerate(self.mats)]
 
 
@@ -102,12 +108,24 @@ class Item:
     reason: str = ""
 
 
+_TEST_HELPER = "OpenCV binding test helper. Available to LegoCV tests only"
+
+
+def _once(name, pairs):
+    """A merge can repeat a key, and JSON would silently drop the first value."""
+    repeated = [key for key, count in Counter(key for key, _ in pairs).items() if count > 1 and not key.startswith("//")]
+    if repeated:
+        raise SystemExit(f"error: {name} has {sorted(repeated)} twice")
+    return dict(pairs)
+
+
 class Overrides:
     """The decisions that the headers cannot answer. README.md describes the keys."""
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
-               "initial_guesses", "required", "checks", "defaults")
+               "inputs", "updates", "zeroed", "checks", "field_defaults", "combined",
+               "initial_guesses", "required", "defaults")
     _LISTS = ("memberwise", "keeps_alive", "internal", "default_constructors", "requires_filesystem")
 
     def __init__(self, folder):
@@ -117,7 +135,7 @@ class Overrides:
             setattr(self, key, [])
         self.used = set()
         for path in sorted(folder.glob("*.json")):
-            for key, value in json.loads(path.read_text()).items():
+            for key, value in json.loads(path.read_text(), object_pairs_hook=functools.partial(_once, path.name)).items():
                 if key in self._LISTS:
                     getattr(self, key).extend(value)
                 elif key in self._TABLES:
@@ -141,6 +159,32 @@ class Overrides:
             return getattr(self, table)[name]
         return default
 
+    def listed(self, table, name):
+        """Whether a list names `name`, possibly with a pattern."""
+        patterns = [p for p in getattr(self, table) if fnmatch.fnmatchcase(name, p)]
+        self.used.update((table, p) for p in patterns)
+        return bool(patterns)
+
+    def check_used(self, headers):
+        """A decision that matches nothing has a typo, or OpenCV changed what it was made for."""
+        arguments = {}
+        for function in headers.functions:
+            names = {naming.argument(a.name) for a in function.arguments}
+            for key in (function.name, _signature(function), _signature(function, typed=True)):
+                arguments.setdefault(key, set()).update(names)
+        unused = []
+        for table in self._TABLES + self._LISTS:
+            for key in getattr(self, table):
+                if (table, key) not in self.used and not key.startswith("//"):
+                    unused.append(f"{table}: {key}")
+        for table in ("arguments", "modes", "omit", "inputs", "updates", "zeroed", "variants", "required", "defaults"):
+            for key, given in getattr(self, table).items():
+                names = {n for item in (given if table == "variants" else [given]) for n in item}
+                unused += [f"{table}: {key}: {n}" for n in sorted(names - arguments.get(key, names))
+                           if not n.startswith(("$", "//"))]
+        if unused:
+            raise SystemExit("error: these overrides have no effect:" + "".join(f"\n  {item}" for item in unused))
+
 
 class Model:
     def __init__(self, headers, overrides, generated):
@@ -159,19 +203,27 @@ class Model:
         self._make_enums()
         self._make_types()
         self._plan()
+        if self.generated == [m for m in MODULE_ORDER if m in {c.module for c in headers.functions}]:
+            self.overrides.check_used(headers)
 
     # Names
 
     def _make_names(self):
-        self.input_enums = []
+        self.input_enums, self._declared = [], {}
         for enum in self.headers.enums:
+            declared = enum.name
             if enum.name.endswith("<unnamed>") and enum.constants:
                 first = enum.constants[0].name
                 scope = enum.name.rsplit(".", 1)[0]
                 given = self.overrides.get("unnamed", f"{scope}.{first}") or self.overrides.get("unnamed", first)
                 if given:
                     enum = replace(enum, name=f"{scope}.{given}", named_here=True)
+            combined = self.overrides.get("combined", enum.name)
+            if combined:
+                enum = replace(enum, name=combined)
+                self._declared[id(enum)] = declared
             self.input_enums.append(enum)
+        self.enum_names = {e.name for e in self.input_enums}
         exported = {c.name for c in self.headers.classes}
         self.spaces = {n for n in self.headers.namespaces if n.startswith("cv") and "<" not in n}
         self.exported = exported
@@ -183,6 +235,8 @@ class Model:
         while space < len(parts) and ".".join(parts[:space + 1]) in self.spaces:
             space += 1
         names = parts[space:]
+        if len(names) > 1 and dotted in self.enum_names and names[-1].isupper():
+            names[-1] = names[-1].capitalize()     # NaryEltwiseLayer.OPERATION
         for i, name in enumerate(names):
             if name in ("Type", "Protocol"):     # X.Type means something else in Swift
                 names[i] = (names[i - 1] if i else "") + name
@@ -217,13 +271,16 @@ class Model:
 
     def _make_enums(self):
         for enum in self.input_enums:
-            module = enum.module if enum.module in self.generated else self.overrides.get("import_enums", enum.name)
+            module = self.overrides.get("import_enums", enum.name)
+            if enum.module in self.generated:
+                module = enum.module
             if module not in self.generated:
                 continue
             reason = self.overrides.excluded(enum.name)
             first = enum.constants[0].name if enum.constants else ""
             reason = reason or self.overrides.excluded(f"{enum.name}:{first}")
-            item = Item("enum", enum.module, f"{enum.name} ({first}, …)" if "<" in enum.name else enum.name,
+            declared = self._declared.get(id(enum))      # another enum gets these constants
+            item = Item("enum", enum.module, f"{enum.name} ({first}, …)" if "<" in enum.name else declared or enum.name,
                         "available")
             self.items.append(item)
             if reason:
@@ -246,7 +303,8 @@ class Model:
             existing = self.enums.get(enum.name)
             if existing:
                 # The fisheye header declares each flag as a separate anonymous enum.
-                if not (enum.named_here and existing.source.named_here and enum.header == existing.source.header):
+                named_here = enum.named_here and existing.source.named_here
+                if not ((declared or named_here) and enum.header == existing.source.header):
                     raise SystemExit(f"error: duplicate enum {enum.name}")
                 enum = replace(enum, constants=existing.source.constants + enum.constants)
             try:
@@ -382,12 +440,16 @@ class Model:
                 item.state, item.reason = "excluded", reason
                 continue
             if self._is_value(c):
-                style = "memberwise" if c.name in self.overrides.memberwise else "wrapped"
+                defaults = self.overrides.get("field_defaults", c.name)
+                if defaults:
+                    c = replace(c, properties=[replace(p, default=defaults.get(p.name, p.default or defaults.get("*", "")))
+                                               for p in c.properties])
+                style = "memberwise" if self.overrides.listed("memberwise", c.name) else "wrapped"
                 info = ValueInfo(c.name, c.name.replace(".", "::"), self.swift_path(c.name),
                                  c_name(c.module, c.name), c.module, c.header, doc=c.doc, style=style, source=c)
                 self.values[c.name] = info
             else:
-                info = ClassInfo(c, self.swift_path(c.name), keeps_alive=c.name in self.overrides.keeps_alive)
+                info = ClassInfo(c, self.swift_path(c.name), keeps_alive=self.overrides.listed("keeps_alive", c.name))
                 self.classes[c.name] = info
             planned.append((c, info, item))
             self._remember(c.name, info)
@@ -412,7 +474,7 @@ class Model:
         for c, info, item in planned:
             if isinstance(info, ValueInfo):
                 try:
-                    info.fields = [ValueField(p.name, self._argument_type(c, p, c.name), f".{p.name}", p.doc)
+                    info.fields = [ValueField(naming.parameter(p.name), self._argument_type(c, p, c.name), f".{p.name}", p.doc)
                                    for p in c.properties]
                 except Unsupported as error:
                     item.state, item.reason = "missing", f"a field needs {error}"
@@ -466,6 +528,12 @@ class Model:
             return enum
         return None
 
+    def _named_enums(self, doc):
+        """The enums that a text names, or whose constants it names, with words that can't mean anything else."""
+        words = set(re.findall(r"\b(?:[A-Z][a-z]+[A-Z]\w*|[A-Z][A-Za-z0-9]*_\w+)\b", doc or ""))
+        return sorted({e.swift for name, e in self.enums.items()
+                       if name.rsplit(".", 1)[-1] in words or words & set(e.by_constant)})
+
     def _argument_type(self, source, argument, scope, doc="", given=None):
         """The type of an argument or a field, after overrides and inference."""
         name = naming.argument(argument.name)
@@ -482,11 +550,17 @@ class Model:
                                    scope, source.module)
                 if enum:
                     return enum.type(as_int=True)
+                named = self._named_enums(doc or getattr(argument, "doc", ""))
+                if named:
+                    raise SystemExit(f"error: {source.name} takes {name} as int, and its documentation names "
+                                     f"{', '.join(named)}. Choose the type in overrides/{source.module}.json "
+                                     "(arguments), or int if it is a number")
         return self.type(given or declared, scope, as_int=declared == "int")
 
     def _param(self, function, argument, scope, docs, variant):
         name = naming.argument(argument.name)
         mode = self.overrides.get("modes", function.name, {}).get(name, argument.mode)
+        unreviewed = argument.writable and mode == "I" and name not in self.overrides.get("inputs", function.name, [])
         use_default = name in variant and variant[name] is None
         if use_default or name in self.overrides.get("omit", function.name, []):
             if not argument.default:
@@ -513,7 +587,15 @@ class Model:
                 self.notes.append((function.module, f"`{function.name}` has no argument `{name}`: {error}"))
                 return Param(name, None, "I", fixed=argument.default)
             raise
+        if unreviewed and type_.kind != "object":    # Swift passes the same object, so it sees every change
+            raise SystemExit(f"error: {function.name} takes {name} as a non-const reference. Read the implementation "
+                             f"and list it in overrides/{function.module}.json, in modes or, if it is only read, inputs")
         param = Param(name, type_, mode, pointer=pointer)
+        for table in ("updates", "zeroed"):
+            if name in self.overrides.get(table, _signature(function), self.overrides.get(table, function.name, [])):
+                if mode != "O" or not type_.is_mat:
+                    raise SystemExit(f"error: {table} lists {name} of {function.name}, which is not an output matrix")
+                param.unwritten = table
         if name in self.overrides.get("required", function.name, []):
             if not argument.default or mode != "I":
                 raise SystemExit(f"error: {function.name} requires {name}, which is not an optional input")
@@ -588,6 +670,7 @@ class Model:
                 continue
             if any(call.constructor for call in c.functions):
                 raise SystemExit(f"error: {qualified} already has a wrapped constructor")
+            self.overrides.used.add(("default_constructors", qualified))
             name = qualified + "." + qualified.rsplit(".", 1)[-1]
             init = Function(c.source.module, c.source.header, name, "", "", [], "", False, False, False, owner=qualified)
             call, = self._calls(init, names)
@@ -611,8 +694,10 @@ class Model:
             for call in calls:
                 self._matrix_inputs(call)
                 if call.internal:
-                    call.item.state = "excluded"
-                    call.item.reason = "OpenCV binding test helper. Available to LegoCV tests only"
+                    call.item.state, call.item.reason = "excluded", _TEST_HELPER
+        for item in self.items:
+            if item.state == "available" and item.kind != "function" and self.overrides.listed("internal", item.name):
+                item.state, item.reason = "excluded", _TEST_HELPER
 
     def _matrix_inputs(self, call):
         """Require a decision for each overload. Even an InputArray can be written by OpenCV."""
@@ -674,8 +759,8 @@ class Model:
             plans.add(tuple(sorted(variant.items())))
             params = [self._param(function, a, scope, docs, variant) for a in function.arguments]
             call = Call(function, owner, name, "", params, variant=len(result))
-            call.requires_filesystem = function.name in self.overrides.requires_filesystem
-            call.internal = any(fnmatch.fnmatchcase(function.name, p) for p in self.overrides.internal)
+            call.requires_filesystem = self.overrides.listed("requires_filesystem", function.name)
+            call.internal = self.overrides.listed("internal", function.name)
             call.checks = self.overrides.get("checks", _signature(function)) or self.overrides.get("checks", function.name, ())
             call.constructor = function.is_constructor
             if not call.constructor and function.returns not in ("", "void"):
@@ -723,7 +808,7 @@ class Model:
         inputs = call.inputs
         for index, param in enumerate(inputs):
             bare = index == 0 and param.default is None and not call.constructor
-            param.label = "_" if bare else param.name
+            param.label = "_" if bare else param.swift
         if len(inputs) > 1 and not call.constructor and inputs[1].default is None:
             first, second = re.match(r"(\w*?)1$", inputs[0].name), re.match(r"(\w*?)2$", inputs[1].name)
             if first and second and first.group(1) == second.group(1) and inputs[0].mode == inputs[1].mode == "I":

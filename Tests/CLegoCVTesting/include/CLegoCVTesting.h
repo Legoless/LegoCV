@@ -40,6 +40,10 @@ const char *lcvt_type_name(const lcv_mat *m) LCV_NOEXCEPT;
 double lcvt_sum(const lcv_mat *m) LCV_NOEXCEPT;
 /// A second header for the same pixels, as OpenCV functions can return.
 lcv_status lcvt_alias(const lcv_mat *m, lcv_mat **out) LCV_NOEXCEPT;
+/// Give newHandle a header over the input's pixels with no OpenCV owner.
+lcv_status lcvt_unowned(const lcv_mat *m, lcv_mat **out) LCV_NOEXCEPT;
+/// Only the middle of the three headers needs a pixel allocation during copyOut.
+lcv_status lcvt_mixed_vector(const lcv_mat *m, lcv_mat ***out, size_t *count) LCV_NOEXCEPT;
 /// The bits of `cv::bfloat(value)`.
 uint16_t lcvt_bfloat_bits(float value) LCV_NOEXCEPT;
 
@@ -53,6 +57,9 @@ lcvt_keeper *lcvt_keeper_new(void) LCV_NOEXCEPT;
 void lcvt_keeper_free(lcvt_keeper *k) LCV_NOEXCEPT;
 /// Keeps `m` as its state without copying it, like a property setter or a method that keeps an argument.
 lcv_status lcvt_keeper_set_state(lcvt_keeper *k, const lcv_mat *m) LCV_NOEXCEPT;
+/// Calls `state.create(rows, cols, CV_8U)`, like a method that sizes its buffers. If the allocation
+/// fails, the state has a shape but no pixels.
+lcv_status lcvt_keeper_create_state(lcvt_keeper *k, int32_t rows, int32_t cols) LCV_NOEXCEPT;
 /// The state, sharing its pixels, like a property getter.
 lcv_status lcvt_keeper_state(const lcvt_keeper *k, lcv_mat **out) LCV_NOEXCEPT;
 /// Adds 1 to the state and every kept matrix in place and returns the state, sharing its pixels,
@@ -64,6 +71,8 @@ lcv_status lcvt_keeper_fill(const lcvt_keeper *k, lcv_mat *dst) LCV_NOEXCEPT;
 lcv_status lcvt_keeper_update(lcvt_keeper *k, lcv_mat *m) LCV_NOEXCEPT;
 /// Reads `m` without keeping it.
 lcv_status lcvt_keeper_sum(const lcvt_keeper *k, const lcv_mat *m, double *out) LCV_NOEXCEPT;
+/// Adds 1 to every matrix in place without keeping it, as FaceRecognizerSF.match does to its inputs.
+lcv_status lcvt_keeper_change(const lcvt_keeper *k, const lcv_mat *const *items, size_t count) LCV_NOEXCEPT;
 /// Keeps every matrix without copying it.
 lcv_status lcvt_keeper_set_all(lcvt_keeper *k, const lcv_mat *const *items, size_t count) LCV_NOEXCEPT;
 /// The kept matrices, sharing their pixels. `*out` is released with `lcv_free`.
@@ -81,6 +90,9 @@ lcv_status lcvt_kalman_predict(lcvt_kalman *k, lcv_mat **out) LCV_NOEXCEPT;
 lcv_status lcvt_kalman_set_state_post(lcvt_kalman *k, const lcv_mat *m) LCV_NOEXCEPT;
 /// Gets the property `statePost`.
 lcv_status lcvt_kalman_state_post(const lcvt_kalman *k, lcv_mat **out) LCV_NOEXCEPT;
+
+/// Saves a `cv::flann::Index` of the rows. Swift can only load one.
+lcv_status lcvt_save_search_index(const lcv_mat *features, const char *path) LCV_NOEXCEPT;
 
 #ifdef __cplusplus
 }

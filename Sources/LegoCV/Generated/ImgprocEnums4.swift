@@ -12,7 +12,7 @@ internal import CLegoCV
 /// types of line
 ///
 /// C++: `cv::LineTypes`
-public enum LineTypes: OpenCVEnum, Bridged {
+@nonexhaustive public enum LineTypes: OpenCVEnum, Bridged {
   /// `FILLED`
   case filled
   /// 4-connected line
@@ -87,7 +87,7 @@ public struct HersheyFonts: OpenCVOptions, Bridged {
 /// Possible set of marker types used for the cv::drawMarker function
 ///
 /// C++: `cv::MarkerTypes`
-public enum MarkerTypes: OpenCVEnum, Bridged {
+@nonexhaustive public enum MarkerTypes: OpenCVEnum, Bridged {
   /// A crosshair marker shape
   /// `MARKER_CROSS`
   case cross
@@ -142,7 +142,7 @@ public enum MarkerTypes: OpenCVEnum, Bridged {
 /// cv::undistort mode
 ///
 /// C++: `cv::UndistortTypes`
-public enum UndistortTypes: OpenCVEnum, Bridged {
+@nonexhaustive public enum UndistortTypes: OpenCVEnum, Bridged {
   /// `PROJ_SPHERICAL_ORTHO`
   case ortho
   /// `PROJ_SPHERICAL_EQRECT`
@@ -170,7 +170,7 @@ public enum UndistortTypes: OpenCVEnum, Bridged {
 /// type of the template matching operation
 ///
 /// C++: `cv::TemplateMatchModes`
-public enum TemplateMatchModes: OpenCVEnum, Bridged {
+@nonexhaustive public enum TemplateMatchModes: OpenCVEnum, Bridged {
   /// ```tex
   /// R(x,y)= \sum _{x',y'} (T(x',y')-I(x+x',y+y'))^2
   /// ```
@@ -236,7 +236,7 @@ public enum TemplateMatchModes: OpenCVEnum, Bridged {
 /// GNU Octave/MATLAB equivalent colormaps
 ///
 /// C++: `cv::ColormapTypes`
-public enum ColormapTypes: OpenCVEnum, Bridged {
+@nonexhaustive public enum ColormapTypes: OpenCVEnum, Bridged {
   /// `COLORMAP_AUTUMN`
   case autumn
   /// `COLORMAP_BONE`

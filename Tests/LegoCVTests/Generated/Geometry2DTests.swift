@@ -145,11 +145,11 @@ import Testing
     let neighbors = try (0..<5).map { i in
       try Mat(rows: 1, cols: 4, elements: (0..<4).map { Int32((i + $0) % 5) })
     }
-    let surface = try CV.normalEstimate(cloud, nn_idx: neighbors)
+    let surface = try CV.normalEstimate(cloud, nnIdx: neighbors)
     try expect(surface.normals, matches: "Generated/geometry/normals")
     try expect(surface.curvatures, matches: "Generated/geometry/curvature")
-    #expect(throws: CVError.self) { try CV.normalEstimate(cloud, nn_idx: [neighbors[0]]) }
-    #expect(throws: CVError.self) { try CV.buildMST(4, inputEdges: edges, algorithm: .other(4321)) }
+    #expect(throws: OpenCVError.self) { try CV.normalEstimate(cloud, nnIdx: [neighbors[0]]) }
+    #expect(throws: OpenCVError.self) { try CV.buildMST(4, inputEdges: edges, algorithm: .other(4321)) }
   }
 
   @Test func namedEnumerationValues() throws {
@@ -182,15 +182,15 @@ import Testing
   @Test func invalidContoursTransformsAndSubdivision() throws {
     let short = try Mat(rows: 3, cols: 2, depth: .float32)
     let wrong = try Mat(rows: 4, cols: 2, depth: .float64)
-    #expect(throws: CVError.self) { try CV.fitEllipse(short) }
-    #expect(throws: CVError.self) { try CV.minEnclosingConvexPolygon(short, k: 4) }
-    #expect(throws: CVError.self) { try CV.minEnclosingConvexPolygon(wrong, k: 3) }
-    #expect(throws: CVError.self) { try CV.minEnclosingConvexPolygon(short, k: 2) }
+    #expect(throws: OpenCVError.self) { try CV.fitEllipse(short) }
+    #expect(throws: OpenCVError.self) { try CV.minEnclosingConvexPolygon(short, k: 4) }
+    #expect(throws: OpenCVError.self) { try CV.minEnclosingConvexPolygon(wrong, k: 3) }
+    #expect(throws: OpenCVError.self) { try CV.minEnclosingConvexPolygon(short, k: 2) }
     let invalid = try Mat(rows: 4, cols: 2, elements: [Float(0), 0, 0, 1, 1, 1, 1, .nan])
-    #expect(throws: CVError.self) { try CV.minEnclosingConvexPolygon(invalid, k: 3) }
-    #expect(throws: CVError.self) { try CV.convexHull(wrong) }
-    #expect(throws: CVError.self) { try CV.getPerspectiveTransform(short, dst: short) }
+    #expect(throws: OpenCVError.self) { try CV.minEnclosingConvexPolygon(invalid, k: 3) }
+    #expect(throws: OpenCVError.self) { try CV.convexHull(wrong) }
+    #expect(throws: OpenCVError.self) { try CV.getPerspectiveTransform(short, dst: short) }
     let grid = try Subdiv2D(rect: Rect(width: 10, height: 20))
-    #expect(throws: CVError.self) { try grid.insert(Point2f(x: 15, y: 3)) }
+    #expect(throws: OpenCVError.self) { try grid.insert(Point2f(x: 15, y: 3)) }
   }
 }

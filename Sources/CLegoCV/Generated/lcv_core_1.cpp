@@ -214,7 +214,6 @@ static_assert(static_cast<int64_t>(cv::utils::logging::LOG_LEVEL_WARNING) == 3);
 static_assert(static_cast<int64_t>(cv::utils::logging::LOG_LEVEL_INFO) == 4);
 static_assert(static_cast<int64_t>(cv::utils::logging::LOG_LEVEL_DEBUG) == 5);
 static_assert(static_cast<int64_t>(cv::utils::logging::LOG_LEVEL_VERBOSE) == 6);
-static_assert(static_cast<int64_t>(cv::utils::logging::ENUM_LOG_LEVEL_FORCE_INT) == 2147483647);
 static_assert(static_cast<int64_t>(cv::SORT_EVERY_ROW) == 0);
 static_assert(static_cast<int64_t>(cv::SORT_EVERY_COLUMN) == 1);
 static_assert(static_cast<int64_t>(cv::SORT_ASCENDING) == 0);
@@ -892,6 +891,7 @@ lcv_status lcv_core_MatShape_reshape(lcv_core_MatShape instance, lcv_core_MatSha
 lcv_status lcv_core_MatShape_toLayout(lcv_core_MatShape instance, int32_t arg_newLayout, int32_t arg_C0, lcv_core_MatShape *result) noexcept {
   return lcv::guard([&] {
     auto self = lcv::in<cv::MatShape>(instance);
+    CV_Assert(arg_newLayout != cv::DATA_LAYOUT_BLOCK || self.layout == cv::DATA_LAYOUT_BLOCK || (self.dims > 0 && self.dims < cv::MatShape::MAX_DIMS));
     auto returned = self.toLayout(lcv::in<cv::DataLayout>(arg_newLayout), arg_C0);
     lcv::Results results;
     auto out_result = lcv::out<cv::MatShape>(results, returned);

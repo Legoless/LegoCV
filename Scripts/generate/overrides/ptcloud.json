@@ -104,11 +104,6 @@
     "cv.Octree.KNNSearch": ["arg_K > 0"],
     "cv.OdometryFrame.getPyramidAt": ["arg_pyrType >= 0"]
   },
-  "// references": "prepareFrame and prepareFrames update buffers on the borrowed OdometryFrame objects. Neither rebinds the caller's handle.",
-  "modes": {
-    "cv.Odometry.prepareFrame": {"frame": "I"},
-    "cv.Odometry.prepareFrames": {"srcFrame": "I", "dstFrame": "I"}
-  },
   "mat_inputs": {
     "cv.Octree.createWithDepth(int maxDepth, Mat pointCloud, Mat colors)": {"colors": "borrow", "pointCloud": "borrow"},
     "cv.Octree.createWithResolution(double resolution, Mat pointCloud, Mat colors)": {"colors": "borrow", "pointCloud": "borrow"},

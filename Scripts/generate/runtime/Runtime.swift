@@ -12,12 +12,12 @@ public enum CV {}
 
 extension Int {
   /// The value as a C++ `int`.
-  var c: Int32 { get throws(CVError) { try Int32(checking: self) } }
+  var c: Int32 { get throws(OpenCVError) { try Int32(checking: self) } }
   /// The value as a C++ `size_t`.
   var size: Int {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       // OpenCV would take a negative number for a huge one.
-      guard self >= 0 else { throw CVError(status: lcv_fail_size(Int64(self))) }
+      guard self >= 0 else { throw OpenCVError(status: lcv_fail_size(Int64(self))) }
       return self
     }
   }
@@ -29,9 +29,9 @@ extension Int {
 protocol Bridged {
   associatedtype CValue: BitwiseCopyable
   /// The C value. It and all memory it points to belong to `arena`.
-  func lower(_ arena: inout Arena) throws(CVError) -> CValue
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> CValue
   /// Takes over a C value made by the C layer, and frees its memory.
-  static func lift(_ value: CValue) throws(CVError) -> Self
+  static func lift(_ value: CValue) throws(OpenCVError) -> Self
 }
 
 /// Memory that only has to live as long as one call into the C layer.
@@ -47,9 +47,9 @@ protocol Bridged {
   /// Keeps an object alive until `end()`.
   mutating func keep(_ owner: AnyObject) { owners.append(owner) }
 
-  mutating func lower<T: Bridged>(_ value: T) throws(CVError) -> T.CValue { try value.lower(&self) }
+  mutating func lower<T: Bridged>(_ value: T) throws(OpenCVError) -> T.CValue { try value.lower(&self) }
   /// A pointer to the C value, or nil to get OpenCV's default.
-  mutating func lower<T: Bridged>(optional value: T?) throws(CVError) -> UnsafePointer<T.CValue>? {
+  mutating func lower<T: Bridged>(optional value: T?) throws(OpenCVError) -> UnsafePointer<T.CValue>? {
     guard let value else { return nil }
     let lowered = try value.lower(&self)
     let pointer = unsafe allocate(T.CValue.self, count: 1)
@@ -66,7 +66,7 @@ protocol Bridged {
 }
 
 extension Array: @unsafe Bridged where Element: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_array {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_array {
     let pointer = unsafe arena.allocate(Element.CValue.self, count: count)
     for index in indices {
       let value = try self[index].lower(&arena)
@@ -74,7 +74,7 @@ extension Array: @unsafe Bridged where Element: Bridged {
     }
     return unsafe lcv_array(data: pointer, count: count)
   }
-  static func lift(_ value: lcv_array) throws(CVError) -> [Element] {
+  static func lift(_ value: lcv_array) throws(OpenCVError) -> [Element] {
     defer { unsafe lcv_free(value.data) }
     guard let data = unsafe value.data, unsafe value.count > 0 else { return [] }
     let elements = unsafe UnsafeBufferPointer(
@@ -87,14 +87,14 @@ extension Array: @unsafe Bridged where Element: Bridged {
 }
 
 extension String: @unsafe Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_array { try unsafe Array(utf8).lower(&arena) }
-  static func lift(_ value: lcv_array) throws(CVError) -> String {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_array { try unsafe Array(utf8).lower(&arena) }
+  static func lift(_ value: lcv_array) throws(OpenCVError) -> String {
     String(decoding: try unsafe [UInt8].lift(value), as: UTF8.self)
   }
 }
 
 extension Int: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> Int32 { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> Int32 { try c }
   static func lift(_ value: Int32) -> Int { Int(value) }
 }
 extension UInt8: Bridged {
@@ -124,13 +124,13 @@ public protocol OpenCVEnum: RawRepresentable, Hashable, Sendable where RawValue 
 public protocol OpenCVOptions: OptionSet, Hashable, Sendable where RawValue == Int {}
 
 extension OpenCVEnum {
-  var c: Int32 { get throws(CVError) { try rawValue.c } }
-  func lower(_ arena: inout Arena) throws(CVError) -> Int32 { try c }
+  var c: Int32 { get throws(OpenCVError) { try rawValue.c } }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> Int32 { try c }
   static func lift(_ value: Int32) -> Self { Self(rawValue: Int(value)) }
 }
 extension OpenCVOptions {
-  var c: Int32 { get throws(CVError) { try rawValue.c } }
-  func lower(_ arena: inout Arena) throws(CVError) -> Int32 { try c }
+  var c: Int32 { get throws(OpenCVError) { try rawValue.c } }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> Int32 { try c }
   static func lift(_ value: Int32) -> Self { Self(rawValue: Int(value)) }
 }
 
@@ -142,14 +142,14 @@ extension Mat: @unsafe Bridged {
     arena.keep(storage)
     return unsafe storage.handle
   }
-  static func lift(_ value: OpaquePointer?) throws(CVError) -> Mat {
+  static func lift(_ value: OpaquePointer?) throws(OpenCVError) -> Mat {
     try Mat.make { out in
       unsafe out = value
       return 0
     }
   }
 
-  static func liftArray(_ value: lcv_array) throws(CVError) -> [Mat] {
+  static func liftArray(_ value: lcv_array) throws(OpenCVError) -> [Mat] {
     try Mat.makeArray { items, count in
       unsafe items = value.data?.assumingMemoryBound(to: OpaquePointer?.self)
       unsafe count = value.count
@@ -159,16 +159,16 @@ extension Mat: @unsafe Bridged {
 }
 
 extension Optional where Wrapped == Mat {
-  @safe func withHandle<R>(_ body: (OpaquePointer?) throws(CVError) -> R) throws(CVError) -> R {
+  @safe func withHandle<R>(_ body: (OpaquePointer?) throws(OpenCVError) -> R) throws(OpenCVError) -> R {
     guard let value = self else { return try body(nil) }
-    return try value.withHandle { handle throws(CVError) in try unsafe body(handle) }
+    return try value.withHandle { handle throws(OpenCVError) in try unsafe body(handle) }
   }
 
   @safe func withArgumentHandle<R>(
-    _ function: String, keeping: Mat.Keeping, _ body: (OpaquePointer?) throws(CVError) -> R
-  ) throws(CVError) -> R {
+    _ function: String, keeping: Mat.Keeping, _ body: (OpaquePointer?) throws(OpenCVError) -> R
+  ) throws(OpenCVError) -> R {
     guard let value = self else { return try body(nil) }
-    return try value.withArgumentHandle(function, keeping: keeping) { handle throws(CVError) in
+    return try value.withArgumentHandle(function, keeping: keeping) { handle throws(OpenCVError) in
       try unsafe body(handle)
     }
   }
@@ -194,7 +194,11 @@ public struct MatType: Sendable, Hashable {
     self.depth = depth
     self.channels = channels
   }
-  var c: lcv_type { get throws(CVError) { lcv_type(depth: depth.cValue, channels: try channels.c) } }
+  var c: lcv_type { get throws(OpenCVError) { lcv_type(depth: depth.cValue, channels: try channels.c) } }
+}
+extension MatType: Bridged {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_type { try c }
+  static func lift(_ value: lcv_type) -> MatType { MatType(Mat.Depth(value.depth), channels: Int(value.channels)) }
 }
 
 // MARK: Shapes
@@ -216,14 +220,14 @@ public struct MatShape: Sendable, Hashable {
   }
 }
 extension MatShape: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_MatShape {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_MatShape {
     var shape = lcv_core_MatShape()
     shape.dims = -1
     shape.layout = try layout.c
     shape.C = try C.c
     guard let sizes else { return shape }
     guard sizes.count <= 10 else {
-      throw CVError(status: lcv_fail_dimensions(sizes.count))
+      throw OpenCVError(status: lcv_fail_dimensions(sizes.count))
     }
     shape.dims = Int32(sizes.count)
     for (index, size) in sizes.enumerated() {

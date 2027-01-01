@@ -62,15 +62,27 @@ lcv_status lcv_stitching_detail_stitchingLogLevel(int32_t *result) noexcept {
   });
 }
 
-lcv_status lcv_stitching_detail_SphericalProjector_mapForward(lcv_stitching_detail_ProjectorBase *instance, float arg_x, float arg_y, float arg_u, float arg_v) noexcept {
+lcv_status lcv_stitching_detail_SphericalProjector_mapForward(lcv_stitching_detail_ProjectorBase *instance, float arg_x, float arg_y, float *arg_u, float *arg_v) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::detail::SphericalProjector>(instance).mapForward(arg_x, arg_y, arg_u, arg_v);
+    float value_u{};
+    float value_v{};
+    lcv::ref<cv::detail::SphericalProjector>(instance).mapForward(arg_x, arg_y, value_u, value_v);
+    auto out_arg_u = value_u;
+    auto out_arg_v = value_v;
+    *arg_u = out_arg_u;
+    *arg_v = out_arg_v;
   });
 }
 
-lcv_status lcv_stitching_detail_SphericalProjector_mapBackward(lcv_stitching_detail_ProjectorBase *instance, float arg_u, float arg_v, float arg_x, float arg_y) noexcept {
+lcv_status lcv_stitching_detail_SphericalProjector_mapBackward(lcv_stitching_detail_ProjectorBase *instance, float arg_u, float arg_v, float *arg_x, float *arg_y) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::detail::SphericalProjector>(instance).mapBackward(arg_u, arg_v, arg_x, arg_y);
+    float value_x{};
+    float value_y{};
+    lcv::ref<cv::detail::SphericalProjector>(instance).mapBackward(arg_u, arg_v, value_x, value_y);
+    auto out_arg_x = value_x;
+    auto out_arg_y = value_y;
+    *arg_x = out_arg_x;
+    *arg_y = out_arg_y;
   });
 }
 

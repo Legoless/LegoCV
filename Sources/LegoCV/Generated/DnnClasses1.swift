@@ -29,7 +29,7 @@ extension CV.dnn {
     static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
     /// C++: `cv::dnn::DictValue::DictValue`
-    public convenience init(i: Int) throws(CVError) {
+    public convenience init(i: Int) throws(OpenCVError) {
       let _arg_i = try i.c
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_dnn_dnn_DictValue_new(_arg_i, &_result))
@@ -37,14 +37,14 @@ extension CV.dnn {
     }
 
     /// C++: `cv::dnn::DictValue::DictValue`
-    public convenience init(p: Double) throws(CVError) {
+    public convenience init(p: Double) throws(OpenCVError) {
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_dnn_dnn_DictValue_new_2(p, &_result))
       unsafe self.init(adopting: _result!)
     }
 
     /// C++: `cv::dnn::DictValue::DictValue`
-    public convenience init(s: String) throws(CVError) {
+    public convenience init(s: String) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_s = try unsafe _arena.lower(s)
@@ -54,7 +54,7 @@ extension CV.dnn {
     }
 
     /// C++: `cv::dnn::DictValue::isInt`
-    public func isInt() throws(CVError) -> Bool {
+    public func isInt() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -64,7 +64,7 @@ extension CV.dnn {
     }
 
     /// C++: `cv::dnn::DictValue::isString`
-    public func isString() throws(CVError) -> Bool {
+    public func isString() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -74,7 +74,7 @@ extension CV.dnn {
     }
 
     /// C++: `cv::dnn::DictValue::isReal`
-    public func isReal() throws(CVError) -> Bool {
+    public func isReal() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -84,7 +84,7 @@ extension CV.dnn {
     }
 
     /// C++: `cv::dnn::DictValue::getIntValue`
-    public func getIntValue(idx: Int = -1) throws(CVError) -> Int {
+    public func getIntValue(idx: Int = -1) throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -95,7 +95,7 @@ extension CV.dnn {
     }
 
     /// C++: `cv::dnn::DictValue::getRealValue`
-    public func getRealValue(idx: Int = -1) throws(CVError) -> Double {
+    public func getRealValue(idx: Int = -1) throws(OpenCVError) -> Double {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -106,7 +106,7 @@ extension CV.dnn {
     }
 
     /// C++: `cv::dnn::DictValue::getStringValue`
-    public func getStringValue(idx: Int = -1) throws(CVError) -> String {
+    public func getStringValue(idx: Int = -1) throws(OpenCVError) -> String {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -144,7 +144,7 @@ extension CV.dnn {
     static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
     /// C++: `cv::dnn::LayerInfo::outputNameToIndex`
-    public func outputNameToIndex(_ outputName: String) throws(CVError) -> Int {
+    public func outputNameToIndex(_ outputName: String) throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -157,7 +157,7 @@ extension CV.dnn {
     /// List of learned parameters must be stored here to allow read them by using Net::getParam().
     ///
     /// C++: `cv::dnn::LayerInfo::blobs`
-    public func getBlobs() throws(CVError) -> [Mat] {
+    public func getBlobs() throws(OpenCVError) -> [Mat] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -169,18 +169,18 @@ extension CV.dnn {
     /// List of learned parameters must be stored here to allow read them by using Net::getParam().
     ///
     /// C++: `cv::dnn::LayerInfo::blobs`
-    public func setBlobs(_ value: [Mat]) throws(CVError) {
+    public func setBlobs(_ value: [Mat]) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try value.withArgumentHandles("dnn.LayerInfo.blobs", keeping: .writing) { _arg_value_items, _arg_value_count throws(CVError) in
+      try value.withArgumentHandles("dnn.LayerInfo.blobs", keeping: .writing) { _arg_value_items, _arg_value_count throws(OpenCVError) in
         let _arg_value = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_value_items), count: _arg_value_count)
         try unsafe check(lcv_dnn_dnn_LayerInfo_blobs_set(_instance, _arg_value))
       }
     }
 
     /// C++: `cv::dnn::LayerInfo::name`
-    public func getName() throws(CVError) -> String {
+    public func getName() throws(OpenCVError) -> String {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -190,7 +190,7 @@ extension CV.dnn {
     }
 
     /// C++: `cv::dnn::LayerInfo::type`
-    public func getType() throws(CVError) -> String {
+    public func getType() throws(OpenCVError) -> String {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -224,29 +224,30 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - inputs: vector of already allocated input blobs
-    /// - Returns: vector of already allocated output blobs
-    public func finalize(_ inputs: [Mat]) throws(CVError) -> [Mat] {
+    ///   - outputs: vector of already allocated output blobs
+    public func finalize(_ inputs: [Mat], outputs: [Mat]) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      var _arg_outputs = unsafe lcv_array()
-      return try inputs.withArgumentHandles("dnn.Layer.finalize", keeping: .writing) { _arg_inputs_items, _arg_inputs_count throws(CVError) in
+      try inputs.withArgumentHandles("dnn.Layer.finalize", keeping: .writing) { _arg_inputs_items, _arg_inputs_count throws(OpenCVError) in
         let _arg_inputs = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_inputs_items), count: _arg_inputs_count)
-        try unsafe check(lcv_dnn_dnn_Layer_finalize(_instance, _arg_inputs, &_arg_outputs))
-        return try unsafe Mat.liftArray(_arg_outputs)
+        try outputs.withArgumentHandles("dnn.Layer.finalize", keeping: .writing) { _arg_outputs_items, _arg_outputs_count throws(OpenCVError) in
+          let _arg_outputs = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_outputs_items), count: _arg_outputs_count)
+          try unsafe check(lcv_dnn_dnn_Layer_finalize(_instance, _arg_inputs, _arg_outputs))
+        }
       }
     }
 
     /// prefer target for layer forwarding
     ///
     /// C++: `cv::dnn::Layer::preferableTarget`
-    public func getPreferableTarget() throws(CVError) -> Int {
+    public func getPreferableTarget() throws(OpenCVError) -> CV.dnn.Target {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       var _result = Int32()
       try unsafe check(lcv_dnn_dnn_Layer_preferableTarget_get(_instance, &_result))
-      return Int(_result)
+      return CV.dnn.Target(rawValue: Int(_result))
     }
   }
 }

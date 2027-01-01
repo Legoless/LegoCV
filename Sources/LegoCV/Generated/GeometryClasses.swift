@@ -26,7 +26,7 @@ internal import CLegoCV
   ///   To create a new empty Delaunay subdivision you need to use the `initDelaunay` function.
   ///
   /// C++: `cv::Subdiv2D::Subdiv2D`
-  public convenience init() throws(CVError) {
+  public convenience init() throws(OpenCVError) {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_geometry_Subdiv2D_new(&_result))
     unsafe self.init(adopting: _result!)
@@ -40,7 +40,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - rect: Rectangle that includes all of the 2D points that are to be added to the subdivision.
-  public convenience init(rect: Rect) throws(CVError) {
+  public convenience init(rect: Rect) throws(OpenCVError) {
     let _arg_rect = try rect.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_geometry_Subdiv2D_new_2(_arg_rect, &_result))
@@ -48,7 +48,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::Subdiv2D::Subdiv2D`
-  public convenience init(rect2f: Rect2f) throws(CVError) {
+  public convenience init(rect2f: Rect2f) throws(OpenCVError) {
     let _arg_rect2f = try rect2f.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_geometry_Subdiv2D_new_3(_arg_rect2f, &_result))
@@ -61,7 +61,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - rect: Rectangle that includes all of the 2D points that are to be added to the subdivision.
-  public func initDelaunay(_ rect: Rect) throws(CVError) {
+  public func initDelaunay(_ rect: Rect) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -75,7 +75,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - rect: Rectangle that includes all of the 2d points that are to be added to the subdivision.
-  public func initDelaunay(_ rect: Rect2f) throws(CVError) {
+  public func initDelaunay(_ rect: Rect2f) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -95,7 +95,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - pt: Point to insert.
   /// - Returns: the ID of the point.
-  public func insert(_ pt: Point2f) throws(CVError) -> Int {
+  public func insert(_ pt: Point2f) throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -114,7 +114,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - ptvec: Points to insert.
-  public func insert(_ ptvec: [Point2f]) throws(CVError) {
+  public func insert(_ ptvec: [Point2f]) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -132,7 +132,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - pt: Point to locate.
   /// - Returns: `result`: an integer which specify one of the following five cases for point location: - The point falls into some facet. The function returns `PTLOC_INSIDE` and edge will contain one of edges of the facet. - The point falls onto the edge. The function returns `PTLOC_ON_EDGE` and edge will contain this edge. - The point coincides with one of the subdivision vertices. The function returns `PTLOC_VERTEX` and vertex will contain a pointer to the vertex. - The point is outside the subdivision reference rectangle. The function returns `PTLOC_OUTSIDE_RECT` and no pointers are filled. - One of input arguments is invalid. A runtime error is raised or, if silent or "parent" error processing mode is selected, `PTLOC_ERROR` is returned. `edge`: Output edge that the point belongs to or is located to the right of it. `vertex`: Optional output vertex the input point coincides with.
-  public func locate(_ pt: Point2f) throws(CVError) -> (result: Subdiv2D.PointLocation, edge: Int, vertex: Int) {
+  public func locate(_ pt: Point2f) throws(OpenCVError) -> (result: Subdiv2D.PointLocation, edge: Int, vertex: Int) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -156,7 +156,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - pt: Input point.
   /// - Returns: `result`: vertex ID. `nearestPt`: Output subdivision vertex point.
-  public func findNearest(_ pt: Point2f) throws(CVError) -> (result: Int, nearestPt: Point2f) {
+  public func findNearest(_ pt: Point2f) throws(OpenCVError) -> (result: Int, nearestPt: Point2f) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -174,7 +174,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::Subdiv2D::getEdgeList`
   /// - Returns: Output vector.
-  public func getEdgeList() throws(CVError) -> [Vec4f] {
+  public func getEdgeList() throws(OpenCVError) -> [Vec4f] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -189,7 +189,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::Subdiv2D::getLeadingEdgeList`
   /// - Returns: Output vector.
-  public func getLeadingEdgeList() throws(CVError) -> [Int] {
+  public func getLeadingEdgeList() throws(OpenCVError) -> [Int] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -205,7 +205,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::Subdiv2D::getTriangleList`
   /// - Returns: Output vector.
-  public func getTriangleList() throws(CVError) -> [Vec6f] {
+  public func getTriangleList() throws(OpenCVError) -> [Vec6f] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -221,7 +221,9 @@ internal import CLegoCV
   /// - Parameters:
   ///   - idx: Vector of vertices IDs to consider. For all vertices you can pass empty vector.
   /// - Returns: `facetList`: Output vector of the Voronoi facets. `facetCenters`: Output vector of the Voronoi facets center points.
-  public func getVoronoiFacetList(_ idx: [Int]) throws(CVError) -> (facetList: [[Point2f]], facetCenters: [Point2f]) {
+  public func getVoronoiFacetList(
+    _ idx: [Int]
+  ) throws(OpenCVError) -> (facetList: [[Point2f]], facetCenters: [Point2f]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -239,7 +241,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - vertex: vertex ID.
   /// - Returns: `result`: vertex (x,y). `firstEdge`: Optional. The first edge ID which is connected to the vertex.
-  public func getVertex(_ vertex: Int) throws(CVError) -> (result: Point2f, firstEdge: Int) {
+  public func getVertex(_ vertex: Int) throws(OpenCVError) -> (result: Point2f, firstEdge: Int) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -258,7 +260,7 @@ internal import CLegoCV
   ///   - edge: Subdivision edge ID.
   ///   - nextEdgeType: Parameter specifying which of the related edges to return. The following values are possible: - NEXT_AROUND_ORG next around the edge origin ( eOnext on the picture below if e is the input edge) - NEXT_AROUND_DST next around the edge vertex ( eDnext ) - PREV_AROUND_ORG previous around the edge origin (reversed eRnext ) - PREV_AROUND_DST previous around the edge destination (reversed eLnext ) - NEXT_AROUND_LEFT next around the left facet ( eLnext ) - NEXT_AROUND_RIGHT next around the right facet ( eRnext ) - PREV_AROUND_LEFT previous around the left facet (reversed eOnext ) - PREV_AROUND_RIGHT previous around the right facet (reversed eDnext )
   /// - Returns: edge ID related to the input edge.
-  public func getEdge(_ edge: Int, nextEdgeType: Subdiv2D.EdgeType) throws(CVError) -> Int {
+  public func getEdge(_ edge: Int, nextEdgeType: Subdiv2D.EdgeType) throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -276,7 +278,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - edge: Subdivision edge ID.
   /// - Returns: an integer which is next edge ID around the edge origin: eOnext on the picture above if e is the input edge).
-  public func nextEdge(_ edge: Int) throws(CVError) -> Int {
+  public func nextEdge(_ edge: Int) throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -294,7 +296,7 @@ internal import CLegoCV
   ///   - edge: Subdivision edge ID.
   ///   - rotate: Parameter specifying which of the edges of the same quad-edge as the input one to return. The following values are possible: - 0 - the input edge ( e on the picture below if e is the input edge) - 1 - the rotated edge ( eRot ) - 2 - the reversed edge (reversed e (in green)) - 3 - the reversed rotated edge (reversed eRot (in green))
   /// - Returns: one of the edges ID of the same quad-edge as the input edge.
-  public func rotateEdge(_ edge: Int, rotate: Int) throws(CVError) -> Int {
+  public func rotateEdge(_ edge: Int, rotate: Int) throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -306,7 +308,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::Subdiv2D::symEdge`
-  public func symEdge(_ edge: Int) throws(CVError) -> Int {
+  public func symEdge(_ edge: Int) throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -323,7 +325,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - edge: Subdivision edge ID.
   /// - Returns: `result`: vertex ID. `orgpt`: Output vertex location.
-  public func edgeOrg(_ edge: Int) throws(CVError) -> (result: Int, orgpt: Point2f) {
+  public func edgeOrg(_ edge: Int) throws(OpenCVError) -> (result: Int, orgpt: Point2f) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -341,7 +343,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - edge: Subdivision edge ID.
   /// - Returns: `result`: vertex ID. `dstpt`: Output vertex location.
-  public func edgeDst(_ edge: Int) throws(CVError) -> (result: Int, dstpt: Point2f) {
+  public func edgeDst(_ edge: Int) throws(OpenCVError) -> (result: Int, dstpt: Point2f) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)

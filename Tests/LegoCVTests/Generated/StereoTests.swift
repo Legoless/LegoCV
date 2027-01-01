@@ -98,7 +98,7 @@ import Testing
     try expectNumbers((rect(pin.validPixROI1) + rect(pin.validPixROI2)).map(Double.init), "stereo/rects")
     let fish = try CV.fisheye.stereoRectify(k1, D1: d1, K2: k2, D2: d2, imageSize: size, R: r, tvec: t,
                                              flags: [], newImageSize: Size(width: 172, height: 124),
-                                             balance: 0.4, fov_scale: 1.1)
+                                             balance: 0.4, fovScale: 1.1)
     for (name, pinhole, fisheye) in [
       ("R1", pin.R1, fish.R1), ("R2", pin.R2, fish.R2), ("P1", pin.P1, fish.P1),
       ("P2", pin.P2, fish.P2), ("Q", pin.Q, fish.Q)
@@ -125,13 +125,13 @@ import Testing
   @Test func rejectsInvalidPairsAndDisparities() throws {
     let left = try fixture("Generated/stereo/left")
     let right = try Mat(rows: 24, cols: 55)
-    #expect(throws: CVError.self) { try StereoBM.create(numDisparities: 16).compute(left, right: right) }
-    #expect(throws: CVError.self) { try StereoSGBM.create().compute(left, right: right) }
+    #expect(throws: OpenCVError.self) { try StereoBM.create(numDisparities: 16).compute(left, right: right) }
+    #expect(throws: OpenCVError.self) { try StereoSGBM.create().compute(left, right: right) }
     var floating = try Mat(rows: 2, cols: 3, depth: .float32)
-    #expect(throws: CVError.self) { try CV.filterSpeckles(&floating, newVal: 0, maxSpeckleSize: 3, maxDiff: 1) }
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) { try CV.filterSpeckles(&floating, newVal: 0, maxSpeckleSize: 3, maxDiff: 1) }
+    #expect(throws: OpenCVError.self) {
       try CV.validateDisparity(&floating, cost: right, minDisparity: 0, numberOfDisparities: 16)
     }
-    #expect(throws: CVError.self) { try CV.reprojectImageTo3D(left, Q: right) }
+    #expect(throws: OpenCVError.self) { try CV.reprojectImageTo3D(left, Q: right) }
   }
 }

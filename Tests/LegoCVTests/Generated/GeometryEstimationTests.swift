@@ -12,7 +12,7 @@ import Testing
                     Double(params.loMethod.rawValue), Double(params.loSampleSize), Double(params.maxIterations),
                     Double(params.neighborsSearch.rawValue), Double(params.randomGeneratorState),
                     Double(params.sampler.rawValue), Double(params.score.rawValue), params.threshold,
-                    Double(params.final_polisher.rawValue), Double(params.final_polisher_iterations)]
+                    Double(params.finalPolisher.rawValue), Double(params.finalPolisherIterations)]
     try expectNumbers(defaults, "geometry/usacDefaults")
     params.randomGeneratorState = 914
     params.threshold = 0.25
@@ -63,11 +63,11 @@ import Testing
   @Test func similarityReflectionAndSpatialTranslation() throws {
     let source = try fixture("Generated/geometry/source3D")
     let reflected = try fixture("Generated/geometry/reflected")
-    let similarity = try CV.estimateAffine3DWithScale(source, dst: reflected, force_rotation: false)
+    let similarity = try CV.estimateAffine3DWithScale(source, dst: reflected, forceRotation: false)
     // Umeyama's double-precision SVD permits reflection here and estimates a non-unit scale.
     let svd = Tolerance(maximum: 1e-11, share: 1)
     try expect(similarity.result, matches: "Generated/geometry/similarity", svd)
-    let unit = try CV.estimateAffine3DWithoutScale(source, dst: reflected, force_rotation: false)
+    let unit = try CV.estimateAffine3DWithoutScale(source, dst: reflected, forceRotation: false)
     try expect(unit, matches: "Generated/geometry/unitScale", svd)
     try expect(CV.estimateAffine3DWithoutScale(source, dst: reflected), matches: "Generated/geometry/properRotation", svd)
     try CV.setRNGSeed(469)
@@ -83,8 +83,8 @@ import Testing
   @Test func insufficientCorrespondences() throws {
     let two = try Mat(rows: 2, cols: 3, depth: .float64)
     let three = try Mat(rows: 3, cols: 2, depth: .float32)
-    #expect(throws: CVError.self) { try CV.estimateAffine3DWithScale(two, dst: two) }
-    #expect(throws: CVError.self) { try CV.findHomography(three, dstPoints: three) }
-    #expect(throws: CVError.self) { try CV.estimateAffine2D(three, to: two) }
+    #expect(throws: OpenCVError.self) { try CV.estimateAffine3DWithScale(two, dst: two) }
+    #expect(throws: OpenCVError.self) { try CV.findHomography(three, dstPoints: three) }
+    #expect(throws: OpenCVError.self) { try CV.estimateAffine2D(three, to: two) }
   }
 }

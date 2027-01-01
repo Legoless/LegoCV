@@ -28,7 +28,7 @@ import Testing
     try model(CV.findEssentialMat(first, second, cameraMatrix1: k, distCoeffs1: d,
                                    cameraMatrix2: k2, distCoeffs2: d2), "pairE")
     try model(CV.findEssentialMat(first, second, cameraMatrix1: k, cameraMatrix2: k2,
-                                   dist_coeff1: d, dist_coeff2: d2, params: params), "usacE")
+                                   distCoeff1: d, distCoeff2: d2, params: params), "usacE")
   }
 
   @Test func essentialDecomposition() throws {
@@ -130,9 +130,9 @@ import Testing
 
   @Test func invalidCorrespondencesAndProjectionSizes() throws {
     let wrong = try Mat(rows: 2, cols: 2, depth: .float64)
-    #expect(throws: CVError.self) { try CV.findEssentialMat(input("left"), wrong, cameraMatrix: input("K1")) }
-    #expect(throws: CVError.self) { try CV.decomposeEssentialMat(wrong) }
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) { try CV.findEssentialMat(input("left"), wrong, cameraMatrix: input("K1")) }
+    #expect(throws: OpenCVError.self) { try CV.decomposeEssentialMat(wrong) }
+    #expect(throws: OpenCVError.self) {
       try CV.triangulatePoints(wrong, input("viewMatrix2"), projPoints1: input("left"), projPoints2: input("right"))
     }
   }

@@ -15,25 +15,30 @@ internal import CLegoCV
 @safe public class GeneralizedHough: Algorithm {
 
   /// C++: `cv::GeneralizedHough::setTemplate`
-  public func setTemplate(_ templ: Mat, templCenter: Point = Point(x: -1, y: -1)) throws(CVError) {
+  public func setTemplate(_ templ: Mat, templCenter: Point = Point(x: -1, y: -1)) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_templCenter = try templCenter.c
-    try templ.withArgumentHandle("GeneralizedHough.setTemplate", keeping: .no) { _arg_templ throws(CVError) in
+    try templ.withArgumentHandle("GeneralizedHough.setTemplate", keeping: .no) { _arg_templ throws(OpenCVError) in
       try unsafe check(lcv_imgproc_GeneralizedHough_setTemplate(_instance, _arg_templ, _arg_templCenter))
     }
   }
 
   /// C++: `cv::GeneralizedHough::setTemplate`
-  public func setTemplate(_ edges: Mat, dx: Mat, dy: Mat, templCenter: Point = Point(x: -1, y: -1)) throws(CVError) {
+  public func setTemplate(
+    _ edges: Mat,
+    dx: Mat,
+    dy: Mat,
+    templCenter: Point = Point(x: -1, y: -1)
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_templCenter = try templCenter.c
-    try edges.withArgumentHandle("GeneralizedHough.setTemplate", keeping: .no) { _arg_edges throws(CVError) in
-      try dx.withArgumentHandle("GeneralizedHough.setTemplate", keeping: .no) { _arg_dx throws(CVError) in
-        try dy.withArgumentHandle("GeneralizedHough.setTemplate", keeping: .no) { _arg_dy throws(CVError) in
+    try edges.withArgumentHandle("GeneralizedHough.setTemplate", keeping: .no) { _arg_edges throws(OpenCVError) in
+      try dx.withArgumentHandle("GeneralizedHough.setTemplate", keeping: .no) { _arg_dx throws(OpenCVError) in
+        try dy.withArgumentHandle("GeneralizedHough.setTemplate", keeping: .no) { _arg_dy throws(OpenCVError) in
           try unsafe check(lcv_imgproc_GeneralizedHough_setTemplate_2(_instance, _arg_edges, _arg_dx, _arg_dy, _arg_templCenter))
         }
       }
@@ -41,7 +46,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHough::detect`
-  public func detect(_ image: Mat) throws(CVError) -> (positions: Mat, votes: Mat) {
+  public func detect(_ image: Mat) throws(OpenCVError) -> (positions: Mat, votes: Mat) {
     var _out_positions = Mat()
     var _out_votes = Mat()
     try self.detect(image, into: &_out_positions, votes: &_out_votes)
@@ -50,13 +55,13 @@ internal import CLegoCV
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::GeneralizedHough::detect`
-  public func detect(_ image: Mat, into positions: inout Mat, votes: inout Mat) throws(CVError) {
+  public func detect(_ image: Mat, into positions: inout Mat, votes: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try image.withArgumentHandle("GeneralizedHough.detect", keeping: .no) { _arg_image throws(CVError) in
-      try positions.withOutputHandle { _arg_positions throws(CVError) in
-        try votes.withOutputHandle { _arg_votes throws(CVError) in
+    try image.withArgumentHandle("GeneralizedHough.detect", keeping: .no) { _arg_image throws(OpenCVError) in
+      try positions.withOutputHandle { _arg_positions throws(OpenCVError) in
+        try votes.withOutputHandle { _arg_votes throws(OpenCVError) in
           try unsafe check(lcv_imgproc_GeneralizedHough_detect(_instance, _arg_image, _arg_positions, _arg_votes))
         }
       }
@@ -64,7 +69,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHough::detect`
-  public func detect(_ edges: Mat, dx: Mat, dy: Mat) throws(CVError) -> (positions: Mat, votes: Mat) {
+  public func detect(_ edges: Mat, dx: Mat, dy: Mat) throws(OpenCVError) -> (positions: Mat, votes: Mat) {
     var _out_positions = Mat()
     var _out_votes = Mat()
     try self.detect(edges, dx: dx, dy: dy, into: &_out_positions, votes: &_out_votes)
@@ -73,15 +78,21 @@ internal import CLegoCV
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::GeneralizedHough::detect`
-  public func detect(_ edges: Mat, dx: Mat, dy: Mat, into positions: inout Mat, votes: inout Mat) throws(CVError) {
+  public func detect(
+    _ edges: Mat,
+    dx: Mat,
+    dy: Mat,
+    into positions: inout Mat,
+    votes: inout Mat
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try edges.withArgumentHandle("GeneralizedHough.detect", keeping: .no) { _arg_edges throws(CVError) in
-      try dx.withArgumentHandle("GeneralizedHough.detect", keeping: .no) { _arg_dx throws(CVError) in
-        try dy.withArgumentHandle("GeneralizedHough.detect", keeping: .no) { _arg_dy throws(CVError) in
-          try positions.withOutputHandle { _arg_positions throws(CVError) in
-            try votes.withOutputHandle { _arg_votes throws(CVError) in
+    try edges.withArgumentHandle("GeneralizedHough.detect", keeping: .no) { _arg_edges throws(OpenCVError) in
+      try dx.withArgumentHandle("GeneralizedHough.detect", keeping: .no) { _arg_dx throws(OpenCVError) in
+        try dy.withArgumentHandle("GeneralizedHough.detect", keeping: .no) { _arg_dy throws(OpenCVError) in
+          try positions.withOutputHandle { _arg_positions throws(OpenCVError) in
+            try votes.withOutputHandle { _arg_votes throws(OpenCVError) in
               try unsafe check(lcv_imgproc_GeneralizedHough_detect_2(_instance, _arg_edges, _arg_dx, _arg_dy, _arg_positions, _arg_votes))
             }
           }
@@ -91,7 +102,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHough::setCannyLowThresh`
-  public func setCannyLowThresh(_ cannyLowThresh: Int) throws(CVError) {
+  public func setCannyLowThresh(_ cannyLowThresh: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -100,7 +111,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHough::getCannyLowThresh`
-  public func getCannyLowThresh() throws(CVError) -> Int {
+  public func getCannyLowThresh() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -110,7 +121,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHough::setCannyHighThresh`
-  public func setCannyHighThresh(_ cannyHighThresh: Int) throws(CVError) {
+  public func setCannyHighThresh(_ cannyHighThresh: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -119,7 +130,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHough::getCannyHighThresh`
-  public func getCannyHighThresh() throws(CVError) -> Int {
+  public func getCannyHighThresh() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -129,7 +140,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHough::setMinDist`
-  public func setMinDist(_ minDist: Double) throws(CVError) {
+  public func setMinDist(_ minDist: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -137,7 +148,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHough::getMinDist`
-  public func getMinDist() throws(CVError) -> Double {
+  public func getMinDist() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -147,7 +158,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHough::setDp`
-  public func setDp(_ dp: Double) throws(CVError) {
+  public func setDp(_ dp: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -155,7 +166,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHough::getDp`
-  public func getDp() throws(CVError) -> Double {
+  public func getDp() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -165,7 +176,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHough::setMaxBufferSize`
-  public func setMaxBufferSize(_ maxBufferSize: Int) throws(CVError) {
+  public func setMaxBufferSize(_ maxBufferSize: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -174,7 +185,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHough::getMaxBufferSize`
-  public func getMaxBufferSize() throws(CVError) -> Int {
+  public func getMaxBufferSize() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -192,7 +203,7 @@ internal import CLegoCV
 @safe public final class GeneralizedHoughBallard: GeneralizedHough {
 
   /// C++: `cv::GeneralizedHoughBallard::setLevels`
-  public func setLevels(_ levels: Int) throws(CVError) {
+  public func setLevels(_ levels: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -201,7 +212,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughBallard::getLevels`
-  public func getLevels() throws(CVError) -> Int {
+  public func getLevels() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -211,7 +222,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughBallard::setVotesThreshold`
-  public func setVotesThreshold(_ votesThreshold: Int) throws(CVError) {
+  public func setVotesThreshold(_ votesThreshold: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -220,7 +231,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughBallard::getVotesThreshold`
-  public func getVotesThreshold() throws(CVError) -> Int {
+  public func getVotesThreshold() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -238,7 +249,7 @@ internal import CLegoCV
 @safe public final class GeneralizedHoughGuil: GeneralizedHough {
 
   /// C++: `cv::GeneralizedHoughGuil::setXi`
-  public func setXi(_ xi: Double) throws(CVError) {
+  public func setXi(_ xi: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -246,7 +257,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::getXi`
-  public func getXi() throws(CVError) -> Double {
+  public func getXi() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -256,7 +267,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::setLevels`
-  public func setLevels(_ levels: Int) throws(CVError) {
+  public func setLevels(_ levels: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -265,7 +276,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::getLevels`
-  public func getLevels() throws(CVError) -> Int {
+  public func getLevels() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -275,7 +286,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::setAngleEpsilon`
-  public func setAngleEpsilon(_ angleEpsilon: Double) throws(CVError) {
+  public func setAngleEpsilon(_ angleEpsilon: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -283,7 +294,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::getAngleEpsilon`
-  public func getAngleEpsilon() throws(CVError) -> Double {
+  public func getAngleEpsilon() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -293,7 +304,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::setMinAngle`
-  public func setMinAngle(_ minAngle: Double) throws(CVError) {
+  public func setMinAngle(_ minAngle: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -301,7 +312,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::getMinAngle`
-  public func getMinAngle() throws(CVError) -> Double {
+  public func getMinAngle() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -311,7 +322,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::setMaxAngle`
-  public func setMaxAngle(_ maxAngle: Double) throws(CVError) {
+  public func setMaxAngle(_ maxAngle: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -319,7 +330,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::getMaxAngle`
-  public func getMaxAngle() throws(CVError) -> Double {
+  public func getMaxAngle() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -329,7 +340,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::setAngleStep`
-  public func setAngleStep(_ angleStep: Double) throws(CVError) {
+  public func setAngleStep(_ angleStep: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -337,7 +348,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::getAngleStep`
-  public func getAngleStep() throws(CVError) -> Double {
+  public func getAngleStep() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -347,7 +358,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::setAngleThresh`
-  public func setAngleThresh(_ angleThresh: Int) throws(CVError) {
+  public func setAngleThresh(_ angleThresh: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -356,7 +367,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::getAngleThresh`
-  public func getAngleThresh() throws(CVError) -> Int {
+  public func getAngleThresh() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -366,7 +377,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::setMinScale`
-  public func setMinScale(_ minScale: Double) throws(CVError) {
+  public func setMinScale(_ minScale: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -374,7 +385,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::getMinScale`
-  public func getMinScale() throws(CVError) -> Double {
+  public func getMinScale() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -384,7 +395,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::setMaxScale`
-  public func setMaxScale(_ maxScale: Double) throws(CVError) {
+  public func setMaxScale(_ maxScale: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -392,7 +403,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::getMaxScale`
-  public func getMaxScale() throws(CVError) -> Double {
+  public func getMaxScale() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -402,7 +413,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::setScaleStep`
-  public func setScaleStep(_ scaleStep: Double) throws(CVError) {
+  public func setScaleStep(_ scaleStep: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -410,7 +421,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::getScaleStep`
-  public func getScaleStep() throws(CVError) -> Double {
+  public func getScaleStep() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -420,7 +431,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::setScaleThresh`
-  public func setScaleThresh(_ scaleThresh: Int) throws(CVError) {
+  public func setScaleThresh(_ scaleThresh: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -429,7 +440,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::getScaleThresh`
-  public func getScaleThresh() throws(CVError) -> Int {
+  public func getScaleThresh() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -439,7 +450,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::setPosThresh`
-  public func setPosThresh(_ posThresh: Int) throws(CVError) {
+  public func setPosThresh(_ posThresh: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -448,7 +459,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GeneralizedHoughGuil::getPosThresh`
-  public func getPosThresh() throws(CVError) -> Int {
+  public func getPosThresh() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -470,7 +481,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - src: Source image of type CV_8UC1 or CV_16UC1.
   /// - Returns: Destination image.
-  public func apply(_ src: Mat) throws(CVError) -> Mat {
+  public func apply(_ src: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try self.apply(src, into: &_out_dst)
     return _out_dst
@@ -479,12 +490,12 @@ internal import CLegoCV
   /// Equalizes the histogram of a grayscale image using Contrast Limited Adaptive Histogram Equalization.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::CLAHE::apply`
-  public func apply(_ src: Mat, into dst: inout Mat) throws(CVError) {
+  public func apply(_ src: Mat, into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try src.withArgumentHandle("CLAHE.apply", keeping: .no) { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withArgumentHandle("CLAHE.apply", keeping: .no) { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_CLAHE_apply(_instance, _arg_src, _arg_dst))
       }
     }
@@ -496,7 +507,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - clipLimit: threshold value.
-  public func setClipLimit(_ clipLimit: Double) throws(CVError) {
+  public func setClipLimit(_ clipLimit: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -504,7 +515,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::CLAHE::getClipLimit`
-  public func getClipLimit() throws(CVError) -> Double {
+  public func getClipLimit() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -520,7 +531,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - tileGridSize: defines the number of tiles in row and column.
-  public func setTilesGridSize(_ tileGridSize: Size) throws(CVError) {
+  public func setTilesGridSize(_ tileGridSize: Size) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -529,7 +540,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::CLAHE::getTilesGridSize`
-  public func getTilesGridSize() throws(CVError) -> Size {
+  public func getTilesGridSize() throws(OpenCVError) -> Size {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -544,7 +555,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - bitShift: bit shift value (default is 0).
-  public func setBitShift(_ bitShift: Int) throws(CVError) {
+  public func setBitShift(_ bitShift: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -556,7 +567,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::CLAHE::getBitShift`
   /// - Returns: current bit shift value.
-  public func getBitShift() throws(CVError) -> Int {
+  public func getBitShift() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -566,7 +577,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::CLAHE::collectGarbage`
-  public func collectGarbage() throws(CVError) {
+  public func collectGarbage() throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -595,7 +606,7 @@ internal import CLegoCV
   /// - Returns: `lines`: A vector of Vec4f elements specifying the beginning and ending point of a line. Where Vec4f is (x1, y1, x2, y2), point 1 is the start, point 2 - end. Returned lines are strictly oriented depending on the gradient. `width`: Vector of widths of the regions, where the lines are found. E.g. Width of line. `prec`: Vector of precisions with which the lines are found. `nfa`: Vector containing number of false alarms in the line region, with precision of 10%. The bigger the value, logarithmically better the detection. - -1 corresponds to 10 mean false alarms - 0 corresponds to 1 mean false alarm - 1 corresponds to 0.1 mean false alarms This vector will be calculated only when the objects type is `LSD_REFINE_ADV`.
   public func detect(
     _ image: Mat
-  ) throws(CVError) -> (lines: [Vec4f], width: [Double], prec: [Double], nfa: [Double]) {
+  ) throws(OpenCVError) -> (lines: [Vec4f], width: [Double], prec: [Double], nfa: [Double]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -603,7 +614,7 @@ internal import CLegoCV
     var _arg_width = unsafe lcv_array()
     var _arg_prec = unsafe lcv_array()
     var _arg_nfa = unsafe lcv_array()
-    return try image.withArgumentHandle("LineSegmentDetector.detect", keeping: .reading) { _arg_image throws(CVError) in
+    return try image.withArgumentHandle("LineSegmentDetector.detect", keeping: .reading) { _arg_image throws(OpenCVError) in
       try unsafe check(lcv_imgproc_LineSegmentDetector_detect(_instance, _arg_image, &_arg_lines, &_arg_width, &_arg_prec, &_arg_nfa))
       return (lines: try unsafe [Vec4f].lift(_arg_lines), width: try unsafe [Double].lift(_arg_width), prec: try unsafe [Double].lift(_arg_prec), nfa: try unsafe [Double].lift(_arg_nfa))
     }
@@ -616,12 +627,12 @@ internal import CLegoCV
   /// - Parameters:
   ///   - image: The image, where the lines will be drawn. Should be bigger or equal to the image, where the lines were found.
   ///   - lines: A vector of the lines that needed to be drawn.
-  public func drawSegments(_ image: inout Mat, lines: [Vec4f]) throws(CVError) {
+  public func drawSegments(_ image: inout Mat, lines: [Vec4f]) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_lines = try unsafe _arena.lower(lines)
-    try image.withMutableHandle { _arg_image throws(CVError) in
+    try image.withMutableHandle { _arg_image throws(OpenCVError) in
       try unsafe check(lcv_imgproc_LineSegmentDetector_drawSegments(_instance, _arg_image, _arg_lines))
     }
   }
@@ -634,7 +645,7 @@ internal import CLegoCV
   ///   - size: The size of the image, where lines1 and lines2 were found.
   ///   - lines1: The first group of lines that needs to be drawn. It is visualized in blue color.
   ///   - lines2: The second group of lines. They visualized in red color.
-  public func compareSegments(_ size: Size, lines1: [Vec4f], lines2: [Vec4f]) throws(CVError) -> Int {
+  public func compareSegments(_ size: Size, lines1: [Vec4f], lines2: [Vec4f]) throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -660,7 +671,7 @@ internal import CLegoCV
     lines1: [Vec4f],
     lines2: [Vec4f],
     image: inout Mat
-  ) throws(CVError) -> Int {
+  ) throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -668,7 +679,7 @@ internal import CLegoCV
     let _arg_lines1 = try unsafe _arena.lower(lines1)
     let _arg_lines2 = try unsafe _arena.lower(lines2)
     var _result = Int32()
-    return try image.withMutableHandle { _arg_image throws(CVError) in
+    return try image.withMutableHandle { _arg_image throws(OpenCVError) in
       try unsafe check(lcv_imgproc_LineSegmentDetector_compareSegments(_instance, _arg_size, _arg_lines1, _arg_lines2, _arg_image, &_result))
       return Int(_result)
     }
@@ -696,7 +707,7 @@ internal import CLegoCV
   /// loads default font
   ///
   /// C++: `cv::FontFace::FontFace`
-  public convenience init() throws(CVError) {
+  public convenience init() throws(OpenCVError) {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_imgproc_FontFace_new(&_result))
     unsafe self.init(adopting: _result!)
@@ -708,7 +719,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - fontPathOrName: either path to a custom font file (.ttf/.otf, optionally gzip-compressed) or the name of one of the built-in font slots: - "sans": the default font (Rubik, always compiled in); - "italic": Rubik Italic, compiled in only if OpenCV was built with WITH_ITALICFONT=ON; otherwise it can be provided with setBuiltinFont(), and if it is not available, "italic" silently resolves to "sans"; - "uni": WenQuanYi Micro Hei (CJK), compiled in only with WITH_UNIFONT=ON; otherwise provide it with setBuiltinFont(), or loading fails. The built-in slots also serve as the fallback chain: characters missing from the user's font are taken from "sans", then "italic", then "uni". Empty fontPathOrName means the default embedded font ("sans").
-  public convenience init(fontPathOrName: String) throws(CVError) {
+  public convenience init(fontPathOrName: String) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_fontPathOrName = try unsafe _arena.lower(fontPathOrName)
@@ -720,7 +731,7 @@ internal import CLegoCV
   /// loads new font face
   ///
   /// C++: `cv::FontFace::set`
-  public func set(_ fontPathOrName: String) throws(CVError) -> Bool {
+  public func set(_ fontPathOrName: String) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -731,7 +742,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FontFace::getName`
-  public func getName() throws(CVError) -> String {
+  public func getName() throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -746,7 +757,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - params: The list of pairs key1, value1, key2, value2, ..., e.g. `myfont.setInstance({CV_FOURCC('w','g','h','t'), 400<<16, CV_FOURCC('s','l','n','t'), -(15<<16)});` Note that the parameter values are specified in 16.16 fixed-point format, that is, integer values need to be shifted by 16 (or multiplied by 65536).
-  public func setInstance(_ params: [Int]) throws(CVError) -> Bool {
+  public func setInstance(_ params: [Int]) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -757,7 +768,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FontFace::getInstance`
-  public func getInstance() throws(CVError) -> (result: Bool, params: [Int]) {
+  public func getInstance() throws(OpenCVError) -> (result: Bool, params: [Int]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -782,7 +793,7 @@ internal import CLegoCV
   ///   - fontName: the slot: "sans", "italic" or "uni".
   ///   - fontPath: path to a .ttf/.otf font (optionally gzip-compressed, e.g. `.ttf.gz`). An empty path restores the compiled-in font of that slot (if any), otherwise the slot becomes empty.
   /// - Returns: false if the slot name is unknown or the font file cannot be loaded (the registry is left unchanged).
-  public static func setBuiltinFont(_ fontName: String, fontPath: String) throws(CVError) -> Bool {
+  public static func setBuiltinFont(_ fontName: String, fontPath: String) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_fontName = try unsafe _arena.lower(fontName)

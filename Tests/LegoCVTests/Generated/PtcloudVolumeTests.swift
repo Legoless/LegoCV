@@ -118,26 +118,26 @@ import Testing
 
   @Test func rejectsInvalidVolumeDimensionsAndNonAdvancingRaySteps() throws {
     let v = try VolumeSettings()
-    #expect(throws: CVError.self) { try v.setVolumeResolution(Mat(rows: 3, cols: 1, elements: [Int32(16), 0, 8])) }
-    #expect(throws: CVError.self) { try v.setVoxelSize(-1) }
-    #expect(throws: CVError.self) { try v.setRaycastStepFactor(0) }
-    #expect(throws: CVError.self) { try v.setTsdfTruncateDistance(0) }
-    #expect(throws: CVError.self) { try v.setDepthFactor(0) }
+    #expect(throws: OpenCVError.self) { try v.setVolumeResolution(Mat(rows: 3, cols: 1, elements: [Int32(16), 0, 8])) }
+    #expect(throws: OpenCVError.self) { try v.setVoxelSize(-1) }
+    #expect(throws: OpenCVError.self) { try v.setRaycastStepFactor(0) }
+    #expect(throws: OpenCVError.self) { try v.setTsdfTruncateDistance(0) }
+    #expect(throws: OpenCVError.self) { try v.setDepthFactor(0) }
   }
 
   @Test func unsupportedVolumeInputsThrow() throws {
     let volume = try Volume(settings: settings())
     let pose = try input("cameraPose")
-    #expect(throws: CVError.self) { try volume.integrate(Mat(), pose: pose) }
-    #expect(throws: CVError.self) { try volume.getBoundingBox(.voxel) }
-    #expect(throws: CVError.self) { try volume.fetchPointsNormalsColors() }
-    #expect(throws: CVError.self) { try volume.fetchNormals(input("depthImage")) }
-    #expect(throws: CVError.self) { try volume.raycast(pose, height: 0, width: 4, K: input("smallerK")) }
+    #expect(throws: OpenCVError.self) { try volume.integrate(Mat(), pose: pose) }
+    #expect(throws: OpenCVError.self) { try volume.getBoundingBox(.voxel) }
+    #expect(throws: OpenCVError.self) { try volume.fetchPointsNormalsColors() }
+    #expect(throws: OpenCVError.self) { try volume.fetchNormals(input("depthImage")) }
+    #expect(throws: OpenCVError.self) { try volume.raycast(pose, height: 0, width: 4, K: input("smallerK")) }
     let color = try Volume(vtype: .colorTsdf, settings: settings())
     let depth = try input("volumeDepth")
-    #expect(throws: CVError.self) { try color.integrate(depth, pose: pose) }
-    #expect(throws: CVError.self) { try color.integrate(depth, image: input("depthImage"), pose: pose) }
-    #expect(throws: CVError.self) { try OdometryFrame(depth: depth, image: input("depthImage")) }
-    #expect(throws: CVError.self) { try volume.integrate(depth, pose: input("smallerK")) }
+    #expect(throws: OpenCVError.self) { try color.integrate(depth, pose: pose) }
+    #expect(throws: OpenCVError.self) { try color.integrate(depth, image: input("depthImage"), pose: pose) }
+    #expect(throws: OpenCVError.self) { try OdometryFrame(depth: depth, image: input("depthImage")) }
+    #expect(throws: OpenCVError.self) { try volume.integrate(depth, pose: input("smallerK")) }
   }
 }

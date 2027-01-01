@@ -41,14 +41,14 @@ extension CV.ocl {
     static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
     /// C++: `cv::ocl::Device::Device`
-    public convenience init() throws(CVError) {
+    public convenience init() throws(OpenCVError) {
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_core_ocl_Device_new(&_result))
       unsafe self.init(adopting: _result!)
     }
 
     /// C++: `cv::ocl::Device::name`
-    public func name() throws(CVError) -> String {
+    public func name() throws(OpenCVError) -> String {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -58,7 +58,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::extensions`
-    public func extensions() throws(CVError) -> String {
+    public func extensions() throws(OpenCVError) -> String {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -68,7 +68,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::isExtensionSupported`
-    public func isExtensionSupported(_ extensionName: String) throws(CVError) -> Bool {
+    public func isExtensionSupported(_ extensionName: String) throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -79,7 +79,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::version`
-    public func version() throws(CVError) -> String {
+    public func version() throws(OpenCVError) -> String {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -89,7 +89,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::vendorName`
-    public func vendorName() throws(CVError) -> String {
+    public func vendorName() throws(OpenCVError) -> String {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -99,7 +99,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::OpenCL_C_Version`
-    public func OpenCL_C_Version() throws(CVError) -> String {
+    public func OpenCL_C_Version() throws(OpenCVError) -> String {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -109,7 +109,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::OpenCLVersion`
-    public func OpenCLVersion() throws(CVError) -> String {
+    public func OpenCLVersion() throws(OpenCVError) -> String {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -119,7 +119,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::deviceVersionMajor`
-    public func deviceVersionMajor() throws(CVError) -> Int {
+    public func deviceVersionMajor() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -129,7 +129,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::deviceVersionMinor`
-    public func deviceVersionMinor() throws(CVError) -> Int {
+    public func deviceVersionMinor() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -139,7 +139,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::driverVersion`
-    public func driverVersion() throws(CVError) -> String {
+    public func driverVersion() throws(OpenCVError) -> String {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -149,7 +149,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::type`
-    public func type() throws(CVError) -> CV.ocl.Device.DeviceType {
+    public func type() throws(OpenCVError) -> CV.ocl.Device.DeviceType {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -159,7 +159,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::addressBits`
-    public func addressBits() throws(CVError) -> Int {
+    public func addressBits() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -169,7 +169,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::available`
-    public func available() throws(CVError) -> Bool {
+    public func available() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -179,7 +179,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::compilerAvailable`
-    public func compilerAvailable() throws(CVError) -> Bool {
+    public func compilerAvailable() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -189,7 +189,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::linkerAvailable`
-    public func linkerAvailable() throws(CVError) -> Bool {
+    public func linkerAvailable() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -199,7 +199,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::doubleFPConfig`
-    public func doubleFPConfig() throws(CVError) -> CV.ocl.Device.FPConfig {
+    public func doubleFPConfig() throws(OpenCVError) -> CV.ocl.Device.FPConfig {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -209,7 +209,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::singleFPConfig`
-    public func singleFPConfig() throws(CVError) -> CV.ocl.Device.FPConfig {
+    public func singleFPConfig() throws(OpenCVError) -> CV.ocl.Device.FPConfig {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -219,7 +219,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::halfFPConfig`
-    public func halfFPConfig() throws(CVError) -> CV.ocl.Device.FPConfig {
+    public func halfFPConfig() throws(OpenCVError) -> CV.ocl.Device.FPConfig {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -229,7 +229,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::hasFP64`
-    public func hasFP64() throws(CVError) -> Bool {
+    public func hasFP64() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -239,7 +239,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::hasFP16`
-    public func hasFP16() throws(CVError) -> Bool {
+    public func hasFP16() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -249,7 +249,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::endianLittle`
-    public func endianLittle() throws(CVError) -> Bool {
+    public func endianLittle() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -259,7 +259,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::errorCorrectionSupport`
-    public func errorCorrectionSupport() throws(CVError) -> Bool {
+    public func errorCorrectionSupport() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -269,7 +269,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::executionCapabilities`
-    public func executionCapabilities() throws(CVError) -> CV.ocl.Device.ExecutionCapabilities {
+    public func executionCapabilities() throws(OpenCVError) -> CV.ocl.Device.ExecutionCapabilities {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -279,7 +279,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::globalMemCacheSize`
-    public func globalMemCacheSize() throws(CVError) -> Int {
+    public func globalMemCacheSize() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -289,7 +289,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::globalMemCacheType`
-    public func globalMemCacheType() throws(CVError) -> CV.ocl.Device.CacheType {
+    public func globalMemCacheType() throws(OpenCVError) -> CV.ocl.Device.CacheType {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -299,7 +299,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::globalMemCacheLineSize`
-    public func globalMemCacheLineSize() throws(CVError) -> Int {
+    public func globalMemCacheLineSize() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -309,7 +309,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::globalMemSize`
-    public func globalMemSize() throws(CVError) -> Int {
+    public func globalMemSize() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -319,7 +319,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::localMemSize`
-    public func localMemSize() throws(CVError) -> Int {
+    public func localMemSize() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -329,7 +329,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::localMemType`
-    public func localMemType() throws(CVError) -> CV.ocl.Device.LocalMemoryType {
+    public func localMemType() throws(OpenCVError) -> CV.ocl.Device.LocalMemoryType {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -339,7 +339,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::hostUnifiedMemory`
-    public func hostUnifiedMemory() throws(CVError) -> Bool {
+    public func hostUnifiedMemory() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -349,7 +349,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::imageSupport`
-    public func imageSupport() throws(CVError) -> Bool {
+    public func imageSupport() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -359,7 +359,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::imageFromBufferSupport`
-    public func imageFromBufferSupport() throws(CVError) -> Bool {
+    public func imageFromBufferSupport() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -369,7 +369,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::intelSubgroupsSupport`
-    public func intelSubgroupsSupport() throws(CVError) -> Bool {
+    public func intelSubgroupsSupport() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -379,7 +379,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::image2DMaxWidth`
-    public func image2DMaxWidth() throws(CVError) -> Int {
+    public func image2DMaxWidth() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -389,7 +389,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::image2DMaxHeight`
-    public func image2DMaxHeight() throws(CVError) -> Int {
+    public func image2DMaxHeight() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -399,7 +399,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::image3DMaxWidth`
-    public func image3DMaxWidth() throws(CVError) -> Int {
+    public func image3DMaxWidth() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -409,7 +409,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::image3DMaxHeight`
-    public func image3DMaxHeight() throws(CVError) -> Int {
+    public func image3DMaxHeight() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -419,7 +419,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::image3DMaxDepth`
-    public func image3DMaxDepth() throws(CVError) -> Int {
+    public func image3DMaxDepth() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -429,7 +429,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::imageMaxBufferSize`
-    public func imageMaxBufferSize() throws(CVError) -> Int {
+    public func imageMaxBufferSize() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -439,7 +439,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::imageMaxArraySize`
-    public func imageMaxArraySize() throws(CVError) -> Int {
+    public func imageMaxArraySize() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -449,7 +449,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::vendorID`
-    public func vendorID() throws(CVError) -> CV.ocl.Device.Vendor {
+    public func vendorID() throws(OpenCVError) -> CV.ocl.Device.Vendor {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -459,7 +459,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::isAMD`
-    public func isAMD() throws(CVError) -> Bool {
+    public func isAMD() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -469,7 +469,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::isIntel`
-    public func isIntel() throws(CVError) -> Bool {
+    public func isIntel() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -479,7 +479,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::isNVidia`
-    public func isNVidia() throws(CVError) -> Bool {
+    public func isNVidia() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -489,7 +489,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::maxClockFrequency`
-    public func maxClockFrequency() throws(CVError) -> Int {
+    public func maxClockFrequency() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -499,7 +499,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::maxComputeUnits`
-    public func maxComputeUnits() throws(CVError) -> Int {
+    public func maxComputeUnits() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -509,7 +509,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::maxConstantArgs`
-    public func maxConstantArgs() throws(CVError) -> Int {
+    public func maxConstantArgs() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -519,7 +519,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::maxConstantBufferSize`
-    public func maxConstantBufferSize() throws(CVError) -> Int {
+    public func maxConstantBufferSize() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -529,7 +529,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::maxMemAllocSize`
-    public func maxMemAllocSize() throws(CVError) -> Int {
+    public func maxMemAllocSize() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -539,7 +539,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::maxParameterSize`
-    public func maxParameterSize() throws(CVError) -> Int {
+    public func maxParameterSize() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -549,7 +549,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::maxReadImageArgs`
-    public func maxReadImageArgs() throws(CVError) -> Int {
+    public func maxReadImageArgs() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -559,7 +559,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::maxWriteImageArgs`
-    public func maxWriteImageArgs() throws(CVError) -> Int {
+    public func maxWriteImageArgs() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -569,7 +569,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::maxSamplers`
-    public func maxSamplers() throws(CVError) -> Int {
+    public func maxSamplers() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -579,7 +579,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::maxWorkGroupSize`
-    public func maxWorkGroupSize() throws(CVError) -> Int {
+    public func maxWorkGroupSize() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -589,7 +589,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::maxWorkItemDims`
-    public func maxWorkItemDims() throws(CVError) -> Int {
+    public func maxWorkItemDims() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -599,7 +599,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::memBaseAddrAlign`
-    public func memBaseAddrAlign() throws(CVError) -> Int {
+    public func memBaseAddrAlign() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -609,7 +609,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::nativeVectorWidthChar`
-    public func nativeVectorWidthChar() throws(CVError) -> Int {
+    public func nativeVectorWidthChar() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -619,7 +619,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::nativeVectorWidthShort`
-    public func nativeVectorWidthShort() throws(CVError) -> Int {
+    public func nativeVectorWidthShort() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -629,7 +629,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::nativeVectorWidthInt`
-    public func nativeVectorWidthInt() throws(CVError) -> Int {
+    public func nativeVectorWidthInt() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -639,7 +639,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::nativeVectorWidthLong`
-    public func nativeVectorWidthLong() throws(CVError) -> Int {
+    public func nativeVectorWidthLong() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -649,7 +649,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::nativeVectorWidthFloat`
-    public func nativeVectorWidthFloat() throws(CVError) -> Int {
+    public func nativeVectorWidthFloat() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -659,7 +659,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::nativeVectorWidthDouble`
-    public func nativeVectorWidthDouble() throws(CVError) -> Int {
+    public func nativeVectorWidthDouble() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -669,7 +669,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::nativeVectorWidthHalf`
-    public func nativeVectorWidthHalf() throws(CVError) -> Int {
+    public func nativeVectorWidthHalf() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -679,7 +679,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::preferredVectorWidthChar`
-    public func preferredVectorWidthChar() throws(CVError) -> Int {
+    public func preferredVectorWidthChar() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -689,7 +689,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::preferredVectorWidthShort`
-    public func preferredVectorWidthShort() throws(CVError) -> Int {
+    public func preferredVectorWidthShort() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -699,7 +699,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::preferredVectorWidthInt`
-    public func preferredVectorWidthInt() throws(CVError) -> Int {
+    public func preferredVectorWidthInt() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -709,7 +709,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::preferredVectorWidthLong`
-    public func preferredVectorWidthLong() throws(CVError) -> Int {
+    public func preferredVectorWidthLong() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -719,7 +719,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::preferredVectorWidthFloat`
-    public func preferredVectorWidthFloat() throws(CVError) -> Int {
+    public func preferredVectorWidthFloat() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -729,7 +729,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::preferredVectorWidthDouble`
-    public func preferredVectorWidthDouble() throws(CVError) -> Int {
+    public func preferredVectorWidthDouble() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -739,7 +739,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::preferredVectorWidthHalf`
-    public func preferredVectorWidthHalf() throws(CVError) -> Int {
+    public func preferredVectorWidthHalf() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -749,7 +749,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::printfBufferSize`
-    public func printfBufferSize() throws(CVError) -> Int {
+    public func printfBufferSize() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -759,7 +759,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::profilingTimerResolution`
-    public func profilingTimerResolution() throws(CVError) -> Int {
+    public func profilingTimerResolution() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -769,7 +769,7 @@ extension CV.ocl {
     }
 
     /// C++: `cv::ocl::Device::getDefault`
-    public static func getDefault() throws(CVError) -> CV.ocl.Device {
+    public static func getDefault() throws(OpenCVError) -> CV.ocl.Device {
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_core_ocl_Device_getDefault(&_result))
       return unsafe CV.ocl.Device.lift(_result)

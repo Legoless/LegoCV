@@ -32,7 +32,7 @@ extension CV {
   ///   - colors: per-vertex colors, each value contains 3 floats
   ///   - texCoords: per-vertex texture coordinates, each value contains 2 or 3 floats
   ///
-  /// - Throws: `CVError` with `stsNotImplemented` when OpenCV has no filesystem support.
+  /// - Throws: `OpenCVError` with `stsNotImplemented` when OpenCV has no filesystem support.
   public static func saveMesh(
     _ filename: String,
     vertices: Mat,
@@ -40,15 +40,15 @@ extension CV {
     normals: Mat? = nil,
     colors: Mat? = nil,
     texCoords: Mat? = nil
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
     let _arg_indices = try unsafe _arena.lower(indices)
-    try vertices.withHandle { _arg_vertices throws(CVError) in
-      try normals.withHandle { _arg_normals throws(CVError) in
-        try colors.withHandle { _arg_colors throws(CVError) in
-          try texCoords.withHandle { _arg_texCoords throws(CVError) in
+    try vertices.withHandle { _arg_vertices throws(OpenCVError) in
+      try normals.withHandle { _arg_normals throws(OpenCVError) in
+        try colors.withHandle { _arg_colors throws(OpenCVError) in
+          try texCoords.withHandle { _arg_texCoords throws(OpenCVError) in
             try unsafe check(lcv_ptcloud_saveMesh(_arg_filename, _arg_vertices, _arg_indices, _arg_normals, _arg_colors, _arg_texCoords))
           }
         }
@@ -107,16 +107,16 @@ extension CV {
     zNear: Double,
     zFar: Double,
     settings: TriangleRasterizeSettings? = nil
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_settings = unsafe settings?.lower(&_arena)
-    try vertices.withHandle { _arg_vertices throws(CVError) in
-      try indices.withHandle { _arg_indices throws(CVError) in
-        try colors.withHandle { _arg_colors throws(CVError) in
-          try world2cam.withHandle { _arg_world2cam throws(CVError) in
-            try colorBuf.withMutableHandle { _arg_colorBuf throws(CVError) in
-              try depthBuf.withMutableHandle { _arg_depthBuf throws(CVError) in
+    try vertices.withHandle { _arg_vertices throws(OpenCVError) in
+      try indices.withHandle { _arg_indices throws(OpenCVError) in
+        try colors.withHandle { _arg_colors throws(OpenCVError) in
+          try world2cam.withHandle { _arg_world2cam throws(OpenCVError) in
+            try colorBuf.withMutableHandle { _arg_colorBuf throws(OpenCVError) in
+              try depthBuf.withMutableHandle { _arg_depthBuf throws(OpenCVError) in
                 try unsafe check(lcv_ptcloud_triangleRasterize(_arg_vertices, _arg_indices, _arg_colors, _arg_colorBuf, _arg_depthBuf, _arg_world2cam, fovY, zNear, zFar, _arg_settings))
               }
             }
@@ -150,14 +150,14 @@ extension CV {
     zNear: Double,
     zFar: Double,
     settings: TriangleRasterizeSettings? = nil
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_settings = unsafe settings?.lower(&_arena)
-    try vertices.withHandle { _arg_vertices throws(CVError) in
-      try indices.withHandle { _arg_indices throws(CVError) in
-        try world2cam.withHandle { _arg_world2cam throws(CVError) in
-          try depthBuf.withMutableHandle { _arg_depthBuf throws(CVError) in
+    try vertices.withHandle { _arg_vertices throws(OpenCVError) in
+      try indices.withHandle { _arg_indices throws(OpenCVError) in
+        try world2cam.withHandle { _arg_world2cam throws(OpenCVError) in
+          try depthBuf.withMutableHandle { _arg_depthBuf throws(OpenCVError) in
             try unsafe check(lcv_ptcloud_triangleRasterizeDepth(_arg_vertices, _arg_indices, _arg_depthBuf, _arg_world2cam, fovY, zNear, zFar, _arg_settings))
           }
         }
@@ -191,15 +191,15 @@ extension CV {
     zNear: Double,
     zFar: Double,
     settings: TriangleRasterizeSettings? = nil
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_settings = unsafe settings?.lower(&_arena)
-    try vertices.withHandle { _arg_vertices throws(CVError) in
-      try indices.withHandle { _arg_indices throws(CVError) in
-        try colors.withHandle { _arg_colors throws(CVError) in
-          try world2cam.withHandle { _arg_world2cam throws(CVError) in
-            try colorBuf.withMutableHandle { _arg_colorBuf throws(CVError) in
+    try vertices.withHandle { _arg_vertices throws(OpenCVError) in
+      try indices.withHandle { _arg_indices throws(OpenCVError) in
+        try colors.withHandle { _arg_colors throws(OpenCVError) in
+          try world2cam.withHandle { _arg_world2cam throws(OpenCVError) in
+            try colorBuf.withMutableHandle { _arg_colorBuf throws(OpenCVError) in
               try unsafe check(lcv_ptcloud_triangleRasterizeColor(_arg_vertices, _arg_indices, _arg_colors, _arg_colorBuf, _arg_world2cam, fovY, zNear, zFar, _arg_settings))
             }
           }

@@ -34,6 +34,8 @@
     "cv.fisheye.solvePnP": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"]},
     "cv.fisheye.solvePnPRansac": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"]}
   },
+  "// field_defaults": "C++ leaves the fields uninitialised, so Swift asks for them.",
+  "field_defaults": {"cv.MSTEdge": {"*": null}},
   "returns": {
     "cv.rotatedRectangleIntersection": "RectanglesIntersectTypes",
     "cv.Subdiv2D.locate": "Subdiv2D_PointLocation"

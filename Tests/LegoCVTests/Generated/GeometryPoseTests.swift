@@ -18,11 +18,11 @@ import LegoCV
     try expect(r, matches: "Generated/geometry/initialRotation", pose)
     try expect(t, matches: "Generated/geometry/initialTranslation", pose)
     #expect(try original.elements(as: Double.self) == [0.01, 0, 0])
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) {
       try CV.solvePnP(world, imagePoints: image, cameraMatrix: camera, distCoeffs: Mat())
     }
     var empty = Mat()
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) {
       try CV.solvePnPRansac(world, imagePoints: image, cameraMatrix: camera, distCoeffs: Mat(),
                             rvec: &empty, tvec: &t)
     }
@@ -54,7 +54,7 @@ extension GeometryPoseTests {
     try expectNumbers([rq.result.v0, rq.result.v1, rq.result.v2], "geometry/rqEuler", tolerance: arithmetic.maximum)
     let decomposition = try CV.decomposeProjectionMatrix(fixture("Generated/geometry/projection"))
     for (name, value) in [
-      ("rqK", rq.mtxR), ("rqQ", rq.mtxQ), ("rqX", rq.Qx), ("rqY", rq.Qy), ("rqZ", rq.Qz),
+      ("rqK", rq.mtxR), ("rqQ", rq.mtxQ), ("rqX", rq.qx), ("rqY", rq.qy), ("rqZ", rq.qz),
       ("decomposedK", decomposition.cameraMatrix), ("decomposedR", decomposition.rotMatrix),
       ("decomposedX", decomposition.rotMatrixX), ("decomposedY", decomposition.rotMatrixY),
       ("decomposedZ", decomposition.rotMatrixZ), ("decomposedAngles", decomposition.eulerAngles)
@@ -163,7 +163,7 @@ extension GeometryPoseTests {
     r = guessR
     t = guessT
     try CV.solvePnPRefineVVS(s.world, imagePoints: image, cameraMatrix: s.k, distCoeffs: s.d,
-                             rvec: &r, tvec: &t, criteria: steps, VVSlambda: 0.75)
+                             rvec: &r, tvec: &t, criteria: steps, vVSlambda: 0.75)
     try expectViews([r, t], matches: "geometry/vvs", 1e-9)
   }
 
@@ -178,11 +178,11 @@ extension GeometryPoseTests {
     try expect(CV.fisheye.distortPoints(rays, K: s.k, D: s.d, alpha: 0.03),
                matches: "Generated/geometry/fishDistorted", arithmetic)
     let sourceK = try fixture("Generated/geometry/sourceK")
-    try expect(CV.fisheye.distortPoints(image, Kundistorted: sourceK, K: s.k, D: s.d),
+    try expect(CV.fisheye.distortPoints(image, kundistorted: sourceK, K: s.k, D: s.d),
                matches: "Generated/geometry/fishReprojected", arithmetic)
     let k = try CV.fisheye.estimateNewCameraMatrixForUndistortRectify(
-      s.k, D: s.d, image_size: Size(width: 180, height: 140), R: s.r, balance: 0.35,
-      new_size: Size(width: 150, height: 100), fov_scale: 1.2)
+      s.k, D: s.d, imageSize: Size(width: 180, height: 140), R: s.r, balance: 0.35,
+      newSize: Size(width: 150, height: 100), fovScale: 1.2)
     try expect(k, matches: "Generated/geometry/fishCamera", arithmetic)
     let pose = try CV.fisheye.solvePnP(s.world, imagePoints: image, cameraMatrix: s.k, distCoeffs: s.d)
     var r = s.r, t = s.t
@@ -222,9 +222,9 @@ extension GeometryPoseTests {
   @Test func rejectsInvalidProjectionAndDistortion() throws {
     let s = try Scene()
     let wrong = try Mat(rows: 2, cols: 2, depth: .float64)
-    #expect(throws: CVError.self) { try CV.Rodrigues(wrong) }
-    #expect(throws: CVError.self) { try CV.projectPoints(s.world, rvec: s.r, tvec: s.t, cameraMatrix: wrong, distCoeffs: s.d) }
-    #expect(throws: CVError.self) { try CV.fisheye.undistortPoints(s.world, K: s.k, D: s.d) }
-    #expect(throws: CVError.self) { try CV.solveP3P(s.world, imagePoints: wrong, cameraMatrix: s.k, distCoeffs: s.d, flags: .p3p) }
+    #expect(throws: OpenCVError.self) { try CV.Rodrigues(wrong) }
+    #expect(throws: OpenCVError.self) { try CV.projectPoints(s.world, rvec: s.r, tvec: s.t, cameraMatrix: wrong, distCoeffs: s.d) }
+    #expect(throws: OpenCVError.self) { try CV.fisheye.undistortPoints(s.world, K: s.k, D: s.d) }
+    #expect(throws: OpenCVError.self) { try CV.solveP3P(s.world, imagePoints: wrong, cameraMatrix: s.k, distCoeffs: s.d, flags: .p3p) }
   }
 }

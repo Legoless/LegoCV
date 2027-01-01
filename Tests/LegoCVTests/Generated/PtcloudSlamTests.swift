@@ -61,7 +61,7 @@ import Testing
   }
 
   @Test func rejectsInvalidIntrinsics() throws {
-    #expect(throws: CVError.self) { try makeTracker(Mat(rows: 2, cols: 2, depth: .float64)) }
+    #expect(throws: OpenCVError.self) { try makeTracker(Mat(rows: 2, cols: 2, depth: .float64)) }
   }
 
   @Test func releasesTrackingObjectsSettingsAndNestedResults() throws {

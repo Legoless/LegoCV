@@ -19,7 +19,6 @@ static_assert(static_cast<int64_t>(cv::flann::FLANN_INDEX_TYPE_64F) == 6);
 static_assert(static_cast<int64_t>(cv::flann::FLANN_INDEX_TYPE_STRING) == 7);
 static_assert(static_cast<int64_t>(cv::flann::FLANN_INDEX_TYPE_BOOL) == 8);
 static_assert(static_cast<int64_t>(cv::flann::FLANN_INDEX_TYPE_ALGORITHM) == 9);
-static_assert(static_cast<int64_t>(cv::flann::LAST_VALUE_FLANN_INDEX_TYPE) == 9);
 
 void lcv_flann_flann_Index_free(lcv_flann_flann_Index *instance) noexcept { delete instance; }
 
@@ -37,6 +36,8 @@ lcv_status lcv_flann_flann_Index_knnSearch(lcv_flann_flann_Index *instance, cons
   return lcv::guard([&] {
     using namespace cv;
     using namespace cv::flann;
+    CV_Assert(lcv::SearchIndex<cv::flann::Index>::built(*instance->object));
+    CV_Assert(lcv::mat(arg_query).cols == lcv::SearchIndex<cv::flann::Index>::columns(*instance->object));
     lcv::ref<cv::flann::Index>(instance).knnSearch(lcv::mat(arg_query), arg_indices->m, arg_dists->m, arg_knn, SearchParams());
   });
 }
@@ -45,6 +46,8 @@ lcv_status lcv_flann_flann_Index_radiusSearch(lcv_flann_flann_Index *instance, c
   return lcv::guard([&] {
     using namespace cv;
     using namespace cv::flann;
+    CV_Assert(lcv::SearchIndex<cv::flann::Index>::built(*instance->object));
+    CV_Assert(lcv::mat(arg_query).cols == lcv::SearchIndex<cv::flann::Index>::columns(*instance->object));
     auto returned = lcv::ref<cv::flann::Index>(instance).radiusSearch(lcv::mat(arg_query), arg_indices->m, arg_dists->m, arg_radius, arg_maxResults, SearchParams());
     auto out_result = returned;
     *result = out_result;
@@ -53,6 +56,7 @@ lcv_status lcv_flann_flann_Index_radiusSearch(lcv_flann_flann_Index *instance, c
 
 lcv_status lcv_flann_flann_Index_save(lcv_flann_flann_Index *instance, lcv_array arg_filename) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::SearchIndex<cv::flann::Index>::built(*instance->object));
     lcv::ref<cv::flann::Index>(instance).save(lcv::in<std::string>(arg_filename));
   });
 }

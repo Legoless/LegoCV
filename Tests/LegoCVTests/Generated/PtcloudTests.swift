@@ -4,14 +4,14 @@ import Testing
 @Suite(.checksKeptArguments) struct PtcloudTests {
   @Test func missingRootsInvalidNeighborCountsAndPyramidsThrow() throws {
     let empty = try Octree.createWithDepth(3, size: 4)
-    #expect(throws: CVError.self) { try empty.isPointInBound(Point3f()) }
-    #expect(throws: CVError.self) { try empty.deletePoint(Point3f()) }
-    #expect(throws: CVError.self) { try empty.getPointCloudByOctree() }
+    #expect(throws: OpenCVError.self) { try empty.isPointInBound(Point3f()) }
+    #expect(throws: OpenCVError.self) { try empty.deletePoint(Point3f()) }
+    #expect(throws: OpenCVError.self) { try empty.getPointCloudByOctree() }
     let points = try Mat(rows: 2, cols: 3, elements: [Float(0), 0, 0, 1.5, 1, 1])
     let tree = try Octree.createWithResolution(0.25, pointCloud: points)
-    #expect(throws: CVError.self) { try tree.KNNSearch(Point3f(), K: 0) }
+    #expect(throws: OpenCVError.self) { try tree.KNNSearch(Point3f(), K: 0) }
     let frame = try OdometryFrame()
-    #expect(throws: CVError.self) { try frame.getPyramidAt(.other(-1), level: 0) }
+    #expect(throws: OpenCVError.self) { try frame.getPyramidAt(.other(-1), level: 0) }
   }
 }
 
@@ -45,13 +45,13 @@ extension PtcloudTests {
     let removed = try colored.deletePoint(point)
     let again = try colored.deletePoint(point)
     try colored.clear()
-    #expect(throws: CVError.self) { try colored.getPointCloudByOctree() }
-    #expect(throws: CVError.self) { try colored.isPointInBound(point) }
+    #expect(throws: OpenCVError.self) { try colored.getPointCloudByOctree() }
+    #expect(throws: OpenCVError.self) { try colored.isPointInBound(point) }
     let state = try [depth.empty(), resolution.empty(), plain.empty()].map { $0 ? 1 : 0 }
     let changes = try [inside, outside, inserted, removed, again, colored.empty()].map { $0 ? 1 : 0 }
     try expectNumbers((state + [within.result, found.result] + changes).map(Double.init), "ptcloud/octree")
     // This overload rejects the same input as out of bounds in native 5.1.0.
-    let error = #expect(throws: CVError.self) { try Octree.createWithDepth(4, pointCloud: points, colors: colors) }
+    let error = #expect(throws: OpenCVError.self) { try Octree.createWithDepth(4, pointCloud: points, colors: colors) }
     try expectNumbers([Double(try #require(error).code)], "ptcloud/depthStatus")
   }
 
@@ -96,13 +96,13 @@ extension PtcloudTests {
   @Test func rejectsMismatchedColorsNormalsAndFilterSizes() throws {
     let points = try fixture("Generated/ptcloud/points")
     let short = try Mat(rows: 2, cols: 3, depth: .float32)
-    #expect(throws: CVError.self) { try Octree.createWithResolution(0.5, pointCloud: points, colors: short) }
-    #expect(throws: CVError.self) { try CV.removeStatisticalOutliers(points, meanK: 0) }
-    #expect(throws: CVError.self) { try CV.removeRadiusOutliers(points, radius: -1) }
-    #expect(throws: CVError.self) { try CV.createMeshBPA(points, normals: short) }
+    #expect(throws: OpenCVError.self) { try Octree.createWithResolution(0.5, pointCloud: points, colors: short) }
+    #expect(throws: OpenCVError.self) { try CV.removeStatisticalOutliers(points, meanK: 0) }
+    #expect(throws: OpenCVError.self) { try CV.removeRadiusOutliers(points, radius: -1) }
+    #expect(throws: OpenCVError.self) { try CV.createMeshBPA(points, normals: short) }
     var normals = short
-    #expect(throws: CVError.self) { try CV.orientNormals(points, normals: &normals, viewpoint: Point3f()) }
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) { try CV.orientNormals(points, normals: &normals, viewpoint: Point3f()) }
+    #expect(throws: OpenCVError.self) {
       try Octree.createWithResolution(0.5, pointCloud: points).radiusNNSearchWithColors(Point3f(), radius: 1)
     }
   }

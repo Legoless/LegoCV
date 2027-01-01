@@ -32,11 +32,11 @@ extension CV {
   ///   - pt2: second homogeneous 2d point
   ///   - F: fundamental matrix
   /// - Returns: The computed Sampson distance.
-  public static func sampsonDistance(_ pt1: Mat, _ pt2: Mat, F: Mat) throws(CVError) -> Double {
+  public static func sampsonDistance(_ pt1: Mat, _ pt2: Mat, F: Mat) throws(OpenCVError) -> Double {
     var _result = Double()
-    return try pt1.withHandle { _arg_pt1 throws(CVError) in
-      return try pt2.withHandle { _arg_pt2 throws(CVError) in
-        return try F.withHandle { _arg_F throws(CVError) in
+    return try pt1.withHandle { _arg_pt1 throws(OpenCVError) in
+      return try pt2.withHandle { _arg_pt2 throws(OpenCVError) in
+        return try F.withHandle { _arg_F throws(OpenCVError) in
           try unsafe check(lcv_geometry_sampsonDistance(_arg_pt1, _arg_pt2, _arg_F, &_result))
           return _result
         }
@@ -90,7 +90,7 @@ extension CV {
     dst: Mat,
     ransacThreshold: Double = 3,
     confidence: Double = 0.99
-  ) throws(CVError) -> (result: Bool, out: Mat, inliers: Mat) {
+  ) throws(OpenCVError) -> (result: Bool, out: Mat, inliers: Mat) {
     var _out_out = Mat()
     var _out_inliers = Mat()
     let _other = try Self.estimateAffine3D(src, dst: dst, ransacThreshold: ransacThreshold, confidence: confidence, into: &_out_out, inliers: &_out_inliers)
@@ -107,12 +107,12 @@ extension CV {
     confidence: Double = 0.99,
     into out: inout Mat,
     inliers: inout Mat
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     var _result = Bool()
-    return try src.withHandle { _arg_src throws(CVError) in
-      return try dst.withHandle { _arg_dst throws(CVError) in
-        return try out.withOutputHandle { _arg_out throws(CVError) in
-          return try inliers.withOutputHandle { _arg_inliers throws(CVError) in
+    return try src.withHandle { _arg_src throws(OpenCVError) in
+      return try dst.withHandle { _arg_dst throws(OpenCVError) in
+        return try out.withOutputHandle { _arg_out throws(OpenCVError) in
+          return try inliers.withOutputHandle { _arg_inliers throws(OpenCVError) in
             try unsafe check(lcv_geometry_estimateAffine3D(_arg_src, _arg_dst, _arg_out, _arg_inliers, ransacThreshold, confidence, &_result))
             return _result
           }
@@ -137,15 +137,15 @@ extension CV {
   /// - Parameters:
   ///   - src: First input 3D point set.
   ///   - dst: Second input 3D point set.
-  ///   - force_rotation: If true, the returned rotation will never be a reflection. This might be unwanted, e.g. when optimizing a transform between a right- and a left-handed coordinate system.
+  ///   - forceRotation: If true, the returned rotation will never be a reflection. This might be unwanted, e.g. when optimizing a transform between a right- and a left-handed coordinate system.
   /// - Returns: `result`: 3D affine transformation matrix `3 \times 4` of the form `T = \begin{bmatrix} R & t\\ \end{bmatrix}`. `scale`: If null is passed, the scale parameter c will be assumed to be 1.0. Else the pointed-to variable will be set to the optimal scale.
   public static func estimateAffine3DWithScale(
     _ src: Mat,
     dst: Mat,
-    force_rotation: Bool = true
-  ) throws(CVError) -> (result: Mat, scale: Double) {
+    forceRotation: Bool = true
+  ) throws(OpenCVError) -> (result: Mat, scale: Double) {
     var _out_result = Mat()
-    let _other = try Self.estimateAffine3DWithScale(src, dst: dst, force_rotation: force_rotation, into: &_out_result)
+    let _other = try Self.estimateAffine3DWithScale(src, dst: dst, forceRotation: forceRotation, into: &_out_result)
     return (result: _out_result, scale: _other)
   }
 
@@ -155,14 +155,14 @@ extension CV {
   public static func estimateAffine3DWithScale(
     _ src: Mat,
     dst: Mat,
-    force_rotation: Bool = true,
+    forceRotation: Bool = true,
     into result: inout Mat
-  ) throws(CVError) -> Double {
+  ) throws(OpenCVError) -> Double {
     var _arg_scale = Double()
-    return try src.withHandle { _arg_src throws(CVError) in
-      return try dst.withHandle { _arg_dst throws(CVError) in
-        return try result.withOutputHandle { _result throws(CVError) in
-          try unsafe check(lcv_geometry_estimateAffine3D_2(_arg_src, _arg_dst, &_arg_scale, force_rotation, _result))
+    return try src.withHandle { _arg_src throws(OpenCVError) in
+      return try dst.withHandle { _arg_dst throws(OpenCVError) in
+        return try result.withOutputHandle { _result throws(OpenCVError) in
+          try unsafe check(lcv_geometry_estimateAffine3D_2(_arg_src, _arg_dst, &_arg_scale, forceRotation, _result))
           return _arg_scale
         }
       }
@@ -176,10 +176,10 @@ extension CV {
   public static func estimateAffine3DWithoutScale(
     _ src: Mat,
     dst: Mat,
-    force_rotation: Bool = true
-  ) throws(CVError) -> Mat {
+    forceRotation: Bool = true
+  ) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
-    try Self.estimateAffine3DWithoutScale(src, dst: dst, force_rotation: force_rotation, into: &_out_result)
+    try Self.estimateAffine3DWithoutScale(src, dst: dst, forceRotation: forceRotation, into: &_out_result)
     return _out_result
   }
 
@@ -189,13 +189,13 @@ extension CV {
   public static func estimateAffine3DWithoutScale(
     _ src: Mat,
     dst: Mat,
-    force_rotation: Bool = true,
+    forceRotation: Bool = true,
     into result: inout Mat
-  ) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withHandle { _arg_dst throws(CVError) in
-        try result.withOutputHandle { _result throws(CVError) in
-          try unsafe check(lcv_geometry_estimateAffine3D_3(_arg_src, _arg_dst, force_rotation, _result))
+  ) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withHandle { _arg_dst throws(OpenCVError) in
+        try result.withOutputHandle { _result throws(OpenCVError) in
+          try unsafe check(lcv_geometry_estimateAffine3D_3(_arg_src, _arg_dst, forceRotation, _result))
         }
       }
     }
@@ -242,7 +242,7 @@ extension CV {
     dst: Mat,
     ransacThreshold: Double = 3,
     confidence: Double = 0.99
-  ) throws(CVError) -> (result: Bool, out: Mat, inliers: Mat) {
+  ) throws(OpenCVError) -> (result: Bool, out: Mat, inliers: Mat) {
     var _out_out = Mat()
     var _out_inliers = Mat()
     let _other = try Self.estimateTranslation3D(src, dst: dst, ransacThreshold: ransacThreshold, confidence: confidence, into: &_out_out, inliers: &_out_inliers)
@@ -259,12 +259,12 @@ extension CV {
     confidence: Double = 0.99,
     into out: inout Mat,
     inliers: inout Mat
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     var _result = Bool()
-    return try src.withHandle { _arg_src throws(CVError) in
-      return try dst.withHandle { _arg_dst throws(CVError) in
-        return try out.withOutputHandle { _arg_out throws(CVError) in
-          return try inliers.withOutputHandle { _arg_inliers throws(CVError) in
+    return try src.withHandle { _arg_src throws(OpenCVError) in
+      return try dst.withHandle { _arg_dst throws(OpenCVError) in
+        return try out.withOutputHandle { _arg_out throws(OpenCVError) in
+          return try inliers.withOutputHandle { _arg_inliers throws(OpenCVError) in
             try unsafe check(lcv_geometry_estimateTranslation3D(_arg_src, _arg_dst, _arg_out, _arg_inliers, ransacThreshold, confidence, &_result))
             return _result
           }
@@ -331,7 +331,7 @@ extension CV {
     maxIters: Int = 2000,
     confidence: Double = 0.99,
     refineIters: Int = 10
-  ) throws(CVError) -> (result: Mat, inliers: Mat) {
+  ) throws(OpenCVError) -> (result: Mat, inliers: Mat) {
     var _out_result = Mat()
     var _out_inliers = Mat()
     try Self.estimateAffine2D(from, to: to, method: method, ransacReprojThreshold: ransacReprojThreshold, maxIters: maxIters, confidence: confidence, refineIters: refineIters, into: &_out_result, inliers: &_out_inliers)
@@ -351,14 +351,14 @@ extension CV {
     refineIters: Int = 10,
     into result: inout Mat,
     inliers: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_method = try method.c
     let _arg_maxIters = try maxIters.size
     let _arg_refineIters = try refineIters.size
-    try from.withHandle { _arg_from throws(CVError) in
-      try to.withHandle { _arg_to throws(CVError) in
-        try result.withOutputHandle { _result throws(CVError) in
-          try inliers.withOutputHandle { _arg_inliers throws(CVError) in
+    try from.withHandle { _arg_from throws(OpenCVError) in
+      try to.withHandle { _arg_to throws(OpenCVError) in
+        try result.withOutputHandle { _result throws(OpenCVError) in
+          try inliers.withOutputHandle { _arg_inliers throws(OpenCVError) in
             try unsafe check(lcv_geometry_estimateAffine2D(_arg_from, _arg_to, _arg_inliers, _arg_method, ransacReprojThreshold, _arg_maxIters, confidence, _arg_refineIters, _result))
           }
         }
@@ -373,7 +373,7 @@ extension CV {
     _ pts1: Mat,
     _ pts2: Mat,
     params: UsacParams
-  ) throws(CVError) -> (result: Mat, inliers: Mat) {
+  ) throws(OpenCVError) -> (result: Mat, inliers: Mat) {
     var _out_result = Mat()
     var _out_inliers = Mat()
     try Self.estimateAffine2D(pts1, pts2, params: params, into: &_out_result, inliers: &_out_inliers)
@@ -388,12 +388,12 @@ extension CV {
     params: UsacParams,
     into result: inout Mat,
     inliers: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_params = try params.c
-    try pts1.withHandle { _arg_pts1 throws(CVError) in
-      try pts2.withHandle { _arg_pts2 throws(CVError) in
-        try result.withOutputHandle { _result throws(CVError) in
-          try inliers.withOutputHandle { _arg_inliers throws(CVError) in
+    try pts1.withHandle { _arg_pts1 throws(OpenCVError) in
+      try pts2.withHandle { _arg_pts2 throws(OpenCVError) in
+        try result.withOutputHandle { _result throws(OpenCVError) in
+          try inliers.withOutputHandle { _arg_inliers throws(OpenCVError) in
             try unsafe check(lcv_geometry_estimateAffine2D_2(_arg_pts1, _arg_pts2, _arg_inliers, _arg_params, _result))
           }
         }
@@ -449,7 +449,7 @@ extension CV {
     maxIters: Int = 2000,
     confidence: Double = 0.99,
     refineIters: Int = 10
-  ) throws(CVError) -> (result: Mat, inliers: Mat) {
+  ) throws(OpenCVError) -> (result: Mat, inliers: Mat) {
     var _out_result = Mat()
     var _out_inliers = Mat()
     try Self.estimateAffinePartial2D(from, to: to, method: method, ransacReprojThreshold: ransacReprojThreshold, maxIters: maxIters, confidence: confidence, refineIters: refineIters, into: &_out_result, inliers: &_out_inliers)
@@ -470,14 +470,14 @@ extension CV {
     refineIters: Int = 10,
     into result: inout Mat,
     inliers: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_method = try method.c
     let _arg_maxIters = try maxIters.size
     let _arg_refineIters = try refineIters.size
-    try from.withHandle { _arg_from throws(CVError) in
-      try to.withHandle { _arg_to throws(CVError) in
-        try result.withOutputHandle { _result throws(CVError) in
-          try inliers.withOutputHandle { _arg_inliers throws(CVError) in
+    try from.withHandle { _arg_from throws(OpenCVError) in
+      try to.withHandle { _arg_to throws(OpenCVError) in
+        try result.withOutputHandle { _result throws(OpenCVError) in
+          try inliers.withOutputHandle { _arg_inliers throws(OpenCVError) in
             try unsafe check(lcv_geometry_estimateAffinePartial2D(_arg_from, _arg_to, _arg_inliers, _arg_method, ransacReprojThreshold, _arg_maxIters, confidence, _arg_refineIters, _result))
           }
         }
@@ -553,7 +553,7 @@ extension CV {
     maxIters: Int = 2000,
     confidence: Double = 0.99,
     refineIters: Int = 0
-  ) throws(CVError) -> (result: Vec2d, inliers: Mat) {
+  ) throws(OpenCVError) -> (result: Vec2d, inliers: Mat) {
     var _out_inliers = Mat()
     let _other = try Self.estimateTranslation2D(from, to: to, method: method, ransacReprojThreshold: ransacReprojThreshold, maxIters: maxIters, confidence: confidence, refineIters: refineIters, into: &_out_inliers)
     return (result: _other, inliers: _out_inliers)
@@ -571,14 +571,14 @@ extension CV {
     confidence: Double = 0.99,
     refineIters: Int = 0,
     into inliers: inout Mat
-  ) throws(CVError) -> Vec2d {
+  ) throws(OpenCVError) -> Vec2d {
     let _arg_method = try method.c
     let _arg_maxIters = try maxIters.size
     let _arg_refineIters = try refineIters.size
     var _result = lcv_core_Vec2d()
-    return try from.withHandle { _arg_from throws(CVError) in
-      return try to.withHandle { _arg_to throws(CVError) in
-        return try inliers.withOutputHandle { _arg_inliers throws(CVError) in
+    return try from.withHandle { _arg_from throws(OpenCVError) in
+      return try to.withHandle { _arg_to throws(OpenCVError) in
+        return try inliers.withOutputHandle { _arg_inliers throws(OpenCVError) in
           try unsafe check(lcv_geometry_estimateTranslation2D(_arg_from, _arg_to, _arg_inliers, _arg_method, ransacReprojThreshold, _arg_maxIters, confidence, _arg_refineIters, &_result))
           return Vec2d.lift(_result)
         }
@@ -616,13 +616,13 @@ extension CV {
   public static func decomposeHomographyMat(
     _ H: Mat,
     K: Mat
-  ) throws(CVError) -> (result: Int, rotations: [Mat], translations: [Mat], normals: [Mat]) {
+  ) throws(OpenCVError) -> (result: Int, rotations: [Mat], translations: [Mat], normals: [Mat]) {
     var _arg_rotations = unsafe lcv_array()
     var _arg_translations = unsafe lcv_array()
     var _arg_normals = unsafe lcv_array()
     var _result = Int32()
-    return try H.withHandle { _arg_H throws(CVError) in
-      return try K.withHandle { _arg_K throws(CVError) in
+    return try H.withHandle { _arg_H throws(OpenCVError) in
+      return try K.withHandle { _arg_K throws(OpenCVError) in
         try unsafe check(lcv_geometry_decomposeHomographyMat(_arg_H, _arg_K, &_arg_rotations, &_arg_translations, &_arg_normals, &_result))
         return (result: Int(_result), rotations: try unsafe Mat.liftArray(_arg_rotations), translations: try unsafe Mat.liftArray(_arg_translations), normals: try unsafe Mat.liftArray(_arg_normals))
       }
@@ -656,7 +656,7 @@ extension CV {
     beforePoints: Mat,
     afterPoints: Mat,
     pointsMask: Mat? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_possibleSolutions = Mat()
     try Self.filterHomographyDecompByVisibleRefpoints(rotations, normals: normals, beforePoints: beforePoints, afterPoints: afterPoints, pointsMask: pointsMask, into: &_out_possibleSolutions)
     return _out_possibleSolutions
@@ -672,15 +672,15 @@ extension CV {
     afterPoints: Mat,
     pointsMask: Mat? = nil,
     into possibleSolutions: inout Mat
-  ) throws(CVError) {
-    try rotations.withHandles { _arg_rotations_items, _arg_rotations_count throws(CVError) in
+  ) throws(OpenCVError) {
+    try rotations.withHandles { _arg_rotations_items, _arg_rotations_count throws(OpenCVError) in
       let _arg_rotations = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_rotations_items), count: _arg_rotations_count)
-      try normals.withHandles { _arg_normals_items, _arg_normals_count throws(CVError) in
+      try normals.withHandles { _arg_normals_items, _arg_normals_count throws(OpenCVError) in
         let _arg_normals = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_normals_items), count: _arg_normals_count)
-        try beforePoints.withHandle { _arg_beforePoints throws(CVError) in
-          try afterPoints.withHandle { _arg_afterPoints throws(CVError) in
-            try pointsMask.withHandle { _arg_pointsMask throws(CVError) in
-              try possibleSolutions.withOutputHandle { _arg_possibleSolutions throws(CVError) in
+        try beforePoints.withHandle { _arg_beforePoints throws(OpenCVError) in
+          try afterPoints.withHandle { _arg_afterPoints throws(OpenCVError) in
+            try pointsMask.withHandle { _arg_pointsMask throws(OpenCVError) in
+              try possibleSolutions.withOutputHandle { _arg_possibleSolutions throws(OpenCVError) in
                 try unsafe check(lcv_geometry_filterHomographyDecompByVisibleRefpoints(_arg_rotations, _arg_normals, _arg_beforePoints, _arg_afterPoints, _arg_possibleSolutions, _arg_pointsMask))
               }
             }
@@ -714,14 +714,14 @@ extension CV {
     imageSize: Size,
     apertureWidth: Double,
     apertureHeight: Double
-  ) throws(CVError) -> (fovx: Double, fovy: Double, focalLength: Double, principalPoint: Point2d, aspectRatio: Double) {
+  ) throws(OpenCVError) -> (fovx: Double, fovy: Double, focalLength: Double, principalPoint: Point2d, aspectRatio: Double) {
     let _arg_imageSize = try imageSize.c
     var _arg_fovx = Double()
     var _arg_fovy = Double()
     var _arg_focalLength = Double()
     var _arg_principalPoint = lcv_core_Point2d()
     var _arg_aspectRatio = Double()
-    return try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
+    return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
       try unsafe check(lcv_geometry_calibrationMatrixValues(_arg_cameraMatrix, _arg_imageSize, apertureWidth, apertureHeight, &_arg_fovx, &_arg_fovy, &_arg_focalLength, &_arg_principalPoint, &_arg_aspectRatio))
       return (fovx: _arg_fovx, fovy: _arg_fovy, focalLength: _arg_focalLength, principalPoint: Point2d.lift(_arg_principalPoint), aspectRatio: _arg_aspectRatio)
     }
@@ -758,7 +758,7 @@ extension CV {
     _ cameraMatrix: Mat,
     imgsize: Size = Size(),
     centerPrincipalPoint: Bool = false
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.getDefaultNewCameraMatrix(cameraMatrix, imgsize: imgsize, centerPrincipalPoint: centerPrincipalPoint, into: &_out_result)
     return _out_result
@@ -772,10 +772,10 @@ extension CV {
     imgsize: Size = Size(),
     centerPrincipalPoint: Bool = false,
     into result: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_imgsize = try imgsize.c
-    try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
-      try result.withOutputHandle { _result throws(CVError) in
+    try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_geometry_getDefaultNewCameraMatrix(_arg_cameraMatrix, _arg_imgsize, centerPrincipalPoint, _result))
       }
     }
@@ -810,7 +810,7 @@ extension CV {
     alpha: Double,
     newImgSize: Size = Size(),
     centerPrincipalPoint: Bool = false
-  ) throws(CVError) -> (result: Mat, validPixROI: Rect) {
+  ) throws(OpenCVError) -> (result: Mat, validPixROI: Rect) {
     var _out_result = Mat()
     let _other = try Self.getOptimalNewCameraMatrix(cameraMatrix, distCoeffs: distCoeffs, imageSize: imageSize, alpha: alpha, newImgSize: newImgSize, centerPrincipalPoint: centerPrincipalPoint, into: &_out_result)
     return (result: _out_result, validPixROI: _other)
@@ -827,13 +827,13 @@ extension CV {
     newImgSize: Size = Size(),
     centerPrincipalPoint: Bool = false,
     into result: inout Mat
-  ) throws(CVError) -> Rect {
+  ) throws(OpenCVError) -> Rect {
     let _arg_imageSize = try imageSize.c
     let _arg_newImgSize = try newImgSize.c
     var _arg_validPixROI = lcv_core_Rect()
-    return try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
-      return try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
-        return try result.withOutputHandle { _result throws(CVError) in
+    return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+      return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+        return try result.withOutputHandle { _result throws(OpenCVError) in
           try unsafe check(lcv_geometry_getOptimalNewCameraMatrix(_arg_cameraMatrix, _arg_distCoeffs, _arg_imageSize, alpha, _arg_newImgSize, &_arg_validPixROI, centerPrincipalPoint, _result))
           return Rect.lift(_arg_validPixROI)
         }

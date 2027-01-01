@@ -5,7 +5,10 @@
 #include "../Internal.hpp"
 #include "../include/Generated/lcv_runtime.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstring>
+#include <fstream>
 #include <limits>
 #include <memory>
 #include <type_traits>
@@ -42,6 +45,138 @@ inline cv::_InputOutputArray arrayOrNone(lcv_mat *handle) {
 inline int depth(int32_t value) { return value < 0 ? -1 : cvDepth(static_cast<lcv_depth>(value)); }
 inline int32_t depthToC(int depth) { return depth < 0 ? -1 : depthFromCV(depth); }
 inline int type(lcv_type value) { return cvType(value.depth, value.channels); }
+inline std::vector<int> types(const lcv_array &value) {
+  const auto *items = static_cast<const lcv_type *>(value.data);
+  std::vector<int> result(value.count);
+  std::transform(items, items + value.count, result.begin(), type);
+  return result;
+}
+
+// MARK: Preconditions
+
+/// Whether every element is an index below `count`.
+inline bool indices(const cv::Mat &values, size_t count) {
+  if (values.empty()) return true;
+  if (values.type() != CV_32S) return false;
+  return std::all_of(values.begin<int>(), values.end<int>(), [&](int i) { return i >= 0 && size_t(i) < count; });
+}
+
+/// An operand of an element-wise function: a matrix, or a scalar with four doubles.
+inline const cv::Mat &operand(const lcv_mat *handle) { return mat(handle); }
+template <class Scalar> cv::Mat operand(const Scalar &value) {
+  static_assert(std::is_class_v<Scalar> && sizeof(Scalar) == 4 * sizeof(double));
+  return cv::Mat(4, 1, CV_64F, const_cast<Scalar *>(&value)).clone();
+}
+
+/// Whether a mask is no larger than the result of broadcasting `a` and `b`. A scalar has no size.
+template <class A, class B> bool maskFits(const lcv_mat *mask, const A &a, const B &b) {
+  const cv::Mat &m = matOrEmpty(mask);
+  auto extent = [](const auto &value, int i) {
+    if constexpr (std::is_convertible_v<decltype(value), const lcv_mat *>)
+      return i < mat(value).dims ? mat(value).size[mat(value).dims - 1 - i] : 1;
+    else
+      return 1;
+  };
+  for (int i = 0; i < (m.empty() ? 0 : m.dims); ++i)
+    if (m.size[m.dims - 1 - i] > std::max(extent(a, i), extent(b, i))) return false;
+  return true;
+}
+
+/// Whether inRange can read a value of the bound for every channel.
+template <class Bound> bool boundFits(const cv::Mat &src, const Bound &bound) {
+  const cv::Mat &b = operand(bound);
+  return b.total() * b.channels() >= size_t(src.channels()) || src.depth() >= CV_32S || b.depth() == src.depth();
+}
+
+/// Whether randu can draw 64-bit integers. It divides by the size of the range unless the size of
+/// every channel's range is a power of two, and Intel processors stop at a division by zero.
+template <class Bound> bool rangeFits(const cv::Mat &dst, const Bound &low, const Bound &high) {
+  const int channels = dst.channels();
+  cv::Mat a, b;
+  operand(low).convertTo(a, CV_64F);
+  operand(high).convertTo(b, CV_64F);
+  a = a.reshape(1, 1);
+  b = b.reshape(1, 1);
+  if (b.total() > 4 && b.total() != size_t(channels)) return false;
+  if ((dst.depth() != CV_64S && dst.depth() != CV_64U) || a.empty() || b.empty()) return true;
+  bool powers = true, empty = false;
+  for (int i = 0; i < channels; ++i) {
+    const double x = a.at<double>(i % int(a.total())), y = b.at<double>(i % int(b.total()));
+    const double first = std::max(std::min(x, y), dst.depth() == CV_64U ? 0. : double(INT64_MIN));
+    const double last = std::min(std::max(x, y), double(INT64_MAX));
+    const double size = std::floor(last) - std::ceil(first);
+    empty = empty || size < 2;
+    powers = powers && last - first <= 4294967296. && (size < 2 || !(int64_t(size) & (int64_t(size) - 1)));
+  }
+  return powers || !empty;
+}
+
+/// Whether a contour hierarchy has an entry for every contour and no link leaves it.
+inline bool links(const std::vector<cv::Vec4i> &hierarchy, size_t contours) {
+  auto inside = [&](int i) { return i >= -1 && i < int(hierarchy.size()); };
+  return hierarchy.size() >= contours && std::all_of(hierarchy.begin(), hierarchy.end(), [&](const cv::Vec4i &v) {
+    return inside(v[0]) && inside(v[1]) && inside(v[2]) && inside(v[3]);
+  });
+}
+
+/// Whether the accumulator of HoughLinesP has a row for the distance of every pixel.
+inline bool distancesFit(const cv::Mat &image, double rho) {
+  const int rows = cvRound(((image.cols + image.rows) * 2 + 1) / rho);
+  return rows > 0 && (rows - 1) / 2 >= cvRound(std::hypot(image.cols - 1, image.rows - 1) / rho);
+}
+
+/// Whether a matrix with the ids of markers or corners can be read as `int`, or as four for a diamond.
+inline bool ids(const lcv_mat *handle, int type = CV_32S) {
+  return matOrEmpty(handle).empty() || matOrEmpty(handle).type() == type;
+}
+/// Whether every marker has four points.
+inline bool quads(const std::vector<cv::Mat> &corners) {
+  return std::all_of(corners.begin(), corners.end(), [](const cv::Mat &m) { return m.total() * m.channels() == 8; });
+}
+/// Whether the markers of a cv::aruco::Dictionary have enough bytes for their size.
+template <class Dictionary> bool complete(const Dictionary &value) {
+  return !value.bytesList.rows || size_t(value.bytesList.cols) * 8 >= size_t(value.markerSize) * value.markerSize;
+}
+
+/// Whether every mask is empty or has the size of its image.
+inline bool sizesFit(const std::vector<cv::Mat> &masks, const std::vector<cv::Mat> &images) {
+  if (masks.empty()) return true;
+  return masks.size() == images.size() && std::equal(masks.begin(), masks.end(), images.begin(),
+      [](const cv::Mat &mask, const cv::Mat &image) { return mask.empty() || mask.size == image.size; });
+}
+
+/// Whether the matches to draw have a mask and refer to existing keypoints.
+inline bool matchesFit(const std::vector<std::vector<cv::DMatch>> &matches, const std::vector<std::vector<char>> &masks,
+                       size_t query, size_t train) {
+  for (size_t i = 0; i < matches.size(); ++i) {
+    if (!masks.empty() && (i >= masks.size() || masks[i].size() < matches[i].size())) return false;
+    for (size_t j = 0; j < matches[i].size(); ++j) {
+      const cv::DMatch &match = matches[i][j];
+      const bool inside = match.queryIdx >= 0 && size_t(match.queryIdx) < query && match.trainIdx >= 0 &&
+                          size_t(match.trainIdx) < train;
+      if (!inside && (masks.empty() || masks[i][j])) return false;
+    }
+  }
+  return true;
+}
+
+/// OpenCV checks a flat list of matches itself.
+inline bool matchesFit(const std::vector<cv::DMatch> &, const std::vector<char> &, size_t, size_t) { return true; }
+
+/// Whether a file can be created. A cv::ANNIndex that failed to do so crashes when it is used again.
+inline bool writable(const std::string &path) { return std::ofstream(path, std::ios::app).good(); }
+
+/// What cv::flann::Index keeps in protected members. A search needs an index and queries of its width.
+template <class Index> struct SearchIndex : Index {
+  static bool built(const Index &object) { return object.*&SearchIndex::index; }
+  static int columns(const Index &object) { return (object.*&SearchIndex::features_clone).cols; }
+};
+
+/// What cv::Subdiv2D keeps in protected members. An edge number contains its rotation.
+template <class Subdiv> struct Subdivision : Subdiv {
+  static bool edge(const Subdiv &object, int edge) { return size_t(edge >> 2) < (object.*&Subdivision::qedges).size(); }
+  static bool vertex(const Subdiv &object, int vertex) { return size_t(vertex) < (object.*&Subdivision::vtx).size(); }
+};
 
 // MARK: Objects
 
@@ -57,7 +192,16 @@ struct Counted {
 /// reached through another node. Explicit release and reopen invalidate all older nodes.
 struct StorageOwner {
   std::shared_ptr<size_t> revision = std::make_shared<size_t>(0);
-  void invalidate() { ++*revision; }
+  /// Structures that were started and not ended. OpenCV can't even be destroyed after ending one too many.
+  size_t structures = 0;
+  void invalidate() {
+    ++*revision;
+    structures = 0;
+  }
+};
+/// The length of the vectors in a cv::ANNIndex, which doesn't check a query's length.
+struct SearchDimension {
+  int dimension = 0;
 };
 struct NodeOwner {
   cv::Ptr<cv::FileStorage> owner;

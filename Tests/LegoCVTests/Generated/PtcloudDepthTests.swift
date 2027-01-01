@@ -23,17 +23,17 @@ func expectDepth(
     let k = try input("depthK"), depth = try input("depth"), mask = try input("depthMask")
     let motion = try input("motion")
     let aligned = try CV.registerDepth(k, registeredCameraMatrix: input("otherK"), registeredDistCoeffs: Mat(),
-                                        Rt: motion, unregisteredDepth: depth,
+                                        rt: motion, unregisteredDepth: depth,
                                         outputImagePlaneSize: Size(width: 11, height: 9), depthDilation: true)
     try expect(aligned, matches: "Generated/ptcloud/registered")
-    let scaled = try CV.rescaleDepth(depth, type: .float64, depth_factor: 500)
+    let scaled = try CV.rescaleDepth(depth, type: .float64, depthFactor: 500)
     try expectDepth(scaled, "scaled", tolerance: 0)
     // Projection and frame warping multiply a depth by single-precision camera rays.
     let rounding = 5e-7
     try expectDepth(CV.depthTo3d(depth, K: k), "dense", tolerance: rounding)
     try expectDepth(CV.depthTo3d(depth, K: k, mask: mask), "selected", tolerance: rounding)
-    try expectDepth(CV.depthTo3dSparse(depth, in_K: k, in_points: input("samples")), "sparse", tolerance: rounding)
-    let warped = try CV.warpFrame(scaled, image: input("depthImage"), mask: mask, Rt: motion, cameraMatrix: k)
+    try expectDepth(CV.depthTo3dSparse(depth, inK: k, inPoints: input("samples")), "sparse", tolerance: rounding)
+    let warped = try CV.warpFrame(scaled, image: input("depthImage"), mask: mask, rt: motion, cameraMatrix: k)
     try expectDepth(warped.warpedDepth, "warpedDepth", tolerance: rounding)
     try expect(warped.warpedImage, matches: "Generated/ptcloud/warpedImage")
     try expect(warped.warpedMask, matches: "Generated/ptcloud/warpedMask")
@@ -41,7 +41,7 @@ func expectDepth(
 
   @Test func cachedNormalsAndTwoPlanes() throws {
     let computer = try RgbdNormals.create(4, cols: 6, depth: .float32, K: input("otherK"),
-                                          diff_threshold: 25, method: .crossProduct)
+                                          diffThreshold: 25, method: .crossProduct)
     try computer.setRows(8)
     try computer.setCols(10)
     try computer.setWindowSize(3)
@@ -60,10 +60,10 @@ func expectDepth(
     #expect(RgbdPlaneMethod(rawValue: settings[5]) == .default)
     try CV.setRNGSeed(81)
     let planes = try CV.findPlanes(input("sections"), normals: input("perpendicular"),
-                                   block_size: 4, min_size: 16, threshold: 0.005)
+                                   blockSize: 4, minSize: 16, threshold: 0.005)
     try expect(planes.mask, matches: "Generated/ptcloud/planeMask")
     // The fitted plane coefficients include sums of single-precision second moments.
-    try expect(planes.plane_coefficients, matches: "Generated/ptcloud/planeCoefficients",
+    try expect(planes.planeCoefficients, matches: "Generated/ptcloud/planeCoefficients",
                Tolerance(maximum: 3e-5, share: 1))
   }
 
@@ -98,7 +98,7 @@ func expectDepth(
                  Double(s.getNormalDiffThreshold()), Double(s.getNormalMethod().rawValue)]
     let c = try [s.getAngleThreshold(), s.getMaxTranslation(), s.getMaxRotation(), s.getMinGradientMagnitude()]
     try expectNumbers(a + b + c.map(Double.init), "ptcloud/trackingSettings")
-    #expect(throws: CVError.self) { try s.setIterCounts([Int.max]) }
+    #expect(throws: OpenCVError.self) { try s.setIterCounts([Int.max]) }
   }
 
   @Test func framePreparationAndTracking() throws {
@@ -133,7 +133,7 @@ func expectDepth(
     let raw = try input("pyramidKinds").elements(as: Double.self).map(Int.init)
     #expect(kinds.map(\.rawValue) == Array(raw.dropLast()))
     #expect(OdometryFramePyramidType(rawValue: raw[5]) == .other(raw[5]))
-    #expect(throws: CVError.self) { try frame.getPyramidAt(.other(raw[5]), level: 0) }
+    #expect(throws: OpenCVError.self) { try frame.getPyramidAt(.other(raw[5]), level: 0) }
 
     let src = try OdometryFrame(depth: depth, image: image), dst = try OdometryFrame(depth: target, image: image)
     try both.prepareFrames(src, dstFrame: dst)
@@ -142,27 +142,27 @@ func expectDepth(
     let rgbd = try both.compute(depth, srcRGB: image, dstDepth: target, dstRGB: image)
     // Both algorithms accumulate Float image gradients and solve over two pyramid levels.
     let pose = Tolerance(maximum: 2e-6, share: 1)
-    try expect(frames.Rt, matches: "Generated/ptcloud/frameTransform", pose)
-    try expect(icp.Rt, matches: "Generated/ptcloud/icpTransform", pose)
-    try expect(rgbd.Rt, matches: "Generated/ptcloud/rgbdTransform", pose)
+    try expect(frames.rt, matches: "Generated/ptcloud/frameTransform", pose)
+    try expect(icp.rt, matches: "Generated/ptcloud/icpTransform", pose)
+    try expect(rgbd.rt, matches: "Generated/ptcloud/rgbdTransform", pose)
     try expectNumbers([frames.result, icp.result, rgbd.result].map { $0 ? 1 : 0 }, "ptcloud/computed")
   }
 
   @Test func invalidDepthTypesSamplingBoundsAndFrameState() throws {
     let k = try input("depthK"), depth = try input("depth")
     let wrong = try Mat(rows: 2, cols: 3)
-    #expect(throws: CVError.self) { try CV.rescaleDepth(wrong, type: .float32) }
-    #expect(throws: CVError.self) { try CV.depthTo3d(depth, K: k, mask: wrong) }
+    #expect(throws: OpenCVError.self) { try CV.rescaleDepth(wrong, type: .float32) }
+    #expect(throws: OpenCVError.self) { try CV.depthTo3d(depth, K: k, mask: wrong) }
     let offScreen = try Mat(rows: 1, cols: 1, channels: 2, elements: [Float(10), 3])
-    #expect(throws: CVError.self) { try CV.depthTo3dSparse(depth, in_K: k, in_points: offScreen) }
-    #expect(throws: CVError.self) { try CV.warpFrame(depth, image: wrong, mask: Mat(), Rt: input("motion"), cameraMatrix: k) }
-    #expect(throws: CVError.self) { try RgbdNormals.create(8, cols: 10, depth: .uint8, K: k) }
+    #expect(throws: OpenCVError.self) { try CV.depthTo3dSparse(depth, inK: k, inPoints: offScreen) }
+    #expect(throws: OpenCVError.self) { try CV.warpFrame(depth, image: wrong, mask: Mat(), rt: input("motion"), cameraMatrix: k) }
+    #expect(throws: OpenCVError.self) { try RgbdNormals.create(8, cols: 10, depth: .uint8, K: k) }
     let computer = try RgbdNormals.create(4, cols: 6, depth: .float32, K: k)
-    #expect(throws: CVError.self) { try computer.apply(input("dense")) }
-    #expect(throws: CVError.self) { try computer.setK(wrong) }
-    #expect(throws: CVError.self) { try CV.findPlanes(input("sections"), normals: Mat(), block_size: 0) }
-    #expect(throws: CVError.self) { try OdometrySettings().setCameraMatrix(wrong) }
+    #expect(throws: OpenCVError.self) { try computer.apply(input("dense")) }
+    #expect(throws: OpenCVError.self) { try computer.setK(wrong) }
+    #expect(throws: OpenCVError.self) { try CV.findPlanes(input("sections"), normals: Mat(), blockSize: 0) }
+    #expect(throws: OpenCVError.self) { try OdometrySettings().setCameraMatrix(wrong) }
     let unprepared = try OdometryFrame(depth: depth)
-    #expect(throws: CVError.self) { try Odometry().compute(unprepared, dstFrame: unprepared) }
+    #expect(throws: OpenCVError.self) { try Odometry().compute(unprepared, dstFrame: unprepared) }
   }
 }

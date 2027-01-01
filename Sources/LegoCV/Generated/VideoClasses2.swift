@@ -32,7 +32,7 @@ internal import CLegoCV
   static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
   /// C++: `cv::KalmanFilter::KalmanFilter`
-  public convenience init() throws(CVError) {
+  public convenience init() throws(OpenCVError) {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_video_KalmanFilter_new(&_result))
     unsafe self.init(adopting: _result!)
@@ -50,7 +50,7 @@ internal import CLegoCV
     measureParams: Int,
     controlParams: Int = 0,
     type: Mat.Depth = .float32
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_dynamParams = try dynamParams.c
     let _arg_measureParams = try measureParams.c
     let _arg_controlParams = try controlParams.c
@@ -66,7 +66,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - control: The optional input control
-  public func predict(control: Mat? = nil) throws(CVError) -> Mat {
+  public func predict(control: Mat? = nil) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try self.predict(control: control, into: &_out_result)
     return _out_result
@@ -75,12 +75,12 @@ internal import CLegoCV
   /// Computes a predicted state.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::predict`
-  public func predict(control: Mat? = nil, into result: inout Mat) throws(CVError) {
+  public func predict(control: Mat? = nil, into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try control.withArgumentHandle("KalmanFilter.predict", keeping: .no) { _arg_control throws(CVError) in
-      try result.withOutputHandle { _result throws(CVError) in
+    try control.withArgumentHandle("KalmanFilter.predict", keeping: .no) { _arg_control throws(OpenCVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_video_KalmanFilter_predict(_instance, _arg_control, _result))
       }
     }
@@ -92,7 +92,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - measurement: The measured system parameters
-  public func correct(_ measurement: Mat) throws(CVError) -> Mat {
+  public func correct(_ measurement: Mat) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try self.correct(measurement, into: &_out_result)
     return _out_result
@@ -101,12 +101,12 @@ internal import CLegoCV
   /// Updates the predicted state from the measurement.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::correct`
-  public func correct(_ measurement: Mat, into result: inout Mat) throws(CVError) {
+  public func correct(_ measurement: Mat, into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try measurement.withArgumentHandle("KalmanFilter.correct", keeping: .no) { _arg_measurement throws(CVError) in
-      try result.withOutputHandle { _result throws(CVError) in
+    try measurement.withArgumentHandle("KalmanFilter.correct", keeping: .no) { _arg_measurement throws(OpenCVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_video_KalmanFilter_correct(_instance, _arg_measurement, _result))
       }
     }
@@ -115,7 +115,7 @@ internal import CLegoCV
   /// predicted state (x'(k)): x(k)=A*x(k-1)+B*u(k)
   ///
   /// C++: `cv::KalmanFilter::statePre`
-  public func getStatePre() throws(CVError) -> Mat {
+  public func getStatePre() throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try self.getStatePre(into: &_out_result)
     return _out_result
@@ -124,11 +124,11 @@ internal import CLegoCV
   /// predicted state (x'(k)): x(k)=A*x(k-1)+B*u(k)
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::statePre`
-  public func getStatePre(into result: inout Mat) throws(CVError) {
+  public func getStatePre(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_statePre_get(_instance, _result))
     }
   }
@@ -136,11 +136,11 @@ internal import CLegoCV
   /// predicted state (x'(k)): x(k)=A*x(k-1)+B*u(k)
   ///
   /// C++: `cv::KalmanFilter::statePre`
-  public func setStatePre(_ value: Mat) throws(CVError) {
+  public func setStatePre(_ value: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try value.withArgumentHandle("KalmanFilter.statePre", keeping: .writing) { _arg_value throws(CVError) in
+    try value.withArgumentHandle("KalmanFilter.statePre", keeping: .writing) { _arg_value throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_statePre_set(_instance, _arg_value))
     }
   }
@@ -148,7 +148,7 @@ internal import CLegoCV
   /// corrected state (x(k)): x(k)=x'(k)+K(k)*(z(k)-H*x'(k))
   ///
   /// C++: `cv::KalmanFilter::statePost`
-  public func getStatePost() throws(CVError) -> Mat {
+  public func getStatePost() throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try self.getStatePost(into: &_out_result)
     return _out_result
@@ -157,11 +157,11 @@ internal import CLegoCV
   /// corrected state (x(k)): x(k)=x'(k)+K(k)*(z(k)-H*x'(k))
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::statePost`
-  public func getStatePost(into result: inout Mat) throws(CVError) {
+  public func getStatePost(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_statePost_get(_instance, _result))
     }
   }
@@ -169,11 +169,11 @@ internal import CLegoCV
   /// corrected state (x(k)): x(k)=x'(k)+K(k)*(z(k)-H*x'(k))
   ///
   /// C++: `cv::KalmanFilter::statePost`
-  public func setStatePost(_ value: Mat) throws(CVError) {
+  public func setStatePost(_ value: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try value.withArgumentHandle("KalmanFilter.statePost", keeping: .writing) { _arg_value throws(CVError) in
+    try value.withArgumentHandle("KalmanFilter.statePost", keeping: .writing) { _arg_value throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_statePost_set(_instance, _arg_value))
     }
   }
@@ -181,7 +181,7 @@ internal import CLegoCV
   /// state transition matrix (A)
   ///
   /// C++: `cv::KalmanFilter::transitionMatrix`
-  public func getTransitionMatrix() throws(CVError) -> Mat {
+  public func getTransitionMatrix() throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try self.getTransitionMatrix(into: &_out_result)
     return _out_result
@@ -190,11 +190,11 @@ internal import CLegoCV
   /// state transition matrix (A)
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::transitionMatrix`
-  public func getTransitionMatrix(into result: inout Mat) throws(CVError) {
+  public func getTransitionMatrix(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_transitionMatrix_get(_instance, _result))
     }
   }
@@ -202,11 +202,11 @@ internal import CLegoCV
   /// state transition matrix (A)
   ///
   /// C++: `cv::KalmanFilter::transitionMatrix`
-  public func setTransitionMatrix(_ value: Mat) throws(CVError) {
+  public func setTransitionMatrix(_ value: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try value.withArgumentHandle("KalmanFilter.transitionMatrix", keeping: .writing) { _arg_value throws(CVError) in
+    try value.withArgumentHandle("KalmanFilter.transitionMatrix", keeping: .writing) { _arg_value throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_transitionMatrix_set(_instance, _arg_value))
     }
   }
@@ -214,7 +214,7 @@ internal import CLegoCV
   /// control matrix (B) (not used if there is no control)
   ///
   /// C++: `cv::KalmanFilter::controlMatrix`
-  public func getControlMatrix() throws(CVError) -> Mat {
+  public func getControlMatrix() throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try self.getControlMatrix(into: &_out_result)
     return _out_result
@@ -223,11 +223,11 @@ internal import CLegoCV
   /// control matrix (B) (not used if there is no control)
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::controlMatrix`
-  public func getControlMatrix(into result: inout Mat) throws(CVError) {
+  public func getControlMatrix(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_controlMatrix_get(_instance, _result))
     }
   }
@@ -235,11 +235,11 @@ internal import CLegoCV
   /// control matrix (B) (not used if there is no control)
   ///
   /// C++: `cv::KalmanFilter::controlMatrix`
-  public func setControlMatrix(_ value: Mat) throws(CVError) {
+  public func setControlMatrix(_ value: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try value.withArgumentHandle("KalmanFilter.controlMatrix", keeping: .writing) { _arg_value throws(CVError) in
+    try value.withArgumentHandle("KalmanFilter.controlMatrix", keeping: .writing) { _arg_value throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_controlMatrix_set(_instance, _arg_value))
     }
   }
@@ -247,7 +247,7 @@ internal import CLegoCV
   /// measurement matrix (H)
   ///
   /// C++: `cv::KalmanFilter::measurementMatrix`
-  public func getMeasurementMatrix() throws(CVError) -> Mat {
+  public func getMeasurementMatrix() throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try self.getMeasurementMatrix(into: &_out_result)
     return _out_result
@@ -256,11 +256,11 @@ internal import CLegoCV
   /// measurement matrix (H)
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::measurementMatrix`
-  public func getMeasurementMatrix(into result: inout Mat) throws(CVError) {
+  public func getMeasurementMatrix(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_measurementMatrix_get(_instance, _result))
     }
   }
@@ -268,11 +268,11 @@ internal import CLegoCV
   /// measurement matrix (H)
   ///
   /// C++: `cv::KalmanFilter::measurementMatrix`
-  public func setMeasurementMatrix(_ value: Mat) throws(CVError) {
+  public func setMeasurementMatrix(_ value: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try value.withArgumentHandle("KalmanFilter.measurementMatrix", keeping: .writing) { _arg_value throws(CVError) in
+    try value.withArgumentHandle("KalmanFilter.measurementMatrix", keeping: .writing) { _arg_value throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_measurementMatrix_set(_instance, _arg_value))
     }
   }
@@ -280,7 +280,7 @@ internal import CLegoCV
   /// process noise covariance matrix (Q)
   ///
   /// C++: `cv::KalmanFilter::processNoiseCov`
-  public func getProcessNoiseCov() throws(CVError) -> Mat {
+  public func getProcessNoiseCov() throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try self.getProcessNoiseCov(into: &_out_result)
     return _out_result
@@ -289,11 +289,11 @@ internal import CLegoCV
   /// process noise covariance matrix (Q)
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::processNoiseCov`
-  public func getProcessNoiseCov(into result: inout Mat) throws(CVError) {
+  public func getProcessNoiseCov(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_processNoiseCov_get(_instance, _result))
     }
   }
@@ -301,11 +301,11 @@ internal import CLegoCV
   /// process noise covariance matrix (Q)
   ///
   /// C++: `cv::KalmanFilter::processNoiseCov`
-  public func setProcessNoiseCov(_ value: Mat) throws(CVError) {
+  public func setProcessNoiseCov(_ value: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try value.withArgumentHandle("KalmanFilter.processNoiseCov", keeping: .writing) { _arg_value throws(CVError) in
+    try value.withArgumentHandle("KalmanFilter.processNoiseCov", keeping: .writing) { _arg_value throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_processNoiseCov_set(_instance, _arg_value))
     }
   }
@@ -313,7 +313,7 @@ internal import CLegoCV
   /// measurement noise covariance matrix (R)
   ///
   /// C++: `cv::KalmanFilter::measurementNoiseCov`
-  public func getMeasurementNoiseCov() throws(CVError) -> Mat {
+  public func getMeasurementNoiseCov() throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try self.getMeasurementNoiseCov(into: &_out_result)
     return _out_result
@@ -322,11 +322,11 @@ internal import CLegoCV
   /// measurement noise covariance matrix (R)
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::measurementNoiseCov`
-  public func getMeasurementNoiseCov(into result: inout Mat) throws(CVError) {
+  public func getMeasurementNoiseCov(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_measurementNoiseCov_get(_instance, _result))
     }
   }
@@ -334,11 +334,11 @@ internal import CLegoCV
   /// measurement noise covariance matrix (R)
   ///
   /// C++: `cv::KalmanFilter::measurementNoiseCov`
-  public func setMeasurementNoiseCov(_ value: Mat) throws(CVError) {
+  public func setMeasurementNoiseCov(_ value: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try value.withArgumentHandle("KalmanFilter.measurementNoiseCov", keeping: .writing) { _arg_value throws(CVError) in
+    try value.withArgumentHandle("KalmanFilter.measurementNoiseCov", keeping: .writing) { _arg_value throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_measurementNoiseCov_set(_instance, _arg_value))
     }
   }
@@ -346,7 +346,7 @@ internal import CLegoCV
   /// priori error estimate covariance matrix (P'(k)): P'(k)=A*P(k-1)*At + Q)
   ///
   /// C++: `cv::KalmanFilter::errorCovPre`
-  public func getErrorCovPre() throws(CVError) -> Mat {
+  public func getErrorCovPre() throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try self.getErrorCovPre(into: &_out_result)
     return _out_result
@@ -355,11 +355,11 @@ internal import CLegoCV
   /// priori error estimate covariance matrix (P'(k)): P'(k)=A*P(k-1)*At + Q)
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::errorCovPre`
-  public func getErrorCovPre(into result: inout Mat) throws(CVError) {
+  public func getErrorCovPre(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_errorCovPre_get(_instance, _result))
     }
   }
@@ -367,11 +367,11 @@ internal import CLegoCV
   /// priori error estimate covariance matrix (P'(k)): P'(k)=A*P(k-1)*At + Q)
   ///
   /// C++: `cv::KalmanFilter::errorCovPre`
-  public func setErrorCovPre(_ value: Mat) throws(CVError) {
+  public func setErrorCovPre(_ value: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try value.withArgumentHandle("KalmanFilter.errorCovPre", keeping: .writing) { _arg_value throws(CVError) in
+    try value.withArgumentHandle("KalmanFilter.errorCovPre", keeping: .writing) { _arg_value throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_errorCovPre_set(_instance, _arg_value))
     }
   }
@@ -379,7 +379,7 @@ internal import CLegoCV
   /// Kalman gain matrix (K(k)): K(k)=P'(k)*Ht*inv(H*P'(k)*Ht+R)
   ///
   /// C++: `cv::KalmanFilter::gain`
-  public func getGain() throws(CVError) -> Mat {
+  public func getGain() throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try self.getGain(into: &_out_result)
     return _out_result
@@ -388,11 +388,11 @@ internal import CLegoCV
   /// Kalman gain matrix (K(k)): K(k)=P'(k)*Ht*inv(H*P'(k)*Ht+R)
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::gain`
-  public func getGain(into result: inout Mat) throws(CVError) {
+  public func getGain(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_gain_get(_instance, _result))
     }
   }
@@ -400,11 +400,11 @@ internal import CLegoCV
   /// Kalman gain matrix (K(k)): K(k)=P'(k)*Ht*inv(H*P'(k)*Ht+R)
   ///
   /// C++: `cv::KalmanFilter::gain`
-  public func setGain(_ value: Mat) throws(CVError) {
+  public func setGain(_ value: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try value.withArgumentHandle("KalmanFilter.gain", keeping: .writing) { _arg_value throws(CVError) in
+    try value.withArgumentHandle("KalmanFilter.gain", keeping: .writing) { _arg_value throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_gain_set(_instance, _arg_value))
     }
   }
@@ -412,7 +412,7 @@ internal import CLegoCV
   /// posteriori error estimate covariance matrix (P(k)): P(k)=(I-K(k)*H)*P'(k)
   ///
   /// C++: `cv::KalmanFilter::errorCovPost`
-  public func getErrorCovPost() throws(CVError) -> Mat {
+  public func getErrorCovPost() throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try self.getErrorCovPost(into: &_out_result)
     return _out_result
@@ -421,11 +421,11 @@ internal import CLegoCV
   /// posteriori error estimate covariance matrix (P(k)): P(k)=(I-K(k)*H)*P'(k)
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::errorCovPost`
-  public func getErrorCovPost(into result: inout Mat) throws(CVError) {
+  public func getErrorCovPost(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_errorCovPost_get(_instance, _result))
     }
   }
@@ -433,11 +433,11 @@ internal import CLegoCV
   /// posteriori error estimate covariance matrix (P(k)): P(k)=(I-K(k)*H)*P'(k)
   ///
   /// C++: `cv::KalmanFilter::errorCovPost`
-  public func setErrorCovPost(_ value: Mat) throws(CVError) {
+  public func setErrorCovPost(_ value: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try value.withArgumentHandle("KalmanFilter.errorCovPost", keeping: .writing) { _arg_value throws(CVError) in
+    try value.withArgumentHandle("KalmanFilter.errorCovPost", keeping: .writing) { _arg_value throws(OpenCVError) in
       try unsafe check(lcv_video_KalmanFilter_errorCovPost_set(_instance, _arg_value))
     }
   }
@@ -456,13 +456,13 @@ internal import CLegoCV
   ///   - I0: first 8-bit single-channel input image.
   ///   - I1: second input image of the same size and the same type as prev.
   ///   - flow: computed flow image that has the same size as prev and type CV_32FC2.
-  public func calc(_ I0: Mat, I1: Mat, flow: inout Mat) throws(CVError) {
+  public func calc(_ I0: Mat, I1: Mat, flow: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try I0.withArgumentHandle("DenseOpticalFlow.calc", keeping: .no) { _arg_I0 throws(CVError) in
-      try I1.withArgumentHandle("DenseOpticalFlow.calc", keeping: .no) { _arg_I1 throws(CVError) in
-        try flow.withMutableHandle { _arg_flow throws(CVError) in
+    try I0.withArgumentHandle("DenseOpticalFlow.calc", keeping: .no) { _arg_I0 throws(OpenCVError) in
+      try I1.withArgumentHandle("DenseOpticalFlow.calc", keeping: .no) { _arg_I1 throws(OpenCVError) in
+        try flow.withMutableHandle { _arg_flow throws(OpenCVError) in
           try unsafe check(lcv_video_DenseOpticalFlow_calc(_instance, _arg_I0, _arg_I1, _arg_flow))
         }
       }
@@ -472,7 +472,7 @@ internal import CLegoCV
   /// Releases all inner buffers.
   ///
   /// C++: `cv::DenseOpticalFlow::collectGarbage`
-  public func collectGarbage() throws(CVError) {
+  public func collectGarbage() throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -500,7 +500,7 @@ internal import CLegoCV
     nextImg: Mat,
     prevPts: Mat,
     nextPts: inout Mat
-  ) throws(CVError) -> (status: Mat, err: Mat) {
+  ) throws(OpenCVError) -> (status: Mat, err: Mat) {
     var _out_status = Mat()
     var _out_err = Mat()
     try self.calc(prevImg, nextImg: nextImg, prevPts: prevPts, nextPts: &nextPts, into: &_out_status, err: &_out_err)
@@ -517,16 +517,16 @@ internal import CLegoCV
     nextPts: inout Mat,
     into status: inout Mat,
     err: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try prevImg.withArgumentHandle("SparseOpticalFlow.calc", keeping: .no) { _arg_prevImg throws(CVError) in
-      try nextImg.withArgumentHandle("SparseOpticalFlow.calc", keeping: .no) { _arg_nextImg throws(CVError) in
-        try prevPts.withArgumentHandle("SparseOpticalFlow.calc", keeping: .no) { _arg_prevPts throws(CVError) in
-          try nextPts.withMutableHandle { _arg_nextPts throws(CVError) in
-            try status.withOutputHandle { _arg_status throws(CVError) in
-              try err.withOutputHandle { _arg_err throws(CVError) in
+    try prevImg.withArgumentHandle("SparseOpticalFlow.calc", keeping: .no) { _arg_prevImg throws(OpenCVError) in
+      try nextImg.withArgumentHandle("SparseOpticalFlow.calc", keeping: .no) { _arg_nextImg throws(OpenCVError) in
+        try prevPts.withArgumentHandle("SparseOpticalFlow.calc", keeping: .no) { _arg_prevPts throws(OpenCVError) in
+          try nextPts.withMutableHandle { _arg_nextPts throws(OpenCVError) in
+            try status.withOutputHandle { _arg_status throws(OpenCVError) in
+              try err.withZeroedHandle { _arg_err throws(OpenCVError) in
                 try unsafe check(lcv_video_SparseOpticalFlow_calc(_instance, _arg_prevImg, _arg_nextImg, _arg_prevPts, _arg_nextPts, _arg_status, _arg_err))
               }
             }
@@ -543,7 +543,7 @@ internal import CLegoCV
 @safe public final class FarnebackOpticalFlow: DenseOpticalFlow {
 
   /// C++: `cv::FarnebackOpticalFlow::getNumLevels`
-  public func getNumLevels() throws(CVError) -> Int {
+  public func getNumLevels() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -553,7 +553,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FarnebackOpticalFlow::setNumLevels`
-  public func setNumLevels(_ numLevels: Int) throws(CVError) {
+  public func setNumLevels(_ numLevels: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -562,7 +562,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FarnebackOpticalFlow::getPyrScale`
-  public func getPyrScale() throws(CVError) -> Double {
+  public func getPyrScale() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -572,7 +572,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FarnebackOpticalFlow::setPyrScale`
-  public func setPyrScale(_ pyrScale: Double) throws(CVError) {
+  public func setPyrScale(_ pyrScale: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -580,7 +580,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FarnebackOpticalFlow::getFastPyramids`
-  public func getFastPyramids() throws(CVError) -> Bool {
+  public func getFastPyramids() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -590,7 +590,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FarnebackOpticalFlow::setFastPyramids`
-  public func setFastPyramids(_ fastPyramids: Bool) throws(CVError) {
+  public func setFastPyramids(_ fastPyramids: Bool) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -598,7 +598,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FarnebackOpticalFlow::getWinSize`
-  public func getWinSize() throws(CVError) -> Int {
+  public func getWinSize() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -608,7 +608,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FarnebackOpticalFlow::setWinSize`
-  public func setWinSize(_ winSize: Int) throws(CVError) {
+  public func setWinSize(_ winSize: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -617,7 +617,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FarnebackOpticalFlow::getNumIters`
-  public func getNumIters() throws(CVError) -> Int {
+  public func getNumIters() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -627,7 +627,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FarnebackOpticalFlow::setNumIters`
-  public func setNumIters(_ numIters: Int) throws(CVError) {
+  public func setNumIters(_ numIters: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -636,7 +636,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FarnebackOpticalFlow::getPolyN`
-  public func getPolyN() throws(CVError) -> Int {
+  public func getPolyN() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -646,7 +646,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FarnebackOpticalFlow::setPolyN`
-  public func setPolyN(_ polyN: Int) throws(CVError) {
+  public func setPolyN(_ polyN: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -655,7 +655,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FarnebackOpticalFlow::getPolySigma`
-  public func getPolySigma() throws(CVError) -> Double {
+  public func getPolySigma() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -665,7 +665,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FarnebackOpticalFlow::setPolySigma`
-  public func setPolySigma(_ polySigma: Double) throws(CVError) {
+  public func setPolySigma(_ polySigma: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -673,7 +673,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FarnebackOpticalFlow::getFlags`
-  public func getFlags() throws(CVError) -> OpticalFlowFlags {
+  public func getFlags() throws(OpenCVError) -> OpticalFlowFlags {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -683,7 +683,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FarnebackOpticalFlow::setFlags`
-  public func setFlags(_ flags: OpticalFlowFlags) throws(CVError) {
+  public func setFlags(_ flags: OpticalFlowFlags) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -701,7 +701,7 @@ internal import CLegoCV
     polyN: Int = 5,
     polySigma: Double = 1.1,
     flags: OpticalFlowFlags = []
-  ) throws(CVError) -> FarnebackOpticalFlow {
+  ) throws(OpenCVError) -> FarnebackOpticalFlow {
     let _arg_numLevels = try numLevels.c
     let _arg_winSize = try winSize.c
     let _arg_numIters = try numIters.c

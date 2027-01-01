@@ -43,7 +43,7 @@ extension CV {
     iterations: Int = 1,
     borderType: BorderTypes = .constant,
     borderValue: Scalar? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.morphologyEx(src, op: op, kernel: kernel, anchor: anchor, iterations: iterations, borderType: borderType, borderValue: borderValue, into: &_out_dst)
     return _out_dst
@@ -61,7 +61,7 @@ extension CV {
     borderType: BorderTypes = .constant,
     borderValue: Scalar? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_op = try op.c
@@ -69,9 +69,9 @@ extension CV {
     let _arg_iterations = try iterations.c
     let _arg_borderType = try borderType.c
     let _arg_borderValue = try unsafe _arena.lower(optional: borderValue)
-    try src.withHandle { _arg_src throws(CVError) in
-      try kernel.withHandle { _arg_kernel throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try kernel.withHandle { _arg_kernel throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_morphologyEx(_arg_src, _arg_dst, _arg_op, _arg_kernel, _arg_anchor, _arg_iterations, _arg_borderType, _arg_borderValue))
         }
       }
@@ -119,7 +119,7 @@ extension CV {
     fx: Double = 0,
     fy: Double = 0,
     interpolation: InterpolationFlags = .linear
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.resize(src, dsize: dsize, fx: fx, fy: fy, interpolation: interpolation, into: &_out_dst)
     return _out_dst
@@ -135,11 +135,11 @@ extension CV {
     fy: Double = 0,
     interpolation: InterpolationFlags = .linear,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_dsize = try dsize.c
     let _arg_interpolation = try interpolation.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_resize(_arg_src, _arg_dst, _arg_dsize, fx, fy, _arg_interpolation))
       }
     }
@@ -161,6 +161,7 @@ extension CV {
   ///
   /// See also: warpPerspective, resize, remap, getRectSubPix, transform
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::warpAffine`
   ///
   /// - Parameters:
@@ -180,7 +181,7 @@ extension CV {
     borderMode: BorderTypes = .constant,
     borderValue: Scalar = Scalar(),
     hint: AlgorithmHint = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.warpAffine(src, M: M, dsize: dsize, flags: flags, borderMode: borderMode, borderValue: borderValue, hint: hint, into: &_out_dst)
     return _out_dst
@@ -188,6 +189,7 @@ extension CV {
 
   /// Applies an affine transformation to an image.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::warpAffine`
   public static func warpAffine(
     _ src: Mat,
@@ -198,15 +200,15 @@ extension CV {
     borderValue: Scalar = Scalar(),
     hint: AlgorithmHint = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_dsize = try dsize.c
     let _arg_flags = try flags.c
     let _arg_borderMode = try borderMode.c
     let _arg_borderValue = try borderValue.c
     let _arg_hint = try hint.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try M.withHandle { _arg_M throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try M.withHandle { _arg_M throws(OpenCVError) in
+        try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_warpAffine(_arg_src, _arg_dst, _arg_M, _arg_dsize, _arg_flags, _arg_borderMode, _arg_borderValue, _arg_hint))
         }
       }
@@ -229,6 +231,7 @@ extension CV {
   ///
   /// See also: warpAffine, resize, remap, getRectSubPix, perspectiveTransform
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::warpPerspective`
   ///
   /// - Parameters:
@@ -248,7 +251,7 @@ extension CV {
     borderMode: BorderTypes = .constant,
     borderValue: Scalar = Scalar(),
     hint: AlgorithmHint = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.warpPerspective(src, M: M, dsize: dsize, flags: flags, borderMode: borderMode, borderValue: borderValue, hint: hint, into: &_out_dst)
     return _out_dst
@@ -256,6 +259,7 @@ extension CV {
 
   /// Applies a perspective transformation to an image.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::warpPerspective`
   public static func warpPerspective(
     _ src: Mat,
@@ -266,15 +270,15 @@ extension CV {
     borderValue: Scalar = Scalar(),
     hint: AlgorithmHint = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_dsize = try dsize.c
     let _arg_flags = try flags.c
     let _arg_borderMode = try borderMode.c
     let _arg_borderValue = try borderValue.c
     let _arg_hint = try hint.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try M.withHandle { _arg_M throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try M.withHandle { _arg_M throws(OpenCVError) in
+        try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_warpPerspective(_arg_src, _arg_dst, _arg_M, _arg_dsize, _arg_flags, _arg_borderMode, _arg_borderValue, _arg_hint))
         }
       }
@@ -312,6 +316,7 @@ extension CV {
   /// Note:
   /// Due to current implementation limitations the size of an input and output images should be less than 32767x32767.
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::remap`
   ///
   /// - Parameters:
@@ -331,7 +336,7 @@ extension CV {
     borderMode: BorderTypes = .constant,
     borderValue: Scalar = Scalar(),
     hint: AlgorithmHint = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.remap(src, map1: map1, map2: map2, interpolation: interpolation, borderMode: borderMode, borderValue: borderValue, hint: hint, into: &_out_dst)
     return _out_dst
@@ -339,6 +344,7 @@ extension CV {
 
   /// Applies a generic geometrical transformation to an image.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::remap`
   public static func remap(
     _ src: Mat,
@@ -349,15 +355,15 @@ extension CV {
     borderValue: Scalar = Scalar(),
     hint: AlgorithmHint = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_interpolation = try interpolation.c
     let _arg_borderMode = try borderMode.c
     let _arg_borderValue = try borderValue.c
     let _arg_hint = try hint.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try map1.withHandle { _arg_map1 throws(CVError) in
-        try map2.withHandle { _arg_map2 throws(CVError) in
-          try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try map1.withHandle { _arg_map1 throws(OpenCVError) in
+        try map2.withHandle { _arg_map2 throws(OpenCVError) in
+          try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_imgproc_remap(_arg_src, _arg_dst, _arg_map1, _arg_map2, _arg_interpolation, _arg_borderMode, _arg_borderValue, _arg_hint))
           }
         }
@@ -400,7 +406,7 @@ extension CV {
     _ map2: Mat,
     dstmap1type: MatType,
     nninterpolation: Bool = false
-  ) throws(CVError) -> (dstmap1: Mat, dstmap2: Mat) {
+  ) throws(OpenCVError) -> (dstmap1: Mat, dstmap2: Mat) {
     var _out_dstmap1 = Mat()
     var _out_dstmap2 = Mat()
     try Self.convertMaps(map1, map2, dstmap1type: dstmap1type, nninterpolation: nninterpolation, into: &_out_dstmap1, dstmap2: &_out_dstmap2)
@@ -417,12 +423,12 @@ extension CV {
     nninterpolation: Bool = false,
     into dstmap1: inout Mat,
     dstmap2: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_dstmap1type = try dstmap1type.c
-    try map1.withHandle { _arg_map1 throws(CVError) in
-      try map2.withHandle { _arg_map2 throws(CVError) in
-        try dstmap1.withOutputHandle { _arg_dstmap1 throws(CVError) in
-          try dstmap2.withOutputHandle { _arg_dstmap2 throws(CVError) in
+    try map1.withHandle { _arg_map1 throws(OpenCVError) in
+      try map2.withHandle { _arg_map2 throws(OpenCVError) in
+        try dstmap1.withOutputHandle { _arg_dstmap1 throws(OpenCVError) in
+          try dstmap2.withOutputHandle { _arg_dstmap2 throws(OpenCVError) in
             try unsafe check(lcv_imgproc_convertMaps(_arg_map1, _arg_map2, _arg_dstmap1, _arg_dstmap2, _arg_dstmap1type, nninterpolation))
           }
         }
@@ -464,7 +470,7 @@ extension CV {
     cameraMatrix: Mat,
     distCoeffs: Mat,
     newCameraMatrix: Mat? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.undistort(src, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, newCameraMatrix: newCameraMatrix, into: &_out_dst)
     return _out_dst
@@ -479,12 +485,12 @@ extension CV {
     distCoeffs: Mat,
     newCameraMatrix: Mat? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
-        try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
-          try newCameraMatrix.withHandle { _arg_newCameraMatrix throws(CVError) in
-            try dst.withOutputHandle { _arg_dst throws(CVError) in
+  ) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+        try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+          try newCameraMatrix.withHandle { _arg_newCameraMatrix throws(OpenCVError) in
+            try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
               try unsafe check(lcv_imgproc_undistort(_arg_src, _arg_dst, _arg_cameraMatrix, _arg_distCoeffs, _arg_newCameraMatrix))
             }
           }
@@ -565,7 +571,7 @@ extension CV {
     newCameraMatrix: Mat,
     size: Size,
     m1type: MatType
-  ) throws(CVError) -> (map1: Mat, map2: Mat) {
+  ) throws(OpenCVError) -> (map1: Mat, map2: Mat) {
     var _out_map1 = Mat()
     var _out_map2 = Mat()
     try Self.initUndistortRectifyMap(cameraMatrix, distCoeffs: distCoeffs, R: R, newCameraMatrix: newCameraMatrix, size: size, m1type: m1type, into: &_out_map1, map2: &_out_map2)
@@ -584,15 +590,15 @@ extension CV {
     m1type: MatType,
     into map1: inout Mat,
     map2: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_size = try size.c
     let _arg_m1type = try m1type.c
-    try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
-      try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
-        try R.withHandle { _arg_R throws(CVError) in
-          try newCameraMatrix.withHandle { _arg_newCameraMatrix throws(CVError) in
-            try map1.withOutputHandle { _arg_map1 throws(CVError) in
-              try map2.withOutputHandle { _arg_map2 throws(CVError) in
+    try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+      try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+        try R.withHandle { _arg_R throws(OpenCVError) in
+          try newCameraMatrix.withHandle { _arg_newCameraMatrix throws(OpenCVError) in
+            try map1.withOutputHandle { _arg_map1 throws(OpenCVError) in
+              try map2.withOutputHandle { _arg_map2 throws(OpenCVError) in
                 try unsafe check(lcv_imgproc_initUndistortRectifyMap(_arg_cameraMatrix, _arg_distCoeffs, _arg_R, _arg_newCameraMatrix, _arg_size, _arg_m1type, _arg_map1, _arg_map2))
               }
             }
@@ -675,7 +681,7 @@ extension CV {
     newCameraMatrix: Mat,
     size: Size,
     m1type: MatType
-  ) throws(CVError) -> (map1: Mat, map2: Mat) {
+  ) throws(OpenCVError) -> (map1: Mat, map2: Mat) {
     var _out_map1 = Mat()
     var _out_map2 = Mat()
     try Self.initInverseRectificationMap(cameraMatrix, distCoeffs: distCoeffs, R: R, newCameraMatrix: newCameraMatrix, size: size, m1type: m1type, into: &_out_map1, map2: &_out_map2)
@@ -695,15 +701,15 @@ extension CV {
     m1type: MatType,
     into map1: inout Mat,
     map2: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_size = try size.c
     let _arg_m1type = try m1type.c
-    try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
-      try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
-        try R.withHandle { _arg_R throws(CVError) in
-          try newCameraMatrix.withHandle { _arg_newCameraMatrix throws(CVError) in
-            try map1.withOutputHandle { _arg_map1 throws(CVError) in
-              try map2.withOutputHandle { _arg_map2 throws(CVError) in
+    try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+      try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+        try R.withHandle { _arg_R throws(OpenCVError) in
+          try newCameraMatrix.withHandle { _arg_newCameraMatrix throws(OpenCVError) in
+            try map1.withOutputHandle { _arg_map1 throws(OpenCVError) in
+              try map2.withOutputHandle { _arg_map2 throws(OpenCVError) in
                 try unsafe check(lcv_imgproc_initInverseRectificationMap(_arg_cameraMatrix, _arg_distCoeffs, _arg_R, _arg_newCameraMatrix, _arg_size, _arg_m1type, _arg_map1, _arg_map2))
               }
             }
@@ -743,7 +749,7 @@ extension CV {
     patchSize: Size,
     center: Point2f,
     patchType: Mat.Depth? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_patch = Mat()
     try Self.getRectSubPix(image, patchSize: patchSize, center: center, patchType: patchType, into: &_out_patch)
     return _out_patch
@@ -758,12 +764,12 @@ extension CV {
     center: Point2f,
     patchType: Mat.Depth? = nil,
     into patch: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_patchSize = try patchSize.c
     let _arg_center = try center.c
     let _arg_patchType = patchType.c
-    try image.withHandle { _arg_image throws(CVError) in
-      try patch.withOutputHandle { _arg_patch throws(CVError) in
+    try image.withHandle { _arg_image throws(OpenCVError) in
+      try patch.withOutputHandle { _arg_patch throws(OpenCVError) in
         try unsafe check(lcv_imgproc_getRectSubPix(_arg_image, _arg_patchSize, _arg_center, _arg_patch, _arg_patchType))
       }
     }
@@ -844,6 +850,7 @@ extension CV {
   ///
   /// See also: cv::remap
   ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::warpPolar`
   ///
   /// - Parameters:
@@ -858,8 +865,8 @@ extension CV {
     dsize: Size,
     center: Point2f,
     maxRadius: Double,
-    flags: Int
-  ) throws(CVError) -> Mat {
+    flags: InterpolationFlags
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.warpPolar(src, dsize: dsize, center: center, maxRadius: maxRadius, flags: flags, into: &_out_dst)
     return _out_dst
@@ -867,20 +874,21 @@ extension CV {
 
   /// Remaps an image to polar or semilog-polar coordinates space
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::warpPolar`
   public static func warpPolar(
     _ src: Mat,
     dsize: Size,
     center: Point2f,
     maxRadius: Double,
-    flags: Int,
+    flags: InterpolationFlags,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_dsize = try dsize.c
     let _arg_center = try center.c
     let _arg_flags = try flags.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_warpPolar(_arg_src, _arg_dst, _arg_dsize, _arg_center, maxRadius, _arg_flags))
       }
     }

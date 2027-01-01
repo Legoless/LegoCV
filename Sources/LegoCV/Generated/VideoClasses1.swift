@@ -27,7 +27,7 @@ internal import CLegoCV
   ///   - image: Next video frame.
   ///   - learningRate: The value between 0 and 1 that indicates how fast the background model is learnt. Negative parameter value makes the algorithm to use some automatically chosen learning rate. 0 means that the background model is not updated at all, 1 means that the background model is completely reinitialized from the last frame.
   /// - Returns: The output foreground mask as an 8-bit binary image.
-  public func apply(_ image: Mat, learningRate: Double = -1) throws(CVError) -> Mat {
+  public func apply(_ image: Mat, learningRate: Double = -1) throws(OpenCVError) -> Mat {
     var _out_fgmask = Mat()
     try self.apply(image, learningRate: learningRate, into: &_out_fgmask)
     return _out_fgmask
@@ -36,12 +36,12 @@ internal import CLegoCV
   /// Computes a foreground mask.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::BackgroundSubtractor::apply`
-  public func apply(_ image: Mat, learningRate: Double = -1, into fgmask: inout Mat) throws(CVError) {
+  public func apply(_ image: Mat, learningRate: Double = -1, into fgmask: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try image.withArgumentHandle("BackgroundSubtractor.apply", keeping: .no) { _arg_image throws(CVError) in
-      try fgmask.withOutputHandle { _arg_fgmask throws(CVError) in
+    try image.withArgumentHandle("BackgroundSubtractor.apply", keeping: .no) { _arg_image throws(OpenCVError) in
+      try fgmask.withOutputHandle { _arg_fgmask throws(OpenCVError) in
         try unsafe check(lcv_video_BackgroundSubtractor_apply(_instance, _arg_image, _arg_fgmask, learningRate))
       }
     }
@@ -59,7 +59,7 @@ internal import CLegoCV
   ///   - knownForegroundMask: The mask for inputting already known foreground, allows model to ignore pixels.
   ///   - learningRate: The value between 0 and 1 that indicates how fast the background model is learnt. Negative parameter value makes the algorithm to use some automatically chosen learning rate. 0 means that the background model is not updated at all, 1 means that the background model is completely reinitialized from the last frame.
   /// - Returns: The output foreground mask as an 8-bit binary image.
-  public func apply(_ image: Mat, knownForegroundMask: Mat, learningRate: Double = -1) throws(CVError) -> Mat {
+  public func apply(_ image: Mat, knownForegroundMask: Mat, learningRate: Double = -1) throws(OpenCVError) -> Mat {
     var _out_fgmask = Mat()
     try self.apply(image, knownForegroundMask: knownForegroundMask, learningRate: learningRate, into: &_out_fgmask)
     return _out_fgmask
@@ -73,13 +73,13 @@ internal import CLegoCV
     knownForegroundMask: Mat,
     learningRate: Double = -1,
     into fgmask: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try image.withArgumentHandle("BackgroundSubtractor.apply", keeping: .no) { _arg_image throws(CVError) in
-      try knownForegroundMask.withArgumentHandle("BackgroundSubtractor.apply", keeping: .no) { _arg_knownForegroundMask throws(CVError) in
-        try fgmask.withOutputHandle { _arg_fgmask throws(CVError) in
+    try image.withArgumentHandle("BackgroundSubtractor.apply", keeping: .no) { _arg_image throws(OpenCVError) in
+      try knownForegroundMask.withArgumentHandle("BackgroundSubtractor.apply", keeping: .no) { _arg_knownForegroundMask throws(OpenCVError) in
+        try fgmask.withOutputHandle { _arg_fgmask throws(OpenCVError) in
           try unsafe check(lcv_video_BackgroundSubtractor_apply_2(_instance, _arg_image, _arg_knownForegroundMask, _arg_fgmask, learningRate))
         }
       }
@@ -93,7 +93,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::BackgroundSubtractor::getBackgroundImage`
   /// - Returns: The output background image.
-  public func getBackgroundImage() throws(CVError) -> Mat {
+  public func getBackgroundImage() throws(OpenCVError) -> Mat {
     var _out_backgroundImage = Mat()
     try self.getBackgroundImage(into: &_out_backgroundImage)
     return _out_backgroundImage
@@ -102,11 +102,11 @@ internal import CLegoCV
   /// Computes a background image.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::BackgroundSubtractor::getBackgroundImage`
-  public func getBackgroundImage(into backgroundImage: inout Mat) throws(CVError) {
+  public func getBackgroundImage(into backgroundImage: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try backgroundImage.withOutputHandle { _arg_backgroundImage throws(CVError) in
+    try backgroundImage.withOutputHandle { _arg_backgroundImage throws(OpenCVError) in
       try unsafe check(lcv_video_BackgroundSubtractor_getBackgroundImage(_instance, _arg_backgroundImage))
     }
   }
@@ -123,7 +123,7 @@ internal import CLegoCV
   /// Returns the number of last frames that affect the background model
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::getHistory`
-  public func getHistory() throws(CVError) -> Int {
+  public func getHistory() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -135,7 +135,7 @@ internal import CLegoCV
   /// Sets the number of last frames that affect the background model
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::setHistory`
-  public func setHistory(_ history: Int) throws(CVError) {
+  public func setHistory(_ history: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -146,7 +146,7 @@ internal import CLegoCV
   /// Returns the number of gaussian components in the background model
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::getNMixtures`
-  public func getNMixtures() throws(CVError) -> Int {
+  public func getNMixtures() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -160,7 +160,7 @@ internal import CLegoCV
   ///   The model needs to be reinitialized to reserve memory.
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::setNMixtures`
-  public func setNMixtures(_ nmixtures: Int) throws(CVError) {
+  public func setNMixtures(_ nmixtures: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -175,7 +175,7 @@ internal import CLegoCV
   ///   parameter in the paper.
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::getBackgroundRatio`
-  public func getBackgroundRatio() throws(CVError) -> Double {
+  public func getBackgroundRatio() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -187,7 +187,7 @@ internal import CLegoCV
   /// Sets the "background ratio" parameter of the algorithm
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::setBackgroundRatio`
-  public func setBackgroundRatio(_ ratio: Double) throws(CVError) {
+  public func setBackgroundRatio(_ ratio: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -200,7 +200,7 @@ internal import CLegoCV
   ///   the background model or not. Related to Cthr from the paper.
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::getVarThreshold`
-  public func getVarThreshold() throws(CVError) -> Double {
+  public func getVarThreshold() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -212,7 +212,7 @@ internal import CLegoCV
   /// Sets the variance threshold for the pixel-model match
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::setVarThreshold`
-  public func setVarThreshold(_ varThreshold: Double) throws(CVError) {
+  public func setVarThreshold(_ varThreshold: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -228,7 +228,7 @@ internal import CLegoCV
   ///   they can grow too large.
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::getVarThresholdGen`
-  public func getVarThresholdGen() throws(CVError) -> Double {
+  public func getVarThresholdGen() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -240,7 +240,7 @@ internal import CLegoCV
   /// Sets the variance threshold for the pixel-model match used for new mixture component generation
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::setVarThresholdGen`
-  public func setVarThresholdGen(_ varThresholdGen: Double) throws(CVError) {
+  public func setVarThresholdGen(_ varThresholdGen: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -250,7 +250,7 @@ internal import CLegoCV
   /// Returns the initial variance of each gaussian component
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::getVarInit`
-  public func getVarInit() throws(CVError) -> Double {
+  public func getVarInit() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -262,7 +262,7 @@ internal import CLegoCV
   /// Sets the initial variance of each gaussian component
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::setVarInit`
-  public func setVarInit(_ varInit: Double) throws(CVError) {
+  public func setVarInit(_ varInit: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -270,7 +270,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::BackgroundSubtractorMOG2::getVarMin`
-  public func getVarMin() throws(CVError) -> Double {
+  public func getVarMin() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -280,7 +280,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::BackgroundSubtractorMOG2::setVarMin`
-  public func setVarMin(_ varMin: Double) throws(CVError) {
+  public func setVarMin(_ varMin: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -288,7 +288,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::BackgroundSubtractorMOG2::getVarMax`
-  public func getVarMax() throws(CVError) -> Double {
+  public func getVarMax() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -298,7 +298,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::BackgroundSubtractorMOG2::setVarMax`
-  public func setVarMax(_ varMax: Double) throws(CVError) {
+  public func setVarMax(_ varMax: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -312,7 +312,7 @@ internal import CLegoCV
   ///   standard Stauffer&Grimson algorithm.
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::getComplexityReductionThreshold`
-  public func getComplexityReductionThreshold() throws(CVError) -> Double {
+  public func getComplexityReductionThreshold() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -324,7 +324,7 @@ internal import CLegoCV
   /// Sets the complexity reduction threshold
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::setComplexityReductionThreshold`
-  public func setComplexityReductionThreshold(_ ct: Double) throws(CVError) {
+  public func setComplexityReductionThreshold(_ ct: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -337,7 +337,7 @@ internal import CLegoCV
   ///   details.
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::getDetectShadows`
-  public func getDetectShadows() throws(CVError) -> Bool {
+  public func getDetectShadows() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -349,7 +349,7 @@ internal import CLegoCV
   /// Enables or disables shadow detection
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::setDetectShadows`
-  public func setDetectShadows(_ detectShadows: Bool) throws(CVError) {
+  public func setDetectShadows(_ detectShadows: Bool) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -362,7 +362,7 @@ internal import CLegoCV
   ///   in the mask always means background, 255 means foreground.
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::getShadowValue`
-  public func getShadowValue() throws(CVError) -> Int {
+  public func getShadowValue() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -374,7 +374,7 @@ internal import CLegoCV
   /// Sets the shadow value
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::setShadowValue`
-  public func setShadowValue(_ value: Int) throws(CVError) {
+  public func setShadowValue(_ value: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -390,7 +390,7 @@ internal import CLegoCV
   /// Detecting Moving Shadows...*, IEEE PAMI,2003.
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::getShadowThreshold`
-  public func getShadowThreshold() throws(CVError) -> Double {
+  public func getShadowThreshold() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -402,7 +402,7 @@ internal import CLegoCV
   /// Sets the shadow threshold
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::setShadowThreshold`
-  public func setShadowThreshold(_ threshold: Double) throws(CVError) {
+  public func setShadowThreshold(_ threshold: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -421,7 +421,7 @@ internal import CLegoCV
   /// Returns the number of last frames that affect the background model
   ///
   /// C++: `cv::BackgroundSubtractorKNN::getHistory`
-  public func getHistory() throws(CVError) -> Int {
+  public func getHistory() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -433,7 +433,7 @@ internal import CLegoCV
   /// Sets the number of last frames that affect the background model
   ///
   /// C++: `cv::BackgroundSubtractorKNN::setHistory`
-  public func setHistory(_ history: Int) throws(CVError) {
+  public func setHistory(_ history: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -444,7 +444,7 @@ internal import CLegoCV
   /// Returns the number of data samples in the background model
   ///
   /// C++: `cv::BackgroundSubtractorKNN::getNSamples`
-  public func getNSamples() throws(CVError) -> Int {
+  public func getNSamples() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -458,7 +458,7 @@ internal import CLegoCV
   ///   The model needs to be reinitialized to reserve memory.
   ///
   /// C++: `cv::BackgroundSubtractorKNN::setNSamples`
-  public func setNSamples(_ nN: Int) throws(CVError) {
+  public func setNSamples(_ nN: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -472,7 +472,7 @@ internal import CLegoCV
   ///   close to a data sample.
   ///
   /// C++: `cv::BackgroundSubtractorKNN::getDist2Threshold`
-  public func getDist2Threshold() throws(CVError) -> Double {
+  public func getDist2Threshold() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -484,7 +484,7 @@ internal import CLegoCV
   /// Sets the threshold on the squared distance
   ///
   /// C++: `cv::BackgroundSubtractorKNN::setDist2Threshold`
-  public func setDist2Threshold(_ dist2Threshold: Double) throws(CVError) {
+  public func setDist2Threshold(_ dist2Threshold: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -497,7 +497,7 @@ internal import CLegoCV
   ///   pixel is matching the kNN background model.
   ///
   /// C++: `cv::BackgroundSubtractorKNN::getkNNSamples`
-  public func getkNNSamples() throws(CVError) -> Int {
+  public func getkNNSamples() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -509,7 +509,7 @@ internal import CLegoCV
   /// Sets the k in the kNN. How many nearest neighbours need to match.
   ///
   /// C++: `cv::BackgroundSubtractorKNN::setkNNSamples`
-  public func setkNNSamples(_ nkNN: Int) throws(CVError) {
+  public func setkNNSamples(_ nkNN: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -523,7 +523,7 @@ internal import CLegoCV
   ///   details.
   ///
   /// C++: `cv::BackgroundSubtractorKNN::getDetectShadows`
-  public func getDetectShadows() throws(CVError) -> Bool {
+  public func getDetectShadows() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -535,7 +535,7 @@ internal import CLegoCV
   /// Enables or disables shadow detection
   ///
   /// C++: `cv::BackgroundSubtractorKNN::setDetectShadows`
-  public func setDetectShadows(_ detectShadows: Bool) throws(CVError) {
+  public func setDetectShadows(_ detectShadows: Bool) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -548,7 +548,7 @@ internal import CLegoCV
   ///   in the mask always means background, 255 means foreground.
   ///
   /// C++: `cv::BackgroundSubtractorKNN::getShadowValue`
-  public func getShadowValue() throws(CVError) -> Int {
+  public func getShadowValue() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -560,7 +560,7 @@ internal import CLegoCV
   /// Sets the shadow value
   ///
   /// C++: `cv::BackgroundSubtractorKNN::setShadowValue`
-  public func setShadowValue(_ value: Int) throws(CVError) {
+  public func setShadowValue(_ value: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -576,7 +576,7 @@ internal import CLegoCV
   /// Detecting Moving Shadows...*, IEEE PAMI,2003.
   ///
   /// C++: `cv::BackgroundSubtractorKNN::getShadowThreshold`
-  public func getShadowThreshold() throws(CVError) -> Double {
+  public func getShadowThreshold() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -588,7 +588,7 @@ internal import CLegoCV
   /// Sets the shadow threshold
   ///
   /// C++: `cv::BackgroundSubtractorKNN::setShadowThreshold`
-  public func setShadowThreshold(_ threshold: Double) throws(CVError) {
+  public func setShadowThreshold(_ threshold: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)

@@ -44,8 +44,8 @@ template <> struct Bridge<cv::UsacParams> {
     result.sampler = lcv::in<cv::SamplingMethod>(value.sampler);
     result.score = lcv::in<cv::ScoreMethod>(value.score);
     result.threshold = value.threshold;
-    result.final_polisher = lcv::in<cv::PolishingMethod>(value.final_polisher);
-    result.final_polisher_iterations = value.final_polisher_iterations;
+    result.final_polisher = lcv::in<cv::PolishingMethod>(value.finalPolisher);
+    result.final_polisher_iterations = value.finalPolisherIterations;
     return result;
   }
   static C out(Results &results, const cv::UsacParams &value) {
@@ -61,8 +61,8 @@ template <> struct Bridge<cv::UsacParams> {
     result.sampler = lcv::out<cv::SamplingMethod>(results, value.sampler);
     result.score = lcv::out<cv::ScoreMethod>(results, value.score);
     result.threshold = value.threshold;
-    result.final_polisher = lcv::out<cv::PolishingMethod>(results, value.final_polisher);
-    result.final_polisher_iterations = value.final_polisher_iterations;
+    result.finalPolisher = lcv::out<cv::PolishingMethod>(results, value.final_polisher);
+    result.finalPolisherIterations = value.final_polisher_iterations;
     return result;
   }
 };

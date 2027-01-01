@@ -72,6 +72,8 @@ def _input(t, v):
         return f"lcv::depth({v})"
     if t.kind == "mattype":
         return f"lcv::type({v})"
+    if t.kind == "list" and t.element.kind == "mattype":
+        return f"lcv::types({v})"
     if t.kind == "object":
         return f"lcv::ref<{t.cpp}>({v})"
     if t.kind == "pointer":
@@ -162,6 +164,8 @@ def bridge(model, module):
         lifetime = ""
         if cls.cpp == "cv::FileStorage":
             lifetime = ", lcv::StorageOwner"
+        if cls.cpp == "cv::ANNIndex":
+            lifetime = ", lcv::SearchDimension"
         if cls.keeps_alive:
             lifetime = ", lcv::NodeOwner"
         lines += [f"struct {cls.handle} : lcv::Counted{lifetime} {{",
@@ -279,6 +283,8 @@ def function(call):
     else:
         if source.name in ("cv.FileStorage.open", "cv.FileStorage.release", "cv.FileStorage.releaseAndGetString"):
             before.append("instance->invalidate();")
+        if source.name == "cv.FileStorage.endWriteStruct":
+            before.append("CV_Assert(instance->structures > 0);")
         name = f"lcv::ref<{owner.cpp}>(instance).{source.simple_name}"
     if call.initial_guess and source.name in ("cv.solvePnPRansac", "cv.fisheye.solvePnPRansac"):
         # solvePnPRansac calls create(3, 1, CV_64F) before reading the guess. Any other
@@ -298,6 +304,7 @@ def function(call):
         args = ["self.begin() + arg_index"]
     if source.name == "cv.batchDistance":
         # OpenCV asserts that nidx.needed() == (K > 0), even for a fresh empty Mat.
+        before.append("if (arg_K <= 0) arg_nidx->m.release();")
         args[4] = "(arg_K > 0 ? cv::_OutputArray(arg_nidx->m) : cv::_OutputArray())"
     if source.name == "cv.dnn.Layer.finalize":
         # Without the explicit array view C++ picks a deprecated vector overload.
@@ -321,6 +328,10 @@ def function(call):
             outputs.append(("result", _output(call.result, "returned"), False))
     body = before
     body.append(expression + ";")
+    if source.name == "cv.FileStorage.startWriteStruct":
+        body.append("++instance->structures;")
+    elif source.name == "cv.FileStorage.endWriteStruct":
+        body.append("--instance->structures;")
     conversion = any("results" in v for _, v, _ in outputs)
     if conversion:
         body.append("lcv::Results results;")
@@ -334,6 +345,8 @@ def function(call):
             body.append("static_cast<lcv::NodeOwner &>(*out_result) = *instance;")
         else:
             body.append("out_result->retain(*instance, instance->object);")
+    if source.name == "cv.ANNIndex.create":
+        body.append("out_result->dimension = arg_dim;")
     if conversion:
         body.append("results.commit();")
     for p, value, conditional in outputs:

@@ -186,4 +186,5 @@ void bindings(Fixtures &f) {
   generated::pointSlam(f);
   generated::geometryPose(f);
   generated::modules(f);
+  generated::rules(f);
 }

@@ -7,6 +7,8 @@ header text here.
 import re
 from dataclasses import dataclass, field
 
+from . import inventory
+
 # What OpenCV's own binding generators define (cmake/OpenCVBindingsPreprocessorDefinitions.cmake),
 # plus the few names that our build decides.
 _DEFINITIONS = {
@@ -26,6 +28,7 @@ class Argument:
     default: str       # C++ expression, "" when there is none
     mode: str          # "I", "O" or "IO"
     operand: bool = False   # "/AOS": an array or a scalar in the arithmetic functions
+    writable: bool = False  # a non-const reference, which can be an output that OpenCV did not mark
 
 
 @dataclass
@@ -91,6 +94,31 @@ class Enum:
     named_here: bool = False
 
 
+def _complete(parser_class):
+    """hdr_parser takes `CV_PROP_RW Scalar a = Scalar()` for an unmarked function, and drops it.
+    It does the same with the two getters of CharucoBoard that are marked CV_PROP."""
+
+    class Parser(parser_class):
+        def parse_arg(self, arg_str, argno):
+            type_, name, modifiers, argno = super().parse_arg(arg_str, argno)
+            if "/Ref" in modifiers and not re.match(r"\s*(?:CV_\w+\s+)*const\b|\s*InputArray", arg_str):
+                modifiers.append("/Writable")
+            return type_, name, modifiers, argno
+
+        def parse_func_decl(self, decl_str, mat="Mat", docstring=""):
+            declared, _, default = decl_str.partition("=")
+            if "CV_PROP" not in declared:
+                return super().parse_func_decl(decl_str, mat=mat, docstring=docstring)
+            if "(" in declared:
+                return super().parse_func_decl(decl_str.replace("CV_PROP", "CV_WRAP"), mat=mat, docstring=docstring)
+            type_, name, _, _ = self.parse_arg(declared.replace("CV_PROP_RW", "").replace("CV_PROP", ""), -1)
+            owner = self.block_stack[-1][self.CLASS_DECL]
+            owner[3].append([type_, name, default.strip(), ["/RW"] if "CV_PROP_RW" in declared else []])
+            return []
+
+    return Parser
+
+
 class Headers:
     """Every declaration of the requested modules."""
 
@@ -111,11 +139,12 @@ class Headers:
                            CV_VERSION_PATCH=revision, CV_VERSION_REVISION=revision,
                            OPENCV_ABI_COMPATIBILITY=int(major) * 100)
         definitions.update({k: v for k, v in self.macros.items() if k.startswith("CV_LOG_LEVEL_")})
-        definitions.update({f"HAVE_{m.upper()}": 1 for m in modules})
+        definitions.update({f"HAVE_OPENCV_{m.upper()}": 1 for m in modules})
+        parser_class = _complete(parser_module.CppHeaderParser)
         for module in modules:
             self.includes[module] = []
             for path, include in module_headers(source, module):
-                parser = parser_module.CppHeaderParser(preprocessor_definitions=dict(definitions))
+                parser = parser_class(preprocessor_definitions=dict(definitions))
                 declarations = parser.parse(str(path))
                 self.namespaces.update(parser.namespaces)
                 if declarations:
@@ -123,6 +152,7 @@ class Headers:
                 text = path.read_text(encoding="utf-8")
                 for declaration in declarations:
                     self._add(module, include, declaration, text)
+        inventory.check(source, modules, self.functions, self.classes)
         self._find_owners()
 
     def _add(self, module, header, declaration, text):
@@ -150,7 +180,8 @@ class Headers:
             arguments = []
             for type_, argument, default, modifiers in declaration[3]:
                 mode = "IO" if "/IO" in modifiers else "O" if "/O" in modifiers else "I"
-                arguments.append(Argument(type_, argument, default, mode, "/AOS" in modifiers))
+                arguments.append(Argument(type_, argument, default, mode, "/AOS" in modifiers,
+                                          "/Writable" in modifiers))
             self.functions.append(Function(
                 module, header, name, alias, declaration[1] or "", arguments, doc,
                 "/S" in flags, "/C" in flags, "/V" in flags,

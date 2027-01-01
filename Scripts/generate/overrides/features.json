@@ -1,7 +1,41 @@
 {
+  "checks": {
+    "cv.Feature2D.detect(image, keypoints, mask)": [
+      "lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size == lcv::mat(arg_image).size"
+    ],
+    "cv.Feature2D.detect(images, keypoints, masks)": ["lcv::sizesFit(value_masks, value_images)"],
+    "cv.Feature2D.detectAndCompute": [
+      "lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size == lcv::mat(arg_image).size"
+    ],
+    "cv.drawMatches(img1, keypoints1, img2, keypoints2, matches1to2, outImg, matchColor, singlePointColor, matchesMask, flags)": [
+      "lcv::matchesFit(value_matches1to2, value_matchesMask, value_keypoints1.size(), value_keypoints2.size())"
+    ],
+    "cv.ANNIndex.knnSearch": ["lcv::mat(arg_query).cols == instance->dimension"],
+    "cv.ANNIndex.setOnDiskBuild": [
+      "instance->object->getItemNumber() == 0",
+      "lcv::writable(lcv::in<std::string>(arg_filename))"
+    ]
+  },
+  "arguments": {
+    "cv.SIFT.create": {"descriptorType": "Depth"},
+    "cv.ORB.create": {"WTA_K": "int"},
+    "cv.ALIKED.Params": {"engine": "dnn_EngineType", "backend": "dnn_Backend", "target": "dnn_Target"},
+    "cv.DISK.create": {"backendId": "dnn_Backend", "targetId": "dnn_Target"},
+    "cv.XFeat.create": {"backendId": "dnn_Backend", "targetId": "dnn_Target"},
+    "cv.LightGlueMatcher.create": {"backend": "dnn_Backend", "target": "dnn_Target"},
+    "cv.LightGlueMatcher.setKeypointNormalization": {"normalization": "LightGlueNormalization"}
+  },
+  "returns": {
+    "cv.Feature2D.descriptorType": "Depth",
+    "cv.Feature2D.defaultNorm": "NormTypes",
+    "cv.LightGlueMatcher.getKeypointNormalization": "LightGlueNormalization"
+  },
   "unnamed": {
     "THRESHOLD": "Property"
   },
+  "modes": {"cv.AffineFeature.getViewParams": {"tilts": "O", "rolls": "O"}},
+  "updates": {"cv.ANNIndex.knnSearch": ["indices", "dists"]},
+  "zeroed": {"cv.Feature2D.compute(image, keypoints, descriptors)": ["descriptors"], "cv.Feature2D.detectAndCompute": ["descriptors"]},
   "mat_inputs": {
     "cv.ANNIndex.addItems(Mat features)": {"features": "borrow"},
     "cv.ANNIndex.knnSearch(Mat query, Mat indices, Mat dists, int knn, int search_k)": {"query": "borrow"},

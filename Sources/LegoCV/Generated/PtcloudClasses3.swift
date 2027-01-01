@@ -35,7 +35,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - vtype: the volume type [TSDF, HashTSDF, ColorTSDF, ColorHashTSDF].
   ///   - settings: the custom settings for volume.
-  public convenience init(vtype: VolumeType = .tsdf, settings: VolumeSettings? = nil) throws(CVError) {
+  public convenience init(vtype: VolumeType = .tsdf, settings: VolumeSettings? = nil) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_vtype = try vtype.c
@@ -54,12 +54,12 @@ internal import CLegoCV
   /// - Parameters:
   ///   - frame: the object from which to take depth and image data. For color TSDF a depth data should be registered with color data, i.e. have the same intrinsics & camera pose. This can be done using function registerDepth() from 3d module.
   ///   - pose: the pose of camera in global coordinates.
-  public func integrate(_ frame: OdometryFrame, pose: Mat) throws(CVError) {
+  public func integrate(_ frame: OdometryFrame, pose: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_frame = unsafe frame.lower(&_arena)
-    try pose.withArgumentHandle("Volume.integrate", keeping: .no) { _arg_pose throws(CVError) in
+    try pose.withArgumentHandle("Volume.integrate", keeping: .no) { _arg_pose throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_Volume_integrate(_instance, _arg_frame, _arg_pose))
     }
   }
@@ -73,12 +73,12 @@ internal import CLegoCV
   /// - Parameters:
   ///   - depth: the depth image.
   ///   - pose: the pose of camera in global coordinates.
-  public func integrate(_ depth: Mat, pose: Mat) throws(CVError) {
+  public func integrate(_ depth: Mat, pose: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try depth.withArgumentHandle("Volume.integrate", keeping: .no) { _arg_depth throws(CVError) in
-      try pose.withArgumentHandle("Volume.integrate", keeping: .no) { _arg_pose throws(CVError) in
+    try depth.withArgumentHandle("Volume.integrate", keeping: .no) { _arg_depth throws(OpenCVError) in
+      try pose.withArgumentHandle("Volume.integrate", keeping: .no) { _arg_pose throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_Volume_integrate_2(_instance, _arg_depth, _arg_pose))
       }
     }
@@ -94,13 +94,13 @@ internal import CLegoCV
   ///   - depth: the depth image.
   ///   - image: the color image (only for ColorTSDF and ColorHashTSDF). For color TSDF a depth data should be registered with color data, i.e. have the same intrinsics & camera pose. This can be done using function registerDepth() from 3d module.
   ///   - pose: the pose of camera in global coordinates.
-  public func integrate(_ depth: Mat, image: Mat, pose: Mat) throws(CVError) {
+  public func integrate(_ depth: Mat, image: Mat, pose: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try depth.withArgumentHandle("Volume.integrate", keeping: .no) { _arg_depth throws(CVError) in
-      try image.withArgumentHandle("Volume.integrate", keeping: .no) { _arg_image throws(CVError) in
-        try pose.withArgumentHandle("Volume.integrate", keeping: .no) { _arg_pose throws(CVError) in
+    try depth.withArgumentHandle("Volume.integrate", keeping: .no) { _arg_depth throws(OpenCVError) in
+      try image.withArgumentHandle("Volume.integrate", keeping: .no) { _arg_image throws(OpenCVError) in
+        try pose.withArgumentHandle("Volume.integrate", keeping: .no) { _arg_pose throws(OpenCVError) in
           try unsafe check(lcv_ptcloud_Volume_integrate_3(_instance, _arg_depth, _arg_image, _arg_pose))
         }
       }
@@ -116,7 +116,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - cameraPose: the pose of camera in global coordinates.
   /// - Returns: `points`: image to store rendered points. `normals`: image to store rendered normals corresponding to points.
-  public func raycast(_ cameraPose: Mat) throws(CVError) -> (points: Mat, normals: Mat) {
+  public func raycast(_ cameraPose: Mat) throws(OpenCVError) -> (points: Mat, normals: Mat) {
     var _out_points = Mat()
     var _out_normals = Mat()
     try self.raycast(cameraPose, into: &_out_points, normals: &_out_normals)
@@ -126,13 +126,13 @@ internal import CLegoCV
   /// Renders the volume contents into an image. The resulting points and normals are in camera's coordinate system.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Volume::raycast`
-  public func raycast(_ cameraPose: Mat, into points: inout Mat, normals: inout Mat) throws(CVError) {
+  public func raycast(_ cameraPose: Mat, into points: inout Mat, normals: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try cameraPose.withArgumentHandle("Volume.raycast", keeping: .no) { _arg_cameraPose throws(CVError) in
-      try points.withOutputHandle { _arg_points throws(CVError) in
-        try normals.withOutputHandle { _arg_normals throws(CVError) in
+    try cameraPose.withArgumentHandle("Volume.raycast", keeping: .no) { _arg_cameraPose throws(OpenCVError) in
+      try points.withOutputHandle { _arg_points throws(OpenCVError) in
+        try normals.withOutputHandle { _arg_normals throws(OpenCVError) in
           try unsafe check(lcv_ptcloud_Volume_raycast(_instance, _arg_cameraPose, _arg_points, _arg_normals))
         }
       }
@@ -148,7 +148,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - cameraPose: the pose of camera in global coordinates.
   /// - Returns: `points`: image to store rendered points. `normals`: image to store rendered normals corresponding to points. `colors`: image to store rendered colors corresponding to points (only for ColorTSDF and ColorHashTSDF).
-  public func raycastColor(_ cameraPose: Mat) throws(CVError) -> (points: Mat, normals: Mat, colors: Mat) {
+  public func raycastColor(_ cameraPose: Mat) throws(OpenCVError) -> (points: Mat, normals: Mat, colors: Mat) {
     var _out_points = Mat()
     var _out_normals = Mat()
     var _out_colors = Mat()
@@ -164,14 +164,14 @@ internal import CLegoCV
     into points: inout Mat,
     normals: inout Mat,
     colors: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try cameraPose.withArgumentHandle("Volume.raycast", keeping: .no) { _arg_cameraPose throws(CVError) in
-      try points.withOutputHandle { _arg_points throws(CVError) in
-        try normals.withOutputHandle { _arg_normals throws(CVError) in
-          try colors.withOutputHandle { _arg_colors throws(CVError) in
+    try cameraPose.withArgumentHandle("Volume.raycast", keeping: .no) { _arg_cameraPose throws(OpenCVError) in
+      try points.withOutputHandle { _arg_points throws(OpenCVError) in
+        try normals.withOutputHandle { _arg_normals throws(OpenCVError) in
+          try colors.withOutputHandle { _arg_colors throws(OpenCVError) in
             try unsafe check(lcv_ptcloud_Volume_raycast_2(_instance, _arg_cameraPose, _arg_points, _arg_normals, _arg_colors))
           }
         }
@@ -196,7 +196,7 @@ internal import CLegoCV
     height: Int,
     width: Int,
     K: Mat
-  ) throws(CVError) -> (points: Mat, normals: Mat) {
+  ) throws(OpenCVError) -> (points: Mat, normals: Mat) {
     var _out_points = Mat()
     var _out_normals = Mat()
     try self.raycast(cameraPose, height: height, width: width, K: K, into: &_out_points, normals: &_out_normals)
@@ -213,16 +213,16 @@ internal import CLegoCV
     K: Mat,
     into points: inout Mat,
     normals: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_height = try height.c
     let _arg_width = try width.c
-    try cameraPose.withArgumentHandle("Volume.raycast", keeping: .no) { _arg_cameraPose throws(CVError) in
-      try K.withArgumentHandle("Volume.raycast", keeping: .no) { _arg_K throws(CVError) in
-        try points.withOutputHandle { _arg_points throws(CVError) in
-          try normals.withOutputHandle { _arg_normals throws(CVError) in
+    try cameraPose.withArgumentHandle("Volume.raycast", keeping: .no) { _arg_cameraPose throws(OpenCVError) in
+      try K.withArgumentHandle("Volume.raycast", keeping: .no) { _arg_K throws(OpenCVError) in
+        try points.withOutputHandle { _arg_points throws(OpenCVError) in
+          try normals.withOutputHandle { _arg_normals throws(OpenCVError) in
             try unsafe check(lcv_ptcloud_Volume_raycast_3(_instance, _arg_cameraPose, _arg_height, _arg_width, _arg_K, _arg_points, _arg_normals))
           }
         }
@@ -247,7 +247,7 @@ internal import CLegoCV
     height: Int,
     width: Int,
     K: Mat
-  ) throws(CVError) -> (points: Mat, normals: Mat, colors: Mat) {
+  ) throws(OpenCVError) -> (points: Mat, normals: Mat, colors: Mat) {
     var _out_points = Mat()
     var _out_normals = Mat()
     var _out_colors = Mat()
@@ -266,17 +266,17 @@ internal import CLegoCV
     into points: inout Mat,
     normals: inout Mat,
     colors: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_height = try height.c
     let _arg_width = try width.c
-    try cameraPose.withArgumentHandle("Volume.raycast", keeping: .no) { _arg_cameraPose throws(CVError) in
-      try K.withArgumentHandle("Volume.raycast", keeping: .no) { _arg_K throws(CVError) in
-        try points.withOutputHandle { _arg_points throws(CVError) in
-          try normals.withOutputHandle { _arg_normals throws(CVError) in
-            try colors.withOutputHandle { _arg_colors throws(CVError) in
+    try cameraPose.withArgumentHandle("Volume.raycast", keeping: .no) { _arg_cameraPose throws(OpenCVError) in
+      try K.withArgumentHandle("Volume.raycast", keeping: .no) { _arg_K throws(OpenCVError) in
+        try points.withOutputHandle { _arg_points throws(OpenCVError) in
+          try normals.withOutputHandle { _arg_normals throws(OpenCVError) in
+            try colors.withOutputHandle { _arg_colors throws(OpenCVError) in
               try unsafe check(lcv_ptcloud_Volume_raycast_4(_instance, _arg_cameraPose, _arg_height, _arg_width, _arg_K, _arg_points, _arg_normals, _arg_colors))
             }
           }
@@ -292,7 +292,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - points: the input exist point.
   /// - Returns: the storage of normals (corresponding to input points) in the image.
-  public func fetchNormals(_ points: Mat) throws(CVError) -> Mat {
+  public func fetchNormals(_ points: Mat) throws(OpenCVError) -> Mat {
     var _out_normals = Mat()
     try self.fetchNormals(points, into: &_out_normals)
     return _out_normals
@@ -301,12 +301,12 @@ internal import CLegoCV
   /// Extract the all data from volume.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Volume::fetchNormals`
-  public func fetchNormals(_ points: Mat, into normals: inout Mat) throws(CVError) {
+  public func fetchNormals(_ points: Mat, into normals: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try points.withArgumentHandle("Volume.fetchNormals", keeping: .no) { _arg_points throws(CVError) in
-      try normals.withOutputHandle { _arg_normals throws(CVError) in
+    try points.withArgumentHandle("Volume.fetchNormals", keeping: .no) { _arg_points throws(OpenCVError) in
+      try normals.withOutputHandle { _arg_normals throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_Volume_fetchNormals(_instance, _arg_points, _arg_normals))
       }
     }
@@ -316,7 +316,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::Volume::fetchPointsNormals`
   /// - Returns: `points`: the storage of all points. `normals`: the storage of all normals, corresponding to points.
-  public func fetchPointsNormals() throws(CVError) -> (points: Mat, normals: Mat) {
+  public func fetchPointsNormals() throws(OpenCVError) -> (points: Mat, normals: Mat) {
     var _out_points = Mat()
     var _out_normals = Mat()
     try self.fetchPointsNormals(into: &_out_points, normals: &_out_normals)
@@ -326,12 +326,12 @@ internal import CLegoCV
   /// Extract the all data from volume.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Volume::fetchPointsNormals`
-  public func fetchPointsNormals(into points: inout Mat, normals: inout Mat) throws(CVError) {
+  public func fetchPointsNormals(into points: inout Mat, normals: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try points.withOutputHandle { _arg_points throws(CVError) in
-      try normals.withOutputHandle { _arg_normals throws(CVError) in
+    try points.withOutputHandle { _arg_points throws(OpenCVError) in
+      try normals.withOutputHandle { _arg_normals throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_Volume_fetchPointsNormals(_instance, _arg_points, _arg_normals))
       }
     }
@@ -341,7 +341,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::Volume::fetchPointsNormalsColors`
   /// - Returns: `points`: the storage of all points. `normals`: the storage of all normals, corresponding to points. `colors`: the storage of all colors, corresponding to points (only for ColorTSDF and ColorHashTSDF).
-  public func fetchPointsNormalsColors() throws(CVError) -> (points: Mat, normals: Mat, colors: Mat) {
+  public func fetchPointsNormalsColors() throws(OpenCVError) -> (points: Mat, normals: Mat, colors: Mat) {
     var _out_points = Mat()
     var _out_normals = Mat()
     var _out_colors = Mat()
@@ -356,13 +356,13 @@ internal import CLegoCV
     into points: inout Mat,
     normals: inout Mat,
     colors: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try points.withOutputHandle { _arg_points throws(CVError) in
-      try normals.withOutputHandle { _arg_normals throws(CVError) in
-        try colors.withOutputHandle { _arg_colors throws(CVError) in
+    try points.withOutputHandle { _arg_points throws(OpenCVError) in
+      try normals.withOutputHandle { _arg_normals throws(OpenCVError) in
+        try colors.withOutputHandle { _arg_colors throws(OpenCVError) in
           try unsafe check(lcv_ptcloud_Volume_fetchPointsNormalsColors(_instance, _arg_points, _arg_normals, _arg_colors))
         }
       }
@@ -372,7 +372,7 @@ internal import CLegoCV
   /// clear all data in volume.
   ///
   /// C++: `cv::Volume::reset`
-  public func reset() throws(CVError) {
+  public func reset() throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -382,7 +382,7 @@ internal import CLegoCV
   /// return visible blocks in volume.
   ///
   /// C++: `cv::Volume::getVisibleBlocks`
-  public func getVisibleBlocks() throws(CVError) -> Int {
+  public func getVisibleBlocks() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -394,7 +394,7 @@ internal import CLegoCV
   /// return number of volume units in volume.
   ///
   /// C++: `cv::Volume::getTotalVolumeUnits`
-  public func getTotalVolumeUnits() throws(CVError) -> Int {
+  public func getTotalVolumeUnits() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -412,7 +412,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - precision: bounding box calculation precision
   /// - Returns: 6-float 1d array containing (min_x, min_y, min_z, max_x, max_y, max_z) in volume coordinates
-  public func getBoundingBox(_ precision: Volume.BoundingBoxPrecision) throws(CVError) -> Mat {
+  public func getBoundingBox(_ precision: Volume.BoundingBoxPrecision) throws(OpenCVError) -> Mat {
     var _out_bb = Mat()
     try self.getBoundingBox(precision, into: &_out_bb)
     return _out_bb
@@ -423,12 +423,12 @@ internal import CLegoCV
   /// VOXEL - up to voxel (currently not supported)
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Volume::getBoundingBox`
-  public func getBoundingBox(_ precision: Volume.BoundingBoxPrecision, into bb: inout Mat) throws(CVError) {
+  public func getBoundingBox(_ precision: Volume.BoundingBoxPrecision, into bb: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_precision = try precision.c
-    try bb.withOutputHandle { _arg_bb throws(CVError) in
+    try bb.withOutputHandle { _arg_bb throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_Volume_getBoundingBox(_instance, _arg_bb, _arg_precision))
     }
   }
@@ -437,7 +437,7 @@ internal import CLegoCV
   /// Makes sense for HashTSDF and ColorHashTSDF only.
   ///
   /// C++: `cv::Volume::setEnableGrowth`
-  public func setEnableGrowth(_ v: Bool) throws(CVError) {
+  public func setEnableGrowth(_ v: Bool) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -448,7 +448,7 @@ internal import CLegoCV
   /// Makes sense for HashTSDF and ColorHashTSDF only.
   ///
   /// C++: `cv::Volume::getEnableGrowth`
-  public func getEnableGrowth() throws(CVError) -> Bool {
+  public func getEnableGrowth() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)

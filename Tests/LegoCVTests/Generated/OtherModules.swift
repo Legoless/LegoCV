@@ -16,7 +16,7 @@ import Testing
       return (a.octave, a.pt.y, a.pt.x) < (b.octave, b.pt.y, b.pt.x)
     }
     let table = order.map { keys[$0] }.flatMap {
-      [$0.pt.x, $0.pt.y, $0.size, $0.angle, $0.response, Float($0.octave), Float($0.class_id)]
+      [$0.pt.x, $0.pt.y, $0.size, $0.angle, $0.response, Float($0.octave), Float($0.classId)]
     }
     // Same rounding allowances as the hand-written wrapper. Float multiply-add can be fused,
     // and a small change of angle can flip a few descriptor bits.

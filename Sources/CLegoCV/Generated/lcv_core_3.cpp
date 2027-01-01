@@ -68,12 +68,15 @@ lcv_status lcv_core_FileStorage_writeComment(lcv_core_FileStorage *instance, lcv
 lcv_status lcv_core_FileStorage_startWriteStruct(lcv_core_FileStorage *instance, lcv_array arg_name, int32_t arg_flags, lcv_array arg_typeName) noexcept {
   return lcv::guard([&] {
     lcv::ref<cv::FileStorage>(instance).startWriteStruct(lcv::in<std::string>(arg_name), arg_flags, lcv::in<std::string>(arg_typeName));
+    ++instance->structures;
   });
 }
 
 lcv_status lcv_core_FileStorage_endWriteStruct(lcv_core_FileStorage *instance) noexcept {
   return lcv::guard([&] {
+    CV_Assert(instance->structures > 0);
     lcv::ref<cv::FileStorage>(instance).endWriteStruct();
+    --instance->structures;
   });
 }
 

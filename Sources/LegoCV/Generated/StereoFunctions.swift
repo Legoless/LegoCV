@@ -114,7 +114,7 @@ extension CV {
     flags: StereoRectifyFlags = .zeroDisparity,
     alpha: Double = -1,
     newImageSize: Size = Size()
-  ) throws(CVError) -> (R1: Mat, R2: Mat, P1: Mat, P2: Mat, Q: Mat, validPixROI1: Rect, validPixROI2: Rect) {
+  ) throws(OpenCVError) -> (R1: Mat, R2: Mat, P1: Mat, P2: Mat, Q: Mat, validPixROI1: Rect, validPixROI2: Rect) {
     var _out_R1 = Mat()
     var _out_R2 = Mat()
     var _out_P1 = Mat()
@@ -143,23 +143,23 @@ extension CV {
     P1: inout Mat,
     P2: inout Mat,
     Q: inout Mat
-  ) throws(CVError) -> (validPixROI1: Rect, validPixROI2: Rect) {
+  ) throws(OpenCVError) -> (validPixROI1: Rect, validPixROI2: Rect) {
     let _arg_imageSize = try imageSize.c
     let _arg_flags = try flags.c
     let _arg_newImageSize = try newImageSize.c
     var _arg_validPixROI1 = lcv_core_Rect()
     var _arg_validPixROI2 = lcv_core_Rect()
-    return try cameraMatrix1.withHandle { _arg_cameraMatrix1 throws(CVError) in
-      return try distCoeffs1.withHandle { _arg_distCoeffs1 throws(CVError) in
-        return try cameraMatrix2.withHandle { _arg_cameraMatrix2 throws(CVError) in
-          return try distCoeffs2.withHandle { _arg_distCoeffs2 throws(CVError) in
-            return try R.withHandle { _arg_R throws(CVError) in
-              return try T.withHandle { _arg_T throws(CVError) in
-                return try R1.withOutputHandle { _arg_R1 throws(CVError) in
-                  return try R2.withOutputHandle { _arg_R2 throws(CVError) in
-                    return try P1.withOutputHandle { _arg_P1 throws(CVError) in
-                      return try P2.withOutputHandle { _arg_P2 throws(CVError) in
-                        return try Q.withOutputHandle { _arg_Q throws(CVError) in
+    return try cameraMatrix1.withHandle { _arg_cameraMatrix1 throws(OpenCVError) in
+      return try distCoeffs1.withHandle { _arg_distCoeffs1 throws(OpenCVError) in
+        return try cameraMatrix2.withHandle { _arg_cameraMatrix2 throws(OpenCVError) in
+          return try distCoeffs2.withHandle { _arg_distCoeffs2 throws(OpenCVError) in
+            return try R.withHandle { _arg_R throws(OpenCVError) in
+              return try T.withHandle { _arg_T throws(OpenCVError) in
+                return try R1.withOutputHandle { _arg_R1 throws(OpenCVError) in
+                  return try R2.withOutputHandle { _arg_R2 throws(OpenCVError) in
+                    return try P1.withOutputHandle { _arg_P1 throws(OpenCVError) in
+                      return try P2.withOutputHandle { _arg_P2 throws(OpenCVError) in
+                        return try Q.withOutputHandle { _arg_Q throws(OpenCVError) in
                           try unsafe check(lcv_stereo_stereoRectify(_arg_cameraMatrix1, _arg_distCoeffs1, _arg_cameraMatrix2, _arg_distCoeffs2, _arg_imageSize, _arg_R, _arg_T, _arg_R1, _arg_R2, _arg_P1, _arg_P2, _arg_Q, _arg_flags, alpha, _arg_newImageSize, &_arg_validPixROI1, &_arg_validPixROI2))
                           return (validPixROI1: Rect.lift(_arg_validPixROI1), validPixROI2: Rect.lift(_arg_validPixROI2))
                         }
@@ -208,7 +208,7 @@ extension CV {
     F: Mat,
     imgSize: Size,
     threshold: Double = 5
-  ) throws(CVError) -> (result: Bool, H1: Mat, H2: Mat) {
+  ) throws(OpenCVError) -> (result: Bool, H1: Mat, H2: Mat) {
     var _out_H1 = Mat()
     var _out_H2 = Mat()
     let _other = try Self.stereoRectifyUncalibrated(points1, points2, F: F, imgSize: imgSize, threshold: threshold, into: &_out_H1, H2: &_out_H2)
@@ -226,14 +226,14 @@ extension CV {
     threshold: Double = 5,
     into H1: inout Mat,
     H2: inout Mat
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     let _arg_imgSize = try imgSize.c
     var _result = Bool()
-    return try points1.withHandle { _arg_points1 throws(CVError) in
-      return try points2.withHandle { _arg_points2 throws(CVError) in
-        return try F.withHandle { _arg_F throws(CVError) in
-          return try H1.withOutputHandle { _arg_H1 throws(CVError) in
-            return try H2.withOutputHandle { _arg_H2 throws(CVError) in
+    return try points1.withHandle { _arg_points1 throws(OpenCVError) in
+      return try points2.withHandle { _arg_points2 throws(OpenCVError) in
+        return try F.withHandle { _arg_F throws(OpenCVError) in
+          return try H1.withOutputHandle { _arg_H1 throws(OpenCVError) in
+            return try H2.withOutputHandle { _arg_H2 throws(OpenCVError) in
               try unsafe check(lcv_stereo_stereoRectifyUncalibrated(_arg_points1, _arg_points2, _arg_F, _arg_imgSize, _arg_H1, _arg_H2, threshold, &_result))
               return _result
             }
@@ -259,9 +259,9 @@ extension CV {
     newVal: Double,
     maxSpeckleSize: Int,
     maxDiff: Double
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_maxSpeckleSize = try maxSpeckleSize.c
-    try img.withMutableHandle { _arg_img throws(CVError) in
+    try img.withMutableHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_stereo_filterSpeckles(_arg_img, newVal, _arg_maxSpeckleSize, maxDiff, nil))
     }
   }
@@ -282,10 +282,10 @@ extension CV {
     maxSpeckleSize: Int,
     maxDiff: Double,
     buf: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_maxSpeckleSize = try maxSpeckleSize.c
-    try img.withMutableHandle { _arg_img throws(CVError) in
-      try buf.withMutableHandle { _arg_buf throws(CVError) in
+    try img.withMutableHandle { _arg_img throws(OpenCVError) in
+      try buf.withMutableHandle { _arg_buf throws(OpenCVError) in
         try unsafe check(lcv_stereo_filterSpeckles(_arg_img, newVal, _arg_maxSpeckleSize, maxDiff, _arg_buf))
       }
     }
@@ -300,7 +300,7 @@ extension CV {
     minDisparity: Int,
     numberOfDisparities: Int,
     blockSize: Int
-  ) throws(CVError) -> Rect {
+  ) throws(OpenCVError) -> Rect {
     let _arg_roi1 = try roi1.c
     let _arg_roi2 = try roi2.c
     let _arg_minDisparity = try minDisparity.c
@@ -320,12 +320,12 @@ extension CV {
     minDisparity: Int,
     numberOfDisparities: Int,
     disp12MaxDisp: Int = 1
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_minDisparity = try minDisparity.c
     let _arg_numberOfDisparities = try numberOfDisparities.c
     let _arg_disp12MaxDisp = try disp12MaxDisp.c
-    try cost.withHandle { _arg_cost throws(CVError) in
-      try disparity.withMutableHandle { _arg_disparity throws(CVError) in
+    try cost.withHandle { _arg_cost throws(OpenCVError) in
+      try disparity.withMutableHandle { _arg_disparity throws(OpenCVError) in
         try unsafe check(lcv_stereo_validateDisparity(_arg_disparity, _arg_cost, _arg_minDisparity, _arg_numberOfDisparities, _arg_disp12MaxDisp))
       }
     }
@@ -369,7 +369,7 @@ extension CV {
     Q: Mat,
     handleMissingValues: Bool = false,
     ddepth: Mat.Depth? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out__3dImage = Mat()
     try Self.reprojectImageTo3D(disparity, Q: Q, handleMissingValues: handleMissingValues, ddepth: ddepth, into: &_out__3dImage)
     return _out__3dImage
@@ -384,11 +384,11 @@ extension CV {
     handleMissingValues: Bool = false,
     ddepth: Mat.Depth? = nil,
     into _3dImage: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_ddepth = ddepth.c
-    try disparity.withHandle { _arg_disparity throws(CVError) in
-      try Q.withHandle { _arg_Q throws(CVError) in
-        try _3dImage.withOutputHandle { _arg__3dImage throws(CVError) in
+    try disparity.withHandle { _arg_disparity throws(OpenCVError) in
+      try Q.withHandle { _arg_Q throws(OpenCVError) in
+        try _3dImage.withOutputHandle { _arg__3dImage throws(OpenCVError) in
           try unsafe check(lcv_stereo_reprojectImageTo3D(_arg_disparity, _arg__3dImage, _arg_Q, handleMissingValues, _arg_ddepth))
         }
       }
@@ -412,7 +412,7 @@ extension CV.fisheye {
   ///   - flags: Operation flags that may be zero or `cv::CALIB_ZERO_DISPARITY` . If the flag is set, the function makes the principal points of each camera have the same pixel coordinates in the rectified views. And if the flag is not set, the function may still shift the images in the horizontal or vertical direction (depending on the orientation of epipolar lines) to maximize the useful image area.
   ///   - newImageSize: New image resolution after rectification. The same size should be passed to `initUndistortRectifyMap` (see the stereo_calib.cpp sample in OpenCV samples directory). When (0,0) is passed (default), it is set to the original imageSize . Setting it to larger value can help you preserve details in the original image, especially when there is a big radial distortion.
   ///   - balance: Sets the new focal length in range between the min focal length and the max focal length. Balance is in range of [0, 1].
-  ///   - fov_scale: Divisor for new focal length.
+  ///   - fovScale: Divisor for new focal length.
   /// - Returns: `R1`: Output 3x3 rectification transform (rotation matrix) for the first camera. `R2`: Output 3x3 rectification transform (rotation matrix) for the second camera. `P1`: Output 3x4 projection matrix in the new (rectified) coordinate systems for the first camera. `P2`: Output 3x4 projection matrix in the new (rectified) coordinate systems for the second camera. `Q`: Output `4 \times 4` disparity-to-depth mapping matrix (see reprojectImageTo3D ).
   public static func stereoRectify(
     _ K1: Mat,
@@ -425,14 +425,14 @@ extension CV.fisheye {
     flags: StereoRectifyFlags,
     newImageSize: Size = Size(),
     balance: Double = 0.0,
-    fov_scale: Double = 1.0
-  ) throws(CVError) -> (R1: Mat, R2: Mat, P1: Mat, P2: Mat, Q: Mat) {
+    fovScale: Double = 1.0
+  ) throws(OpenCVError) -> (R1: Mat, R2: Mat, P1: Mat, P2: Mat, Q: Mat) {
     var _out_R1 = Mat()
     var _out_R2 = Mat()
     var _out_P1 = Mat()
     var _out_P2 = Mat()
     var _out_Q = Mat()
-    try Self.stereoRectify(K1, D1: D1, K2: K2, D2: D2, imageSize: imageSize, R: R, tvec: tvec, flags: flags, newImageSize: newImageSize, balance: balance, fov_scale: fov_scale, into: &_out_R1, R2: &_out_R2, P1: &_out_P1, P2: &_out_P2, Q: &_out_Q)
+    try Self.stereoRectify(K1, D1: D1, K2: K2, D2: D2, imageSize: imageSize, R: R, tvec: tvec, flags: flags, newImageSize: newImageSize, balance: balance, fovScale: fovScale, into: &_out_R1, R2: &_out_R2, P1: &_out_P1, P2: &_out_P2, Q: &_out_Q)
     return (R1: _out_R1, R2: _out_R2, P1: _out_P1, P2: _out_P2, Q: _out_Q)
   }
 
@@ -450,28 +450,28 @@ extension CV.fisheye {
     flags: StereoRectifyFlags,
     newImageSize: Size = Size(),
     balance: Double = 0.0,
-    fov_scale: Double = 1.0,
+    fovScale: Double = 1.0,
     into R1: inout Mat,
     R2: inout Mat,
     P1: inout Mat,
     P2: inout Mat,
     Q: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_imageSize = try imageSize.c
     let _arg_flags = try flags.c
     let _arg_newImageSize = try newImageSize.c
-    try K1.withHandle { _arg_K1 throws(CVError) in
-      try D1.withHandle { _arg_D1 throws(CVError) in
-        try K2.withHandle { _arg_K2 throws(CVError) in
-          try D2.withHandle { _arg_D2 throws(CVError) in
-            try R.withHandle { _arg_R throws(CVError) in
-              try tvec.withHandle { _arg_tvec throws(CVError) in
-                try R1.withOutputHandle { _arg_R1 throws(CVError) in
-                  try R2.withOutputHandle { _arg_R2 throws(CVError) in
-                    try P1.withOutputHandle { _arg_P1 throws(CVError) in
-                      try P2.withOutputHandle { _arg_P2 throws(CVError) in
-                        try Q.withOutputHandle { _arg_Q throws(CVError) in
-                          try unsafe check(lcv_stereo_fisheye_stereoRectify(_arg_K1, _arg_D1, _arg_K2, _arg_D2, _arg_imageSize, _arg_R, _arg_tvec, _arg_R1, _arg_R2, _arg_P1, _arg_P2, _arg_Q, _arg_flags, _arg_newImageSize, balance, fov_scale))
+    try K1.withHandle { _arg_K1 throws(OpenCVError) in
+      try D1.withHandle { _arg_D1 throws(OpenCVError) in
+        try K2.withHandle { _arg_K2 throws(OpenCVError) in
+          try D2.withHandle { _arg_D2 throws(OpenCVError) in
+            try R.withHandle { _arg_R throws(OpenCVError) in
+              try tvec.withHandle { _arg_tvec throws(OpenCVError) in
+                try R1.withOutputHandle { _arg_R1 throws(OpenCVError) in
+                  try R2.withOutputHandle { _arg_R2 throws(OpenCVError) in
+                    try P1.withOutputHandle { _arg_P1 throws(OpenCVError) in
+                      try P2.withOutputHandle { _arg_P2 throws(OpenCVError) in
+                        try Q.withOutputHandle { _arg_Q throws(OpenCVError) in
+                          try unsafe check(lcv_stereo_fisheye_stereoRectify(_arg_K1, _arg_D1, _arg_K2, _arg_D2, _arg_imageSize, _arg_R, _arg_tvec, _arg_R1, _arg_R2, _arg_P1, _arg_P2, _arg_Q, _arg_flags, _arg_newImageSize, balance, fovScale))
                         }
                       }
                     }
