@@ -1,0 +1,23 @@
+LCVF uint8 1 1 195
+B:ºdoubleZ 
+input
+
+
+
+0
+Ø
+9
+input
+input
+input
+inputcopies"Concat*
+axis 
+0
+copiespixels"DepthToSpace*
+	blocksize b!
+pixels
+
+
+
+`
+°
