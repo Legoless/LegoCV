@@ -17,6 +17,11 @@ import generate
 from lcvgen import cpp, docs, headers, inventory, model, naming, source, swift
 
 
+def checkout_path(root):
+    """Match the checkout at a path boundary, avoiding divisions and relative paths in comments."""
+    return re.compile(rf"(?<![\w.]){re.escape(str(root))}(?![\w.-])")
+
+
 class GeneratorTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -34,7 +39,7 @@ class GeneratorTests(unittest.TestCase):
                                        ("function", self.parsed.functions)):
                 expected[kind] = sum(d.module == module for d in declarations)
             actual = Counter(i.kind for i in self.all.items if i.module == module and i.kind != "property")
-            self.assertEqual(expected, actual, module)
+            self.assertEqual(+expected, actual, module)  # Drop zero counts on Python 3.9 as well.
         for api in (self.api, self.all):
             for item in api.items:
                 self.assertIn(item.state, ("available", "excluded", "missing"))
@@ -104,9 +109,16 @@ class GeneratorTests(unittest.TestCase):
         self.assertNotIn("viz3d.hpp", cpp.bridge(self.all, "ptcloud"))
 
     def test_no_local_paths_or_personal_contact_details_in_all_module_output(self):
+        checkout = checkout_path(source.ROOT)
         for path, data in generate.generate(self.all, self.pin, self.src).items():
-            self.assertNotIn(str(source.ROOT), data, path)
+            self.assertIsNone(checkout.search(data), path)
             self.assertIsNone(re.search(r"[\w.+-]+@[\w.-]+\.\w+", data), path)
+
+    def test_short_checkout_path_in_a_container(self):
+        checkout = checkout_path(Path("/src"))
+        self.assertIsNone(checkout.search("src1/src2 width/src.cols modules/3d/src/solvepnp.cpp"))
+        self.assertIsNotNone(checkout.search('file "/src/local/opencv"'))
+        self.assertIsNotNone(checkout.search("/src"))
 
     def test_every_licence_in_the_headers_is_kept(self):
         # Comments that mention a licence for another reason, as the reference for a formula or a removed function.
