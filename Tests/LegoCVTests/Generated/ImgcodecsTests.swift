@@ -7,6 +7,11 @@ import Testing
     try Mat(rows: 1, cols: bytes.count, elements: bytes)
   }
 
+  private func column(_ bytes: [UInt8]) throws -> Mat {
+    let rows = try Mat(rows: bytes.count, cols: 3, elements: bytes.flatMap { [0x35, $0, 0xa5] })
+    return try rows.region(rows: 0..<bytes.count, cols: 1..<2)
+  }
+
   private func referenceBytes(_ name: String) throws -> [UInt8] {
     try fixture("imgcodecs/" + name).elements()
   }
@@ -49,6 +54,7 @@ import Testing
   @Test func preallocatedImageHonorsSizeTypeFlagsAndSharing() throws {
     let deep = try buffer(referenceBytes("deep-encoded"))
     try expect(CV.imdecode(deep, flags: [.anyDepth, .colorRgb]), matches: "imgcodecs/deep")
+    try expect(CV.imdecode(column(referenceBytes("png-encoded")), flags: .unchanged), matches: "imgcodecs/png")
     try withMediaDirectory { directory throws in
       let path = directory.appendingPathComponent("sample.png").path
       try Data(referenceBytes("png-encoded")).write(to: URL(fileURLWithPath: path))
@@ -93,6 +99,7 @@ import Testing
     let bytes = try buffer(encoded.buf)
     try verify(CV.imdecodemulti(encoded.buf, flags: .unchanged), start: 0)
     try verify(CV.imdecodemulti(bytes, flags: .unchanged), start: 0)
+    try verify(CV.imdecodemulti(column(encoded.buf), flags: .unchanged), start: 0)
     try verify(CV.imdecodemulti(bytes, flags: .unchanged, range: CV.Range(start: 1, end: 3)), start: 1)
     #expect(throws: OpenCVError.self) {
       try CV.imdecodemulti(bytes, flags: .unchanged, range: CV.Range(start: 3, end: 2))
@@ -180,6 +187,7 @@ import Testing
     }
     try verify(CV.imdecodeanimation(encoded.buf), start: 0)
     try verify(CV.imdecodeanimation(buffer(encoded.buf), start: 1, count: 2), start: 1)
+    try verify(CV.imdecodeanimation(column(encoded.buf)), start: 0)
     try withMediaDirectory { directory throws in
       let path = directory.appendingPathComponent("frames." + format).path
       try #require(try CV.imwriteanimation(path, animation: input, params: params))
@@ -251,6 +259,7 @@ import Testing
     }
     try verify(CV.imdecodeWithMetadata(encoded.buf, flags: .colorRgb))
     try verify(CV.imdecodeWithMetadata(buffer(encoded.buf), flags: .colorRgb))
+    try verify(CV.imdecodeWithMetadata(column(encoded.buf), flags: .colorRgb))
     try withMediaDirectory { directory throws in
       let path = directory.appendingPathComponent("metadata.png").path
       try #require(try CV.imwriteWithMetadata(path, img: patch, metadataTypes: types, metadata: chunks))
@@ -259,6 +268,21 @@ import Testing
     }
     #expect(throws: OpenCVError.self) {
       try CV.imencodeWithMetadata(".png", img: patch, metadataTypes: types, metadata: [chunks[0]])
+    }
+  }
+
+  @Test func pngMetadataFromPaddedColumns() throws {
+    let patch = try fixture("Generated/patch")
+    let chunks = try [column(referenceBytes("chunk0")), column(referenceBytes("chunk1"))]
+    let types: [ImageMetadataType] = try fixture("Generated/imgcodecs/types").elements(as: Double.self)
+      .map { ImageMetadataType(rawValue: Int($0)) }
+    let encoded = try CV.imencodeWithMetadata(".png", img: patch, metadataTypes: types, metadata: chunks)
+    try #require(encoded.result)
+    #expect(try encoded.buf == referenceBytes("metadata"))
+    try withMediaDirectory { directory throws in
+      let url = directory.appendingPathComponent("metadata.png")
+      try #require(try CV.imwriteWithMetadata(url.path, img: patch, metadataTypes: types, metadata: chunks))
+      #expect(try Data(contentsOf: url) == Data(referenceBytes("metadata")))
     }
   }
 

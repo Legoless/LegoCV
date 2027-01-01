@@ -339,6 +339,11 @@ def function(call, *, input_checks=False):
         # The public filesystem API throws StsNotImplemented for that same build.
         before.append('(void)cv::utils::fs::exists(".");')
     args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
+    if source.name == "cv.imdecodeanimation" and call.params[0].contiguous:
+        # Unlike imdecode, the animation reader passes a column straight to
+        # the WebP decoder, which requires a single row of bytes.
+        before.append("if (value_buf.rows > 1 && value_buf.cols == 1 && value_buf.type() == CV_8U)")
+        before.append("  value_buf = value_buf.reshape(1, 1);")
     if source.name in ("cv.imencodeanimation", "cv.imwriteanimation"):
         before.append("lcv::prepareFrames(value_animation.frames);")
     if source.name in ("cv.imencodemulti", "cv.imwritemulti"):

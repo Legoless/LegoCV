@@ -243,8 +243,12 @@ lcv_status lcv_imgcodecs_imreadanimation(lcv_array arg_filename, lcv_imgcodecs_A
 lcv_status lcv_imgcodecs_imdecodeanimation(const lcv_mat *arg_buf, lcv_imgcodecs_Animation *arg_animation, int32_t arg_start, const int32_t *arg_count, bool *result) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    auto value_buf = lcv::mat(arg_buf);
+    if (!value_buf.isContinuous()) value_buf = value_buf.clone();
     cv::Animation value_animation{};
-    auto returned = cv::imdecodeanimation(lcv::mat(arg_buf), value_animation, arg_start, (arg_count ? *arg_count : INT16_MAX));
+    if (value_buf.rows > 1 && value_buf.cols == 1 && value_buf.type() == CV_8U)
+      value_buf = value_buf.reshape(1, 1);
+    auto returned = cv::imdecodeanimation(value_buf, value_animation, arg_start, (arg_count ? *arg_count : INT16_MAX));
     lcv::Results results;
     auto out_arg_animation = lcv::take(results, std::move(value_animation));
     auto out_result = returned;
@@ -321,6 +325,8 @@ lcv_status lcv_imgcodecs_imwriteWithMetadata(lcv_array arg_filename, const lcv_m
     if (!value_img.isContinuous()) value_img = value_img.clone();
     auto value_metadataTypes = lcv::in<std::vector<int>>(arg_metadataTypes);
     auto value_metadata = lcv::in<std::vector<cv::Mat>>(arg_metadata);
+    for (auto &image : value_metadata)
+      if (!image.isContinuous()) image = image.clone();
     auto value_params = lcv::in<std::vector<int>>(arg_params);
     CV_Assert(value_metadataTypes.size() == value_metadata.size());
     auto returned = cv::imwriteWithMetadata(lcv::in<std::string>(arg_filename), value_img, value_metadataTypes, value_metadata, value_params);
@@ -344,7 +350,9 @@ lcv_status lcv_imgcodecs_imwritemulti(lcv_array arg_filename, lcv_array arg_img,
 
 lcv_status lcv_imgcodecs_imdecode(const lcv_mat *arg_buf, int32_t arg_flags, lcv_mat *result) noexcept {
   return lcv::guard([&] {
-    lcv::assign(result, cv::imdecode(lcv::mat(arg_buf), arg_flags));
+    auto value_buf = lcv::mat(arg_buf);
+    if (!value_buf.isContinuous()) value_buf = value_buf.clone();
+    lcv::assign(result, cv::imdecode(value_buf, arg_flags));
   });
 }
 
@@ -357,9 +365,11 @@ lcv_status lcv_imgcodecs_imdecode_2(lcv_array arg_buf, int32_t arg_flags, lcv_ma
 
 lcv_status lcv_imgcodecs_imdecodeWithMetadata(const lcv_mat *arg_buf, lcv_array *arg_metadataTypes, lcv_array *arg_metadata, int32_t arg_flags, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    auto value_buf = lcv::mat(arg_buf);
+    if (!value_buf.isContinuous()) value_buf = value_buf.clone();
     std::vector<int> value_metadataTypes{};
     std::vector<cv::Mat> value_metadata{};
-    lcv::assign(result, cv::imdecodeWithMetadata(lcv::mat(arg_buf), value_metadataTypes, value_metadata, arg_flags));
+    lcv::assign(result, cv::imdecodeWithMetadata(value_buf, value_metadataTypes, value_metadata, arg_flags));
     lcv::Results results;
     auto out_arg_metadataTypes = lcv::out<std::vector<int>>(results, value_metadataTypes);
     auto out_arg_metadata = lcv::take(results, std::move(value_metadata));
@@ -386,9 +396,11 @@ lcv_status lcv_imgcodecs_imdecodeWithMetadata_2(lcv_array arg_buf, lcv_array *ar
 
 lcv_status lcv_imgcodecs_imdecodemulti(const lcv_mat *arg_buf, int32_t arg_flags, lcv_array *arg_mats, lcv_core_Range arg_range, bool *result) noexcept {
   return lcv::guard([&] {
+    auto value_buf = lcv::mat(arg_buf);
+    if (!value_buf.isContinuous()) value_buf = value_buf.clone();
     std::vector<cv::Mat> value_mats{};
     auto value_range = lcv::in<cv::Range>(arg_range);
-    auto returned = cv::imdecodemulti(lcv::mat(arg_buf), arg_flags, value_mats, value_range);
+    auto returned = cv::imdecodemulti(value_buf, arg_flags, value_mats, value_range);
     lcv::Results results;
     auto out_arg_mats = lcv::take(results, std::move(value_mats));
     auto out_result = returned;
@@ -435,6 +447,8 @@ lcv_status lcv_imgcodecs_imencodeWithMetadata(lcv_array arg_ext, const lcv_mat *
     if (!value_img.isContinuous()) value_img = value_img.clone();
     auto value_metadataTypes = lcv::in<std::vector<int>>(arg_metadataTypes);
     auto value_metadata = lcv::in<std::vector<cv::Mat>>(arg_metadata);
+    for (auto &image : value_metadata)
+      if (!image.isContinuous()) image = image.clone();
     std::vector<uchar> value_buf{};
     auto value_params = lcv::in<std::vector<int>>(arg_params);
     CV_Assert(value_metadataTypes.size() == value_metadata.size());
