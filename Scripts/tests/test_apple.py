@@ -51,7 +51,8 @@ fi
         lib = self.root / "install/lib"
         for folder, name, triple in [(lib, "first", "macos15.0"), (lib / "opencv5/3rdparty", "last", target)]:
             folder.mkdir(parents=True, exist_ok=True)
-            source = f'const char *{name}(void) {{ return "{value if name == "last" else "ok"}"; }}'
+            # A named array can be placed in __const instead of __cstring.
+            source = f'const char {name}[] = "{value if name == "last" else "ok"}";'
             sdk = "iphonesimulator" if triple.endswith("-simulator") else "macosx"
             subprocess.run(["xcrun", "--sdk", sdk, "clang", "-target", "x86_64-apple-" + triple, "-xc", "-c", "-",
                             "-o", name + ".o"], input=source, cwd=self.root, text=True, check=True)
