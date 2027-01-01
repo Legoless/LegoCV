@@ -197,6 +197,12 @@ class GeneratorTests(unittest.TestCase):
             with self.subTest(table), self.assertRaisesRegex(SystemExit, "no effect:\\n  " + re.escape(message)):
                 model.Model(self.parsed, overrides, self.pin.modules)
 
+    def test_a_table_that_a_merge_repeated_stops_generation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "core.json").write_text('{"checks": {"cv.a": ["b"]}, "checks": {}}')
+            with self.assertRaisesRegex(SystemExit, r"core\.json has \['checks'\] twice"):
+                model.Overrides(Path(folder))
+
     def test_a_struct_default_that_the_headers_do_not_give_stops_generation(self):
         overrides = model.Overrides(HERE / "overrides")
         del overrides.field_defaults["cv.detail.CameraParams"]

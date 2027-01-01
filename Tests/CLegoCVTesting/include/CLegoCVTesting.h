@@ -91,6 +91,9 @@ lcv_status lcvt_kalman_set_state_post(lcvt_kalman *k, const lcv_mat *m) LCV_NOEX
 /// Gets the property `statePost`.
 lcv_status lcvt_kalman_state_post(const lcvt_kalman *k, lcv_mat **out) LCV_NOEXCEPT;
 
+/// Saves a `cv::flann::Index` of the rows. Swift can only load one.
+lcv_status lcvt_save_search_index(const lcv_mat *features, const char *path) LCV_NOEXCEPT;
+
 #ifdef __cplusplus
 }
 #endif

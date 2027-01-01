@@ -7,6 +7,7 @@
 #include "../Internal.hpp"
 #include "../include/Generated/lcv_runtime.h"
 
+#include <algorithm>
 #include <cstring>
 #include <limits>
 #include <memory>
@@ -50,6 +51,27 @@ inline std::vector<int> types(const lcv_array &value) {
   std::transform(items, items + value.count, result.begin(), type);
   return result;
 }
+
+// MARK: Preconditions
+
+/// Whether every element is an index below `count`.
+inline bool indices(const cv::Mat &values, size_t count) {
+  if (values.empty()) return true;
+  if (values.type() != CV_32S) return false;
+  return std::all_of(values.begin<int>(), values.end<int>(), [&](int i) { return i >= 0 && size_t(i) < count; });
+}
+
+/// What cv::flann::Index keeps in protected members. A search needs an index and queries of its width.
+template <class Index> struct SearchIndex : Index {
+  static bool built(const Index &object) { return object.*&SearchIndex::index; }
+  static int columns(const Index &object) { return (object.*&SearchIndex::features_clone).cols; }
+};
+
+/// What cv::Subdiv2D keeps in protected members. An edge number contains its rotation.
+template <class Subdiv> struct Subdivision : Subdiv {
+  static bool edge(const Subdiv &object, int edge) { return size_t(edge >> 2) < (object.*&Subdivision::qedges).size(); }
+  static bool vertex(const Subdiv &object, int vertex) { return size_t(vertex) < (object.*&Subdivision::vtx).size(); }
+};
 
 // MARK: Objects
 

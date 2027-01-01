@@ -272,6 +272,7 @@ lcv_status lcv_objdetect_aruco_CharucoBoard_getNearestMarkerCorners(lcv_objdetec
 
 lcv_status lcv_objdetect_aruco_CharucoBoard_checkCharucoCornersCollinear(lcv_objdetect_aruco_Board *instance, const lcv_mat *arg_charucoIds, bool *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::indices(lcv::mat(arg_charucoIds), lcv::ref<cv::aruco::CharucoBoard>(instance).getChessboardCorners().size()));
     auto returned = lcv::ref<cv::aruco::CharucoBoard>(instance).checkCharucoCornersCollinear(lcv::mat(arg_charucoIds));
     auto out_result = returned;
     *result = out_result;

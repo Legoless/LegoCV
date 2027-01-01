@@ -1,4 +1,7 @@
 {
+  "checks": {
+    "cv.reduce(src, dst, params)": ["lcv::mat(arg_src).dims > 0 || lcv::mat(arg_src).data"]
+  },
   "mat_inputs": {
     "cv.FileStorage.write(String name, Mat val)": {"val": "borrow"},
     "cv.utils.testAsyncArray(Mat argument)": {"argument": "borrow"}

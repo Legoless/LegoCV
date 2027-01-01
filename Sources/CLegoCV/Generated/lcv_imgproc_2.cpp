@@ -337,6 +337,7 @@ lcv_status lcv_imgproc_createCLAHE(double arg_clipLimit, lcv_core_Size arg_tileG
 lcv_status lcv_imgproc_wrapperEMD(const lcv_mat *arg_signature1, const lcv_mat *arg_signature2, int32_t arg_distType, const lcv_mat *arg_cost, float *arg_lowerBound, lcv_mat *arg_flow, float *result) noexcept {
   return lcv::guard([&] {
     auto value_lowerBound = arg_lowerBound ? cv::makePtr<float>(*arg_lowerBound) : cv::Ptr<float>();
+    CV_Assert(arg_distType != cv::DIST_USER || !lcv::matOrEmpty(arg_cost).empty());
     auto returned = cv::wrapperEMD(lcv::mat(arg_signature1), lcv::mat(arg_signature2), arg_distType, lcv::matOrEmpty(arg_cost), value_lowerBound, arg_flow->m);
     auto out_arg_lowerBound = arg_lowerBound ? *value_lowerBound : std::decay_t<decltype(*value_lowerBound)>{};
     auto out_result = returned;

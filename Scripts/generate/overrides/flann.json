@@ -1,4 +1,15 @@
 {
+  "checks": {
+    "cv.flann.Index.knnSearch": [
+      "lcv::SearchIndex<cv::flann::Index>::built(*instance->object)",
+      "lcv::mat(arg_query).cols == lcv::SearchIndex<cv::flann::Index>::columns(*instance->object)"
+    ],
+    "cv.flann.Index.radiusSearch": [
+      "lcv::SearchIndex<cv::flann::Index>::built(*instance->object)",
+      "lcv::mat(arg_query).cols == lcv::SearchIndex<cv::flann::Index>::columns(*instance->object)"
+    ],
+    "cv.flann.Index.save": ["lcv::SearchIndex<cv::flann::Index>::built(*instance->object)"]
+  },
   "exclude": {
     "cv.flann.FlannIndexType.LAST_VALUE_FLANN_INDEX_TYPE": "repeats the last index type"
   },

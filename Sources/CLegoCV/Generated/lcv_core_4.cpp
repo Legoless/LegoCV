@@ -336,6 +336,7 @@ lcv_status lcv_core_ReduceParams_new(int32_t arg_rtype, lcv_array arg_axes, bool
 lcv_status lcv_core_reduce_2(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_core_ReduceParams arg_params) noexcept {
   return lcv::guard([&] {
     auto value_params = lcv::in<cv::ReduceParams>(arg_params);
+    CV_Assert(lcv::mat(arg_src).dims > 0 || lcv::mat(arg_src).data);
     cv::reduce(lcv::mat(arg_src), arg_dst->m, value_params);
   });
 }

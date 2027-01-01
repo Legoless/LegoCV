@@ -5,6 +5,7 @@ import fnmatch
 import functools
 import json
 import re
+from collections import Counter
 from dataclasses import dataclass, replace
 
 from . import naming, types
@@ -108,6 +109,14 @@ class Item:
 _TEST_HELPER = "OpenCV binding test helper. Available to LegoCV tests only"
 
 
+def _once(name, pairs):
+    """A merge can repeat a key, and JSON would silently drop the first value."""
+    repeated = [key for key, count in Counter(key for key, _ in pairs).items() if count > 1 and not key.startswith("//")]
+    if repeated:
+        raise SystemExit(f"error: {name} has {sorted(repeated)} twice")
+    return dict(pairs)
+
+
 class Overrides:
     """The decisions that the headers cannot answer. README.md describes the keys."""
 
@@ -123,7 +132,7 @@ class Overrides:
             setattr(self, key, [])
         self.used = set()
         for path in sorted(folder.glob("*.json")):
-            for key, value in json.loads(path.read_text()).items():
+            for key, value in json.loads(path.read_text(), object_pairs_hook=functools.partial(_once, path.name)).items():
                 if key in self._LISTS:
                     getattr(self, key).extend(value)
                 elif key in self._TABLES:

@@ -1,4 +1,13 @@
 {
+  "checks": {
+    "cv.wrapperEMD": ["arg_distType != cv::DIST_USER || !lcv::matOrEmpty(arg_cost).empty()"],
+    "cv.Subdiv2D.nextEdge": ["lcv::Subdivision<cv::Subdiv2D>::edge(*instance->object, arg_edge)"],
+    "cv.Subdiv2D.getEdge": ["lcv::Subdivision<cv::Subdiv2D>::edge(*instance->object, arg_edge)"],
+    "cv.Subdiv2D.edgeOrg": ["lcv::Subdivision<cv::Subdiv2D>::edge(*instance->object, arg_edge)"],
+    "cv.Subdiv2D.edgeDst": ["lcv::Subdivision<cv::Subdiv2D>::edge(*instance->object, arg_edge)"],
+    "cv.Subdiv2D.getVertex": ["lcv::Subdivision<cv::Subdiv2D>::vertex(*instance->object, arg_vertex)"],
+    "cv.Subdiv2D.getVoronoiFacetList": ["std::all_of(value_idx.begin(), value_idx.end(), [&](int i) { return lcv::Subdivision<cv::Subdiv2D>::vertex(*instance->object, i); })"]
+  },
   "combined": {
     "cv.WarpPolarMode": "cv.InterpolationFlags"
   },

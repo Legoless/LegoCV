@@ -6,6 +6,7 @@
 #include <memory>
 #include <stdexcept>
 
+#include <opencv2/flann.hpp>
 #include <opencv2/video/tracking.hpp>
 
 namespace {
@@ -187,4 +188,8 @@ uint16_t lcvt_bfloat_bits(float value) noexcept {
   static_assert(sizeof b == sizeof bits, "");
   std::memcpy(&bits, &b, sizeof bits);
   return bits;
+}
+
+lcv_status lcvt_save_search_index(const lcv_mat *features, const char *path) noexcept {
+  return lcv::guard([&] { cv::flann::Index(features->m, cv::flann::LinearIndexParams()).save(path); });
 }
