@@ -1,0 +1,148 @@
+#include "Media.hpp"
+
+#include <opencv2/imgcodecs.hpp>
+
+namespace generated {
+namespace {
+
+using namespace cv;
+
+void same(const Mat &a, const Mat &b) {
+  CV_Assert(a.type() == b.type() && a.size() == b.size() && norm(a, b, NORM_INF) == 0);
+}
+
+void still(Fixtures &f, const MediaDirectory &dir, const std::string &format, const Mat &input,
+           const std::vector<int> &params = {}) {
+  const auto name = "imgcodecs/" + format;
+  const auto path = dir.file("still." + format);
+  std::vector<uchar> bytes;
+  CV_Assert(haveImageWriter(path) && imencode("." + format, input, bytes, params));
+  CV_Assert(imwrite(path, input, params) && haveImageReader(path));
+  const Mat decoded = imdecode(bytes, IMREAD_UNCHANGED);
+  CV_Assert(!decoded.empty());
+  same(decoded, imread(path, IMREAD_UNCHANGED));
+  f.write(name + "-encoded", Mat(bytes, true));
+  f.write(name, decoded);
+  if (format == "png") {
+    Mat existing(input.size(), input.type());
+    imread(path, existing, IMREAD_COLOR_RGB | IMREAD_IGNORE_ORIENTATION);
+    f.write(name + "-rgb", existing);
+    f.write(name + "-gray", imread(path, IMREAD_GRAYSCALE));
+    same(input, imread(path));
+  }
+}
+
+void pages(Fixtures &f, const MediaDirectory &dir, const std::vector<Mat> &images) {
+  const std::string path = dir.file("pages.tif");
+  const std::vector<int> params{IMWRITE_TIFF_COMPRESSION, IMWRITE_TIFF_COMPRESSION_NONE};
+  std::vector<uchar> encoded;
+  CV_Assert(imwritemulti(path, images, params) && imencodemulti(".tif", images, encoded, params));
+  f.write("imgcodecs/pages", Mat(encoded, true));
+  std::vector<Mat> all, slice, decoded;
+  CV_Assert(imreadmulti(path, all) && imreadmulti(path, slice, 1, 2));
+  CV_Assert(imdecodemulti(encoded, IMREAD_UNCHANGED, decoded, Range(1, 3)));
+  CV_Assert(all.size() == images.size() && slice.size() == 2 && decoded.size() == 2);
+  for (size_t i = 0; i < all.size(); ++i) {
+    same(all[i], images[i]);
+    if (i > 0) {
+      same(all[i], slice[i - 1]);
+      same(all[i], decoded[i - 1]);
+    }
+    f.write("imgcodecs/page" + std::to_string(i), all[i]);
+  }
+  numbers(f, "imgcodecs/count", {double(imcount(path))});
+}
+
+void animation(Fixtures &f, const MediaDirectory &dir, const std::vector<Mat> &images, const std::string &format) {
+  Animation input(3, Scalar(10, 20, 30, 255));
+  input.frames = images;
+  input.durations = {40, 120, 70};
+  if (format == "png") input.still_image = images[1].clone();
+  const std::vector<int> params = format == "webp" ? std::vector<int>{IMWRITE_WEBP_QUALITY, 101} : std::vector<int>{};
+  const auto path = dir.file("frames." + format);
+  const auto name = "imgcodecs/animation-" + format;
+  std::vector<uchar> bytes;
+  CV_Assert(imwriteanimation(path, input, params));
+  CV_Assert(imencodeanimation("." + format, input, bytes, params));
+  f.write(name + "-encoded", Mat(bytes, true));
+  Animation all, part;
+  CV_Assert(imreadanimation(path, all) && imdecodeanimation(bytes, part, 1, 2));
+  CV_Assert(all.frames.size() == images.size() && part.frames.size() == 2);
+  CV_Assert(all.bgcolor == part.bgcolor && all.loop_count == part.loop_count);
+  std::vector<double> fields{double(all.loop_count), all.bgcolor[0], all.bgcolor[1], all.bgcolor[2], all.bgcolor[3]};
+  for (size_t i = 0; i < all.frames.size(); ++i) {
+    fields.push_back(all.durations.at(i));
+    if (i > 0) {
+      same(all.frames[i], part.frames[i - 1]);
+      CV_Assert(part.durations.at(i - 1) == all.durations[i]);
+    }
+    f.write(name + std::to_string(i), all.frames[i]);
+  }
+  numbers(f, name, fields);
+  if (!all.still_image.empty()) {
+    same(all.still_image, part.still_image);
+    f.write(name + "-still", all.still_image);
+  }
+}
+
+void metadata(Fixtures &f, const MediaDirectory &dir, const Mat &input) {
+  const auto path = dir.file("metadata.png");
+  const std::vector<int> types{IMAGE_METADATA_CICP, IMAGE_METADATA_XMP};
+  const std::vector<uchar> cicp{1, 13, 0, 1};
+  const char xmp[] = "<x:xmpmeta>sample</x:xmpmeta>";
+  const std::vector<Mat> chunks{Mat(cicp, true), Mat(std::vector<uchar>(xmp, xmp + sizeof(xmp)), true)};
+  std::vector<uchar> encoded;
+  CV_Assert(imwriteWithMetadata(path, input, types, chunks));
+  CV_Assert(imencodeWithMetadata(".png", input, types, chunks, encoded));
+  f.write("imgcodecs/metadata", Mat(encoded, true));
+  std::vector<int> fileTypes, memoryTypes;
+  std::vector<Mat> fileChunks, memoryChunks;
+  const auto image = imreadWithMetadata(path, fileTypes, fileChunks, IMREAD_COLOR_RGB);
+  same(image, imdecodeWithMetadata(encoded, memoryTypes, memoryChunks, IMREAD_COLOR_RGB));
+  CV_Assert(fileTypes == memoryTypes && fileTypes.size() == 2 && fileChunks.size() == memoryChunks.size());
+  numbers(f, "imgcodecs/types", {double(fileTypes[0]), double(fileTypes[1])});
+  for (size_t i = 0; i < fileTypes.size(); ++i) {
+    same(fileChunks[i], memoryChunks[i]);
+    f.write("imgcodecs/chunk" + std::to_string(i), fileChunks[i]);
+  }
+}
+
+}  // namespace
+
+void imgcodecs(Fixtures &f) {
+  const MediaDirectory dir;
+  const Mat patch = f.scene(Rect(5, 3, 8, 8)).clone();
+  const Mat mono = f.corners(Rect(20, 30, 8, 8)).clone();
+  Mat floating;
+  patch.convertTo(floating, CV_32F, 1.0 / 128);
+  f.write("imgcodecs/mono", mono);
+  f.write("imgcodecs/float", floating);
+  still(f, dir, "jpg", patch, {IMWRITE_JPEG_QUALITY, 68, IMWRITE_JPEG_PROGRESSIVE, 1});
+  still(f, dir, "png", patch, {IMWRITE_PNG_COMPRESSION, 7, IMWRITE_PNG_STRATEGY, IMWRITE_PNG_STRATEGY_RLE,
+                                 IMWRITE_PNG_FILTER, IMWRITE_PNG_FILTER_SUB | IMWRITE_PNG_FILTER_UP});
+  Mat deep;
+  patch.convertTo(deep, CV_16U, 257);
+  std::vector<uchar> deepPNG;
+  CV_Assert(imencode(".png", deep, deepPNG));
+  f.write("imgcodecs/deep", imdecode(deepPNG, IMREAD_ANYDEPTH | IMREAD_COLOR_RGB));
+  f.write("imgcodecs/deep-encoded", Mat(deepPNG, true));
+  still(f, dir, "webp", patch, {IMWRITE_WEBP_QUALITY, 101});
+  still(f, dir, "tif", patch, {IMWRITE_TIFF_COMPRESSION, IMWRITE_TIFF_COMPRESSION_NONE});
+  for (auto format : {"bmp", "ras", "gif", "ppm", "pnm"}) still(f, dir, format, patch);
+  still(f, dir, "pbm", mono);
+  still(f, dir, "pgm", mono, {IMWRITE_PXM_BINARY, 0});
+  still(f, dir, "pam", patch, {IMWRITE_PAM_TUPLETYPE, IMWRITE_PAM_FORMAT_RGB});
+  still(f, dir, "pfm", floating);
+  still(f, dir, "hdr", floating, {IMWRITE_HDR_COMPRESSION, IMWRITE_HDR_COMPRESSION_NONE});
+  std::vector<Mat> frames{patch, f.scene(Rect(18, 14, 8, 8)).clone(), f.scene(Rect(51, 40, 8, 8)).clone()};
+  pages(f, dir, frames);
+  for (auto format : {"gif", "png", "webp"}) animation(f, dir, frames, format);
+  metadata(f, dir, patch);
+  numbers(f, "imgcodecs/options", {IMWRITE_PNG_COMPRESSION, IMWRITE_JPEG_SAMPLING_FACTOR_422,
+          IMWRITE_TIFF_COMPRESSION_LZW, IMWRITE_TIFF_PREDICTOR_HORIZONTAL, IMWRITE_TIFF_RESOLUTION_UNIT_INCH,
+          IMWRITE_EXR_TYPE_HALF, IMWRITE_EXR_COMPRESSION_ZIP, IMWRITE_PNG_STRATEGY_RLE, IMWRITE_PAM_FORMAT_RGB,
+          IMWRITE_WEBP_LOSSLESS_ON, IMWRITE_HDR_COMPRESSION_RLE, IMWRITE_BMP_COMPRESSION_BITFIELDS,
+          IMWRITE_GIF_COLORTABLE_SIZE_32, IMAGE_METADATA_CICP});
+}
+
+}  // namespace generated

@@ -1,0 +1,203 @@
+import Foundation
+import Testing
+@testable import LegoCV
+
+@Suite(.checksKeptArguments) struct ImgcodecsTests {
+  private func buffer(_ bytes: [UInt8]) throws -> Mat {
+    try Mat(rows: 1, cols: bytes.count, elements: bytes)
+  }
+
+  private func referenceBytes(_ name: String) throws -> [UInt8] {
+    try fixture("imgcodecs/" + name).elements()
+  }
+
+  @Test func stillImagesInMemoryAndOnDisk() throws {
+    let patch = try fixture("Generated/patch")
+    let mono = try fixture("imgcodecs/mono")
+    let floats = try fixture("imgcodecs/float")
+    let filters: ImwritePNGFilterFlags = [.filterSub, .filterUp]
+    let formats: [(String, Mat, [Int])] = [
+      ("jpg", patch, [ImwriteFlags.jpegQuality.rawValue, 68, ImwriteFlags.jpegProgressive.rawValue, 1]),
+      ("png", patch, [ImwriteFlags.pngCompression.rawValue, 7,
+                      ImwriteFlags.pngStrategy.rawValue, ImwritePNGFlags.rle.rawValue,
+                      ImwriteFlags.pngFilter.rawValue, filters.rawValue]),
+      ("webp", patch, [ImwriteFlags.webpQuality.rawValue, 101]),
+      ("tif", patch, [ImwriteFlags.tiffCompression.rawValue, ImwriteTiffCompressionFlags.none.rawValue]),
+      ("bmp", patch, []), ("ras", patch, []), ("gif", patch, []), ("ppm", patch, []), ("pnm", patch, []),
+      ("pbm", mono, []), ("pgm", mono, [ImwriteFlags.pxmBinary.rawValue, 0]),
+      ("pam", patch, [ImwriteFlags.pamTupletype.rawValue, ImwritePAMFlags.rgb.rawValue]),
+      ("pfm", floats, []), ("hdr", floats, [ImwriteFlags.hdrCompression.rawValue, ImwriteHDRCompressionFlags.none.rawValue])
+    ]
+    try withMediaDirectory { directory throws in
+      for (format, image, params) in formats {
+        let path = directory.appendingPathComponent("café." + format).path
+        try #require(try CV.haveImageWriter(path), "\(format)")
+        let encoded = try CV.imencode("." + format, img: image, params: params)
+        try #require(encoded.result, "\(format)")
+        let expected = try referenceBytes(format + "-encoded")
+        #expect(encoded.buf == expected, "\(format)")
+        try expect(CV.imdecode(buffer(encoded.buf), flags: .unchanged), matches: "imgcodecs/" + format)
+        try #require(try CV.imwrite(path, img: image, params: params))
+        #expect(try CV.haveImageReader(path))
+        let file = try Data(contentsOf: URL(fileURLWithPath: path))
+        #expect(file == Data(expected), "\(format)")
+        try expect(CV.imread(path, flags: .unchanged), matches: "imgcodecs/" + format)
+      }
+    }
+  }
+
+  @Test func preallocatedImageHonorsSizeTypeFlagsAndSharing() throws {
+    let deep = try buffer(referenceBytes("deep-encoded"))
+    try expect(CV.imdecode(deep, flags: [.anyDepth, .colorRgb]), matches: "imgcodecs/deep")
+    try withMediaDirectory { directory throws in
+      let path = directory.appendingPathComponent("sample.png").path
+      try Data(referenceBytes("png-encoded")).write(to: URL(fileURLWithPath: path))
+      try expect(CV.imread(path), matches: "imgcodecs/png")
+      var dst = try Mat(rows: 8, cols: 8, channels: 3)
+      let pixels = address(dst)
+      try CV.imread(path, dst: &dst, flags: [.colorRgb, .ignoreOrientation])
+      #expect(address(dst) == pixels)
+      let copy = dst
+      try CV.imread(path, dst: &dst)
+      #expect(address(dst) != address(copy))
+      try expect(copy, matches: "imgcodecs/png-rgb")
+      try expect(dst, matches: "imgcodecs/png")
+      #expect(throws: CVError.self) { try CV.imread(path, dst: &dst, flags: .grayscale) }
+      var small = try Mat(rows: 7, cols: 8, channels: 3)
+      #expect(throws: CVError.self) { try CV.imread(path, dst: &small) }
+      // The convenience into: overload of the returning function can change shape and type.
+      try CV.imread(path, flags: .grayscale, into: &small)
+      try expect(small, matches: "imgcodecs/png-gray")
+      #expect(throws: CVError.self) { try CV.imread(path, flags: [.colorBgr, .colorRgb]) }
+    }
+  }
+
+  private func frames() throws -> [Mat] {
+    let scene = try fixture("input/scene")
+    return try [fixture("Generated/patch"), scene.region(rows: 14..<22, cols: 18..<26).copy(),
+                scene.region(rows: 40..<48, cols: 51..<59).copy()]
+  }
+
+  @Test func multipageTIFFAndRanges() throws {
+    let images = try frames()
+    let params = [ImwriteFlags.tiffCompression.rawValue, ImwriteTiffCompressionFlags.none.rawValue]
+    let encoded = try CV.imencodemulti(".tif", imgs: images, params: params)
+    try #require(encoded.result)
+    #expect(try encoded.buf == referenceBytes("pages"))
+    func verify(_ output: (result: Bool, mats: [Mat]), start: Int) throws {
+      try #require(output.result && output.mats.count == 3 - start)
+      for (i, page) in output.mats.enumerated() {
+        try expect(page, matches: "imgcodecs/page\(start + i)")
+      }
+    }
+    let bytes = try buffer(encoded.buf)
+    try verify(CV.imdecodemulti(bytes, flags: .unchanged), start: 0)
+    try verify(CV.imdecodemulti(bytes, flags: .unchanged, range: CV.Range(start: 1, end: 3)), start: 1)
+    #expect(throws: CVError.self) {
+      try CV.imdecodemulti(bytes, flags: .unchanged, range: CV.Range(start: 3, end: 2))
+    }
+    try withMediaDirectory { directory throws in
+      let path = directory.appendingPathComponent("pages.tif").path
+      try #require(try CV.imwritemulti(path, img: images, params: params))
+      try expectNumbers([Double(CV.imcount(path))], "imgcodecs/count")
+      try verify(CV.imreadmulti(path), start: 0)
+      try verify(CV.imreadmulti(path, start: 1, count: 2), start: 1)
+      #expect(throws: CVError.self) { try CV.imreadmulti(path, start: -1, count: 2) }
+    }
+  }
+
+  @Test(arguments: ["gif", "png", "webp"])
+  func animatedFilesAndFrameRanges(_ format: String) throws {
+    let name = "imgcodecs/animation-" + format
+    let params = format == "webp" ? [ImwriteFlags.webpQuality.rawValue, 101] : []
+    var input = try CV.Animation(loopCount: 3, bgColor: Scalar(10, 20, 30, 255))
+    input.frames = try frames()
+    input.durations = [40, 120, 70]
+    if format == "png" { input.still_image = input.frames[1] }
+    let encoded = try CV.imencodeanimation("." + format, animation: input, params: params)
+    try #require(encoded.result)
+    #expect(try encoded.buf == referenceBytes("animation-" + format + "-encoded"))
+    let fields = try fixture("Generated/" + name).elements(as: Double.self)
+    func verify(_ output: (result: Bool, animation: CV.Animation), start: Int) throws {
+      let a = output.animation
+      try #require(output.result && a.frames.count == 3 - start)
+      #expect([Double(a.loop_count), a.bgcolor.v0, a.bgcolor.v1, a.bgcolor.v2, a.bgcolor.v3] == Array(fields.prefix(5)))
+      #expect(a.durations == fields.dropFirst(5 + start).map(Int.init))
+      for (i, frame) in a.frames.enumerated() { try expect(frame, matches: name + String(start + i)) }
+      if format == "png" {
+        try expect(a.still_image, matches: name + "-still")
+      } else {
+        #expect(a.still_image.isEmpty)
+      }
+    }
+    try verify(CV.imdecodeanimation(buffer(encoded.buf), start: 1, count: 2), start: 1)
+    try withMediaDirectory { directory throws in
+      let path = directory.appendingPathComponent("frames." + format).path
+      try #require(try CV.imwriteanimation(path, animation: input, params: params))
+      try verify(CV.imreadanimation(path), start: 0)
+    }
+  }
+
+  @Test func pngMetadataKeepsChunksWithTheirTypes() throws {
+    let patch = try fixture("Generated/patch")
+    let xmp = Array("<x:xmpmeta>sample</x:xmpmeta>\0".utf8)
+    let chunks = try [buffer([1, 13, 0, 1]), buffer(xmp)]
+    let types: [ImageMetadataType] = [.cicp, .xmp]
+    let encoded = try CV.imencodeWithMetadata(".png", img: patch, metadataTypes: types, metadata: chunks)
+    try #require(encoded.result)
+    #expect(try encoded.buf == referenceBytes("metadata"))
+    func verify(_ output: (result: Mat, metadataTypes: [ImageMetadataType], metadata: [Mat])) throws {
+      try expect(output.result, matches: "imgcodecs/png-rgb")
+      try expectNumbers(output.metadataTypes.map { Double($0.rawValue) }, "imgcodecs/types")
+      try #require(output.metadata.count == 2)
+      for (i, chunk) in output.metadata.enumerated() { try expect(chunk, matches: "imgcodecs/chunk\(i)") }
+    }
+    try verify(CV.imdecodeWithMetadata(buffer(encoded.buf), flags: .colorRgb))
+    try withMediaDirectory { directory throws in
+      let path = directory.appendingPathComponent("metadata.png").path
+      try #require(try CV.imwriteWithMetadata(path, img: patch, metadataTypes: types, metadata: chunks))
+      try verify(CV.imreadWithMetadata(path, flags: .colorRgb))
+      #expect(throws: CVError.self) { try CV.imwriteWithMetadata(path, img: patch, metadataTypes: types, metadata: []) }
+    }
+    #expect(throws: CVError.self) {
+      try CV.imencodeWithMetadata(".png", img: patch, metadataTypes: types, metadata: [chunks[0]])
+    }
+  }
+
+  @Test func missingDamagedAndUnsupportedImages() throws {
+    let input = try fixture("Generated/patch")
+    let truncated = try buffer(Array(referenceBytes("png-encoded").prefix(24)))
+    #expect(try CV.imdecode(truncated, flags: .color).isEmpty)
+    let pages = try CV.imdecodemulti(truncated, flags: .unchanged)
+    #expect(!pages.result && pages.mats.isEmpty)
+    let animation = try CV.imdecodeanimation(truncated)
+    #expect(!animation.result && animation.animation.frames.isEmpty && animation.animation.durations.isEmpty)
+    #expect(throws: CVError.self) { try CV.imdecode(input, flags: .color) }
+    #expect(throws: CVError.self) { try CV.imencode(".unsupported", img: input) }
+    #expect(throws: CVError.self) { try CV.imencode(".jpg", img: input, params: [ImwriteFlags.jpegQuality.rawValue]) }
+    let invalid = try Mat(rows: 4, cols: 6, channels: 2)
+    #expect(throws: CVError.self) { try CV.imencode(".png", img: invalid) }
+    var empty = try CV.Animation(loopCount: -1)
+    #expect(empty.loop_count == 0)
+    empty.frames = [input]
+    #expect(throws: CVError.self) { try CV.imencodeanimation(".gif", animation: empty) }
+    try withMediaDirectory { directory throws in
+      let missing = directory.appendingPathComponent("absent.unknown").path
+      #expect(try !CV.haveImageReader(missing))
+      #expect(try !CV.haveImageWriter(missing))
+      #expect(try CV.imread(missing).isEmpty)
+      #expect(try CV.imcount(missing) == 0)
+      #expect(throws: CVError.self) { try CV.imwrite(missing, img: input) }
+    }
+  }
+
+  @Test func writeKeysAndMetadataValues() throws {
+    try expectMediaEnums([
+      ImwriteFlags.pngCompression, ImwriteJPEGSamplingFactorParams.factor422,
+      ImwriteTiffCompressionFlags.lzw, ImwriteTiffPredictorFlags.horizontal, ImwriteTiffResolutionUnitFlags.inch,
+      ImwriteEXRTypeFlags.half, ImwriteEXRCompressionFlags.zip, ImwritePNGFlags.rle, ImwritePAMFlags.rgb,
+      ImwriteWEBPLosslessMode.on, ImwriteHDRCompressionFlags.rle, ImwriteBMPCompressionFlags.bitfields,
+      ImwriteGIFCompressionFlags.colortableSize32, ImageMetadataType.cicp
+    ], "imgcodecs/options")
+  }
+}
