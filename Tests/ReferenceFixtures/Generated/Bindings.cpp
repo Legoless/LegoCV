@@ -186,6 +186,7 @@ void bindings(Fixtures &f) {
   generated::imageStatistics(f);
   generated::regionsAndMaps(f);
   generated::drawings(f);
+  generated::detectors(f);
   generated::conversions(f);
   generated::stereo(f);
   generated::geometry2D(f);
