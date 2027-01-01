@@ -1,0 +1,32 @@
+LCVF uint8 1 1 258
+B:ùbranchesZ
+left
+
+
+Z
+right
+
+
+
+
+left
+rightdelta"Sub
+
+right
+leftreverse"Sub
+8
+deltashortlong"Split*
+axis *
+split @@b
+reverse
+
+
+b
+long
+
+
+b
+short
+
+
+

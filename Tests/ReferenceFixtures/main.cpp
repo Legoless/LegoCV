@@ -100,6 +100,7 @@ int main(int argc, char **argv) {
     bindings(f);
     generated::media(f);
     generated::dnnLayers(f);
+    generated::dnnGraphs(f);
   } catch (const std::exception &e) {
     std::fprintf(stderr, "%s\n", e.what());
     return 1;

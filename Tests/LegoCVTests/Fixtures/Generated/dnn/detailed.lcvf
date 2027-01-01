@@ -1,0 +1,5 @@
+LCVF uint8 1 1 80
+3
+onnx_node!0 (NaryEltwise)/1
+onnx_node!1 (NaryEltwise)/1
+onnx_node!2 (Split2)/1
