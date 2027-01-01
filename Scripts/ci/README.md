@@ -29,6 +29,9 @@ the memory tests. Debug also checks MatElement conformances from a client.
 For one configuration use `Scripts/ci/test-swift.sh address`
 on macOS or `Scripts/ci/test-linux.sh address` on Linux. The sanitizer instruments
 the package and its tests. The cached OpenCV libraries are ordinary release builds.
+On Linux the empty XCTest process in Swift 6.4.4 leaks its own suite. The sanitizer
+run launches only Swift Testing and still compares results against discovery from
+both frameworks. Adding an XCTest without running it will fail that comparison.
 
 The checks compare the tests discovered by SwiftPM or Xcode with the names in
 xUnit, the XCTest log or the result bundle. A missing, disabled or skipped test
