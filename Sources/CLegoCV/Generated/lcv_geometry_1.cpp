@@ -52,7 +52,6 @@ static_assert(static_cast<int64_t>(cv::SOLVEPNP_AP3P) == 3);
 static_assert(static_cast<int64_t>(cv::SOLVEPNP_IPPE) == 4);
 static_assert(static_cast<int64_t>(cv::SOLVEPNP_IPPE_SQUARE) == 5);
 static_assert(static_cast<int64_t>(cv::SOLVEPNP_SQPNP) == 6);
-static_assert(static_cast<int64_t>(cv::SOLVEPNP_MAX_COUNT) == 7);
 static_assert(static_cast<int64_t>(cv::FM_7POINT) == 1);
 static_assert(static_cast<int64_t>(cv::FM_8POINT) == 2);
 static_assert(static_cast<int64_t>(cv::FM_LMEDS) == 4);

@@ -109,6 +109,14 @@ class GeneratorTests(unittest.TestCase):
         self.assertTrue(model._overlap((("_", "Mat", False), ("mask", "Mat", True)), (("_", "Mat", False),)))
         self.assertFalse(model._overlap((("_", "Mat", False),), (("mask", "Mat", True),)))
 
+    def test_count_markers_are_not_operations(self):
+        for enum, marker in [("cv.SolvePnPMethod", "SOLVEPNP_MAX_COUNT"),
+                             ("cv.OdometryFramePyramidType", "N_PYRAMIDS")]:
+            info = self.all.enums[enum]
+            self.assertNotIn(marker, info.by_constant)
+            self.assertNotIn(marker, swift.enum(info))
+            self.assertTrue(self.all.overrides.excluded(enum + "." + marker))
+
     def test_scale_pointer_changes_the_affine_fit(self):
         calls = {c.name: c for c in self.all.calls["geometry"] if c.source.name == "cv.estimateAffine3D"}
         self.assertEqual(set(calls), {"estimateAffine3D", "estimateAffine3DWithScale", "estimateAffine3DWithoutScale"})

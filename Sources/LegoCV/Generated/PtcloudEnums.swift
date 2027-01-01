@@ -165,8 +165,6 @@ public enum OdometryFramePyramidType: OpenCVEnum, Bridged {
   /// The pyramid of normals masks
   /// `PYR_NORMMASK`
   case normmask
-  /// `N_PYRAMIDS`
-  case nPyramids
   /// A raw value not named by these headers.
   case other(Int)
 
@@ -181,7 +179,6 @@ public enum OdometryFramePyramidType: OpenCVEnum, Bridged {
     case 6: self = .texmask
     case 7: self = .norm
     case 8: self = .normmask
-    case 9: self = .nPyramids
     default: self = .other(rawValue)
     }
   }
@@ -197,7 +194,6 @@ public enum OdometryFramePyramidType: OpenCVEnum, Bridged {
     case .texmask: 6
     case .norm: 7
     case .normmask: 8
-    case .nPyramids: 9
     case .other(let value): value
     }
   }

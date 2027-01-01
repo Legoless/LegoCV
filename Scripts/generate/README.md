@@ -107,6 +107,8 @@ A variant can set a parameter to `null` to use its C++ default in just that form
 `$name` to give the Swift overload a distinct name. For example, omitting the scale
 pointer from `estimateAffine3D` fixes the scale at one and changes the translation.
 
+- `exclude` also accepts an individual `cv.Enum.CONSTANT`, for example a count sentinel.
+  The coverage report lists these separately from excluded declarations.
 - `initial_guesses` adds an inout form when a flag makes output matrices inputs too.
 - `required` removes invalid defaults. `defaults` can replace a C++ default that depends
   on another argument, as with the settings for a hash volume.

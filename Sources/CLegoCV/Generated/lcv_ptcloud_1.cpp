@@ -36,7 +36,6 @@ static_assert(static_cast<int64_t>(cv::PYR_DIY) == 5);
 static_assert(static_cast<int64_t>(cv::PYR_TEXMASK) == 6);
 static_assert(static_cast<int64_t>(cv::PYR_NORM) == 7);
 static_assert(static_cast<int64_t>(cv::PYR_NORMMASK) == 8);
-static_assert(static_cast<int64_t>(cv::N_PYRAMIDS) == 9);
 static_assert(static_cast<int64_t>(cv::slam::NOT_INITIALIZED) == 0);
 static_assert(static_cast<int64_t>(cv::slam::INITIALIZING) == 1);
 static_assert(static_cast<int64_t>(cv::slam::TRACKING) == 2);

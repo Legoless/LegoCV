@@ -147,6 +147,7 @@ class Model:
         self.headers, self.overrides = headers, overrides
         self.generated = [m for m in MODULE_ORDER if m in generated]
         self.items = []
+        self.excluded_constants = []
         self.notes = []              # (module, text) about declarations that are only partly covered
         self.inferred = []           # (module, function, argument, enum, where it was found)
         self.enums, self.classes, self.values = {}, {}, {}
@@ -231,6 +232,17 @@ class Model:
             if enum.name.endswith("<unnamed>"):
                 item.state, item.reason = "missing", f"choose a Swift enum name for {first} in unnamed"
                 continue
+            # Keep count sentinels in the parsed headers for expression evaluation,
+            # but do not present them as valid choices to Swift callers.
+            constants = []
+            for constant in enum.constants:
+                key = f"{enum.name}.{constant.name}"
+                reason = self.overrides.excluded(key)
+                if reason:
+                    self.excluded_constants.append((key, reason))
+                else:
+                    constants.append(constant)
+            enum = replace(enum, constants=constants)
             existing = self.enums.get(enum.name)
             if existing:
                 # The fisheye header declares each flag as a separate anonymous enum.

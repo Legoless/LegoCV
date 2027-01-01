@@ -290,8 +290,6 @@ public enum SolvePnPMethod: OpenCVEnum, Bridged {
   /// Used for count
   /// `SOLVEPNP_SQPNP`
   case sqpnp
-  /// `SOLVEPNP_MAX_COUNT`
-  case maxCount
   /// A raw value not named by these headers.
   case other(Int)
 
@@ -304,7 +302,6 @@ public enum SolvePnPMethod: OpenCVEnum, Bridged {
     case 4: self = .ippe
     case 5: self = .ippeSquare
     case 6: self = .sqpnp
-    case 7: self = .maxCount
     default: self = .other(rawValue)
     }
   }
@@ -318,7 +315,6 @@ public enum SolvePnPMethod: OpenCVEnum, Bridged {
     case .ippe: 4
     case .ippeSquare: 5
     case .sqpnp: 6
-    case .maxCount: 7
     case .other(let value): value
     }
   }

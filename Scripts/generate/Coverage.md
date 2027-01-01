@@ -47,6 +47,13 @@ The 288 wrapped fields are counted separately. In the all-module plan,
 - `cv.utils.ClassWithKeywordProperties.except` — a test of Python keywords in OpenCV's Python bindings
 - `cv.utils.ClassWithKeywordProperties.lambda` — a test of Python keywords in OpenCV's Python bindings
 
+## Excluded enum constants
+
+Each enum counts once in the table above regardless of how many constants it has.
+
+- `cv.OdometryFramePyramidType.N_PYRAMIDS` — counts the frame pyramids and is outside the valid range for getPyramidAt
+- `cv.SolvePnPMethod.SOLVEPNP_MAX_COUNT` — counts the solvePnP methods and cannot select a solver
+
 ## Excluded from the public API
 
 | Module | Declaration | Reason |
