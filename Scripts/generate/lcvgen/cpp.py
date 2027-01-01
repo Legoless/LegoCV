@@ -206,15 +206,24 @@ def _argument(p, declared, before, outputs, matrices):
             before.append(f"{t.cpp} {local}{{}};")
         else:
             expr = f"lcv::copies(*{name})" if t.is_mat_list else _input(t, "*" + name)
+            if p.nullable:
+                before.append(f"auto {local} = {name} ? {expr} : {t.cpp}();")
+                outputs.append((name, _output(t, local), True))
+                return f"({name} ? cv::_InputOutputArray({local}) : cv::_InputOutputArray())"
             before.append(f"auto {local} = {expr};")
         outputs.append((name, _output(t, local), False))
         return ("&" if p.pointer else "") + local
     if p.fallback is not None:
         value = _input(t, name if t.kind in ("pointer", "object") else "*" + name)
-        return f"({name} ? {value} : {p.fallback})"
+        fallback = f"{t.cpp}({p.fallback})" if t.kind == "pointer" else p.fallback
+        return f"({name} ? {value} : {fallback})"
     if p.nullable and t.is_mat:
         return f"lcv::matOrEmpty({name})"
     value = _input(t, name)
+    if t.kind in ("value", "list"):
+        # Some setters receive a non-const reference even though it is an input.
+        before.append(f"auto {local} = {value};")
+        return local
     return value + ".c_str()" if declared.type == "c_string" else value
 
 
@@ -243,6 +252,12 @@ def function(call):
             before.append("instance->invalidate();")
         name = f"lcv::ref<{owner.cpp}>(instance).{source.simple_name}"
     args = [_argument(p, a, before, outputs, matrices) for p, a in zip(call.params, source.arguments)]
+    if source.name == "cv.batchDistance":
+        # OpenCV asserts that nidx.needed() == (K > 0), even for a fresh empty Mat.
+        args[4] = "(arg_K > 0 ? cv::_OutputArray(value_nidx.m) : cv::_OutputArray())"
+    if source.name == "cv.dnn.Layer.finalize":
+        # Without the explicit array view C++ picks a deprecated vector overload.
+        args[0] = f"cv::_InputArray({args[0]})"
     expression = f"{name}({', '.join(args)})"
     if call.constructor:
         expression = "auto returned = " + expression
@@ -259,11 +274,15 @@ def function(call):
             outputs.append(("result", _output(call.result, "returned"), False))
     body = before + [f"lcv::Output {v}({p});" for v, p in matrices]
     body.append(expression + ";")
+    if source.name == "cv.batchDistance":
+        body.append("if (arg_K <= 0) value_nidx.m.release();")
     conversion = any("results" in v for _, v, _ in outputs)
     if conversion:
         body.append("lcv::Results results;")
     for p, value, conditional in outputs:
-        if not conditional:
+        if conditional:
+            body.append(f"auto out_{p} = {p} ? {value} : std::decay_t<decltype({value})>{{}};")
+        else:
             body.append(f"auto out_{p} = {value};")
     if call.result and call.result.kind == "object" and call.result.of.keeps_alive:
         if owner.keeps_alive:
@@ -274,7 +293,7 @@ def function(call):
     if conversion:
         body.append("results.commit();")
     for p, value, conditional in outputs:
-        body.append(f"if ({p}) *{p} = {value};" if conditional else f"*{p} = out_{p};")
+        body.append(f"if ({p}) *{p} = out_{p};" if conditional else f"*{p} = out_{p};")
     body += [f"{v}.commit();" for v, _ in matrices]
     return "\n".join([_signature(call) + " noexcept {", "  return lcv::guard([&] {"] +
                      ["    " + line for line in body] + ["  });", "}", ""])

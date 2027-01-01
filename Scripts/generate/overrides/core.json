@@ -114,7 +114,7 @@
   "exclude": {
     "cv.ogl.*": "OpenGL interop needs a build with OpenGL, which we don't ship",
     "cv.instr.*": "OpenCV's own instrumentation, off in release builds",
-    "cv.detail.*": "internal to OpenCV",
+    "cv.detail.TestOp": "internal to OpenCV",
     "cv.AccessFlag": "belongs to Mat::getMat and UMat, which Swift does not need",
     "cv.UMat*": "belongs to UMat, which is not wrapped",
     "cv._InputArray.*": "internal to OpenCV's argument passing",

@@ -126,5 +126,7 @@ def translate(text, type_):
             return "nil"
         return "." + DEPTHS[text] if text in DEPTHS else None
     if type_.kind == "value":
+        if re.fullmatch(r"\{\s*\}", text) and not type_.of.source:
+            return f"{type_.swift}()"
         return _value(text, type_.of)
     return None

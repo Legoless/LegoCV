@@ -71,7 +71,8 @@ lcv_status lcv_imgproc_FontFace_getName(lcv_imgproc_FontFace *instance, lcv_arra
 
 lcv_status lcv_imgproc_FontFace_setInstance(lcv_imgproc_FontFace *instance, lcv_array arg_params, bool *result) noexcept {
   return lcv::guard([&] {
-    auto returned = lcv::ref<cv::FontFace>(instance).setInstance(lcv::in<std::vector<int>>(arg_params));
+    auto value_params = lcv::in<std::vector<int>>(arg_params);
+    auto returned = lcv::ref<cv::FontFace>(instance).setInstance(value_params);
     auto out_result = returned;
     *result = out_result;
   });
@@ -100,8 +101,11 @@ lcv_status lcv_imgproc_FontFace_setBuiltinFont(lcv_array arg_fontName, lcv_array
 
 lcv_status lcv_imgproc_putText_2(lcv_mat *arg_img, lcv_array arg_text, lcv_core_Point arg_org, lcv_core_Scalar arg_color, lcv_imgproc_FontFace *arg_fface, int32_t arg_size, int32_t arg_weight, int32_t arg_flags, lcv_core_Range arg_wrap, lcv_core_Point *result) noexcept {
   return lcv::guard([&] {
+    auto value_org = lcv::in<cv::Point>(arg_org);
+    auto value_color = lcv::in<cv::Scalar>(arg_color);
+    auto value_wrap = lcv::in<cv::Range>(arg_wrap);
     lcv::Output value_img(arg_img);
-    auto returned = cv::putText(value_img.m, lcv::in<std::string>(arg_text), lcv::in<cv::Point>(arg_org), lcv::in<cv::Scalar>(arg_color), lcv::ref<cv::FontFace>(arg_fface), arg_size, arg_weight, lcv::in<cv::PutTextFlags>(arg_flags), lcv::in<cv::Range>(arg_wrap));
+    auto returned = cv::putText(value_img.m, lcv::in<std::string>(arg_text), value_org, value_color, lcv::ref<cv::FontFace>(arg_fface), arg_size, arg_weight, lcv::in<cv::PutTextFlags>(arg_flags), value_wrap);
     lcv::Results results;
     auto out_result = lcv::out<cv::Point>(results, returned);
     value_img.prepare();
@@ -113,7 +117,10 @@ lcv_status lcv_imgproc_putText_2(lcv_mat *arg_img, lcv_array arg_text, lcv_core_
 
 lcv_status lcv_imgproc_getTextSize_2(lcv_core_Size arg_imgsize, lcv_array arg_text, lcv_core_Point arg_org, lcv_imgproc_FontFace *arg_fface, int32_t arg_size, int32_t arg_weight, int32_t arg_flags, lcv_core_Range arg_wrap, lcv_core_Rect *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::getTextSize(lcv::in<cv::Size>(arg_imgsize), lcv::in<std::string>(arg_text), lcv::in<cv::Point>(arg_org), lcv::ref<cv::FontFace>(arg_fface), arg_size, arg_weight, lcv::in<cv::PutTextFlags>(arg_flags), lcv::in<cv::Range>(arg_wrap));
+    auto value_imgsize = lcv::in<cv::Size>(arg_imgsize);
+    auto value_org = lcv::in<cv::Point>(arg_org);
+    auto value_wrap = lcv::in<cv::Range>(arg_wrap);
+    auto returned = cv::getTextSize(value_imgsize, lcv::in<std::string>(arg_text), value_org, lcv::ref<cv::FontFace>(arg_fface), arg_size, arg_weight, lcv::in<cv::PutTextFlags>(arg_flags), value_wrap);
     lcv::Results results;
     auto out_result = lcv::out<cv::Rect>(results, returned);
     results.commit();

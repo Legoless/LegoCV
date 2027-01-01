@@ -84,6 +84,8 @@ void Fixtures::write(const std::string &name, const cv::Mat &m) {
   std::printf("%-40s %s\n", name.c_str(), header.c_str());
 }
 
+void bindings(Fixtures &f);
+
 int main(int argc, char **argv) {
   if (argc != 2) {
     std::fprintf(stderr, "usage: swift run ReferenceFixtures Tests/LegoCVTests/Fixtures\n");
@@ -94,6 +96,7 @@ int main(int argc, char **argv) {
     Fixtures f(argv[1]);
     imgproc(f);
     features(f);
+    bindings(f);
   } catch (const std::exception &e) {
     std::fprintf(stderr, "%s\n", e.what());
     return 1;

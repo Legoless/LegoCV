@@ -48,7 +48,8 @@ lcv_status lcv_core_FileStorage_write_6(lcv_core_FileStorage *instance, lcv_arra
 
 lcv_status lcv_core_FileStorage_write_7(lcv_core_FileStorage *instance, lcv_array arg_name, lcv_array arg_val) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::FileStorage>(instance).write(lcv::in<std::string>(arg_name), lcv::in<std::vector<std::string>>(arg_val));
+    auto value_val = lcv::in<std::vector<std::string>>(arg_val);
+    lcv::ref<cv::FileStorage>(instance).write(lcv::in<std::string>(arg_name), value_val);
   });
 }
 
@@ -257,7 +258,9 @@ lcv_status lcv_core_RotatedRect_new(lcv_core_RotatedRect *result) noexcept {
 
 lcv_status lcv_core_RotatedRect_new_2(lcv_core_Point2f arg_center, lcv_core_Size2f arg_size, float arg_angle, lcv_core_RotatedRect *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::RotatedRect(lcv::in<cv::Point2f>(arg_center), lcv::in<cv::Size2f>(arg_size), arg_angle);
+    auto value_center = lcv::in<cv::Point2f>(arg_center);
+    auto value_size = lcv::in<cv::Size2f>(arg_size);
+    auto returned = cv::RotatedRect(value_center, value_size, arg_angle);
     lcv::Results results;
     auto out_result = lcv::out<cv::RotatedRect>(results, returned);
     results.commit();
@@ -267,7 +270,10 @@ lcv_status lcv_core_RotatedRect_new_2(lcv_core_Point2f arg_center, lcv_core_Size
 
 lcv_status lcv_core_RotatedRect_new_3(lcv_core_Point2f arg_point1, lcv_core_Point2f arg_point2, lcv_core_Point2f arg_point3, lcv_core_RotatedRect *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::RotatedRect(lcv::in<cv::Point2f>(arg_point1), lcv::in<cv::Point2f>(arg_point2), lcv::in<cv::Point2f>(arg_point3));
+    auto value_point1 = lcv::in<cv::Point2f>(arg_point1);
+    auto value_point2 = lcv::in<cv::Point2f>(arg_point2);
+    auto value_point3 = lcv::in<cv::Point2f>(arg_point3);
+    auto returned = cv::RotatedRect(value_point1, value_point2, value_point3);
     lcv::Results results;
     auto out_result = lcv::out<cv::RotatedRect>(results, returned);
     results.commit();
@@ -331,8 +337,10 @@ lcv_status lcv_core_KeyPoint_new_2(float arg_x, float arg_y, float arg_size, flo
 
 lcv_status lcv_core_KeyPoint_convert(lcv_array arg_keypoints, lcv_array *arg_points2f, lcv_array arg_keypointIndexes) noexcept {
   return lcv::guard([&] {
+    auto value_keypoints = lcv::in<std::vector<cv::KeyPoint>>(arg_keypoints);
     std::vector<cv::Point2f> value_points2f{};
-    cv::KeyPoint::convert(lcv::in<std::vector<cv::KeyPoint>>(arg_keypoints), value_points2f, lcv::in<std::vector<int>>(arg_keypointIndexes));
+    auto value_keypointIndexes = lcv::in<std::vector<int>>(arg_keypointIndexes);
+    cv::KeyPoint::convert(value_keypoints, value_points2f, value_keypointIndexes);
     lcv::Results results;
     auto out_arg_points2f = lcv::out<std::vector<cv::Point2f>>(results, value_points2f);
     results.commit();
@@ -342,8 +350,9 @@ lcv_status lcv_core_KeyPoint_convert(lcv_array arg_keypoints, lcv_array *arg_poi
 
 lcv_status lcv_core_KeyPoint_convert_2(lcv_array arg_points2f, lcv_array *arg_keypoints, float arg_size, float arg_response, int32_t arg_octave, int32_t arg_class_id) noexcept {
   return lcv::guard([&] {
+    auto value_points2f = lcv::in<std::vector<cv::Point2f>>(arg_points2f);
     std::vector<cv::KeyPoint> value_keypoints{};
-    cv::KeyPoint::convert(lcv::in<std::vector<cv::Point2f>>(arg_points2f), value_keypoints, arg_size, arg_response, arg_octave, arg_class_id);
+    cv::KeyPoint::convert(value_points2f, value_keypoints, arg_size, arg_response, arg_octave, arg_class_id);
     lcv::Results results;
     auto out_arg_keypoints = lcv::out<std::vector<cv::KeyPoint>>(results, value_keypoints);
     results.commit();
@@ -353,7 +362,9 @@ lcv_status lcv_core_KeyPoint_convert_2(lcv_array arg_points2f, lcv_array *arg_ke
 
 lcv_status lcv_core_KeyPoint_overlap(lcv_core_KeyPoint arg_kp1, lcv_core_KeyPoint arg_kp2, float *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::KeyPoint::overlap(lcv::in<cv::KeyPoint>(arg_kp1), lcv::in<cv::KeyPoint>(arg_kp2));
+    auto value_kp1 = lcv::in<cv::KeyPoint>(arg_kp1);
+    auto value_kp2 = lcv::in<cv::KeyPoint>(arg_kp2);
+    auto returned = cv::KeyPoint::overlap(value_kp1, value_kp2);
     auto out_result = returned;
     *result = out_result;
   });
@@ -391,7 +402,9 @@ lcv_status lcv_core_DMatch_new_3(int32_t arg_queryIdx, int32_t arg_trainIdx, int
 
 lcv_status lcv_core_rectangleIntersectionArea(lcv_core_Rect2d arg_a, lcv_core_Rect2d arg_b, double *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::rectangleIntersectionArea(lcv::in<cv::Rect2d>(arg_a), lcv::in<cv::Rect2d>(arg_b));
+    auto value_a = lcv::in<cv::Rect2d>(arg_a);
+    auto value_b = lcv::in<cv::Rect2d>(arg_b);
+    auto returned = cv::rectangleIntersectionArea(value_a, value_b);
     auto out_result = returned;
     *result = out_result;
   });

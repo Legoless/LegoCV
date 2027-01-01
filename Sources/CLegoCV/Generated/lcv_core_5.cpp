@@ -157,8 +157,9 @@ lcv_status lcv_core_transpose(const lcv_mat *arg_src, lcv_mat *arg_dst) noexcept
 
 lcv_status lcv_core_transpose_2(const lcv_mat *arg_src, lcv_array arg_order, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
+    auto value_order = lcv::in<std::vector<int>>(arg_order);
     lcv::Output value_dst(arg_dst);
-    cv::transpose(lcv::mat(arg_src), lcv::in<std::vector<int>>(arg_order), value_dst.m);
+    cv::transpose(lcv::mat(arg_src), value_order, value_dst.m);
     value_dst.prepare();
     value_dst.commit();
   });
@@ -166,8 +167,9 @@ lcv_status lcv_core_transpose_2(const lcv_mat *arg_src, lcv_array arg_order, lcv
 
 lcv_status lcv_core_transposeND(const lcv_mat *arg_src, lcv_array arg_order, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
+    auto value_order = lcv::in<std::vector<int>>(arg_order);
     lcv::Output value_dst(arg_dst);
-    cv::transpose(lcv::mat(arg_src), lcv::in<std::vector<int>>(arg_order), value_dst.m);
+    cv::transpose(lcv::mat(arg_src), value_order, value_dst.m);
     value_dst.prepare();
     value_dst.commit();
   });
@@ -202,8 +204,9 @@ lcv_status lcv_core_completeSymm(lcv_mat *arg_m, bool arg_lowerToUpper) noexcept
 
 lcv_status lcv_core_setIdentity(lcv_mat *arg_mtx, lcv_core_Scalar arg_s) noexcept {
   return lcv::guard([&] {
+    auto value_s = lcv::in<cv::Scalar>(arg_s);
     lcv::Output value_mtx(arg_mtx);
-    cv::setIdentity(value_mtx.m, lcv::in<cv::Scalar>(arg_s));
+    cv::setIdentity(value_mtx.m, value_s);
     value_mtx.prepare();
     value_mtx.commit();
   });
@@ -501,8 +504,10 @@ lcv_status lcv_core_setRNGSeed(int32_t arg_seed) noexcept {
 
 lcv_status lcv_core_randu(lcv_mat *arg_dst, lcv_core_Scalar arg_low, lcv_core_Scalar arg_high) noexcept {
   return lcv::guard([&] {
+    auto value_low = lcv::in<cv::Scalar>(arg_low);
+    auto value_high = lcv::in<cv::Scalar>(arg_high);
     lcv::Output value_dst(arg_dst);
-    cv::randu(value_dst.m, lcv::in<cv::Scalar>(arg_low), lcv::in<cv::Scalar>(arg_high));
+    cv::randu(value_dst.m, value_low, value_high);
     value_dst.prepare();
     value_dst.commit();
   });
@@ -519,8 +524,10 @@ lcv_status lcv_core_randu_2(lcv_mat *arg_dst, const lcv_mat *arg_low, const lcv_
 
 lcv_status lcv_core_randn(lcv_mat *arg_dst, lcv_core_Scalar arg_mean, lcv_core_Scalar arg_stddev) noexcept {
   return lcv::guard([&] {
+    auto value_mean = lcv::in<cv::Scalar>(arg_mean);
+    auto value_stddev = lcv::in<cv::Scalar>(arg_stddev);
     lcv::Output value_dst(arg_dst);
-    cv::randn(value_dst.m, lcv::in<cv::Scalar>(arg_mean), lcv::in<cv::Scalar>(arg_stddev));
+    cv::randn(value_dst.m, value_mean, value_stddev);
     value_dst.prepare();
     value_dst.commit();
   });
@@ -547,9 +554,10 @@ lcv_status lcv_core_randShuffle(lcv_mat *arg_dst, double arg_iterFactor) noexcep
 
 lcv_status lcv_core_kmeans(const lcv_mat *arg_data, int32_t arg_K, lcv_mat *arg_bestLabels, lcv_core_TermCriteria arg_criteria, int32_t arg_attempts, int32_t arg_flags, lcv_mat *arg_centers, double *result) noexcept {
   return lcv::guard([&] {
+    auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     lcv::Output value_bestLabels(arg_bestLabels);
     lcv::Output value_centers(arg_centers);
-    auto returned = cv::kmeans(lcv::mat(arg_data), arg_K, value_bestLabels.m, lcv::in<cv::TermCriteria>(arg_criteria), arg_attempts, arg_flags, value_centers.m);
+    auto returned = cv::kmeans(lcv::mat(arg_data), arg_K, value_bestLabels.m, value_criteria, arg_attempts, arg_flags, value_centers.m);
     auto out_result = returned;
     value_bestLabels.prepare();
     value_centers.prepare();

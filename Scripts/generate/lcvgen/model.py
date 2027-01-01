@@ -499,7 +499,10 @@ class Model:
                 param.default = None
             return
         if param.type.kind == "list" and empty:
-            param.default = "[]"
+            if param.mode == "IO":
+                param.nullable = True
+            else:
+                param.default = "[]"
             return
         value = translate(default, param.type)
         if param.mode == "IO":
@@ -706,5 +709,9 @@ def _integer(node):
     if isinstance(node, ast.UnaryOp) and type(node.op) in unary:
         return unary[type(node.op)](_integer(node.operand))
     if isinstance(node, ast.BinOp) and type(node.op) in binary:
-        return binary[type(node.op)](_integer(node.left), _integer(node.right))
+        result = binary[type(node.op)](_integer(node.left), _integer(node.right))
+        # OpenCV shifts signed int literals into the sign bit for some video flags.
+        if isinstance(node.op, ast.LShift) and (1 << 31) <= result < (1 << 32):
+            result -= 1 << 32
+        return result
     raise Unsupported("an unsupported integer expression")

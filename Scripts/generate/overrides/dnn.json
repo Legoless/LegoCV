@@ -1,0 +1,5 @@
+{
+  "exclude": {
+    "cv.dnn.Layer.run": "deprecated upstream and scheduled for removal. Use Layer.forward"
+  }
+}

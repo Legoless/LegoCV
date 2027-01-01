@@ -1,0 +1,8 @@
+{
+  "exclude": {
+    "cv.IStreamReader": "a user callback with a writable char buffer. This needs a Swift callback adapter",
+    "cv.VideoCapture.VideoCapture(source, apiPreference, params)": "requires the IStreamReader callback adapter",
+    "cv.VideoCapture.open(source, apiPreference, params)": "requires the IStreamReader callback adapter",
+    "cv.<unnamed>:OPEN_CAMERA": "the WinRT window message loop is unavailable on the supported platforms"
+  }
+}

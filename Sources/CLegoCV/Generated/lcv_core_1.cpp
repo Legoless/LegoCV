@@ -380,7 +380,8 @@ lcv_status lcv_core_utils_dumpInputArray(const lcv_mat *arg_argument, lcv_array 
 
 lcv_status lcv_core_utils_dumpInputArrayOfArrays(lcv_array arg_argument, lcv_array *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::utils::dumpInputArrayOfArrays(lcv::in<std::vector<cv::Mat>>(arg_argument));
+    auto value_argument = lcv::in<std::vector<cv::Mat>>(arg_argument);
+    auto returned = cv::utils::dumpInputArrayOfArrays(value_argument);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
     results.commit();
@@ -496,7 +497,8 @@ lcv_status lcv_core_utils_dumpString(lcv_array arg_argument, lcv_array *result) 
 
 lcv_status lcv_core_utils_dumpRect(lcv_core_Rect arg_argument, lcv_array *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::utils::dumpRect(lcv::in<cv::Rect>(arg_argument));
+    auto value_argument = lcv::in<cv::Rect>(arg_argument);
+    auto returned = cv::utils::dumpRect(value_argument);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
     results.commit();
@@ -506,7 +508,8 @@ lcv_status lcv_core_utils_dumpRect(lcv_core_Rect arg_argument, lcv_array *result
 
 lcv_status lcv_core_utils_dumpTermCriteria(lcv_core_TermCriteria arg_argument, lcv_array *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::utils::dumpTermCriteria(lcv::in<cv::TermCriteria>(arg_argument));
+    auto value_argument = lcv::in<cv::TermCriteria>(arg_argument);
+    auto returned = cv::utils::dumpTermCriteria(value_argument);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
     results.commit();
@@ -516,7 +519,8 @@ lcv_status lcv_core_utils_dumpTermCriteria(lcv_core_TermCriteria arg_argument, l
 
 lcv_status lcv_core_utils_dumpRotatedRect(lcv_core_RotatedRect arg_argument, lcv_array *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::utils::dumpRotatedRect(lcv::in<cv::RotatedRect>(arg_argument));
+    auto value_argument = lcv::in<cv::RotatedRect>(arg_argument);
+    auto returned = cv::utils::dumpRotatedRect(value_argument);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
     results.commit();
@@ -526,7 +530,8 @@ lcv_status lcv_core_utils_dumpRotatedRect(lcv_core_RotatedRect arg_argument, lcv
 
 lcv_status lcv_core_utils_dumpRange(lcv_core_Range arg_argument, lcv_array *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::utils::dumpRange(lcv::in<cv::Range>(arg_argument));
+    auto value_argument = lcv::in<cv::Range>(arg_argument);
+    auto returned = cv::utils::dumpRange(value_argument);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
     results.commit();
@@ -536,7 +541,8 @@ lcv_status lcv_core_utils_dumpRange(lcv_core_Range arg_argument, lcv_array *resu
 
 lcv_status lcv_core_utils_dumpVectorOfInt(lcv_array arg_vec, lcv_array *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::utils::dumpVectorOfInt(lcv::in<std::vector<int>>(arg_vec));
+    auto value_vec = lcv::in<std::vector<int>>(arg_vec);
+    auto returned = cv::utils::dumpVectorOfInt(value_vec);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
     results.commit();
@@ -546,7 +552,8 @@ lcv_status lcv_core_utils_dumpVectorOfInt(lcv_array arg_vec, lcv_array *result) 
 
 lcv_status lcv_core_utils_dumpVectorOfDouble(lcv_array arg_vec, lcv_array *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::utils::dumpVectorOfDouble(lcv::in<std::vector<double>>(arg_vec));
+    auto value_vec = lcv::in<std::vector<double>>(arg_vec);
+    auto returned = cv::utils::dumpVectorOfDouble(value_vec);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
     results.commit();
@@ -556,7 +563,8 @@ lcv_status lcv_core_utils_dumpVectorOfDouble(lcv_array arg_vec, lcv_array *resul
 
 lcv_status lcv_core_utils_dumpVectorOfRect(lcv_array arg_vec, lcv_array *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::utils::dumpVectorOfRect(lcv::in<std::vector<cv::Rect>>(arg_vec));
+    auto value_vec = lcv::in<std::vector<cv::Rect>>(arg_vec);
+    auto returned = cv::utils::dumpVectorOfRect(value_vec);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
     results.commit();
@@ -566,7 +574,8 @@ lcv_status lcv_core_utils_dumpVectorOfRect(lcv_array arg_vec, lcv_array *result)
 
 lcv_status lcv_core_utils_testOverloadResolution(int32_t arg_value, lcv_core_Point arg_point, lcv_array *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::utils::testOverloadResolution(arg_value, lcv::in<cv::Point>(arg_point));
+    auto value_point = lcv::in<cv::Point>(arg_point);
+    auto returned = cv::utils::testOverloadResolution(arg_value, value_point);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
     results.commit();
@@ -576,7 +585,8 @@ lcv_status lcv_core_utils_testOverloadResolution(int32_t arg_value, lcv_core_Poi
 
 lcv_status lcv_core_utils_testOverloadResolution_2(lcv_core_Rect arg_rect, lcv_array *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::utils::testOverloadResolution(lcv::in<cv::Rect>(arg_rect));
+    auto value_rect = lcv::in<cv::Rect>(arg_rect);
+    auto returned = cv::utils::testOverloadResolution(value_rect);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
     results.commit();
@@ -683,7 +693,8 @@ lcv_status lcv_core_utils_testAsyncException(lcv_core_AsyncArray **result) noexc
 
 lcv_status lcv_core_utils_dumpVec2i(lcv_core_Vec2i arg_value, lcv_array *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::utils::dumpVec2i(lcv::in<cv::Vec2i>(arg_value));
+    auto value_value = lcv::in<cv::Vec2i>(arg_value);
+    auto returned = cv::utils::dumpVec2i(value_value);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
     results.commit();
@@ -693,8 +704,9 @@ lcv_status lcv_core_utils_dumpVec2i(lcv_core_Vec2i arg_value, lcv_array *result)
 
 lcv_status lcv_core_utils_copyMatAndDumpNamedArguments(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_core_utils_FunctionParams arg_params, lcv_array *result) noexcept {
   return lcv::guard([&] {
+    auto value_params = lcv::in<cv::utils::FunctionParams>(arg_params);
     lcv::Output value_dst(arg_dst);
-    auto returned = cv::utils::copyMatAndDumpNamedArguments(lcv::mat(arg_src), value_dst.m, lcv::in<cv::utils::FunctionParams>(arg_params));
+    auto returned = cv::utils::copyMatAndDumpNamedArguments(lcv::mat(arg_src), value_dst.m, value_params);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
     value_dst.prepare();
@@ -820,7 +832,8 @@ lcv_status lcv_core_MatShape_hasSymbols(lcv_core_MatShape instance, bool *result
 lcv_status lcv_core_MatShape_expand(lcv_core_MatShape instance, lcv_core_MatShape arg_another, lcv_core_MatShape *result) noexcept {
   return lcv::guard([&] {
     auto self = lcv::in<cv::MatShape>(instance);
-    auto returned = self.expand(lcv::in<cv::MatShape>(arg_another));
+    auto value_another = lcv::in<cv::MatShape>(arg_another);
+    auto returned = self.expand(value_another);
     lcv::Results results;
     auto out_result = lcv::out<cv::MatShape>(results, returned);
     results.commit();
@@ -831,7 +844,8 @@ lcv_status lcv_core_MatShape_expand(lcv_core_MatShape instance, lcv_core_MatShap
 lcv_status lcv_core_MatShape_squeeze(lcv_core_MatShape instance, lcv_array arg_axes, lcv_core_MatShape *result) noexcept {
   return lcv::guard([&] {
     auto self = lcv::in<cv::MatShape>(instance);
-    auto returned = self.squeeze(lcv::in<std::vector<int>>(arg_axes));
+    auto value_axes = lcv::in<std::vector<int>>(arg_axes);
+    auto returned = self.squeeze(value_axes);
     lcv::Results results;
     auto out_result = lcv::out<cv::MatShape>(results, returned);
     results.commit();
@@ -842,7 +856,8 @@ lcv_status lcv_core_MatShape_squeeze(lcv_core_MatShape instance, lcv_array arg_a
 lcv_status lcv_core_MatShape_unsqueeze(lcv_core_MatShape instance, lcv_array arg_axes, lcv_core_MatShape *result) noexcept {
   return lcv::guard([&] {
     auto self = lcv::in<cv::MatShape>(instance);
-    auto returned = self.unsqueeze(lcv::in<std::vector<int>>(arg_axes));
+    auto value_axes = lcv::in<std::vector<int>>(arg_axes);
+    auto returned = self.unsqueeze(value_axes);
     lcv::Results results;
     auto out_result = lcv::out<cv::MatShape>(results, returned);
     results.commit();
@@ -864,7 +879,8 @@ lcv_status lcv_core_MatShape_flatten(lcv_core_MatShape instance, int32_t arg_sta
 lcv_status lcv_core_MatShape_reshape(lcv_core_MatShape instance, lcv_core_MatShape arg_newShape, bool arg_allowZero, lcv_core_MatShape *result) noexcept {
   return lcv::guard([&] {
     auto self = lcv::in<cv::MatShape>(instance);
-    auto returned = self.reshape(lcv::in<cv::MatShape>(arg_newShape), arg_allowZero);
+    auto value_newShape = lcv::in<cv::MatShape>(arg_newShape);
+    auto returned = self.reshape(value_newShape, arg_allowZero);
     lcv::Results results;
     auto out_result = lcv::out<cv::MatShape>(results, returned);
     results.commit();

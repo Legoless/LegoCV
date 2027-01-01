@@ -13,7 +13,10 @@
 lcv_status lcv_imgproc_cornerSubPix(const lcv_mat *arg_image, lcv_array *arg_corners, lcv_core_Size arg_winSize, lcv_core_Size arg_zeroZone, lcv_core_TermCriteria arg_criteria) noexcept {
   return lcv::guard([&] {
     auto value_corners = lcv::in<std::vector<cv::Point2f>>(*arg_corners);
-    cv::cornerSubPix(lcv::mat(arg_image), value_corners, lcv::in<cv::Size>(arg_winSize), lcv::in<cv::Size>(arg_zeroZone), lcv::in<cv::TermCriteria>(arg_criteria));
+    auto value_winSize = lcv::in<cv::Size>(arg_winSize);
+    auto value_zeroZone = lcv::in<cv::Size>(arg_zeroZone);
+    auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
+    cv::cornerSubPix(lcv::mat(arg_image), value_corners, value_winSize, value_zeroZone, value_criteria);
     lcv::Results results;
     auto out_arg_corners = lcv::out<std::vector<cv::Point2f>>(results, value_corners);
     results.commit();
@@ -45,8 +48,9 @@ lcv_status lcv_imgproc_HoughLinesP(const lcv_mat *arg_image, lcv_array *arg_line
 
 lcv_status lcv_imgproc_HoughLinesPointSet(lcv_array arg_point, lcv_array *arg_lines, int32_t arg_lines_max, int32_t arg_threshold, double arg_min_rho, double arg_max_rho, double arg_rho_step, double arg_min_theta, double arg_max_theta, double arg_theta_step) noexcept {
   return lcv::guard([&] {
+    auto value_point = lcv::in<std::vector<cv::Point2f>>(arg_point);
     std::vector<cv::Vec3d> value_lines{};
-    cv::HoughLinesPointSet(lcv::in<std::vector<cv::Point2f>>(arg_point), value_lines, arg_lines_max, arg_threshold, arg_min_rho, arg_max_rho, arg_rho_step, arg_min_theta, arg_max_theta, arg_theta_step);
+    cv::HoughLinesPointSet(value_point, value_lines, arg_lines_max, arg_threshold, arg_min_rho, arg_max_rho, arg_rho_step, arg_min_theta, arg_max_theta, arg_theta_step);
     lcv::Results results;
     auto out_arg_lines = lcv::out<std::vector<cv::Vec3d>>(results, value_lines);
     results.commit();
@@ -68,8 +72,9 @@ lcv_status lcv_imgproc_HoughCircles(const lcv_mat *arg_image, lcv_array *arg_cir
 lcv_status lcv_imgproc_erode(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv_mat *arg_kernel, lcv_core_Point arg_anchor, int32_t arg_iterations, int32_t arg_borderType, const lcv_core_Scalar *arg_borderValue) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    auto value_anchor = lcv::in<cv::Point>(arg_anchor);
     lcv::Output value_dst(arg_dst);
-    cv::erode(lcv::mat(arg_src), value_dst.m, lcv::mat(arg_kernel), lcv::in<cv::Point>(arg_anchor), arg_iterations, arg_borderType, (arg_borderValue ? lcv::in<cv::Scalar>(*arg_borderValue) : morphologyDefaultBorderValue()));
+    cv::erode(lcv::mat(arg_src), value_dst.m, lcv::mat(arg_kernel), value_anchor, arg_iterations, arg_borderType, (arg_borderValue ? lcv::in<cv::Scalar>(*arg_borderValue) : morphologyDefaultBorderValue()));
     value_dst.prepare();
     value_dst.commit();
   });
@@ -78,8 +83,9 @@ lcv_status lcv_imgproc_erode(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv
 lcv_status lcv_imgproc_dilate(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv_mat *arg_kernel, lcv_core_Point arg_anchor, int32_t arg_iterations, int32_t arg_borderType, const lcv_core_Scalar *arg_borderValue) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    auto value_anchor = lcv::in<cv::Point>(arg_anchor);
     lcv::Output value_dst(arg_dst);
-    cv::dilate(lcv::mat(arg_src), value_dst.m, lcv::mat(arg_kernel), lcv::in<cv::Point>(arg_anchor), arg_iterations, arg_borderType, (arg_borderValue ? lcv::in<cv::Scalar>(*arg_borderValue) : morphologyDefaultBorderValue()));
+    cv::dilate(lcv::mat(arg_src), value_dst.m, lcv::mat(arg_kernel), value_anchor, arg_iterations, arg_borderType, (arg_borderValue ? lcv::in<cv::Scalar>(*arg_borderValue) : morphologyDefaultBorderValue()));
     value_dst.prepare();
     value_dst.commit();
   });
@@ -88,8 +94,9 @@ lcv_status lcv_imgproc_dilate(const lcv_mat *arg_src, lcv_mat *arg_dst, const lc
 lcv_status lcv_imgproc_morphologyEx(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_op, const lcv_mat *arg_kernel, lcv_core_Point arg_anchor, int32_t arg_iterations, int32_t arg_borderType, const lcv_core_Scalar *arg_borderValue) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    auto value_anchor = lcv::in<cv::Point>(arg_anchor);
     lcv::Output value_dst(arg_dst);
-    cv::morphologyEx(lcv::mat(arg_src), value_dst.m, arg_op, lcv::mat(arg_kernel), lcv::in<cv::Point>(arg_anchor), arg_iterations, arg_borderType, (arg_borderValue ? lcv::in<cv::Scalar>(*arg_borderValue) : morphologyDefaultBorderValue()));
+    cv::morphologyEx(lcv::mat(arg_src), value_dst.m, arg_op, lcv::mat(arg_kernel), value_anchor, arg_iterations, arg_borderType, (arg_borderValue ? lcv::in<cv::Scalar>(*arg_borderValue) : morphologyDefaultBorderValue()));
     value_dst.prepare();
     value_dst.commit();
   });
@@ -97,8 +104,9 @@ lcv_status lcv_imgproc_morphologyEx(const lcv_mat *arg_src, lcv_mat *arg_dst, in
 
 lcv_status lcv_imgproc_resize(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_core_Size arg_dsize, double arg_fx, double arg_fy, int32_t arg_interpolation) noexcept {
   return lcv::guard([&] {
+    auto value_dsize = lcv::in<cv::Size>(arg_dsize);
     lcv::Output value_dst(arg_dst);
-    cv::resize(lcv::mat(arg_src), value_dst.m, lcv::in<cv::Size>(arg_dsize), arg_fx, arg_fy, arg_interpolation);
+    cv::resize(lcv::mat(arg_src), value_dst.m, value_dsize, arg_fx, arg_fy, arg_interpolation);
     value_dst.prepare();
     value_dst.commit();
   });
@@ -106,8 +114,10 @@ lcv_status lcv_imgproc_resize(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_core
 
 lcv_status lcv_imgproc_warpAffine(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv_mat *arg_M, lcv_core_Size arg_dsize, int32_t arg_flags, int32_t arg_borderMode, lcv_core_Scalar arg_borderValue, int32_t arg_hint) noexcept {
   return lcv::guard([&] {
+    auto value_dsize = lcv::in<cv::Size>(arg_dsize);
+    auto value_borderValue = lcv::in<cv::Scalar>(arg_borderValue);
     lcv::Output value_dst(arg_dst);
-    cv::warpAffine(lcv::mat(arg_src), value_dst.m, lcv::mat(arg_M), lcv::in<cv::Size>(arg_dsize), arg_flags, arg_borderMode, lcv::in<cv::Scalar>(arg_borderValue), lcv::in<cv::AlgorithmHint>(arg_hint));
+    cv::warpAffine(lcv::mat(arg_src), value_dst.m, lcv::mat(arg_M), value_dsize, arg_flags, arg_borderMode, value_borderValue, lcv::in<cv::AlgorithmHint>(arg_hint));
     value_dst.prepare();
     value_dst.commit();
   });
@@ -115,8 +125,10 @@ lcv_status lcv_imgproc_warpAffine(const lcv_mat *arg_src, lcv_mat *arg_dst, cons
 
 lcv_status lcv_imgproc_warpPerspective(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv_mat *arg_M, lcv_core_Size arg_dsize, int32_t arg_flags, int32_t arg_borderMode, lcv_core_Scalar arg_borderValue, int32_t arg_hint) noexcept {
   return lcv::guard([&] {
+    auto value_dsize = lcv::in<cv::Size>(arg_dsize);
+    auto value_borderValue = lcv::in<cv::Scalar>(arg_borderValue);
     lcv::Output value_dst(arg_dst);
-    cv::warpPerspective(lcv::mat(arg_src), value_dst.m, lcv::mat(arg_M), lcv::in<cv::Size>(arg_dsize), arg_flags, arg_borderMode, lcv::in<cv::Scalar>(arg_borderValue), lcv::in<cv::AlgorithmHint>(arg_hint));
+    cv::warpPerspective(lcv::mat(arg_src), value_dst.m, lcv::mat(arg_M), value_dsize, arg_flags, arg_borderMode, value_borderValue, lcv::in<cv::AlgorithmHint>(arg_hint));
     value_dst.prepare();
     value_dst.commit();
   });
@@ -124,8 +136,9 @@ lcv_status lcv_imgproc_warpPerspective(const lcv_mat *arg_src, lcv_mat *arg_dst,
 
 lcv_status lcv_imgproc_remap(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv_mat *arg_map1, const lcv_mat *arg_map2, int32_t arg_interpolation, int32_t arg_borderMode, lcv_core_Scalar arg_borderValue, int32_t arg_hint) noexcept {
   return lcv::guard([&] {
+    auto value_borderValue = lcv::in<cv::Scalar>(arg_borderValue);
     lcv::Output value_dst(arg_dst);
-    cv::remap(lcv::mat(arg_src), value_dst.m, lcv::mat(arg_map1), lcv::mat(arg_map2), arg_interpolation, arg_borderMode, lcv::in<cv::Scalar>(arg_borderValue), lcv::in<cv::AlgorithmHint>(arg_hint));
+    cv::remap(lcv::mat(arg_src), value_dst.m, lcv::mat(arg_map1), lcv::mat(arg_map2), arg_interpolation, arg_borderMode, value_borderValue, lcv::in<cv::AlgorithmHint>(arg_hint));
     value_dst.prepare();
     value_dst.commit();
   });
@@ -154,9 +167,10 @@ lcv_status lcv_imgproc_undistort(const lcv_mat *arg_src, lcv_mat *arg_dst, const
 
 lcv_status lcv_imgproc_initUndistortRectifyMap(const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, const lcv_mat *arg_R, const lcv_mat *arg_newCameraMatrix, lcv_core_Size arg_size, lcv_type arg_m1type, lcv_mat *arg_map1, lcv_mat *arg_map2) noexcept {
   return lcv::guard([&] {
+    auto value_size = lcv::in<cv::Size>(arg_size);
     lcv::Output value_map1(arg_map1);
     lcv::Output value_map2(arg_map2);
-    cv::initUndistortRectifyMap(lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), lcv::mat(arg_R), lcv::mat(arg_newCameraMatrix), lcv::in<cv::Size>(arg_size), lcv::type(arg_m1type), value_map1.m, value_map2.m);
+    cv::initUndistortRectifyMap(lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), lcv::mat(arg_R), lcv::mat(arg_newCameraMatrix), value_size, lcv::type(arg_m1type), value_map1.m, value_map2.m);
     value_map1.prepare();
     value_map2.prepare();
     value_map1.commit();
@@ -166,9 +180,10 @@ lcv_status lcv_imgproc_initUndistortRectifyMap(const lcv_mat *arg_cameraMatrix, 
 
 lcv_status lcv_imgproc_initInverseRectificationMap(const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, const lcv_mat *arg_R, const lcv_mat *arg_newCameraMatrix, lcv_core_Size arg_size, lcv_type arg_m1type, lcv_mat *arg_map1, lcv_mat *arg_map2) noexcept {
   return lcv::guard([&] {
+    auto value_size = lcv::in<cv::Size>(arg_size);
     lcv::Output value_map1(arg_map1);
     lcv::Output value_map2(arg_map2);
-    cv::initInverseRectificationMap(lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), lcv::mat(arg_R), lcv::mat(arg_newCameraMatrix), lcv::in<cv::Size>(arg_size), lcv::type(arg_m1type), value_map1.m, value_map2.m);
+    cv::initInverseRectificationMap(lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), lcv::mat(arg_R), lcv::mat(arg_newCameraMatrix), value_size, lcv::type(arg_m1type), value_map1.m, value_map2.m);
     value_map1.prepare();
     value_map2.prepare();
     value_map1.commit();
@@ -178,9 +193,10 @@ lcv_status lcv_imgproc_initInverseRectificationMap(const lcv_mat *arg_cameraMatr
 
 lcv_status lcv_imgproc_fisheye_initUndistortRectifyMap(const lcv_mat *arg_K, const lcv_mat *arg_D, const lcv_mat *arg_R, const lcv_mat *arg_P, lcv_core_Size arg_size, lcv_type arg_m1type, lcv_mat *arg_map1, lcv_mat *arg_map2) noexcept {
   return lcv::guard([&] {
+    auto value_size = lcv::in<cv::Size>(arg_size);
     lcv::Output value_map1(arg_map1);
     lcv::Output value_map2(arg_map2);
-    cv::fisheye::initUndistortRectifyMap(lcv::mat(arg_K), lcv::mat(arg_D), lcv::mat(arg_R), lcv::mat(arg_P), lcv::in<cv::Size>(arg_size), lcv::type(arg_m1type), value_map1.m, value_map2.m);
+    cv::fisheye::initUndistortRectifyMap(lcv::mat(arg_K), lcv::mat(arg_D), lcv::mat(arg_R), lcv::mat(arg_P), value_size, lcv::type(arg_m1type), value_map1.m, value_map2.m);
     value_map1.prepare();
     value_map2.prepare();
     value_map1.commit();
@@ -190,8 +206,9 @@ lcv_status lcv_imgproc_fisheye_initUndistortRectifyMap(const lcv_mat *arg_K, con
 
 lcv_status lcv_imgproc_fisheye_undistortImage(const lcv_mat *arg_distorted, lcv_mat *arg_undistorted, const lcv_mat *arg_K, const lcv_mat *arg_D, const lcv_mat *arg_Knew, lcv_core_Size arg_new_size) noexcept {
   return lcv::guard([&] {
+    auto value_new_size = lcv::in<cv::Size>(arg_new_size);
     lcv::Output value_undistorted(arg_undistorted);
-    cv::fisheye::undistortImage(lcv::mat(arg_distorted), value_undistorted.m, lcv::mat(arg_K), lcv::mat(arg_D), lcv::matOrEmpty(arg_Knew), lcv::in<cv::Size>(arg_new_size));
+    cv::fisheye::undistortImage(lcv::mat(arg_distorted), value_undistorted.m, lcv::mat(arg_K), lcv::mat(arg_D), lcv::matOrEmpty(arg_Knew), value_new_size);
     value_undistorted.prepare();
     value_undistorted.commit();
   });
@@ -199,8 +216,10 @@ lcv_status lcv_imgproc_fisheye_undistortImage(const lcv_mat *arg_distorted, lcv_
 
 lcv_status lcv_imgproc_getRectSubPix(const lcv_mat *arg_image, lcv_core_Size arg_patchSize, lcv_core_Point2f arg_center, lcv_mat *arg_patch, int32_t arg_patchType) noexcept {
   return lcv::guard([&] {
+    auto value_patchSize = lcv::in<cv::Size>(arg_patchSize);
+    auto value_center = lcv::in<cv::Point2f>(arg_center);
     lcv::Output value_patch(arg_patch);
-    cv::getRectSubPix(lcv::mat(arg_image), lcv::in<cv::Size>(arg_patchSize), lcv::in<cv::Point2f>(arg_center), value_patch.m, lcv::depth(arg_patchType));
+    cv::getRectSubPix(lcv::mat(arg_image), value_patchSize, value_center, value_patch.m, lcv::depth(arg_patchType));
     value_patch.prepare();
     value_patch.commit();
   });
@@ -208,8 +227,10 @@ lcv_status lcv_imgproc_getRectSubPix(const lcv_mat *arg_image, lcv_core_Size arg
 
 lcv_status lcv_imgproc_warpPolar(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_core_Size arg_dsize, lcv_core_Point2f arg_center, double arg_maxRadius, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
+    auto value_dsize = lcv::in<cv::Size>(arg_dsize);
+    auto value_center = lcv::in<cv::Point2f>(arg_center);
     lcv::Output value_dst(arg_dst);
-    cv::warpPolar(lcv::mat(arg_src), value_dst.m, lcv::in<cv::Size>(arg_dsize), lcv::in<cv::Point2f>(arg_center), arg_maxRadius, arg_flags);
+    cv::warpPolar(lcv::mat(arg_src), value_dst.m, value_dsize, value_center, arg_maxRadius, arg_flags);
     value_dst.prepare();
     value_dst.commit();
   });
@@ -312,8 +333,9 @@ lcv_status lcv_imgproc_phaseCorrelateIterative(const lcv_mat *arg_src1, const lc
 
 lcv_status lcv_imgproc_createHanningWindow(lcv_mat *arg_dst, lcv_core_Size arg_winSize, int32_t arg_type) noexcept {
   return lcv::guard([&] {
+    auto value_winSize = lcv::in<cv::Size>(arg_winSize);
     lcv::Output value_dst(arg_dst);
-    cv::createHanningWindow(value_dst.m, lcv::in<cv::Size>(arg_winSize), lcv::depth(arg_type));
+    cv::createHanningWindow(value_dst.m, value_winSize, lcv::depth(arg_type));
     value_dst.prepare();
     value_dst.commit();
   });
@@ -352,8 +374,9 @@ lcv_status lcv_imgproc_adaptiveThreshold(const lcv_mat *arg_src, lcv_mat *arg_ds
 
 lcv_status lcv_imgproc_pyrDown(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_core_Size arg_dstsize, int32_t arg_borderType) noexcept {
   return lcv::guard([&] {
+    auto value_dstsize = lcv::in<cv::Size>(arg_dstsize);
     lcv::Output value_dst(arg_dst);
-    cv::pyrDown(lcv::mat(arg_src), value_dst.m, lcv::in<cv::Size>(arg_dstsize), arg_borderType);
+    cv::pyrDown(lcv::mat(arg_src), value_dst.m, value_dstsize, arg_borderType);
     value_dst.prepare();
     value_dst.commit();
   });
@@ -361,8 +384,9 @@ lcv_status lcv_imgproc_pyrDown(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_cor
 
 lcv_status lcv_imgproc_pyrUp(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_core_Size arg_dstsize, int32_t arg_borderType) noexcept {
   return lcv::guard([&] {
+    auto value_dstsize = lcv::in<cv::Size>(arg_dstsize);
     lcv::Output value_dst(arg_dst);
-    cv::pyrUp(lcv::mat(arg_src), value_dst.m, lcv::in<cv::Size>(arg_dstsize), arg_borderType);
+    cv::pyrUp(lcv::mat(arg_src), value_dst.m, value_dstsize, arg_borderType);
     value_dst.prepare();
     value_dst.commit();
   });
@@ -370,8 +394,12 @@ lcv_status lcv_imgproc_pyrUp(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_core_
 
 lcv_status lcv_imgproc_calcHist(lcv_array arg_images, lcv_array arg_channels, const lcv_mat *arg_mask, lcv_mat *arg_hist, lcv_array arg_histSize, lcv_array arg_ranges, bool arg_accumulate) noexcept {
   return lcv::guard([&] {
+    auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
+    auto value_channels = lcv::in<std::vector<int>>(arg_channels);
+    auto value_histSize = lcv::in<std::vector<int>>(arg_histSize);
+    auto value_ranges = lcv::in<std::vector<float>>(arg_ranges);
     lcv::Output value_hist(arg_hist);
-    cv::calcHist(lcv::in<std::vector<cv::Mat>>(arg_images), lcv::in<std::vector<int>>(arg_channels), lcv::mat(arg_mask), value_hist.m, lcv::in<std::vector<int>>(arg_histSize), lcv::in<std::vector<float>>(arg_ranges), arg_accumulate);
+    cv::calcHist(value_images, value_channels, lcv::mat(arg_mask), value_hist.m, value_histSize, value_ranges, arg_accumulate);
     value_hist.prepare();
     value_hist.commit();
   });
@@ -379,8 +407,11 @@ lcv_status lcv_imgproc_calcHist(lcv_array arg_images, lcv_array arg_channels, co
 
 lcv_status lcv_imgproc_calcBackProject(lcv_array arg_images, lcv_array arg_channels, const lcv_mat *arg_hist, lcv_mat *arg_dst, lcv_array arg_ranges, double arg_scale) noexcept {
   return lcv::guard([&] {
+    auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
+    auto value_channels = lcv::in<std::vector<int>>(arg_channels);
+    auto value_ranges = lcv::in<std::vector<float>>(arg_ranges);
     lcv::Output value_dst(arg_dst);
-    cv::calcBackProject(lcv::in<std::vector<cv::Mat>>(arg_images), lcv::in<std::vector<int>>(arg_channels), lcv::mat(arg_hist), value_dst.m, lcv::in<std::vector<float>>(arg_ranges), arg_scale);
+    cv::calcBackProject(value_images, value_channels, lcv::mat(arg_hist), value_dst.m, value_ranges, arg_scale);
     value_dst.prepare();
     value_dst.commit();
   });
@@ -405,7 +436,8 @@ lcv_status lcv_imgproc_equalizeHist(const lcv_mat *arg_src, lcv_mat *arg_dst) no
 
 lcv_status lcv_imgproc_createCLAHE(double arg_clipLimit, lcv_core_Size arg_tileGridSize, lcv_core_Algorithm **result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::createCLAHE(arg_clipLimit, lcv::in<cv::Size>(arg_tileGridSize));
+    auto value_tileGridSize = lcv::in<cv::Size>(arg_tileGridSize);
+    auto returned = cv::createCLAHE(arg_clipLimit, value_tileGridSize);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::CLAHE>>(results, returned);
     results.commit();
@@ -418,9 +450,10 @@ lcv_status lcv_imgproc_wrapperEMD(const lcv_mat *arg_signature1, const lcv_mat *
     auto value_lowerBound = arg_lowerBound ? cv::makePtr<float>(*arg_lowerBound) : cv::Ptr<float>();
     lcv::Output value_flow(arg_flow);
     auto returned = cv::wrapperEMD(lcv::mat(arg_signature1), lcv::mat(arg_signature2), arg_distType, lcv::matOrEmpty(arg_cost), value_lowerBound, value_flow.m);
+    auto out_arg_lowerBound = arg_lowerBound ? *value_lowerBound : std::decay_t<decltype(*value_lowerBound)>{};
     auto out_result = returned;
     value_flow.prepare();
-    if (arg_lowerBound) *arg_lowerBound = *value_lowerBound;
+    if (arg_lowerBound) *arg_lowerBound = out_arg_lowerBound;
     *result = out_result;
     value_flow.commit();
   });
@@ -437,8 +470,9 @@ lcv_status lcv_imgproc_watershed(const lcv_mat *arg_image, lcv_mat *arg_markers)
 
 lcv_status lcv_imgproc_pyrMeanShiftFiltering(const lcv_mat *arg_src, lcv_mat *arg_dst, double arg_sp, double arg_sr, int32_t arg_maxLevel, lcv_core_TermCriteria arg_termcrit) noexcept {
   return lcv::guard([&] {
+    auto value_termcrit = lcv::in<cv::TermCriteria>(arg_termcrit);
     lcv::Output value_dst(arg_dst);
-    cv::pyrMeanShiftFiltering(lcv::mat(arg_src), value_dst.m, arg_sp, arg_sr, arg_maxLevel, lcv::in<cv::TermCriteria>(arg_termcrit));
+    cv::pyrMeanShiftFiltering(lcv::mat(arg_src), value_dst.m, arg_sp, arg_sr, arg_maxLevel, value_termcrit);
     value_dst.prepare();
     value_dst.commit();
   });
@@ -446,10 +480,11 @@ lcv_status lcv_imgproc_pyrMeanShiftFiltering(const lcv_mat *arg_src, lcv_mat *ar
 
 lcv_status lcv_imgproc_grabCut(const lcv_mat *arg_img, lcv_mat *arg_mask, lcv_core_Rect arg_rect, lcv_mat *arg_bgdModel, lcv_mat *arg_fgdModel, int32_t arg_iterCount, int32_t arg_mode) noexcept {
   return lcv::guard([&] {
+    auto value_rect = lcv::in<cv::Rect>(arg_rect);
     lcv::Output value_mask(arg_mask);
     lcv::Output value_bgdModel(arg_bgdModel);
     lcv::Output value_fgdModel(arg_fgdModel);
-    cv::grabCut(lcv::mat(arg_img), value_mask.m, lcv::in<cv::Rect>(arg_rect), value_bgdModel.m, value_fgdModel.m, arg_iterCount, arg_mode);
+    cv::grabCut(lcv::mat(arg_img), value_mask.m, value_rect, value_bgdModel.m, value_fgdModel.m, arg_iterCount, arg_mode);
     value_mask.prepare();
     value_bgdModel.prepare();
     value_fgdModel.prepare();
@@ -483,10 +518,14 @@ lcv_status lcv_imgproc_distanceTransform_2(const lcv_mat *arg_src, lcv_mat *arg_
 lcv_status lcv_imgproc_floodFill(lcv_mat *arg_image, lcv_mat *arg_mask, lcv_core_Point arg_seedPoint, lcv_core_Scalar arg_newVal, lcv_core_Rect *arg_rect, lcv_core_Scalar arg_loDiff, lcv_core_Scalar arg_upDiff, const int32_t *arg_flags, int32_t *result) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    auto value_seedPoint = lcv::in<cv::Point>(arg_seedPoint);
+    auto value_newVal = lcv::in<cv::Scalar>(arg_newVal);
     cv::Rect value_rect{};
+    auto value_loDiff = lcv::in<cv::Scalar>(arg_loDiff);
+    auto value_upDiff = lcv::in<cv::Scalar>(arg_upDiff);
     lcv::Output value_image(arg_image);
     lcv::Output value_mask(arg_mask);
-    auto returned = cv::floodFill(value_image.m, value_mask.m, lcv::in<cv::Point>(arg_seedPoint), lcv::in<cv::Scalar>(arg_newVal), &value_rect, lcv::in<cv::Scalar>(arg_loDiff), lcv::in<cv::Scalar>(arg_upDiff), (arg_flags ? *arg_flags : 4));
+    auto returned = cv::floodFill(value_image.m, value_mask.m, value_seedPoint, value_newVal, &value_rect, value_loDiff, value_upDiff, (arg_flags ? *arg_flags : 4));
     lcv::Results results;
     auto out_arg_rect = lcv::out<cv::Rect>(results, value_rect);
     auto out_result = returned;
@@ -614,7 +653,8 @@ lcv_status lcv_imgproc_findContours(const lcv_mat *arg_image, lcv_array *arg_con
   return lcv::guard([&] {
     std::vector<std::vector<cv::Point>> value_contours{};
     std::vector<cv::Vec4i> value_hierarchy{};
-    cv::findContours(lcv::mat(arg_image), value_contours, value_hierarchy, arg_mode, arg_method, lcv::in<cv::Point>(arg_offset));
+    auto value_offset = lcv::in<cv::Point>(arg_offset);
+    cv::findContours(lcv::mat(arg_image), value_contours, value_hierarchy, arg_mode, arg_method, value_offset);
     lcv::Results results;
     auto out_arg_contours = lcv::out<std::vector<std::vector<cv::Point>>>(results, value_contours);
     auto out_arg_hierarchy = lcv::out<std::vector<cv::Vec4i>>(results, value_hierarchy);
@@ -689,8 +729,11 @@ lcv_status lcv_imgproc_applyColorMap_2(const lcv_mat *arg_src, lcv_mat *arg_dst,
 
 lcv_status lcv_imgproc_line(lcv_mat *arg_img, lcv_core_Point arg_pt1, lcv_core_Point arg_pt2, lcv_core_Scalar arg_color, int32_t arg_thickness, int32_t arg_lineType, int32_t arg_shift) noexcept {
   return lcv::guard([&] {
+    auto value_pt1 = lcv::in<cv::Point>(arg_pt1);
+    auto value_pt2 = lcv::in<cv::Point>(arg_pt2);
+    auto value_color = lcv::in<cv::Scalar>(arg_color);
     lcv::Output value_img(arg_img);
-    cv::line(value_img.m, lcv::in<cv::Point>(arg_pt1), lcv::in<cv::Point>(arg_pt2), lcv::in<cv::Scalar>(arg_color), arg_thickness, arg_lineType, arg_shift);
+    cv::line(value_img.m, value_pt1, value_pt2, value_color, arg_thickness, arg_lineType, arg_shift);
     value_img.prepare();
     value_img.commit();
   });
@@ -698,8 +741,11 @@ lcv_status lcv_imgproc_line(lcv_mat *arg_img, lcv_core_Point arg_pt1, lcv_core_P
 
 lcv_status lcv_imgproc_arrowedLine(lcv_mat *arg_img, lcv_core_Point arg_pt1, lcv_core_Point arg_pt2, lcv_core_Scalar arg_color, int32_t arg_thickness, int32_t arg_line_type, int32_t arg_shift, double arg_tipLength) noexcept {
   return lcv::guard([&] {
+    auto value_pt1 = lcv::in<cv::Point>(arg_pt1);
+    auto value_pt2 = lcv::in<cv::Point>(arg_pt2);
+    auto value_color = lcv::in<cv::Scalar>(arg_color);
     lcv::Output value_img(arg_img);
-    cv::arrowedLine(value_img.m, lcv::in<cv::Point>(arg_pt1), lcv::in<cv::Point>(arg_pt2), lcv::in<cv::Scalar>(arg_color), arg_thickness, arg_line_type, arg_shift, arg_tipLength);
+    cv::arrowedLine(value_img.m, value_pt1, value_pt2, value_color, arg_thickness, arg_line_type, arg_shift, arg_tipLength);
     value_img.prepare();
     value_img.commit();
   });
@@ -716,8 +762,11 @@ lcv_status lcv_imgproc_drawFrameAxes(lcv_mat *arg_image, const lcv_mat *arg_came
 
 lcv_status lcv_imgproc_rectangle(lcv_mat *arg_img, lcv_core_Point arg_pt1, lcv_core_Point arg_pt2, lcv_core_Scalar arg_color, int32_t arg_thickness, int32_t arg_lineType, int32_t arg_shift) noexcept {
   return lcv::guard([&] {
+    auto value_pt1 = lcv::in<cv::Point>(arg_pt1);
+    auto value_pt2 = lcv::in<cv::Point>(arg_pt2);
+    auto value_color = lcv::in<cv::Scalar>(arg_color);
     lcv::Output value_img(arg_img);
-    cv::rectangle(value_img.m, lcv::in<cv::Point>(arg_pt1), lcv::in<cv::Point>(arg_pt2), lcv::in<cv::Scalar>(arg_color), arg_thickness, arg_lineType, arg_shift);
+    cv::rectangle(value_img.m, value_pt1, value_pt2, value_color, arg_thickness, arg_lineType, arg_shift);
     value_img.prepare();
     value_img.commit();
   });
@@ -725,8 +774,10 @@ lcv_status lcv_imgproc_rectangle(lcv_mat *arg_img, lcv_core_Point arg_pt1, lcv_c
 
 lcv_status lcv_imgproc_rectangle_2(lcv_mat *arg_img, lcv_core_Rect arg_rec, lcv_core_Scalar arg_color, int32_t arg_thickness, int32_t arg_lineType, int32_t arg_shift) noexcept {
   return lcv::guard([&] {
+    auto value_rec = lcv::in<cv::Rect>(arg_rec);
+    auto value_color = lcv::in<cv::Scalar>(arg_color);
     lcv::Output value_img(arg_img);
-    cv::rectangle(value_img.m, lcv::in<cv::Rect>(arg_rec), lcv::in<cv::Scalar>(arg_color), arg_thickness, arg_lineType, arg_shift);
+    cv::rectangle(value_img.m, value_rec, value_color, arg_thickness, arg_lineType, arg_shift);
     value_img.prepare();
     value_img.commit();
   });
@@ -734,8 +785,10 @@ lcv_status lcv_imgproc_rectangle_2(lcv_mat *arg_img, lcv_core_Rect arg_rec, lcv_
 
 lcv_status lcv_imgproc_circle(lcv_mat *arg_img, lcv_core_Point arg_center, int32_t arg_radius, lcv_core_Scalar arg_color, int32_t arg_thickness, int32_t arg_lineType, int32_t arg_shift) noexcept {
   return lcv::guard([&] {
+    auto value_center = lcv::in<cv::Point>(arg_center);
+    auto value_color = lcv::in<cv::Scalar>(arg_color);
     lcv::Output value_img(arg_img);
-    cv::circle(value_img.m, lcv::in<cv::Point>(arg_center), arg_radius, lcv::in<cv::Scalar>(arg_color), arg_thickness, arg_lineType, arg_shift);
+    cv::circle(value_img.m, value_center, arg_radius, value_color, arg_thickness, arg_lineType, arg_shift);
     value_img.prepare();
     value_img.commit();
   });
@@ -743,8 +796,11 @@ lcv_status lcv_imgproc_circle(lcv_mat *arg_img, lcv_core_Point arg_center, int32
 
 lcv_status lcv_imgproc_ellipse(lcv_mat *arg_img, lcv_core_Point arg_center, lcv_core_Size arg_axes, double arg_angle, double arg_startAngle, double arg_endAngle, lcv_core_Scalar arg_color, int32_t arg_thickness, int32_t arg_lineType, int32_t arg_shift) noexcept {
   return lcv::guard([&] {
+    auto value_center = lcv::in<cv::Point>(arg_center);
+    auto value_axes = lcv::in<cv::Size>(arg_axes);
+    auto value_color = lcv::in<cv::Scalar>(arg_color);
     lcv::Output value_img(arg_img);
-    cv::ellipse(value_img.m, lcv::in<cv::Point>(arg_center), lcv::in<cv::Size>(arg_axes), arg_angle, arg_startAngle, arg_endAngle, lcv::in<cv::Scalar>(arg_color), arg_thickness, arg_lineType, arg_shift);
+    cv::ellipse(value_img.m, value_center, value_axes, arg_angle, arg_startAngle, arg_endAngle, value_color, arg_thickness, arg_lineType, arg_shift);
     value_img.prepare();
     value_img.commit();
   });
@@ -752,8 +808,10 @@ lcv_status lcv_imgproc_ellipse(lcv_mat *arg_img, lcv_core_Point arg_center, lcv_
 
 lcv_status lcv_imgproc_ellipse_2(lcv_mat *arg_img, lcv_core_RotatedRect arg_box, lcv_core_Scalar arg_color, int32_t arg_thickness, int32_t arg_lineType) noexcept {
   return lcv::guard([&] {
+    auto value_box = lcv::in<cv::RotatedRect>(arg_box);
+    auto value_color = lcv::in<cv::Scalar>(arg_color);
     lcv::Output value_img(arg_img);
-    cv::ellipse(value_img.m, lcv::in<cv::RotatedRect>(arg_box), lcv::in<cv::Scalar>(arg_color), arg_thickness, arg_lineType);
+    cv::ellipse(value_img.m, value_box, value_color, arg_thickness, arg_lineType);
     value_img.prepare();
     value_img.commit();
   });
@@ -761,8 +819,10 @@ lcv_status lcv_imgproc_ellipse_2(lcv_mat *arg_img, lcv_core_RotatedRect arg_box,
 
 lcv_status lcv_imgproc_drawMarker(lcv_mat *arg_img, lcv_core_Point arg_position, lcv_core_Scalar arg_color, int32_t arg_markerType, int32_t arg_markerSize, int32_t arg_thickness, int32_t arg_line_type) noexcept {
   return lcv::guard([&] {
+    auto value_position = lcv::in<cv::Point>(arg_position);
+    auto value_color = lcv::in<cv::Scalar>(arg_color);
     lcv::Output value_img(arg_img);
-    cv::drawMarker(value_img.m, lcv::in<cv::Point>(arg_position), lcv::in<cv::Scalar>(arg_color), arg_markerType, arg_markerSize, arg_thickness, arg_line_type);
+    cv::drawMarker(value_img.m, value_position, value_color, arg_markerType, arg_markerSize, arg_thickness, arg_line_type);
     value_img.prepare();
     value_img.commit();
   });
@@ -770,8 +830,10 @@ lcv_status lcv_imgproc_drawMarker(lcv_mat *arg_img, lcv_core_Point arg_position,
 
 lcv_status lcv_imgproc_fillConvexPoly(lcv_mat *arg_img, lcv_array arg_points, lcv_core_Scalar arg_color, int32_t arg_lineType, int32_t arg_shift) noexcept {
   return lcv::guard([&] {
+    auto value_points = lcv::in<std::vector<cv::Point>>(arg_points);
+    auto value_color = lcv::in<cv::Scalar>(arg_color);
     lcv::Output value_img(arg_img);
-    cv::fillConvexPoly(value_img.m, lcv::in<std::vector<cv::Point>>(arg_points), lcv::in<cv::Scalar>(arg_color), arg_lineType, arg_shift);
+    cv::fillConvexPoly(value_img.m, value_points, value_color, arg_lineType, arg_shift);
     value_img.prepare();
     value_img.commit();
   });
@@ -779,8 +841,11 @@ lcv_status lcv_imgproc_fillConvexPoly(lcv_mat *arg_img, lcv_array arg_points, lc
 
 lcv_status lcv_imgproc_fillPoly(lcv_mat *arg_img, lcv_array arg_pts, lcv_core_Scalar arg_color, int32_t arg_lineType, int32_t arg_shift, lcv_core_Point arg_offset) noexcept {
   return lcv::guard([&] {
+    auto value_pts = lcv::in<std::vector<std::vector<cv::Point>>>(arg_pts);
+    auto value_color = lcv::in<cv::Scalar>(arg_color);
+    auto value_offset = lcv::in<cv::Point>(arg_offset);
     lcv::Output value_img(arg_img);
-    cv::fillPoly(value_img.m, lcv::in<std::vector<std::vector<cv::Point>>>(arg_pts), lcv::in<cv::Scalar>(arg_color), arg_lineType, arg_shift, lcv::in<cv::Point>(arg_offset));
+    cv::fillPoly(value_img.m, value_pts, value_color, arg_lineType, arg_shift, value_offset);
     value_img.prepare();
     value_img.commit();
   });
@@ -788,8 +853,10 @@ lcv_status lcv_imgproc_fillPoly(lcv_mat *arg_img, lcv_array arg_pts, lcv_core_Sc
 
 lcv_status lcv_imgproc_polylines(lcv_mat *arg_img, lcv_array arg_pts, bool arg_isClosed, lcv_core_Scalar arg_color, int32_t arg_thickness, int32_t arg_lineType, int32_t arg_shift) noexcept {
   return lcv::guard([&] {
+    auto value_pts = lcv::in<std::vector<std::vector<cv::Point>>>(arg_pts);
+    auto value_color = lcv::in<cv::Scalar>(arg_color);
     lcv::Output value_img(arg_img);
-    cv::polylines(value_img.m, lcv::in<std::vector<std::vector<cv::Point>>>(arg_pts), arg_isClosed, lcv::in<cv::Scalar>(arg_color), arg_thickness, arg_lineType, arg_shift);
+    cv::polylines(value_img.m, value_pts, arg_isClosed, value_color, arg_thickness, arg_lineType, arg_shift);
     value_img.prepare();
     value_img.commit();
   });
@@ -797,8 +864,12 @@ lcv_status lcv_imgproc_polylines(lcv_mat *arg_img, lcv_array arg_pts, bool arg_i
 
 lcv_status lcv_imgproc_drawContours(lcv_mat *arg_image, lcv_array arg_contours, int32_t arg_contourIdx, lcv_core_Scalar arg_color, int32_t arg_thickness, int32_t arg_lineType, lcv_array arg_hierarchy, int32_t arg_maxLevel, lcv_core_Point arg_offset) noexcept {
   return lcv::guard([&] {
+    auto value_contours = lcv::in<std::vector<std::vector<cv::Point>>>(arg_contours);
+    auto value_color = lcv::in<cv::Scalar>(arg_color);
+    auto value_hierarchy = lcv::in<std::vector<cv::Vec4i>>(arg_hierarchy);
+    auto value_offset = lcv::in<cv::Point>(arg_offset);
     lcv::Output value_image(arg_image);
-    cv::drawContours(value_image.m, lcv::in<std::vector<std::vector<cv::Point>>>(arg_contours), arg_contourIdx, lcv::in<cv::Scalar>(arg_color), arg_thickness, arg_lineType, lcv::in<std::vector<cv::Vec4i>>(arg_hierarchy), arg_maxLevel, lcv::in<cv::Point>(arg_offset));
+    cv::drawContours(value_image.m, value_contours, arg_contourIdx, value_color, arg_thickness, arg_lineType, value_hierarchy, arg_maxLevel, value_offset);
     value_image.prepare();
     value_image.commit();
   });
@@ -806,9 +877,10 @@ lcv_status lcv_imgproc_drawContours(lcv_mat *arg_image, lcv_array arg_contours, 
 
 lcv_status lcv_imgproc_clipLine(lcv_core_Rect arg_imgRect, lcv_core_Point *arg_pt1, lcv_core_Point *arg_pt2, bool *result) noexcept {
   return lcv::guard([&] {
+    auto value_imgRect = lcv::in<cv::Rect>(arg_imgRect);
     auto value_pt1 = lcv::in<cv::Point>(*arg_pt1);
     auto value_pt2 = lcv::in<cv::Point>(*arg_pt2);
-    auto returned = cv::clipLine(lcv::in<cv::Rect>(arg_imgRect), value_pt1, value_pt2);
+    auto returned = cv::clipLine(value_imgRect, value_pt1, value_pt2);
     lcv::Results results;
     auto out_arg_pt1 = lcv::out<cv::Point>(results, value_pt1);
     auto out_arg_pt2 = lcv::out<cv::Point>(results, value_pt2);
@@ -822,8 +894,10 @@ lcv_status lcv_imgproc_clipLine(lcv_core_Rect arg_imgRect, lcv_core_Point *arg_p
 
 lcv_status lcv_imgproc_ellipse2Poly(lcv_core_Point arg_center, lcv_core_Size arg_axes, int32_t arg_angle, int32_t arg_arcStart, int32_t arg_arcEnd, int32_t arg_delta, lcv_array *arg_pts) noexcept {
   return lcv::guard([&] {
+    auto value_center = lcv::in<cv::Point>(arg_center);
+    auto value_axes = lcv::in<cv::Size>(arg_axes);
     std::vector<cv::Point> value_pts{};
-    cv::ellipse2Poly(lcv::in<cv::Point>(arg_center), lcv::in<cv::Size>(arg_axes), arg_angle, arg_arcStart, arg_arcEnd, arg_delta, value_pts);
+    cv::ellipse2Poly(value_center, value_axes, arg_angle, arg_arcStart, arg_arcEnd, arg_delta, value_pts);
     lcv::Results results;
     auto out_arg_pts = lcv::out<std::vector<cv::Point>>(results, value_pts);
     results.commit();
@@ -833,8 +907,10 @@ lcv_status lcv_imgproc_ellipse2Poly(lcv_core_Point arg_center, lcv_core_Size arg
 
 lcv_status lcv_imgproc_putText(lcv_mat *arg_img, lcv_array arg_text, lcv_core_Point arg_org, int32_t arg_fontFace, double arg_fontScale, lcv_core_Scalar arg_color, int32_t arg_thickness, int32_t arg_lineType, bool arg_bottomLeftOrigin) noexcept {
   return lcv::guard([&] {
+    auto value_org = lcv::in<cv::Point>(arg_org);
+    auto value_color = lcv::in<cv::Scalar>(arg_color);
     lcv::Output value_img(arg_img);
-    cv::putText(value_img.m, lcv::in<std::string>(arg_text), lcv::in<cv::Point>(arg_org), arg_fontFace, arg_fontScale, lcv::in<cv::Scalar>(arg_color), arg_thickness, arg_lineType, arg_bottomLeftOrigin);
+    cv::putText(value_img.m, lcv::in<std::string>(arg_text), value_org, arg_fontFace, arg_fontScale, value_color, arg_thickness, arg_lineType, arg_bottomLeftOrigin);
     value_img.prepare();
     value_img.commit();
   });
