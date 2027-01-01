@@ -12,6 +12,7 @@ void bindingImages(Fixtures &f);
 void conversions(Fixtures &f);
 void stereo(Fixtures &f);
 void geometry2D(Fixtures &f);
+void geometryEstimation(Fixtures &f);
 void geometryPose(Fixtures &f);
 void modules(Fixtures &f);
 

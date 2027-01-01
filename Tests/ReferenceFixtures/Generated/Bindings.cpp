@@ -176,6 +176,7 @@ void bindings(Fixtures &f) {
   generated::conversions(f);
   generated::stereo(f);
   generated::geometry2D(f);
+  generated::geometryEstimation(f);
   generated::geometryPose(f);
   generated::modules(f);
 }
