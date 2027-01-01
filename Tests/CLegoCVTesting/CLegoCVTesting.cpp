@@ -3,6 +3,7 @@
 
 #include <atomic>
 #include <cstring>
+#include <memory>
 #include <stdexcept>
 
 #include <opencv2/video/tracking.hpp>
@@ -18,11 +19,13 @@ struct Tracker {
   }
 };
 thread_local Tracker *current = nullptr;
+thread_local bool failAllocations = false;
 
 class TrackingAllocator final : public cv::MatAllocator {
  public:
   cv::UMatData *allocate(int dims, const int *sizes, int type, void *data, size_t *step, cv::AccessFlag flags,
                          cv::UMatUsageFlags usage) const override {
+    if (failAllocations) throw std::bad_alloc();
     cv::UMatData *u = cv::Mat::getStdAllocator()->allocate(dims, sizes, type, data, step, flags, usage);
     u->prevAllocator = u->currAllocator = this;
     if (current) {
@@ -60,6 +63,7 @@ void lcvt_stop_tracking(void) noexcept {
   current->release();
   current = nullptr;
 }
+void lcvt_fail_allocations(bool fail) noexcept { failAllocations = fail; }
 
 lcv_status lcvt_throw(lcvt_exception exception) noexcept {
   return lcv::guard([&] {
@@ -82,6 +86,19 @@ double lcvt_sum(const lcv_mat *m) noexcept { return cv::sum(m->m)[0]; }
 lcv_status lcvt_alias(const lcv_mat *m, lcv_mat **out) noexcept {
   return lcv::guard([&] { *out = lcv::newHandle(m->m); });
 }
+
+// The caller keeps m alive. This header has no UMatData to keep the pixels alive on its own.
+static cv::Mat unowned(const cv::Mat &m) {
+  return cv::Mat(m.dims, m.size.p, m.type(), m.data, m.step.p);
+}
+
+lcv_status lcvt_unowned(const lcv_mat *m, lcv_mat **out) noexcept {
+  return lcv::guard([&] { *out = lcv::newHandle(unowned(m->m)); });
+}
+lcv_status lcvt_mixed_vector(const lcv_mat *m, lcv_mat ***out, size_t *count) noexcept {
+  return lcv::guard([&] { lcv::copyOut({m->m, unowned(m->m), m->m}, out, count); });
+}
+
 namespace {
 /// Writes to the pixels in place. `m += 1` would take a matrix of four or fewer values for a scalar.
 void addOne(cv::Mat &m) {
@@ -137,11 +154,13 @@ struct lcvt_kalman {
   cv::KalmanFilter filter{2, 1, 0, CV_32F};
 };
 
-lcvt_kalman *lcvt_kalman_new(void) noexcept {
-  auto *k = new (std::nothrow) lcvt_kalman();
-  // The position grows by the speed in every step.
-  if (k) k->filter.transitionMatrix = cv::Mat(cv::Matx22f(1, 1, 0, 1), true);
-  return k;
+lcv_status lcvt_kalman_new(lcvt_kalman **out) noexcept {
+  return lcv::guard([&] {
+    auto k = std::make_unique<lcvt_kalman>();
+    // The position grows by the speed in every step.
+    k->filter.transitionMatrix = cv::Mat(cv::Matx22f(1, 1, 0, 1), true);
+    *out = k.release();
+  });
 }
 void lcvt_kalman_free(lcvt_kalman *k) noexcept { delete k; }
 lcv_status lcvt_kalman_predict(lcvt_kalman *k, lcv_mat **out) noexcept {

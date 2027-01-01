@@ -55,19 +55,19 @@ public struct KeyPoint: Sendable, Equatable {
 
 /// The forms with `into:` give the same shape, type and values as a new result. They can reuse
 /// the memory of a uniquely owned image of the same byte count. The destination may be the source.
-/// If they throw, the destination may have changed, but it is still a valid matrix.
+/// If they throw, the destination may be empty. A shared Swift value can remain unchanged.
 extension Mat {
   /// Changes the colour space, like `cv::cvtColor`.
-  public func converted(_ conversion: ColorConversion) throws(CVError) -> Mat {
-    try withHandle { src throws(CVError) in
-      try Mat.output { dst throws(CVError) in try check(unsafe lcv_cvt_color(src, dst, conversion.cValue)) }
+  public func converted(_ conversion: ColorConversion) throws(OpenCVError) -> Mat {
+    try withHandle { src throws(OpenCVError) in
+      try Mat.output { dst throws(OpenCVError) in try check(unsafe lcv_cvt_color(src, dst, conversion.cValue)) }
     }
   }
 
   /// Changes the colour space, like `cv::cvtColor`.
-  public func convert(_ conversion: ColorConversion, into destination: inout Mat) throws(CVError) {
-    try withHandle { src throws(CVError) in
-      try destination.withOutputHandle { dst throws(CVError) in
+  public func convert(_ conversion: ColorConversion, into destination: inout Mat) throws(OpenCVError) {
+    try withHandle { src throws(OpenCVError) in
+      try destination.withOutputHandle { dst throws(OpenCVError) in
         try check(unsafe lcv_cvt_color(src, dst, conversion.cValue))
       }
     }
@@ -76,7 +76,7 @@ extension Mat {
   /// Changes the size in pixels, like `cv::resize`.
   public func resized(
     width: Int, height: Int, interpolation: Interpolation = .linear
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var result = Mat()
     try resize(width: width, height: height, interpolation: interpolation, into: &result)
     return result
@@ -85,10 +85,10 @@ extension Mat {
   /// Changes the size in pixels, like `cv::resize`.
   public func resize(
     width: Int, height: Int, interpolation: Interpolation = .linear, into destination: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let (width, height) = (try Int32(checking: width), try Int32(checking: height))
-    try withHandle { src throws(CVError) in
-      try destination.withOutputHandle { dst throws(CVError) in
+    try withHandle { src throws(OpenCVError) in
+      try destination.withOutputHandle { dst throws(OpenCVError) in
         try check(unsafe lcv_resize(src, dst, width, height, interpolation.cValue))
       }
     }
@@ -101,7 +101,7 @@ extension Mat {
   ///   - sigmaY: The deviation in y direction, or 0 to use `sigmaX`.
   public func gaussianBlurred(
     kernel: (width: Int, height: Int), sigmaX: Double, sigmaY: Double = 0
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var result = Mat()
     try gaussianBlur(kernel: kernel, sigmaX: sigmaX, sigmaY: sigmaY, into: &result)
     return result
@@ -110,10 +110,10 @@ extension Mat {
   /// Blurs with a Gaussian filter, like `cv::GaussianBlur`. See ``gaussianBlurred(kernel:sigmaX:sigmaY:)``.
   public func gaussianBlur(
     kernel: (width: Int, height: Int), sigmaX: Double, sigmaY: Double = 0, into destination: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let (width, height) = (try Int32(checking: kernel.width), try Int32(checking: kernel.height))
-    try withHandle { src throws(CVError) in
-      try destination.withOutputHandle { dst throws(CVError) in
+    try withHandle { src throws(OpenCVError) in
+      try destination.withOutputHandle { dst throws(OpenCVError) in
         try check(unsafe lcv_gaussian_blur(src, dst, width, height, sigmaX, sigmaY))
       }
     }
@@ -128,7 +128,7 @@ extension Mat {
   ///   - l2Gradient: Whether to use the exact gradient magnitude instead of a faster estimate.
   public func canny(
     low: Double, high: Double, aperture: Int = 3, l2Gradient: Bool = false
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var result = Mat()
     try canny(low: low, high: high, aperture: aperture, l2Gradient: l2Gradient, into: &result)
     return result
@@ -137,10 +137,10 @@ extension Mat {
   /// Finds edges, like `cv::Canny`. See ``canny(low:high:aperture:l2Gradient:)``.
   public func canny(
     low: Double, high: Double, aperture: Int = 3, l2Gradient: Bool = false, into destination: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let aperture = try Int32(checking: aperture)
-    try withHandle { src throws(CVError) in
-      try destination.withOutputHandle { dst throws(CVError) in
+    try withHandle { src throws(OpenCVError) in
+      try destination.withOutputHandle { dst throws(OpenCVError) in
         try check(unsafe lcv_canny(src, dst, low, high, aperture, l2Gradient))
       }
     }
@@ -150,14 +150,14 @@ extension Mat {
   ///
   /// Row `i` of `descriptors` has the 32 bytes that describe `keyPoints[i]`. Features closer than
   /// 31 pixels to the border are not found.
-  public func orb(maxFeatures: Int = 500) throws(CVError) -> (keyPoints: [KeyPoint], descriptors: Mat) {
+  public func orb(maxFeatures: Int = 500) throws(OpenCVError) -> (keyPoints: [KeyPoint], descriptors: Mat) {
     let maxFeatures = try Int32(checking: maxFeatures)
     var points: UnsafeMutablePointer<lcv_keypoint>?
-    var count = 0
-    let descriptors = try withHandle { image throws(CVError) in
-      try Mat.output { dst throws(CVError) in try check(unsafe lcv_orb(image, maxFeatures, &points, &count, dst)) }
-    }
     defer { unsafe lcv_free(points) }
+    var count = 0
+    let descriptors = try withHandle { image throws(OpenCVError) in
+      try Mat.output { dst throws(OpenCVError) in try check(unsafe lcv_orb(image, maxFeatures, &points, &count, dst)) }
+    }
     return (unsafe UnsafeBufferPointer(start: points, count: count).map(KeyPoint.init), descriptors)
   }
 }
