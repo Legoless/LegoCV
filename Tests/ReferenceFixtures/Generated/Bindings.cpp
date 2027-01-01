@@ -178,6 +178,7 @@ void bindings(Fixtures &f) {
   generated::geometry2D(f);
   generated::geometryEstimation(f);
   generated::geometryEpipolar(f);
+  generated::calibration(f);
   generated::geometryPose(f);
   generated::modules(f);
 }
