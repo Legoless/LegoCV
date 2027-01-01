@@ -197,6 +197,9 @@ struct Counted {
 /// reached through another node. Explicit release and reopen invalidate all older nodes.
 struct StorageOwner {
   std::shared_ptr<size_t> revision = std::make_shared<size_t>(0);
+  // OpenCV exposes isOpened(), but no way to ask which mode was used.
+  bool writing = false;
+  void setMode(int flags) { writing = (flags & (cv::FileStorage::WRITE | cv::FileStorage::APPEND)) != 0; }
   /// Structures that were started and not ended. OpenCV can't even be destroyed after ending one too many.
   size_t structures = 0;
   void invalidate() {

@@ -30,24 +30,28 @@
 
 lcv_status lcv_core_FileStorage_write_3(lcv_core_FileStorage *instance, lcv_array arg_name, int64_t arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(instance->object->isOpened() && instance->writing);
     lcv::ref<cv::FileStorage>(instance).write(lcv::in<std::string>(arg_name), arg_val);
   });
 }
 
 lcv_status lcv_core_FileStorage_write_4(lcv_core_FileStorage *instance, lcv_array arg_name, double arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(instance->object->isOpened() && instance->writing);
     lcv::ref<cv::FileStorage>(instance).write(lcv::in<std::string>(arg_name), arg_val);
   });
 }
 
 lcv_status lcv_core_FileStorage_write_5(lcv_core_FileStorage *instance, lcv_array arg_name, lcv_array arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(instance->object->isOpened() && instance->writing);
     lcv::ref<cv::FileStorage>(instance).write(lcv::in<std::string>(arg_name), lcv::in<std::string>(arg_val));
   });
 }
 
 lcv_status lcv_core_FileStorage_write_6(lcv_core_FileStorage *instance, lcv_array arg_name, const lcv_mat *arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(instance->object->isOpened() && instance->writing);
     lcv::ref<cv::FileStorage>(instance).write(lcv::in<std::string>(arg_name), lcv::mat(arg_val));
   });
 }
@@ -55,18 +59,21 @@ lcv_status lcv_core_FileStorage_write_6(lcv_core_FileStorage *instance, lcv_arra
 lcv_status lcv_core_FileStorage_write_7(lcv_core_FileStorage *instance, lcv_array arg_name, lcv_array arg_val) noexcept {
   return lcv::guard([&] {
     auto value_val = lcv::in<std::vector<std::string>>(arg_val);
+    CV_Assert(instance->object->isOpened() && instance->writing);
     lcv::ref<cv::FileStorage>(instance).write(lcv::in<std::string>(arg_name), value_val);
   });
 }
 
 lcv_status lcv_core_FileStorage_writeComment(lcv_core_FileStorage *instance, lcv_array arg_comment, bool arg_append) noexcept {
   return lcv::guard([&] {
+    CV_Assert(instance->object->isOpened() && instance->writing);
     lcv::ref<cv::FileStorage>(instance).writeComment(lcv::in<std::string>(arg_comment), arg_append);
   });
 }
 
 lcv_status lcv_core_FileStorage_startWriteStruct(lcv_core_FileStorage *instance, lcv_array arg_name, int32_t arg_flags, lcv_array arg_typeName) noexcept {
   return lcv::guard([&] {
+    CV_Assert(instance->object->isOpened() && instance->writing);
     lcv::ref<cv::FileStorage>(instance).startWriteStruct(lcv::in<std::string>(arg_name), arg_flags, lcv::in<std::string>(arg_typeName));
     ++instance->structures;
   });
@@ -204,6 +211,7 @@ lcv_status lcv_core_FileNode_isNamed(lcv_core_FileNode *instance, bool *result) 
 
 lcv_status lcv_core_FileNode_name(lcv_core_FileNode *instance, lcv_array *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::ref<cv::FileNode>(instance).empty() || instance->object->isNamed());
     auto returned = lcv::ref<cv::FileNode>(instance).name();
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);

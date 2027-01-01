@@ -314,10 +314,6 @@ def function(call):
             outputs.append(("instance", _output(owner.type(), "self"), False))
         name = "self." + source.simple_name
     else:
-        if source.name in ("cv.FileStorage.open", "cv.FileStorage.release", "cv.FileStorage.releaseAndGetString"):
-            before.append("instance->invalidate();")
-        if source.name == "cv.FileStorage.endWriteStruct":
-            before.append("CV_Assert(instance->structures > 0);")
         name = f"lcv::ref<{owner.cpp}>(instance).{source.simple_name}"
     if call.initial_guess and source.name in ("cv.solvePnPRansac", "cv.fisheye.solvePnPRansac"):
         # solvePnPRansac calls create(3, 1, CV_64F) before reading the guess. Any other
@@ -341,6 +337,9 @@ def function(call):
     if source.name == "cv.Tracker.init":
         before.append("instance->initialized = instance->hasScore = false;")
     before.extend(f"CV_Assert({check});" for check in call.checks)
+    if source.name in ("cv.FileStorage.open", "cv.FileStorage.release", "cv.FileStorage.releaseAndGetString"):
+        # A rejected call leaves the current reader and its nodes intact.
+        before.append("instance->invalidate();")
     if source.name in ("cv.Stitcher.estimateTransform", "cv.Stitcher.stitch"):
         before.append("instance->hasTransform = instance->hasSeams = false;")
     if source.name == "cv.Stitcher.composePanorama":
@@ -398,7 +397,9 @@ def function(call):
         body.append("if (!returned) {")
         body.extend(f"  arg_{p.name}->m.release();" for p in call.empty_on_failure)
         body.append("}")
-    if source.name == "cv.FileStorage.startWriteStruct":
+    if source.name == "cv.FileStorage.open":
+        body.append("instance->setMode(arg_flags);")
+    elif source.name == "cv.FileStorage.startWriteStruct":
         body.append("++instance->structures;")
     elif source.name == "cv.FileStorage.endWriteStruct":
         body.append("--instance->structures;")
@@ -434,6 +435,8 @@ def function(call):
             body.append(f"auto out_{p} = {value};")
     if source.name == "cv.detail.HomographyBasedEstimator.HomographyBasedEstimator":
         body.append("out_result->suppliedFocals = arg_is_focals_estimated;")
+    if source.name == "cv.FileStorage.FileStorage" and args:
+        body.append("out_result->setMode(arg_flags);")
     if call.result and call.result.kind == "object" and call.result.of.keeps_alive:
         if owner.keeps_alive:
             body.append("static_cast<lcv::NodeOwner &>(*out_result) = *instance;")

@@ -1,0 +1,22 @@
+LCVF uint8 1 1 417
+%YAML 1.2
+---
+# a small image
+pair:
+   id: -37
+   active: true
+   samples: 5100000007
+   scale: 0.15625
+   name: "red & blue"
+   names:
+      - north
+      - south
+      - east
+   patch: !!opencv-matrix
+      rows: 2
+      cols: 5
+      dt: "3u"
+      data: [ 37, 9, 21, 37, 8, 25, 38, 8, 27, 40, 12, 27, 48, 14, 28,
+          33, 13, 26, 33, 12, 32, 38, 14, 33, 39, 14, 29, 47, 11, 30 ]
+   steps: [ 7, -3 ]
+tail: 17

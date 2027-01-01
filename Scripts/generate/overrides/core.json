@@ -1,5 +1,15 @@
 {
   "checks": {
+    "cv.FileStorage.root": ["instance->object->isOpened() && !instance->writing"],
+    "cv.FileStorage.getFirstTopLevelNode": ["instance->object->isOpened() && !instance->writing"],
+    "cv.FileStorage.operator[]": ["instance->object->isOpened() && !instance->writing"],
+    "cv.FileStorage.write": ["instance->object->isOpened() && instance->writing"],
+    "cv.FileStorage.writeComment": ["instance->object->isOpened() && instance->writing"],
+    "cv.FileStorage.startWriteStruct": ["instance->object->isOpened() && instance->writing"],
+    "cv.FileStorage.endWriteStruct": ["instance->structures > 0"],
+    "cv.FileStorage.releaseAndGetString": ["instance->object->isOpened() && instance->writing"],
+    "cv.FileNode.name": ["lcv::ref<cv::FileNode>(instance).empty() || instance->object->isNamed()"],
+    "cv.Algorithm.write": ["arg_fs->object->isOpened() && arg_fs->writing"],
     "cv.reduce(src, dst, params)": ["lcv::mat(arg_src).dims > 0 || lcv::mat(arg_src).data"],
     "cv.borderInterpolate": ["arg_len > 0"],
     "cv.add": ["lcv::maskFits(arg_mask, arg_src1, arg_src2)"],
