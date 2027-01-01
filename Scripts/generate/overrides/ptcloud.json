@@ -103,6 +103,7 @@
     "cv.triangleRasterizeDepth": ["lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3)"],
     "cv.triangleRasterizeColor": ["lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3)"],
     "cv.Octree.deletePoint": ["!lcv::ref<cv::Octree>(instance).empty()"],
+    "cv.Octree.insertPoint": ["!lcv::ref<cv::Octree>(instance).empty()"],
     "cv.Octree.isPointInBound": ["!lcv::ref<cv::Octree>(instance).empty()"],
     "cv.Octree.getPointCloudByOctree": ["!lcv::ref<cv::Octree>(instance).empty()"],
     "cv.Octree.KNNSearch": ["arg_K > 0"],
@@ -135,6 +136,8 @@
   },
   "exclude": {
     "cv.OdometryFramePyramidType.N_PYRAMIDS": "counts the frame pyramids and is outside the valid range for getPyramidAt",
+    "cv.Octree.createWithDepth(maxDepth, size, origin, withColors)": "OpenCV 5.1.0 leaves the resolution at zero. Inserting points three units apart can produce a single voxel. Use createWithResolution with a point cloud.",
+    "cv.Octree.createWithResolution(resolution, size, origin, withColors)": "OpenCV 5.1.0 leaves the depth at zero. Inserting points three units apart can produce a single voxel. Use createWithResolution with a point cloud.",
     "cv.Octree.KNNSearch(query, K, points, colors, squareDists)": "OpenCV 5.1.0 returns zero colors for colored points in KNNSearchRecurse. The points-and-distances overload and radius search with colors work.",
     "cv.detail.PoseGraph": "internal KinFu test interface with no wrapped constructor or methods, as documented in detail/pose_graph.hpp",
     "cv.viz3d.*": "window API that requires highgui. The build omits its source and header on every platform"

@@ -569,18 +569,7 @@ lcv_status lcv_ptcloud_triangleRasterizeColor(const lcv_mat *arg_vertices, const
   });
 }
 
-lcv_status lcv_ptcloud_Octree_createWithDepth(int32_t arg_maxDepth, double arg_size, lcv_core_Point3f arg_origin, bool arg_withColors, lcv_ptcloud_Octree **result) noexcept {
-  return lcv::guard([&] {
-    auto value_origin = lcv::in<cv::Point3f>(arg_origin);
-    auto returned = cv::Octree::createWithDepth(arg_maxDepth, arg_size, value_origin, arg_withColors);
-    lcv::Results results;
-    auto out_result = lcv::out<cv::Ptr<cv::Octree>>(results, returned);
-    results.commit();
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_ptcloud_Octree_createWithDepth_2(int32_t arg_maxDepth, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) noexcept {
+lcv_status lcv_ptcloud_Octree_createWithDepth(int32_t arg_maxDepth, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::Octree::createWithDepth(arg_maxDepth, lcv::mat(arg_pointCloud), lcv::matOrEmpty(arg_colors));
     lcv::Results results;
@@ -590,18 +579,7 @@ lcv_status lcv_ptcloud_Octree_createWithDepth_2(int32_t arg_maxDepth, const lcv_
   });
 }
 
-lcv_status lcv_ptcloud_Octree_createWithResolution(double arg_resolution, double arg_size, lcv_core_Point3f arg_origin, bool arg_withColors, lcv_ptcloud_Octree **result) noexcept {
-  return lcv::guard([&] {
-    auto value_origin = lcv::in<cv::Point3f>(arg_origin);
-    auto returned = cv::Octree::createWithResolution(arg_resolution, arg_size, value_origin, arg_withColors);
-    lcv::Results results;
-    auto out_result = lcv::out<cv::Ptr<cv::Octree>>(results, returned);
-    results.commit();
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_ptcloud_Octree_createWithResolution_2(double arg_resolution, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) noexcept {
+lcv_status lcv_ptcloud_Octree_createWithResolution(double arg_resolution, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::Octree::createWithResolution(arg_resolution, lcv::mat(arg_pointCloud), lcv::matOrEmpty(arg_colors));
     lcv::Results results;
@@ -615,7 +593,26 @@ lcv_status lcv_ptcloud_Octree_insertPoint(lcv_ptcloud_Octree *instance, lcv_core
   return lcv::guard([&] {
     auto value_point = lcv::in<cv::Point3f>(arg_point);
     auto value_color = lcv::in<cv::Point3f>(arg_color);
+    CV_Assert(!lcv::ref<cv::Octree>(instance).empty());
     auto returned = lcv::ref<cv::Octree>(instance).insertPoint(value_point, value_color);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_ptcloud_Octree_isPointInBound(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_point, bool *result) noexcept {
+  return lcv::guard([&] {
+    auto value_point = lcv::in<cv::Point3f>(arg_point);
+    CV_Assert(!lcv::ref<cv::Octree>(instance).empty());
+    auto returned = lcv::ref<cv::Octree>(instance).isPointInBound(value_point);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_ptcloud_Octree_empty(lcv_ptcloud_Octree *instance, bool *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::Octree>(instance).empty();
     auto out_result = returned;
     *result = out_result;
   });

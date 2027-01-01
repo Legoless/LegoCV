@@ -5,8 +5,6 @@
 namespace generated {
 
 static void octrees(const CameraFixtures &out, const cv::Mat &points, const cv::Mat &colors) {
-  auto byDepth = cv::Octree::createWithDepth(3, 8, {-1, -2, -3}, true);
-  auto byResolution = cv::Octree::createWithResolution(0.5, 6);
   auto colored = cv::Octree::createWithResolution(0.25, points, colors);
   auto plain = cv::Octree::createWithResolution(0.25, points);
   cv::Mat recovered, rgb, neighbors, distances;
@@ -37,9 +35,8 @@ static void octrees(const CameraFixtures &out, const cv::Mat &points, const cv::
   const bool removed = colored->deletePoint(point);
   const bool again = colored->deletePoint(point);
   colored->clear();
-  out.values("octree", {double(byDepth->empty()), double(byResolution->empty()), double(plain->empty()),
-                        double(count), double(withColors), double(inside), double(outside), double(inserted),
-                        double(removed), double(again), double(colored->empty())});
+  out.values("octree", {double(plain->empty()), double(count), double(withColors), double(inside), double(outside),
+                        double(inserted), double(removed), double(again), double(colored->empty())});
 
   // In 5.1.0 the depth-based cloud factory rejects this non-degenerate cloud
   // as out of bounds. Record the native status so Swift must preserve the error.

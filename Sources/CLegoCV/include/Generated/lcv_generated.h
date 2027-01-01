@@ -2213,10 +2213,8 @@ lcv_status lcv_ptcloud_TriangleRasterizeSettings_setGlCompatibleMode(lcv_ptcloud
 lcv_status lcv_ptcloud_triangleRasterize(const lcv_mat *arg_vertices, const lcv_mat *arg_indices, const lcv_mat *arg_colors, lcv_mat *arg_colorBuf, lcv_mat *arg_depthBuf, const lcv_mat *arg_world2cam, double arg_fovY, double arg_zNear, double arg_zFar, lcv_ptcloud_TriangleRasterizeSettings *arg_settings) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_triangleRasterizeDepth(const lcv_mat *arg_vertices, const lcv_mat *arg_indices, lcv_mat *arg_depthBuf, const lcv_mat *arg_world2cam, double arg_fovY, double arg_zNear, double arg_zFar, lcv_ptcloud_TriangleRasterizeSettings *arg_settings) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_triangleRasterizeColor(const lcv_mat *arg_vertices, const lcv_mat *arg_indices, const lcv_mat *arg_colors, lcv_mat *arg_colorBuf, const lcv_mat *arg_world2cam, double arg_fovY, double arg_zNear, double arg_zFar, lcv_ptcloud_TriangleRasterizeSettings *arg_settings) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_Octree_createWithDepth(int32_t arg_maxDepth, double arg_size, lcv_core_Point3f arg_origin, bool arg_withColors, lcv_ptcloud_Octree **result) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_Octree_createWithDepth_2(int32_t arg_maxDepth, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_Octree_createWithResolution(double arg_resolution, double arg_size, lcv_core_Point3f arg_origin, bool arg_withColors, lcv_ptcloud_Octree **result) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_Octree_createWithResolution_2(double arg_resolution, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_Octree_createWithDepth(int32_t arg_maxDepth, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_Octree_createWithResolution(double arg_resolution, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_insertPoint(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_point, lcv_core_Point3f arg_color, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_isPointInBound(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_point, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_empty(lcv_ptcloud_Octree *instance, bool *result) LCV_NOEXCEPT;

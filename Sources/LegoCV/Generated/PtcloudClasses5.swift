@@ -59,29 +59,6 @@ internal import CLegoCV
   }
   static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
-  /// Creates an empty Octree with given maximum depth
-  ///
-  /// C++: `cv::Octree::createWithDepth`
-  ///
-  /// - Parameters:
-  ///   - maxDepth: The max depth of the Octree
-  ///   - size: bounding box size for the Octree
-  ///   - origin: Initial center coordinate
-  ///   - withColors: Whether to keep per-point colors or not
-  /// - Returns: resulting Octree
-  public static func createWithDepth(
-    _ maxDepth: Int,
-    size: Double,
-    origin: Point3f = Point3f(),
-    withColors: Bool = false
-  ) throws(OpenCVError) -> Octree {
-    let _arg_maxDepth = try maxDepth.c
-    let _arg_origin = try origin.c
-    var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_ptcloud_Octree_createWithDepth(_arg_maxDepth, size, _arg_origin, withColors, &_result))
-    return unsafe Octree.lift(_result)
-  }
-
   /// Create an Octree from the PointCloud data with the specific maxDepth
   ///
   /// C++: `cv::Octree::createWithDepth`
@@ -100,32 +77,10 @@ internal import CLegoCV
     var _result = unsafe OpaquePointer?.none
     return try pointCloud.withArgumentHandle("Octree.createWithDepth", keeping: .no) { _arg_pointCloud throws(OpenCVError) in
       return try colors.withArgumentHandle("Octree.createWithDepth", keeping: .no) { _arg_colors throws(OpenCVError) in
-        try unsafe check(lcv_ptcloud_Octree_createWithDepth_2(_arg_maxDepth, _arg_pointCloud, _arg_colors, &_result))
+        try unsafe check(lcv_ptcloud_Octree_createWithDepth(_arg_maxDepth, _arg_pointCloud, _arg_colors, &_result))
         return unsafe Octree.lift(_result)
       }
     }
-  }
-
-  /// Creates an empty Octree with given resolution
-  ///
-  /// C++: `cv::Octree::createWithResolution`
-  ///
-  /// - Parameters:
-  ///   - resolution: The size of the octree leaf node
-  ///   - size: bounding box size for the Octree
-  ///   - origin: Initial center coordinate
-  ///   - withColors: Whether to keep per-point colors or not
-  /// - Returns: resulting Octree
-  public static func createWithResolution(
-    _ resolution: Double,
-    size: Double,
-    origin: Point3f = Point3f(),
-    withColors: Bool = false
-  ) throws(OpenCVError) -> Octree {
-    let _arg_origin = try origin.c
-    var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_ptcloud_Octree_createWithResolution(resolution, size, _arg_origin, withColors, &_result))
-    return unsafe Octree.lift(_result)
   }
 
   /// Create an Octree from the PointCloud data with the specific resolution
@@ -145,7 +100,7 @@ internal import CLegoCV
     var _result = unsafe OpaquePointer?.none
     return try pointCloud.withArgumentHandle("Octree.createWithResolution", keeping: .no) { _arg_pointCloud throws(OpenCVError) in
       return try colors.withArgumentHandle("Octree.createWithResolution", keeping: .no) { _arg_colors throws(OpenCVError) in
-        try unsafe check(lcv_ptcloud_Octree_createWithResolution_2(resolution, _arg_pointCloud, _arg_colors, &_result))
+        try unsafe check(lcv_ptcloud_Octree_createWithResolution(resolution, _arg_pointCloud, _arg_colors, &_result))
         return unsafe Octree.lift(_result)
       }
     }

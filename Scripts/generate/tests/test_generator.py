@@ -172,6 +172,10 @@ class GeneratorTests(unittest.TestCase):
     def test_empty_octree_and_invalid_polygon_inputs(self):
         tree = self.all.classes["cv.Octree"]
         self.assertFalse(any(c.constructor for c in tree.functions))
+        for name in ("createWithDepth", "createWithResolution"):
+            factories = [c for c in tree.functions if c.name == name]
+            self.assertEqual(len(factories), 1)
+            self.assertIn("pointCloud", [p.name for p in factories[0].inputs])
         polygon = next(c for c in self.all.calls["geometry"] if c.name == "minEnclosingConvexPolygon")
         self.assertIn("checkVector(2, CV_32F)", cpp.function(polygon))
         self.assertIn("cv::checkRange", cpp.function(polygon))

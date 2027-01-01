@@ -20,11 +20,11 @@ Availability measures the generated surface. It does not measure runtime test co
 | dnn | 151 | 15 | 14 | 180 | 1 | 9 | 190 |
 | objdetect | 166 | 22 | 10 | 198 | 0 | 0 | 198 |
 | stereo | 48 | 3 | 4 | 55 | 0 | 0 | 55 |
-| ptcloud | 168 | 10 | 12 | 190 | 18 | 0 | 208 |
+| ptcloud | 166 | 10 | 12 | 188 | 20 | 0 | 208 |
 | photo | 120 | 15 | 10 | 145 | 3 | 0 | 148 |
 | video | 148 | 20 | 4 | 172 | 0 | 0 | 172 |
 | stitching | 138 | 39 | 9 | 186 | 0 | 21 | 207 |
-| **Total** | **1804** | **169** | **209** | **2182** | **287** | **36** | **2505** |
+| **Total** | **1802** | **169** | **209** | **2180** | **289** | **36** | **2505** |
 
 ## What the parser sees
 
@@ -330,6 +330,8 @@ Each enum counts once in the table above regardless of how many constants it has
 | photo | `cv.cuda.fastNlMeansDenoisingColored(GpuMat src, GpuMat dst, float h_luminance, float photo_render, int search_window, int block_size, Stream stream)` | CUDA is not enabled in the OpenCV builds |
 | photo | `cv.cuda.nonLocalMeans(GpuMat src, GpuMat dst, float h, int search_window, int block_size, int borderMode, Stream stream)` | CUDA is not enabled in the OpenCV builds |
 | ptcloud | `cv.Octree.KNNSearch(Point3f query, int K, Mat points, Mat colors, Mat squareDists)` | OpenCV 5.1.0 returns zero colors for colored points in KNNSearchRecurse. The points-and-distances overload and radius search with colors work. |
+| ptcloud | `cv.Octree.createWithDepth(int maxDepth, double size, Point3f origin, bool withColors)` | OpenCV 5.1.0 leaves the resolution at zero. Inserting points three units apart can produce a single voxel. Use createWithResolution with a point cloud. |
+| ptcloud | `cv.Octree.createWithResolution(double resolution, double size, Point3f origin, bool withColors)` | OpenCV 5.1.0 leaves the depth at zero. Inserting points three units apart can produce a single voxel. Use createWithResolution with a point cloud. |
 | ptcloud | `cv.detail.PoseGraph` | internal KinFu test interface with no wrapped constructor or methods, as documented in detail/pose_graph.hpp |
 | ptcloud | `cv.viz3d.RenderMode` | window API that requires highgui. The build omits its source and header on every platform |
 | ptcloud | `cv.viz3d.destroyObject(String win_name, String obj_name)` | window API that requires highgui. The build omits its source and header on every platform |
