@@ -53,8 +53,10 @@ expected failures and unexpected successes.
 One Mac builds or restores the XCFramework and runs the three Apple checks.
 Each platform still runs if another platform fails. One Linux job prepares the
 bundle for the two native test runners. Only the finished framework and bundle
-go into the cache, using keys from `Scripts/ci/opencv-key.sh`. Missing inputs or
-failed version checks stop the job. The Apple key records the NASM or Yasm
+go into the cache, using keys from `Scripts/ci/opencv-key.sh`. The key includes
+new tracked helpers under `Scripts/` by default, excluding documentation, tests,
+the generator and CI files unrelated to the toolchain. Missing inputs or failed
+version checks stop the job. The Apple key records the NASM or Yasm
 version, or its absence. Before caching a Linux build, CI compares apt's plan
 with the package versions that dpkg actually configured in the Swift image.
 A pull request can reuse its base branch's caches.

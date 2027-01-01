@@ -84,6 +84,29 @@ class KeyTests(unittest.TestCase):
             script.write("\n# Changed build flags\n")
         self.assertNotEqual(self.key(ASM_NASM=other), c)
 
+    def test_new_build_helpers_are_inputs_by_default(self):
+        key = self.key()
+        for name in ("rewrite-archive.py", "tools/symbols.sh"):
+            helper = self.root / "Scripts" / name
+            helper.parent.mkdir(exist_ok=True)
+            helper.write_text("# First revision\n")
+            subprocess.run(["git", "add", helper], cwd=self.root, env=self.env, check=True)
+            added = self.key()
+            self.assertNotEqual(key, added)
+            helper.write_text("# Second revision\n")
+            key = self.key()
+            self.assertNotEqual(added, key)
+
+    def test_nonbuild_changes_reuse_opencv(self):
+        key = self.key()
+        for name in ("apple/README.md", "linux/test.sh", "tests/test_helper.py",
+                     "generate/generate.py", "ci/check_results.py"):
+            path = self.root / "Scripts" / name
+            path.parent.mkdir(exist_ok=True)
+            path.write_text("# Test or documentation change\n")
+        subprocess.run(["git", "add", "Scripts"], cwd=self.root, env=self.env, check=True)
+        self.assertEqual(self.key(), key)
+
     def test_linux_build_must_install_the_planned_versions(self):
         self.stub("uname", 'if [[ $1 == -s ]]; then echo Linux; else echo x86_64; fi')
         self.stub("docker", 'echo "Inst nasm (2.16 Ubuntu [amd64])"; echo "Inst g++ [11] (12 Ubuntu [amd64])"')

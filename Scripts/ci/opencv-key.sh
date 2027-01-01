@@ -11,13 +11,16 @@ mkdir -p local/ci || exit 1
 inputs=$(mktemp "$PWD/local/ci/opencv-inputs.XXXXXXXX") || exit 1
 trap 'rm -f "$inputs"' EXIT
 
-# Keep the commands out of a hash pipeline. Bash can clear errexit inside
-# command substitutions, so check the producing commands themselves too.
-git ls-files --error-unmatch -z -- Scripts/opencv.conf 'Scripts/opencv-*.py' \
-    'Scripts/build-opencv-*.sh' Scripts/apple Scripts/linux Scripts/ci/opencv-key.sh \
-    Scripts/ci/swift-image.sh Scripts/ci/linux-packages.py |
+# Include new build helpers by default. Keep checks, docs and generated
+# bindings independent of the two OpenCV artifacts.
+git ls-files --error-unmatch -z -- Scripts ':!Scripts/ci' ':!Scripts/generate' \
+    ':!Scripts/tests' ':!Scripts/*.md' ':!Scripts/test.sh' ':!Scripts/*/Smoke.*' \
+    ':!Scripts/apple/test-package.sh' ':!Scripts/linux/test.sh' |
     xargs -0 shasum -a 256 > "$inputs" || exit 1
 [[ -s $inputs ]] || exit 1
+# Of the CI files, only these determine how we identify the toolchain.
+shasum -a 256 Scripts/ci/opencv-key.sh Scripts/ci/swift-image.sh Scripts/ci/linux-packages.py \
+    >> "$inputs" || exit 1
 
 version() {
     local output
