@@ -18,6 +18,7 @@ void calibration(Fixtures &f);
 void pointCloud(Fixtures &f);
 void pointFiles(Fixtures &f);
 void pointDepth(Fixtures &f);
+void pointVolume(Fixtures &f);
 void geometryPose(Fixtures &f);
 void modules(Fixtures &f);
 
