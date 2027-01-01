@@ -183,6 +183,7 @@ void bindings(Fixtures &f) {
   generated::pointFiles(f);
   generated::pointDepth(f);
   generated::pointVolume(f);
+  generated::pointSlam(f);
   generated::geometryPose(f);
   generated::modules(f);
 }

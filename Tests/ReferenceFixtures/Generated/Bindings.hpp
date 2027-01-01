@@ -19,6 +19,7 @@ void pointCloud(Fixtures &f);
 void pointFiles(Fixtures &f);
 void pointDepth(Fixtures &f);
 void pointVolume(Fixtures &f);
+void pointSlam(Fixtures &f);
 void geometryPose(Fixtures &f);
 void modules(Fixtures &f);
 
