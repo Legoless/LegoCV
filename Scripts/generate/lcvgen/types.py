@@ -33,7 +33,7 @@ class Type:
         """Swift expression for the C value of a Swift value."""
         if self.kind == "number":
             return {"int32_t": f"{value}.c", "size_t": f"{value}.size",
-                    "int64_t": f"Int64({value})"}.get(self.c, value)
+                    "int64_t": value}.get(self.c, value)
         if self.kind in ("enum", "depth", "mattype"):
             return f"{value}.c"
         if self.kind in ("mat", "object", "pointer"):
@@ -48,7 +48,9 @@ class Type:
             return (value if self.swift_c == self.swift else f"{self.swift}({value})"), False
         if self.kind == "enum":
             return f"{self.swift}(rawValue: Int({value}))", False
-        if self.kind == "value" and self.plain:
+        if self.kind == "depth":
+            return f"Mat.Depth?.lift({value})" if self.swift.endswith("?") else f"Mat.Depth(lcv_depth(rawValue: {value}))", False
+        if self.kind == "value" and (self.plain or self.of.style == "handwritten"):
             return f"{self.swift}.lift({value})", False
         if self.kind in ("number", "enum", "value", "text", "list", "object", "pointer"):
             return f"{self.swift}.lift({value})", True
@@ -63,7 +65,7 @@ _NUMBERS = {
     "int": ("int", "int32_t", "Int", "Int32", True),
     "unsigned": ("unsigned", "uint32_t", "UInt32", "UInt32", False),
     "size_t": ("size_t", "size_t", "Int", "Int", True),
-    "int64": ("int64_t", "int64_t", "Int", "Int64", False),
+    "int64": ("int64_t", "int64_t", "Int64", "Int64", False),
     "bool": ("bool", "bool", "Bool", "Bool", False),
     "float": ("float", "float", "Float", "Float", False),
     "double": ("double", "double", "Double", "Double", False),

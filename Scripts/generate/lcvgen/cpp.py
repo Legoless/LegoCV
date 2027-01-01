@@ -1,0 +1,291 @@
+"""Emit the private C API and the C++ that calls OpenCV."""
+
+from .types import ClassInfo, ValueInfo
+
+
+def ordered_values(model):
+    """C needs a full definition of every field before the enclosing struct."""
+    seen, order = set(), []
+
+    def visit(value):
+        if value.name in seen or value.style == "handwritten":
+            return
+        seen.add(value.name)
+        for field in value.fields:
+            if field.type.kind == "value":
+                visit(field.type.of)
+        order.append(value)
+
+    for value in model.values.values():
+        visit(value)
+    return order
+
+
+def _declaration(type_, name):
+    return type_ + ("" if type_.endswith("*") else " ") + name
+
+
+def _signature(call):
+    args = []
+    if call.owner and not (call.static or call.constructor):
+        if isinstance(call.owner, ClassInfo):
+            args.append(f"{call.owner.handle} *instance")
+        else:
+            args.append(_declaration(call.owner.c, ("*" if call.mutating else "") + "instance"))
+    for p in call.params:
+        if p.fixed is not None:
+            continue
+        t = p.type
+        c = t.c
+        if p.mode != "I" and not t.is_mat:
+            c += " *"
+        elif p.fallback is not None and t.kind not in ("pointer", "object"):
+            c = "const " + c + " *"
+        elif t.is_mat and p.mode == "I":
+            c = "const " + c
+        args.append(_declaration(c, "arg_" + p.name))
+    result = call.owner.type() if call.constructor else call.result
+    if result and not call.fluent:
+        args.append(_declaration(result.c, "result" if result.is_mat else "*result"))
+    return f"lcv_status {call.c}({', '.join(args) or 'void'})"
+
+
+def header(model):
+    lines = ['#ifndef LCV_GENERATED_H', '#define LCV_GENERATED_H', '', '#include "lcv_runtime.h"',
+             '', '#ifdef __cplusplus', 'extern "C" {', '#endif', '']
+    for cls in model.classes.values():
+        if not cls.base:
+            lines += [f"typedef struct {cls.handle} {cls.handle};",
+                      f"void {cls.handle}_free({cls.handle} *instance) LCV_NOEXCEPT;"]
+    for value in ordered_values(model):
+        lines += ["", f"typedef struct {value.c} {{"]
+        lines += ["  " + _declaration(f.type.c, f.name) + ";" for f in value.fields]
+        lines += [f"}} {value.c};"]
+    for module, calls in model.calls.items():
+        lines += ["", f"// MARK: {module}", ""]
+        lines.extend(_signature(call) + " LCV_NOEXCEPT;" for call in calls)
+    return "\n".join(lines + ["", "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
+
+
+def _input(t, v):
+    if t.kind == "depth":
+        return f"lcv::depth({v})"
+    if t.kind == "mattype":
+        return f"lcv::type({v})"
+    if t.kind == "object":
+        return f"lcv::ref<{t.cpp}>({v})"
+    if t.kind == "pointer":
+        return f"lcv::ptr<{t.of.cpp}>({v})"
+    if t.kind == "mat":
+        return f"lcv::mat({v})"
+    if t.kind == "number" and t.cpp != "char" or t.as_int:
+        return v
+    return f"lcv::in<{t.cpp}>({v})"
+
+
+def _output(t, v):
+    if t.kind == "depth":
+        return f"lcv::depthToC({v})"
+    if t.kind == "object":
+        return f"results.keep(lcv::newObject(cv::makePtr<{t.cpp}>(std::move({v}))))"
+    if t.kind == "number" and t.cpp != "char" or t.as_int:
+        return v
+    return f"lcv::out<{t.cpp}>(results, {v})"
+
+
+def _value_bridge(info):
+    lines = [f"template <> struct Bridge<{info.cpp}> {{", f"  using C = {info.c};",
+             f"  static {info.cpp} in(const C &value) {{", f"    {info.cpp} result{{}};"]
+    for f in info.fields:
+        lines.append(f"    result{f.access} = {_input(f.type, 'value.' + f.name)};")
+    lines += ["    return result;", "  }", f"  static C out(Results &results, const {info.cpp} &value) {{",
+              "    C result{};"]
+    for f in info.fields:
+        lines.append(f"    result.{f.name} = {_output(f.type, 'value' + f.access)};")
+    if not any("(results," in line for line in lines):
+        lines = [line.replace("Results &results,", "Results &,") for line in lines]
+    return "\n".join(lines + ["    return result;", "  }", "};", ""])
+
+
+def _includes(model, module):
+    """Use only the headers that actually supply declarations to this module."""
+    headers = [c.source.header for c in model.calls[module]]
+    headers += [c.source.header for c in model.classes.values() if c.source.module == module]
+    headers += [v.header for v in model.values.values() if v.module == module]
+    headers += [e.source.header for e in model.enums.values() if e.source.module == module]
+    headers += [e.header for e, _, _ in model.constants if e.module == module]
+    return sorted(set(headers) - {"opencv2/core.hpp"})
+
+
+def bridge(model, module):
+    guard = f"LCV_{module.upper()}_HPP"
+    lines = [f"#ifndef {guard}", f"#define {guard}", "", '#include "lcv_runtime.hpp"',
+             '#include "../include/Generated/lcv_generated.h"']
+    # A module can call a method inherited from a base in an earlier module.
+    used = {"core"} if module != "core" else set()
+
+    def require(t):
+        if not t:
+            return
+        if t.element:
+            require(t.element)
+        if t.of:
+            used.add(t.of.module if t.kind == "value" else t.of.source.module)
+
+    for call in model.calls[module]:
+        require(call.result)
+        for p in call.params:
+            require(p.type)
+    for cls in model.classes.values():
+        if cls.base and cls.source.module == module:
+            used.add(cls.base.source.module)
+    for value in model.values.values():
+        if value.module == module:
+            for field in value.fields:
+                require(field.type)
+    lines += [f'#include "lcv_{name}.hpp"' for name in sorted(used - {module})]
+    lines += [""] + [f"#include <{h}>" for h in _includes(model, module)] + [""]
+    classes = [c for c in model.classes.values() if c.source.module == module]
+    for cls in classes:
+        if cls.base:
+            continue
+        lifetime = ""
+        if cls.cpp == "cv::FileStorage":
+            lifetime = ", lcv::StorageOwner"
+        if cls.keeps_alive:
+            lifetime = ", lcv::NodeOwner"
+        lines += [f"struct {cls.handle} : lcv::Counted{lifetime} {{",
+                  f"  cv::Ptr<{cls.cpp}> object;", "};", ""]
+    lines += ["namespace lcv {", ""]
+    for cls in classes:
+        lines.append(f"template <> struct Handle<{cls.cpp}> {{ using type = {cls.handle}; }};")
+    for value in ordered_values(model):
+        if value.module == module:
+            lines += ["", _value_bridge(value).rstrip()]
+    return "\n".join(lines + ["", "}  // namespace lcv", "", "#endif", ""])
+
+
+def _checks(enum, values):
+    scope = enum.name if enum.scoped else enum.name.rsplit(".", 1)[0]
+    for constant in enum.constants:
+        name = scope.replace(".", "::") + "::" + constant.name
+        yield f"static_assert(static_cast<int64_t>({name}) == {values[constant.name]});"
+
+
+def definitions(model, module):
+    """Check all Swift raw values, including aliases and anonymous enums, in the real build."""
+    lines = []
+    for info in model.enums.values():
+        if info.source.module == module:
+            values = {c.name: v for _, v, constants in info.cases for c in constants}
+            lines.extend(_checks(info.source, values))
+    for enum, _, values in model.constants:
+        if enum.module == module:
+            lines.extend(_checks(enum, values))
+    lines += [""]
+    for cls in model.classes.values():
+        if not cls.base and cls.source.module == module:
+            lines.append(f"void {cls.handle}_free({cls.handle} *instance) noexcept {{ delete instance; }}")
+    return "\n".join(lines) + "\n"
+
+
+def _argument(p, declared, before, outputs, matrices):
+    if p.fixed is not None:
+        return p.fixed
+    t, name = p.type, "arg_" + p.name
+    local = "value_" + p.name
+    if t.is_mat and p.mode != "I":
+        matrices.append((local, name))
+        return f"lcv::arrayOrNone({name} ? &{local}.m : nullptr)" if p.nullable and p.mode == "IO" else local + ".m"
+    if t.kind == "floatref":
+        before.append(f"auto {local} = {name} ? cv::makePtr<float>(*{name}) : cv::Ptr<float>();")
+        outputs.append((name, f"*{local}", True))
+        return local
+    if p.mode != "I":
+        if p.mode == "O":
+            before.append(f"{t.cpp} {local}{{}};")
+        else:
+            expr = f"lcv::copies(*{name})" if t.is_mat_list else _input(t, "*" + name)
+            before.append(f"auto {local} = {expr};")
+        outputs.append((name, _output(t, local), False))
+        return ("&" if p.pointer else "") + local
+    if p.fallback is not None:
+        value = _input(t, name if t.kind in ("pointer", "object") else "*" + name)
+        return f"({name} ? {value} : {p.fallback})"
+    if p.nullable and t.is_mat:
+        return f"lcv::matOrEmpty({name})"
+    value = _input(t, name)
+    return value + ".c_str()" if declared.type == "c_string" else value
+
+
+def function(call):
+    # Stage conversions before writing any out pointers. If one fails, C++ destroys all
+    # temporary results and the caller still owns exactly what it did before this call.
+    before, outputs, matrices = [], [], []
+    owner, source = call.owner, call.source
+    if any(p.fallback is not None or p.fixed is not None for p in call.params):
+        before.append("using namespace cv;")
+        namespace = source.name.rsplit(".", 1)[0] if not owner else source.owner.rsplit(".", 1)[0]
+        if namespace != "cv":
+            before.append(f"using namespace {namespace.replace('.', '::')};")
+    if call.constructor:
+        name = f"cv::makePtr<{owner.cpp}>" if isinstance(owner, ClassInfo) else owner.cpp
+    elif call.static:
+        # OpenCV's deprecated transposeND forwards to this overload in matrix_transform.cpp.
+        name = "cv::transpose" if source.name == "cv.transposeND" else source.name.replace(".", "::")
+    elif isinstance(owner, ValueInfo):
+        before.append(f"auto self = lcv::in<{owner.cpp}>({'*' if call.mutating else ''}instance);")
+        if call.mutating:
+            outputs.append(("instance", _output(owner.type(), "self"), False))
+        name = "self." + source.simple_name
+    else:
+        if source.name in ("cv.FileStorage.open", "cv.FileStorage.release", "cv.FileStorage.releaseAndGetString"):
+            before.append("instance->invalidate();")
+        name = f"lcv::ref<{owner.cpp}>(instance).{source.simple_name}"
+    args = [_argument(p, a, before, outputs, matrices) for p, a in zip(call.params, source.arguments)]
+    expression = f"{name}({', '.join(args)})"
+    if call.constructor:
+        expression = "auto returned = " + expression
+        t = owner.type(True) if isinstance(owner, ClassInfo) else owner.type()
+        outputs.append(("result", _output(t, "returned"), False))
+    elif call.fluent:
+        expression = f"lcv::returnsItself<{owner.cpp}>({expression})"
+    elif call.result:
+        if call.result.is_mat:
+            matrices.append(("returned", "result"))
+            expression = "returned.m = " + expression
+        else:
+            expression = "auto returned = " + expression
+            outputs.append(("result", _output(call.result, "returned"), False))
+    body = before + [f"lcv::Output {v}({p});" for v, p in matrices]
+    body.append(expression + ";")
+    conversion = any("results" in v for _, v, _ in outputs)
+    if conversion:
+        body.append("lcv::Results results;")
+    for p, value, conditional in outputs:
+        if not conditional:
+            body.append(f"auto out_{p} = {value};")
+    if call.result and call.result.kind == "object" and call.result.of.keeps_alive:
+        if owner.keeps_alive:
+            body.append("static_cast<lcv::NodeOwner &>(*out_result) = *instance;")
+        else:
+            body.append("out_result->retain(*instance, instance->object);")
+    body += [f"{v}.prepare();" for v, _ in matrices]
+    if conversion:
+        body.append("results.commit();")
+    for p, value, conditional in outputs:
+        body.append(f"if ({p}) *{p} = {value};" if conditional else f"*{p} = out_{p};")
+    body += [f"{v}.commit();" for v, _ in matrices]
+    return "\n".join([_signature(call) + " noexcept {", "  return lcv::guard([&] {"] +
+                     ["    " + line for line in body] + ["  });", "}", ""])
+
+
+def files(model):
+    yield "include/Generated/lcv_generated.h", header(model)
+    for module, calls in model.calls.items():
+        yield f"Generated/lcv_{module}.hpp", bridge(model, module)
+        start = f'#include "lcv_{module}.hpp"\n\n'
+        for i in range(0, max(1, len(calls)), 80):
+            contents = [start, definitions(model, module)] if i == 0 else [start]
+            contents.extend(function(c) for c in calls[i:i+80])
+            yield f"Generated/lcv_{module}_{i//80 + 1}.cpp", "\n".join(contents)

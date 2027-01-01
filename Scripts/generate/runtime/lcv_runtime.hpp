@@ -69,6 +69,28 @@ struct Counted {
   Counted &operator=(const Counted &) = delete;
 };
 
+/// A FileNode borrows FileStorage::Impl. A node keeps the storage alive, including when
+/// reached through another node. Explicit release and reopen invalidate all older nodes.
+struct StorageOwner {
+  std::shared_ptr<size_t> revision = std::make_shared<size_t>(0);
+  void invalidate() { ++*revision; }
+};
+struct NodeOwner {
+  cv::Ptr<cv::FileStorage> owner;
+  std::shared_ptr<size_t> revision;
+  size_t created = 0;
+
+  void retain(const StorageOwner &storage, const cv::Ptr<cv::FileStorage> &object) {
+    owner = object;
+    revision = storage.revision;
+    created = *revision;
+  }
+  void validate() const {
+    if (revision && created != *revision)
+      fail(cv::Error::StsBadArg, "The file storage was closed or reopened", "FileNode");
+  }
+};
+
 /// The handle struct for a class. Generated headers define it for every class.
 template <class T> struct Handle;
 template <class T> using HandleOf = typename Handle<T>::type;
@@ -76,6 +98,7 @@ template <class T> using HandleOf = typename Handle<T>::type;
 /// The object behind a handle. Fails if it is of another class.
 template <class T> cv::Ptr<T> ptr(const HandleOf<T> *handle) {
   if (!handle) return {};
+  if constexpr (std::is_base_of_v<NodeOwner, HandleOf<T>>) handle->validate();
   using Root = typename decltype(handle->object)::element_type;
   if constexpr (std::is_same_v<Root, T>) {
     return handle->object;

@@ -1,10 +1,15 @@
 {
-  "rename": {"cv.wrapperEMD": "EMD"},
+  "rename": {
+    "cv.wrapperEMD": "EMD",
+    "cv.findContoursLinkRuns(image, contours, hierarchy)": "findContoursLinkRunsWithHierarchy"
+  },
   "enums": {
     "cv.HersheyFonts": "options",
     "cv.ThresholdTypes": "options"
   },
   "arguments": {
+    "cv.cvtColor": {"code": "ColorConversionCodes"},
+    "cv.cvtColorTwoPlane": {"code": "ColorConversionCodes"},
     "cv.createHanningWindow": {"type": "Depth"},
     "cv.getRectSubPix": {"patchType": "Depth?"},
     "cv.distanceTransform": {"dstType": "Depth"},

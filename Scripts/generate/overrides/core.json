@@ -59,9 +59,22 @@
     "cv.borderInterpolate": {"borderType": "BorderTypes"},
     "cv.SVDecomp": {"flags": "SVD_Flags"},
     "cv.FileStorage.FileStorage": {"flags": "FileStorage_Mode"},
-    "cv.FileStorage.open": {"flags": "FileStorage_Mode"}
+    "cv.FileStorage.open": {"flags": "FileStorage_Mode"},
+    "cv.FileStorage.startWriteStruct": {"flags": "FileNode_Kind"}
   },
-  "returns": {"cv.solveLP": "SolveLPResult"},
+  "returns": {
+    "cv.solveLP": "SolveLPResult",
+    "cv.FileNode.type": "FileNode_Kind",
+    "cv.FileStorage.getFormat": "FileStorage_Mode",
+    "cv.ocl.Device.type": "Device_DeviceType",
+    "cv.ocl.Device.globalMemCacheType": "Device_CacheType",
+    "cv.ocl.Device.localMemType": "Device_LocalMemoryType",
+    "cv.ocl.Device.vendorID": "Device_Vendor",
+    "cv.ocl.Device.doubleFPConfig": "Device_FPConfig",
+    "cv.ocl.Device.halfFPConfig": "Device_FPConfig",
+    "cv.ocl.Device.singleFPConfig": "Device_FPConfig",
+    "cv.ocl.Device.executionCapabilities": "Device_ExecutionCapabilities"
+  },
   "variants": {
     "cv.inRange": [{"lowerb": "Scalar", "upperb": "Scalar"}, {}],
     "cv.randu": [{"low": "Scalar", "high": "Scalar"}, {}],
@@ -80,9 +93,22 @@
     "cv.DecompTypes": "options",
     "cv.NormTypes": "options",
     "cv.RotateFlags": "enum",
+    "cv.ocl.Device.DeviceType": "options",
+    "cv.ocl.Device.FPConfig": "options",
+    "cv.ocl.Device.ExecutionCapabilities": "options",
+    "cv.FileNode.Kind": "options",
     "cv.TermCriteria.Type": "options",
     "cv.FileStorage.Mode": "options",
     "cv.FileStorage.State": "options"
+  },
+  "unnamed": {
+    "TYPE_DEFAULT": "DeviceType",
+    "FP_DENORM": "FPConfig",
+    "EXEC_KERNEL": "ExecutionCapabilities",
+    "NO_CACHE": "CacheType",
+    "NO_LOCAL_MEM": "LocalMemoryType",
+    "UNKNOWN_VENDOR": "Vendor",
+    "NONE": "Kind"
   },
   "prefixes": {"cv.DataLayout": ["DATA_LAYOUT_", "DNN_LAYOUT_"]},
   "exclude": {
@@ -103,7 +129,6 @@
     "cv.ocl.KernelArg.*": "belongs to OpenCL kernels, which OpenCV does not wrap",
     "cv.ocl.OclVectorStrategy": "belongs to OpenCL kernels, which OpenCV does not wrap",
     "cv.ocl.OpenCLExecutionContext": "has no methods that OpenCV wraps",
-    "cv.utils.ClassWithKeywordProperties*": "a test of Python keywords in OpenCV's Python bindings",
-    "cv.utils.logging.LogLevel": "the functions that use it are not wrapped"
+    "cv.utils.ClassWithKeywordProperties*": "a test of Python keywords in OpenCV's Python bindings"
   }
 }

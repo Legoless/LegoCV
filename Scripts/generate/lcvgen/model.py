@@ -1,5 +1,6 @@
 """Decides what the Swift API looks like. The emitters only write down what is planned here."""
 
+import ast
 import fnmatch
 import functools
 import json
@@ -68,7 +69,8 @@ class Call:
     @property
     def mats(self):
         """Outputs that can reuse an existing matrix."""
-        return [p for p in self.outputs if p.type.is_mat]
+        returned = [Param("result", self.result, "O")] if self.result and self.result.is_mat else []
+        return returned + [p for p in self.outputs if p.type.is_mat]
 
     def forms(self):
         """The Swift methods of this function, each as a list of (label, type, has a default)."""
@@ -185,9 +187,7 @@ class Model:
         expression = re.sub(r"\b(0[xX][0-9a-fA-F]+|\d+)[uUlL]+\b", r"\1", constant.expression)
         expression = re.sub(r"\(int\)", "", expression)
         names = {}
-        for word in set(re.findall(r"(?:\w+::)*[A-Za-z_]\w*", expression)):
-            if re.match(r"0[xX]", word):
-                continue
+        for word in sorted(set(re.findall(r"\b(?:\w+::)*[A-Za-z_]\w*", expression))):
             simple = word.rsplit("::", 1)[-1]
             same = [(enum, c) for c in enum.constants if c.name == simple and c is not constant]
             other = same or [(e, c) for e in self.headers.enums for c in e.constants if c.name == simple]
@@ -199,7 +199,7 @@ class Model:
                 raise Unsupported(f"the value of {constant.name} depends on {word}")
         for word in sorted(names, key=len, reverse=True):
             expression = re.sub(rf"(?<![\w:]){re.escape(word)}(?!\w)", f"({names[word]})", expression)
-        value = int(eval(expression, {"__builtins__": {}}, {}))
+        value = _integer(ast.parse(expression.strip(), mode="eval").body)
         self._evaluated[key] = value
         return value
 
@@ -280,6 +280,8 @@ class Model:
     def type(self, name, scope, as_int=False):
         """The type behind hdr_parser's spelling, as seen from a class or namespace."""
         name = types._ALIASES.get(name.strip(), name.strip())
+        if name.startswith("Ptr_"):
+            name = "Ptr_" + types._ALIASES.get(name[4:], name[4:])
         if name == "Mat":
             return types.mat()
         if name == "String":
@@ -496,7 +498,7 @@ class Model:
             if param.mode == "IO":
                 param.default = None
             return
-        if param.type.is_mat_list and empty:
+        if param.type.kind == "list" and empty:
             param.default = "[]"
             return
         value = translate(default, param.type)
@@ -684,6 +686,22 @@ def _signature(function):
 
 # Macros that enum values are made of. The generated static_asserts check the results.
 _MACROS = {
+    "INT_MAX": (1 << 31) - 1,
     "CV_8U": 0, "CV_8S": 1, "CV_16U": 2, "CV_16S": 3, "CV_32S": 4, "CV_32F": 5, "CV_64F": 6,
     "CV_16F": 7, "CV_16BF": 8, "CV_Bool": 9, "CV_64U": 10, "CV_64S": 11, "CV_32U": 12,
 }
+
+def _integer(node):
+    """Only integer operations used by OpenCV constants are accepted."""
+    import operator
+    binary = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
+              ast.BitOr: operator.or_, ast.BitAnd: operator.and_, ast.BitXor: operator.xor,
+              ast.LShift: operator.lshift, ast.RShift: operator.rshift}
+    unary = {ast.USub: operator.neg, ast.UAdd: operator.pos, ast.Invert: operator.invert}
+    if isinstance(node, ast.Constant) and isinstance(node.value, int):
+        return node.value
+    if isinstance(node, ast.UnaryOp) and type(node.op) in unary:
+        return unary[type(node.op)](_integer(node.operand))
+    if isinstance(node, ast.BinOp) and type(node.op) in binary:
+        return binary[type(node.op)](_integer(node.left), _integer(node.right))
+    raise Unsupported("an unsupported integer expression")
