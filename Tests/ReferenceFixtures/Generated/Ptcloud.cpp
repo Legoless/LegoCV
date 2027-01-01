@@ -5,8 +5,6 @@
 namespace generated {
 
 static void octrees(const CameraFixtures &out, const cv::Mat &points, const cv::Mat &colors) {
-  auto byDepth = cv::Octree::createWithDepth(3, 8, {-1, -2, -3}, true);
-  auto byResolution = cv::Octree::createWithResolution(0.5, 6);
   auto colored = cv::Octree::createWithResolution(0.25, points, colors);
   auto plain = cv::Octree::createWithResolution(0.25, points);
   cv::Mat recovered, rgb, neighbors, distances;
@@ -37,9 +35,8 @@ static void octrees(const CameraFixtures &out, const cv::Mat &points, const cv::
   const bool removed = colored->deletePoint(point);
   const bool again = colored->deletePoint(point);
   colored->clear();
-  out.values("octree", {double(byDepth->empty()), double(byResolution->empty()), double(plain->empty()),
-                        double(count), double(withColors), double(inside), double(outside), double(inserted),
-                        double(removed), double(again), double(colored->empty())});
+  out.values("octree", {double(plain->empty()), double(count), double(withColors), double(inside), double(outside),
+                        double(inserted), double(removed), double(again), double(colored->empty())});
 
   // In 5.1.0 the depth-based cloud factory rejects this non-degenerate cloud
   // as out of bounds. Record the native status so Swift must preserve the error.
@@ -50,6 +47,29 @@ static void octrees(const CameraFixtures &out, const cv::Mat &points, const cv::
     status = error.code;
   }
   out.values("depthStatus", {double(status)});
+}
+
+static void sharedVoxel(const CameraFixtures &out) {
+  // The first two points share a voxel. Deleting red removes only the point,
+  // leaving its color at the index now occupied by green in OpenCV 5.1.
+  const cv::Mat points = cv::Mat_<cv::Vec3f>({1, 3}, {{0.125f, 0, 0}, {0.5f, 0, 0}, {3.125f, 1, 0}});
+  const cv::Mat colors = cv::Mat_<cv::Vec3f>({1, 3}, {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}});
+  auto tree = cv::Octree::createWithResolution(1, points, colors);
+  cv::Mat found, rgb, squared;
+  const cv::Point3f green(0.5f, 0, 0);
+  const int before = tree->radiusNNSearch(green, 0.125f, found, rgb, squared);
+  out.write("greenPoint", found);
+  out.write("greenColor", rgb);
+  out.write("greenDistance", squared);
+  const bool removed = tree->deletePoint({0.125f, 0, 0});
+  const int after = tree->radiusNNSearch(green, 0.125f, found, rgb, squared);
+  out.write("remainingPoint", found);
+  out.write("remainingColor", rgb);
+  out.write("remainingDistance", squared);
+  tree->getPointCloudByOctree(found, rgb);
+  out.write("remainingVoxels", found);
+  out.write("remainingVoxelColors", rgb);
+  out.values("sharedVoxel", {double(before), double(removed), double(after)});
 }
 
 static void cloudGeometry(const CameraFixtures &out, const cv::Mat &points) {
@@ -102,6 +122,7 @@ void pointCloud(Fixtures &f) {
   out.write("points", points);
   out.write("colors", colors);
   octrees(out, points, colors);
+  sharedVoxel(out);
   cloudGeometry(out, points);
   surface(out);
 }

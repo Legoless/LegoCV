@@ -20,11 +20,11 @@ Availability measures the generated surface. It does not measure runtime test co
 | dnn | 151 | 15 | 14 | 180 | 1 | 9 | 190 |
 | objdetect | 166 | 22 | 10 | 198 | 0 | 0 | 198 |
 | stereo | 48 | 3 | 4 | 55 | 0 | 0 | 55 |
-| ptcloud | 168 | 10 | 12 | 190 | 18 | 0 | 208 |
+| ptcloud | 166 | 10 | 12 | 188 | 20 | 0 | 208 |
 | photo | 120 | 15 | 10 | 145 | 3 | 0 | 148 |
 | video | 148 | 20 | 4 | 172 | 0 | 0 | 172 |
 | stitching | 156 | 39 | 9 | 204 | 3 | 0 | 207 |
-| **Total** | **1824** | **169** | **209** | **2202** | **290** | **13** | **2505** |
+| **Total** | **1822** | **169** | **209** | **2200** | **292** | **13** | **2505** |
 
 ## What the parser sees
 
@@ -324,11 +324,13 @@ Each enum counts once in the table above regardless of how many constants it has
 | core | `cv.utils.testReservedKeywordConversion(int positional_argument, int lambda, int from)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.testRotatedRect(float x, float y, float w, float h, float angle)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.testRotatedRectVector(float x, float y, float w, float h, float angle)` | OpenCV binding test helper. Available to LegoCV tests only |
-| dnn | `cv.dnn.Layer.run(vector_Mat inputs, vector_Mat outputs, vector_Mat internals)` | deprecated upstream and scheduled for removal. Use Layer.forward |
+| dnn | `cv.dnn.Layer.run(vector_Mat inputs, vector_Mat outputs, vector_Mat internals)` | OpenCV deprecated this layer-level entry point. Swift exposes network inference through `CV.dnn.Net.forward` |
 | photo | `cv.cuda.fastNlMeansDenoising(GpuMat src, GpuMat dst, float h, int search_window, int block_size, Stream stream)` | CUDA is not enabled in the OpenCV builds |
 | photo | `cv.cuda.fastNlMeansDenoisingColored(GpuMat src, GpuMat dst, float h_luminance, float photo_render, int search_window, int block_size, Stream stream)` | CUDA is not enabled in the OpenCV builds |
 | photo | `cv.cuda.nonLocalMeans(GpuMat src, GpuMat dst, float h, int search_window, int block_size, int borderMode, Stream stream)` | CUDA is not enabled in the OpenCV builds |
 | ptcloud | `cv.Octree.KNNSearch(Point3f query, int K, Mat points, Mat colors, Mat squareDists)` | OpenCV 5.1.0 returns zero colors for colored points in KNNSearchRecurse. The points-and-distances overload and radius search with colors work. |
+| ptcloud | `cv.Octree.createWithDepth(int maxDepth, double size, Point3f origin, bool withColors)` | OpenCV 5.1.0 leaves the resolution at zero. Inserting points three units apart can produce a single voxel. Use createWithResolution with a point cloud. |
+| ptcloud | `cv.Octree.createWithResolution(double resolution, double size, Point3f origin, bool withColors)` | OpenCV 5.1.0 leaves the depth at zero. Inserting points three units apart can produce a single voxel. Use createWithResolution with a point cloud. |
 | ptcloud | `cv.detail.PoseGraph` | internal KinFu test interface with no wrapped constructor or methods, as documented in detail/pose_graph.hpp |
 | ptcloud | `cv.viz3d.RenderMode` | window API that requires highgui. The build omits its source and header on every platform |
 | ptcloud | `cv.viz3d.destroyObject(String win_name, String obj_name)` | window API that requires highgui. The build omits its source and header on every platform |
@@ -358,21 +360,42 @@ Each enum counts once in the table above regardless of how many constants it has
 
 ## Missing in the all-module plan
 
-| Module | Declaration | Reason |
+Of the 13 declarations counted as missing, 5 have an equivalent Swift call.
+The other 8 lack some or all of their behavior. Several depend on the same missing type.
+
+### Redundant overloads (5)
+
+| Module | Declaration | Swift equivalent |
+|---|---|---|
+| dnn | `cv.dnn.Net.getLayer(LayerId layerId)` | The deprecated LayerId holds an integer or a name. Swift accepts both types directly with `getLayer(_:)`. |
+| dnn | `cv.dnn.TextDetectionModel.detect(Mat frame, vector_vector_Point detections)` | Use the `detections` field of `detect(_:)` and ignore the confidences. |
+| dnn | `cv.dnn.TextDetectionModel.detectTextRectangles(Mat frame, vector_RotatedRect detections)` | Use the `detections` field of `detectTextRectangles(_:)` and ignore the confidences. |
+| dnn | `cv.dnn.blobFromImageWithParams(Mat image, Mat blob, Image2BlobParams param)` | The same conversion is available as `CV.dnn.blobFromImageWithParams(_:param:into:)`. |
+| dnn | `cv.dnn.blobFromImagesWithParams(vector_Mat images, Mat blob, Image2BlobParams param)` | The same conversion is available as `CV.dnn.blobFromImagesWithParams(_:param:into:)`. |
+
+### Missing capabilities (8 declarations)
+
+| Module | Declaration | Missing behavior or required type |
 |---|---|---|
 | dnn | `cv.dnn.Net.addLayer(String name, String type, int dtype, LayerParams params)` | the type LayerParams |
 | dnn | `cv.dnn.Net.addLayerToPrev(String name, String type, int dtype, LayerParams params)` | the type LayerParams |
-| dnn | `cv.dnn.Net.forward(vector_Mat outputBlobs, String outputName)` | in Swift it is the same call as cv.dnn.Net.forward(String outputName) |
-| dnn | `cv.dnn.Net.getLayer(LayerId layerId)` | the type LayerId |
-| dnn | `cv.dnn.Net.getPerfProfile(vector_string names, vector_string timems, vector_string counts)` | in Swift it is the same call as cv.dnn.Net.getPerfProfile(vector_double timings) |
-| dnn | `cv.dnn.TextDetectionModel.detect(Mat frame, vector_vector_Point detections)` | in Swift it is the same call as cv.dnn.TextDetectionModel.detect(Mat frame, vector_vector_Point detections, vector_float confidences) |
-| dnn | `cv.dnn.TextDetectionModel.detectTextRectangles(Mat frame, vector_RotatedRect detections)` | in Swift it is the same call as cv.dnn.TextDetectionModel.detectTextRectangles(Mat frame, vector_RotatedRect detections, vector_float confidences) |
-| dnn | `cv.dnn.blobFromImageWithParams(Mat image, Mat blob, Image2BlobParams param)` | in Swift it is the same call as cv.dnn.blobFromImageWithParams(Mat image, Image2BlobParams param) |
-| dnn | `cv.dnn.blobFromImagesWithParams(vector_Mat images, Mat blob, Image2BlobParams param)` | in Swift it is the same call as cv.dnn.blobFromImagesWithParams(vector_Mat images, Image2BlobParams param) |
+| dnn | `cv.dnn.Net.forward(vector_Mat outputBlobs, String outputName)` | `forward(outputName:)` returns one blob. `forwardAndRetrieve(_:)` accepts explicit names, but lacks the single-name overload's default selection of multiple outputs. |
+| dnn | `cv.dnn.Net.getPerfProfile(vector_string names, vector_string timems, vector_string counts)` | The available profiling call returns ticks. It does not report names, times in milliseconds and call counts. |
 | flann | `cv.flann.Index.Index(Mat features, IndexParams params, cvflann_flann_distance_t distType)` | the type IndexParams |
 | flann | `cv.flann.Index.build(Mat features, IndexParams params, cvflann_flann_distance_t distType)` | the type IndexParams |
 | flann | `cv.flann.Index.getAlgorithm()` | the type cvflann_flann_algorithm_t |
 | flann | `cv.flann.Index.getDistance()` | the type cvflann_flann_distance_t |
+
+## Binding notes
+
+- calib — `cv.calibrateMultiview` — OpenCV 5.1.0 checks the lengths of `rs` and `ts` with `.useExtrinsicGuess` but ignores the supplied camera poses. It passes zero flags to the pairwise initializer.
+- ptcloud — `cv.Octree.createWithDepth` — OpenCV 5.1.0 can reject a valid cloud as out of bounds when deriving the cube from its depth. Use `createWithResolution` with the point cloud instead.
+- ptcloud — `cv.Octree.deletePoint` — OpenCV 5.1.0 removes the point but leaves its color in the voxel. Nearby points in that voxel can then report the wrong color. Rebuild a colored tree after deletion.
+- ptcloud — `cv.Octree.insertPoint` — Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.
+- ptcloud — `cv.RgbdNormals.apply` — The cross-product, FALS and SRI methods take four-channel points and return four-channel normals. LINEMOD also accepts a single-channel depth image.
+- ptcloud — `cv.saveMesh` — Use a regular OBJ or PLY file. Each vertex, normal and color has three Float channels. Texture coordinates have two or three. Each face needs at least three valid zero-based indices.
+- ptcloud — `cv.savePointCloud` — Use a regular OBJ or PLY file. Supply one three-channel Float vector per vertex and per optional normal or color. The writer replaces the destination only after checking the complete file.
+- ptcloud — `cv.warpFrame` — Pass an empty image for a depth-only warp. The result contains an empty `warpedImage` and the projected depth and mask.
 
 ## Arguments left at their C++ defaults
 

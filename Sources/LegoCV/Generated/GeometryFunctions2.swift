@@ -42,8 +42,8 @@ extension CV {
   }
 
   /// Calculates an affine matrix of 2D rotation.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::getRotationMatrix2D`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func getRotationMatrix2D(
     _ center: Point2f,
     angle: Double,
@@ -80,8 +80,8 @@ extension CV {
   }
 
   /// Inverts an affine transformation.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::invertAffineTransform`
+  /// - Parameter iM: Output reverse affine transformation. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func invertAffineTransform(_ M: Mat, into iM: inout Mat) throws(OpenCVError) {
     try M.withHandle { _arg_M throws(OpenCVError) in
       try iM.withOutputHandle { _arg_iM throws(OpenCVError) in
@@ -125,8 +125,8 @@ extension CV {
   }
 
   /// Calculates a perspective transform from four pairs of the corresponding points.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::getPerspectiveTransform`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func getPerspectiveTransform(
     _ src: Mat,
     dst: Mat,
@@ -152,8 +152,8 @@ extension CV {
     return _out_result
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::getAffineTransform`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func getAffineTransform(_ src: Mat, dst: Mat, into result: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try dst.withHandle { _arg_dst throws(OpenCVError) in
@@ -169,13 +169,13 @@ extension CV {
   /// Converts a rotation matrix to a rotation vector or vice versa.
   ///
   /// ```tex
-  /// \begin{array}{l} \theta \leftarrow norm(r) \\ r  \leftarrow r/ \theta \\ R =  \cos(\theta) I + (1- \cos{\theta} ) r r^T +  \sin(\theta) \vecthreethree{0}{-r_z}{r_y}{r_z}{0}{-r_x}{-r_y}{r_x}{0} \end{array}
+  /// \begin{array}{l} \theta \leftarrow norm(r) \\ r  \leftarrow r/ \theta \\ R =  \cos(\theta) I + (1- \cos{\theta} ) r r^T +  \sin(\theta) \begin{bmatrix} 0 & -r_z & r_y\\ r_z & 0 & -r_x\\ -r_y & r_x & 0 \end{bmatrix} \end{array}
   /// ```
   ///
   /// Inverse transformation can be also done easily, since
   ///
   /// ```tex
-  /// \sin ( \theta ) \vecthreethree{0}{-r_z}{r_y}{r_z}{0}{-r_x}{-r_y}{r_x}{0} = \frac{R - R^T}{2}
+  /// \sin ( \theta ) \begin{bmatrix} 0 & -r_z & r_y\\ r_z & 0 & -r_x\\ -r_y & r_x & 0 \end{bmatrix} = \frac{R - R^T}{2}
   /// ```
   ///
   /// A rotation vector is a convenient and most compact representation of a rotation matrix (since any
@@ -204,8 +204,9 @@ extension CV {
   }
 
   /// Converts a rotation matrix to a rotation vector or vice versa.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Rodrigues`
+  /// - Parameter dst: Output rotation matrix (3x3) or rotation vector (3x1 or 1x3), respectively. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter jacobian: Optional output Jacobian matrix, 3x9 or 9x3, which is a matrix of partial derivatives of the output array components with respect to the input array components. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func Rodrigues(_ src: Mat, into dst: inout Mat, jacobian: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
@@ -224,7 +225,7 @@ extension CV {
   /// destination planes:
   ///
   /// ```tex
-  /// s_i  \vecthree{x'_i}{y'_i}{1} \sim H  \vecthree{x_i}{y_i}{1}
+  /// s_i  \begin{bmatrix} x'_i\\ y'_i\\ 1 \end{bmatrix} \sim H  \begin{bmatrix} x_i\\ y_i\\ 1 \end{bmatrix}
   /// ```
   ///
   /// so that the back-projection error
@@ -288,8 +289,9 @@ extension CV {
   }
 
   /// Finds a perspective transformation between two planes.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::findHomography`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter mask: Optional output mask set by a robust method ( RANSAC or LMeDS ). Note that the input mask values are ignored. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func findHomography(
     _ srcPoints: Mat,
     dstPoints: Mat,
@@ -329,8 +331,9 @@ extension CV {
     return (result: _out_result, mask: _out_mask)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::findHomography`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter mask: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func findHomography(
     _ srcPoints: Mat,
     dstPoints: Mat,
@@ -382,8 +385,12 @@ extension CV {
   }
 
   /// Computes an RQ decomposition of 3x3 matrices.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::RQDecomp3x3`
+  /// - Parameter mtxR: Output 3x3 upper-triangular matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter mtxQ: Output 3x3 orthogonal matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter qx: Optional output 3x3 rotation matrix around x-axis. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter qy: Optional output 3x3 rotation matrix around y-axis. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter qz: Optional output 3x3 rotation matrix around z-axis. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func RQDecomp3x3(
     _ src: Mat,
     into mtxR: inout Mat,
@@ -427,7 +434,7 @@ extension CV {
   ///
   /// - Parameters:
   ///   - projMatrix: 3x4 input projection matrix P.
-  /// - Returns: `cameraMatrix`: Output 3x3 camera intrinsic matrix `\cameramatrix{A}`. `rotMatrix`: Output 3x3 external rotation matrix R. `transVect`: Output 4x1 vector representing the camera position in homogeneous coordinates. To obtain the translation vector, use t = -rotMatrix * transVect[:3]. `rotMatrixX`: Optional 3x3 rotation matrix around x-axis. `rotMatrixY`: Optional 3x3 rotation matrix around y-axis. `rotMatrixZ`: Optional 3x3 rotation matrix around z-axis. `eulerAngles`: Optional three-element vector containing three Euler angles of rotation in degrees.
+  /// - Returns: `cameraMatrix`: Output 3x3 camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}`. `rotMatrix`: Output 3x3 external rotation matrix R. `transVect`: Output 4x1 vector representing the camera position in homogeneous coordinates. To obtain the translation vector, use t = -rotMatrix * transVect[:3]. `rotMatrixX`: Optional 3x3 rotation matrix around x-axis. `rotMatrixY`: Optional 3x3 rotation matrix around y-axis. `rotMatrixZ`: Optional 3x3 rotation matrix around z-axis. `eulerAngles`: Optional three-element vector containing three Euler angles of rotation in degrees.
   public static func decomposeProjectionMatrix(
     _ projMatrix: Mat
   ) throws(OpenCVError) -> (cameraMatrix: Mat, rotMatrix: Mat, transVect: Mat, rotMatrixX: Mat, rotMatrixY: Mat, rotMatrixZ: Mat, eulerAngles: Mat) {
@@ -443,8 +450,14 @@ extension CV {
   }
 
   /// Decomposes a projection matrix into a rotation matrix and a camera intrinsic matrix.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::decomposeProjectionMatrix`
+  /// - Parameter cameraMatrix: Output 3x3 camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter rotMatrix: Output 3x3 external rotation matrix R. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter transVect: Output 4x1 vector representing the camera position in homogeneous coordinates. To obtain the translation vector, use t = -rotMatrix * transVect[:3]. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter rotMatrixX: Optional 3x3 rotation matrix around x-axis. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter rotMatrixY: Optional 3x3 rotation matrix around y-axis. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter rotMatrixZ: Optional 3x3 rotation matrix around z-axis. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter eulerAngles: Optional three-element vector containing three Euler angles of rotation in degrees. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func decomposeProjectionMatrix(
     _ projMatrix: Mat,
     into cameraMatrix: inout Mat,
@@ -496,8 +509,9 @@ extension CV {
   }
 
   /// Computes partial derivatives of the matrix product for each multiplied matrix.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::matMulDeriv`
+  /// - Parameter dABdA: First output derivative matrix d(A\*B)/dA of size `\texttt{A.rows*B.cols} \times {A.rows*A.cols}` . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dABdB: Second output derivative matrix d(A\*B)/dB of size `\texttt{A.rows*B.cols} \times {B.rows*B.cols}` . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func matMulDeriv(_ A: Mat, B: Mat, into dABdA: inout Mat, dABdB: inout Mat) throws(OpenCVError) {
     try A.withHandle { _arg_A throws(OpenCVError) in
       try B.withHandle { _arg_B throws(OpenCVError) in
@@ -557,8 +571,17 @@ extension CV {
   }
 
   /// Combines two rotation-and-shift transformations.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::composeRT`
+  /// - Parameter rvec3: Output rotation vector of the superposition. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter tvec3: Output translation vector of the superposition. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dr3dr1: Optional output derivative of rvec3 with regard to rvec1. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dr3dt1: Optional output derivative of rvec3 with regard to tvec1. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dr3dr2: Optional output derivative of rvec3 with regard to rvec2. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dr3dt2: Optional output derivative of rvec3 with regard to tvec2. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dt3dr1: Optional output derivative of tvec3 with regard to rvec1. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dt3dt1: Optional output derivative of tvec3 with regard to tvec1. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dt3dr2: Optional output derivative of tvec3 with regard to rvec2. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dt3dt2: Optional output derivative of tvec3 with regard to tvec2. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func composeRT(
     _ rvec1: Mat,
     tvec1: Mat,
@@ -637,8 +660,8 @@ extension CV {
   ///   - objectPoints: Array of object points expressed wrt. the world coordinate frame. A 3xN/Nx3 1-channel or 1xN/Nx1 3-channel (or vector\<Point3f\> ), where N is the number of points in the view.
   ///   - rvec: The rotation vector (`Rodrigues`) that, together with tvec, performs a change of basis from world to camera coordinate system, see `calibrateCamera` for details.
   ///   - tvec: The translation vector, see parameter description above.
-  ///   - cameraMatrix: Camera intrinsic matrix `\cameramatrix{A}` .
-  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs` . If the vector is empty, the zero distortion coefficients are assumed.
+  ///   - cameraMatrix: Camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
+  ///   - distCoeffs: Input vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\text{ of 4, 5, 8, 12 or 14 elements}` . If the vector is empty, the zero distortion coefficients are assumed.
   ///   - aspectRatio: Optional "fixed aspect ratio" parameter. If the parameter is not 0, the function assumes that the aspect ratio (`f_x / f_y`) is fixed and correspondingly adjusts the jacobian matrix.
   /// - Returns: `imagePoints`: Output array of image points in **pixel coordinates**, 1xN/Nx1 2-channel, or vector\<Point2f\> . `jacobian`: Optional output 2Nx(10+\<numDistCoeffs\>) jacobian matrix of derivatives of image points with respect to components of the rotation vector, translation vector, focal lengths, coordinates of the principal point and the distortion coefficients. In the old interface different components of the jacobian are returned via different output parameters.
   public static func projectPoints(
@@ -656,8 +679,9 @@ extension CV {
   }
 
   /// Projects 3D points to an image plane.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::projectPoints`
+  /// - Parameter imagePoints: Output array of image points in **pixel coordinates**, 1xN/Nx1 2-channel, or vector\<Point2f\> . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter jacobian: Optional output 2Nx(10+\<numDistCoeffs\>) jacobian matrix of derivatives of image points with respect to components of the rotation vector, translation vector, focal lengths, coordinates of the principal point and the distortion coefficients. In the old interface different components of the jacobian are returned via different output parameters. Its contents are replaced. Unwritten elements are zero.
   public static func projectPoints(
     _ objectPoints: Mat,
     rvec: Mat,
@@ -707,8 +731,14 @@ extension CV {
     return (imagePoints: _out_imagePoints, dpdr: _out_dpdr, dpdt: _out_dpdt, dpdf: _out_dpdf, dpdc: _out_dpdc, dpdk: _out_dpdk, dpdo: _out_dpdo)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::projectPoints`
+  /// - Parameter imagePoints: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dpdr: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dpdt: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dpdf: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dpdc: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dpdk: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dpdo: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func projectPointsSepJ(
     _ objectPoints: Mat,
     rvec: Mat,
@@ -805,8 +835,8 @@ extension CV {
   /// - Parameters:
   ///   - objectPoints: Array of object points in the object coordinate space, Nx3 1-channel or 1xN/Nx1 3-channel, where N is the number of points. vector\<Point3d\> can be also passed here.
   ///   - imagePoints: Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel, where N is the number of points. vector\<Point2d\> can be also passed here.
-  ///   - cameraMatrix: Input camera intrinsic matrix `\cameramatrix{A}` .
-  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
+  ///   - cameraMatrix: Input camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
+  ///   - distCoeffs: Input vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\text{ of 4, 5, 8, 12 or 14 elements}`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
   ///   - flags: Method for solving a PnP problem: see `calib3d_solvePnP_flags`
   /// - Returns: `rvec`: Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. `tvec`: Output translation vector.
   public static func solvePnP(
@@ -823,8 +853,9 @@ extension CV {
   }
 
   /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences:
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::solvePnP`
+  /// - Parameter rvec: Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter tvec: Output translation vector. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func solvePnP(
     _ objectPoints: Mat,
     imagePoints: Mat,

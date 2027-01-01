@@ -533,8 +533,8 @@ internal import CLegoCV
     return _out_result
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::FileNode::mat`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func mat(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }

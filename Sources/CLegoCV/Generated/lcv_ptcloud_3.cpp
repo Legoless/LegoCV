@@ -17,24 +17,6 @@
 #include "lcv_ptcloud.hpp"
 
 
-lcv_status lcv_ptcloud_Octree_isPointInBound(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_point, bool *result) noexcept {
-  return lcv::guard([&] {
-    auto value_point = lcv::in<cv::Point3f>(arg_point);
-    CV_Assert(!lcv::ref<cv::Octree>(instance).empty());
-    auto returned = lcv::ref<cv::Octree>(instance).isPointInBound(value_point);
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_ptcloud_Octree_empty(lcv_ptcloud_Octree *instance, bool *result) noexcept {
-  return lcv::guard([&] {
-    auto returned = lcv::ref<cv::Octree>(instance).empty();
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
 lcv_status lcv_ptcloud_Octree_clear(lcv_ptcloud_Octree *instance) noexcept {
   return lcv::guard([&] {
     lcv::ref<cv::Octree>(instance).clear();

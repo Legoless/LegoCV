@@ -37,7 +37,7 @@ extension CV.dnn {
     public var ddepth: Mat.Depth
     /// Order of output dimensions. Choose DNN_LAYOUT_NCHW or DNN_LAYOUT_NHWC.
     public var datalayout: DataLayout
-    /// Image padding mode. @see ImagePaddingMode.
+    /// Image padding mode. See also: ImagePaddingMode.
     public var paddingmode: CV.dnn.ImagePaddingMode
     /// Value used in padding mode for padding.
     public var borderValue: Scalar

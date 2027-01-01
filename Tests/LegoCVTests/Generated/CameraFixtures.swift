@@ -1,6 +1,32 @@
 import LegoCV
 import Testing
 
+/// Run a native reference case with packed inputs and with views cut from wider matrices.
+enum CameraRows: CaseIterable, Sendable {
+  case packed, padded
+
+  func input(_ source: Mat) throws -> Mat {
+    if self == .packed { return source }
+    // OpenCV's one-dimensional point vectors need an explicit column to take a region.
+    let matrix = try source.shape.count == 1 ? source.reshaped(to: [source.shape[0], 1]) : source
+    try #require(matrix.rows > 1)
+    return try paddedCameraRows(matrix)
+  }
+
+  func geometry(_ name: String) throws -> Mat {
+    try input(fixture("Generated/geometry/\(name)"))
+  }
+}
+
+/// A view with the input's pixels and an extra element between successive rows.
+func paddedCameraRows(_ source: Mat) throws -> Mat {
+  let wider = try CV.copyMakeBorder(source, top: 0, bottom: 0, left: 0, right: 1,
+                                    borderType: .constant, value: Scalar(-1))
+  let view = try wider.region(rows: 0..<source.rows, cols: 0..<source.cols)
+  try #require(view.bytesPerRow > source.bytesPerRow)
+  return view
+}
+
 /// The C++ program stacks equal-shaped matrices along an extra leading dimension.
 func expectViews(
   _ matrices: [Mat], matches name: String, _ tolerance: Double,

@@ -3,13 +3,14 @@ import Testing
 
 @Suite(.checksKeptArguments) struct PtcloudTests {
   @Test func missingRootsInvalidNeighborCountsAndPyramidsThrow() throws {
-    let empty = try Octree.createWithDepth(3, size: 4)
-    #expect(throws: OpenCVError.self) { try empty.isPointInBound(Point3f()) }
-    #expect(throws: OpenCVError.self) { try empty.deletePoint(Point3f()) }
-    #expect(throws: OpenCVError.self) { try empty.getPointCloudByOctree() }
     let points = try Mat(rows: 2, cols: 3, elements: [Float(0), 0, 0, 1.5, 1, 1])
     let tree = try Octree.createWithResolution(0.25, pointCloud: points)
     #expect(throws: OpenCVError.self) { try tree.KNNSearch(Point3f(), K: 0) }
+    try tree.clear()
+    #expect(throws: OpenCVError.self) { try tree.isPointInBound(Point3f()) }
+    #expect(throws: OpenCVError.self) { try tree.deletePoint(Point3f()) }
+    #expect(throws: OpenCVError.self) { try tree.getPointCloudByOctree() }
+    #expect(throws: OpenCVError.self) { try tree.insertPoint(Point3f(x: 1, y: 1, z: 1)) }
     let frame = try OdometryFrame()
     #expect(throws: OpenCVError.self) { try frame.getPyramidAt(.other(-1), level: 0) }
   }
@@ -18,8 +19,6 @@ import Testing
 extension PtcloudTests {
   @Test func octreeSearchAndMutation() throws {
     let points = try fixture("Generated/ptcloud/points"), colors = try fixture("Generated/ptcloud/colors")
-    let depth = try Octree.createWithDepth(3, size: 8, origin: Point3f(x: -1, y: -2, z: -3), withColors: true)
-    let resolution = try Octree.createWithResolution(0.5, size: 6)
     let colored = try Octree.createWithResolution(0.25, pointCloud: points, colors: colors)
     let plain = try Octree.createWithResolution(0.25, pointCloud: points)
     let restored = try colored.getPointCloudByOctree()
@@ -47,12 +46,34 @@ extension PtcloudTests {
     try colored.clear()
     #expect(throws: OpenCVError.self) { try colored.getPointCloudByOctree() }
     #expect(throws: OpenCVError.self) { try colored.isPointInBound(point) }
-    let state = try [depth.empty(), resolution.empty(), plain.empty()].map { $0 ? 1 : 0 }
+    let state = try [plain.empty() ? 1 : 0]
     let changes = try [inside, outside, inserted, removed, again, colored.empty()].map { $0 ? 1 : 0 }
     try expectNumbers((state + [within.result, found.result] + changes).map(Double.init), "ptcloud/octree")
     // This overload rejects the same input as out of bounds in native 5.1.0.
     let error = #expect(throws: OpenCVError.self) { try Octree.createWithDepth(4, pointCloud: points, colors: colors) }
     try expectNumbers([Double(try #require(error).code)], "ptcloud/depthStatus")
+  }
+
+  @Test func nativeDeletionLeavesTheOldColorInASharedVoxel() throws {
+    let points = try Mat(rows: 3, cols: 1, channels: 3, elements: [Float(0.125), 0, 0, 0.5, 0, 0, 3.125, 1, 0])
+    let colors = try Mat(rows: 3, cols: 1, channels: 3, elements: [Float(1), 0, 0, 0, 1, 0, 0, 0, 1])
+    let tree = try Octree.createWithResolution(1, pointCloud: points, colors: colors)
+    let green = Point3f(x: 0.5, y: 0, z: 0)
+    let before = try tree.radiusNNSearchWithColors(green, radius: 0.125)
+    let removed = try tree.deletePoint(Point3f(x: 0.125, y: 0, z: 0))
+    let after = try tree.radiusNNSearchWithColors(green, radius: 0.125)
+    try expectNumbers([Double(before.result), removed ? 1 : 0, Double(after.result)], "ptcloud/sharedVoxel")
+    for (name, result) in [("green", before), ("remaining", after)] {
+      try expect(result.points, matches: "Generated/ptcloud/\(name)Point")
+      try expect(result.colors, matches: "Generated/ptcloud/\(name)Color")
+      try expect(result.squareDists, matches: "Generated/ptcloud/\(name)Distance")
+    }
+    let restored = try tree.getPointCloudByOctree()
+    try expect(restored.restoredPointCloud, matches: "Generated/ptcloud/remainingVoxels")
+    try expect(restored.restoredColor, matches: "Generated/ptcloud/remainingVoxelColors")
+    // Revisit the documented limitation when OpenCV fixes its color list.
+    #expect(try before.colors.elements(as: Float.self) == [0, 1, 0])
+    #expect(try after.colors.elements(as: Float.self) == [1, 0, 0])
   }
 
   @Test func filteringSpacingAndBounds() throws {

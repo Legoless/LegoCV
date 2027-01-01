@@ -59,31 +59,9 @@ internal import CLegoCV
   }
   static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
-  /// Creates an empty Octree with given maximum depth
-  ///
-  /// C++: `cv::Octree::createWithDepth`
-  ///
-  /// - Parameters:
-  ///   - maxDepth: The max depth of the Octree
-  ///   - size: bounding box size for the Octree
-  ///   - origin: Initial center coordinate
-  ///   - withColors: Whether to keep per-point colors or not
-  /// - Returns: resulting Octree
-  public static func createWithDepth(
-    _ maxDepth: Int,
-    size: Double,
-    origin: Point3f = Point3f(),
-    withColors: Bool = false
-  ) throws(OpenCVError) -> Octree {
-    let _arg_maxDepth = try maxDepth.c
-    let _arg_origin = try origin.c
-    var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_ptcloud_Octree_createWithDepth(_arg_maxDepth, size, _arg_origin, withColors, &_result))
-    return unsafe Octree.lift(_result)
-  }
-
   /// Create an Octree from the PointCloud data with the specific maxDepth
   ///
+  /// OpenCV 5.1.0 can reject a valid cloud as out of bounds when deriving the cube from its depth. Use `createWithResolution` with the point cloud instead.
   /// C++: `cv::Octree::createWithDepth`
   ///
   /// - Parameters:
@@ -100,32 +78,10 @@ internal import CLegoCV
     var _result = unsafe OpaquePointer?.none
     return try pointCloud.withArgumentHandle("Octree.createWithDepth", keeping: .no) { _arg_pointCloud throws(OpenCVError) in
       return try colors.withArgumentHandle("Octree.createWithDepth", keeping: .no) { _arg_colors throws(OpenCVError) in
-        try unsafe check(lcv_ptcloud_Octree_createWithDepth_2(_arg_maxDepth, _arg_pointCloud, _arg_colors, &_result))
+        try unsafe check(lcv_ptcloud_Octree_createWithDepth(_arg_maxDepth, _arg_pointCloud, _arg_colors, &_result))
         return unsafe Octree.lift(_result)
       }
     }
-  }
-
-  /// Creates an empty Octree with given resolution
-  ///
-  /// C++: `cv::Octree::createWithResolution`
-  ///
-  /// - Parameters:
-  ///   - resolution: The size of the octree leaf node
-  ///   - size: bounding box size for the Octree
-  ///   - origin: Initial center coordinate
-  ///   - withColors: Whether to keep per-point colors or not
-  /// - Returns: resulting Octree
-  public static func createWithResolution(
-    _ resolution: Double,
-    size: Double,
-    origin: Point3f = Point3f(),
-    withColors: Bool = false
-  ) throws(OpenCVError) -> Octree {
-    let _arg_origin = try origin.c
-    var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_ptcloud_Octree_createWithResolution(resolution, size, _arg_origin, withColors, &_result))
-    return unsafe Octree.lift(_result)
   }
 
   /// Create an Octree from the PointCloud data with the specific resolution
@@ -145,7 +101,7 @@ internal import CLegoCV
     var _result = unsafe OpaquePointer?.none
     return try pointCloud.withArgumentHandle("Octree.createWithResolution", keeping: .no) { _arg_pointCloud throws(OpenCVError) in
       return try colors.withArgumentHandle("Octree.createWithResolution", keeping: .no) { _arg_colors throws(OpenCVError) in
-        try unsafe check(lcv_ptcloud_Octree_createWithResolution_2(resolution, _arg_pointCloud, _arg_colors, &_result))
+        try unsafe check(lcv_ptcloud_Octree_createWithResolution(resolution, _arg_pointCloud, _arg_colors, &_result))
         return unsafe Octree.lift(_result)
       }
     }
@@ -153,6 +109,7 @@ internal import CLegoCV
 
   /// Insert a point data with color to a OctreeNode.
   ///
+  /// Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.
   /// C++: `cv::Octree::insertPoint`
   ///
   /// - Parameters:
@@ -215,6 +172,7 @@ internal import CLegoCV
   /// does not contain other points after deletion, this node will be deleted. In the same way,
   /// its parent node may also be deleted if its last child is deleted.
   ///
+  /// OpenCV 5.1.0 removes the point but leaves its color in the voxel. Nearby points in that voxel can then report the wrong color. Rebuild a colored tree after deletion.
   /// C++: `cv::Octree::deletePoint`
   ///
   /// - Parameters:
@@ -245,8 +203,9 @@ internal import CLegoCV
   }
 
   /// restore point cloud data from Octree.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Octree::getPointCloudByOctree`
+  /// - Parameter restoredPointCloud: The output point cloud data, can be replaced by noArray() if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter restoredColor: The color attribute of point cloud data, can be omitted if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getPointCloudByOctree(
     into restoredPointCloud: inout Mat,
     restoredColor: inout Mat
@@ -283,8 +242,9 @@ internal import CLegoCV
   }
 
   /// Radius Nearest Neighbor Search in Octree.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Octree::radiusNNSearch`
+  /// - Parameter points: Point output. Contains searched points in 3-float format, and output vector is not in order, can be replaced by noArray() if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter squareDists: Dist output. Contains searched squared distance in floats, and output vector is not in order, can be omitted if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func radiusNNSearch(
     _ query: Point3f,
     radius: Float,
@@ -327,8 +287,10 @@ internal import CLegoCV
   }
 
   ///  Radius Nearest Neighbor Search in Octree.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Octree::radiusNNSearch`
+  /// - Parameter points: Point output. Contains searched points in 3-float format, and output vector is not in order, can be replaced by noArray() if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter colors: Color output. Contains colors corresponding to points in pointSet, can be replaced by noArray() if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter squareDists: Dist output. Contains searched squared distance in floats, and output vector is not in order, can be replaced by noArray() if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func radiusNNSearchWithColors(
     _ query: Point3f,
     radius: Float,
@@ -369,8 +331,9 @@ internal import CLegoCV
   }
 
   /// K Nearest Neighbor Search in Octree.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Octree::KNNSearch`
+  /// - Parameter points: Point output. Contains K points in 3-float format, arranged in order of distance from near to far, can be replaced by noArray() if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter squareDists: Dist output. Contains K squared distance in floats, arranged in order of distance from near to far, can be omitted if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func KNNSearch(
     _ query: Point3f,
     K: Int,

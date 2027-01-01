@@ -17,7 +17,18 @@
     "cv.ccm.ColorSpace.COLOR_SPACE_REC_709_RGBL": "linearRec709Rgb",
     "cv.ccm.ColorSpace.COLOR_SPACE_REC_2020_RGBL": "linearRec2020Rgb"
   },
-  "enums": {"cv.SeamlessCloneFlags": "enum"},
+  "enums": {
+    "cv.ccm.CcmType": "enum",
+    "cv.ccm.InitialMethodType": "enum",
+    "cv.ccm.ColorCheckerType": "enum",
+    "cv.ccm.ColorSpace": "enum",
+    "cv.ccm.LinearizationType": "enum",
+    "cv.ccm.DistanceType": "enum",
+    "cv.InpaintMethod": "enum",
+    "cv.LDR": "enum",
+    "cv.SeamlessCloneFlags": "enum",
+    "cv.EdgePreservingFilter": "enum"
+  },
   "parameter_names": {
     "cv.ccm.ColorCorrectionModel.correctImage": {"islinear": "isLinear"},
     "cv.segmentation.IntelligentScissorsMB.setEdgeFeatureCannyParameters": {"L2gradient": "l2Gradient"},
@@ -98,5 +109,21 @@
     "cv.denoise_TVL1": {"result": "O"},
     "cv.AlignExposures.process": {"dst": "O"},
     "cv.AlignMTB.process": {"dst": "O"}
+  },
+  "defaults": {
+    "cv.seamlessClone": {"mask": "noArray()"},
+    "cv.colorChange": {"mask": "noArray()"},
+    "cv.illuminationChange": {"mask": "noArray()"},
+    "cv.textureFlattening": {"mask": "noArray()"}
+  },
+  "prefixes": {
+    "cv.ccm.CcmType": ["CCM_"],
+    "cv.ccm.InitialMethodType": ["INITIAL_METHOD_"],
+    "cv.ccm.ColorCheckerType": ["COLORCHECKER_"],
+    "cv.ccm.ColorSpace": ["COLOR_SPACE_"],
+    "cv.ccm.LinearizationType": ["LINEARIZATION_"],
+    "cv.ccm.DistanceType": ["DISTANCE_"],
+    "cv.InpaintMethod": ["INPAINT_"],
+    "cv.LDR": ["LDR_"]
   }
 }

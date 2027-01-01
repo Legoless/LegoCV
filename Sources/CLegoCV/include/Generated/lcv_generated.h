@@ -84,6 +84,30 @@
 // Copyright (C) 2026, BigVision LLC, all rights reserved.
 // Copyright (c) 2020-2021 darkliang wangberlinT Certseeds
 
+/*
+ * MIT License
+ *
+ * Copyright (c) 2018 Pedro Diamel Marrero Fernández
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 #ifndef LCV_GENERATED_H
 #define LCV_GENERATED_H
 
@@ -1436,7 +1460,8 @@ lcv_status lcv_features_Feature2D_detect(lcv_core_Algorithm *instance, const lcv
 lcv_status lcv_features_Feature2D_detect_2(lcv_core_Algorithm *instance, lcv_array arg_images, lcv_array *arg_keypoints, lcv_array arg_masks) LCV_NOEXCEPT;
 lcv_status lcv_features_Feature2D_compute(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_array *arg_keypoints, lcv_mat *arg_descriptors) LCV_NOEXCEPT;
 lcv_status lcv_features_Feature2D_compute_2(lcv_core_Algorithm *instance, lcv_array arg_images, lcv_array *arg_keypoints, lcv_array *arg_descriptors) LCV_NOEXCEPT;
-lcv_status lcv_features_Feature2D_detectAndCompute(lcv_core_Algorithm *instance, const lcv_mat *arg_image, const lcv_mat *arg_mask, lcv_array *arg_keypoints, lcv_mat *arg_descriptors, bool arg_useProvidedKeypoints) LCV_NOEXCEPT;
+lcv_status lcv_features_Feature2D_detectAndCompute(lcv_core_Algorithm *instance, const lcv_mat *arg_image, const lcv_mat *arg_mask, lcv_array *arg_keypoints, lcv_mat *arg_descriptors) LCV_NOEXCEPT;
+lcv_status lcv_features_Feature2D_detectAndCompute_guess(lcv_core_Algorithm *instance, const lcv_mat *arg_image, const lcv_mat *arg_mask, lcv_array *arg_keypoints, lcv_mat *arg_descriptors) LCV_NOEXCEPT;
 lcv_status lcv_features_Feature2D_descriptorSize(lcv_core_Algorithm *instance, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_features_Feature2D_descriptorType(lcv_core_Algorithm *instance, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_features_Feature2D_defaultNorm(lcv_core_Algorithm *instance, int32_t *result) LCV_NOEXCEPT;
@@ -2224,10 +2249,8 @@ lcv_status lcv_ptcloud_TriangleRasterizeSettings_setGlCompatibleMode(lcv_ptcloud
 lcv_status lcv_ptcloud_triangleRasterize(const lcv_mat *arg_vertices, const lcv_mat *arg_indices, const lcv_mat *arg_colors, lcv_mat *arg_colorBuf, lcv_mat *arg_depthBuf, const lcv_mat *arg_world2cam, double arg_fovY, double arg_zNear, double arg_zFar, lcv_ptcloud_TriangleRasterizeSettings *arg_settings) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_triangleRasterizeDepth(const lcv_mat *arg_vertices, const lcv_mat *arg_indices, lcv_mat *arg_depthBuf, const lcv_mat *arg_world2cam, double arg_fovY, double arg_zNear, double arg_zFar, lcv_ptcloud_TriangleRasterizeSettings *arg_settings) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_triangleRasterizeColor(const lcv_mat *arg_vertices, const lcv_mat *arg_indices, const lcv_mat *arg_colors, lcv_mat *arg_colorBuf, const lcv_mat *arg_world2cam, double arg_fovY, double arg_zNear, double arg_zFar, lcv_ptcloud_TriangleRasterizeSettings *arg_settings) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_Octree_createWithDepth(int32_t arg_maxDepth, double arg_size, lcv_core_Point3f arg_origin, bool arg_withColors, lcv_ptcloud_Octree **result) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_Octree_createWithDepth_2(int32_t arg_maxDepth, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_Octree_createWithResolution(double arg_resolution, double arg_size, lcv_core_Point3f arg_origin, bool arg_withColors, lcv_ptcloud_Octree **result) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_Octree_createWithResolution_2(double arg_resolution, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_Octree_createWithDepth(int32_t arg_maxDepth, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_Octree_createWithResolution(double arg_resolution, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_insertPoint(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_point, lcv_core_Point3f arg_color, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_isPointInBound(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_point, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_empty(lcv_ptcloud_Octree *instance, bool *result) LCV_NOEXCEPT;

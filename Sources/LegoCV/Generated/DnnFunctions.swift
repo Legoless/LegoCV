@@ -262,8 +262,8 @@ extension CV.dnn {
   }
 
   /// Creates blob from .pb file.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::dnn::readTensorFromONNX`
+  /// - Parameter result: Mat. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func readTensorFromONNX(_ path: String, into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -277,6 +277,9 @@ extension CV.dnn {
 extension CV.dnn {
   /// Creates 4-dimensional blob from image. Optionally resizes and crops `image` from center,
   ///  subtract `mean` values, scales values by `scalefactor`, swap Blue and Red channels.
+  ///  if `crop` is true, input image is resized so one side after resize is equal to corresponding
+  ///  dimension in `size` and another one is equal or larger. Then, crop from the center is performed.
+  ///  If `crop` is false, direct resize without cropping and preserving aspect ratio is performed.
   ///
   /// Note:
   /// The order and usage of `scalefactor` and `mean` are (input - mean) * scalefactor.
@@ -291,7 +294,7 @@ extension CV.dnn {
   ///   - swapRB: flag which indicates that swap first and last channels in 3-channel image is necessary.
   ///   - crop: flag which indicates whether image will be cropped after resize or not
   ///   - ddepth: Depth of output blob. Choose CV_32F or CV_8U.
-  ///   - interpolation: resize interpolation mode. Default: INTER_LINEAR. @details if `crop` is true, input image is resized so one side after resize is equal to corresponding dimension in `size` and another one is equal or larger. Then, crop from the center is performed. If `crop` is false, direct resize without cropping and preserving aspect ratio is performed.
+  ///   - interpolation: resize interpolation mode. Default: INTER_LINEAR.
   /// - Returns: 4-dimensional Mat with NCHW dimensions order.
   public static func blobFromImage(
     _ image: Mat,
@@ -310,8 +313,11 @@ extension CV.dnn {
 
   /// Creates 4-dimensional blob from image. Optionally resizes and crops `image` from center,
   ///  subtract `mean` values, scales values by `scalefactor`, swap Blue and Red channels.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  ///  if `crop` is true, input image is resized so one side after resize is equal to corresponding
+  ///  dimension in `size` and another one is equal or larger. Then, crop from the center is performed.
+  ///  If `crop` is false, direct resize without cropping and preserving aspect ratio is performed.
   /// C++: `cv::dnn::blobFromImage`
+  /// - Parameter result: 4-dimensional Mat with NCHW dimensions order. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func blobFromImage(
     _ image: Mat,
     scalefactor: Double = 1.0,
@@ -339,6 +345,9 @@ extension CV.dnn {
   /// Creates 4-dimensional blob from series of images. Optionally resizes and
   ///  crops `images` from center, subtract `mean` values, scales values by `scalefactor`,
   ///  swap Blue and Red channels.
+  ///  if `crop` is true, input image is resized so one side after resize is equal to corresponding
+  ///  dimension in `size` and another one is equal or larger. Then, crop from the center is performed.
+  ///  If `crop` is false, direct resize without cropping and preserving aspect ratio is performed.
   ///
   /// Note:
   /// The order and usage of `scalefactor` and `mean` are (input - mean) * scalefactor.
@@ -353,7 +362,7 @@ extension CV.dnn {
   ///   - swapRB: flag which indicates that swap first and last channels in 3-channel image is necessary.
   ///   - crop: flag which indicates whether image will be cropped after resize or not
   ///   - ddepth: Depth of output blob. Choose CV_32F or CV_8U.
-  ///   - interpolation: resize interpolation mode. Default: INTER_LINEAR. @details if `crop` is true, input image is resized so one side after resize is equal to corresponding dimension in `size` and another one is equal or larger. Then, crop from the center is performed. If `crop` is false, direct resize without cropping and preserving aspect ratio is performed.
+  ///   - interpolation: resize interpolation mode. Default: INTER_LINEAR.
   /// - Returns: 4-dimensional Mat with NCHW dimensions order.
   public static func blobFromImages(
     _ images: [Mat],
@@ -373,8 +382,11 @@ extension CV.dnn {
   /// Creates 4-dimensional blob from series of images. Optionally resizes and
   ///  crops `images` from center, subtract `mean` values, scales values by `scalefactor`,
   ///  swap Blue and Red channels.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  ///  if `crop` is true, input image is resized so one side after resize is equal to corresponding
+  ///  dimension in `size` and another one is equal or larger. Then, crop from the center is performed.
+  ///  If `crop` is false, direct resize without cropping and preserving aspect ratio is performed.
   /// C++: `cv::dnn::blobFromImages`
+  /// - Parameter result: 4-dimensional Mat with NCHW dimensions order. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func blobFromImages(
     _ images: [Mat],
     scalefactor: Double = 1.0,
@@ -421,8 +433,8 @@ extension CV.dnn {
   }
 
   /// Creates 4-dimensional blob from image with given params.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::dnn::blobFromImageWithParams`
+  /// - Parameter result: 4-dimensional Mat. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func blobFromImageWithParams(
     _ image: Mat,
     param: CV.dnn.Image2BlobParams? = nil,
@@ -461,8 +473,8 @@ extension CV.dnn {
   }
 
   /// Creates 4-dimensional blob from series of images with given params.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::dnn::blobFromImagesWithParams`
+  /// - Parameter result: 4-dimensional Mat. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func blobFromImagesWithParams(
     _ images: [Mat],
     param: CV.dnn.Image2BlobParams? = nil,

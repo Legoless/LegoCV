@@ -293,11 +293,12 @@ import Testing
       PvAPIDecimation.off, PvAPIPixelFormat.mono8, XimeaProperty.downsampling, AravisProperty.autoTrigger,
       AndroidCameraProperty.torch, IOSCameraProperty.focus, GigEProperty.offsetX,
       IntelPerCProperty.profileCount, IntelPerCOutput.depthMap, GPhoto2Property.preview, ImageSequenceProperty.base,
-      VideoCaptureOBSensorDataType.depthMap, VideoCaptureOBSensorGenerators.depthGenerator,
-      VideoCaptureOBSensorProperties.intrinsicFx
+      VideoCaptureOBSensorDataType.depthMap, VideoCaptureOBSensorProperties.intrinsicFx
     ], "videoio/identifiers")
     let openNI: OpenNIGeneratorFlags = [.depthGenerator, .imageGenerator]
     let intel: IntelPerCGeneratorFlags = [.imageGenerator, .irGenerator]
-    try expectNumbers([Double(openNI.rawValue), Double(intel.rawValue)], "videoio/generators")
+    let sensor: VideoCaptureOBSensorGenerators = [.depthGenerator, .irGenerator]
+    try expectNumbers([Double(openNI.rawValue), Double(intel.rawValue), Double(sensor.rawValue)], "videoio/generators")
+    #expect(sensor.union(.imageGenerator) == .generatorsMask)
   }
 }

@@ -27,6 +27,7 @@
     "cv.detail.MatchesInfo.getInliers"
   ],
   "parameter_names": {
+    "cv.detail.ExposureCompensator.getMatGains": {"arg1": "gains"},
     "cv.detail.ExposureCompensator.setMatGains": {"arg1": "gains"},
     "cv.detail.NoSeamFinder.find": {"arg1": "src", "arg2": "corners", "arg3": "masks"},
     "cv.detail.NoExposureCompensator.apply": {"arg1": "index", "arg2": "corner", "arg3": "image", "arg4": "mask"},
@@ -166,5 +167,21 @@
     "cv.detail.leaveBiggestComponent": {"features": "IO", "pairwise_matches": "IO"},
     "cv.detail.overlapRoi": {"roi": "O"},
     "cv.detail.selectRandomSubset": {"subset": "O"}
+  },
+  "enums": {
+    "cv.detail.Blender.Kind": "enum",
+    "cv.detail.ExposureCompensator.Kind": "enum",
+    "cv.detail.WaveCorrectKind": "enum",
+    "cv.detail.SeamFinder.Kind": "enum",
+    "cv.detail.DpSeamFinder.CostFunction": "enum",
+    "cv.detail.GraphCutSeamFinderBase.CostType": "enum",
+    "cv.detail.Timelapser.Kind": "enum",
+    "cv.Stitcher.Status": "enum",
+    "cv.Stitcher.Mode": "enum"
+  },
+  "prefixes": {
+    "cv.detail.WaveCorrectKind": ["WAVE_CORRECT_"],
+    "cv.detail.GraphCutSeamFinderBase.CostType": ["COST_"],
+    "cv.Stitcher.Status": ["ERR_"]
   }
 }

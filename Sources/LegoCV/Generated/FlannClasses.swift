@@ -37,9 +37,10 @@ extension CV.flann {
       return (indices: _out_indices, dists: _out_dists)
     }
 
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-    /// Elements of `indices` and `dists` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
     /// C++: `cv::flann::Index::knnSearch`
+    /// Elements of `indices` and `dists` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+    /// - Parameter indices: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+    /// - Parameter dists: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func knnSearch(_ query: Mat, knn: Int, into indices: inout Mat, dists: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -66,8 +67,9 @@ extension CV.flann {
       return (result: _other, indices: _out_indices, dists: _out_dists)
     }
 
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::flann::Index::radiusSearch`
+    /// - Parameter indices: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+    /// - Parameter dists: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func radiusSearch(
       _ query: Mat,
       radius: Double,

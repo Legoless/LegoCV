@@ -214,7 +214,7 @@ internal import CLegoCV
   /// Number of frames in the video file.
   /// `CAP_PROP_FRAME_COUNT`
   case frameCount
-  /// Format of the %Mat objects (see Mat::type()) returned by VideoCapture::retrieve().
+  /// Format of the Mat objects (see Mat::type()) returned by VideoCapture::retrieve().
   /// Set value -1 to fetch undecoded RAW video streams (as Mat 8UC1). Default is 8UC3. FFmpeg backend supports 8UC4 with alpha, if it's available.
   /// `CAP_PROP_FORMAT`
   case format
@@ -592,7 +592,7 @@ internal import CLegoCV
   /// (**open-only**) If non-zero, create new OpenCL context and bind it to current thread. The OpenCL context created with Video Acceleration context attached it (if not attached yet) for optimized GPU data copy between cv::UMat and HW accelerated encoder.
   /// `VIDEOWRITER_PROP_HW_ACCELERATION_USE_OPENCL`
   case hwAccelerationUseOpencl
-  /// (**open-only**) Set to non-zero to enable encapsulation of an encoded raw video stream. Each raw encoded video frame should be passed to VideoWriter::write() as single row or column of a `CV_8UC1` Mat. \note If the key frame interval is not 1 then it must be manually specified by the user. This can either be performed during initialization passing `VIDEOWRITER_PROP_KEY_INTERVAL` as one of the extra encoder params  to `VideoWriter::VideoWriter`(const String &, int, double, const Size &, const std::vector< int > &params) or afterwards by setting the `VIDEOWRITER_PROP_KEY_FLAG` with `VideoWriter::set()` before writing each frame. FFMpeg backend only.
+  /// (**open-only**) Set to non-zero to enable encapsulation of an encoded raw video stream. Each raw encoded video frame should be passed to VideoWriter::write() as single row or column of a `CV_8UC1` Mat. Note: If the key frame interval is not 1 then it must be manually specified by the user. This can either be performed during initialization passing `VIDEOWRITER_PROP_KEY_INTERVAL` as one of the extra encoder params  to `VideoWriter::VideoWriter`(const String &, int, double, const Size &, const std::vector< int > &params) or afterwards by setting the `VIDEOWRITER_PROP_KEY_FLAG` with `VideoWriter::set()` before writing each frame. FFMpeg backend only.
   /// `VIDEOWRITER_PROP_RAW_VIDEO`
   case rawVideo
   /// (**open-only**) Set the key frame interval using raw video encapsulation (`VIDEOWRITER_PROP_RAW_VIDEO` != 0). Defaults to 1 when not set. FFmpeg back-end only.

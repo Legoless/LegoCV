@@ -136,8 +136,8 @@ extension CV {
   }
 
   /// Returns Gaussian filter coefficients.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::getGaussianKernel`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func getGaussianKernel(
     _ ksize: Int,
     sigma: Double,
@@ -182,8 +182,9 @@ extension CV {
   }
 
   /// Returns filter coefficients for computing spatial image derivatives.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::getDerivKernels`
+  /// - Parameter kx: Output matrix of row filter coefficients. It has the type ktype . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter ky: Output matrix of column filter coefficients. It has the type ktype . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func getDerivKernels(
     _ dx: Int,
     dy: Int,
@@ -236,8 +237,8 @@ extension CV {
   }
 
   /// Returns Gabor filter coefficients.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::getGaborKernel`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func getGaborKernel(
     _ ksize: Size,
     sigma: Double,
@@ -280,8 +281,8 @@ extension CV {
   }
 
   /// Returns a structuring element of the specified size and shape for morphological operations.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::getStructuringElement`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func getStructuringElement(
     _ shape: MorphShapes,
     ksize: Size,
@@ -320,8 +321,8 @@ extension CV {
   }
 
   /// Blurs an image using the median filter.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::medianBlur`
+  /// - Parameter dst: destination array of the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func medianBlur(_ src: Mat, ksize: Int, into dst: inout Mat) throws(OpenCVError) {
     let _arg_ksize = try ksize.c
     try src.withHandle { _arg_src throws(OpenCVError) in
@@ -364,8 +365,8 @@ extension CV {
   }
 
   /// Blurs an image using a Gaussian filter.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::GaussianBlur`
+  /// - Parameter dst: output image of the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func GaussianBlur(
     _ src: Mat,
     ksize: Size,
@@ -425,8 +426,8 @@ extension CV {
   }
 
   /// Applies the bilateral filter to an image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::bilateralFilter`
+  /// - Parameter dst: Destination image of the same size and type as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func bilateralFilter(
     _ src: Mat,
     d: Int,
@@ -451,7 +452,7 @@ extension CV {
   /// The function smooths an image using the kernel:
   ///
   /// ```tex
-  /// \texttt{K} =  \alpha \begin{bmatrix} 1 & 1 & 1 &  \cdots & 1 & 1  \\ 1 & 1 & 1 &  \cdots & 1 & 1  \\ \hdotsfor{6} \\ 1 & 1 & 1 &  \cdots & 1 & 1 \end{bmatrix}
+  /// \texttt{K} =  \alpha \begin{bmatrix} 1 & 1 & 1 &  \cdots & 1 & 1  \\ 1 & 1 & 1 &  \cdots & 1 & 1  \\ \dots \\ 1 & 1 & 1 &  \cdots & 1 & 1 \end{bmatrix}
   /// ```
   ///
   /// where
@@ -490,8 +491,8 @@ extension CV {
   }
 
   /// Blurs an image using the box filter.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::boxFilter`
+  /// - Parameter dst: output image of the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func boxFilter(
     _ src: Mat,
     ddepth: Mat.Depth,
@@ -548,8 +549,8 @@ extension CV {
   }
 
   /// Calculates the normalized sum of squares of the pixel values overlapping the filter.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::sqrBoxFilter`
+  /// - Parameter dst: output image of the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func sqrBoxFilter(
     _ src: Mat,
     ddepth: Mat.Depth,
@@ -577,7 +578,7 @@ extension CV {
   /// The function smooths an image using the kernel:
   ///
   /// ```tex
-  /// \texttt{K} =  \frac{1}{\texttt{ksize.width*ksize.height}} \begin{bmatrix} 1 & 1 & 1 &  \cdots & 1 & 1  \\ 1 & 1 & 1 &  \cdots & 1 & 1  \\ \hdotsfor{6} \\ 1 & 1 & 1 &  \cdots & 1 & 1  \\ \end{bmatrix}
+  /// \texttt{K} =  \frac{1}{\texttt{ksize.width*ksize.height}} \begin{bmatrix} 1 & 1 & 1 &  \cdots & 1 & 1  \\ 1 & 1 & 1 &  \cdots & 1 & 1  \\ \dots \\ 1 & 1 & 1 &  \cdots & 1 & 1  \\ \end{bmatrix}
   /// ```
   ///
   /// The call `blur(src, dst, ksize, anchor, borderType)` is equivalent to `boxFilter(src, dst, src.type(), ksize,
@@ -605,8 +606,8 @@ extension CV {
   }
 
   /// Blurs an image using the normalized box filter.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::blur`
+  /// - Parameter dst: output image of the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func blur(
     _ src: Mat,
     ksize: Size,
@@ -648,8 +649,8 @@ extension CV {
   }
 
   /// Blurs an image using the stackBlur.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::stackBlur`
+  /// - Parameter dst: output image of the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func stackBlur(_ src: Mat, ksize: Size, into dst: inout Mat) throws(OpenCVError) {
     let _arg_ksize = try ksize.c
     try src.withHandle { _arg_src throws(OpenCVError) in
@@ -706,8 +707,8 @@ extension CV {
   }
 
   /// Convolves an image with the kernel.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::filter2D`
+  /// - Parameter dst: output image of the same size and the same number of channels as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func filter2D(
     _ src: Mat,
     ddepth: Mat.Depth,
@@ -742,8 +743,8 @@ extension CV {
     return _out_dst
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::filter2D`
+  /// - Parameter dst: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func filter2D(
     _ src: Mat,
     kernel: Mat,
@@ -796,8 +797,8 @@ extension CV {
   }
 
   /// Applies a separable linear filter to an image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::sepFilter2D`
+  /// - Parameter dst: Destination image of the same size and the same number of channels as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func sepFilter2D(
     _ src: Mat,
     ddepth: Mat.Depth,
@@ -835,7 +836,7 @@ extension CV {
   /// filter that may give more accurate results than the `3\times3` Sobel. The Scharr aperture is
   ///
   /// ```tex
-  /// \vecthreethree{-3}{0}{3}{-10}{0}{10}{-3}{0}{3}
+  /// \begin{bmatrix} -3 & 0 & 3\\ -10 & 0 & 10\\ -3 & 0 & 3 \end{bmatrix}
   /// ```
   ///
   /// for the x-derivative, or transposed for the y-derivative.
@@ -852,13 +853,13 @@ extension CV {
   /// case corresponds to a kernel of:
   ///
   /// ```tex
-  /// \vecthreethree{-1}{0}{1}{-2}{0}{2}{-1}{0}{1}
+  /// \begin{bmatrix} -1 & 0 & 1\\ -2 & 0 & 2\\ -1 & 0 & 1 \end{bmatrix}
   /// ```
   ///
   /// The second case corresponds to a kernel of:
   ///
   /// ```tex
-  /// \vecthreethree{-1}{-2}{-1}{0}{0}{0}{1}{2}{1}
+  /// \begin{bmatrix} -1 & -2 & -1\\ 0 & 0 & 0\\ 1 & 2 & 1 \end{bmatrix}
   /// ```
   ///
   /// See also: Scharr, Laplacian, sepFilter2D, filter2D, GaussianBlur, cartToPolar
@@ -891,8 +892,8 @@ extension CV {
   }
 
   /// Calculates the first, second, third, or mixed image derivatives using an extended Sobel operator.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Sobel`
+  /// - Parameter dst: output image of the same size and the same number of channels as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func Sobel(
     _ src: Mat,
     ddepth: Mat.Depth,

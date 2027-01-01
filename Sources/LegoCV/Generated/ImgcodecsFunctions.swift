@@ -68,8 +68,8 @@ extension CV {
   }
 
   /// Loads an image from a file.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::imread`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func imread(
     _ filename: String,
     flags: ImreadModes = .colorBgr,
@@ -135,8 +135,8 @@ extension CV {
   }
 
   /// Reads an image from a file along with associated metadata.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::imreadWithMetadata`
+  /// - Parameter result: The loaded image as a cv::Mat object. If the image cannot be read, the function returns an empty matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func imreadWithMetadata(
     _ filename: String,
     flags: ImreadModes,
@@ -538,8 +538,8 @@ extension CV {
   }
 
   /// Reads an image from a buffer in memory.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::imdecode`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func imdecode(_ buf: Mat, flags: ImreadModes, into result: inout Mat) throws(OpenCVError) {
     let _arg_flags = try flags.c
     try buf.withHandle { _arg_buf throws(OpenCVError) in
@@ -560,8 +560,8 @@ extension CV {
   }
 
   /// Reads an image from a buffer in memory.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::imdecode`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func imdecode(_ buf: [UInt8], flags: ImreadModes, into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -599,8 +599,8 @@ extension CV {
   }
 
   /// Reads an image from a memory buffer and extracts associated metadata.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::imdecodeWithMetadata`
+  /// - Parameter result: The decoded image as a cv::Mat object. If decoding fails, the function returns an empty matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func imdecodeWithMetadata(
     _ buf: Mat,
     flags: ImreadModes,
@@ -631,8 +631,8 @@ extension CV {
   }
 
   /// Reads an image from a memory buffer and extracts associated metadata.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::imdecodeWithMetadata`
+  /// - Parameter result: The decoded image as a cv::Mat object. If decoding fails, the function returns an empty matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func imdecodeWithMetadata(
     _ buf: [UInt8],
     flags: ImreadModes,

@@ -368,7 +368,7 @@ public struct ImreadModes: OpenCVOptions, Bridged {
   /// !6.0 JPEG
   /// `IMWRITE_TIFF_COMPRESSION_OJPEG`
   case ojpeg
-  /// %JPEG DCT compression
+  /// JPEG DCT compression
   /// `IMWRITE_TIFF_COMPRESSION_JPEG`
   case jpeg
   /// !TIFF/FX T.85 JBIG compression

@@ -9,16 +9,18 @@ import Testing
     [value.center.x, value.center.y, value.size.width, value.size.height, value.angle].map(Double.init)
   }
 
-  @Test func contoursHullsAndDefects() throws {
-    let contour = try fixture("Generated/geometry/contour")
-    let other = try fixture("Generated/geometry/other")
+  @Test(arguments: CameraRows.allCases)
+  func contoursHullsAndDefects(_ rows: CameraRows) throws {
+    let contour = try rows.geometry("contour")
+    let other = try rows.geometry("other")
     try expect(CV.approxPolyDP(contour, epsilon: 3.8, closed: true), matches: "Generated/geometry/douglasPeucker")
     try expect(CV.approxPolyN(contour, nsides: 4), matches: "Generated/geometry/polygon")
-    let hull = try CV.convexHull(contour, clockwise: true)
+    let vertices = try CV.convexHull(contour, clockwise: true)
     let indices = try CV.convexHull(contour, returnPoints: false)
-    try expect(hull, matches: "Generated/geometry/hull")
+    try expect(vertices, matches: "Generated/geometry/hull")
     try expect(indices, matches: "Generated/geometry/indices")
-    try expect(CV.convexityDefects(contour, convexhull: indices), matches: "Generated/geometry/defects")
+    let hull = try rows.input(vertices)
+    try expect(CV.convexityDefects(contour, convexhull: rows.input(indices)), matches: "Generated/geometry/defects")
     let overlap = try CV.intersectConvexConvex(hull, other, handleNested: false)
     try expect(overlap.p12, matches: "Generated/geometry/overlap", pointTolerance)
     let bounds = try CV.boundingRect(contour)
@@ -30,8 +32,9 @@ import Testing
     try expectNumbers(shape, "geometry/shape", tolerance: pointTolerance.maximum)
   }
 
-  @Test func rawCentralAndNormalizedMoments() throws {
-    let m = try CV.moments(fixture("Generated/geometry/contour"))
+  @Test(arguments: CameraRows.allCases)
+  func rawCentralAndNormalizedMoments(_ rows: CameraRows) throws {
+    let m = try CV.moments(rows.geometry("contour"))
     // Central moments subtract large products. Fused multiply-add changes the low bits.
     try expectNumbers([m.m00, m.m10, m.m01, m.m20, m.m11, m.m02, m.m30, m.m21, m.m12, m.m03,
                        m.mu20, m.mu11, m.mu02, m.mu30, m.mu21, m.mu12, m.mu03,
@@ -40,14 +43,15 @@ import Testing
     try expect(CV.HuMoments(m), matches: "Generated/geometry/hu", Tolerance(maximum: 1e-13, share: 1))
   }
 
-  @Test func enclosingAndIntersectingShapes() throws {
-    let contour = try fixture("Generated/geometry/contour")
+  @Test(arguments: CameraRows.allCases)
+  func enclosingAndIntersectingShapes(_ rows: CameraRows) throws {
+    let contour = try rows.geometry("contour")
     let rect = try CV.minAreaRect(contour)
     try expectNumbers(box(rect), "geometry/minBox", tolerance: pointTolerance.maximum)
     try expect(CV.boxPoints(rect), matches: "Generated/geometry/boxPoints", pointTolerance)
     let circle = try CV.minEnclosingCircle(contour)
     let triangle = try CV.minEnclosingTriangle(contour)
-    let polygon = try CV.minEnclosingConvexPolygon(fixture("Generated/geometry/points"), k: 4)
+    let polygon = try CV.minEnclosingConvexPolygon(rows.geometry("points"), k: 4)
     // The first corner differs on x86_64. Permit only a cyclic change of starting vertex.
     let reference = try fixture("Generated/geometry/triangle")
     #expect(triangle.triangle.shape == reference.shape)
@@ -69,30 +73,37 @@ import Testing
                       "geometry/enclosures", tolerance: 1e-4)
   }
 
-  @Test func ellipseAndLineFits() throws {
-    let contour = try fixture("Generated/geometry/contour")
+  @Test(arguments: CameraRows.allCases)
+  func ellipseAndLineFits(_ rows: CameraRows) throws {
+    let contour = try rows.geometry("contour")
     // The fitted axes and angle are Float values after different eigensolvers.
     try expectNumbers(box(CV.fitEllipse(contour)), "geometry/ellipse", tolerance: pointTolerance.maximum)
     try expectNumbers(box(CV.fitEllipseAMS(contour)), "geometry/ams", tolerance: pointTolerance.maximum)
     try expectNumbers(box(CV.fitEllipseDirect(contour)), "geometry/direct", tolerance: pointTolerance.maximum)
     let ellipse = try RotatedRect(center: Point2f(x: 7, y: 8), size: Size2f(width: 11, height: 6), angle: 20)
-    try expect(CV.getClosestEllipsePoints(ellipse, points: fixture("Generated/geometry/points")),
+    try expect(CV.getClosestEllipsePoints(ellipse, points: rows.geometry("points")),
                matches: "Generated/geometry/closest", pointTolerance)
     try expect(CV.fitLine(contour, distType: .l2, param: 0, reps: 0.01, aeps: 0.02),
                matches: "Generated/geometry/line", pointTolerance)
   }
 
-  @Test func affineAndPerspectiveMaps() throws {
-    let src = try Mat(rows: 4, cols: 2, elements: [Float(0), 0, 4, 1, 3, 5, 0, 3])
-    let dst = try Mat(rows: 4, cols: 2, elements: [Float(2), -1, 7, 2, 5, 9, -1, 3])
+  @Test(arguments: CameraRows.allCases)
+  func affineAndPerspectiveMaps(_ rows: CameraRows) throws {
+    let source = try Mat(rows: 4, cols: 2, elements: [Float(0), 0, 4, 1, 3, 5, 0, 3])
+    let target = try Mat(rows: 4, cols: 2, elements: [Float(2), -1, 7, 2, 5, 9, -1, 3])
     let rotation = try CV.getRotationMatrix2D(Point2f(x: 7, y: 11), angle: 31.5, scale: 1.25)
     // The rotation uses sin/cos and the perspective map uses an SVD in double precision.
     let fit = Tolerance(maximum: 1e-11, share: 1)
     try expect(rotation, matches: "Generated/geometry/rotation", fit)
-    try expect(CV.invertAffineTransform(rotation), matches: "Generated/geometry/inverse", fit)
-    try expect(CV.getPerspectiveTransform(src, dst: dst, solveMethod: .svd), matches: "Generated/geometry/perspective", fit)
-    try expect(CV.getAffineTransform(src.region(rows: 0..<3, cols: 0..<2), dst: dst.region(rows: 0..<3, cols: 0..<2)),
-               matches: "Generated/geometry/affine", fit)
+    try expect(CV.invertAffineTransform(rows.input(rotation)), matches: "Generated/geometry/inverse", fit)
+    for channels in [1, 2] {
+      let columns = 2 / channels
+      let src = try rows.input(source.reshaped(to: [4, columns], channels: channels))
+      let dst = try rows.input(target.reshaped(to: [4, columns], channels: channels))
+      try expect(CV.getPerspectiveTransform(src, dst: dst, solveMethod: .svd), matches: "Generated/geometry/perspective", fit)
+      try expect(CV.getAffineTransform(src.region(rows: 0..<3, cols: 0..<columns), dst: dst.region(rows: 0..<3, cols: 0..<columns)),
+                 matches: "Generated/geometry/affine", fit)
+    }
   }
 
   @Test func delaunayAndVoronoiTopology() throws {
@@ -157,7 +168,11 @@ import Testing
                   SacMethod.ransac.rawValue, SacModelType.sphere.rawValue, DistanceTypes.huber.rawValue,
                   Subdiv2D.EdgeType.nextAroundLeft.rawValue, RobustEstimationMethod.ransac.rawValue,
                   SolvePnPMethod.epnp.rawValue, FundamentalMatMethod.fm8point.rawValue]
-    try expectNumbers(values.map(Double.init), "geometry/enums")
+    let usac: [RobustEstimationMethod] = [
+      .usacDefault, .usacParallel, .usacFm8pts, .usacFast, .usacAccurate, .usacProsac, .usacMagsac
+    ]
+    try expectNumbers((values + usac.map(\.rawValue)).map(Double.init), "geometry/enums")
+    for method in usac { #expect(RobustEstimationMethod(rawValue: method.rawValue) == method) }
     #expect(MatrixType(rawValue: values[0]) == .sparse)
     #expect(VariableType(rawValue: values[1]) == .se3)
     #expect(MSTAlgorithm(rawValue: values[2]) == .kruskal)

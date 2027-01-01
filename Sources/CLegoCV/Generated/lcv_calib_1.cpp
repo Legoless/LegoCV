@@ -238,6 +238,8 @@ lcv_status lcv_calib_calibrateMultiview(lcv_array arg_objPoints, lcv_array arg_i
     auto value_objPoints = lcv::in<std::vector<cv::Mat>>(arg_objPoints);
     auto value_imagePoints = lcv::in<std::vector<std::vector<cv::Mat>>>(arg_imagePoints);
     auto value_imageSize = lcv::in<std::vector<cv::Size>>(arg_imageSize);
+    auto value_detectionMask = lcv::mat(arg_detectionMask);
+    if (!value_detectionMask.isContinuous()) value_detectionMask = value_detectionMask.clone();
     auto value_Ks = lcv::copies(*arg_Ks);
     auto value_distortions = lcv::copies(*arg_distortions);
     auto value_Rs = lcv::copies(*arg_Rs);
@@ -246,7 +248,7 @@ lcv_status lcv_calib_calibrateMultiview(lcv_array arg_objPoints, lcv_array arg_i
     std::vector<cv::Mat> value_tvecs0{};
     auto value_criteria = (arg_criteria ? lcv::in<cv::TermCriteria>(*arg_criteria) : TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON));
     CV_Assert(std::all_of(value_imagePoints.begin(), value_imagePoints.end(), [&](const auto &camera) { return camera.size() == value_objPoints.size(); }));
-    auto returned = cv::calibrateMultiview(value_objPoints, value_imagePoints, value_imageSize, lcv::mat(arg_detectionMask), lcv::mat(arg_models), value_Ks, value_distortions, value_Rs, value_Ts, arg_initializationPairs->m, value_rvecs0, value_tvecs0, arg_perFrameErrors->m, lcv::matOrEmpty(arg_flagsForIntrinsics), arg_flags, value_criteria);
+    auto returned = cv::calibrateMultiview(value_objPoints, value_imagePoints, value_imageSize, value_detectionMask, lcv::mat(arg_models), value_Ks, value_distortions, value_Rs, value_Ts, arg_initializationPairs->m, value_rvecs0, value_tvecs0, arg_perFrameErrors->m, lcv::matOrEmpty(arg_flagsForIntrinsics), arg_flags, value_criteria);
     lcv::Results results;
     auto out_arg_Ks = lcv::take(results, std::move(value_Ks));
     auto out_arg_distortions = lcv::take(results, std::move(value_distortions));
@@ -272,13 +274,15 @@ lcv_status lcv_calib_calibrateMultiview_2(lcv_array arg_objPoints, lcv_array arg
     auto value_objPoints = lcv::in<std::vector<cv::Mat>>(arg_objPoints);
     auto value_imagePoints = lcv::in<std::vector<std::vector<cv::Mat>>>(arg_imagePoints);
     auto value_imageSize = lcv::in<std::vector<cv::Size>>(arg_imageSize);
+    auto value_detectionMask = lcv::mat(arg_detectionMask);
+    if (!value_detectionMask.isContinuous()) value_detectionMask = value_detectionMask.clone();
     auto value_Ks = lcv::copies(*arg_Ks);
     auto value_distortions = lcv::copies(*arg_distortions);
     auto value_Rs = lcv::copies(*arg_Rs);
     auto value_Ts = lcv::copies(*arg_Ts);
     auto value_criteria = (arg_criteria ? lcv::in<cv::TermCriteria>(*arg_criteria) : TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON));
     CV_Assert(std::all_of(value_imagePoints.begin(), value_imagePoints.end(), [&](const auto &camera) { return camera.size() == value_objPoints.size(); }));
-    auto returned = cv::calibrateMultiview(value_objPoints, value_imagePoints, value_imageSize, lcv::mat(arg_detectionMask), lcv::mat(arg_models), value_Ks, value_distortions, value_Rs, value_Ts, lcv::matOrEmpty(arg_flagsForIntrinsics), arg_flags, value_criteria);
+    auto returned = cv::calibrateMultiview(value_objPoints, value_imagePoints, value_imageSize, value_detectionMask, lcv::mat(arg_models), value_Ks, value_distortions, value_Rs, value_Ts, lcv::matOrEmpty(arg_flagsForIntrinsics), arg_flags, value_criteria);
     lcv::Results results;
     auto out_arg_Ks = lcv::take(results, std::move(value_Ks));
     auto out_arg_distortions = lcv::take(results, std::move(value_distortions));

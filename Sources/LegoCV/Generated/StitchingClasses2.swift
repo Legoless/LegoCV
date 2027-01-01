@@ -32,8 +32,8 @@ extension CV.detail {
       return _out_result
     }
 
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::detail::BundleAdjusterBase::refinementMask`
+    /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func refinementMask(into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -410,8 +410,8 @@ extension CV.detail {
       return _out_result
     }
 
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::detail::Timelapser::getDst`
+    /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func getDst(into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -582,8 +582,9 @@ extension CV.detail {
   }
 
   /// Builds the projection maps according to the given camera data.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::PyRotationWarper::buildMaps`
+  /// - Parameter xmap: Projection map for the x axis. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter ymap: Projection map for the y axis. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func buildMaps(
     _ srcSize: Size,
     K: Mat,
@@ -633,9 +634,9 @@ extension CV.detail {
   }
 
   /// Projects the image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::PyRotationWarper::warp`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: Projected image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func warp(
     _ src: Mat,
     K: Mat,
@@ -689,9 +690,9 @@ extension CV.detail {
   }
 
   /// Projects the image backward.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::PyRotationWarper::warpBackward`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: Backward-projected image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func warpBackward(
     _ src: Mat,
     K: Mat,

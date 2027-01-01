@@ -17,10 +17,11 @@ import Testing
     try expect(fresh.mask, matches: "Generated/geometry/noFundamentalMask")
   }
 
-  @Test func fundamentalAndEssentialMatrixOverloads() throws {
-    let a = try input("left"), b = try input("right"), bad = try input("contaminated")
-    let first = try input("distorted1"), second = try input("distorted2")
-    let k = try input("K1"), d = try input("D1"), k2 = try input("K2"), d2 = try input("D2")
+  @Test(arguments: CameraRows.allCases)
+  func fundamentalAndEssentialMatrixOverloads(_ rows: CameraRows) throws {
+    let a = try rows.geometry("left"), b = try rows.geometry("right"), bad = try rows.geometry("contaminated")
+    let first = try rows.geometry("distorted1"), second = try rows.geometry("distorted2")
+    let k = try rows.geometry("K1"), d = try rows.geometry("D1"), k2 = try rows.geometry("K2"), d2 = try rows.geometry("D2")
     var params = try UsacParams()
     params.randomGeneratorState = 231
     params.threshold = 0.35
@@ -82,11 +83,12 @@ import Testing
     }
   }
 
-  @Test func poseWithAndWithoutInlierAndDistanceMasks() throws {
-    let a = try input("left"), b = try input("right")
-    let first = try input("distorted1"), second = try input("distorted2")
-    let k = try input("K1"), d = try input("D1"), k2 = try input("K2"), d2 = try input("D2")
-    let e = try input("essential"), original = try input("poseMask")
+  @Test(arguments: CameraRows.allCases)
+  func poseWithAndWithoutInlierAndDistanceMasks(_ rows: CameraRows) throws {
+    let a = try rows.geometry("left"), b = try rows.geometry("right")
+    let first = try rows.geometry("distorted1"), second = try rows.geometry("distorted2")
+    let k = try rows.geometry("K1"), d = try rows.geometry("D1"), k2 = try rows.geometry("K2"), d2 = try rows.geometry("D2")
+    let e = try rows.geometry("essential"), original = try input("poseMask")
     var mask = original
     var counts = [Double]()
     func checkPose(_ name: String, _ count: Int, _ r: Mat, _ t: Mat, _ updated: Mat? = nil) throws {
@@ -128,12 +130,13 @@ import Testing
     try expect(original, matches: "Generated/geometry/poseMask")
   }
 
-  @Test func epilinesTriangulationAndOptimalCorrection() throws {
-    let f = try input("fundamental"), a = try input("left"), b = try input("right")
+  @Test(arguments: CameraRows.allCases)
+  func epilinesTriangulationAndOptimalCorrection(_ rows: CameraRows) throws {
+    let f = try rows.geometry("fundamental"), a = try rows.geometry("left"), b = try rows.geometry("right")
     let lines = try CV.computeCorrespondEpilines(b, whichImage: 2, F: f)
     // Double-precision normalization of the line equations.
     try expect(lines, matches: "Generated/geometry/lines", Tolerance(maximum: 1e-11, share: 1))
-    let points = try CV.triangulatePoints(input("viewMatrix1"), input("viewMatrix2"), projPoints1: a, projPoints2: b)
+    let points = try CV.triangulatePoints(rows.geometry("viewMatrix1"), rows.geometry("viewMatrix2"), projPoints1: a, projPoints2: b)
     try checkPoints(points, "triangulated")
     let corrected = try CV.correctMatches(f, points1: input("row1"), points2: input("row2"))
     // The correction solves a sixth-degree polynomial, then transforms back to pixels.
@@ -143,7 +146,7 @@ import Testing
     let p = try Mat(rows: 3, cols: 1, elements: [47.0, 21, 1])
     let q = try Mat(rows: 3, cols: 1, elements: [55.0, 24, 1])
     // The normalized distance combines several double-precision dot products.
-    try expectNumbers([CV.sampsonDistance(p, q, F: f)], "geometry/sampson", tolerance: 1e-11)
+    try expectNumbers([CV.sampsonDistance(rows.input(p), rows.input(q), F: f)], "geometry/sampson", tolerance: 1e-11)
   }
 
   @Test func invalidCorrespondencesAndProjectionSizes() throws {

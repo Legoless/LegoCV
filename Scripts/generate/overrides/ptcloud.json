@@ -22,8 +22,36 @@
   "required": {
     "cv.RgbdNormals.create": ["rows", "cols", "depth", "K"]
   },
+  "api_notes": {
+    "cv.RgbdNormals.apply": {
+      "text": "The cross-product, FALS and SRI methods take four-channel points and return four-channel normals. LINEMOD also accepts a single-channel depth image.",
+      "parameters": {
+        "points": "Four-channel Float or Double points, as returned by `CV.depthTo3d`. LINEMOD also accepts UInt16, Float or Double depth.",
+        "normals": "Four channels per pixel at the configured floating-point depth."
+      }
+    },
+    "cv.Octree.createWithDepth": {
+      "text": "OpenCV 5.1.0 can reject a valid cloud as out of bounds when deriving the cube from its depth. Use `createWithResolution` with the point cloud instead."
+    },
+    "cv.Octree.deletePoint": {
+      "text": "OpenCV 5.1.0 removes the point but leaves its color in the voxel. Nearby points in that voxel can then report the wrong color. Rebuild a colored tree after deletion."
+    },
+    "cv.Octree.insertPoint": {
+      "text": "Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points."
+    },
+    "cv.warpFrame": {
+      "text": "Pass an empty image for a depth-only warp. The result contains an empty `warpedImage` and the projected depth and mask."
+    },
+    "cv.saveMesh": {
+      "text": "Use a regular OBJ or PLY file. Each vertex, normal and color has three Float channels. Texture coordinates have two or three. Each face needs at least three valid zero-based indices."
+    },
+    "cv.savePointCloud": {
+      "text": "Use a regular OBJ or PLY file. Supply one three-channel Float vector per vertex and per optional normal or color. The writer replaces the destination only after checking the complete file."
+    }
+  },
   "// defaults": "The header always builds TSDF settings. Each of the 8192 hash blocks needs the selected type's 16-cubed grid. The dense grid is 128-cubed.",
   "defaults": {
+    "cv.warpFrame": {"mask": "noArray()"},
     "cv.Volume.Volume": {"settings": "VolumeSettings(lcv::in<cv::VolumeType>(arg_vtype))"}
   },
   "// optional": "Odometry returns an empty pointer before normals are needed and for RGB-only tracking.",
@@ -31,7 +59,7 @@
     "cv.Odometry.getNormalsComputer": "Ptr_RgbdNormals?",
     "cv.RgbdNormals.getDepth": "Depth"
   },
-  "// filesystem": "The OpenCV 5.1 visionOS build logs a warning and returns without reading or writing. Report the native filesystem error instead.",
+  "// filesystem": "OpenCV builds with filesystem support disabled log a warning and return without reading or writing. Report the native filesystem error instead.",
   "requires_filesystem": [
     "cv.loadPointCloud", "cv.savePointCloud", "cv.loadMesh", "cv.saveMesh", "cv.loadGaussianSplats"
   ],
@@ -51,11 +79,19 @@
   "zeroed": {
     "cv.RgbdNormals.apply": ["normals"]
   },
+  "// mat_layouts": "The octree and rasterizers reshape triples to one row, then transpose into the original header. With an N by 1 vector the transpose aliases its input and fails.",
+  "mat_layouts": {
+    "cv.Octree.createWithDepth": {"pointCloud": "triples", "colors": "triples"},
+    "cv.Octree.createWithResolution": {"pointCloud": "triples", "colors": "triples"},
+    "cv.triangleRasterize": {"vertices": "triples", "indices": "triples", "colors": "triples"},
+    "cv.triangleRasterizeDepth": {"vertices": "triples", "indices": "triples"},
+    "cv.triangleRasterizeColor": {"vertices": "triples", "indices": "triples", "colors": "triples"}
+  },
   "// checks": "OpenCV accesses an absent root on empty trees, the last candidate for K=0 and the negative pyramid index without a bounds check.",
   "// rasterization": "The OpenCV vertex index bounds check is a debug-only assertion. Check each scalar index before drawing in every build.",
   "// depth": "Depth projection indexes the mask and sparse pixel coordinates directly. Normals use the configured rows and columns, and plane tiles require a positive block size.",
   "// volume": "The native setters store unchecked dimensions, divisors and ray increments. A zero increment prevents raycasting from advancing.",
-  "// files": "The readers log missing files. Writers may truncate a file before reporting invalid attributes, and the PLY writer indexes every attribute by vertex.",
+  "// files": "The writers can truncate a file and only log an invalid attribute. Require Float32 vectors and valid face indices before opening a file. The bridge checks every record before replacing the destination.",
   "// integration": "Volume integration expects a 4x4 pose. The color overload indexes the image using the depth coordinates.",
   "checks": {
     "cv.Volume.integrate": ["lcv::mat(arg_pose).size() == cv::Size(4, 4)"],
@@ -70,15 +106,11 @@
     "cv.loadMesh": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))"],
     "cv.loadGaussianSplats": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))"],
     "cv.savePointCloud": [
-      "!lcv::mat(arg_vertices).empty()",
-      "lcv::matOrEmpty(arg_normals).empty() || lcv::matOrEmpty(arg_normals).total() == lcv::mat(arg_vertices).total()",
-      "lcv::matOrEmpty(arg_rgb).empty() || lcv::matOrEmpty(arg_rgb).total() == lcv::mat(arg_vertices).total()"
+      "lcv::pointAttributesFit(lcv::mat(arg_vertices), lcv::matOrEmpty(arg_normals), lcv::matOrEmpty(arg_rgb))"
     ],
     "cv.saveMesh": [
-      "!lcv::mat(arg_vertices).empty()",
-      "lcv::matOrEmpty(arg_normals).empty() || lcv::matOrEmpty(arg_normals).total() == lcv::mat(arg_vertices).total()",
-      "lcv::matOrEmpty(arg_colors).empty() || lcv::matOrEmpty(arg_colors).total() == lcv::mat(arg_vertices).total()",
-      "lcv::matOrEmpty(arg_texCoords).empty() || lcv::matOrEmpty(arg_texCoords).total() == lcv::mat(arg_vertices).total()"
+      "lcv::pointAttributesFit(lcv::mat(arg_vertices), lcv::matOrEmpty(arg_normals), lcv::matOrEmpty(arg_colors), lcv::matOrEmpty(arg_texCoords))",
+      "lcv::meshFacesFit(value_indices, lcv::mat(arg_vertices).total())"
     ],
     "cv.VolumeSettings.setVolumeResolution": [
       "lcv::mat(arg_val).empty() || (lcv::mat(arg_val).total() * lcv::mat(arg_val).channels() == 3 && cv::checkRange(lcv::mat(arg_val), true, nullptr, 1, INT_MAX))"
@@ -90,9 +122,7 @@
     "cv.depthTo3d": ["lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size() == lcv::mat(arg_depth).size()"],
     "cv.depthTo3dSparse": [
       "lcv::mat(arg_in_K).size() == cv::Size(3, 3) && lcv::mat(arg_depth).channels() == 1",
-      "lcv::mat(arg_in_points).channels() == 2 && !lcv::mat(arg_in_points).empty()",
-      "cv::checkRange(lcv::mat(arg_in_points).reshape(1, (int)lcv::mat(arg_in_points).total()).col(0), true, nullptr, 0, lcv::mat(arg_depth).cols)",
-      "cv::checkRange(lcv::mat(arg_in_points).reshape(1, (int)lcv::mat(arg_in_points).total()).col(1), true, nullptr, 0, lcv::mat(arg_depth).rows)"
+      "lcv::sparseCoordinatesFit(lcv::mat(arg_in_points), lcv::mat(arg_depth))"
     ],
     "cv.RgbdNormals.apply": [
       "lcv::mat(arg_points).rows == lcv::ref<cv::RgbdNormals>(instance).getRows() && lcv::mat(arg_points).cols == lcv::ref<cv::RgbdNormals>(instance).getCols()"
@@ -103,6 +133,7 @@
     "cv.triangleRasterizeDepth": ["lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3)"],
     "cv.triangleRasterizeColor": ["lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3)"],
     "cv.Octree.deletePoint": ["!lcv::ref<cv::Octree>(instance).empty()"],
+    "cv.Octree.insertPoint": ["!lcv::ref<cv::Octree>(instance).empty()"],
     "cv.Octree.isPointInBound": ["!lcv::ref<cv::Octree>(instance).empty()"],
     "cv.Octree.getPointCloudByOctree": ["!lcv::ref<cv::Octree>(instance).empty()"],
     "cv.Octree.KNNSearch": ["arg_K > 0"],
@@ -135,8 +166,33 @@
   },
   "exclude": {
     "cv.OdometryFramePyramidType.N_PYRAMIDS": "counts the frame pyramids and is outside the valid range for getPyramidAt",
+    "cv.Octree.createWithDepth(maxDepth, size, origin, withColors)": "OpenCV 5.1.0 leaves the resolution at zero. Inserting points three units apart can produce a single voxel. Use createWithResolution with a point cloud.",
+    "cv.Octree.createWithResolution(resolution, size, origin, withColors)": "OpenCV 5.1.0 leaves the depth at zero. Inserting points three units apart can produce a single voxel. Use createWithResolution with a point cloud.",
     "cv.Octree.KNNSearch(query, K, points, colors, squareDists)": "OpenCV 5.1.0 returns zero colors for colored points in KNNSearchRecurse. The points-and-distances overload and radius search with colors work.",
     "cv.detail.PoseGraph": "internal KinFu test interface with no wrapped constructor or methods, as documented in detail/pose_graph.hpp",
     "cv.viz3d.*": "window API that requires highgui. The build omits its source and header on every platform"
+  },
+  "enums": {
+    "cv.RgbdNormals.RgbdNormalsMethod": "enum",
+    "cv.RgbdPlaneMethod": "enum",
+    "cv.OdometryType": "enum",
+    "cv.OdometryAlgoType": "enum",
+    "cv.OdometryFramePyramidType": "enum",
+    "cv.slam.OdometryState": "enum",
+    "cv.Volume.BoundingBoxPrecision": "enum",
+    "cv.VolumeType": "enum",
+    "cv.GaussianSplatLayout": "enum",
+    "cv.TriangleShadingType": "enum",
+    "cv.TriangleCullingMode": "enum",
+    "cv.TriangleGlCompatibleMode": "enum"
+  },
+  "prefixes": {
+    "cv.RgbdNormals.RgbdNormalsMethod": ["RGBD_NORMALS_METHOD_"],
+    "cv.RgbdPlaneMethod": ["RGBD_"],
+    "cv.OdometryFramePyramidType": ["PYR_"],
+    "cv.GaussianSplatLayout": ["GAUSSIAN_SPLAT_"],
+    "cv.TriangleShadingType": ["RASTERIZE_SHADING_"],
+    "cv.TriangleCullingMode": ["RASTERIZE_CULLING_"],
+    "cv.TriangleGlCompatibleMode": ["RASTERIZE_COMPAT_"]
   }
 }

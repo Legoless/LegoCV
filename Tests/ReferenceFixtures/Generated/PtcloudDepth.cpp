@@ -38,10 +38,15 @@ static void depthMaps(const CameraFixtures &out) {
   cv::depthTo3dSparse(depth, k, pixels, sparse);
   out.write("samples", pixels);
   out.write("sparse", sparse);
+  cv::depthTo3dSparse(depth, k, pixels.reshape(2, 2), sparse);
+  out.write("sparseGrid", sparse);
   cv::warpFrame(scaled, image, mask, motion, k, warpedDepth, warpedImage, warpedMask);
   out.write("warpedDepth", warpedDepth);
   out.write("warpedImage", warpedImage);
   out.write("warpedMask", warpedMask);
+  cv::warpFrame(scaled, cv::noArray(), cv::noArray(), motion, k, warpedDepth, cv::noArray(), warpedMask);
+  out.write("depthOnlyWarp", warpedDepth);
+  out.write("depthOnlyMask", warpedMask);
 
   auto computer = cv::RgbdNormals::create(4, 6, CV_32F, other, 5, 25, cv::RgbdNormals::RGBD_NORMALS_METHOD_CROSS_PRODUCT);
   computer->setRows(depth.rows);

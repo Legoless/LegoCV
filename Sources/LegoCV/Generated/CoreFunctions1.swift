@@ -106,8 +106,8 @@ extension CV {
   }
 
   /// Solve given (non-integer) linear programming problem using the Simplex Algorithm (Simplex Method).
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::solveLP`
+  /// - Parameter z: The solution will be returned here as a column-vector - it corresponds to `c` in the formulation above. It will contain 64-bit floating point numbers. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func solveLP(
     _ `func`: Mat,
     constr: Mat,
@@ -134,8 +134,8 @@ extension CV {
     return (result: _other, z: _out_z)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::solveLP`
+  /// - Parameter z: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func solveLP(_ `func`: Mat, constr: Mat, into z: inout Mat) throws(OpenCVError) -> SolveLPResult {
     var _result = Int32()
     return try `func`.withHandle { _arg_func throws(OpenCVError) in
@@ -618,8 +618,8 @@ extension CV {
   }
 
   /// Forms a border around an image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::copyMakeBorder`
+  /// - Parameter dst: Destination image of the same type as src and the size Size(src.cols+left+right, src.rows+top+bottom) . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func copyMakeBorder(
     _ src: Mat,
     top: Int,
@@ -711,9 +711,9 @@ extension CV {
   }
 
   /// Calculates the per-element sum of two arrays or an array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::add`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: output array that has the same size and number of channels as the input array(s); the depth is defined by dtype or src1/src2. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func add(
     _ src1: Mat,
     _ src2: Mat,
@@ -749,9 +749,9 @@ extension CV {
   }
 
   /// Calculates the per-element sum of two arrays or an array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::add`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: output array that has the same size and number of channels as the input array(s); the depth is defined by dtype or src1/src2. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func add(
     _ src1: Mat,
     _ src2: Scalar,
@@ -786,9 +786,9 @@ extension CV {
   }
 
   /// Calculates the per-element sum of two arrays or an array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::add`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: output array that has the same size and number of channels as the input array(s); the depth is defined by dtype or src1/src2. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func add(
     _ src1: Scalar,
     _ src2: Mat,
@@ -880,9 +880,9 @@ extension CV {
   }
 
   /// Calculates the per-element difference between two arrays or array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::subtract`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: output array of the same size and the same number of channels as the input array. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func subtract(
     _ src1: Mat,
     _ src2: Mat,
@@ -918,9 +918,9 @@ extension CV {
   }
 
   /// Calculates the per-element difference between two arrays or array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::subtract`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: output array of the same size and the same number of channels as the input array. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func subtract(
     _ src1: Mat,
     _ src2: Scalar,

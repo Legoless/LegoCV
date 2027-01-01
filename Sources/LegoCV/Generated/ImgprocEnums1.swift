@@ -283,27 +283,27 @@ public struct ThresholdTypes: OpenCVOptions, Bridged {
   public init(rawValue: Int) { self.rawValue = rawValue }
 
   /// ```tex
-  /// \texttt{dst} (x,y) =  \fork{\texttt{maxval}}{if \(\texttt{src}(x,y) > \texttt{thresh}\)}{0}{otherwise}
+  /// \texttt{dst} (x,y) =  \begin{cases} \texttt{maxval} & \text{if \(\texttt{src}(x,y) > \texttt{thresh}\)}\\ 0 & \text{otherwise} \end{cases}
   /// ```
   /// `THRESH_BINARY`
   public static let binary: Self = []
   /// ```tex
-  /// \texttt{dst} (x,y) =  \fork{0}{if \(\texttt{src}(x,y) > \texttt{thresh}\)}{\texttt{maxval}}{otherwise}
+  /// \texttt{dst} (x,y) =  \begin{cases} 0 & \text{if \(\texttt{src}(x,y) > \texttt{thresh}\)}\\ \texttt{maxval} & \text{otherwise} \end{cases}
   /// ```
   /// `THRESH_BINARY_INV`
   public static let binaryInv: Self = Self(rawValue: 1)
   /// ```tex
-  /// \texttt{dst} (x,y) =  \fork{\texttt{threshold}}{if \(\texttt{src}(x,y) > \texttt{thresh}\)}{\texttt{src}(x,y)}{otherwise}
+  /// \texttt{dst} (x,y) =  \begin{cases} \texttt{threshold} & \text{if \(\texttt{src}(x,y) > \texttt{thresh}\)}\\ \texttt{src}(x,y) & \text{otherwise} \end{cases}
   /// ```
   /// `THRESH_TRUNC`
   public static let trunc: Self = Self(rawValue: 2)
   /// ```tex
-  /// \texttt{dst} (x,y) =  \fork{\texttt{src}(x,y)}{if \(\texttt{src}(x,y) > \texttt{thresh}\)}{0}{otherwise}
+  /// \texttt{dst} (x,y) =  \begin{cases} \texttt{src}(x,y) & \text{if \(\texttt{src}(x,y) > \texttt{thresh}\)}\\ 0 & \text{otherwise} \end{cases}
   /// ```
   /// `THRESH_TOZERO`
   public static let tozero: Self = Self(rawValue: 3)
   /// ```tex
-  /// \texttt{dst} (x,y) =  \fork{0}{if \(\texttt{src}(x,y) > \texttt{thresh}\)}{\texttt{src}(x,y)}{otherwise}
+  /// \texttt{dst} (x,y) =  \begin{cases} 0 & \text{if \(\texttt{src}(x,y) > \texttt{thresh}\)}\\ \texttt{src}(x,y) & \text{otherwise} \end{cases}
   /// ```
   /// `THRESH_TOZERO_INV`
   public static let tozeroInv: Self = Self(rawValue: 4)

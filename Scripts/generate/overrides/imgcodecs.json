@@ -40,6 +40,7 @@
   "enums": {
     "cv.ImreadModes": "options",
     "cv.ImwriteFlags": "enum",
+    "cv.ImwriteJPEGSamplingFactorParams": "enum",
     "cv.ImwriteTiffCompressionFlags": "enum",
     "cv.ImwriteTiffPredictorFlags": "enum",
     "cv.ImwriteTiffResolutionUnitFlags": "enum",
@@ -48,8 +49,28 @@
     "cv.ImwritePNGFlags": "enum",
     "cv.ImwritePNGFilterFlags": "enum",
     "cv.ImwritePAMFlags": "enum",
+    "cv.ImwriteWEBPLosslessMode": "enum",
     "cv.ImwriteHDRCompressionFlags": "enum",
     "cv.ImwriteBMPCompressionFlags": "enum",
-    "cv.ImwriteGIFCompressionFlags": "enum"
+    "cv.ImwriteGIFCompressionFlags": "enum",
+    "cv.ImageMetadataType": "enum"
+  },
+  "prefixes": {
+    "cv.ImreadModes": ["IMREAD_"],
+    "cv.ImwriteFlags": ["IMWRITE_"],
+    "cv.ImwriteJPEGSamplingFactorParams": ["IMWRITE_JPEG_SAMPLING_FACTOR_"],
+    "cv.ImwriteTiffCompressionFlags": ["IMWRITE_TIFF_COMPRESSION_"],
+    "cv.ImwriteTiffPredictorFlags": ["IMWRITE_TIFF_PREDICTOR_"],
+    "cv.ImwriteTiffResolutionUnitFlags": ["IMWRITE_TIFF_RESOLUTION_UNIT_"],
+    "cv.ImwriteEXRTypeFlags": ["IMWRITE_EXR_TYPE_"],
+    "cv.ImwriteEXRCompressionFlags": ["IMWRITE_EXR_COMPRESSION_"],
+    "cv.ImwritePNGFlags": ["IMWRITE_PNG_STRATEGY_"],
+    "cv.ImwritePNGFilterFlags": ["IMWRITE_PNG_"],
+    "cv.ImwritePAMFlags": ["IMWRITE_PAM_FORMAT_"],
+    "cv.ImwriteWEBPLosslessMode": ["IMWRITE_WEBP_LOSSLESS_"],
+    "cv.ImwriteHDRCompressionFlags": ["IMWRITE_HDR_COMPRESSION_"],
+    "cv.ImwriteBMPCompressionFlags": ["IMWRITE_BMP_COMPRESSION_"],
+    "cv.ImwriteGIFCompressionFlags": ["IMWRITE_GIF_"],
+    "cv.ImageMetadataType": ["IMAGE_METADATA_"]
   }
 }

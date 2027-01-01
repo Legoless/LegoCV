@@ -104,8 +104,9 @@ extension CV.detail {
     }
 
     /// Blends and returns the final pano.
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::detail::Blender::blend`
+    /// - Parameter dst: Final pano. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+    /// - Parameter dstMask: Final pano mask. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func blend(into dst: inout Mat, dstMask: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -283,9 +284,9 @@ extension CV.detail {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      var _arg_arg1 = unsafe lcv_array()
-      try unsafe check(lcv_stitching_detail_ExposureCompensator_getMatGains(_instance, &_arg_arg1))
-      return try unsafe Mat.liftArray(_arg_arg1)
+      var _arg_gains = unsafe lcv_array()
+      try unsafe check(lcv_stitching_detail_ExposureCompensator_getMatGains(_instance, &_arg_gains))
+      return try unsafe Mat.liftArray(_arg_gains)
     }
 
     /// C++: `cv::detail::ExposureCompensator::setMatGains`

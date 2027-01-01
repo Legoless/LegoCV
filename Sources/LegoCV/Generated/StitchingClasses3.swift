@@ -201,8 +201,8 @@ internal import CLegoCV
     return (result: _other, pano: _out_pano)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Stitcher::composePanorama`
+  /// - Parameter pano: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func composePanorama(into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
@@ -235,8 +235,8 @@ internal import CLegoCV
   /// These functions try to compose the given images (or images stored internally from the other function
   ///   calls) into the final pano under the assumption that the image transformations were estimated
   ///   before.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Stitcher::composePanorama`
+  /// - Parameter pano: Final pano. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func composePanorama(_ images: [Mat], into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
@@ -258,8 +258,8 @@ internal import CLegoCV
     return (result: _other, pano: _out_pano)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Stitcher::stitch`
+  /// - Parameter pano: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func stitch(_ images: [Mat], into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
@@ -289,8 +289,8 @@ internal import CLegoCV
   }
 
   /// These functions try to stitch the given images.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Stitcher::stitch`
+  /// - Parameter pano: Final pano. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func stitch(_ images: [Mat], masks: [Mat], into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }

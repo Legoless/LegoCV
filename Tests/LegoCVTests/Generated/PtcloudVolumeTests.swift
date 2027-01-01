@@ -27,6 +27,7 @@ import Testing
 
   @Test func volumeGeometryCameraAndSamplingSettings() throws {
     let v = try settings()
+    try v.setVolumeResolution(paddedCameraRows(Mat(rows: 3, cols: 1, elements: [Int32(16), 12, 16])))
     try expect(v.getVolumePose(), matches: "Generated/ptcloud/volumeOrigin")
     try expect(v.getVolumeResolution(), matches: "Generated/ptcloud/volumeResolution")
     try expect(v.getVolumeStrides(), matches: "Generated/ptcloud/volumeStrides")

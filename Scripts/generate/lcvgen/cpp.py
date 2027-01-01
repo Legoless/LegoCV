@@ -155,6 +155,8 @@ def bridge(model, module):
             for field in value.fields:
                 require(field.type)
     lines += [f'#include "lcv_{name}.hpp"' for name in sorted(used - {module})]
+    if module == "ptcloud":
+        lines.append('#include "lcv_point_cloud.hpp"')
     lines += [""] + [f"#include <{h}>" for h in _includes(model, module)] + [""]
     if module == "core":
         major, minor, revision = model.headers.version
@@ -278,6 +280,12 @@ def _argument(p, declared, before, outputs):
         value = f"lcv::matOrEmpty({name})"
     else:
         value = _input(t, name)
+    if p.layout:
+        before.append(f"auto {local} = {value};")
+        before.append(f"if (!{local}.isContinuous()) {local} = {local}.clone();")
+        if p.layout == "triples":
+            before.append(f"if ({local}.cols == 1 && {local}.channels() == 3) {local} = {local}.reshape(3, 1);")
+        return local
     if t.kind in ("value", "list"):
         # Some setters receive a non-const reference even though it is an input.
         before.append(f"auto {local} = {value};")
@@ -324,7 +332,8 @@ def function(call):
         # layout would be replaced by an uninitialized buffer. Normalize valid vectors.
         for vector in ("arg_rvec->m", "arg_tvec->m"):
             before += [f"CV_Assert(({vector}.type() == CV_32F || {vector}.type() == CV_64F) &&"
-                       f" {vector}.checkVector(1) == 3);",
+                       f" {vector}.checkVector(1, -1, false) == 3);",
+                       f"if (!{vector}.isContinuous()) {vector} = {vector}.clone();",
                        f"{vector}.reshape(1, 3).convertTo({vector}, CV_64F);"]
     if call.requires_filesystem:
         # OpenCV's disabled file readers and writers can silently return success.
@@ -357,6 +366,10 @@ def function(call):
         # Only the scalar implementation indexes gains without bounds checks.
         before += ["if (auto *gain = dynamic_cast<cv::detail::GainCompensator *>(instance->object.get()))",
                    "  CV_Assert(size_t(arg_index) < gain->gains().size());"]
+    point_writer = source.name in ("cv.saveMesh", "cv.savePointCloud")
+    if point_writer:
+        before.append(f"lcv::PointCloudOutput value_filename({args[0]});")
+        args[0] = "value_filename.path()"
     if source.name == "cv.MatShape.erase":
         before.append("CV_Assert(arg_index >= 0 && arg_index < self.dims);")
         args = ["self.begin() + arg_index"]
@@ -367,6 +380,11 @@ def function(call):
         # OpenCV asserts that nidx.needed() == (K > 0), even for a fresh empty Mat.
         before.append("if (arg_K <= 0) arg_nidx->m.release();")
         args[4] = "(arg_K > 0 ? cv::_OutputArray(arg_nidx->m) : cv::_OutputArray())"
+    if source.name == "cv.warpFrame":
+        # With no image OpenCV leaves the image type at -1 but still creates a requested output.
+        before.append("const bool depthOnly = lcv::mat(arg_image).empty();")
+        before.append("if (depthOnly) arg_warpedImage->m.release();")
+        args[6] = "(depthOnly ? cv::noArray() : cv::_InputOutputArray(arg_warpedImage->m))"
     if source.name == "cv.dnn.Layer.finalize":
         # Without the explicit array view C++ picks a deprecated vector overload.
         args[0] = f"cv::_InputArray({args[0]})"
@@ -394,6 +412,11 @@ def function(call):
             outputs.append(("result", _output(call.result, "returned"), False))
     body = before
     body.append(expression + ";")
+    if point_writer:
+        counts = ["lcv::mat(arg_vertices).total()", "lcv::matOrEmpty(arg_normals).total()"]
+        if source.name == "cv.saveMesh":
+            counts += ["value_indices.size()", "lcv::matOrEmpty(arg_texCoords).total()"]
+        body.append(f"value_filename.commit({', '.join(counts)});")
     if call.empty_on_failure:
         body.append("if (!returned) {")
         body.extend(f"  arg_{p.name}->m.release();" for p in call.empty_on_failure)
@@ -454,7 +477,13 @@ def files(model):
     for module, calls in model.calls.items():
         yield f"Generated/lcv_{module}.hpp", bridge(model, module)
         start = f'#include "lcv_{module}.hpp"\n\n'
-        for i in range(0, max(1, len(calls)), 80):
+        # A second form of a call belongs in the same file and doesn't move later calls.
+        groups = []
+        for call in calls:
+            if not call.initial_guess:
+                groups.append([])
+            groups[-1].append(call)
+        for i in range(0, max(1, len(groups)), 80):
             contents = [start, definitions(model, module)] if i == 0 else [start]
-            contents.extend(function(c) for c in calls[i:i+80])
+            contents.extend(function(c) for group in groups[i:i+80] for c in group)
             yield f"Generated/lcv_{module}_{i//80 + 1}.cpp", "\n".join(contents)

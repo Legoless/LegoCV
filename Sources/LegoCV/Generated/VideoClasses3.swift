@@ -57,7 +57,7 @@ internal import CLegoCV
     return Int(_result)
   }
 
-  /// @copybrief getFixedPointIterations @see getFixedPointIterations
+  /// Number of outer (fixed-point) iterations in the minimization procedure. See also: getFixedPointIterations
   ///
   /// C++: `cv::VariationalRefinement::setFixedPointIterations`
   public func setFixedPointIterations(_ val: Int) throws(OpenCVError) {
@@ -83,7 +83,7 @@ internal import CLegoCV
     return Int(_result)
   }
 
-  /// @copybrief getSorIterations @see getSorIterations
+  /// Number of inner successive over-relaxation (SOR) iterations in the minimization procedure to solve the respective linear system. See also: getSorIterations
   ///
   /// C++: `cv::VariationalRefinement::setSorIterations`
   public func setSorIterations(_ val: Int) throws(OpenCVError) {
@@ -108,7 +108,7 @@ internal import CLegoCV
     return _result
   }
 
-  /// @copybrief getOmega @see getOmega
+  /// Relaxation factor in SOR See also: getOmega
   ///
   /// C++: `cv::VariationalRefinement::setOmega`
   public func setOmega(_ val: Float) throws(OpenCVError) {
@@ -132,7 +132,7 @@ internal import CLegoCV
     return _result
   }
 
-  /// @copybrief getAlpha @see getAlpha
+  /// Weight of the smoothness term See also: getAlpha
   ///
   /// C++: `cv::VariationalRefinement::setAlpha`
   public func setAlpha(_ val: Float) throws(OpenCVError) {
@@ -156,7 +156,7 @@ internal import CLegoCV
     return _result
   }
 
-  /// @copybrief getDelta @see getDelta
+  /// Weight of the color constancy term See also: getDelta
   ///
   /// C++: `cv::VariationalRefinement::setDelta`
   public func setDelta(_ val: Float) throws(OpenCVError) {
@@ -180,7 +180,7 @@ internal import CLegoCV
     return _result
   }
 
-  /// @copybrief getGamma @see getGamma
+  /// Weight of the gradient constancy term See also: getGamma
   ///
   /// C++: `cv::VariationalRefinement::setGamma`
   public func setGamma(_ val: Float) throws(OpenCVError) {
@@ -204,7 +204,7 @@ internal import CLegoCV
     return _result
   }
 
-  /// @copybrief getEpsilon @see getEpsilon
+  /// Norm value shift for robust penalizer See also: getEpsilon
   ///
   /// C++: `cv::VariationalRefinement::setEpsilon`
   public func setEpsilon(_ val: Float) throws(OpenCVError) {
@@ -254,7 +254,7 @@ internal import CLegoCV
     return Int(_result)
   }
 
-  /// @copybrief getFinestScale @see getFinestScale
+  /// Finest level of the Gaussian pyramid on which the flow is computed (zero level corresponds to the original image resolution). The final flow is obtained by bilinear upscaling. See also: getFinestScale
   ///
   /// C++: `cv::DISOpticalFlow::setFinestScale`
   public func setFinestScale(_ val: Int) throws(OpenCVError) {
@@ -306,7 +306,7 @@ internal import CLegoCV
     return Int(_result)
   }
 
-  /// @copybrief getPatchSize @see getPatchSize
+  /// Size of an image patch for matching (in pixels). Normally, default 8x8 patches work well enough in most cases. See also: getPatchSize
   ///
   /// C++: `cv::DISOpticalFlow::setPatchSize`
   public func setPatchSize(_ val: Int) throws(OpenCVError) {
@@ -332,7 +332,7 @@ internal import CLegoCV
     return Int(_result)
   }
 
-  /// @copybrief getPatchStride @see getPatchStride
+  /// Stride between neighbor patches. Must be less than patch size. Lower values correspond to higher flow quality. See also: getPatchStride
   ///
   /// C++: `cv::DISOpticalFlow::setPatchStride`
   public func setPatchStride(_ val: Int) throws(OpenCVError) {
@@ -358,7 +358,7 @@ internal import CLegoCV
     return Int(_result)
   }
 
-  /// @copybrief getGradientDescentIterations @see getGradientDescentIterations
+  /// Maximum number of gradient descent iterations in the patch inverse search stage. Higher values may improve quality in some cases. See also: getGradientDescentIterations
   ///
   /// C++: `cv::DISOpticalFlow::setGradientDescentIterations`
   public func setGradientDescentIterations(_ val: Int) throws(OpenCVError) {
@@ -385,7 +385,7 @@ internal import CLegoCV
     return Int(_result)
   }
 
-  /// @copybrief getGradientDescentIterations @see getGradientDescentIterations
+  /// Maximum number of gradient descent iterations in the patch inverse search stage. Higher values may improve quality in some cases. See also: getGradientDescentIterations
   ///
   /// C++: `cv::DISOpticalFlow::setVariationalRefinementIterations`
   public func setVariationalRefinementIterations(_ val: Int) throws(OpenCVError) {
@@ -410,7 +410,7 @@ internal import CLegoCV
     return _result
   }
 
-  /// @copybrief getVariationalRefinementAlpha @see getVariationalRefinementAlpha
+  /// Weight of the smoothness term See also: getVariationalRefinementAlpha
   ///
   /// C++: `cv::DISOpticalFlow::setVariationalRefinementAlpha`
   public func setVariationalRefinementAlpha(_ val: Float) throws(OpenCVError) {
@@ -434,7 +434,7 @@ internal import CLegoCV
     return _result
   }
 
-  /// @copybrief getVariationalRefinementDelta @see getVariationalRefinementDelta
+  /// Weight of the color constancy term See also: getVariationalRefinementDelta
   ///
   /// C++: `cv::DISOpticalFlow::setVariationalRefinementDelta`
   public func setVariationalRefinementDelta(_ val: Float) throws(OpenCVError) {
@@ -458,7 +458,7 @@ internal import CLegoCV
     return _result
   }
 
-  /// @copybrief getVariationalRefinementGamma @see getVariationalRefinementGamma
+  /// Weight of the gradient constancy term See also: getVariationalRefinementGamma
   ///
   /// C++: `cv::DISOpticalFlow::setVariationalRefinementGamma`
   public func setVariationalRefinementGamma(_ val: Float) throws(OpenCVError) {
@@ -482,7 +482,7 @@ internal import CLegoCV
     return _result
   }
 
-  /// @copybrief getVariationalRefinementEpsilon @see getVariationalRefinementEpsilon
+  /// Norm value shift for robust penalizer See also: getVariationalRefinementEpsilon
   ///
   /// C++: `cv::DISOpticalFlow::setVariationalRefinementEpsilon`
   public func setVariationalRefinementEpsilon(_ val: Float) throws(OpenCVError) {
@@ -509,7 +509,7 @@ internal import CLegoCV
     return _result
   }
 
-  /// @copybrief getUseMeanNormalization @see getUseMeanNormalization
+  /// Whether to use mean-normalization of patches when computing patch distance. It is turned on by default as it typically provides a noticeable quality boost because of increased robustness to illumination variations. Turn it off if you are certain that your sequence doesn't contain any changes in illumination. See also: getUseMeanNormalization
   ///
   /// C++: `cv::DISOpticalFlow::setUseMeanNormalization`
   public func setUseMeanNormalization(_ val: Bool) throws(OpenCVError) {
@@ -536,7 +536,7 @@ internal import CLegoCV
     return _result
   }
 
-  /// @copybrief getUseSpatialPropagation @see getUseSpatialPropagation
+  /// Whether to use spatial propagation of good optical flow vectors. This option is turned on by default, as it tends to work better on average and can sometimes help recover from major errors introduced by the coarse-to-fine scheme employed by the DIS optical flow algorithm. Turning this option off can make the output flow field a bit smoother, however. See also: getUseSpatialPropagation
   ///
   /// C++: `cv::DISOpticalFlow::setUseSpatialPropagation`
   public func setUseSpatialPropagation(_ val: Bool) throws(OpenCVError) {

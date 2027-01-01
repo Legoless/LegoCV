@@ -69,37 +69,18 @@ internal import CLegoCV
 /// OBSENSOR stream generator
 ///
 /// C++: `cv::VideoCaptureOBSensorGenerators`
-@nonexhaustive public enum VideoCaptureOBSensorGenerators: OpenCVEnum, Bridged {
+public struct VideoCaptureOBSensorGenerators: OpenCVOptions, Bridged {
+  public let rawValue: Int
+  public init(rawValue: Int) { self.rawValue = rawValue }
+
   /// `CAP_OBSENSOR_DEPTH_GENERATOR`
-  case depthGenerator
+  public static let depthGenerator: Self = Self(rawValue: 536870912)
   /// `CAP_OBSENSOR_IMAGE_GENERATOR`
-  case imageGenerator
+  public static let imageGenerator: Self = Self(rawValue: 268435456)
   /// `CAP_OBSENSOR_IR_GENERATOR`
-  case irGenerator
+  public static let irGenerator: Self = Self(rawValue: 134217728)
   /// `CAP_OBSENSOR_GENERATORS_MASK`
-  case generatorsMask
-  /// A raw value not named by these headers.
-  case other(Int)
-
-  public init(rawValue: Int) {
-    switch rawValue {
-    case 536870912: self = .depthGenerator
-    case 268435456: self = .imageGenerator
-    case 134217728: self = .irGenerator
-    case 939524096: self = .generatorsMask
-    default: self = .other(rawValue)
-    }
-  }
-
-  public var rawValue: Int {
-    switch self {
-    case .depthGenerator: 536870912
-    case .imageGenerator: 268435456
-    case .irGenerator: 134217728
-    case .generatorsMask: 939524096
-    case .other(let value): value
-    }
-  }
+  public static let generatorsMask: Self = Self(rawValue: 939524096)
 }
 
 /// OBSENSOR properties

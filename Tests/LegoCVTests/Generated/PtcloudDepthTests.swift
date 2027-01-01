@@ -39,6 +39,37 @@ func expectDepth(
     try expect(warped.warpedMask, matches: "Generated/ptcloud/warpedMask")
   }
 
+  @Test func depthOnlyWarpReturnsNoColorImage() throws {
+    let depth = try input("scaled"), k = try input("depthK"), motion = try input("motion")
+    let fresh = try CV.warpFrame(depth, image: Mat(), rt: motion, cameraMatrix: k)
+    var warped = Mat(), color = try input("depthImage"), mask = Mat()
+    try CV.warpFrame(depth, image: Mat(), mask: Mat(), rt: motion, cameraMatrix: k,
+                     into: &warped, warpedImage: &color, warpedMask: &mask)
+    for (z, image, valid) in [(fresh.warpedDepth, fresh.warpedImage, fresh.warpedMask), (warped, color, mask)] {
+      #expect(image.isEmpty)
+      // The projection stores its z-buffer in Float before converting back to Double.
+      try expectDepth(z, "depthOnlyWarp", tolerance: 5e-7)
+      try expect(valid, matches: "Generated/ptcloud/depthOnlyMask")
+    }
+  }
+
+  @Test func sparseCoordinatesCanHavePaddedRows() throws {
+    let points = try paddedCameraRows(input("samples").reshaped(to: [2, 2]))
+    let depth = try input("depth"), k = try input("depthK")
+    // The projected coordinates are products of single-precision camera rays and depth.
+    try expectDepth(CV.depthTo3dSparse(depth, inK: k, inPoints: points), "sparseGrid", tolerance: 5e-7)
+    let outside = try Mat(rows: 2, cols: 1, channels: 2, elements: [Float(0), 0, 4, 8])
+    let padded = try paddedCameraRows(outside)
+    #expect(throws: OpenCVError.self) { try CV.depthTo3dSparse(depth, inK: k, inPoints: padded) }
+  }
+
+  @Test func sparseBoundsUseTheCoordinatePrecisionOfTheNativeSampler() throws {
+    let depth = try paddedCameraRows(input("depth"))
+    // This rounds up to width in Float, the type OpenCV uses before indexing.
+    let edge = try Mat(rows: 1, cols: 1, channels: 2, elements: [Double(depth.cols).nextDown, 0])
+    #expect(throws: OpenCVError.self) { try CV.depthTo3dSparse(depth, inK: input("depthK"), inPoints: edge) }
+  }
+
   @Test func cachedNormalsAndTwoPlanes() throws {
     let computer = try RgbdNormals.create(4, cols: 6, depth: .float32, K: input("otherK"),
                                           diffThreshold: 25, method: .crossProduct)
@@ -52,6 +83,10 @@ func expectDepth(
     let normals = try computer.apply(input("dense"))
     // Cross products and vector normalization use Float. Border pixels have no forward neighbor.
     try expectDepth(normals, "surfaceNormals", tolerance: 2e-6)
+    #expect(normals.channels == 4)
+    #expect(throws: OpenCVError.self) {
+      try computer.apply(Mat(rows: 8, cols: 10, depth: .float32, channels: 3))
+    }
     var reused = try Mat(rows: 8, cols: 10, channels: 4, elements: [Float](repeating: 77, count: 320))
     try computer.apply(input("dense"), into: &reused)
     try expectDepth(reused, "surfaceNormals", tolerance: 2e-6)

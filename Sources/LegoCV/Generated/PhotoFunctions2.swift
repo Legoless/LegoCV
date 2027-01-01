@@ -19,8 +19,8 @@ extension CV {
   /// - Parameters:
   ///   - src: Input 8-bit 3-channel image.
   ///   - flags: Edge preserving filters: cv::RECURS_FILTER or cv::NORMCONV_FILTER
-  ///   - sigmaS: %Range between 0 to 200.
-  ///   - sigmaR: %Range between 0 to 1.
+  ///   - sigmaS: Range between 0 to 200.
+  ///   - sigmaR: Range between 0 to 1.
   /// - Returns: Output 8-bit 3-channel image.
   public static func edgePreservingFilter(
     _ src: Mat,
@@ -35,8 +35,8 @@ extension CV {
 
   /// Filtering is the fundamental operation in image and video processing. Edge-preserving smoothing
   /// filters are used in many different applications (EM11) .
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::edgePreservingFilter`
+  /// - Parameter dst: Output 8-bit 3-channel image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func edgePreservingFilter(
     _ src: Mat,
     flags: EdgePreservingFilter = .recursive,
@@ -60,8 +60,8 @@ extension CV {
   ///
   /// - Parameters:
   ///   - src: Input 8-bit 3-channel image.
-  ///   - sigmaS: %Range between 0 to 200.
-  ///   - sigmaR: %Range between 0 to 1.
+  ///   - sigmaS: Range between 0 to 200.
+  ///   - sigmaR: Range between 0 to 1.
   /// - Returns: Output image with the same size and type as src.
   public static func detailEnhance(_ src: Mat, sigmaS: Float = 10, sigmaR: Float = 0.15) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
@@ -70,8 +70,8 @@ extension CV {
   }
 
   /// This filter enhances the details of a particular image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::detailEnhance`
+  /// - Parameter dst: Output image with the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func detailEnhance(
     _ src: Mat,
     sigmaS: Float = 10,
@@ -93,9 +93,9 @@ extension CV {
   ///
   /// - Parameters:
   ///   - src: Input 8-bit 3-channel image.
-  ///   - sigmaS: %Range between 0 to 200.
-  ///   - sigmaR: %Range between 0 to 1.
-  ///   - shadeFactor: %Range between 0 to 0.1.
+  ///   - sigmaS: Range between 0 to 200.
+  ///   - sigmaR: Range between 0 to 1.
+  ///   - shadeFactor: Range between 0 to 0.1.
   /// - Returns: `dst1`: Output 8-bit 1-channel image. `dst2`: Output image with the same size and type as src.
   public static func pencilSketch(
     _ src: Mat,
@@ -110,8 +110,9 @@ extension CV {
   }
 
   /// Pencil-like non-photorealistic line drawing
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::pencilSketch`
+  /// - Parameter dst1: Output 8-bit 1-channel image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dst2: Output image with the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func pencilSketch(
     _ src: Mat,
     sigmaS: Float = 60,
@@ -139,8 +140,8 @@ extension CV {
   ///
   /// - Parameters:
   ///   - src: Input 8-bit 3-channel image.
-  ///   - sigmaS: %Range between 0 to 200.
-  ///   - sigmaR: %Range between 0 to 1.
+  ///   - sigmaS: Range between 0 to 200.
+  ///   - sigmaR: Range between 0 to 1.
   /// - Returns: Output image with the same size and type as src.
   public static func stylization(_ src: Mat, sigmaS: Float = 60, sigmaR: Float = 0.45) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
@@ -151,8 +152,8 @@ extension CV {
   /// Stylization aims to produce digital imagery with a wide variety of effects not focused on
   /// photorealism. Edge-aware filters are ideal for stylization, as they can abstract regions of low
   /// contrast while preserving, or enhancing, high-contrast features.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::stylization`
+  /// - Parameter dst: Output image with the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func stylization(
     _ src: Mat,
     sigmaS: Float = 60,
@@ -209,8 +210,8 @@ extension CV {
   }
 
   /// Corrects lateral chromatic aberration in an image using polynomial distortion model.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::correctChromaticAberration`
+  /// - Parameter outputImage: Corrected BGR image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func correctChromaticAberration(
     _ inputImage: Mat,
     coefficients: Mat,
@@ -260,8 +261,8 @@ extension CV {
   }
 
   /// Load chromatic-aberration calibration parameters from opened FileStorage.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::loadChromaticAberrationParams`
+  /// - Parameter coeffMat: Output 4xN coefficient matrix (CV_32F). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func loadChromaticAberrationParams(
     _ node: FileNode,
     into coeffMat: inout Mat

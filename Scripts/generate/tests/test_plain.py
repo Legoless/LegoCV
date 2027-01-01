@@ -187,8 +187,9 @@ class PlainTests(unittest.TestCase):
             expected = [self.swift_key(call, name.removeprefix("arg_")) for _, name in call.prototype]
             plain_names = [key(n) for n, _, _ in function.parameters]
             with self.subTest(function.c_name):
+                self.assertEqual(len(given), len(expected))
                 self.assertEqual([g.removeprefix("arg") if g not in plain_names else g for g in given],
-                                 ["nil" if g == "nil" else e for g, e in zip(given, expected, strict=True)])
+                                 ["nil" if g == "nil" else e for g, e in zip(given, expected)])
             names = {n for n, _, _ in function.parameters}
             for local, value in re.findall(r"(?:let|var) _arg_(\w+) = (.*)", function.body) + \
                     [(b, a) for a, b in re.findall(r"try (\w+)\S* \{ _arg_(\w+) throws", function.body)]:

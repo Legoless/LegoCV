@@ -9,6 +9,7 @@
     "cv.LocalOptimMethod.LOCAL_OPTIM_INNER_AND_ITER_LO": "innerAndIterative",
     "cv.LocalOptimMethod.LOCAL_OPTIM_GC": "graphCut"
   },
+  "parameter_names": {"cv.solvePnPRefineVVS": {"VVSlambda": "vvsLambda"}},
   "exclude": {
     "cv.SolvePnPMethod.SOLVEPNP_MAX_COUNT": "counts the solvePnP methods and cannot select a solver"
   },
@@ -25,14 +26,61 @@
     "cv.initInverseRectificationMap": ["map2"]
   },
   "// fisheye map": "OpenCV accepts CV_8U (type zero) and allocates both maps, but its loop only writes these two formats.",
-  "// polygon": "The native hull uses Point2f. Require enough finite pairs before the polygon solver compares and intersects its supporting lines.",
+  "// contours": "These contour readers require a continuous point vector, directly or through convexHull or moments. The polygon solver also needs enough finite Point2f pairs.",
+  "// fits": "Transform and consensus solvers check packed point vectors. The visible-solution filter reads the mask through a flat pointer.",
+  "// triangulation": "The two-channel point-column path increments by two scalars, ignoring the distance between rows.",
+  "// pose layout": "PnP and P3P check for packed point vectors. Pinhole projection and undistortion can misinterpret a padded coordinate matrix as a transposed point list.",
+  "// fisheye vectors": "Fisheye readers index point, pose and distortion vectors through flat pointers. Both pose solvers undistort their inputs before invoking pinhole PnP.",
+  "mat_layouts": {
+    "cv.approxPolyDP": {"curve": "contiguous"},
+    "cv.approxPolyN": {"curve": "contiguous"},
+    "cv.minAreaRect": {"points": "contiguous"},
+    "cv.minEnclosingCircle": {"points": "contiguous"},
+    "cv.minEnclosingTriangle": {"points": "contiguous"},
+    "cv.minEnclosingConvexPolygon": {"points": "contiguous"},
+    "cv.moments": {"array": "contiguous"},
+    "cv.matchShapes": {"contour1": "contiguous", "contour2": "contiguous"},
+    "cv.convexHull": {"points": "contiguous"},
+    "cv.convexityDefects": {"contour": "contiguous", "convexhull": "contiguous"},
+    "cv.isContourConvex": {"contour": "contiguous"},
+    "cv.intersectConvexConvex": {"p1": "contiguous", "p2": "contiguous"},
+    "cv.fitEllipse": {"points": "contiguous"},
+    "cv.fitEllipseAMS": {"points": "contiguous"},
+    "cv.fitEllipseDirect": {"points": "contiguous"},
+    "cv.getClosestEllipsePoints": {"points": "contiguous"},
+    "cv.pointPolygonTest": {"contour": "contiguous"},
+    "cv.arcLength": {"curve": "contiguous"},
+    "cv.contourArea": {"contour": "contiguous"},
+    "cv.boundingRect": {"array": "contiguous"},
+    "cv.getPerspectiveTransform": {"src": "contiguous", "dst": "contiguous"},
+    "cv.getAffineTransform": {"src": "contiguous", "dst": "contiguous"},
+    "cv.estimateAffine2D": {"from": "contiguous", "to": "contiguous", "pts1": "contiguous", "pts2": "contiguous"},
+    "cv.estimateAffinePartial2D": {"from": "contiguous", "to": "contiguous"},
+    "cv.estimateAffine3D": {"src": "contiguous", "dst": "contiguous"},
+    "cv.estimateTranslation2D": {"from": "contiguous", "to": "contiguous"},
+    "cv.estimateTranslation3D": {"src": "contiguous", "dst": "contiguous"},
+    "cv.filterHomographyDecompByVisibleRefpoints": {"pointsMask": "contiguous"},
+    "cv.triangulatePoints": {"projPoints1": "contiguous", "projPoints2": "contiguous"},
+    "cv.projectPoints": {"objectPoints": "contiguous"},
+    "cv.undistortPoints": {"src": "contiguous"},
+    "cv.undistortImagePoints": {"src": "contiguous"},
+    "cv.solveP3P": {"objectPoints": "contiguous", "imagePoints": "contiguous"},
+    "cv.solvePnP": {"objectPoints": "contiguous", "imagePoints": "contiguous"},
+    "cv.solvePnPGeneric": {"objectPoints": "contiguous", "imagePoints": "contiguous"},
+    "cv.fisheye.projectPoints": {"objectPoints": "contiguous", "rvec": "contiguous", "tvec": "contiguous", "D": "contiguous"},
+    "cv.fisheye.undistortPoints": {"distorted": "contiguous", "D": "contiguous"},
+    "cv.fisheye.distortPoints": {"undistorted": "contiguous", "K": "contiguous", "D": "contiguous"},
+    "cv.fisheye.estimateNewCameraMatrixForUndistortRectify": {"D": "contiguous"},
+    "cv.fisheye.solvePnP": {"objectPoints": "contiguous", "imagePoints": "contiguous", "distCoeffs": "contiguous"},
+    "cv.fisheye.solvePnPRansac": {"objectPoints": "contiguous", "imagePoints": "contiguous", "distCoeffs": "contiguous"}
+  },
   "checks": {
     "cv.fisheye.initUndistortRectifyMap": [
       "lcv::type(arg_m1type) == CV_16SC2 || lcv::type(arg_m1type) == CV_32FC1"
     ],
     "cv.minEnclosingConvexPolygon": [
-      "arg_k >= 3 && lcv::mat(arg_points).checkVector(2, CV_32F) >= arg_k",
-      "cv::checkRange(lcv::mat(arg_points))"
+      "arg_k >= 3 && value_points.checkVector(2, CV_32F) >= arg_k",
+      "cv::checkRange(value_points)"
     ]
   },
   "// rename": "The similarity fit returns a scale, not the RANSAC inlier mask. Both overloads accept just src and dst.",
@@ -51,6 +99,13 @@
     "cv.fisheye.solvePnP": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"]},
     "cv.fisheye.solvePnPRansac": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"], "empty_on_failure": true}
   },
+  "// guesses": "The iterative generic solver takes shallow headers of both InputArrays and writes its refined pose through them. Only the returned vectors should change.",
+  "mat_inputs": {
+    "cv.solvePnPGeneric(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, vector_Mat rvecs, vector_Mat tvecs, bool useExtrinsicGuess, int flags, Mat rvec, Mat tvec, Mat reprojectionError)": {
+      "objectPoints": "borrow", "imagePoints": "borrow", "cameraMatrix": "borrow", "distCoeffs": "borrow",
+      "rvec": "clone", "tvec": "clone"
+    }
+  },
   "// field_defaults": "C++ leaves the fields uninitialised, so Swift asks for them.",
   "field_defaults": {"cv.MSTEdge": {"*": null}},
   "returns": {
@@ -68,5 +123,38 @@
     "NEXT_AROUND_ORG": "EdgeType",
     "LMEDS": "RobustEstimationMethod",
     "FM_7POINT": "FundamentalMatMethod"
+  },
+  "enums": {
+    "cv.RectanglesIntersectTypes": "enum",
+    "cv.DistanceTypes": "enum",
+    "cv.Subdiv2D.PointLocation": "enum",
+    "cv.Subdiv2D.EdgeType": "enum",
+    "cv.RobustEstimationMethod": "enum",
+    "cv.SolvePnPMethod": "enum",
+    "cv.FundamentalMatMethod": "enum",
+    "cv.SamplingMethod": "enum",
+    "cv.LocalOptimMethod": "enum",
+    "cv.ScoreMethod": "enum",
+    "cv.NeighborSearchMethod": "enum",
+    "cv.PolishingMethod": "enum",
+    "cv.MatrixType": "enum",
+    "cv.VariableType": "enum",
+    "cv.MSTAlgorithm": "enum",
+    "cv.SacMethod": "enum",
+    "cv.SacModelType": "enum"
+  },
+  "prefixes": {
+    "cv.RectanglesIntersectTypes": ["INTERSECT_"],
+    "cv.DistanceTypes": ["DIST_"],
+    "cv.Subdiv2D.PointLocation": ["PTLOC_"],
+    "cv.SolvePnPMethod": ["SOLVEPNP_"],
+    "cv.FundamentalMatMethod": ["FM_"],
+    "cv.SamplingMethod": ["SAMPLING_"],
+    "cv.LocalOptimMethod": ["LOCAL_OPTIM_"],
+    "cv.ScoreMethod": ["SCORE_METHOD_"],
+    "cv.NeighborSearchMethod": ["NEIGH_"],
+    "cv.MSTAlgorithm": ["MST_"],
+    "cv.SacMethod": ["SAC_"],
+    "cv.SacModelType": ["SAC_MODEL_"]
   }
 }

@@ -142,7 +142,10 @@ void geometry2D(Fixtures &f) {
   numbers(f, "geometry/enums", {double(cv::MatrixType::SPARSE), double(cv::VariableType::SE3),
                                 double(cv::MST_KRUSKAL), double(cv::SAC_METHOD_RANSAC), double(cv::SAC_MODEL_SPHERE),
                                 double(cv::DIST_HUBER), double(cv::Subdiv2D::NEXT_AROUND_LEFT),
-                                double(cv::RANSAC), double(cv::SOLVEPNP_EPNP), double(cv::FM_8POINT)});
+                                double(cv::RANSAC), double(cv::SOLVEPNP_EPNP), double(cv::FM_8POINT),
+                                double(cv::USAC_DEFAULT), double(cv::USAC_PARALLEL), double(cv::USAC_FM_8PTS),
+                                double(cv::USAC_FAST), double(cv::USAC_ACCURATE), double(cv::USAC_PROSAC),
+                                double(cv::USAC_MAGSAC)});
   numbers(f, "geometry/optimization", {double(cv::NONE_POLISHER), double(cv::LSQ_POLISHER),
                                        double(cv::MAGSAC), double(cv::COV_POLISHER),
                                        double(cv::LOCAL_OPTIM_NULL), double(cv::LOCAL_OPTIM_INNER_LO),

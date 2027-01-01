@@ -336,7 +336,8 @@ def _body(call, inputs):
         if t.is_mat:
             args.append(arg)
             if p.mode == "IO":
-                mutable.append((name + ".withMutableHandle", arg, False))
+                handle = ".withUpdatedHandle" if p.unwritten == "updates" else ".withMutableHandle"
+                mutable.append((name + handle, arg, False))
             continue
         if p.mode == "O":
             before.append(f"var {arg} = {_zero(t)}")
@@ -423,27 +424,35 @@ def functions(call):
     optional = any(p.mode == "IO" and p.nullable for p in call.inputs)
     cpp = call.source.name.replace(".", "::")
     names = {p.name: a.name for p, a in zip(call.params, call.source.arguments)}
+    corrections = (call.api_note or {}).get("parameters")
     for omit in ([True, False] if optional else [False]):
         inputs = _inputs(call, omit)
         for into in ([False, True] if call.mats else [False]):
             provided = [(names[p.name], p.swift) for p in inputs]
-            if into:
-                provided += [(names.get(p.name, p.swift), p.swift) for p in call.mats]
             outputs = [(names[p.name], p.swift) for p in call.outputs if not (into and p.type.is_mat)]
             label_ = "result" if call.result and not (into and call.result.is_mat) else None
             if into or call.variant:
                 comment = docs.brief(call.source.doc)
-                if call.initial_guess:
+                supplied = call.initial_guess and call.source.name == "cv.Feature2D.detectAndCompute"
+                if supplied:
+                    comment = ["Computes descriptors for the supplied keypoints."]
+                elif call.initial_guess:
                     initial = ", ".join(f"`{p.swift}`" for p in inputs if p.mode == "IO")
                     comment.append(f"Uses {initial} as the initial estimate and replaces them with the solution.")
-                if into:
-                    if not call.empty_on_failure:
-                        comment += ["Reuses the destination's pixels when they are exclusive and the shape and type fit."]
-                    comment += _unwritten(call)
+                if call.api_note:
+                    comment.append(call.api_note["text"])
                 comment.append(f"C++: `{cpp}`")
+                if supplied:
+                    comment.append("- Parameter keypoints: OpenCV updates this list to match the descriptor rows.")
+                if into:
+                    comment += _unwritten(call)
+                    comment += [docs.destination(call.source.doc, names.get(p.name, p.name), p.swift,
+                                                 p.unwritten == "zeroed", corrections) for p in call.mats]
             else:
-                comment = docs.function(call.source.doc, provided, outputs, label_, cpp,
-                                        _unwritten(call, returned=True))
+                notes = _unwritten(call, returned=True)
+                if call.api_note:
+                    notes.append(call.api_note["text"])
+                comment = docs.function(call.source.doc, provided, outputs, label_, cpp, notes, corrections)
             if call.requires_filesystem:
                 comment += ["", "- Throws: `OpenCVError` with `stsNotImplemented` when OpenCV has no filesystem support."]
             lines = [docs.comment(comment, 0).rstrip()]
@@ -461,7 +470,8 @@ def functions(call):
 def _chunks(prefix, parts, limit=900):
     chunks, chunk, size = [], [], 0
     for part in parts:
-        lines = part.count("\n")
+        # Count each list of destinations once so documenting a second output doesn't move later calls.
+        lines = part.count("\n") - len(re.findall(r"/// - Parameter .*\n(?= */// - Parameter )", part))
         if chunk and size + lines > limit:
             chunks.append(chunk)
             chunk, size = [], 0
@@ -495,7 +505,8 @@ def files(model):
                 subclasses = [c for c in model.classes.values() if cls in _bases(c)]
                 declared = _class(cls, [functions(c) for c in cls.functions], subclasses)
                 classes.append(_access(model, cls.source.name, declared))
-        yield from _chunks(name + "Classes", classes)
+        # Leave room for the second detectAndCompute overload without moving MSER to a different file.
+        yield from _chunks(name + "Classes", classes, limit=925 if module == "features" else 900)
         free = defaultdict(list)
         for call in calls:
             if isinstance(call.owner, ValueInfo) and call.constructor:

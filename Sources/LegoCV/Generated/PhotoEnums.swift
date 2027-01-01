@@ -47,11 +47,11 @@ extension CV.ccm {
   ///
   /// C++: `cv::ccm::InitialMethodType`
   @nonexhaustive public enum InitialMethodType: OpenCVEnum, Bridged {
-    /// The white balance method. The initial value is:\n
+    /// The white balance method. The initial value is:
     /// `INITIAL_METHOD_WHITE_BALANCE`
     case whiteBalance
-    /// `M_{CCM}= \begin{bmatrix} k_R & 0 & 0\\ 0 & k_G & 0\\ 0 & 0 & k_B\\ \end{bmatrix}`\n
-    /// where\n
+    /// `M_{CCM}= \begin{bmatrix} k_R & 0 & 0\\ 0 & k_G & 0\\ 0 & 0 & k_B\\ \end{bmatrix}` \
+    /// where \
     /// `k_R=mean(R_{li}')/mean(R_{li})\\ k_G=mean(G_{li}')/mean(G_{li})\\ k_B=mean(B_{li}')/mean(B_{li})`
     /// The least square method is an optimal solution under the linear RGB distance function
     /// `INITIAL_METHOD_LEAST_SQUARE`

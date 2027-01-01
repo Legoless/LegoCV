@@ -175,9 +175,7 @@ lcv_status lcv_ptcloud_registerDepth(const lcv_mat *arg_unregisteredCameraMatrix
 lcv_status lcv_ptcloud_depthTo3dSparse(const lcv_mat *arg_depth, const lcv_mat *arg_in_K, const lcv_mat *arg_in_points, lcv_mat *arg_points3d) noexcept {
   return lcv::guard([&] {
     CV_Assert(lcv::mat(arg_in_K).size() == cv::Size(3, 3) && lcv::mat(arg_depth).channels() == 1);
-    CV_Assert(lcv::mat(arg_in_points).channels() == 2 && !lcv::mat(arg_in_points).empty());
-    CV_Assert(cv::checkRange(lcv::mat(arg_in_points).reshape(1, (int)lcv::mat(arg_in_points).total()).col(0), true, nullptr, 0, lcv::mat(arg_depth).cols));
-    CV_Assert(cv::checkRange(lcv::mat(arg_in_points).reshape(1, (int)lcv::mat(arg_in_points).total()).col(1), true, nullptr, 0, lcv::mat(arg_depth).rows));
+    CV_Assert(lcv::sparseCoordinatesFit(lcv::mat(arg_in_points), lcv::mat(arg_depth)));
     cv::depthTo3dSparse(lcv::mat(arg_depth), lcv::mat(arg_in_K), lcv::mat(arg_in_points), arg_points3d->m);
   });
 }
@@ -197,7 +195,9 @@ lcv_status lcv_ptcloud_rescaleDepth(const lcv_mat *arg_in, int32_t arg_type, lcv
 
 lcv_status lcv_ptcloud_warpFrame(const lcv_mat *arg_depth, const lcv_mat *arg_image, const lcv_mat *arg_mask, const lcv_mat *arg_Rt, const lcv_mat *arg_cameraMatrix, lcv_mat *arg_warpedDepth, lcv_mat *arg_warpedImage, lcv_mat *arg_warpedMask) noexcept {
   return lcv::guard([&] {
-    cv::warpFrame(lcv::mat(arg_depth), lcv::mat(arg_image), lcv::mat(arg_mask), lcv::mat(arg_Rt), lcv::mat(arg_cameraMatrix), arg_warpedDepth->m, arg_warpedImage->m, arg_warpedMask->m);
+    const bool depthOnly = lcv::mat(arg_image).empty();
+    if (depthOnly) arg_warpedImage->m.release();
+    cv::warpFrame(lcv::mat(arg_depth), lcv::mat(arg_image), lcv::matOrEmpty(arg_mask), lcv::mat(arg_Rt), lcv::mat(arg_cameraMatrix), arg_warpedDepth->m, (depthOnly ? cv::noArray() : cv::_InputOutputArray(arg_warpedImage->m)), arg_warpedMask->m);
   });
 }
 

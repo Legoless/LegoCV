@@ -16,13 +16,13 @@ internal import CLegoCV
 /// Here is how the class can be used:
 ///
 /// Note:
-/// -   (C++) A basic sample on using the %VideoCapture interface can be found at
+/// -   (C++) A basic sample on using the VideoCapture interface can be found at
 ///   `OPENCV_SOURCE_CODE/samples/cpp/videocapture_combined.cpp`
-/// -   (Python) A basic sample on using the %VideoCapture interface can be found at
+/// -   (Python) A basic sample on using the VideoCapture interface can be found at
 ///   `OPENCV_SOURCE_CODE/samples/python/video.py`
 /// -   (Python) A multi threaded video processing sample can be found at
 ///   `OPENCV_SOURCE_CODE/samples/python/video_threaded.py`
-/// -   (Python) %VideoCapture sample showcasing some features of the Video4Linux2 backend
+/// -   (Python) VideoCapture sample showcasing some features of the Video4Linux2 backend
 ///   `OPENCV_SOURCE_CODE/samples/python/video_v4l2.py`
 ///
 /// C++: `cv::VideoCapture`
@@ -256,8 +256,6 @@ internal import CLegoCV
 
   /// Decodes and returns the grabbed video frame.
   ///
-  ///   @param [out] image the video frame is returned here. If no frames has been grabbed the image will be empty.
-  ///
   ///   The method decodes and returns the just grabbed frame. If no frames has been grabbed
   ///   (camera has been disconnected, or there are no more frames in video file), the method returns false
   ///   and the function returns an empty image (with %cv::Mat, test it with Mat::empty()).
@@ -268,7 +266,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - flag: it could be a frame index or a driver specific flag
-  /// - Returns: `result`: `false` if no frames has been grabbed.
+  /// - Returns: `result`: `false` if no frames has been grabbed. `image`: the video frame is returned here. If no frames has been grabbed the image will be empty.
   public func retrieve(flag: Int = 0) throws(OpenCVError) -> (result: Bool, image: Mat) {
     var _out_image = Mat()
     let _other = try self.retrieve(flag: flag, into: &_out_image)
@@ -276,8 +274,8 @@ internal import CLegoCV
   }
 
   /// Decodes and returns the grabbed video frame.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::VideoCapture::retrieve`
+  /// - Parameter image: the video frame is returned here. If no frames has been grabbed the image will be empty. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func retrieve(flag: Int = 0, into image: inout Mat) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
@@ -292,15 +290,13 @@ internal import CLegoCV
 
   /// Grabs, decodes and returns the next video frame.
   ///
-  ///   @param [out] image the video frame is returned here. If no frames has been grabbed the image will be empty.
-  ///
   ///   The method/function combines VideoCapture::grab() and VideoCapture::retrieve() in one call. This is the
   ///   most convenient method for reading video files or capturing data from decode and returns the just
   ///   grabbed frame. If no frames has been grabbed (camera has been disconnected, or there are no more
   ///   frames in video file), the method returns false and the function returns empty image (with %cv::Mat, test it with Mat::empty()).
   ///
   /// C++: `cv::VideoCapture::read`
-  /// - Returns: `result`: `false` if no frames has been grabbed.
+  /// - Returns: `result`: `false` if no frames has been grabbed. `image`: the video frame is returned here. If no frames has been grabbed the image will be empty.
   public func read() throws(OpenCVError) -> (result: Bool, image: Mat) {
     var _out_image = Mat()
     let _other = try self.read(into: &_out_image)
@@ -308,8 +304,8 @@ internal import CLegoCV
   }
 
   /// Grabs, decodes and returns the next video frame.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::VideoCapture::read`
+  /// - Parameter image: the video frame is returned here. If no frames has been grabbed the image will be empty. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func read(into image: inout Mat) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
@@ -407,7 +403,7 @@ internal import CLegoCV
 
   /// Wait for ready frames from VideoCapture.
   ///
-  ///   @throws Exception %Exception on stream errors (check .isOpened() to filter out malformed streams) or VideoCapture type is not supported
+  ///   Throws Exception Exception on stream errors (check .isOpened() to filter out malformed streams) or VideoCapture type is not supported
   ///
   ///   The primary use of the function is in multi-camera environments.
   ///   The method fills the ready state vector, grabs video frame, if camera is ready.

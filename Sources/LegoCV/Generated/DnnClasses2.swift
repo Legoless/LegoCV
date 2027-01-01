@@ -190,10 +190,10 @@ extension CV.dnn {
 
     /// Connects output of the first layer to input of the second layer.
     ///
-    /// Descriptors have the following template <DFN>&lt;layer_name&gt;[.input_number]</DFN>:
-    /// - the first part of the template <DFN>layer_name</DFN> is string name of the added layer.
+    /// Descriptors have the following template &lt;layer_name&gt;[.input_number]:
+    /// - the first part of the template layer_name is string name of the added layer.
     ///   If this part is empty then the network input pseudo layer will be used;
-    /// - the second optional part of the template <DFN>input_number</DFN>
+    /// - the second optional part of the template input_number
     ///   is either number of the layer input, either label one.
     ///   If this part is omitted then the first layer input will be used.
     ///
@@ -269,6 +269,7 @@ extension CV.dnn {
     }
 
     /// Runs forward pass to compute output of layer with name `outputName`.
+    ///  By default runs forward pass for the whole network.
     ///
     /// Note: In Python, CV_16BF / CV_8F_E4M3FN / CV_8F_E4M3FNUZ output blobs are
     ///  returned as NumPy float32 arrays by default. To preserve their exact dtypes,
@@ -282,7 +283,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - outputName: name for layer which output is needed to get
-    /// - Returns: blob for first output of specified layer. @details By default runs forward pass for the whole network.
+    /// - Returns: blob for first output of specified layer.
     public func forward(outputName: String = "") throws(OpenCVError) -> Mat {
       var _out_result = Mat()
       try self.forward(outputName: outputName, into: &_out_result)
@@ -290,8 +291,9 @@ extension CV.dnn {
     }
 
     /// Runs forward pass to compute output of layer with name `outputName`.
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+    ///  By default runs forward pass for the whole network.
     /// C++: `cv::dnn::Net::forward`
+    /// - Parameter result: blob for first output of specified layer. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func forward(outputName: String = "", into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -303,6 +305,7 @@ extension CV.dnn {
     }
 
     /// Runs forward pass to compute output of layer with name `outputName`.
+    ///  By default runs forward pass for the whole network.
     ///
     ///  This is an asynchronous version of forward(const String&).
     ///  dnn::DNN_BACKEND_INFERENCE_ENGINE backend is required.
@@ -310,7 +313,7 @@ extension CV.dnn {
     /// C++: `cv::dnn::Net::forwardAsync`
     ///
     /// - Parameters:
-    ///   - outputName: name for layer which output is needed to get @details By default runs forward pass for the whole network.
+    ///   - outputName: name for layer which output is needed to get
     public func forwardAsync(outputName: String = "") throws(OpenCVError) -> AsyncArray {
       var _arena = Arena()
       defer { _arena.end() }
@@ -577,8 +580,8 @@ extension CV.dnn {
     }
 
     /// Returns parameter blob of the layer.
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::dnn::Net::getParam`
+    /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func getParam(_ layer: Int, numParam: Int = 0, into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -597,8 +600,8 @@ extension CV.dnn {
       return _out_result
     }
 
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::dnn::Net::getParam`
+    /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func getParam(_ layerName: String, numParam: Int = 0, into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }

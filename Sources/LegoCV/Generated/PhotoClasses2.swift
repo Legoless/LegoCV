@@ -108,8 +108,8 @@ internal import CLegoCV
   }
 
   /// Helper function, that shift Mat filling new regions with zeros.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::AlignMTB::shiftMat`
+  /// - Parameter dst: result image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func shiftMat(_ src: Mat, shift: Point, into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -137,8 +137,9 @@ internal import CLegoCV
   }
 
   /// Computes median threshold and exclude bitmaps of given image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::AlignMTB::computeBitmaps`
+  /// - Parameter tb: median threshold bitmap. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter eb: exclude bitmap. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func computeBitmaps(_ img: Mat, into tb: inout Mat, eb: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -229,8 +230,8 @@ internal import CLegoCV
   }
 
   /// Recovers inverse camera response.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::CalibrateCRF::process`
+  /// - Parameter dst: 256x1 matrix with inverse camera response function. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func process(_ src: [Mat], times: Mat, into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -363,8 +364,8 @@ internal import CLegoCV
     return _out_result
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::CalibrateRobertson::getRadiance`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getRadiance(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -396,8 +397,8 @@ internal import CLegoCV
   }
 
   /// Merges images.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::MergeExposures::process`
+  /// - Parameter dst: result image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func process(_ src: [Mat], times: Mat, response: Mat, into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -430,8 +431,8 @@ internal import CLegoCV
     return _out_dst
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::MergeDebevec::process`
+  /// - Parameter dst: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func process(_ src: [Mat], times: Mat, into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -475,8 +476,8 @@ internal import CLegoCV
   }
 
   /// Short version of process, that doesn't take extra arguments.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::MergeMertens::process`
+  /// - Parameter dst: result image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func process(_ src: [Mat], into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -559,8 +560,8 @@ internal import CLegoCV
     return _out_dst
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::MergeRobertson::process`
+  /// - Parameter dst: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func process(_ src: [Mat], times: Mat, into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }

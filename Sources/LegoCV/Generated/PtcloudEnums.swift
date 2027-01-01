@@ -418,7 +418,7 @@ extension Volume {
   /// `RASTERIZE_COMPAT_DISABLED`
   case disabled
   /// Color is natural, Depth is transformed from [-zNear; -zFar] to [0; 1]
-  /// by the following formula: `\frac{z_{far} \left(z + z_{near}\right)}{z \left(z_{far} - z_{near}\right)}` \n
+  /// by the following formula: `\frac{z_{far} \left(z + z_{near}\right)}{z \left(z_{far} - z_{near}\right)}` \
   /// In this mode the input/output depthBuf is considered to be in this format,
   /// therefore it's faster since there're no conversions performed
   /// `RASTERIZE_COMPAT_INVDEPTH`

@@ -203,6 +203,26 @@ static void multiview(const CameraFixtures &out, const Rig &s) {
     out.views(name + "Ds", distortions);
     out.views(name + "Rs", poses);
     out.views(name + "Ts", translations);
+
+    // Both overloads accept initial camera poses but pass zero flags to the
+    // pairwise initializer in 5.1. The ordinary fixtures also cover this case.
+    Views rotations, shifts;
+    for (size_t i = 0; i < sizes.size(); ++i) {
+      rotations.push_back(cv::Mat_<double>({3, 1}, {0.5, 0.6, 0.7}));
+      shifts.push_back(cv::Mat_<double>({3, 1}, {-7, 6, 15}));
+    }
+    const int useBoth = cv::CALIB_USE_INTRINSIC_GUESS | cv::CALIB_USE_EXTRINSIC_GUESS;
+    const double seeded = detailed
+      ? cv::calibrateMultiview(s.objects, observations, sizes, visibility, models, cameras, distortions, rotations,
+                               shifts, cv::noArray(), cv::noArray(), cv::noArray(), cv::noArray(), flags, useBoth,
+                               {cv::TermCriteria::COUNT, 7, 0})
+      : cv::calibrateMultiview(s.objects, observations, sizes, visibility, models, cameras, distortions, rotations,
+                               shifts, cv::noArray(), useBoth);
+    CV_Assert(seeded == rms);
+    for (size_t i = 0; i < sizes.size(); ++i) {
+      CV_Assert(cv::norm(poses[i], rotations[i], cv::NORM_INF) == 0);
+      CV_Assert(cv::norm(translations[i], shifts[i], cv::NORM_INF) == 0);
+    }
   }
 }
 

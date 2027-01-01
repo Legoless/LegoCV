@@ -32,8 +32,8 @@ extension CV {
   }
 
   /// Finds an initial camera intrinsic matrix from 3D-2D point correspondences.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::initCameraMatrix2D`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func initCameraMatrix2D(
     _ objectPoints: [Mat],
     imagePoints: [Mat],
@@ -115,8 +115,8 @@ extension CV {
   ///   - objectPoints: In the new interface it is a vector of vectors of calibration pattern points in the calibration pattern coordinate space (e.g. std::vector<std::vector<cv::Vec3f>> or std::vector<std::vector<cv::Vec3d>>). Both single and double precision points are accepted. The outer vector contains as many elements as the number of pattern views. If the same calibration pattern is shown in each view and it is fully visible, all the vectors will be the same. Although, it is possible to use partially occluded patterns or even different patterns in different views. Then, the vectors will be different. Although the points are 3D, they all lie in the calibration pattern's XY coordinate plane (thus 0 in the Z-coordinate), if the used calibration pattern is a planar rig. In the old interface all the vectors of object points from different views are concatenated together.
   ///   - imagePoints: In the new interface it is a vector of vectors of the projections of calibration pattern points (e.g. std::vector<std::vector<cv::Vec2f>> or std::vector<std::vector<cv::Vec2d>>). Both single and double precision points are accepted. imagePoints.size() and objectPoints.size(), and imagePoints[i].size() and objectPoints[i].size() for each i, must be equal, respectively. In the old interface all the vectors of object points from different views are concatenated together.
   ///   - imageSize: Size of the image used only to initialize the camera intrinsic matrix.
-  ///   - cameraMatrix: Input/output 3x3 floating-point camera intrinsic matrix `\cameramatrix{A}` . If `CALIB_USE_INTRINSIC_GUESS` and/or `CALIB_FIX_ASPECT_RATIO`, `CALIB_FIX_PRINCIPAL_POINT` or `CALIB_FIX_FOCAL_LENGTH` are specified, some or all of fx, fy, cx, cy must be initialized before calling the function.
-  ///   - distCoeffs: Input/output vector of distortion coefficients `\distcoeffs`.
+  ///   - cameraMatrix: Input/output 3x3 floating-point camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` . If `CALIB_USE_INTRINSIC_GUESS` and/or `CALIB_FIX_ASPECT_RATIO`, `CALIB_FIX_PRINCIPAL_POINT` or `CALIB_FIX_FOCAL_LENGTH` are specified, some or all of fx, fy, cx, cy must be initialized before calling the function.
+  ///   - distCoeffs: Input/output vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\text{ of 4, 5, 8, 12 or 14 elements}`.
   ///   - flags: Different flags that may be zero or a combination of the following values: - `CALIB_USE_INTRINSIC_GUESS` cameraMatrix contains valid initial values of fx, fy, cx, cy that are optimized further. Otherwise, (cx, cy) is initially set to the image center ( imageSize is used), and focal distances are computed in a least-squares fashion. Note, that if intrinsic parameters are known, there is no need to use this function just to estimate extrinsic parameters. Use `solvePnP` instead. - `CALIB_DISABLE_SCHUR_COMPLEMENT` Disable Schur complement and use the Bouguet calibration engine ( (Zhang2000), (BouguetMCT)). - `CALIB_FIX_PRINCIPAL_POINT` The principal point is not changed during the global optimization. It stays at the center or at a different location specified when `CALIB_USE_INTRINSIC_GUESS` is set too. - `CALIB_FIX_ASPECT_RATIO` The functions consider only fy as a free parameter. The ratio fx/fy stays the same as in the input cameraMatrix . When `CALIB_USE_INTRINSIC_GUESS` is not set, the actual input values of fx and fy are ignored, only their ratio is computed and used further. - `CALIB_ZERO_TANGENT_DIST` Tangential distortion coefficients `(p_1, p_2)` are set to zeros and stay zero. - `CALIB_FIX_FOCAL_LENGTH` The focal length is not changed during the global optimization if `CALIB_USE_INTRINSIC_GUESS` is set. - `CALIB_FIX_K1`,..., `CALIB_FIX_K6` The corresponding radial distortion coefficient is not changed during the optimization. If `CALIB_USE_INTRINSIC_GUESS` is set, the coefficient from the supplied distCoeffs matrix is used. Otherwise, it is set to 0. - `CALIB_RATIONAL_MODEL` Coefficients k4, k5, and k6 are enabled. To provide the backward compatibility, this extra flag should be explicitly specified to make the calibration function use the rational model and return 8 coefficients or more. - `CALIB_THIN_PRISM_MODEL` Coefficients s1, s2, s3 and s4 are enabled. To provide the backward compatibility, this extra flag should be explicitly specified to make the calibration function use the thin prism model and return 12 coefficients or more. - `CALIB_FIX_S1_S2_S3_S4` The thin prism distortion coefficients are not changed during the optimization. If `CALIB_USE_INTRINSIC_GUESS` is set, the coefficient from the supplied distCoeffs matrix is used. Otherwise, it is set to 0. - `CALIB_TILTED_MODEL` Coefficients tauX and tauY are enabled. To provide the backward compatibility, this extra flag should be explicitly specified to make the calibration function use the tilted sensor model and return 14 coefficients. - `CALIB_FIX_TAUX_TAUY` The coefficients of the tilted sensor model are not changed during the optimization. If `CALIB_USE_INTRINSIC_GUESS` is set, the coefficient from the supplied distCoeffs matrix is used. Otherwise, it is set to 0.
   ///   - criteria: Termination criteria for the iterative optimization algorithm.
   /// - Returns: `result`: the overall RMS re-projection error. `rvecs`: Output vector of rotation vectors (`Rodrigues` ) estimated for each pattern view (e.g. std::vector<cv::Mat>>). That is, each i-th rotation vector together with the corresponding i-th translation vector (see the next output parameter description) brings the calibration pattern from the object coordinate space (in which object points are specified) to the camera coordinate space. In more technical terms, the tuple of the i-th rotation and translation vector performs a change of basis from object coordinate space to camera coordinate space. Due to its duality, this tuple is equivalent to the position of the calibration pattern with respect to the camera coordinate space. `tvecs`: Output vector of translation vectors estimated for each pattern view, see parameter description above. `stdDeviationsIntrinsics`: Output vector of standard deviations estimated for intrinsic parameters. Order of deviations values: `(f_x, f_y, c_x, c_y, k_1, k_2, p_1, p_2, k_3, k_4, k_5, k_6 , s_1, s_2, s_3, s_4, \tau_x, \tau_y)` If one of parameters is not estimated, it's deviation is equals to zero. `stdDeviationsExtrinsics`: Output vector of standard deviations estimated for extrinsic parameters. Order of deviations values: `(R_0, T_0, \dotsc , R_{M - 1}, T_{M - 1})` where M is the number of pattern views. `R_i, T_i` are concatenated 1x3 vectors. `perViewErrors`: Output vector of the RMS re-projection error estimated for each pattern view.
@@ -138,8 +138,10 @@ extension CV {
 
   /// Finds the camera intrinsic and extrinsic parameters from several views of a calibration
   /// pattern.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::calibrateCamera`
+  /// - Parameter stdDeviationsIntrinsics: Output vector of standard deviations estimated for intrinsic parameters. Order of deviations values: `(f_x, f_y, c_x, c_y, k_1, k_2, p_1, p_2, k_3, k_4, k_5, k_6 , s_1, s_2, s_3, s_4, \tau_x, \tau_y)` If one of parameters is not estimated, it's deviation is equals to zero. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter stdDeviationsExtrinsics: Output vector of standard deviations estimated for extrinsic parameters. Order of deviations values: `(R_0, T_0, \dotsc , R_{M - 1}, T_{M - 1})` where M is the number of pattern views. `R_i, T_i` are concatenated 1x3 vectors. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter perViewErrors: Output vector of the RMS re-projection error estimated for each pattern view. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func calibrateCameraExtended(
     _ objectPoints: [Mat],
     imagePoints: [Mat],
@@ -264,8 +266,12 @@ extension CV {
   }
 
   /// Finds the camera intrinsic and extrinsic parameters from several views of a calibration pattern.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::calibrateCameraRO`
+  /// - Parameter newObjPoints: The updated output vector of calibration pattern points. The coordinates might be scaled based on three fixed points. The returned coordinates are accurate only if the above mentioned three fixed points are accurate. If not needed, noArray() can be passed in. This parameter is ignored with standard calibration method. The output has the same depth as objectPoints[0] (CV_32F or CV_64F). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter stdDeviationsIntrinsics: Output vector of standard deviations estimated for intrinsic parameters. See `calibrateCamera` for details. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter stdDeviationsExtrinsics: Output vector of standard deviations estimated for extrinsic parameters. See `calibrateCamera` for details. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter stdDeviationsObjPoints: Output vector of standard deviations estimated for refined coordinates of calibration pattern points. It has the same size and order as objectPoints[0] vector. This parameter is ignored with standard calibration method. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter perViewErrors: Output vector of the RMS re-projection error estimated for each pattern view. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func calibrateCameraROExtended(
     _ objectPoints: [Mat],
     imagePoints: [Mat],
@@ -332,8 +338,8 @@ extension CV {
     return (result: _other.result, rvecs: _other.rvecs, tvecs: _other.tvecs, newObjPoints: _out_newObjPoints)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::calibrateCameraRO`
+  /// - Parameter newObjPoints: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func calibrateCameraRO(
     _ objectPoints: [Mat],
     imagePoints: [Mat],
@@ -415,7 +421,7 @@ extension CV {
   /// Optionally, it computes the essential matrix E:
   ///
   /// ```tex
-  /// E= \vecthreethree{0}{-T_2}{T_1}{T_2}{0}{-T_0}{-T_1}{T_0}{0} R
+  /// E= \begin{bmatrix} 0 & -T_2 & T_1\\ T_2 & 0 & -T_0\\ -T_1 & T_0 & 0 \end{bmatrix} R
   /// ```
   ///
   /// where `T_i` are components of the translation vector `T` : `T=[T_0, T_1, T_2]^T` .
@@ -478,8 +484,10 @@ extension CV {
 
   /// Calibrates a stereo camera set up. This function finds the intrinsic parameters
   /// for each of the two cameras and the extrinsic parameters between the two cameras.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::stereoCalibrate`
+  /// - Parameter E: Output essential matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter F: Output fundamental matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter perViewErrors: Output vector of the RMS re-projection error estimated for each pattern view. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func stereoCalibrateExtended(
     _ objectPoints: [Mat],
     imagePoints1: [Mat],
@@ -557,8 +565,11 @@ extension CV {
     return (result: _other, R: _out_R, T: _out_T, E: _out_E, F: _out_F)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::stereoCalibrate`
+  /// - Parameter R: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter T: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter E: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter F: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func stereoCalibrate(
     _ objectPoints: [Mat],
     imagePoints1: [Mat],
@@ -632,8 +643,10 @@ extension CV {
     return (result: _other, E: _out_E, F: _out_F, perViewErrors: _out_perViewErrors)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::stereoCalibrate`
+  /// - Parameter E: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter F: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter perViewErrors: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func stereoCalibrate(
     _ objectPoints: [Mat],
     imagePoints1: [Mat],
@@ -745,8 +758,10 @@ extension CV {
   }
 
   /// Calibrates a camera pair set up. This function finds the extrinsic parameters between the two cameras.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::registerCameras`
+  /// - Parameter E: Output essential matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter F: Output fundamental matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter perViewErrors: Output vector of the RMS re-projection error estimated for each pattern view. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func registerCamerasExtended(
     _ objectPoints1: [Mat],
     _ objectPoints2: [Mat],
@@ -833,8 +848,10 @@ extension CV {
     return (result: _other, E: _out_E, F: _out_F, perViewErrors: _out_perViewErrors)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::registerCameras`
+  /// - Parameter E: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter F: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter perViewErrors: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func registerCameras(
     _ objectPoints1: [Mat],
     _ objectPoints2: [Mat],

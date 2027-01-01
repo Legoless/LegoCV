@@ -125,8 +125,12 @@ extension CV {
   }
 
   /// Computes rectification transforms for each head of a calibrated stereo camera.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::stereoRectify`
+  /// - Parameter R1: Output 3x3 rectification transform (rotation matrix) for the first camera. This matrix brings points given in the unrectified first camera's coordinate system to points in the rectified first camera's coordinate system. In more technical terms, it performs a change of basis from the unrectified first camera's coordinate system to the rectified first camera's coordinate system. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter R2: Output 3x3 rectification transform (rotation matrix) for the second camera. This matrix brings points given in the unrectified second camera's coordinate system to points in the rectified second camera's coordinate system. In more technical terms, it performs a change of basis from the unrectified second camera's coordinate system to the rectified second camera's coordinate system. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter P1: Output 3x4 projection matrix in the new (rectified) coordinate systems for the first camera, i.e. it projects points given in the rectified first camera coordinate system into the rectified first camera's image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter P2: Output 3x4 projection matrix in the new (rectified) coordinate systems for the second camera, i.e. it projects points given in the rectified first camera coordinate system into the rectified second camera's image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter Q: Output `4 \times 4` disparity-to-depth mapping matrix (see `reprojectImageTo3D`). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func stereoRectify(
     _ cameraMatrix1: Mat,
     distCoeffs1: Mat,
@@ -216,8 +220,9 @@ extension CV {
   }
 
   /// Computes a rectification transform for an uncalibrated stereo camera.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::stereoRectifyUncalibrated`
+  /// - Parameter H1: Output rectification homography matrix for the first image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter H2: Output rectification homography matrix for the second image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func stereoRectifyUncalibrated(
     _ points1: Mat,
     _ points2: Mat,
@@ -285,7 +290,7 @@ extension CV {
   ) throws(OpenCVError) {
     let _arg_maxSpeckleSize = try maxSpeckleSize.c
     try img.withMutableHandle { _arg_img throws(OpenCVError) in
-      try buf.withMutableHandle { _arg_buf throws(OpenCVError) in
+      try buf.withUpdatedHandle { _arg_buf throws(OpenCVError) in
         try unsafe check(lcv_stereo_filterSpeckles(_arg_img, newVal, _arg_maxSpeckleSize, maxDiff, _arg_buf))
       }
     }
@@ -376,8 +381,8 @@ extension CV {
   }
 
   /// Reprojects a disparity image to 3D space.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::reprojectImageTo3D`
+  /// - Parameter _3dImage: Output 3-channel floating-point image of the same size as disparity. Each element of _3dImage(x,y) contains 3D coordinates of the point (x,y) computed from the disparity map. If one uses Q obtained by `stereoRectify`, then the returned points are represented in the first camera's rectified coordinate system. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func reprojectImageTo3D(
     _ disparity: Mat,
     Q: Mat,
@@ -437,8 +442,12 @@ extension CV.fisheye {
   }
 
   /// Stereo rectification for fisheye camera model
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fisheye::stereoRectify`
+  /// - Parameter R1: Output 3x3 rectification transform (rotation matrix) for the first camera. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter R2: Output 3x3 rectification transform (rotation matrix) for the second camera. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter P1: Output 3x4 projection matrix in the new (rectified) coordinate systems for the first camera. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter P2: Output 3x4 projection matrix in the new (rectified) coordinate systems for the second camera. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter Q: Output `4 \times 4` disparity-to-depth mapping matrix (see reprojectImageTo3D ). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func stereoRectify(
     _ K1: Mat,
     D1: Mat,
