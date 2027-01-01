@@ -54,6 +54,7 @@ class Call:
     constructor: bool = False
     fluent: bool = False      # returns self
     variant: int = 0
+    initial_guess: bool = False
     override: bool = False
     overridden: bool = False
     internal: bool = False
@@ -122,7 +123,7 @@ class Overrides:
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
-               "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "defaults")
+               "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "defaults", "initial_guesses")
     _LISTS = ("memberwise", "keeps_alive", "internal")
 
     def __init__(self, folder):
@@ -754,7 +755,23 @@ class Model:
                 base = c_name(function.module, f"{function.owner}.{function.alias}")
             names[base] = names.get(base, 0) + 1
             call.c = base if names[base] == 1 else f"{base}_{names[base]}"
-            result.append(call)
+            # Some outputs are also inputs when a flag is true. Let supplying the input select that mode.
+            guesses = self.overrides.get("initial_guesses", function.name)
+            if guesses and guesses["flag"] in known:
+                flag = guesses["flag"]
+                initial = set(guesses["outputs"])
+                if flag not in {p.name for p in call.inputs if p.type.swift == "Bool" and p.default == "false"}:
+                    raise SystemExit(f"error: {function.name} needs a boolean input defaulting to false for {flag}")
+                if not initial or not initial <= {p.name for p in call.outputs if p.type.kind in ("mat", "list")}:
+                    raise SystemExit(f"error: {function.name} needs matrix or vector outputs for {sorted(initial)}")
+                call.params = [replace(p, fixed="false") if p.name == flag else p for p in params]
+                seeded = [replace(p, fixed="true") if p.name == flag else
+                          replace(p, mode="IO", unwritten="") if p.name in initial else p for p in params]
+                guess = replace(call, c=call.c + "_guess", params=seeded, initial_guess=True, variant=1)
+                self._label(guess)
+                result.extend([call, guess])
+            else:
+                result.append(call)
         return result
 
     def _name(self, function):

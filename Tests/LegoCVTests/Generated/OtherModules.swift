@@ -32,6 +32,24 @@ import Testing
     #expect(Double(bits) <= 0.01 * Double(reference.elementCount * 8))
   }
 
+  @Test func descriptorsForProvidedKeypoints() throws {
+    let source = try fixture("input/corners")
+    let detector: Feature2D = try ORB.create()
+    // ORB discards the point too close to the edge, so the caller also gets the filtered list back.
+    let initial = try [KeyPoint(x: 96, y: 80, size: 31, angle: 0, classId: 7),
+                       KeyPoint(x: 5, y: 5, size: 31, angle: 0, classId: 8),
+                       KeyPoint(x: 140, y: 100, size: 31, angle: 0, classId: 9)]
+    var points = initial
+    let descriptors = try detector.detectAndCompute(source, keypoints: &points)
+    try expectNumbers(points.map { Double($0.classId) }, "providedKeypointIds")
+    try expect(descriptors, matches: "Generated/providedDescriptors")
+    var destination = Mat()
+    var again = initial
+    try detector.detectAndCompute(source, mask: nil, keypoints: &again, into: &destination)
+    #expect(again == points)
+    try expect(destination, matches: "Generated/providedDescriptors")
+  }
+
   @Test func propertyHandlesAreIndependent() throws {
     let filter = try KalmanFilter(dynamParams: 2, measureParams: 1)
     var input = try Mat(rows: 2, cols: 1, elements: [Float(1), 2])

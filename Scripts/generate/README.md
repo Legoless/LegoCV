@@ -36,6 +36,10 @@ returned anything else, and every declaration it returned is generated or listed
   followed by output arguments in declaration order. The `into:` form takes the first
   destination and labels the others by name. In/out matrices use Mat's copy-on-write path.
   An arena retains borrowed inputs. C++ releases partial results if a later conversion fails.
+- When a flag makes OpenCV read an output first, `initial_guesses` names the flag and the outputs.
+  The overload with `inout` arguments sets the flag. For example, `detectAndCompute` accepts
+  `keypoints: &points` and updates the list to match the descriptors. Without this argument it
+  detects the keypoints itself and returns them with the descriptors.
 - A plain `T &` without a mark can be a result, as in `overlapRoi`. Generation stops until someone has
   read the implementation and listed the argument, in `modes` with its direction or in `inputs` when
   OpenCV only reads it. Objects with a handle need no entry, because both sides see the same object.

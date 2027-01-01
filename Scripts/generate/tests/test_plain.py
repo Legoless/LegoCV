@@ -108,6 +108,16 @@ class PlainTests(unittest.TestCase):
                 cls.unknown.append(call)
 
     @classmethod
+    def expected_default(cls, call, parameter):
+        """Check the exact expression where an overload deliberately changes a C++ default."""
+        target = call.target.replace("::", ".")
+        for table in cls.overrides:
+            guess = table.get("initial_guesses", {}).get(target)
+            if guess and guess["flag"] == parameter.name and call.name.endswith("_guess"):
+                return "true"
+        return parameter.default
+
+    @classmethod
     def declaration(cls, call):
         """The overload that a call means: the same names in the same order, and types that fit best."""
         overloads = cls.headers.overloads(call.target)
@@ -117,7 +127,7 @@ class PlainTests(unittest.TestCase):
         for declared in overloads:
             declared = [p._replace(name=p.name or f"arg{i + 1}") for i, p in enumerate(declared)]
             if len(given) <= len(declared) and all(p.default for p in declared[len(given):]) and all(
-                    key(p.name) in call.names(i) or not call.names(i) and words(" ".join(given[i])) == words(p.default)
+                    key(p.name) in call.names(i) or not call.names(i) and words(" ".join(given[i])) == words(cls.expected_default(call, p))
                     for i, p in enumerate(declared[:len(given)])):
                 found.append(declared)
         return min(found, key=lambda declared: len(cls.differences(call, declared)), default=None)

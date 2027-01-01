@@ -345,7 +345,13 @@ def files(model):
     for module, calls in model.calls.items():
         yield f"Generated/lcv_{module}.hpp", bridge(model, module)
         start = f'#include "lcv_{module}.hpp"\n\n'
-        for i in range(0, max(1, len(calls)), 80):
+        # A second form of a call belongs in the same file and doesn't move later calls.
+        groups = []
+        for call in calls:
+            if not call.initial_guess:
+                groups.append([])
+            groups[-1].append(call)
+        for i in range(0, max(1, len(groups)), 80):
             contents = [start, definitions(model, module)] if i == 0 else [start]
-            contents.extend(function(c) for c in calls[i:i+80])
+            contents.extend(function(c) for group in groups[i:i+80] for c in group)
             yield f"Generated/lcv_{module}_{i//80 + 1}.cpp", "\n".join(contents)

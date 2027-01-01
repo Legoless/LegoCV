@@ -1452,7 +1452,8 @@ lcv_status lcv_features_Feature2D_detect(lcv_core_Algorithm *instance, const lcv
 lcv_status lcv_features_Feature2D_detect_2(lcv_core_Algorithm *instance, lcv_array arg_images, lcv_array *arg_keypoints, lcv_array arg_masks) LCV_NOEXCEPT;
 lcv_status lcv_features_Feature2D_compute(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_array *arg_keypoints, lcv_mat *arg_descriptors) LCV_NOEXCEPT;
 lcv_status lcv_features_Feature2D_compute_2(lcv_core_Algorithm *instance, lcv_array arg_images, lcv_array *arg_keypoints, lcv_array *arg_descriptors) LCV_NOEXCEPT;
-lcv_status lcv_features_Feature2D_detectAndCompute(lcv_core_Algorithm *instance, const lcv_mat *arg_image, const lcv_mat *arg_mask, lcv_array *arg_keypoints, lcv_mat *arg_descriptors, bool arg_useProvidedKeypoints) LCV_NOEXCEPT;
+lcv_status lcv_features_Feature2D_detectAndCompute(lcv_core_Algorithm *instance, const lcv_mat *arg_image, const lcv_mat *arg_mask, lcv_array *arg_keypoints, lcv_mat *arg_descriptors) LCV_NOEXCEPT;
+lcv_status lcv_features_Feature2D_detectAndCompute_guess(lcv_core_Algorithm *instance, const lcv_mat *arg_image, const lcv_mat *arg_mask, lcv_array *arg_keypoints, lcv_mat *arg_descriptors) LCV_NOEXCEPT;
 lcv_status lcv_features_Feature2D_descriptorSize(lcv_core_Algorithm *instance, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_features_Feature2D_descriptorType(lcv_core_Algorithm *instance, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_features_Feature2D_defaultNorm(lcv_core_Algorithm *instance, int32_t *result) LCV_NOEXCEPT;

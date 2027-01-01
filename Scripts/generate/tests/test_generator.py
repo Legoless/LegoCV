@@ -426,6 +426,18 @@ class GeneratorTests(unittest.TestCase):
                                     self.assertIn(f"lcv::matOrEmpty(arg_{p.name})", cpp.function(call))
         self.assertEqual(seen, optional | required)
 
+    def test_detect_and_compute_uses_only_keypoints_the_caller_supplied(self):
+        calls = [c for c in self.all.calls["features"] if c.source.name == "cv.Feature2D.detectAndCompute"]
+        self.assertEqual(len(calls), 2)
+        detected, supplied = calls
+        self.assertEqual([p.name for p in detected.outputs], ["keypoints", "descriptors"])
+        self.assertEqual([p.name for p in supplied.outputs], ["descriptors"])
+        for call, flag in ((detected, "false"), (supplied, "true")):
+            self.assertNotIn("useProvidedKeypoints", swift.functions(call))
+            self.assertIn(f"value_keypoints, arg_descriptors->m, {flag})", cpp.function(call))
+        self.assertIn("keypoints: inout [KeyPoint]", swift.functions(supplied))
+        self.assertIn("lcv::in<std::vector<cv::KeyPoint>>(*arg_keypoints)", cpp.function(supplied))
+
     def test_codes_have_the_type_that_the_documentation_names(self):
         types = {(call.source.name, p.name): p.type.swift
                  for calls in self.all.calls.values() for call in calls for p in call.params if p.type}

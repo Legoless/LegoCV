@@ -424,7 +424,12 @@ def functions(call):
             label_ = "result" if call.result and not (into and call.result.is_mat) else None
             if into or call.variant:
                 comment = docs.brief(call.source.doc)
+                supplied = call.initial_guess and call.source.name == "cv.Feature2D.detectAndCompute"
+                if supplied:
+                    comment = ["Computes descriptors for the supplied keypoints."]
                 comment.append(f"C++: `{cpp}`")
+                if supplied:
+                    comment.append("- Parameter keypoints: OpenCV updates this list to match the descriptor rows.")
                 if into:
                     comment += _unwritten(call)
                     comment += [docs.destination(call.source.doc, names.get(p.name, p.name), p.swift,
@@ -482,7 +487,8 @@ def files(model):
                 subclasses = [c for c in model.classes.values() if cls in _bases(c)]
                 declared = _class(cls, [functions(c) for c in cls.functions], subclasses)
                 classes.append(_access(model, cls.source.name, declared))
-        yield from _chunks(name + "Classes", classes)
+        # Leave room for the second detectAndCompute overload without moving MSER to a different file.
+        yield from _chunks(name + "Classes", classes, limit=925 if module == "features" else 900)
         free = defaultdict(list)
         for call in calls:
             if isinstance(call.owner, ValueInfo) and call.constructor:

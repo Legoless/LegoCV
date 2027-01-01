@@ -112,11 +112,10 @@ internal import CLegoCV
   /// C++: `cv::Feature2D::detectAndCompute`
   public func detectAndCompute(
     _ image: Mat,
-    mask: Mat? = nil,
-    useProvidedKeypoints: Bool = false
+    mask: Mat? = nil
   ) throws(OpenCVError) -> (keypoints: [KeyPoint], descriptors: Mat) {
     var _out_descriptors = Mat()
-    let _other = try self.detectAndCompute(image, mask: mask, useProvidedKeypoints: useProvidedKeypoints, into: &_out_descriptors)
+    let _other = try self.detectAndCompute(image, mask: mask, into: &_out_descriptors)
     return (keypoints: _other, descriptors: _out_descriptors)
   }
 
@@ -126,7 +125,6 @@ internal import CLegoCV
   public func detectAndCompute(
     _ image: Mat,
     mask: Mat? = nil,
-    useProvidedKeypoints: Bool = false,
     into descriptors: inout Mat
   ) throws(OpenCVError) -> [KeyPoint] {
     var _arena = Arena()
@@ -136,8 +134,45 @@ internal import CLegoCV
     return try image.withArgumentHandle("Feature2D.detectAndCompute", keeping: .no) { _arg_image throws(OpenCVError) in
       return try mask.withArgumentHandle("Feature2D.detectAndCompute", keeping: .no) { _arg_mask throws(OpenCVError) in
         return try descriptors.withZeroedHandle { _arg_descriptors throws(OpenCVError) in
-          try unsafe check(lcv_features_Feature2D_detectAndCompute(_instance, _arg_image, _arg_mask, &_arg_keypoints, _arg_descriptors, useProvidedKeypoints))
+          try unsafe check(lcv_features_Feature2D_detectAndCompute(_instance, _arg_image, _arg_mask, &_arg_keypoints, _arg_descriptors))
           return try unsafe [KeyPoint].lift(_arg_keypoints)
+        }
+      }
+    }
+  }
+
+  /// Computes descriptors for the supplied keypoints.
+  /// C++: `cv::Feature2D::detectAndCompute`
+  /// - Parameter keypoints: OpenCV updates this list to match the descriptor rows.
+  public func detectAndCompute(
+    _ image: Mat,
+    mask: Mat? = nil,
+    keypoints: inout [KeyPoint]
+  ) throws(OpenCVError) -> Mat {
+    var _out_descriptors = Mat()
+    try self.detectAndCompute(image, mask: mask, keypoints: &keypoints, into: &_out_descriptors)
+    return _out_descriptors
+  }
+
+  /// Computes descriptors for the supplied keypoints.
+  /// C++: `cv::Feature2D::detectAndCompute`
+  /// - Parameter keypoints: OpenCV updates this list to match the descriptor rows.
+  /// - Parameter descriptors: The destination matrix. Its contents are replaced. Unwritten elements are zero.
+  public func detectAndCompute(
+    _ image: Mat,
+    mask: Mat? = nil,
+    keypoints: inout [KeyPoint],
+    into descriptors: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    var _arg_keypoints = try unsafe _arena.lower(keypoints)
+    try image.withArgumentHandle("Feature2D.detectAndCompute", keeping: .no) { _arg_image throws(OpenCVError) in
+      try mask.withArgumentHandle("Feature2D.detectAndCompute", keeping: .no) { _arg_mask throws(OpenCVError) in
+        try descriptors.withZeroedHandle { _arg_descriptors throws(OpenCVError) in
+          try unsafe check(lcv_features_Feature2D_detectAndCompute_guess(_instance, _arg_image, _arg_mask, &_arg_keypoints, _arg_descriptors))
+          keypoints = try unsafe [KeyPoint].lift(_arg_keypoints)
         }
       }
     }

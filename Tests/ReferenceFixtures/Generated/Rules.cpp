@@ -187,6 +187,14 @@ void rules(Fixtures &f) {
   keptContent(f);
   unmarkedOutputs(f);
 
+  std::vector<cv::KeyPoint> provided{{96, 80, 31, 0, 0, 0, 7}, {5, 5, 31, 0, 0, 0, 8}, {140, 100, 31, 0, 0, 0, 9}};
+  cv::Mat descriptors;
+  cv::ORB::create()->detectAndCompute(f.corners, cv::noArray(), provided, descriptors, true);
+  std::vector<double> ids;
+  for (const auto &point : provided) ids.push_back(point.class_id);
+  numbers(f, "providedKeypointIds", ids);
+  f.write("Generated/providedDescriptors", descriptors);
+
   cv::Mat random(2, 2, CV_64SC3);
   cv::setRNGSeed(12345);
   cv::randu(random, cv::Scalar(0), cv::Scalar(100, 100, 100));

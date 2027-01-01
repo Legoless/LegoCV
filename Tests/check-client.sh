@@ -42,4 +42,8 @@ cases="case .meanC: 1; case .gaussianC: 2; case .other: 3"
 accept "func f(_ type: AdaptiveThresholdTypes) -> Int { switch type { $cases; @unknown default: 4 } }"
 reject "func f(_ type: AdaptiveThresholdTypes) -> Int { switch type { $cases } }" "switch covers known cases"
 
+# Providing keypoints selects the C++ flag. The other overload always detects its own.
+accept 'var points = [KeyPoint](); _ = try ORB.create().detectAndCompute(Mat(), keypoints: &points)'
+reject '_ = try ORB.create().detectAndCompute(Mat(), mask: nil, useProvidedKeypoints: true)' "extra argument|no exact matches"
+
 echo "Client code compiles as intended."

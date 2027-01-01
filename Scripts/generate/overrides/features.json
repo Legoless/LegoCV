@@ -3,6 +3,9 @@
     "cv.Feature2D.detectAndCompute": {"mask": "noArray()"},
     "cv.goodFeaturesToTrack": {"mask": "noArray()"}
   },
+  "initial_guesses": {
+    "cv.Feature2D.detectAndCompute": {"flag": "useProvidedKeypoints", "outputs": ["keypoints"]}
+  },
   "checks": {
     "cv.Feature2D.detect(image, keypoints, mask)": [
       "lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size == lcv::mat(arg_image).size"
