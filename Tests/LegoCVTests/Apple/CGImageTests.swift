@@ -8,14 +8,15 @@ import Testing
 /// The test pixels come from a data provider, independent of LegoCV's export path.
 func testImage(
   _ bytes: [UInt8], width: Int, height: Int, stride: Int, space: CGColorSpace? = nil,
-  bits: Int = 8, channels: Int = 4, info: UInt32 = CGImageAlphaInfo.premultipliedLast.rawValue
+  bits: Int = 8, channels: Int = 4, info: UInt32 = CGImageAlphaInfo.premultipliedLast.rawValue,
+  intent: CGColorRenderingIntent = .defaultIntent
 ) throws -> CGImage {
   let provider = try #require(CGDataProvider(data: Data(bytes) as CFData))
   let colorSpace = try #require(space ?? CGColorSpace(name: CGColorSpace.sRGB))
   return try #require(CGImage(
     width: width, height: height, bitsPerComponent: bits, bitsPerPixel: bits * channels, bytesPerRow: stride,
     space: colorSpace, bitmapInfo: CGBitmapInfo(rawValue: info), provider: provider,
-    decode: nil, shouldInterpolate: false, intent: .defaultIntent))
+    decode: nil, shouldInterpolate: false, intent: intent))
 }
 
 func testImageBytes(_ image: CGImage) throws -> [UInt8] {
@@ -114,8 +115,8 @@ func expectUpright(_ mat: Mat, orientation: CGImagePropertyOrientation, reds: [U
     let image = try #require(gray.masking(mask))
     // The mask controls opacity even though the underlying bitmap has no alpha channel.
     for mat in [try Mat(copying: image, layout: .rgba), try Mat(copying: image)] {
-      try #require(mat.channels == 4)
       let bytes = try mat.elements(as: UInt8.self)
+      try #require(bytes.count == 16)
       let alpha = [bytes[3], bytes[7], bytes[11], bytes[15]]
       #expect(alpha == opacity, "Mask produced alpha \(alpha)")
       #expect(Array(bytes.prefix(4)) == [0, 0, 0, 0])
@@ -130,6 +131,20 @@ func expectUpright(_ mat: Mat, orientation: CGImagePropertyOrientation, reds: [U
     let values = (0...255).map { UInt8($0) }
     let image = try testImage(values, width: 256, height: 1, stride: 256, space: space, channels: 1, info: 0)
     #expect(try Mat(copying: image, layout: .gray).elements(as: UInt8.self) == values)
+  }
+
+  @Test func tintedGrayUsesLuminance() throws {
+    // Absolute colorimetric rendering keeps the tint of the white point, so gray isn't equal red, green and blue.
+    let space = try #require(CGColorSpace(name: CGColorSpace.linearGray))
+    let image = try testImage(
+      (0...255).map { UInt8($0) }, width: 256, height: 1, stride: 256, space: space, channels: 1, info: 0,
+      intent: .absoluteColorimetric)
+    let bgr = try Mat(copying: image, layout: .bgr)
+    let bytes = try bgr.elements(as: UInt8.self)
+    try #require(bytes.count == 768)
+    #expect(bytes[762] < bytes[764], "254 was drawn without a tint")
+    let gray = try Mat(copying: image, layout: .gray).elements(as: UInt8.self)
+    #expect(try gray == bgr.converted(.bgrToGray).elements(as: UInt8.self))
   }
 
   @Test func threeChannelExports() throws {

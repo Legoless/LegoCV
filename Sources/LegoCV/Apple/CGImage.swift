@@ -15,7 +15,7 @@ extension Mat {
       else { throw imageError("Expected a gray, indexed or RGB CGImage with at most 16 bits per component") }
 
       // Draw with alpha even for gray: a CGImage doesn't say that it has a mask.
-      let order: PixelLayout = layout.blueFirst ? .bgra : .rgba
+      let order: PixelLayout = layout == .rgb || layout == .rgba ? .rgba : .bgra
       let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
       let transform = try orientation.uprightTransform(width: bounds.width, height: bounds.height)
       let rotated = transform.a == 0
@@ -30,13 +30,7 @@ extension Mat {
         var src = unsafe dst
         try unsafe checkImage(vImageUnpremultiplyData_RGBA8888(&src, &dst, 0))
       }
-      guard layout == .gray, model == .monochrome else { return try result.pixels(from: order, to: layout) }
-      // Core Graphics drew gray as equal red, green and blue, so one channel is enough.
-      return try unsafe Mat(width: width, height: height, layout: .gray) { dst throws(OpenCVError) in
-        try unsafe result.withImageBuffer { src throws(OpenCVError) in
-          try unsafe checkImage(vImageExtractChannel_ARGB8888(&src, &dst, 1, 0))
-        }
-      }
+      return try result.pixels(from: order, to: layout)
     }
   }
 

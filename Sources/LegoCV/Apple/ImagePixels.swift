@@ -80,7 +80,8 @@ extension Mat {
   func pixels(from source: PixelLayout, to target: PixelLayout) throws(OpenCVError) -> Mat {
     if source == target { return self }
     if target == .gray {
-      return try pixels(from: source, to: .bgr).converted(.bgrToGray)
+      // cv::cvtColor reads BGR with or without alpha.
+      return try (source.blueFirst ? self : pixels(from: source, to: .bgr)).converted(.bgrToGray)
     }
     if source == .gray && target.channels == 3 { return try converted(.grayToBGR) }
     if source.channels == 3 && target.channels == 3 { return try converted(.bgrToRGB) }
