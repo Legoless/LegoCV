@@ -10,4 +10,5 @@ void faces(Fixtures &f);
 void qrCodes(Fixtures &f);
 void barcodes(Fixtures &f);
 void colorCheckers(Fixtures &f);
+void calibrationTargets(Fixtures &f);
 }  // namespace generated
