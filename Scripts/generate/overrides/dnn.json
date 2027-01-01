@@ -7,6 +7,10 @@
     "cv.dnn.TextDetectionModel.detectTextRectangles(frame, detections)": "detectRectangles"
   },
   "default_constructors": ["cv.dnn.LayerParams"],
+  "readonly": [
+    "cv.dnn.Image2BlobParams.blobRectToImageRect",
+    "cv.dnn.Image2BlobParams.blobRectsToImageRects"
+  ],
   "label_first": [
     "cv.dnn.readNetFromONNX(buffer, engine)",
     "cv.dnn.readNetFromTFLite(bufferModel, engine)"
@@ -42,7 +46,10 @@
     "cv.dnn.Net.getFLOPS": {"netInputTypes": "vector_MatType"},
     "cv.dnn.Net.getMemoryConsumption": {"netInputTypes": "vector_MatType"}
   },
+  "// NHWC": "OpenCV normalizes floating-point NHWC inputs in place, including every occurrence of a repeated image.",
   "mat_inputs": {
+    "cv.dnn.blobFromImageWithParams(Mat image, Image2BlobParams param)": {"image": "clone"},
+    "cv.dnn.blobFromImagesWithParams(vector_Mat images, Image2BlobParams param)": {"images": "clone"},
     "cv.dnn.ClassificationModel.classify(Mat frame, int classId, float conf)": {"frame": "borrow"},
     "cv.dnn.DetectionModel.detect(Mat frame, vector_int classIds, vector_float confidences, vector_Rect boxes, float confThreshold, float nmsThreshold)": {"frame": "borrow"},
     "cv.dnn.KeypointsModel.estimate(Mat frame, float thresh)": {"frame": "borrow"},

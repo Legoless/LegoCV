@@ -431,7 +431,7 @@ extension CV.dnn {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_param = try unsafe _arena.lower(optional: param)
-    try image.withHandle { _arg_image throws(OpenCVError) in
+    try image.withArgumentHandle("dnn.blobFromImageWithParams", keeping: .writing) { _arg_image throws(OpenCVError) in
       try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_blobFromImageWithParams(_arg_image, _arg_param, _result))
       }
@@ -471,7 +471,7 @@ extension CV.dnn {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_param = try unsafe _arena.lower(optional: param)
-    try images.withHandles { _arg_images_items, _arg_images_count throws(OpenCVError) in
+    try images.withArgumentHandles("dnn.blobFromImagesWithParams", keeping: .writing) { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
       try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_blobFromImagesWithParams(_arg_images, _arg_param, _result))
@@ -723,13 +723,12 @@ extension CV.dnn.Image2BlobParams {
   ///   - rBlob: rect in blob coordinates.
   ///   - size: original input image size.
   /// - Returns: rectangle in original image coordinates.
-  public mutating func blobRectToImageRect(_ rBlob: Rect, size: Size) throws(OpenCVError) -> Rect {
-    var _instance = try self.c
+  public func blobRectToImageRect(_ rBlob: Rect, size: Size) throws(OpenCVError) -> Rect {
+    let _instance = try self.c
     let _arg_rBlob = try rBlob.c
     let _arg_size = try size.c
     var _result = lcv_core_Rect()
-    try unsafe check(lcv_dnn_dnn_Image2BlobParams_blobRectToImageRect(&_instance, _arg_rBlob, _arg_size, &_result))
-    self = CV.dnn.Image2BlobParams.lift(_instance)
+    try unsafe check(lcv_dnn_dnn_Image2BlobParams_blobRectToImageRect(_instance, _arg_rBlob, _arg_size, &_result))
     return Rect.lift(_result)
   }
 }
@@ -747,15 +746,14 @@ extension CV.dnn.Image2BlobParams {
   ///   - rBlob: rect in blob coordinates.
   ///   - size: original input image size.
   /// - Returns: result rect in image coordinates.
-  public mutating func blobRectsToImageRects(_ rBlob: [Rect], size: Size) throws(OpenCVError) -> [Rect] {
+  public func blobRectsToImageRects(_ rBlob: [Rect], size: Size) throws(OpenCVError) -> [Rect] {
     var _arena = Arena()
     defer { _arena.end() }
-    var _instance = try self.c
+    let _instance = try self.c
     let _arg_rBlob = try unsafe _arena.lower(rBlob)
     var _arg_rImg = unsafe lcv_array()
     let _arg_size = try size.c
-    try unsafe check(lcv_dnn_dnn_Image2BlobParams_blobRectsToImageRects(&_instance, _arg_rBlob, &_arg_rImg, _arg_size))
-    self = CV.dnn.Image2BlobParams.lift(_instance)
+    try unsafe check(lcv_dnn_dnn_Image2BlobParams_blobRectsToImageRects(_instance, _arg_rBlob, &_arg_rImg, _arg_size))
     return try unsafe [Rect].lift(_arg_rImg)
   }
 }

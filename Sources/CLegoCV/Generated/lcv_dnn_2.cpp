@@ -12,18 +12,16 @@
 #include "lcv_dnn.hpp"
 
 
-lcv_status lcv_dnn_dnn_Image2BlobParams_blobRectsToImageRects(lcv_dnn_dnn_Image2BlobParams *instance, lcv_array arg_rBlob, lcv_array *arg_rImg, lcv_core_Size arg_size) noexcept {
+lcv_status lcv_dnn_dnn_Image2BlobParams_blobRectsToImageRects(lcv_dnn_dnn_Image2BlobParams instance, lcv_array arg_rBlob, lcv_array *arg_rImg, lcv_core_Size arg_size) noexcept {
   return lcv::guard([&] {
-    auto self = lcv::in<cv::dnn::Image2BlobParams>(*instance);
+    auto self = lcv::in<cv::dnn::Image2BlobParams>(instance);
     auto value_rBlob = lcv::in<std::vector<cv::Rect>>(arg_rBlob);
     std::vector<cv::Rect> value_rImg{};
     auto value_size = lcv::in<cv::Size>(arg_size);
     self.blobRectsToImageRects(value_rBlob, value_rImg, value_size);
     lcv::Results results;
-    auto out_instance = lcv::out<cv::dnn::Image2BlobParams>(results, self);
     auto out_arg_rImg = lcv::out<std::vector<cv::Rect>>(results, value_rImg);
     results.commit();
-    *instance = out_instance;
     *arg_rImg = out_arg_rImg;
   });
 }

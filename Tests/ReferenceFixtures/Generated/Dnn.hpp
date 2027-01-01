@@ -29,5 +29,6 @@ double dnnError(F action) {
 
 void dnnLayers(Fixtures &f);
 void dnnGraphs(Fixtures &f);
+void dnnImages(Fixtures &f);
 
 }  // namespace generated

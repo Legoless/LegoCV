@@ -1772,8 +1772,8 @@ lcv_status lcv_dnn_dnn_blobFromImage(const lcv_mat *arg_image, double arg_scalef
 lcv_status lcv_dnn_dnn_blobFromImages(lcv_array arg_images, double arg_scalefactor, lcv_core_Size arg_size, lcv_core_Scalar arg_mean, bool arg_swapRB, bool arg_crop, int32_t arg_ddepth, int32_t arg_interpolation, lcv_mat *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Image2BlobParams_new(lcv_dnn_dnn_Image2BlobParams *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Image2BlobParams_new_2(lcv_core_Scalar arg_scalefactor, lcv_core_Size arg_size, lcv_core_Scalar arg_mean, bool arg_swapRB, int32_t arg_ddepth, int32_t arg_datalayout, int32_t arg_mode, const lcv_core_Scalar *arg_borderValue, int32_t arg_interpolation, lcv_dnn_dnn_Image2BlobParams *result) LCV_NOEXCEPT;
-lcv_status lcv_dnn_dnn_Image2BlobParams_blobRectToImageRect(lcv_dnn_dnn_Image2BlobParams *instance, lcv_core_Rect arg_rBlob, lcv_core_Size arg_size, lcv_core_Rect *result) LCV_NOEXCEPT;
-lcv_status lcv_dnn_dnn_Image2BlobParams_blobRectsToImageRects(lcv_dnn_dnn_Image2BlobParams *instance, lcv_array arg_rBlob, lcv_array *arg_rImg, lcv_core_Size arg_size) LCV_NOEXCEPT;
+lcv_status lcv_dnn_dnn_Image2BlobParams_blobRectToImageRect(lcv_dnn_dnn_Image2BlobParams instance, lcv_core_Rect arg_rBlob, lcv_core_Size arg_size, lcv_core_Rect *result) LCV_NOEXCEPT;
+lcv_status lcv_dnn_dnn_Image2BlobParams_blobRectsToImageRects(lcv_dnn_dnn_Image2BlobParams instance, lcv_array arg_rBlob, lcv_array *arg_rImg, lcv_core_Size arg_size) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_blobFromImageWithParams(const lcv_mat *arg_image, const lcv_dnn_dnn_Image2BlobParams *arg_param, lcv_mat *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_blobFromImagesWithParams(lcv_array arg_images, const lcv_dnn_dnn_Image2BlobParams *arg_param, lcv_mat *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_imagesFromBlob(const lcv_mat *arg_blob_, lcv_array *arg_images_) LCV_NOEXCEPT;

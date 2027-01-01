@@ -845,17 +845,15 @@ lcv_status lcv_dnn_dnn_Image2BlobParams_new_2(lcv_core_Scalar arg_scalefactor, l
   });
 }
 
-lcv_status lcv_dnn_dnn_Image2BlobParams_blobRectToImageRect(lcv_dnn_dnn_Image2BlobParams *instance, lcv_core_Rect arg_rBlob, lcv_core_Size arg_size, lcv_core_Rect *result) noexcept {
+lcv_status lcv_dnn_dnn_Image2BlobParams_blobRectToImageRect(lcv_dnn_dnn_Image2BlobParams instance, lcv_core_Rect arg_rBlob, lcv_core_Size arg_size, lcv_core_Rect *result) noexcept {
   return lcv::guard([&] {
-    auto self = lcv::in<cv::dnn::Image2BlobParams>(*instance);
+    auto self = lcv::in<cv::dnn::Image2BlobParams>(instance);
     auto value_rBlob = lcv::in<cv::Rect>(arg_rBlob);
     auto value_size = lcv::in<cv::Size>(arg_size);
     auto returned = self.blobRectToImageRect(value_rBlob, value_size);
     lcv::Results results;
-    auto out_instance = lcv::out<cv::dnn::Image2BlobParams>(results, self);
     auto out_result = lcv::out<cv::Rect>(results, returned);
     results.commit();
-    *instance = out_instance;
     *result = out_result;
   });
 }
