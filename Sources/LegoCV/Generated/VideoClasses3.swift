@@ -845,14 +845,14 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - backbone: pre-loaded backbone model
-  ///   - neckhead: pre-loaded neckhead model
-  public static func create(_ backbone: CV.dnn.Net, neckhead: CV.dnn.Net) throws(OpenCVError) -> TrackerNano {
+  ///   - neckHead: pre-loaded neckhead model
+  public static func create(_ backbone: CV.dnn.Net, neckHead: CV.dnn.Net) throws(OpenCVError) -> TrackerNano {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_backbone = unsafe backbone.lower(&_arena)
-    let _arg_neckhead = unsafe neckhead.lower(&_arena)
+    let _arg_neckHead = unsafe neckHead.lower(&_arena)
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_video_TrackerNano_create_2(_arg_backbone, _arg_neckhead, &_result))
+    try unsafe check(lcv_video_TrackerNano_create_2(_arg_backbone, _arg_neckHead, &_result))
     return unsafe TrackerNano.lift(_result)
   }
 }
@@ -886,22 +886,22 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - model: pre-loaded DNN model
-  ///   - meanvalue: mean value for image preprocessing
-  ///   - stdvalue: std value for image preprocessing
+  ///   - meanValue: mean value for image preprocessing
+  ///   - stdValue: std value for image preprocessing
   ///   - trackingScoreThreshold: threshold for tracking score
   public static func create(
     _ model: CV.dnn.Net,
-    meanvalue: Scalar = Scalar(0.485, 0.456, 0.406),
-    stdvalue: Scalar = Scalar(0.229, 0.224, 0.225),
+    meanValue: Scalar = Scalar(0.485, 0.456, 0.406),
+    stdValue: Scalar = Scalar(0.229, 0.224, 0.225),
     trackingScoreThreshold: Float = 0.20
   ) throws(OpenCVError) -> TrackerVit {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_model = unsafe model.lower(&_arena)
-    let _arg_meanvalue = try meanvalue.c
-    let _arg_stdvalue = try stdvalue.c
+    let _arg_meanValue = try meanValue.c
+    let _arg_stdValue = try stdValue.c
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_video_TrackerVit_create_2(_arg_model, _arg_meanvalue, _arg_stdvalue, trackingScoreThreshold, &_result))
+    try unsafe check(lcv_video_TrackerVit_create_2(_arg_model, _arg_meanValue, _arg_stdValue, trackingScoreThreshold, &_result))
     return unsafe TrackerVit.lift(_result)
   }
 }

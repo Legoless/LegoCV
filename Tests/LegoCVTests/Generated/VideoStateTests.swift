@@ -11,7 +11,7 @@ import Testing
                          mog.getVarMax(), mog.getComplexityReductionThreshold(), mog.getDetectShadows() ? 1 : 0,
                          Double(mog.getShadowValue()), mog.getShadowThreshold()]
       let nearest = try [Double(knn.getHistory()), Double(knn.getNSamples()), knn.getDist2Threshold(),
-                         Double(knn.getkNNSamples()), knn.getDetectShadows() ? 1 : 0,
+                         Double(knn.getKNNSamples()), knn.getDetectShadows() ? 1 : 0,
                          Double(knn.getShadowValue()), knn.getShadowThreshold()]
       return mixture + nearest
     }
@@ -31,7 +31,7 @@ import Testing
     try knn.setHistory(19)
     try knn.setNSamples(4)
     try knn.setDist2Threshold(160)
-    try knn.setkNNSamples(1)
+    try knn.setKNNSamples(1)
     try knn.setDetectShadows(true)
     try knn.setShadowValue(63)
     try knn.setShadowThreshold(0.375)

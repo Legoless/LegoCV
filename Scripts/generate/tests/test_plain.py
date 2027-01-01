@@ -171,7 +171,10 @@ class PlainTests(unittest.TestCase):
     @classmethod
     def swift_key(cls, call, name):
         """Only explicit parameter renames may change the spelling beyond case and underscores."""
-        return key(cls.swift_names.get(call.target, {}).get(name, name))
+        target = call.target
+        if target in cls.headers.fields:  # Constructor overrides include the constructor's name.
+            target += "::" + target.rpartition("::")[2]
+        return key(cls.swift_names.get(target, {}).get(name, name))
 
     def test_arguments_are_passed_in_the_order_of_the_headers(self):
         self.assertGreater(len(self.calls), 1700)

@@ -19,6 +19,7 @@
     "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_128": "colorTableSize128",
     "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_256": "colorTableSize256"
   },
+  "parameter_names": {"cv.Animation": {"bgcolor": "bgColor"}},
   "// imread": "The dst overload validates an existing allocation. The generated into overload of the returning function replaces it.",
   "modes": {"cv.imread": {"dst": "IO"}},
   "variants": {

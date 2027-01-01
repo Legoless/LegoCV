@@ -6,7 +6,7 @@ import Testing
   @Test func emptyECCPyramidThrowsBeforeTheFirstLevelIsAccessed() throws {
     let source = try fixture("photo/gray")
     var params = try ECCParameters()
-    params.nlevels = 0
+    params.nLevels = 0
     var warp = Mat()
     #expect(throws: OpenCVError.self) {
       try CV.findTransformECCMultiScale(source, sample: source, warpMatrix: &warp, eccParams: params)
@@ -189,10 +189,10 @@ import Testing
     var params = try ECCParameters()
     try expectNumbers([Double(params.motionType.rawValue), Double(params.criteria.type.rawValue),
                        Double(params.criteria.maxCount), params.criteria.epsilon, Double(params.itersPerLevel.count),
-                       Double(params.gaussFiltSize), Double(params.nlevels), Double(params.interpolation.rawValue)],
+                       Double(params.gaussFiltSize), Double(params.nLevels), Double(params.interpolation.rawValue)],
                       "video/eccDefaults")
     params.motionType = .translation
-    params.nlevels = 2
+    params.nLevels = 2
     params.criteria = stop
     params.itersPerLevel = [12, 8]
     params.gaussFiltSize = 3
@@ -231,7 +231,7 @@ import Testing
     try expect(warp, matches: "video/inputOnly", rounding)
     var params = try ECCParameters()
     params.motionType = .translation
-    params.nlevels = 2
+    params.nLevels = 2
     params.criteria = stop
     params.itersPerLevel = [12, 8]
     params.gaussFiltSize = 3

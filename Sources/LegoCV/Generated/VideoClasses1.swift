@@ -160,12 +160,12 @@ internal import CLegoCV
   ///   The model needs to be reinitialized to reserve memory.
   ///
   /// C++: `cv::BackgroundSubtractorMOG2::setNMixtures`
-  public func setNMixtures(_ nmixtures: Int) throws(OpenCVError) {
+  public func setNMixtures(_ mixtureCount: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_nmixtures = try nmixtures.c
-    try unsafe check(lcv_video_BackgroundSubtractorMOG2_setNMixtures(_instance, _arg_nmixtures))
+    let _arg_mixtureCount = try mixtureCount.c
+    try unsafe check(lcv_video_BackgroundSubtractorMOG2_setNMixtures(_instance, _arg_mixtureCount))
   }
 
   /// Returns the "background ratio" parameter of the algorithm
@@ -458,12 +458,12 @@ internal import CLegoCV
   ///   The model needs to be reinitialized to reserve memory.
   ///
   /// C++: `cv::BackgroundSubtractorKNN::setNSamples`
-  public func setNSamples(_ nN: Int) throws(OpenCVError) {
+  public func setNSamples(_ sampleCount: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_nN = try nN.c
-    try unsafe check(lcv_video_BackgroundSubtractorKNN_setNSamples(_instance, _arg_nN))
+    let _arg_sampleCount = try sampleCount.c
+    try unsafe check(lcv_video_BackgroundSubtractorKNN_setNSamples(_instance, _arg_sampleCount))
   }
 
   /// Returns the threshold on the squared distance between the pixel and the sample
@@ -497,7 +497,7 @@ internal import CLegoCV
   ///   pixel is matching the kNN background model.
   ///
   /// C++: `cv::BackgroundSubtractorKNN::getkNNSamples`
-  public func getkNNSamples() throws(OpenCVError) -> Int {
+  public func getKNNSamples() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -509,12 +509,12 @@ internal import CLegoCV
   /// Sets the k in the kNN. How many nearest neighbours need to match.
   ///
   /// C++: `cv::BackgroundSubtractorKNN::setkNNSamples`
-  public func setkNNSamples(_ nkNN: Int) throws(OpenCVError) {
+  public func setKNNSamples(_ neighborCount: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_nkNN = try nkNN.c
-    try unsafe check(lcv_video_BackgroundSubtractorKNN_setkNNSamples(_instance, _arg_nkNN))
+    let _arg_neighborCount = try neighborCount.c
+    try unsafe check(lcv_video_BackgroundSubtractorKNN_setkNNSamples(_instance, _arg_neighborCount))
   }
 
   /// Returns the shadow detection flag

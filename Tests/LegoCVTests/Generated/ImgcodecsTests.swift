@@ -141,7 +141,7 @@ import Testing
       let movie = try CV.imreadanimation(url.path)
       try #require(movie.result && movie.animation.frames.count == 3)
       let a = movie.animation
-      try expectNumbers([Double(a.loopCount), a.bgcolor.v0, a.bgcolor.v1, a.bgcolor.v2, a.bgcolor.v3],
+      try expectNumbers([Double(a.loopCount), a.bgColor.v0, a.bgColor.v1, a.bgColor.v2, a.bgColor.v3],
                         "imgcodecs/webpPageInfo")
       #expect(a.stillImage.isEmpty)
       #expect(movie.animation.durations == [1000, 1000, 1000])
@@ -169,7 +169,7 @@ import Testing
     func verify(_ output: (result: Bool, animation: CV.Animation), start: Int) throws {
       let a = output.animation
       try #require(output.result && a.frames.count == 3 - start)
-      #expect([Double(a.loopCount), a.bgcolor.v0, a.bgcolor.v1, a.bgcolor.v2, a.bgcolor.v3] == Array(fields.prefix(5)))
+      #expect([Double(a.loopCount), a.bgColor.v0, a.bgColor.v1, a.bgColor.v2, a.bgColor.v3] == Array(fields.prefix(5)))
       #expect(a.durations == fields.dropFirst(5 + start).map(Int.init))
       for (i, frame) in a.frames.enumerated() { try expect(frame, matches: name + String(start + i)) }
       if format == "png" {

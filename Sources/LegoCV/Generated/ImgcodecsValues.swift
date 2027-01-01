@@ -23,7 +23,7 @@ extension CV {
     ///  - (WebP) See https://issues.chromium.org/issues/41276895
     public var loopCount: Int
     /// Background color of the animation in BGRA format.
-    public var bgcolor: Scalar
+    public var bgColor: Scalar
     /// Duration for each frame in milliseconds.
     ///
     /// Note: (GIF) Due to file format limitation
@@ -57,7 +57,7 @@ extension CV.Animation: @unsafe Bridged {
   func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_imgcodecs_Animation {
     var value = unsafe lcv_imgcodecs_Animation()
     unsafe value.loopCount = try loopCount.c
-    unsafe value.bgcolor = try bgcolor.c
+    unsafe value.bgColor = try bgColor.c
     unsafe value.durations = try unsafe arena.lower(durations)
     unsafe value.frames = try unsafe arena.lower(frames)
     unsafe value.stillImage = unsafe stillImage.lower(&arena)
@@ -68,7 +68,7 @@ extension CV.Animation: @unsafe Bridged {
 
   private init(lifting value: lcv_imgcodecs_Animation) throws(OpenCVError) {
     self.loopCount = unsafe Int(value.loopCount)
-    self.bgcolor = unsafe Scalar.lift(value.bgcolor)
+    self.bgColor = unsafe Scalar.lift(value.bgColor)
     self.durations = try unsafe [Int].lift(value.durations)
     self.frames = try unsafe Mat.liftArray(value.frames)
     self.stillImage = try unsafe Mat.lift(value.stillImage)

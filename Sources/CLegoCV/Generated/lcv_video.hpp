@@ -58,7 +58,7 @@ template <> struct Bridge<cv::ECCParameters> {
     result.criteria = lcv::in<cv::TermCriteria>(value.criteria);
     result.itersPerLevel = lcv::in<std::vector<int>>(value.itersPerLevel);
     result.gaussFiltSize = value.gaussFiltSize;
-    result.nlevels = value.nlevels;
+    result.nlevels = value.nLevels;
     result.interpolation = value.interpolation;
     return result;
   }
@@ -68,7 +68,7 @@ template <> struct Bridge<cv::ECCParameters> {
     result.criteria = lcv::out<cv::TermCriteria>(results, value.criteria);
     result.itersPerLevel = lcv::out<std::vector<int>>(results, value.itersPerLevel);
     result.gaussFiltSize = value.gaussFiltSize;
-    result.nlevels = value.nlevels;
+    result.nLevels = value.nlevels;
     result.interpolation = value.interpolation;
     return result;
   }
@@ -127,7 +127,7 @@ template <> struct Bridge<cv::TrackerNano::Params> {
   static cv::TrackerNano::Params in(const C &value) {
     cv::TrackerNano::Params result{};
     result.backbone = lcv::in<std::string>(value.backbone);
-    result.neckhead = lcv::in<std::string>(value.neckhead);
+    result.neckhead = lcv::in<std::string>(value.neckHead);
     result.backend = value.backend;
     result.target = value.target;
     return result;
@@ -135,7 +135,7 @@ template <> struct Bridge<cv::TrackerNano::Params> {
   static C out(Results &results, const cv::TrackerNano::Params &value) {
     C result{};
     result.backbone = lcv::out<std::string>(results, value.backbone);
-    result.neckhead = lcv::out<std::string>(results, value.neckhead);
+    result.neckHead = lcv::out<std::string>(results, value.neckhead);
     result.backend = value.backend;
     result.target = value.target;
     return result;
@@ -149,8 +149,8 @@ template <> struct Bridge<cv::TrackerVit::Params> {
     result.net = lcv::in<std::string>(value.net);
     result.backend = value.backend;
     result.target = value.target;
-    result.meanvalue = lcv::in<cv::Scalar>(value.meanvalue);
-    result.stdvalue = lcv::in<cv::Scalar>(value.stdvalue);
+    result.meanvalue = lcv::in<cv::Scalar>(value.meanValue);
+    result.stdvalue = lcv::in<cv::Scalar>(value.stdValue);
     result.tracking_score_threshold = value.trackingScoreThreshold;
     return result;
   }
@@ -159,8 +159,8 @@ template <> struct Bridge<cv::TrackerVit::Params> {
     result.net = lcv::out<std::string>(results, value.net);
     result.backend = value.backend;
     result.target = value.target;
-    result.meanvalue = lcv::out<cv::Scalar>(results, value.meanvalue);
-    result.stdvalue = lcv::out<cv::Scalar>(results, value.stdvalue);
+    result.meanValue = lcv::out<cv::Scalar>(results, value.meanvalue);
+    result.stdValue = lcv::out<cv::Scalar>(results, value.stdvalue);
     result.trackingScoreThreshold = value.tracking_score_threshold;
     return result;
   }

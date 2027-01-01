@@ -99,8 +99,8 @@ import Testing
 
     let scalar = try Detail.GainCompensator(nrFeeds: 2)
     let channels = try Detail.ChannelsCompensator()
-    let blocks = try Detail.BlocksGainCompensator(blWidth: 7, blHeight: 6, nrFeeds: 2)
-    let multi = try Detail.BlocksChannelsCompensator(blWidth: 7, blHeight: 6)
+    let blocks = try Detail.BlocksGainCompensator(blockWidth: 7, blockHeight: 6, nrFeeds: 2)
+    let multi = try Detail.BlocksChannelsCompensator(blockWidth: 7, blockHeight: 6)
     func settings() throws -> [Double] {
       let size = try blocks.getBlockSize()
       return try [Double(scalar.getNrFeeds()), scalar.getSimilarityThreshold(), Double(channels.getNrFeeds()),
@@ -147,7 +147,7 @@ import Testing
     try apply(blocks, .gainBlocks, "blocks")
     try apply(multi, .channelsBlocks, "multi")
     try expectNumbers(settings(), "stitching/gains")
-    let extra = try Detail.BlocksGainCompensator(blWidth: 4, blHeight: 3).getBlockSize()
+    let extra = try Detail.BlocksGainCompensator(blockWidth: 4, blockHeight: 3).getBlockSize()
     let size = try multi.getBlockSize()
     let feeds = try Detail.GainCompensator().getNrFeeds()
     try expectNumbers([extra.width, extra.height, size.width, size.height, feeds].map(Double.init), "stitching/blockSizes")

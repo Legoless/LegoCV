@@ -55,6 +55,7 @@ returned anything else, and every declaration it returned is generated or listed
   such as K, R and P1 stay, because the formulas in the documentation tell R from r. The comments
   name the C++ function, and the overrides use the C++ argument names.
   `parameter_names` gives unnamed arguments and irregular abbreviations a Swift spelling.
+  Use the type name as the key to apply the same spelling to a value's stored property.
   Overloads that collapse to the same Swift call use the binding alias or an explicit rename.
 - Enum cases drop only the prefixes listed for that enum in `prefixes`. Without an entry they keep
   the whole name, as in `USAC_DEFAULT` → `usacDefault`. Cases use lower camel case. Two numbers next to each other
@@ -164,9 +165,8 @@ expressions. Some of those still run out of memory, take forever or read outside
 
 ## Additional override rules
 
-A `vector_int` can carry enum values, for example image metadata types. Use
-`parameter_names` for unnamed parameters or irregular Swift spellings. Keys in
-the other overrides and checks still use the original C++ names. Use `readonly`
+A `vector_int` can carry enum values, for example image metadata types. Keys in
+overrides and checks use the original C++ names. Use `readonly`
 for value getters missing C++ `const`.
 
 A variant can set a parameter to `null` to use its C++ default in just that form, with

@@ -8,9 +8,19 @@
     "cv.DISOpticalFlow.Preset.PRESET_ULTRAFAST": "ultraFast"
   },
   "rename": {
+    "cv.BackgroundSubtractorKNN.getkNNSamples": "getKNNSamples",
+    "cv.BackgroundSubtractorKNN.setkNNSamples": "setKNNSamples",
     "cv.Tracker.init": "initialize"
   },
   "parameter_names": {
+    "cv.BackgroundSubtractorKNN.setNSamples": {"nN": "sampleCount"},
+    "cv.BackgroundSubtractorKNN.setkNNSamples": {"nkNN": "neighborCount"},
+    "cv.BackgroundSubtractorMOG2.setNMixtures": {"nmixtures": "mixtureCount"},
+    "cv.ECCParameters": {"nlevels": "nLevels"},
+    "cv.TrackerNano.Params": {"neckhead": "neckHead"},
+    "cv.TrackerNano.create": {"neckhead": "neckHead"},
+    "cv.TrackerVit.Params": {"meanvalue": "meanValue", "stdvalue": "stdValue"},
+    "cv.TrackerVit.create": {"meanvalue": "meanValue", "stdvalue": "stdValue"},
     "cv.calcOpticalFlowFarneback": {"winsize": "winSize"}
   },
   "// tracker": "MIL samples Haar rectangles of area at least 9 and its default boost classifier always reads 250 features.",

@@ -544,21 +544,21 @@ extension CV.detail {
   @safe public final class BlocksGainCompensator: CV.detail.BlocksCompensator {
 
     /// C++: `cv::detail::BlocksGainCompensator::BlocksGainCompensator`
-    public convenience init(blWidth: Int = 32, blHeight: Int = 32) throws(OpenCVError) {
-      let _arg_blWidth = try blWidth.c
-      let _arg_blHeight = try blHeight.c
+    public convenience init(blockWidth: Int = 32, blockHeight: Int = 32) throws(OpenCVError) {
+      let _arg_blockWidth = try blockWidth.c
+      let _arg_blockHeight = try blockHeight.c
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_BlocksGainCompensator_new(_arg_blWidth, _arg_blHeight, &_result))
+      try unsafe check(lcv_stitching_detail_BlocksGainCompensator_new(_arg_blockWidth, _arg_blockHeight, &_result))
       unsafe self.init(adopting: _result!)
     }
 
     /// C++: `cv::detail::BlocksGainCompensator::BlocksGainCompensator`
-    public convenience init(blWidth: Int, blHeight: Int, nrFeeds: Int) throws(OpenCVError) {
-      let _arg_blWidth = try blWidth.c
-      let _arg_blHeight = try blHeight.c
+    public convenience init(blockWidth: Int, blockHeight: Int, nrFeeds: Int) throws(OpenCVError) {
+      let _arg_blockWidth = try blockWidth.c
+      let _arg_blockHeight = try blockHeight.c
       let _arg_nrFeeds = try nrFeeds.c
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_BlocksGainCompensator_new_2(_arg_blWidth, _arg_blHeight, _arg_nrFeeds, &_result))
+      try unsafe check(lcv_stitching_detail_BlocksGainCompensator_new_2(_arg_blockWidth, _arg_blockHeight, _arg_nrFeeds, &_result))
       unsafe self.init(adopting: _result!)
     }
   }
@@ -572,12 +572,12 @@ extension CV.detail {
   @safe public final class BlocksChannelsCompensator: CV.detail.BlocksCompensator {
 
     /// C++: `cv::detail::BlocksChannelsCompensator::BlocksChannelsCompensator`
-    public convenience init(blWidth: Int = 32, blHeight: Int = 32, nrFeeds: Int = 1) throws(OpenCVError) {
-      let _arg_blWidth = try blWidth.c
-      let _arg_blHeight = try blHeight.c
+    public convenience init(blockWidth: Int = 32, blockHeight: Int = 32, nrFeeds: Int = 1) throws(OpenCVError) {
+      let _arg_blockWidth = try blockWidth.c
+      let _arg_blockHeight = try blockHeight.c
       let _arg_nrFeeds = try nrFeeds.c
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_BlocksChannelsCompensator_new(_arg_blWidth, _arg_blHeight, _arg_nrFeeds, &_result))
+      try unsafe check(lcv_stitching_detail_BlocksChannelsCompensator_new(_arg_blockWidth, _arg_blockHeight, _arg_nrFeeds, &_result))
       unsafe self.init(adopting: _result!)
     }
   }

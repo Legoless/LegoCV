@@ -64,11 +64,11 @@ import Testing
     var siam = try TrackerDaSiamRPN.Params()
     var nano = try TrackerNano.Params()
     var vit = try TrackerVit.Params()
-    let files = [siam.model, siam.kernelCls1, siam.kernelR1, nano.backbone, nano.neckhead, vit.net]
+    let files = [siam.model, siam.kernelCls1, siam.kernelR1, nano.backbone, nano.neckHead, vit.net]
     #expect(try files.joined(separator: ",") == referenceString("video/networks"))
     let devices = [siam.backend.rawValue, siam.target.rawValue, nano.backend.rawValue, nano.target.rawValue,
                    vit.backend.rawValue, vit.target.rawValue].map(Double.init)
-    let mean = vit.meanvalue, std = vit.stdvalue
+    let mean = vit.meanValue, std = vit.stdValue
     try expectNumbers(devices + [mean.v0, mean.v1, mean.v2, mean.v3, std.v0, std.v1, std.v2, std.v3,
                                   Double(vit.trackingScoreThreshold)], "video/dnn")
     try withMediaDirectory { directory throws in
@@ -77,7 +77,7 @@ import Testing
       siam.kernelCls1 = file.path
       siam.kernelR1 = file.path
       nano.backbone = file.path
-      nano.neckhead = file.path
+      nano.neckHead = file.path
       vit.net = file.path
       #expect(throws: OpenCVError.self) { try TrackerDaSiamRPN.create(parameters: siam) }
       #expect(throws: OpenCVError.self) { try TrackerNano.create(parameters: nano) }
@@ -91,15 +91,15 @@ import Testing
       siam.kernelCls1 = try save("siamClasses")
       siam.kernelR1 = try save("siamBoxes")
       nano.backbone = try save("nanoBackbone")
-      nano.neckhead = try save("nanoHead")
+      nano.neckHead = try save("nanoHead")
       vit.net = try save("network")
       let rpn = try TrackerDaSiamRPN.create(parameters: siam)
       let small = try TrackerNano.create(parameters: nano)
       #expect(throws: OpenCVError.self) { try rpn.getTrackingScore() }
       #expect(throws: OpenCVError.self) { try small.getTrackingScore() }
       try checkTrackers(rpn, small)
-      vit.meanvalue = Scalar(0.35, 0.5, 0.6)
-      vit.stdvalue = Scalar(0.25, 0.375, 0.5)
+      vit.meanValue = Scalar(0.35, 0.5, 0.6)
+      vit.stdValue = Scalar(0.25, 0.375, 0.5)
       var results = [Double]()
       for threshold in [Float(0.25), 0.98] {
         vit.trackingScoreThreshold = threshold
@@ -121,10 +121,10 @@ import Testing
       let backbone = try load("nanoBackbone"), head = try load("nanoHead")
       let empty = try CV.dnn.Net()
       #expect(throws: OpenCVError.self) { try TrackerDaSiamRPN.create(proposal, kernelCls1: classes, kernelR1: empty) }
-      #expect(throws: OpenCVError.self) { try TrackerNano.create(empty, neckhead: head) }
+      #expect(throws: OpenCVError.self) { try TrackerNano.create(empty, neckHead: head) }
       #expect(throws: OpenCVError.self) { try TrackerVit.create(empty) }
       return try (TrackerDaSiamRPN.create(proposal, kernelCls1: classes, kernelR1: boxes),
-                  TrackerNano.create(backbone, neckhead: head), TrackerVit.create(load("network")))
+                  TrackerNano.create(backbone, neckHead: head), TrackerVit.create(load("network")))
     }
     let (siam, nano, vit) = try models()
     try checkTrackers(siam, nano)
@@ -133,8 +133,8 @@ import Testing
     var results = [Double]()
     for threshold in [Float(0.25), 0.98] {
       let net = try CV.dnn.readNetFromONNX(fixture("video/network").elements(as: UInt8.self))
-      let tracker = try TrackerVit.create(net, meanvalue: Scalar(0.35, 0.5, 0.6),
-                                         stdvalue: Scalar(0.25, 0.375, 0.5), trackingScoreThreshold: threshold)
+      let tracker = try TrackerVit.create(net, meanValue: Scalar(0.35, 0.5, 0.6),
+                                         stdValue: Scalar(0.25, 0.375, 0.5), trackingScoreThreshold: threshold)
       results += try predictions(tracker, count: 1)
     }
     // With custom normalization the in-memory and file-based factories must agree.

@@ -23,7 +23,7 @@ template <> struct Bridge<cv::Animation> {
   static cv::Animation in(const C &value) {
     cv::Animation result{};
     result.loop_count = value.loopCount;
-    result.bgcolor = lcv::in<cv::Scalar>(value.bgcolor);
+    result.bgcolor = lcv::in<cv::Scalar>(value.bgColor);
     result.durations = lcv::in<std::vector<int>>(value.durations);
     result.frames = lcv::in<std::vector<cv::Mat>>(value.frames);
     result.still_image = lcv::mat(value.stillImage);
@@ -32,7 +32,7 @@ template <> struct Bridge<cv::Animation> {
   static C out(Results &results, const cv::Animation &value) {
     C result{};
     result.loopCount = value.loop_count;
-    result.bgcolor = lcv::out<cv::Scalar>(results, value.bgcolor);
+    result.bgColor = lcv::out<cv::Scalar>(results, value.bgcolor);
     result.durations = lcv::out<std::vector<int>>(results, value.durations);
     result.frames = lcv::out<std::vector<cv::Mat>>(results, value.frames);
     result.stillImage = lcv::out<cv::Mat>(results, value.still_image);

@@ -259,10 +259,37 @@ class MediaTests(unittest.TestCase):
             ("photo", "cv.MergeMertens.setContrastWeight", "_ contrastWeight: Float"),
             ("photo", "cv.denoise_TVL1", "iterations: Int = 30"),
             ("video", "cv.calcOpticalFlowFarneback", "winSize: Int"),
+            ("video", "cv.BackgroundSubtractorKNN.setNSamples", "_ sampleCount: Int"),
+            ("video", "cv.BackgroundSubtractorKNN.setkNNSamples", "setKNNSamples(_ neighborCount: Int)"),
+            ("video", "cv.BackgroundSubtractorKNN.getkNNSamples", "getKNNSamples()"),
+            ("stitching", "cv.PyRotationWarper.buildMaps", "xMap: Mat, yMap: Mat"),
+            ("stitching", "cv.detail.BlocksChannelsCompensator.BlocksChannelsCompensator", "blockWidth: Int"),
             ("stitching", "cv.detail.ExposureCompensator.setMatGains", "_ gains: [Mat]"),
         ):
             with self.subTest(name=name):
                 self.assertIn(parameter, swift.functions(self.call(module, name)))
+
+    def test_tracker_labels_and_properties_use_the_same_spelling(self):
+        for owner, method, field, spelling in (
+            ("cv.Animation", "cv.Animation.Animation", "bgcolor", "bgColor"),
+            ("cv.TrackerNano.Params", "cv.TrackerNano.create", "neckhead", "neckHead"),
+            ("cv.TrackerVit.Params", "cv.TrackerVit.create", "meanvalue", "meanValue"),
+            ("cv.TrackerVit.Params", "cv.TrackerVit.create", "stdvalue", "stdValue"),
+        ):
+            info = self.api.values[owner]
+            with self.subTest(field):
+                self.assertEqual(next(p.name for p in info.fields if p.access == "." + field), spelling)
+                self.assertTrue(any(c.source.name == method and spelling in [p.swift for p in c.inputs]
+                                    for c in self.api.calls[info.module]))
+
+    def test_media_enums_have_explicit_kinds(self):
+        modules = {"imgcodecs", "photo", "stitching", "video", "videoio"}
+        groups = [e for e in self.api.enums.values() if e.module in modules]
+        self.assertEqual(len(groups), 68)
+        self.assertEqual({e.swift for e in groups if e.options}, {
+            "ImreadModes", "OpticalFlowFlags", "OpenNIGeneratorFlags", "IntelPerCGeneratorFlags",
+            "VideoCaptureOBSensorGenerators",
+        })
 
     def test_native_value_initializers_also_keep_memberwise_construction(self):
         for name in ("CameraParams", "ImageFeatures", "MatchesInfo"):

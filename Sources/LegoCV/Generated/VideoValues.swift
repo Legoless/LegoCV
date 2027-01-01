@@ -19,7 +19,7 @@ public struct ECCParameters: Sendable, Hashable {
   public var criteria: TermCriteria
   public var itersPerLevel: [Int]
   public var gaussFiltSize: Int
-  public var nlevels: Int
+  public var nLevels: Int
   public var interpolation: InterpolationFlags
 
   /// C++: `cv::ECCParameters::ECCParameters`
@@ -37,7 +37,7 @@ extension ECCParameters: @unsafe Bridged {
     unsafe value.criteria = try criteria.c
     unsafe value.itersPerLevel = try unsafe arena.lower(itersPerLevel)
     unsafe value.gaussFiltSize = try gaussFiltSize.c
-    unsafe value.nlevels = try nlevels.c
+    unsafe value.nLevels = try nLevels.c
     unsafe value.interpolation = try interpolation.c
     return unsafe value
   }
@@ -49,7 +49,7 @@ extension ECCParameters: @unsafe Bridged {
     self.criteria = unsafe TermCriteria.lift(value.criteria)
     self.itersPerLevel = try unsafe [Int].lift(value.itersPerLevel)
     self.gaussFiltSize = unsafe Int(value.gaussFiltSize)
-    self.nlevels = unsafe Int(value.nlevels)
+    self.nLevels = unsafe Int(value.nLevels)
     self.interpolation = unsafe InterpolationFlags(rawValue: Int(value.interpolation))
   }
 }
@@ -155,7 +155,7 @@ extension TrackerNano {
   /// C++: `cv::TrackerNano::Params`
   public struct Params: Sendable, Hashable {
     public var backbone: String
-    public var neckhead: String
+    public var neckHead: String
     public var backend: CV.dnn.Backend
     public var target: CV.dnn.Target
 
@@ -172,7 +172,7 @@ extension TrackerNano.Params: @unsafe Bridged {
   func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_video_TrackerNano_Params {
     var value = unsafe lcv_video_TrackerNano_Params()
     unsafe value.backbone = try unsafe arena.lower(backbone)
-    unsafe value.neckhead = try unsafe arena.lower(neckhead)
+    unsafe value.neckHead = try unsafe arena.lower(neckHead)
     unsafe value.backend = try backend.c
     unsafe value.target = try target.c
     return unsafe value
@@ -182,7 +182,7 @@ extension TrackerNano.Params: @unsafe Bridged {
 
   private init(lifting value: lcv_video_TrackerNano_Params) throws(OpenCVError) {
     self.backbone = try unsafe String.lift(value.backbone)
-    self.neckhead = try unsafe String.lift(value.neckhead)
+    self.neckHead = try unsafe String.lift(value.neckHead)
     self.backend = unsafe CV.dnn.Backend(rawValue: Int(value.backend))
     self.target = unsafe CV.dnn.Target(rawValue: Int(value.target))
   }
@@ -194,8 +194,8 @@ extension TrackerVit {
     public var net: String
     public var backend: CV.dnn.Backend
     public var target: CV.dnn.Target
-    public var meanvalue: Scalar
-    public var stdvalue: Scalar
+    public var meanValue: Scalar
+    public var stdValue: Scalar
     public var trackingScoreThreshold: Float
 
     /// C++: `cv::TrackerVit::Params::Params`
@@ -213,8 +213,8 @@ extension TrackerVit.Params: @unsafe Bridged {
     unsafe value.net = try unsafe arena.lower(net)
     unsafe value.backend = try backend.c
     unsafe value.target = try target.c
-    unsafe value.meanvalue = try meanvalue.c
-    unsafe value.stdvalue = try stdvalue.c
+    unsafe value.meanValue = try meanValue.c
+    unsafe value.stdValue = try stdValue.c
     unsafe value.trackingScoreThreshold = trackingScoreThreshold
     return unsafe value
   }
@@ -225,8 +225,8 @@ extension TrackerVit.Params: @unsafe Bridged {
     self.net = try unsafe String.lift(value.net)
     self.backend = unsafe CV.dnn.Backend(rawValue: Int(value.backend))
     self.target = unsafe CV.dnn.Target(rawValue: Int(value.target))
-    self.meanvalue = unsafe Scalar.lift(value.meanvalue)
-    self.stdvalue = unsafe Scalar.lift(value.stdvalue)
+    self.meanValue = unsafe Scalar.lift(value.meanValue)
+    self.stdValue = unsafe Scalar.lift(value.stdValue)
     self.trackingScoreThreshold = unsafe value.trackingScoreThreshold
   }
 }

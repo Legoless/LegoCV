@@ -549,8 +549,10 @@ class Model:
         for c, info, item in planned:
             if isinstance(info, ValueInfo):
                 try:
-                    info.fields = [ValueField(naming.parameter(p.name), self._argument_type(c, p, c.name), f".{p.name}", p.doc)
-                                   for p in c.properties]
+                    info.fields = [
+                        ValueField(self.overrides.member("parameter_names", c.name, p.name, naming.parameter(p.name)),
+                                   self._argument_type(c, p, c.name), f".{p.name}", p.doc)
+                        for p in c.properties]
                 except Unsupported as error:
                     item.state, item.reason = "missing", f"a field needs {error}"
                     self._drop(c.name, item.reason)

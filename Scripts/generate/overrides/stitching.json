@@ -27,6 +27,9 @@
     "cv.detail.MatchesInfo.getInliers"
   ],
   "parameter_names": {
+    "cv.detail.BlocksGainCompensator.BlocksGainCompensator": {"bl_width": "blockWidth", "bl_height": "blockHeight"},
+    "cv.detail.BlocksChannelsCompensator.BlocksChannelsCompensator": {"bl_width": "blockWidth", "bl_height": "blockHeight"},
+    "cv.PyRotationWarper.buildMaps": {"xmap": "xMap", "ymap": "yMap"},
     "cv.detail.ExposureCompensator.getMatGains": {"arg1": "gains"},
     "cv.detail.ExposureCompensator.setMatGains": {"arg1": "gains"},
     "cv.detail.NoSeamFinder.find": {"arg1": "src", "arg2": "corners", "arg3": "masks"},

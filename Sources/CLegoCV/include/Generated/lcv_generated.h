@@ -536,7 +536,7 @@ typedef struct lcv_geometry_MSTEdge {
 
 typedef struct lcv_imgcodecs_Animation {
   int32_t loopCount;
-  lcv_core_Scalar bgcolor;
+  lcv_core_Scalar bgColor;
   lcv_array durations;
   lcv_array frames;
   lcv_mat *stillImage;
@@ -726,7 +726,7 @@ typedef struct lcv_video_ECCParameters {
   lcv_core_TermCriteria criteria;
   lcv_array itersPerLevel;
   int32_t gaussFiltSize;
-  int32_t nlevels;
+  int32_t nLevels;
   int32_t interpolation;
 } lcv_video_ECCParameters;
 
@@ -750,7 +750,7 @@ typedef struct lcv_video_TrackerDaSiamRPN_Params {
 
 typedef struct lcv_video_TrackerNano_Params {
   lcv_array backbone;
-  lcv_array neckhead;
+  lcv_array neckHead;
   int32_t backend;
   int32_t target;
 } lcv_video_TrackerNano_Params;
@@ -759,8 +759,8 @@ typedef struct lcv_video_TrackerVit_Params {
   lcv_array net;
   int32_t backend;
   int32_t target;
-  lcv_core_Scalar meanvalue;
-  lcv_core_Scalar stdvalue;
+  lcv_core_Scalar meanValue;
+  lcv_core_Scalar stdValue;
   float trackingScoreThreshold;
 } lcv_video_TrackerVit_Params;
 

@@ -573,24 +573,24 @@ extension CV.detail {
   ///   - srcSize: Source image size
   ///   - K: Camera intrinsic parameters
   ///   - R: Camera rotation matrix
-  /// - Returns: `result`: Projected image minimum bounding box. `xmap`: Projection map for the x axis. `ymap`: Projection map for the y axis.
-  public func buildMaps(_ srcSize: Size, K: Mat, R: Mat) throws(OpenCVError) -> (result: Rect, xmap: Mat, ymap: Mat) {
-    var _out_xmap = Mat()
-    var _out_ymap = Mat()
-    let _other = try self.buildMaps(srcSize, K: K, R: R, into: &_out_xmap, ymap: &_out_ymap)
-    return (result: _other, xmap: _out_xmap, ymap: _out_ymap)
+  /// - Returns: `result`: Projected image minimum bounding box. `xMap`: Projection map for the x axis. `yMap`: Projection map for the y axis.
+  public func buildMaps(_ srcSize: Size, K: Mat, R: Mat) throws(OpenCVError) -> (result: Rect, xMap: Mat, yMap: Mat) {
+    var _out_xMap = Mat()
+    var _out_yMap = Mat()
+    let _other = try self.buildMaps(srcSize, K: K, R: R, into: &_out_xMap, yMap: &_out_yMap)
+    return (result: _other, xMap: _out_xMap, yMap: _out_yMap)
   }
 
   /// Builds the projection maps according to the given camera data.
   /// C++: `cv::PyRotationWarper::buildMaps`
-  /// - Parameter xmap: Projection map for the x axis. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
-  /// - Parameter ymap: Projection map for the y axis. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter xMap: Projection map for the x axis. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter yMap: Projection map for the y axis. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func buildMaps(
     _ srcSize: Size,
     K: Mat,
     R: Mat,
-    into xmap: inout Mat,
-    ymap: inout Mat
+    into xMap: inout Mat,
+    yMap: inout Mat
   ) throws(OpenCVError) -> Rect {
     var _arena = Arena()
     defer { _arena.end() }
@@ -599,9 +599,9 @@ extension CV.detail {
     var _result = lcv_core_Rect()
     return try K.withArgumentHandle("PyRotationWarper.buildMaps", keeping: .no) { _arg_K throws(OpenCVError) in
       return try R.withArgumentHandle("PyRotationWarper.buildMaps", keeping: .no) { _arg_R throws(OpenCVError) in
-        return try xmap.withOutputHandle { _arg_xmap throws(OpenCVError) in
-          return try ymap.withOutputHandle { _arg_ymap throws(OpenCVError) in
-            try unsafe check(lcv_stitching_PyRotationWarper_buildMaps(_instance, _arg_srcSize, _arg_K, _arg_R, _arg_xmap, _arg_ymap, &_result))
+        return try xMap.withOutputHandle { _arg_xMap throws(OpenCVError) in
+          return try yMap.withOutputHandle { _arg_yMap throws(OpenCVError) in
+            try unsafe check(lcv_stitching_PyRotationWarper_buildMaps(_instance, _arg_srcSize, _arg_K, _arg_R, _arg_xMap, _arg_yMap, &_result))
             return Rect.lift(_result)
           }
         }
