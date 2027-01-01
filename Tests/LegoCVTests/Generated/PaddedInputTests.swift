@@ -53,6 +53,35 @@ struct PaddedInputTests {
     try expect(blob, matches: "Generated/blob")
   }
 
+  @Test func wideBlobAndMetadataRows() throws {
+    // Exercise the wide-input exceptions independently of short-row packing.
+    var rows = [Float](repeating: -99, count: 6 * 21)
+    for row in 0..<6 {
+      for col in 0..<19 { rows[row * 21 + col + 1] = Float(row * 19 + col) - 25.5 }
+    }
+    let owner = try Mat(shape: [1, 3, 2, 21], elements: rows)
+    let view = try owner.region([0..<1, 0..<3, 0..<2, 1..<20])
+    for blob in try [view.copy(), view] {
+      let images = try CV.dnn.imagesFromBlob(blob)
+      try #require(images.count == 1)
+      try expect(images[0], matches: "Generated/layout/widePlane")
+    }
+
+    let patch = try fixture("Generated/patch")
+    let xmp = Array("<x:xmpmeta>sample across two rows</x:xmpmeta>".utf8) + [0]
+    let chunk = try Mat(rows: 2, cols: 23, elements: xmp)
+    let expected = try fixture("Generated/layout/wideMetadata").elements(as: UInt8.self)
+    for metadata in try [chunk, padded(chunk)] {
+      let encoded = try CV.imencodeWithMetadata(".png", img: patch, metadataTypes: [.xmp], metadata: [metadata])
+      #expect(encoded.result && encoded.buf == expected)
+      try withMediaDirectory { directory throws in
+        let url = directory.appendingPathComponent("two-rows.png")
+        try #require(try CV.imwriteWithMetadata(url.path, img: patch, metadataTypes: [.xmp], metadata: [metadata]))
+        #expect(try Data(contentsOf: url) == Data(expected))
+      }
+    }
+  }
+
   @Test func fisheyeDistortionUsesEveryRow() throws {
     let camera = try fixture("Generated/geometry/k")
     let coefficients = try padded(fixture("Generated/geometry/distortion"))

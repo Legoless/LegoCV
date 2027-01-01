@@ -1,8 +1,10 @@
 #include "Bindings.hpp"
 #include "MediaNetworks.hpp"
 
+#include <opencv2/dnn.hpp>
 #include <opencv2/features.hpp>
 #include <opencv2/flann.hpp>
+#include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/objdetect.hpp>
 
@@ -76,6 +78,21 @@ void wideRows(Fixtures &f) {
     bytes.insert(bytes.end(), values.datastart, values.dataend);
     f.write("Generated/layout/wide-" + typeToString(depth), Mat(bytes, true));
   }
+
+  const int shape4[] = {1, 3, 2, 19};
+  Mat blob(4, shape4, CV_32F);
+  for (size_t i = 0; i < blob.total(); ++i) blob.ptr<float>()[i] = float(i) - 25.5f;
+  std::vector<Mat> images;
+  dnn::imagesFromBlob(blob, images);
+  CV_Assert(images.size() == 1);
+  f.write("Generated/layout/widePlane", images.front());
+
+  const char xmp[] = "<x:xmpmeta>sample across two rows</x:xmpmeta>";
+  const Mat chunk(std::vector<uchar>(xmp, xmp + sizeof(xmp)), true);
+  std::vector<uchar> encoded;
+  CV_Assert(imencodeWithMetadata(".png", f.scene(Rect(5, 3, 8, 8)).clone(), {IMAGE_METADATA_XMP},
+                                 std::vector<Mat>{chunk.reshape(1, 2)}, encoded));
+  f.write("Generated/layout/wideMetadata", Mat(encoded, true));
 }
 
 void board(Fixtures &f) {
