@@ -75,10 +75,11 @@ import Testing
     // Scalar(100) leaves nothing to draw for the second and third channel. Intel processors can't divide by that.
     var numbers = try Mat(rows: 2, cols: 2, depth: .int64, channels: 3)
     rejected { try CV.randu(&numbers, low: Scalar(0), high: Scalar(100)) }
+    try CV.setRNGSeed(12345)
     try CV.randu(&numbers, low: Scalar(0), high: Scalar(100, 100, 100))
-    #expect(try numbers.elements().allSatisfy { (0..<100).contains($0 as Int64) })
+    try expect(numbers, matches: "Generated/randu")
     try CV.randu(&numbers, low: Scalar(0), high: Scalar(64))
-    #expect(try numbers.elements().allSatisfy { (0..<64).contains($0 as Int64) })
+    try expect(numbers, matches: "Generated/randuPowerOfTwo")
     rejected { try CV.randu(&numbers, low: ones(9, 1), high: ones(9, 1)) }
   }
 
