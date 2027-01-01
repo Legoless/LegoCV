@@ -190,7 +190,18 @@ def value(info):
     return result + "\n" + "\n".join(lines + ["}", ""])
 
 
-def _class(info, functions):
+def _bases(info):
+    while info.base:
+        info = info.base
+        yield info
+
+
+def _inherits_constructors(info):
+    """Whether Swift would offer a base class's initializers here, which make a C++ object of the base class."""
+    return any(c.constructor for base in _bases(info) for c in base.functions)
+
+
+def _class(info, functions, subclasses):
     simple = info.swift.rsplit(".", 1)[-1]
     base = info.base.swift if info.base else "@unsafe Bridged"
     final = "" if info.derived else "final "
@@ -198,11 +209,17 @@ def _class(info, functions):
     if not info.base:
         required = "required " if info.derived else ""
         lines += ["  let handle: OpaquePointer",
-                  "  " + required + "init(adopting handle: OpaquePointer) { unsafe self.handle = handle }",
-                  f"  deinit {{ unsafe {info.handle}_free(handle) }}", "",
+                  "  " + required + "init(adopting handle: OpaquePointer) { unsafe self.handle = handle }"]
+        if any(_inherits_constructors(c) for c in subclasses):
+            lines += ["  // A subclass that implements only the initializer above does not inherit the public ones. Those",
+                      "  // would make a C++ object of this class.",
+                      "  init(notInherited handle: OpaquePointer) { unsafe self.handle = handle }"]
+        lines += [f"  deinit {{ unsafe {info.handle}_free(handle) }}", "",
                   "  func lower(_ arena: inout Arena) -> OpaquePointer? {",
                   "    arena.keep(self)", "    return unsafe handle", "  }",
                   "  static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }"]
+    elif _inherits_constructors(info):
+        lines += ["  required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }"]
     for method in functions:
         lines += ["", textwrap.indent(method.rstrip(), "  ")]
     return nested(info.swift, _comment(info.source.doc, info.cpp) + "\n".join(lines + ["}", ""]))
@@ -457,7 +474,8 @@ def files(model):
         classes = []
         for cls in model.classes.values():
             if cls.source.module == module:
-                classes.append(_class(cls, [functions(c) for c in cls.functions]))
+                subclasses = [c for c in model.classes.values() if cls in _bases(c)]
+                classes.append(_class(cls, [functions(c) for c in cls.functions], subclasses))
         yield from _chunks(name + "Classes", classes)
         free = defaultdict(list)
         for call in calls:

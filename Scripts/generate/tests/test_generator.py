@@ -156,6 +156,16 @@ class GeneratorTests(unittest.TestCase):
         self.assertTrue(model._overlap((("_", "Mat", False), ("mask", "Mat", True)), (("_", "Mat", False),)))
         self.assertFalse(model._overlap((("_", "Mat", False),), (("mask", "Mat", True),)))
 
+    def test_initializers_of_a_base_class_are_not_inherited(self):
+        files = "".join(data for path, data in swift.files(self.all) if "Classes" in path)
+        declared = {m[0]: m[1] for m in re.findall(r"class (\w+): [\w. @]+\{\n(.*?)\n *}\n(?=\n|})", files, re.S)}
+        for name in ("CharucoBoard", "GridBoard", "AffineBestOf2NearestMatcher", "BestOf2NearestRangeMatcher",
+                     "TextDetectionModel", "TextDetectionModel_DB", "ClassificationModel"):
+            self.assertIn("required init(adopting handle: OpaquePointer) { unsafe super.init", declared[name], name)
+        for name in ("Board", "FeaturesMatcher", "Model"):
+            self.assertIn("  init(notInherited handle: OpaquePointer)", declared[name], name)
+        self.assertNotIn("init(", declared["ORB"].split("public")[0])
+
     def test_all_object_fields_have_accessors(self):
         for info in self.all.classes.values():
             for field in info.source.properties:

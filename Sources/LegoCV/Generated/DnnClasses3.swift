@@ -22,6 +22,9 @@ extension CV.dnn {
   @safe public class Model: @unsafe Bridged {
     let handle: OpaquePointer
     required init(adopting handle: OpaquePointer) { unsafe self.handle = handle }
+    // A subclass that implements only the initializer above does not inherit the public ones. Those
+    // would make a C++ object of this class.
+    init(notInherited handle: OpaquePointer) { unsafe self.handle = handle }
     deinit { unsafe lcv_dnn_dnn_Model_free(handle) }
 
     func lower(_ arena: inout Arena) -> OpaquePointer? {
@@ -271,6 +274,7 @@ extension CV.dnn {
   ///
   /// C++: `cv::dnn::ClassificationModel`
   @safe public final class ClassificationModel: CV.dnn.Model {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
 
     /// Create classification model from network represented in one of the supported formats.
     /// An order of `model` and `config` arguments does not matter.
@@ -363,6 +367,7 @@ extension CV.dnn {
   ///
   /// C++: `cv::dnn::KeypointsModel`
   @safe public final class KeypointsModel: CV.dnn.Model {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
 
     /// Create keypoints model from network represented in one of the supported formats.
     /// An order of `model` and `config` arguments does not matter.
@@ -427,6 +432,7 @@ extension CV.dnn {
   ///
   /// C++: `cv::dnn::SegmentationModel`
   @safe public final class SegmentationModel: CV.dnn.Model {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
 
     /// Create segmentation model from network represented in one of the supported formats.
     /// An order of `model` and `config` arguments does not matter.
@@ -500,6 +506,7 @@ extension CV.dnn {
   ///
   /// C++: `cv::dnn::DetectionModel`
   @safe public final class DetectionModel: CV.dnn.Model {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
 
     /// Create detection model from network represented in one of the supported formats.
     /// An order of `model` and `config` arguments does not matter.
@@ -602,6 +609,7 @@ extension CV.dnn {
   ///
   /// C++: `cv::dnn::TextRecognitionModel`
   @safe public final class TextRecognitionModel: CV.dnn.Model {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
 
     /// Create Text Recognition model from deep learning network
     /// Call setDecodeType() and setVocabulary() after constructor to initialize the decoding method
@@ -760,6 +768,7 @@ extension CV.dnn {
   ///
   /// C++: `cv::dnn::TextDetectionModel`
   @safe public class TextDetectionModel: CV.dnn.Model {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
 
     /// Performs detection
     ///

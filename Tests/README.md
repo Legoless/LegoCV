@@ -4,6 +4,7 @@
 Scripts/test.sh                   # debug, release, AddressSanitizer and ThreadSanitizer
 Scripts/test.sh debug             # one of them
 Tests/check-mat-element.sh        # type-check a client and reject invalid MatElement conformances
+Tests/check-initializers.sh       # a subclass must not offer the initializers of its base class
 swift run ReferenceFixtures Tests/LegoCVTests/Fixtures   # regenerate every expected result
 ```
 

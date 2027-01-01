@@ -556,6 +556,9 @@ extension CV.detail {
   @safe public class FeaturesMatcher: @unsafe Bridged {
     let handle: OpaquePointer
     required init(adopting handle: OpaquePointer) { unsafe self.handle = handle }
+    // A subclass that implements only the initializer above does not inherit the public ones. Those
+    // would make a C++ object of this class.
+    init(notInherited handle: OpaquePointer) { unsafe self.handle = handle }
     deinit { unsafe lcv_stitching_detail_FeaturesMatcher_free(handle) }
 
     func lower(_ arena: inout Arena) -> OpaquePointer? {
@@ -640,6 +643,7 @@ extension CV.detail {
 extension CV.detail {
   /// C++: `cv::detail::BestOf2NearestRangeMatcher`
   @safe public final class BestOf2NearestRangeMatcher: CV.detail.BestOf2NearestMatcher {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
 
     /// C++: `cv::detail::BestOf2NearestRangeMatcher::BestOf2NearestRangeMatcher`
     public convenience init(
@@ -671,6 +675,7 @@ extension CV.detail {
   ///
   /// C++: `cv::detail::AffineBestOf2NearestMatcher`
   @safe public final class AffineBestOf2NearestMatcher: CV.detail.BestOf2NearestMatcher {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
 
     /// Constructs a "best of 2 nearest" matcher that expects affine transformation
     ///   between images

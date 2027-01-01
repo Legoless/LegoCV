@@ -20,6 +20,7 @@ extension CV.dnn {
   ///
   /// C++: `cv::dnn::TextDetectionModel_EAST`
   @safe public final class TextDetectionModel_EAST: CV.dnn.TextDetectionModel {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
 
     /// Create text detection algorithm from deep learning network
     ///
@@ -125,6 +126,7 @@ extension CV.dnn {
   ///
   /// C++: `cv::dnn::TextDetectionModel_DB`
   @safe public final class TextDetectionModel_DB: CV.dnn.TextDetectionModel {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
 
     /// Create text detection algorithm from deep learning network.
     ///

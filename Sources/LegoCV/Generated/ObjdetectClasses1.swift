@@ -32,6 +32,9 @@ extension CV.aruco {
   @safe public class Board: @unsafe Bridged {
     let handle: OpaquePointer
     required init(adopting handle: OpaquePointer) { unsafe self.handle = handle }
+    // A subclass that implements only the initializer above does not inherit the public ones. Those
+    // would make a C++ object of this class.
+    init(notInherited handle: OpaquePointer) { unsafe self.handle = handle }
     deinit { unsafe lcv_objdetect_aruco_Board_free(handle) }
 
     func lower(_ arena: inout Arena) -> OpaquePointer? {
@@ -212,6 +215,7 @@ extension CV.aruco {
   ///
   /// C++: `cv::aruco::GridBoard`
   @safe public final class GridBoard: CV.aruco.Board {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
 
     /// GridBoard constructor
     ///
@@ -281,6 +285,7 @@ extension CV.aruco {
   ///
   /// C++: `cv::aruco::CharucoBoard`
   @safe public final class CharucoBoard: CV.aruco.Board {
+    required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
 
     /// CharucoBoard constructor
     ///
