@@ -235,11 +235,22 @@ private func dnnError<T>(
       let xml = directory.appendingPathComponent("model.xml").path
       let bin = directory.appendingPathComponent("model.bin").path
       let config = Array("<x/>".utf8), weights: [UInt8] = [8, 8, 7, 9, 10, 1, 1]
+      let failures = try [
+        #require(throws: OpenCVError.self) { try CV.dnn.readNetFromModelOptimizer(xml, bin: bin) },
+        #require(throws: OpenCVError.self) { try CV.dnn.readNetFromModelOptimizer(config, bufferWeights: weights) },
+        #require(throws: OpenCVError.self) { try CV.dnn.Net.readFromModelOptimizer(xml, bin: bin) },
+        #require(throws: OpenCVError.self) { try CV.dnn.Net.readFromModelOptimizer(config, bufferWeights: weights) },
+      ]
+      // With plugin loading, the factory reports StsNotImplemented. On iOS
+      // the four readers themselves report StsError before any plugin lookup.
+      let reference = try fixture("Generated/dnn/openvino").elements(as: Double.self).map(Int.init)
+      try #require(reference.count == failures.count + 1)
+      let plugin = failures.allSatisfy { $0.function == "createPluginDNNNetworkBackend" }
+      let direct = failures.allSatisfy { $0.function == "readFromModelOptimizer" }
+      let codes = failures.map(\.code)
+      #expect((plugin && codes == Array(reference.dropLast())) ||
+              (direct && codes == Array(repeating: reference[4], count: 4)))
       try expectNumbers([
-        dnnError { try CV.dnn.readNetFromModelOptimizer(xml, bin: bin) },
-        dnnError { try CV.dnn.readNetFromModelOptimizer(config, bufferWeights: weights) },
-        dnnError { try CV.dnn.Net.readFromModelOptimizer(xml, bin: bin) },
-        dnnError { try CV.dnn.Net.readFromModelOptimizer(config, bufferWeights: weights) },
         dnnError { try CV.dnn.getInferenceEngineBackendType() },
         dnnError { try CV.dnn.setInferenceEngineBackendType("NGRAPH") },
         dnnError { try CV.dnn.getInferenceEngineVPUType() },

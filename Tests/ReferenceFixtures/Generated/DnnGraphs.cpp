@@ -160,11 +160,15 @@ void errors(Fixtures &f, const MediaDirectory &directory, const Mat &input) {
   });
   const auto xml = directory.file("model.xml"), bin = directory.file("model.bin");
   const std::vector<uchar> config{'<', 'x', '/', '>'};
-  numbers(f, "dnn/unavailable", {
+  numbers(f, "dnn/openvino", {
       dnnError([&] { readNetFromModelOptimizer(xml, bin); }),
       dnnError([&] { readNetFromModelOptimizer(config, damaged); }),
       dnnError([&] { Net::readFromModelOptimizer(xml, bin); }),
       dnnError([&] { Net::readFromModelOptimizer(config, damaged); }),
+      // Builds without plugin loading take net_openvino.cpp's direct error path.
+      double(Error::StsError),
+  });
+  numbers(f, "dnn/unavailable", {
       dnnError([&] { getInferenceEngineBackendType(); }),
       dnnError([&] { setInferenceEngineBackendType("NGRAPH"); }),
       dnnError([&] { getInferenceEngineVPUType(); }),
