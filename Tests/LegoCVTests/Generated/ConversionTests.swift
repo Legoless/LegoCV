@@ -39,6 +39,26 @@ import Testing
     try expectNumbers(values, "nested")
   }
 
+  @Test func inoutArraysAndNamedArguments() throws {
+    var input = try Mat(rows: 2, cols: 2, elements: [UInt8(1), 2, 3, 4])
+    var images = try CV.utils.generateVectorOfMat(2, rows: 3, cols: 5, dtype: .int16)
+    var integers = try CV.utils.generateVectorOfInt(7)
+    let box = try CV.utils.testRotatedRect(1.5, y: -2, w: 9, h: 4.5, angle: 27)
+    let criteria = TermCriteria(type: [.count, .eps], maxCount: 19, epsilon: 0.125)
+    let descriptions = try [
+      CV.utils.dumpInputOutputArray(&input), CV.utils.dumpInputOutputArrayOfArrays(&images),
+      CV.utils.dumpRect(Rect(x: -4, y: 3, width: 11, height: 5)), CV.utils.dumpRotatedRect(box),
+      CV.utils.dumpTermCriteria(criteria), CV.utils.testReservedKeywordConversion(12, lambda: -3, from: 7),
+    ]
+    #expect(try descriptions.joined(separator: "\n") == referenceString("values/inout"))
+    try #require(images.count == 2)
+    try expect(images[0], matches: "core/firstVectorImage")
+    try expect(images[1], matches: "core/secondVectorImage")
+    integers.append(try CV.utils.testOverwriteNativeMethod(-13))
+    integers.append(try CV.utils.nested.testEchoBooleanFunction(true) ? 1 : 0)
+    try expectNumbers(integers.map(Double.init), "values/integerList")
+  }
+
   @Test func deviceEnumsWithAndWithoutAnOpenCLBackend() throws {
     // An empty device needs no hardware. The stub backend throws OpenCLApiCallError
     // for properties that the enabled backend reports as zero for an empty device.

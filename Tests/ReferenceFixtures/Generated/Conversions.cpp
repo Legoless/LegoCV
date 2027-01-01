@@ -69,6 +69,23 @@ void conversions(Fixtures &f) {
   cv::ocl::Device device;
   numbers(f, "device", {double(device.localMemType()), double(cv::Error::OpenCLApiCallError),
                         double(cv::ocl::Device::NO_CACHE), double(cv::ocl::Device::UNKNOWN_VENDOR)});
+
+  std::vector<cv::Mat> images;
+  std::vector<int> integers;
+  cv::utils::generateVectorOfMat(2, 3, 5, CV_16S, images);
+  cv::utils::generateVectorOfInt(7, integers);
+  const auto box = cv::utils::testRotatedRect(1.5f, -2, 9, 4.5f, 27);
+  const std::string descriptions =
+      cv::utils::dumpInputOutputArray(input) + "\n" + cv::utils::dumpInputOutputArrayOfArrays(images) + "\n" +
+      cv::utils::dumpRect({-4, 3, 11, 5}) + "\n" + cv::utils::dumpRotatedRect(box) + "\n" +
+      cv::utils::dumpTermCriteria({cv::TermCriteria::COUNT | cv::TermCriteria::EPS, 19, 0.125}) + "\n" +
+      cv::utils::testReservedKeywordConversion(12, -3, 7);
+  text(f, "values/inout", descriptions);
+  f.write("core/firstVectorImage", images[0]);
+  f.write("core/secondVectorImage", images[1]);
+  integers.push_back(cv::utils::testOverwriteNativeMethod(-13));
+  integers.push_back(cv::utils::nested::testEchoBooleanFunction(true));
+  numbers(f, "values/integerList", {integers.begin(), integers.end()});
 }
 
 }  // namespace generated
