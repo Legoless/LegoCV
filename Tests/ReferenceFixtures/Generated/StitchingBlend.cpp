@@ -89,7 +89,12 @@ void seams(Fixtures &f, const Tiles &tiles) {
     for (int i = 0; i < 2; ++i)
       f.write("stitching/" + name + std::to_string(i), masks[i].getMat(ACCESS_READ));
   };
+  auto unchanged = copy(tiles.masks);
+  SeamFinder::createDefault(SeamFinder::NO)->find(images, tiles.corners, unchanged);
+  for (size_t i = 0; i < unchanged.size(); ++i)
+    CV_Assert(norm(unchanged[i].getMat(ACCESS_READ), tiles.masks[i], NORM_INF) == 0);
   find(SeamFinder::createDefault(SeamFinder::VORONOI_SEAM), "voronoi");
+  find(SeamFinder::createDefault(SeamFinder::DP_SEAM), "defaultDp");
   auto dp = makePtr<DpSeamFinder>("COLOR");
   dp->setCostFunction("COLOR_GRAD");
   find(dp, "gradient");
@@ -101,6 +106,14 @@ void seams(Fixtures &f, const Tiles &tiles) {
 }
 
 void compensation(Fixtures &f, const Tiles &tiles) {
+  auto none = ExposureCompensator::createDefault(ExposureCompensator::NO);
+  none->feed(tiles.corners, copy(tiles.images), copy(tiles.masks));
+  std::vector<Mat> empty;
+  none->getMatGains(empty);
+  CV_Assert(empty.empty());
+  Mat unchanged = tiles.images[0].clone();
+  none->apply(0, tiles.corners[0], unchanged, tiles.masks[0]);
+  CV_Assert(norm(unchanged, tiles.images[0], NORM_INF) == 0);
   auto scalar = makePtr<GainCompensator>(2);
   auto channels = makePtr<ChannelsCompensator>();
   auto blocks = makePtr<BlocksGainCompensator>(7, 6, 2);

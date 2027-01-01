@@ -62,6 +62,8 @@ void edits(Fixtures &f, const Mat &src) {
 
   ccm::gammaCorrection(src, out, 1.5);
   f.write("photo/gamma", out);
+  edgePreservingFilter(src, out);
+  f.write("photo/recursive", out);
   edgePreservingFilter(src, out, NORMCONV_FILTER, 17, 0.32f);
   f.write("photo/edge", out);
   detailEnhance(src, out);

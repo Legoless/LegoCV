@@ -72,7 +72,9 @@ import Testing
         #expect(address(original[i]) != address(masks[i]))
       }
     }
+    try verify("mask", Detail.SeamFinder.createDefault(.none).find)
     try verify("voronoi", Detail.SeamFinder.createDefault(.voronoi).find)
+    try verify("defaultDp", Detail.SeamFinder.createDefault(.dp).find)
     let gradient = try Detail.DpSeamFinder(costFunc: "COLOR")
     try gradient.setCostFunction("COLOR_GRAD")
     try verify("gradient", gradient.find)
@@ -88,6 +90,13 @@ import Testing
 
   @Test func exposureGainsAndRestoredCompensators() throws {
     let inputs = try tiles(), masks = try masks()
+    let none = try Detail.ExposureCompensator.createDefault(.none)
+    try none.feed(corners, images: inputs, masks: masks)
+    #expect(try none.getMatGains().isEmpty)
+    var unchanged = inputs[0]
+    try none.apply(0, corner: corners[0], image: &unchanged, mask: masks[0])
+    try expect(unchanged, matches: "stitching/tile0")
+
     let scalar = try Detail.GainCompensator(nr_feeds: 2)
     let channels = try Detail.ChannelsCompensator()
     let blocks = try Detail.BlocksGainCompensator(bl_width: 7, bl_height: 6, nr_feeds: 2)

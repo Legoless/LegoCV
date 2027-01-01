@@ -60,6 +60,7 @@ import Testing
     try expect(decolored.grayscale, matches: "photo/decolor")
     try expect(decolored.color_boost, matches: "photo/boost")
     try expect(CV.ccm.gammaCorrection(source, gamma: 1.5), matches: "photo/gamma")
+    try expect(CV.edgePreservingFilter(source), matches: "photo/recursive")
     try expect(CV.edgePreservingFilter(source, flags: .normalizedConvolution, sigma_s: 17, sigma_r: 0.32), matches: "photo/edge")
     try expect(CV.detailEnhance(source), matches: "photo/detail")
     let sketch = try CV.pencilSketch(source, sigma_s: 11, sigma_r: 0.12, shade_factor: 0.04)
