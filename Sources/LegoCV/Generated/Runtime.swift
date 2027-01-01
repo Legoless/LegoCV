@@ -29,7 +29,7 @@ extension Int {
 
 /// A type that can be an element of a list, or a field, in the C layer.
 protocol Bridged {
-  associatedtype CValue
+  associatedtype CValue: BitwiseCopyable
   /// The C value. It and all memory it points to belong to `arena`.
   func lower(_ arena: inout Arena) throws(CVError) -> CValue
   /// Takes over a C value made by the C layer, and frees its memory.
@@ -37,11 +37,11 @@ protocol Bridged {
 }
 
 /// Memory that only has to live as long as one call into the C layer.
-@safe struct Arena {
+@safe struct Arena: ~Copyable {
   private var blocks: [UnsafeMutableRawPointer] = unsafe []
   private var owners: [AnyObject] = []
 
-  mutating func allocate<T>(_ type: T.Type, count: Int) -> UnsafeMutablePointer<T> {
+  mutating func allocate<T: BitwiseCopyable>(_ type: T.Type, count: Int) -> UnsafeMutablePointer<T> {
     let pointer = UnsafeMutablePointer<T>.allocate(capacity: max(count, 1))
     unsafe blocks.append(UnsafeMutableRawPointer(pointer))
     return unsafe pointer
@@ -62,6 +62,7 @@ protocol Bridged {
   mutating func end() {
     for unsafe block in unsafe blocks { unsafe block.deallocate() }
     unsafe blocks.removeAll()
+    withExtendedLifetime(owners) {}
     owners.removeAll()
   }
 }

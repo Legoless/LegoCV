@@ -1,4 +1,4 @@
-import CLegoCV
+import CLegoCVTesting
 import Testing
 @testable import LegoCV
 
@@ -85,6 +85,32 @@ import Testing
                                   fface: FontFace(), size: 12, flags: .alignLeft, wrap: CV.Range())
     let values = [legacy.result.width, legacy.result.height, legacy.baseLine, rect.x, rect.y, rect.width, rect.height]
     try expectNumbers(values.map(Double.init), "text")
+  }
+
+  @Test func aFailedConversionReleasesEveryPartialResult() {
+    expectNoLeaks {
+      for _ in 0..<100 {
+        let status = lcvt_partial_results()
+        #expect(Int(status) == CV.Error.Code.stsNullPtr.rawValue)
+      }
+    }
+  }
+
+  @Test func borrowedArraysAndDestinationsOnSeveralThreads() async throws {
+    let source = try fixture("input/scene")
+    let planes = try CV.split(source)
+    let expected = try fixture("imgproc/cvtColor-bgr2rgb").elements(as: UInt8.self)
+    try await withThrowingTaskGroup(of: [UInt8].self) { tasks in
+      for _ in 0..<32 {
+        tasks.addTask {
+          var destination = source
+          try CV.merge([planes[2], planes[1], planes[0]], into: &destination)
+          return try destination.elements()
+        }
+      }
+      for try await pixels in tasks { #expect(pixels == expected) }
+    }
+    try expect(source, matches: "input/scene")
   }
 
   @Test func ownedStringsArraysAndObjectsAreReleased() throws {
