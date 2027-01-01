@@ -33,4 +33,5 @@ void features(Fixtures &f) {
   f.write("features/ORB-descriptors", sorted);
   generated::flann(f);
   generated::featurePipeline(f);
+  generated::detectors(f);
 }
