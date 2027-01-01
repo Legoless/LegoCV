@@ -603,9 +603,13 @@ lcv_status lcv_core_inRange(const lcv_mat *arg_src, lcv_core_Scalar arg_lowerb, 
 
 lcv_status lcv_core_inRange_2(const lcv_mat *arg_src, const lcv_mat *arg_lowerb, const lcv_mat *arg_upperb, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
+    auto value_lowerb = lcv::mat(arg_lowerb);
+    if (!value_lowerb.isContinuous()) value_lowerb = value_lowerb.clone();
+    auto value_upperb = lcv::mat(arg_upperb);
+    if (!value_upperb.isContinuous()) value_upperb = value_upperb.clone();
     CV_Assert(lcv::boundFits(lcv::mat(arg_src), arg_lowerb));
     CV_Assert(lcv::boundFits(lcv::mat(arg_src), arg_upperb));
-    cv::inRange(lcv::mat(arg_src), lcv::mat(arg_lowerb), lcv::mat(arg_upperb), arg_dst->m);
+    cv::inRange(lcv::mat(arg_src), value_lowerb, value_upperb, arg_dst->m);
   });
 }
 

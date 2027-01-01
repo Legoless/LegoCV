@@ -181,6 +181,13 @@ static void codes(Fixtures &f) {
 }
 
 void rules(Fixtures &f) {
+  const cv::Mat low = cv::Mat_<int>({3, 1}, {12, 43, 9});
+  const cv::Mat high = cv::Mat_<int>({3, 1}, {199, 193, 111});
+  cv::Mat range;
+  cv::inRange(f.scene(cv::Rect(5, 3, 8, 8)), low, high, range);
+  CV_Assert(cv::countNonZero(range) > 0 && cv::countNonZero(range) < 64);
+  f.write("Generated/columnBounds", range);
+
   codes(f);
   structDefaults(f);
   recovered(f);
