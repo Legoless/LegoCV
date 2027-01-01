@@ -199,6 +199,33 @@ import Testing
     try m.withMutableRow(0, as: Bool.self) { row in row[1] = false }
     #expect(m.withUnsafeBytes { Array($0) } == [0, 0, 1, 1])
   }
+
+  /// Read every byte through every typed path, including a padded row kept alive by its owner.
+  @Test func wrappedBoolBytes() throws {
+    let bytes = Array(UInt8.min...UInt8.max)
+    let owner = WrappingTests.Owner(Array(bytes[..<128]) + [0, 99] + Array(bytes[128...]))
+    var image = try Mat(
+      wrapping: UnsafeRawBufferPointer(owner.bytes), rows: 2, cols: 64, depth: .bool, channels: 2,
+      bytesPerRow: 130, owner: owner)
+    let expected = bytes.map { $0 != 0 }
+    #expect(try image.elements(as: Bool.self) == expected)
+    for i in bytes.indices {
+      let flag: Bool = try image.element(at: [i / 128, i % 128 / 2], channel: i % 2)
+      #expect(flag == expected[i])
+    }
+    for r in 0..<2 {
+      let row = try image.withRow(r, as: Bool.self) { values in values.indices.map { values[$0] } }
+      #expect(row == Array(expected[(r * 128)..<((r + 1) * 128)]))
+    }
+    let original = image
+    try image.withMutableRow(1, as: Bool.self) { row in
+      #expect(row.indices.allSatisfy { row[$0] })
+      row[0] = false
+    }
+    #expect(image.withUnsafeBytes { Array($0.suffix(128)) } == [0] + [UInt8](repeating: 1, count: 127))
+    #expect(original.withUnsafeBytes { Array($0) } == Array(owner.bytes))
+    #expect(Array(owner.bytes.suffix(128)) == Array(bytes[128...]))
+  }
 }
 
 @Suite(.checksKeptArguments) struct AccessTests {
