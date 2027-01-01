@@ -41,6 +41,25 @@ import Testing
     #expect(throws: CVError.self) { try tracker.update(source) }
   }
 
+  private func predictions(_ tracker: Tracker, count: Int) throws -> [Double] {
+    let frame = try fixture("video/target")
+    try tracker.initialize(frame, boundingBox: Rect(x: 20, y: 17, width: 26, height: 22))
+    var results = [Double]()
+    for _ in 0..<count {
+      let prediction = try tracker.update(frame)
+      let box = prediction.boundingBox
+      results += [prediction.result ? 1 : 0, box.x, box.y, box.width, box.height].map(Double.init)
+      results.append(try Double(tracker.getTrackingScore()))
+    }
+    return results
+  }
+
+  private func checkTrackers(_ siam: TrackerDaSiamRPN, _ nano: TrackerNano) throws {
+    try expectNumbers(predictions(siam, count: 2), "video/siam")
+    // The pooling and sigmoid operations in Nano's head use Float.
+    try expectNumbers(predictions(nano, count: 2), "video/nano", tolerance: 1e-6)
+  }
+
   @Test func neuralTrackerFactoriesAndMissingModels() throws {
     var siam = try TrackerDaSiamRPN.Params()
     var nano = try TrackerNano.Params()
@@ -63,28 +82,33 @@ import Testing
       #expect(throws: CVError.self) { try TrackerDaSiamRPN.create(parameters: siam) }
       #expect(throws: CVError.self) { try TrackerNano.create(parameters: nano) }
       #expect(throws: CVError.self) { try TrackerVit.create(parameters: vit) }
-      // All three factories load the graph. Its output layout is specific to Vit.
-      try Data(fixture("video/network").elements(as: UInt8.self)).write(to: file)
-      let trackers: [Tracker] = try [TrackerDaSiamRPN.create(parameters: siam),
-                                     TrackerNano.create(parameters: nano), TrackerVit.create(parameters: vit)]
-      for tracker in trackers {
-        #expect(throws: CVError.self) { try tracker.getTrackingScore() }
+      func save(_ name: String) throws -> String {
+        let url = directory.appendingPathComponent(name + ".onnx")
+        try Data(fixture("video/" + name).elements(as: UInt8.self)).write(to: url)
+        return url.path
       }
-      let frame = try fixture("video/target")
+      siam.model = try save("siamRPN")
+      siam.kernel_cls1 = try save("siamClasses")
+      siam.kernel_r1 = try save("siamBoxes")
+      nano.backbone = try save("nanoBackbone")
+      nano.neckhead = try save("nanoHead")
+      vit.net = try save("network")
+      let rpn = try TrackerDaSiamRPN.create(parameters: siam)
+      let small = try TrackerNano.create(parameters: nano)
+      #expect(throws: CVError.self) { try rpn.getTrackingScore() }
+      #expect(throws: CVError.self) { try small.getTrackingScore() }
+      try checkTrackers(rpn, small)
       vit.meanvalue = Scalar(0.35, 0.5, 0.6)
       vit.stdvalue = Scalar(0.25, 0.375, 0.5)
-      var predictions = [Double]()
+      var results = [Double]()
       for threshold in [Float(0.25), 0.98] {
         vit.tracking_score_threshold = threshold
         let model = try TrackerVit.create(parameters: vit)
-        try model.initialize(frame, boundingBox: Rect(x: 20, y: 17, width: 26, height: 22))
-        let prediction = try model.update(frame)
-        let box = prediction.boundingBox
-        predictions += [prediction.result ? 1 : 0, box.x, box.y, box.width, box.height].map(Double.init)
-        predictions.append(try Double(model.getTrackingScore()))
+        #expect(throws: CVError.self) { try model.getTrackingScore() }
+        results += try predictions(model, count: 1)
       }
       // Average pooling and the final Float confidence map can differ by a few ulps.
-      try expectNumbers(predictions, "video/predictions", tolerance: 1e-6)
+      try expectNumbers(results, "video/predictions", tolerance: 1e-6)
     }
   }
 }

@@ -1,0 +1,43 @@
+LCVF uint8 1 1 484
+B:ÛproposalZ
+image
+
+
+
+
+
+$
+imagechannels"GlobalAveragePool
+'
+channels63"
+ReduceMean*
+axes @*Bgrid88€88
+
+63
+gridfeatures"Expand*Blayout6588€88
+&
+layout65	weights65"ConstantOfShape
+6
+features
+	weights6565"Conv*
+kernel_shape @@b
+65
+
+
+
+
+*Blayout688
+8€88
+&
+layout68	weights68"ConstantOfShape
+6
+features
+	weights6868"Conv*
+kernel_shape @@b
+68
+
+
+
+
+
+

@@ -86,8 +86,9 @@ updating and call `getTrackingScore()` after the first update. MIL uses a single
 candidate window to keep the result independent of random feature selection.
 [Small ONNX graphs](ReferenceFixtures/Generated/MediaNetworks.hpp) exercise LightGlue
 match filtering and Vit predictions on both sides of a confidence threshold. Nano
-and DaSiamRPN cover configuration, factory loading and missing models. These tests
-do not assess the accuracy of trained networks.
+uses separate feature and prediction graphs. DaSiamRPN uses different kernel shapes
+for classification and regression, so swapping them would fail. Each tracker checks
+bounding boxes and scores. These tests do not assess the accuracy of trained networks.
 
 ## Reproducing the comparisons
 
