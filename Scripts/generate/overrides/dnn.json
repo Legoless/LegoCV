@@ -1,4 +1,21 @@
 {
+  "checks": {
+    "cv.dnn.Net.getMemoryConsumption": ["!value_netInputShapes.empty()"],
+    "cv.dnn.Net.getFLOPS": ["!value_netInputShapes.empty() || instance->object->getMainGraph()"],
+    "cv.dnn.Net.getLayerShapes": ["!value_netInputShapes.empty() || instance->object->getMainGraph()"],
+    "cv.dnn.Net.getParam": ["arg_numParam >= 0"],
+    "cv.dnn.Net.setParam(layer, numParam, blob)": [
+      "arg_numParam >= 0",
+      "lcv::mat(arg_blob).empty() || lcv::mat(arg_blob).type() == instance->object->getParam(arg_layer, arg_numParam).type()"
+    ],
+    "cv.dnn.Net.setParam(layerName, numParam, blob)": [
+      "arg_numParam >= 0",
+      "lcv::mat(arg_blob).empty() || instance->object->getLayerId(lcv::in<std::string>(arg_layerName)) < 0 || lcv::mat(arg_blob).type() == instance->object->getParam(lcv::in<std::string>(arg_layerName), arg_numParam).type()"
+    ],
+    "cv.dnn.Net.registerOutput": ["arg_outputPort >= 0"],
+    "cv.dnn.Layer.finalize": ["!value_inputs.empty() && !value_outputs.empty()"],
+    "cv.dnn.TextRecognitionModel.setDecodeOptsCTCPrefixBeamSearch": ["arg_vocPruneSize <= 0 || size_t(arg_vocPruneSize) <= lcv::ref<cv::dnn::TextRecognitionModel>(instance).getVocabulary().size() + 1"]
+  },
   "arguments": {
     "cv.dnn.Net.setPreferableBackend": {"backendId": "Backend"},
     "cv.dnn.Net.setPreferableTarget": {"targetId": "Target"},

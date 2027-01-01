@@ -58,6 +58,7 @@ class Call:
     internal: bool = False
     accessor: str = ""       # get or set for a CV_PROP field of a reference type
     item: object = None
+    checks: tuple = ()       # preconditions not checked by the C++ implementation
 
     @property
     def static(self):
@@ -727,6 +728,7 @@ class Model:
             params = [self._param(function, a, scope, docs, variant) for a in function.arguments]
             call = Call(function, owner, self._name(function), "", params, variant=len(result))
             call.internal = self.overrides.listed("internal", function.name)
+            call.checks = self.overrides.get("checks", _signature(function)) or self.overrides.get("checks", function.name, ())
             call.constructor = function.is_constructor
             if not call.constructor and function.returns not in ("", "void"):
                 given = self.overrides.get("returns", function.name)

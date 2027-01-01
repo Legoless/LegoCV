@@ -231,6 +231,7 @@ lcv_status lcv_dnn_dnn_Layer_finalize(lcv_dnn_dnn_LayerInfo *instance, lcv_array
   return lcv::guard([&] {
     auto value_inputs = lcv::in<std::vector<cv::Mat>>(arg_inputs);
     auto value_outputs = lcv::in<std::vector<cv::Mat>>(arg_outputs);
+    CV_Assert(!value_inputs.empty() && !value_outputs.empty());
     lcv::ref<cv::dnn::Layer>(instance).finalize(cv::_InputArray(value_inputs), value_outputs);
   });
 }
@@ -343,6 +344,7 @@ lcv_status lcv_dnn_dnn_Net_connect(lcv_dnn_dnn_Net *instance, lcv_array arg_outP
 
 lcv_status lcv_dnn_dnn_Net_registerOutput(lcv_dnn_dnn_Net *instance, lcv_array arg_outputName, int32_t arg_layerId, int32_t arg_outputPort, int32_t *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_outputPort >= 0);
     auto returned = lcv::ref<cv::dnn::Net>(instance).registerOutput(lcv::in<std::string>(arg_outputName), arg_layerId, arg_outputPort);
     auto out_result = returned;
     *result = out_result;
@@ -472,24 +474,30 @@ lcv_status lcv_dnn_dnn_Net_setInput(lcv_dnn_dnn_Net *instance, const lcv_mat *ar
 
 lcv_status lcv_dnn_dnn_Net_setParam(lcv_dnn_dnn_Net *instance, int32_t arg_layer, int32_t arg_numParam, const lcv_mat *arg_blob) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_numParam >= 0);
+    CV_Assert(lcv::mat(arg_blob).empty() || lcv::mat(arg_blob).type() == instance->object->getParam(arg_layer, arg_numParam).type());
     lcv::ref<cv::dnn::Net>(instance).setParam(arg_layer, arg_numParam, lcv::mat(arg_blob));
   });
 }
 
 lcv_status lcv_dnn_dnn_Net_setParam_2(lcv_dnn_dnn_Net *instance, lcv_array arg_layerName, int32_t arg_numParam, const lcv_mat *arg_blob) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_numParam >= 0);
+    CV_Assert(lcv::mat(arg_blob).empty() || instance->object->getLayerId(lcv::in<std::string>(arg_layerName)) < 0 || lcv::mat(arg_blob).type() == instance->object->getParam(lcv::in<std::string>(arg_layerName), arg_numParam).type());
     lcv::ref<cv::dnn::Net>(instance).setParam(lcv::in<std::string>(arg_layerName), arg_numParam, lcv::mat(arg_blob));
   });
 }
 
 lcv_status lcv_dnn_dnn_Net_getParam(lcv_dnn_dnn_Net *instance, int32_t arg_layer, int32_t arg_numParam, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_numParam >= 0);
     lcv::assign(result, lcv::ref<cv::dnn::Net>(instance).getParam(arg_layer, arg_numParam));
   });
 }
 
 lcv_status lcv_dnn_dnn_Net_getParam_2(lcv_dnn_dnn_Net *instance, lcv_array arg_layerName, int32_t arg_numParam, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_numParam >= 0);
     lcv::assign(result, lcv::ref<cv::dnn::Net>(instance).getParam(lcv::in<std::string>(arg_layerName), arg_numParam));
   });
 }
@@ -520,6 +528,7 @@ lcv_status lcv_dnn_dnn_Net_getLayerShapes(lcv_dnn_dnn_Net *instance, lcv_array a
     auto value_netInputTypes = lcv::types(arg_netInputTypes);
     std::vector<cv::MatShape> value_inLayerShapes{};
     std::vector<cv::MatShape> value_outLayerShapes{};
+    CV_Assert(!value_netInputShapes.empty() || instance->object->getMainGraph());
     lcv::ref<cv::dnn::Net>(instance).getLayerShapes(value_netInputShapes, value_netInputTypes, arg_layerId, value_inLayerShapes, value_outLayerShapes);
     lcv::Results results;
     auto out_arg_inLayerShapes = lcv::out<std::vector<cv::MatShape>>(results, value_inLayerShapes);
@@ -534,6 +543,7 @@ lcv_status lcv_dnn_dnn_Net_getFLOPS(lcv_dnn_dnn_Net *instance, lcv_array arg_net
   return lcv::guard([&] {
     auto value_netInputShapes = lcv::in<std::vector<cv::MatShape>>(arg_netInputShapes);
     auto value_netInputTypes = lcv::types(arg_netInputTypes);
+    CV_Assert(!value_netInputShapes.empty() || instance->object->getMainGraph());
     auto returned = lcv::ref<cv::dnn::Net>(instance).getFLOPS(value_netInputShapes, value_netInputTypes);
     auto out_result = returned;
     *result = out_result;
@@ -565,6 +575,7 @@ lcv_status lcv_dnn_dnn_Net_getMemoryConsumption(lcv_dnn_dnn_Net *instance, lcv_a
     auto value_netInputTypes = lcv::types(arg_netInputTypes);
     size_t value_weights{};
     size_t value_blobs{};
+    CV_Assert(!value_netInputShapes.empty());
     lcv::ref<cv::dnn::Net>(instance).getMemoryConsumption(value_netInputShapes, value_netInputTypes, value_weights, value_blobs);
     auto out_arg_weights = value_weights;
     auto out_arg_blobs = value_blobs;
