@@ -8,7 +8,9 @@ internal import CLegoCV
 ///
 /// A matrix can be sent to other tasks. They can read it at the same time.
 public struct Mat: @unchecked Sendable {
-  // Safe to send: shared storage and shared pixels are only ever read. See makeExclusive().
+  // Safe to send: shared storage and shared pixels are only ever read. Swift writes only after
+  // makeExclusive(), and OpenCV objects never write to pixels that a value can see, because of the
+  // rules for C calls below.
   var storage: Storage
 
   /// Owns one C handle. Several handles can share pixels, for example an image and its regions.
@@ -74,7 +76,7 @@ public struct Mat: @unchecked Sendable {
     let stride = bytesPerRow ?? (packed.overflow ? -1 : packed.partialValue)
     let context = unsafe Unmanaged<AnyObject>.passRetained(owner)
     do throws(CVError) {
-      self = try Mat.make { out in
+      self = try Mat.makeView { out in
         unsafe lcv_mat_new_wrapping(
           bytes.baseAddress, bytes.count, rows, cols, depth.cValue, channelCount, stride, context.toOpaque(),
           { unsafe Unmanaged<AnyObject>.fromOpaque($0!).release() }, &out)
@@ -125,7 +127,7 @@ public struct Mat: @unchecked Sendable {
     let starts = ranges.map(\.lowerBound)
     let ends = ranges.map(\.upperBound)
     return try withHandle { handle throws(CVError) in
-      try Mat.make { unsafe lcv_mat_region(handle, starts, ends, ranges.count, &$0) }
+      try Mat.makeView { unsafe lcv_mat_region(handle, starts, ends, ranges.count, &$0) }
     }
   }
 
@@ -136,7 +138,7 @@ public struct Mat: @unchecked Sendable {
   public func reshaped(to shape: [Int], channels: Int? = nil) throws(CVError) -> Mat {
     let channels = try Int32(checking: channels ?? self.channels)
     return try withHandle { handle throws(CVError) in
-      try Mat.make { unsafe lcv_mat_reshape(handle, shape, shape.count, channels, &$0) }
+      try Mat.makeView { unsafe lcv_mat_reshape(handle, shape, shape.count, channels, &$0) }
     }
   }
 
@@ -150,12 +152,29 @@ public struct Mat: @unchecked Sendable {
 
 // Every wrapper, generated or not, passes matrices to C through these functions:
 //
-//   input          try src.withHandle { ... }
-//   new output     try Mat.output { ... }
-//   reused output  try dst.withOutputHandle { ... }
-//   in and out     try image.withMutableHandle { ... }
+//   input of a function         try src.withHandle { ... }
+//   input of an object method   try src.withArgumentHandle("KalmanFilter.correct", keeping: ...) { ... }
+//   new output                  try Mat.output { ... }
+//   reused output (`into:`)     try dst.withOutputHandle { ... }
+//   in and out                  try image.withMutableHandle { ... }
+//   returned handle             try Mat.make { ... }, or Mat.makeView for regions and the like
+//   vectors                     try mats.withHandles { ... }, mats.withArgumentHandles(...),
+//                               Mat.makeArray { ... }
 //
-// They are marked safe because they keep the handle valid. Using it in `body` still takes `unsafe`.
+// The rules they enforce, so that OpenCV never changes a value that nobody wrote to in Swift:
+//
+// - Swift writes only to pixels that nothing else shares. See makeExclusive().
+// - A matrix that a function or method returns or fills gets its own pixels if anything else, such
+//   as an OpenCV object, still shares them after the call. So does an in-out matrix.
+// - A property getter returns a matrix of its own through `Mat.make`. A setter passes its value
+//   with `keeping: .writing`, so the object stores a copy.
+// - An object may keep a matrix that a method gets. If it only reads it, that is fine, because a
+//   write in Swift copies the pixels first: pass `keeping: .reading`. If it may write to it later,
+//   pass `keeping: .writing`. With the default `.no`, tests fail if the object keeps it anyway.
+// - The same applies to every matrix in a vector.
+//
+// The functions are marked safe because they keep the handle valid. Using it in `body` still takes
+// `unsafe`. C functions report errors through a status, which `body` passes to `check(_:)`.
 extension Mat {
   /// The handle for reading. It is valid until `body` returns.
   @safe @inline(__always)
@@ -164,35 +183,121 @@ extension Mat {
     return try unsafe body(storage.handle)
   }
 
+  /// How an OpenCV object's method treats a matrix argument.
+  enum Keeping: Sendable {
+    /// It doesn't keep the matrix. If it does, a test with `keptArgumentHandler` set fails.
+    case no
+    /// It keeps the matrix but only reads it.
+    case reading
+    /// It keeps the matrix and may write to it later, so it gets a copy.
+    case writing
+  }
+
+  /// Called with the function's name when an object keeps an argument passed with `keeping: .no`.
+  /// Tests set it; otherwise nothing checks.
+  @TaskLocal static var keptArgumentHandler: (@Sendable (String) -> Void)?
+
+  /// The handle of an argument to a method of an OpenCV object, which may keep the matrix.
+  ///
+  /// - Parameter function: The method's name for reports, for example `KalmanFilter.correct`.
+  @safe func withArgumentHandle<R>(
+    _ function: String, keeping: Keeping = .no, _ body: (OpaquePointer) throws(CVError) -> R
+  ) throws(CVError) -> R {
+    switch keeping {
+    case .writing: return try copy().withHandle(body)
+    case .reading: return try withHandle(body)
+    case .no:
+      guard let report = Mat.keptArgumentHandler else { return try withHandle(body) }
+      return try withHandle { handle throws(CVError) in
+        let before = unsafe lcv_mat_share_count(handle)
+        let result = try unsafe body(handle)
+        if unsafe lcv_mat_share_count(handle) > before { report(function) }
+        return result
+      }
+    }
+  }
+
   /// A new matrix that `body` fills.
-  @safe static func output(_ body: (OpaquePointer) -> lcv_status) throws(CVError) -> Mat {
-    let result = Mat()
-    try result.withHandle { handle throws(CVError) in try unsafe check(body(handle)) }
+  @safe static func output(_ body: (OpaquePointer) throws(CVError) -> Void) throws(CVError) -> Mat {
+    var result = Mat()
+    try result.withOutputHandle(body)
     return result
   }
 
-  /// The handle for a result that replaces this value. The pixels are reused if nothing else
-  /// shares them and OpenCV finds that the shape and type fit. Otherwise the result gets new ones.
-  /// So `self` can also be an input: the input shares the old pixels, which stay as they are.
-  @safe mutating func withOutputHandle(_ body: (OpaquePointer) -> lcv_status) throws(CVError) {
-    guard isExclusive() else {
-      self = try Mat.output(body)
-      return
+  /// The handle for a result that replaces this value. OpenCV sees an empty matrix, so the result
+  /// is the same as in a new one. It reuses the pixels if nothing else shares them and it has the
+  /// same number of bytes. So `self` can also be an input: the input keeps the old pixels.
+  ///
+  /// If `body` throws, this value may be empty, but it is still a valid matrix.
+  @safe mutating func withOutputHandle<R>(_ body: (OpaquePointer) throws(CVError) -> R) throws(CVError) -> R {
+    guard isKnownUniquelyReferenced(&storage) else {
+      var fresh = Mat()
+      let result = try fresh.withOutputHandle(body)
+      self = fresh
+      return result
     }
-    try withHandle { handle throws(CVError) in try unsafe check(body(handle)) }
+    let result: R
+    do throws(CVError) {
+      result = try withHandle { handle throws(CVError) in
+        try unsafe check(lcv_mat_begin_output(handle))
+        defer { unsafe lcv_mat_end_output(handle) }
+        return try unsafe body(handle)
+      }
+    } catch {
+      // OpenCV may have put an object's pixels here before the error.
+      if !isExclusive() { self = Mat() }
+      throw error
+    }
+    try makeExclusive()
+    return result
   }
 
-  /// The handle for changing the pixels, which are copied first if they are shared.
+  /// The handle for changing the pixels, which are copied first if they are shared, and again
+  /// afterwards if an OpenCV object kept them.
   @safe mutating func withMutableHandle<R>(_ body: (OpaquePointer) throws(CVError) -> R) throws(CVError) -> R {
     try makeExclusive()
-    return try withHandle(body)
+    let result: R
+    do throws(CVError) {
+      result = try withHandle(body)
+    } catch {
+      if !isExclusive() { self = (try? copy()) ?? Mat() }
+      throw error
+    }
+    try makeExclusive()
+    return result
   }
 
-  /// Takes ownership of the handle that a C function returns.
+  /// Takes ownership of a handle that a C function returns. The matrix gets pixels of its own if
+  /// anything else still shares them, for example the object that returned it.
   @safe static func make(_ body: (inout OpaquePointer?) -> lcv_status) throws(CVError) -> Mat {
+    let result = try makeView(body)
+    try result.withHandle { handle throws(CVError) in try unsafe check(lcv_mat_make_exclusive(handle)) }
+    return result
+  }
+
+  /// Takes ownership of a handle that may share pixels with other values: a region, a reshaped
+  /// matrix or wrapped memory. Never for a matrix that an OpenCV object may change.
+  @safe static func makeView(_ body: (inout OpaquePointer?) -> lcv_status) throws(CVError) -> Mat {
     var handle: OpaquePointer?
     try unsafe check(body(&handle))
     return unsafe Mat(storage: Storage(handle!))  // C functions set it whenever they return 0.
+  }
+
+  /// Takes ownership of the handles in an array that a C function returns. Each matrix gets pixels
+  /// of its own, as with ``make(_:)``.
+  @safe static func makeArray(
+    _ body: (inout UnsafeMutablePointer<OpaquePointer?>?, inout Int) -> lcv_status
+  ) throws(CVError) -> [Mat] {
+    var items: UnsafeMutablePointer<OpaquePointer?>?
+    var count = 0
+    try unsafe check(body(&items, &count))
+    defer { unsafe lcv_free(items) }
+    // Every handle belongs to a value before anything can throw.
+    let result = unsafe UnsafeBufferPointer(start: items, count: count).map { unsafe Mat(storage: Storage($0!)) }
+    for mat in result {
+      try mat.withHandle { handle throws(CVError) in try unsafe check(lcv_mat_make_exclusive(handle)) }
+    }
+    return result
   }
 
   private init(storage: Storage) { self.storage = storage }
@@ -208,6 +313,39 @@ extension Mat {
       try withHandle { handle throws(CVError) in try unsafe check(lcv_mat_make_exclusive(handle)) }
     } else {
       self = try copy()
+    }
+  }
+}
+
+extension Array where Element == Mat {
+  /// The handles of an input vector, valid until `body` returns.
+  @safe func withHandles<R>(
+    _ body: (UnsafePointer<OpaquePointer?>?, Int) throws(CVError) -> R
+  ) throws(CVError) -> R {
+    defer { withExtendedLifetime(self) {} }
+    let handles: [OpaquePointer?] = unsafe map { unsafe $0.storage.handle }
+    return try handles.withUnsafeBufferPointer { buffer throws(CVError) in
+      try unsafe body(buffer.baseAddress, buffer.count)
+    }
+  }
+
+  /// The handles of a vector argument to a method of an OpenCV object. See
+  /// ``Mat/withArgumentHandle(_:keeping:_:)``, which applies to every matrix.
+  @safe func withArgumentHandles<R>(
+    _ function: String, keeping: Mat.Keeping = .no, _ body: (UnsafePointer<OpaquePointer?>?, Int) throws(CVError) -> R
+  ) throws(CVError) -> R {
+    switch keeping {
+    case .writing:
+      let copies = try map { mat throws(CVError) in try mat.copy() }
+      return try copies.withHandles(body)
+    case .reading: return try withHandles(body)
+    case .no:
+      guard let report = Mat.keptArgumentHandler else { return try withHandles(body) }
+      let before = map { mat in mat.withHandle { unsafe lcv_mat_share_count($0) } }
+      let result = try withHandles(body)
+      let after = map { mat in mat.withHandle { unsafe lcv_mat_share_count($0) } }
+      if zip(before, after).contains(where: { $1 > $0 }) { report(function) }
+      return result
     }
   }
 }

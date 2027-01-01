@@ -7,9 +7,10 @@
 // - Names start with `lcv_`. Functions that can fail return `lcv_status`.
 // - Results are written through pointers, and only on success.
 // - No C++ exception leaves a function.
-// - Arrays returned by a function are released with `lcv_free`.
-// - A matrix used as output is overwritten. The caller makes sure nothing else shares its
-//   pixels, see `lcv_mat_is_exclusive`.
+// - Arrays returned by a function are released with `lcv_free`. An array of `lcv_mat *` hands the
+//   matrices over to the caller.
+// - A matrix used as output is overwritten. The caller prepares it with `lcv_mat_begin_output`.
+// - The Swift layer applies the rules for matrices that OpenCV objects keep, see `Mat.swift`.
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -99,6 +100,16 @@ void lcv_mat_free(lcv_mat *m) LCV_NOEXCEPT;
 bool lcv_mat_is_exclusive(const lcv_mat *m) LCV_NOEXCEPT;
 /// Replaces the pixels with a copy unless they are exclusive already.
 lcv_status lcv_mat_make_exclusive(lcv_mat *m) LCV_NOEXCEPT;
+/// How many headers share the pixels, 0 if nothing owns them. If the count rose during a call to
+/// an object, the object kept the matrix.
+size_t lcv_mat_share_count(const lcv_mat *m) LCV_NOEXCEPT;
+
+/// Prepares `m` to receive a result. OpenCV then sees an empty matrix, so the result has the same
+/// shape, type and values as in a new matrix. If nothing else shares the pixels, a result with the
+/// same number of bytes reuses them. Call `lcv_mat_end_output` on the same thread after the call.
+lcv_status lcv_mat_begin_output(lcv_mat *m) LCV_NOEXCEPT;
+/// Releases the memory that no result reused. Call it even if the operation failed.
+void lcv_mat_end_output(lcv_mat *m) LCV_NOEXCEPT;
 
 /// -1 if there are more than two dimensions.
 int32_t lcv_mat_rows(const lcv_mat *m) LCV_NOEXCEPT;

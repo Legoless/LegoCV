@@ -136,3 +136,25 @@ enum Code {
   static let outOfRange = -211
   static let assertion = -215
 }
+
+// MARK: - Kept arguments
+
+/// Fails a test if an OpenCV object keeps a matrix argument that its wrapper passes with
+/// `keeping: .no`. Give it to every suite.
+struct ChecksKeptArguments: SuiteTrait, TestTrait, TestScoping {
+  var isRecursive: Bool { true }
+
+  func provideScope(
+    for test: Test, testCase: Test.Case?, performing function: @Sendable () async throws -> Void
+  ) async throws {
+    guard testCase != nil else { return try await function() }
+    let report: @Sendable (String) -> Void = { name in
+      Issue.record("\(name) kept a matrix argument. Pass it with keeping: .reading or .writing.")
+    }
+    try await Mat.$keptArgumentHandler.withValue(report) { try await function() }
+  }
+}
+
+extension Trait where Self == ChecksKeptArguments {
+  static var checksKeptArguments: Self { Self() }
+}
