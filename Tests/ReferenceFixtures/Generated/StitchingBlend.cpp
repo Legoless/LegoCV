@@ -112,7 +112,7 @@ void compensation(Fixtures &f, const Tiles &tiles) {
   none->getMatGains(empty);
   CV_Assert(empty.empty());
   Mat unchanged = tiles.images[0].clone();
-  none->apply(0, tiles.corners[0], unchanged, tiles.masks[0]);
+  none->apply(0, tiles.corners[0], unchanged, noArray());
   CV_Assert(norm(unchanged, tiles.images[0], NORM_INF) == 0);
   auto scalar = makePtr<GainCompensator>(2);
   auto channels = makePtr<ChannelsCompensator>();
@@ -149,7 +149,7 @@ void compensation(Fixtures &f, const Tiles &tiles) {
       f.write(prefix + "Gain", gains[i]);
       Mat image = tiles.images[i].clone(), other = image.clone();
       compensator->apply(i, tiles.corners[i], image, tiles.masks[i]);
-      restored->apply(i, tiles.corners[i], other, tiles.masks[i]);
+      restored->apply(i, tiles.corners[i], other, noArray());
       CV_Assert(norm(image, other, NORM_INF) == 0);
       f.write(prefix + "Adjusted", image);
     }

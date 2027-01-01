@@ -53,7 +53,8 @@ void subtractors(Fixtures &f) {
     Mat mask, background;
     for (int i = 0; i < 4; ++i) {
       // A fixed half-rate gives KNN a one-frame refresh interval at every scale.
-      model->apply(input, mask, 0.5);
+      if (i == 0) model->apply(input, mask, 0.5);
+      else model->apply(input, noArray(), mask, 0.5);
       f.write("video/" + name + std::to_string(i), mask);
     }
     model->apply(changed, known, mask, 0.5);

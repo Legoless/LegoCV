@@ -54,6 +54,20 @@ import Testing
     }
   }
 
+  @Test func editingWithoutAMaskMatchesNoArray() throws {
+    let source = try fixture("photo/input"), background = try fixture("photo/background")
+    try expect(CV.seamlessClone(source, dst: background, p: Point(x: 17, y: 11), flags: .mixedClone),
+               matches: "photo/cloneAll")
+    try expect(CV.colorChange(source, mask: nil, redMul: 1.4, greenMul: 0.8, blueMul: 1.2), matches: "photo/changeAll")
+    var output = source
+    try CV.illuminationChange(source, alpha: 0.4, beta: 0.6, into: &output)
+    try expect(output, matches: "photo/illuminationAll")
+    try CV.textureFlattening(source, mask: nil, lowThreshold: 15, highThreshold: 41, kernelSize: 5, into: &output)
+    try expect(output, matches: "photo/textureAll")
+    try expect(source, matches: "photo/input")
+    try expect(background, matches: "photo/background")
+  }
+
   @Test func colorAndRenderingOutputs() throws {
     let source = try fixture("photo/input")
     let decolored = try CV.decolor(source)

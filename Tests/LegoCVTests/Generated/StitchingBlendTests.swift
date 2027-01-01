@@ -94,7 +94,7 @@ import Testing
     try none.feed(corners, images: inputs, masks: masks)
     #expect(try none.getMatGains().isEmpty)
     var unchanged = inputs[0]
-    try none.apply(0, corner: corners[0], image: &unchanged, mask: masks[0])
+    try none.apply(0, corner: corners[0], image: &unchanged)
     try expect(unchanged, matches: "stitching/tile0")
 
     let scalar = try Detail.GainCompensator(nrFeeds: 2)
@@ -135,7 +135,7 @@ import Testing
         try CV.setIdentity(&gains[i], s: Scalar(0))
         var image = inputs[i], copy = image
         try model.apply(i, corner: corners[i], image: &image, mask: masks[i])
-        try restored.apply(i, corner: corners[i], image: &copy, mask: masks[i])
+        try restored.apply(i, corner: corners[i], image: &copy, mask: nil)
         try expect(image, matches: prefix + "Adjusted")
         try expect(copy, matches: prefix + "Adjusted")
         try expect(inputs[i], matches: "stitching/tile\(i)")

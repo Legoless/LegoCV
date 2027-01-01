@@ -268,7 +268,7 @@ lcv_status lcv_stitching_detail_ExposureCompensator_apply(lcv_stitching_detail_E
     auto value_corner = lcv::in<cv::Point>(arg_corner);
     if (auto *gain = dynamic_cast<cv::detail::GainCompensator *>(instance->object.get()))
       CV_Assert(size_t(arg_index) < gain->gains().size());
-    lcv::ref<cv::detail::ExposureCompensator>(instance).apply(arg_index, value_corner, arg_image->m, lcv::mat(arg_mask));
+    lcv::ref<cv::detail::ExposureCompensator>(instance).apply(arg_index, value_corner, arg_image->m, lcv::matOrEmpty(arg_mask));
   });
 }
 

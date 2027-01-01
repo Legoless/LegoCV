@@ -129,10 +129,10 @@ class Overrides:
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
                "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "defaults", "initial_guesses",
-               "parameter_names", "mat_layouts", "required", "api_notes")
+               "parameter_names", "mat_layouts", "required", "nullable", "api_notes")
     _LISTS = ("memberwise", "keeps_alive", "internal", "readonly", "default_constructors", "requires_filesystem")
     _MEMBERS = ("arguments", "modes", "mat_inputs", "field_defaults", "defaults", "parameter_names", "mat_layouts")
-    _NAMES = ("inputs", "omit", "updates", "zeroed", "prefixes", "required")
+    _NAMES = ("inputs", "omit", "updates", "zeroed", "prefixes", "required", "nullable")
 
     def __init__(self, folder):
         for key in self._TABLES:
@@ -698,6 +698,13 @@ class Model:
                 raise
         elif argument.default and type_.is_mat:
             param.nullable = True
+        if self.overrides.member("nullable", function.name, name):
+            # A shorter overload can already handle omission. Keep the label on the form taking nil.
+            if mode != "I" or not (type_.is_mat or type_.is_mat_list) or param.nullable:
+                raise SystemExit(f"error: nullable: {function.name}: {name} needs a non-optional matrix or matrix list")
+            param.nullable = True
+            if param.default == "[]":
+                param.default = "nil"
         if type_.kind == "floatref" and mode != "IO":
             raise Unsupported("cv::Ptr<float>")
         if mode == "IO" and type_.kind not in ("mat", "list", "value", "floatref"):

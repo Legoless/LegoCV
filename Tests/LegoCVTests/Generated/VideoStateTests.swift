@@ -44,7 +44,7 @@ import Testing
       var mask = try model.apply(input, learningRate: 0.5)
       try expect(mask, matches: "video/\(name)0")
       for i in 1..<4 {
-        try model.apply(input, learningRate: 0.5, into: &mask)
+        try model.apply(input, knownForegroundMask: nil, learningRate: 0.5, into: &mask)
         try expect(mask, matches: "video/\(name)\(i)")
       }
       let foreground = try model.apply(changed, knownForegroundMask: known, learningRate: 0.5)

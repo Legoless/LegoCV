@@ -128,7 +128,7 @@ extension CV.detail {
   public static func computeImageFeatures(
     _ featuresFinder: Feature2D,
     images: [Mat],
-    masks: [Mat] = []
+    masks: [Mat]? = nil
   ) throws(OpenCVError) -> [CV.detail.ImageFeatures] {
     var _arena = Arena()
     defer { _arena.end() }
@@ -136,7 +136,7 @@ extension CV.detail {
     var _arg_features = unsafe lcv_array()
     return try images.withHandles { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      return try masks.withHandles { _arg_masks_items, _arg_masks_count throws(OpenCVError) in
+      return try (masks ?? []).withHandles { _arg_masks_items, _arg_masks_count throws(OpenCVError) in
         let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
         try unsafe check(lcv_stitching_detail_computeImageFeatures(_arg_featuresFinder, _arg_images, &_arg_features, _arg_masks))
         return try unsafe [CV.detail.ImageFeatures].lift(_arg_features)

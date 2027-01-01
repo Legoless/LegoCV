@@ -182,6 +182,9 @@ pointer from `estimateAffine3D` fixes the scale at one and changes the translati
   Use `parameters` with the C++ argument names where the header describes another layout.
 - `required` removes invalid defaults. `defaults` can replace a C++ default that depends
   on another argument, as with the settings for a hash volume.
+- `nullable` accepts `nil` for a reviewed matrix input or list of matrices. It keeps
+  the label required if another overload handles omission. A list that already defaults
+  to empty defaults to `nil` in Swift. Both forms pass an empty list to OpenCV.
 - `default_constructors` exposes reviewed public default constructors that lack
   `CV_WRAP` for both classes and value types. Value types retain their Swift
   memberwise initializer. The spherical projector has a separate initializer

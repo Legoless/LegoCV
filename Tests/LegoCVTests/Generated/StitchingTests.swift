@@ -25,7 +25,7 @@ import Testing
       try timer.initialize(corners, sizes: [Size](repeating: Size(width: 9, height: 7), count: 2))
       try timer.process(source, mask: mask, tl: corners[0])
       let first = try timer.getDst()
-      try timer.process(source, mask: mask, tl: corners[1])
+      try timer.process(source, tl: corners[1])
       let prefix = kind == .asIs ? "stitching/full" : "stitching/crop"
       try expect(first, matches: prefix + "0")
       try expect(timer.getDst(), matches: prefix + "1")

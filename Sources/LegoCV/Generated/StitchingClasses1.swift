@@ -266,7 +266,7 @@ extension CV.detail {
     ///   - corner: Image top-left corner
     ///   - image: Image to process
     ///   - mask: Image mask
-    public func apply(_ index: Int, corner: Point, image: inout Mat, mask: Mat) throws(OpenCVError) {
+    public func apply(_ index: Int, corner: Point, image: inout Mat, mask: Mat? = nil) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)

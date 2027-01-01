@@ -153,7 +153,7 @@ lcv_status lcv_stitching_detail_Timelapser_initialize(lcv_stitching_detail_Timel
 lcv_status lcv_stitching_detail_Timelapser_process(lcv_stitching_detail_Timelapser *instance, const lcv_mat *arg_img, const lcv_mat *arg_mask, lcv_core_Point arg_tl) noexcept {
   return lcv::guard([&] {
     auto value_tl = lcv::in<cv::Point>(arg_tl);
-    lcv::ref<cv::detail::Timelapser>(instance).process(lcv::mat(arg_img), lcv::mat(arg_mask), value_tl);
+    lcv::ref<cv::detail::Timelapser>(instance).process(lcv::mat(arg_img), lcv::matOrEmpty(arg_mask), value_tl);
   });
 }
 

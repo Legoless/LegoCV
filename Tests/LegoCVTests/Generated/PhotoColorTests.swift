@@ -135,6 +135,10 @@ import Testing
     #expect(throws: OpenCVError.self) {
       try Model(src: samples, colors: colors, refColorSpace: .linearSrgb, coloredPatchesMask: weights)
     }
+    // The four-argument constructor inverts the mask. Only the shorter constructor can omit it.
+    #expect(throws: OpenCVError.self) {
+      try Model(src: samples, colors: colors, refColorSpace: .linearSrgb, coloredPatchesMask: Mat())
+    }
     let model = try Model(src: samples, colors: colors, refColorSpace: .linearSrgb)
     #expect(throws: OpenCVError.self) { try model.setWeightsList(mask) }
     #expect(throws: OpenCVError.self) { try model.setWeightsList(colors) }

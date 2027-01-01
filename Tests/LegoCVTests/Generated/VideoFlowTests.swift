@@ -209,6 +209,39 @@ import Testing
     #expect(throws: OpenCVError.self) { try CV.computeECC(a, inputImage: seed) }
   }
 
+  @Test func correlationWithEitherMaskOrNeither() throws {
+    let a = try fixture("video/first"), b = try fixture("video/second")
+    let first = try fixture("video/firstMask"), second = try fixture("video/secondMask")
+    let stop = TermCriteria(type: [.count, .eps], maxCount: 15, epsilon: 1e-5)
+    let seed = try fixture("video/seed")
+    var warp = seed
+    var scores = try [CV.computeECC(a, inputImage: b, inputMask: nil)]
+    // The CPU's Float matrix products affect the iterative alignment by about one ulp.
+    let rounding = Tolerance(maximum: 1e-6, share: 1)
+    scores.append(try CV.findTransformECC(a, inputImage: b, warpMatrix: &warp, motionType: .translation,
+                                          criteria: stop, gaussFiltSize: 3))
+    try expect(warp, matches: "video/unmasked", rounding)
+    warp = seed
+    scores.append(try CV.findTransformECCWithMask(a, inputImage: b, templateMask: first, inputMask: nil,
+                                                  warpMatrix: &warp, motionType: .euclidean, criteria: stop))
+    try expect(warp, matches: "video/templateOnly", rounding)
+    warp = seed
+    scores.append(try CV.findTransformECCWithMask(a, inputImage: b, inputMask: second,
+                                                  warpMatrix: &warp, motionType: .euclidean, criteria: stop))
+    try expect(warp, matches: "video/inputOnly", rounding)
+    var params = try ECCParameters()
+    params.motionType = .translation
+    params.nlevels = 2
+    params.criteria = stop
+    params.itersPerLevel = [12, 8]
+    params.gaussFiltSize = 3
+    warp = seed
+    scores.append(try CV.findTransformECCMultiScale(a, sample: b, warpMatrix: &warp, eccParams: params))
+    try expect(warp, matches: "video/unmaskedPyramid", rounding)
+    // The scores integrate the same rounded interpolated pixels.
+    try expectNumbers(scores, "video/optionalMasks", tolerance: 2e-7)
+  }
+
   @Test func opticalFlowFileAndTruncatedInput() throws {
     try withMediaDirectory { directory throws in
       let file = directory.appendingPathComponent("field.flo")

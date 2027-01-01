@@ -111,6 +111,37 @@ class MediaTests(unittest.TestCase):
         correct = self.call("photo", "cv.correctChromaticAberration")
         self.assertIn("bayerPattern: ColorConversionCodes? = nil", swift.functions(correct))
 
+    def test_optional_masks_preserve_the_shorter_overloads(self):
+        for module, name, parameter, default in (
+            ("video", "cv.BackgroundSubtractor.apply", "knownForegroundMask", None),
+            ("stitching", "cv.detail.Timelapser.process", "mask", "nil"),
+            ("stitching", "cv.detail.ExposureCompensator.apply", "mask", "nil"),
+            ("stitching", "cv.detail.computeImageFeatures", "masks", "nil"),
+            ("stitching", "cv.Stitcher.estimateTransform", "masks", "nil"),
+            ("stitching", "cv.Stitcher.stitch", "masks", None),
+        ):
+            with self.subTest(name):
+                matches = [(c, p) for c in self.api.calls[module] if c.source.name == name
+                           for p in c.inputs if p.name == parameter]
+                self.assertEqual(len(matches), 1)
+                call, mask = matches[0]
+                self.assertEqual(mask.swift_type, "[Mat]?" if parameter == "masks" else "Mat?")
+                self.assertEqual(mask.default, default)
+                if parameter == "masks":
+                    self.assertIn("(masks ?? []).with", swift.functions(call))
+                else:
+                    self.assertIn(f"lcv::matOrEmpty(arg_{parameter})", cpp.function(call))
+                if default is None:
+                    self.assertEqual(sum(c.source.name == name for c in self.api.calls[module]), 2)
+
+    def test_nullable_rejects_non_matrices_and_mutable_outputs(self):
+        for name, argument in (("cv.Stitcher.stitch", "pano"), ("cv.BackgroundSubtractor.apply", "learningRate"),
+                               ("cv.detail.Timelapser.process", "missing")):
+            overrides = model.Overrides(HERE / "overrides")
+            overrides.nullable[name] = [argument]
+            with self.subTest(name), self.assertRaisesRegex(SystemExit, "nullable: " + name):
+                model.Model(self.api.headers, overrides, source.Pin().modules)
+
     def test_tracker_requires_successful_initialization_before_update(self):
         initialize = self.call("video", "cv.Tracker.init")
         self.assertIn("func initialize(", swift.functions(initialize))

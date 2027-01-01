@@ -51,6 +51,14 @@ void edits(Fixtures &f, const Mat &src) {
   f.write("photo/illumination", out);
   textureFlattening(src, mask.clone(), out, 15, 41, 5);
   f.write("photo/texture", out);
+  seamlessClone(src, background, noArray(), Point(17, 11), out, MIXED_CLONE);
+  f.write("photo/cloneAll", out);
+  colorChange(src, noArray(), out, 1.4f, 0.8f, 1.2f);
+  f.write("photo/changeAll", out);
+  illuminationChange(src, noArray(), out, 0.4f, 0.6f);
+  f.write("photo/illuminationAll", out);
+  textureFlattening(src, noArray(), out, 15, 41, 5);
+  f.write("photo/textureAll", out);
   Mat holes = Mat::zeros(src.size(), CV_8U);
   rectangle(holes, Rect(8, 6, 4, 3), Scalar(255), FILLED);
   f.write("photo/holes", holes);

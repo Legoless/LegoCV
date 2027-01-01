@@ -26,7 +26,8 @@ void stitching(Fixtures &f) {
     timer->initialize(corners, {image.size(), image.size()});
     const std::string name = kind == Timelapser::AS_IS ? "stitching/full" : "stitching/crop";
     for (size_t i = 0; i < corners.size(); ++i) {
-      timer->process(image, mask, corners[i]);
+      if (i == 0) timer->process(image, mask, corners[i]);
+      else timer->process(image, cv::noArray(), corners[i]);
       f.write(name + std::to_string(i), timer->getDst().getMat(cv::ACCESS_READ));
     }
   }

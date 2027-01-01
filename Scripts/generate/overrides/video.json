@@ -72,6 +72,10 @@
     "cv.findTransformECC": {"inputMask": "noArray()"},
     "cv.findTransformECCWithMask": {"templateMask": "noArray()", "inputMask": "noArray()"}
   },
+  "nullable": {
+    "cv.BackgroundSubtractor.apply": ["knownForegroundMask"],
+    "cv.BackgroundSubtractorMOG2.apply": ["knownForegroundMask"]
+  },
   "enums": {
     "cv.detail.TrackerSamplerCSC.MODE": "enum",
     "cv.OpticalFlowFlags": "options",

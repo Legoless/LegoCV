@@ -176,6 +176,21 @@ void registration(Fixtures &f, const Mat &a, const Mat &b) {
   scores.push_back(findTransformECCMultiScale(a, b, warp, params, first, second));
   f.write("video/multiscale", warp);
   numbers(f, "video/correlation", scores);
+
+  std::vector<double> without{computeECC(a, b, noArray())};
+  warp = seed.clone();
+  without.push_back(findTransformECC(a, b, warp, MOTION_TRANSLATION, stop, noArray(), 3));
+  f.write("video/unmasked", warp);
+  warp = seed.clone();
+  without.push_back(findTransformECCWithMask(a, b, first, noArray(), warp, MOTION_EUCLIDEAN, stop, 5));
+  f.write("video/templateOnly", warp);
+  warp = seed.clone();
+  without.push_back(findTransformECCWithMask(a, b, noArray(), second, warp, MOTION_EUCLIDEAN, stop, 5));
+  f.write("video/inputOnly", warp);
+  warp = seed.clone();
+  without.push_back(findTransformECCMultiScale(a, b, warp, params, noArray(), noArray()));
+  f.write("video/unmaskedPyramid", warp);
+  numbers(f, "video/optionalMasks", without);
 }
 
 }  // namespace

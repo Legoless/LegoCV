@@ -48,6 +48,8 @@ void panorama(Fixtures &f) {
   Mat output;
   const auto tooFew = initial->stitch(std::vector<Mat>{images[0]}, output);
   CV_Assert(output.empty());
+  CV_Assert(initial->stitch(std::vector<Mat>{images[0]}, noArray(), output) == tooFew);
+  CV_Assert(initial->estimateTransform(std::vector<Mat>{images[0]}, noArray()) == tooFew);
   numbers(f, "stitching/status", {double(tooFew), Stitcher::OK, Stitcher::SCANS});
   for (auto mode : {Stitcher::PANORAMA, Stitcher::SCANS}) {
     const std::string name = mode == Stitcher::PANORAMA ? "panorama" : "scans";

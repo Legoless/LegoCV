@@ -310,7 +310,10 @@ def _borrow(call, p):
             keeping = "no"
         method = method.replace("with", "withArgument")
         method += f'("{call.source.name.removeprefix("cv.")}", keeping: .{keeping})'
-    return escaped(p.swift) + "." + method
+    value = escaped(p.swift)
+    if p.nullable and p.mode == "I" and p.type.is_mat_list:
+        value = f"({value} ?? [])"
+    return value + "." + method
 
 
 def _body(call, inputs):

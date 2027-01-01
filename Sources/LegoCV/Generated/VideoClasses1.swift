@@ -59,7 +59,7 @@ internal import CLegoCV
   ///   - knownForegroundMask: The mask for inputting already known foreground, allows model to ignore pixels.
   ///   - learningRate: The value between 0 and 1 that indicates how fast the background model is learnt. Negative parameter value makes the algorithm to use some automatically chosen learning rate. 0 means that the background model is not updated at all, 1 means that the background model is completely reinitialized from the last frame.
   /// - Returns: The output foreground mask as an 8-bit binary image.
-  public func apply(_ image: Mat, knownForegroundMask: Mat, learningRate: Double = -1) throws(OpenCVError) -> Mat {
+  public func apply(_ image: Mat, knownForegroundMask: Mat?, learningRate: Double = -1) throws(OpenCVError) -> Mat {
     var _out_fgmask = Mat()
     try self.apply(image, knownForegroundMask: knownForegroundMask, learningRate: learningRate, into: &_out_fgmask)
     return _out_fgmask
@@ -70,7 +70,7 @@ internal import CLegoCV
   /// - Parameter fgmask: The output foreground mask as an 8-bit binary image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func apply(
     _ image: Mat,
-    knownForegroundMask: Mat,
+    knownForegroundMask: Mat?,
     learningRate: Double = -1,
     into fgmask: inout Mat
   ) throws(OpenCVError) {

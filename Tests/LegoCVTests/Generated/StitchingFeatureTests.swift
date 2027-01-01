@@ -52,7 +52,7 @@ import Testing
     let views = try [image.region(rows: 0..<160, cols: 0..<130).copy(), image.region(rows: 0..<160, cols: 70..<200).copy()]
     func detect() throws -> (Features, [Features]) {
       let orb = try ORB.create(nfeatures: 12, nlevels: 1)
-      return try (Detail.computeImageFeatures(orb, image: image), Detail.computeImageFeatures(orb, images: views))
+      return try (Detail.computeImageFeatures(orb, image: image), Detail.computeImageFeatures(orb, images: views, masks: nil))
     }
     let (single, pair) = try detect()
     try verifyFeatures(single, "single")

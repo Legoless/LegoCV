@@ -34,6 +34,21 @@
     "cv.PyRotationWarper.setScale": {"arg1": "scale"}
   },
   "default_constructors": ["cv.detail.CameraParams", "cv.detail.ImageFeatures", "cv.detail.MatchesInfo"],
+  "// masks": "OpenCV 5.1 ignores mask in the exposure and time-lapse apply steps. Feeding and blending still require masks.",
+  "defaults": {
+    "cv.detail.Timelapser.process": {"mask": "noArray()"},
+    "cv.detail.ExposureCompensator.apply": {"mask": "noArray()"},
+    "cv.detail.NoExposureCompensator.apply": {"arg4": "noArray()"},
+    "cv.detail.GainCompensator.apply": {"mask": "noArray()"},
+    "cv.detail.ChannelsCompensator.apply": {"mask": "noArray()"},
+    "cv.detail.BlocksCompensator.apply": {"mask": "noArray()"},
+    "cv.detail.BlocksGainCompensator.apply": {"mask": "noArray()"}
+  },
+  "nullable": {
+    "cv.detail.computeImageFeatures": ["masks"],
+    "cv.Stitcher.estimateTransform": ["masks"],
+    "cv.Stitcher.stitch": ["masks"]
+  },
   "variants": {
     "cv.detail.DpSeamFinder.DpSeamFinder": [{}, {"costFunc": "DpSeamFinder_CostFunction"}],
     "cv.detail.DpSeamFinder.setCostFunction": [{}, {"val": "DpSeamFinder_CostFunction"}],

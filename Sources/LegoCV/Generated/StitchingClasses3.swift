@@ -179,14 +179,14 @@ internal import CLegoCV
   ///   - images: Input images.
   ///   - masks: Masks for each input image specifying where to look for keypoints (optional).
   /// - Returns: Status code.
-  public func estimateTransform(_ images: [Mat], masks: [Mat] = []) throws(OpenCVError) -> Stitcher.Status {
+  public func estimateTransform(_ images: [Mat], masks: [Mat]? = nil) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
     return try images.withArgumentHandles("Stitcher.estimateTransform", keeping: .writing) { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      return try masks.withArgumentHandles("Stitcher.estimateTransform", keeping: .writing) { _arg_masks_items, _arg_masks_count throws(OpenCVError) in
+      return try (masks ?? []).withArgumentHandles("Stitcher.estimateTransform", keeping: .writing) { _arg_masks_items, _arg_masks_count throws(OpenCVError) in
         let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
         try unsafe check(lcv_stitching_Stitcher_estimateTransform(_instance, _arg_images, _arg_masks, &_result))
         return Stitcher.Status(rawValue: Int(_result))
@@ -282,7 +282,7 @@ internal import CLegoCV
   ///   - images: Input images.
   ///   - masks: Masks for each input image specifying where to look for keypoints (optional).
   /// - Returns: `result`: Status code. `pano`: Final pano.
-  public func stitch(_ images: [Mat], masks: [Mat]) throws(OpenCVError) -> (result: Stitcher.Status, pano: Mat) {
+  public func stitch(_ images: [Mat], masks: [Mat]?) throws(OpenCVError) -> (result: Stitcher.Status, pano: Mat) {
     var _out_pano = Mat()
     let _other = try self.stitch(images, masks: masks, into: &_out_pano)
     return (result: _other, pano: _out_pano)
@@ -291,14 +291,14 @@ internal import CLegoCV
   /// These functions try to stitch the given images.
   /// C++: `cv::Stitcher::stitch`
   /// - Parameter pano: Final pano. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
-  public func stitch(_ images: [Mat], masks: [Mat], into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
+  public func stitch(_ images: [Mat], masks: [Mat]?, into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
     return try images.withArgumentHandles("Stitcher.stitch", keeping: .writing) { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      return try masks.withArgumentHandles("Stitcher.stitch", keeping: .writing) { _arg_masks_items, _arg_masks_count throws(OpenCVError) in
+      return try (masks ?? []).withArgumentHandles("Stitcher.stitch", keeping: .writing) { _arg_masks_items, _arg_masks_count throws(OpenCVError) in
         let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
         return try pano.withOutputHandle { _arg_pano throws(OpenCVError) in
           try unsafe check(lcv_stitching_Stitcher_stitch_2(_instance, _arg_images, _arg_masks, _arg_pano, &_result))

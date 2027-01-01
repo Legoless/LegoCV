@@ -41,6 +41,9 @@ import Testing
     try expectMediaEnums([failed.result, Stitcher.Status.ok, Stitcher.Mode.scans], "stitching/status")
     #expect(failed.result == .needMoreImages)
     #expect(failed.pano.isEmpty)
+    let one = try [fixture("input/scene")]
+    #expect(try stitcher.stitch(one, masks: nil).result == failed.result)
+    #expect(try stitcher.estimateTransform(one, masks: nil) == failed.result)
     #expect(throws: OpenCVError.self) { try stitcher.composePanorama() }
     #expect(throws: OpenCVError.self) { try Stitcher.create(mode: .other(99)) }
   }

@@ -391,7 +391,7 @@ extension CV.detail {
     }
 
     /// C++: `cv::detail::Timelapser::process`
-    public func process(_ img: Mat, mask: Mat, tl: Point) throws(OpenCVError) {
+    public func process(_ img: Mat, mask: Mat? = nil, tl: Point) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
