@@ -22,6 +22,10 @@
     "cv.detail.BlocksGainCompensator.setMatGains": ["umv"],
     "cv.detail.matchesGraphAsString": ["paths", "pairwise_matches"]
   },
+  "field_defaults": {
+    "cv.detail.CameraParams": {"focal": "1", "aspect": "1", "ppx": "0", "ppy": "0"},
+    "cv.detail.MatchesInfo": {"src_img_idx": "-1", "dst_img_idx": "-1", "num_inliers": "0", "confidence": "0"}
+  },
   "updates": {"cv.PyRotationWarper.warp": ["dst"], "cv.PyRotationWarper.warpBackward": ["dst"]},
   "mat_inputs": {
     "cv.PyRotationWarper.buildMaps(Size src_size, Mat K, Mat R, Mat xmap, Mat ymap)": {"K": "borrow", "R": "borrow"},

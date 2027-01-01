@@ -186,6 +186,34 @@ class GeneratorTests(unittest.TestCase):
                 self.assertIn("get" + stem, names)
                 self.assertEqual("set" + stem in names, field.writable)
 
+    def test_overrides_without_effect_stop_generation(self):
+        for table, key, value, message in (
+                ("exclude", "cv.nothing.*", "a typo", "exclude: cv.nothing.*"),
+                ("constants", "cv.NormTypes.NORM_NONE", "none", "constants: cv.NormTypes.NORM_NONE"),
+                ("arguments", "cv.sort", {"flag": "SortFlags"}, "arguments: cv.sort: flag"),
+                ("variants", "cv.inRange", [{"lower": "Scalar"}], "variants: cv.inRange: lower")):
+            overrides = model.Overrides(HERE / "overrides")
+            getattr(overrides, table)[key] = value
+            with self.subTest(table), self.assertRaisesRegex(SystemExit, "no effect:\\n  " + re.escape(message)):
+                model.Model(self.parsed, overrides, self.pin.modules)
+
+    def test_a_struct_default_that_the_headers_do_not_give_stops_generation(self):
+        overrides = model.Overrides(HERE / "overrides")
+        del overrides.field_defaults["cv.detail.CameraParams"]
+        plan = model.Model(self.parsed, overrides, self.pin.modules)
+        with self.assertRaisesRegex(SystemExit, "no default for cv.detail.CameraParams.focal"):
+            swift.value(plan.values["cv.detail.CameraParams"])
+        self.assertIn("focal: Double = 1, aspect: Double = 1, ppx: Double = 0",
+                      swift.value(self.all.values["cv.detail.CameraParams"]))
+        self.assertIn("source: Int, target: Int, weight: Double)", swift.value(self.all.values["cv.MSTEdge"]))
+
+    def test_binding_test_helpers_are_not_public(self):
+        for path, data in swift.files(self.all):
+            self.assertIsNone(re.search(r"public [\w ]*(FunctionParams|OriginalClassName|enum nested|func dumpI)", data), path)
+            for block in re.findall(r"^extension CV\.utils(?:\.nested[\w.]*)? \{\n.*?^\}", data, re.M | re.S):
+                if "FunctionParams" in block or "nested" in block.split("{")[0]:
+                    self.assertNotIn("public ", block, path)
+
     def test_an_unreviewed_object_input_stops_generation(self):
         overrides = model.Overrides(HERE / "overrides")
         key = next(k for k in overrides.mat_inputs if k.startswith("cv.DescriptorMatcher.add("))

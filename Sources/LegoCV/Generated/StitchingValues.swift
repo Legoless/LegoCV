@@ -33,7 +33,7 @@ extension CV.detail {
     public var R: Mat
     public var t: Mat
 
-    public init(focal: Double = 0, aspect: Double = 0, ppx: Double = 0, ppy: Double = 0, R: Mat, t: Mat) {
+    public init(focal: Double = 1, aspect: Double = 1, ppx: Double = 0, ppy: Double = 0, R: Mat, t: Mat) {
       self.focal = focal
       self.aspect = aspect
       self.ppx = ppx
@@ -91,7 +91,7 @@ extension CV.detail {
     /// Confidence two images are from the same panorama
     public var confidence: Double
 
-    public init(srcImgIdx: Int = 0, dstImgIdx: Int = 0, matches: [DMatch], inliersMask: [UInt8], numInliers: Int = 0, H: Mat, confidence: Double = 0) {
+    public init(srcImgIdx: Int = -1, dstImgIdx: Int = -1, matches: [DMatch], inliersMask: [UInt8], numInliers: Int = 0, H: Mat, confidence: Double = 0) {
       self.srcImgIdx = srcImgIdx
       self.dstImgIdx = dstImgIdx
       self.matches = matches

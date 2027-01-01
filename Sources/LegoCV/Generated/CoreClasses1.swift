@@ -142,7 +142,7 @@ internal import CLegoCV
 
 extension CV.utils.nested {
   /// C++: `cv::utils::nested::OriginalClassName`
-  @safe public final class OriginalClassName: @unsafe Bridged {
+  @safe final class OriginalClassName: @unsafe Bridged {
     let handle: OpaquePointer
     init(adopting handle: OpaquePointer) { unsafe self.handle = handle }
     deinit { unsafe lcv_core_utils_nested_OriginalClassName_free(handle) }

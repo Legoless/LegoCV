@@ -2,6 +2,8 @@
   "exclude": {
     "cv.SolvePnPMethod.SOLVEPNP_MAX_COUNT": "counts the solvePnP methods and cannot select a solver"
   },
+  "// field_defaults": "C++ leaves the fields uninitialised, so Swift asks for them.",
+  "field_defaults": {"cv.MSTEdge": {"*": null}},
   "returns": {
     "cv.Subdiv2D.locate": "Subdiv2D_PointLocation"
   },

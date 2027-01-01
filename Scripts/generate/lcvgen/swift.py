@@ -1,5 +1,6 @@
 """Swift declarations. One model drives both this file and cpp.py."""
 
+import re
 import textwrap
 from collections import defaultdict
 
@@ -34,7 +35,8 @@ def namespaces(model):
             path = path.rsplit(".", 1)[0]
             if path not in filled:
                 names.add(path)
-    return "\n".join(nested(p, "public enum " + p.split(".")[-1] + " {}\n") for p in sorted(names))
+    return "\n".join(nested(p, _access(model, "cv" + p[2:], f"public enum {p.split('.')[-1]} {{}}\n"))
+                     for p in sorted(names))
 
 
 def enum(info):
@@ -76,9 +78,15 @@ def _default(info, f):
     if info.source:
         member = next((p for p in info.source.properties if "." + p.name == f.access), None)
         if member and member.default:
-            return defaults.translate(member.default, f.type)
-        if any(c.constructor for c in info.functions):
+            result = defaults.translate(member.default, f.type)
+            if result is None:
+                raise SystemExit(f"error: cannot translate {member.default}, the default of {info.name}{f.access}")
+            return result
+        reviewed = member and member.default is None     # null in field_defaults: an argument without a default
+        if reviewed or any(c.constructor for c in info.functions) or f.type.kind != "number":
             return None
+        raise SystemExit(f"error: the headers give no default for {info.name}{f.access}. Read the constructor and add it "
+                         f"to field_defaults in overrides/{info.module}.json")
     if f.type.kind == "number":
         return "false" if f.type.swift == "Bool" else "0"
     if f.type.kind == "enum" and f.type.of.options:
@@ -452,19 +460,27 @@ def _chunks(prefix, parts, limit=900):
         yield f"{prefix}{suffix}.swift", "internal import CLegoCV\n\n" + "\n".join(chunk)
 
 
+def _access(model, name, declaration):
+    """Declarations that only LegoCV's tests use are internal."""
+    if not model.overrides.listed("internal", name):
+        return declaration
+    return re.sub(r"^( *(?:@\w+ )*)public ", r"\1", declaration, flags=re.M)
+
+
 def files(model):
     yield "Namespaces.swift", namespaces(model)
     for module, calls in model.calls.items():
         name = module[:1].upper() + module[1:]
         enums = [enum(e) for e in model.enums.values() if e.module == module]
         yield from _chunks(name + "Enums", enums)
-        values = [value(v) for v in model.values.values() if v.module == module and v.style != "handwritten"]
+        values = [_access(model, v.name, value(v)) for v in model.values.values() if v.module == module and v.style != "handwritten"]
         yield from _chunks(name + "Values", values)
         classes = []
         for cls in model.classes.values():
             if cls.source.module == module:
                 subclasses = [c for c in model.classes.values() if cls in _bases(c)]
-                classes.append(_class(cls, [functions(c) for c in cls.functions], subclasses))
+                declared = _class(cls, [functions(c) for c in cls.functions], subclasses)
+                classes.append(_access(model, cls.source.name, declared))
         yield from _chunks(name + "Classes", classes)
         free = defaultdict(list)
         for call in calls:

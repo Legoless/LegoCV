@@ -127,6 +127,8 @@ Update the pin one upstream release at a time and use a clean checkout of that t
 The header reader and model run before either emitter. Keep module-specific exceptions in
 `overrides/*.json`. Use `arguments` or `returns` for information lost to int or
 InputArray, `modes` for a missing direction, `variants` for valid alternative argument
-types and `rename` for an overload. `omit` requires a C++ default. `exclude` requires
+types and `rename` for an overload. `omit` requires a C++ default. A struct field without a default
+in the headers stops the generator. Read the C++ constructor and put its value in `field_defaults`, with
+null for a field that C++ leaves uninitialised. An override that matches nothing is an error. `exclude` requires
 a reason. It also accepts an individual `cv.Enum.CONSTANT`, for example a count sentinel. Review the coverage diff, build both configurations, regenerate the independent
 fixtures and rerun the tests. Never patch the generated sources.

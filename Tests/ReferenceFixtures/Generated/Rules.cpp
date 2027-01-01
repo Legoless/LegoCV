@@ -4,6 +4,8 @@
 #include <opencv2/imgproc.hpp>
 #include <opencv2/objdetect.hpp>
 #include <opencv2/stitching/detail/autocalib.hpp>
+#include <opencv2/stitching/detail/camera.hpp>
+#include <opencv2/stitching/detail/matchers.hpp>
 #include <opencv2/stitching/detail/util.hpp>
 #include <opencv2/stitching/warpers.hpp>
 
@@ -122,7 +124,18 @@ static void keptContent(Fixtures &f) {
   }
 }
 
+/// What C++ puts in the fields of a new struct when the header does not say so.
+static void structDefaults(Fixtures &f) {
+  const cv::detail::CameraParams camera;
+  const cv::detail::MatchesInfo matches;
+  const cv::Moments moments;
+  numbers(f, "structDefaults",
+          {camera.focal, camera.aspect, camera.ppx, camera.ppy, double(matches.src_img_idx),
+           double(matches.dst_img_idx), double(matches.num_inliers), matches.confidence, moments.m00, moments.nu03});
+}
+
 void rules(Fixtures &f) {
+  structDefaults(f);
   recovered(f);
   keptContent(f);
   unmarkedOutputs(f);

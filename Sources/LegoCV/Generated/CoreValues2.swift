@@ -275,11 +275,11 @@ extension Matx44d: Bridged {
 
 extension CV.utils {
   /// C++: `cv::utils::FunctionParams`
-  public struct FunctionParams: Sendable, Hashable {
-    public var lambda: Int
-    public var sigma: Float
+  struct FunctionParams: Sendable, Hashable {
+    var lambda: Int
+    var sigma: Float
 
-    public init(lambda: Int = -1, sigma: Float = 0.0) {
+    init(lambda: Int = -1, sigma: Float = 0.0) {
       self.lambda = lambda
       self.sigma = sigma
     }
@@ -308,9 +308,9 @@ extension CV.utils.FunctionParams: Bridged {
 
 extension CV.utils.nested.OriginalClassName {
   /// C++: `cv::utils::nested::OriginalClassName::Params`
-  public struct Params: Sendable, Hashable {
-    public var intValue: Int
-    public var floatValue: Float
+  struct Params: Sendable, Hashable {
+    var intValue: Int
+    var floatValue: Float
 
     /// C++: `cv::utils::nested::OriginalClassName::Params::Params`
     init(intParam: Int = 123, floatParam: Float = 3.5) throws(OpenCVError) {

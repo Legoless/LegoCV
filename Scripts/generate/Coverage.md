@@ -9,7 +9,7 @@ Availability measures the generated surface. It does not measure runtime test co
 
 | Module | Calls | Classes | Enums | Available | Excluded | Missing | Parsed |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| core | 322 | 15 | 29 | 366 | 256 | 0 | 622 |
+| core | 322 | 12 | 29 | 363 | 259 | 0 | 622 |
 | flann | 6 | 1 | 1 | 8 | 0 | 4 | 12 |
 | imgproc | 171 | 7 | 30 | 208 | 0 | 0 | 208 |
 | geometry | 105 | 3 | 17 | 125 | 0 | 1 | 126 |
@@ -24,7 +24,7 @@ Availability measures the generated surface. It does not measure runtime test co
 | photo | 120 | 15 | 10 | 145 | 3 | 0 | 148 |
 | video | 148 | 20 | 4 | 172 | 0 | 0 | 172 |
 | stitching | 138 | 39 | 9 | 186 | 0 | 21 | 207 |
-| **Total** | **1801** | **173** | **209** | **2183** | **282** | **40** | **2505** |
+| **Total** | **1801** | **170** | **209** | **2180** | **285** | **40** | **2505** |
 
 ## What the parser sees
 
@@ -35,7 +35,7 @@ outside this inventory. Public CUDA declarations and the `ptcloud` window API ar
 listed below even though the builds omit them.
 
 The 289 wrapped fields are counted separately. In the all-module plan,
-281 have Swift fields or accessors, 4 are excluded and
+277 have Swift fields or accessors, 8 are excluded and
 4 are missing. Fields of an unavailable class share its reason.
 
 - `cv.cuda.GpuMat.step` — CUDA is not enabled in the OpenCV builds
@@ -46,6 +46,10 @@ The 289 wrapped fields are counted separately. In the all-module plan,
 - `cv.detail.ImageFeatures.keypoints` — a field needs the type UMat
 - `cv.utils.ClassWithKeywordProperties.except` — a test of Python keywords in OpenCV's Python bindings
 - `cv.utils.ClassWithKeywordProperties.lambda` — a test of Python keywords in OpenCV's Python bindings
+- `cv.utils.FunctionParams.lambda` — OpenCV binding test helper. Available to LegoCV tests only
+- `cv.utils.FunctionParams.sigma` — OpenCV binding test helper. Available to LegoCV tests only
+- `cv.utils.nested.OriginalClassName.Params.float_value` — OpenCV binding test helper. Available to LegoCV tests only
+- `cv.utils.nested.OriginalClassName.Params.int_value` — OpenCV binding test helper. Available to LegoCV tests only
 
 ## Excluded enum constants
 
@@ -279,6 +283,7 @@ Each enum counts once in the table above regardless of how many constants it has
 | core | `cv.ogl.TextureBuffer.Format` | OpenGL interop needs a build with OpenGL, which we don't ship |
 | core | `cv.utils.ClassWithKeywordProperties` | a test of Python keywords in OpenCV's Python bindings |
 | core | `cv.utils.ClassWithKeywordProperties.ClassWithKeywordProperties(int lambda_arg, int except_arg)` | a test of Python keywords in OpenCV's Python bindings |
+| core | `cv.utils.FunctionParams` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.copyMatAndDumpNamedArguments(Mat src, Mat dst, FunctionParams params)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.dumpBool(bool argument)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.dumpCString(c_string argument)` | OpenCV binding test helper. Available to LegoCV tests only |
@@ -303,6 +308,8 @@ Each enum counts once in the table above regardless of how many constants it has
 | core | `cv.utils.generateVectorOfInt(size_t len, vector_int vec)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.generateVectorOfMat(size_t len, int rows, int cols, int dtype, vector_Mat vec)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.generateVectorOfRect(size_t len, vector_Rect vec)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.nested.OriginalClassName` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.nested.OriginalClassName.Params` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.nested.OriginalClassName.Params.Params(int int_param, float float_param)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.nested.OriginalClassName.create(OriginalClassName_Params params)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.nested.OriginalClassName.getFloatParam()` | OpenCV binding test helper. Available to LegoCV tests only |

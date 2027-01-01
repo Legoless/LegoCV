@@ -180,4 +180,13 @@ import Testing
       #expect(try doubles(reused) == [0, 0, 0])
     }
   }
+
+  @Test func structsStartWithTheValuesOfTheirConstructors() throws {
+    let camera = CV.detail.CameraParams(R: Mat(), t: Mat())
+    let matches = CV.detail.MatchesInfo(matches: [], inliersMask: [], H: Mat())
+    let moments = Moments()
+    try expectNumbers([camera.focal, camera.aspect, camera.ppx, camera.ppy, Double(matches.srcImgIdx),
+                       Double(matches.dstImgIdx), Double(matches.numInliers), matches.confidence, moments.m00,
+                       moments.nu03], "structDefaults")
+  }
 }

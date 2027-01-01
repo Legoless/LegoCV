@@ -36,7 +36,7 @@
   },
   "memberwise": ["cv.RotatedRect", "cv.KeyPoint", "cv.DMatch", "cv.Moments"],
   "keeps_alive": ["cv.FileNode"],
-  "internal": ["cv.utils.dump*", "cv.utils.test*", "cv.utils.generate*", "cv.utils.copyMatAndDumpNamedArguments", "cv.utils.nested.*"],
+  "internal": ["cv.utils.dump*", "cv.utils.test*", "cv.utils.generate*", "cv.utils.copyMatAndDumpNamedArguments", "cv.utils.FunctionParams", "cv.utils.nested*"],
   "argument_names": {
     "ddepth": "Depth", "dtype": "Depth", "sdepth": "Depth", "sqdepth": "Depth", "ktype": "Depth",
     "ltype": "Depth", "ctype": "Depth", "m1type": "MatType", "dstmap1type": "MatType"
@@ -91,6 +91,7 @@
     "cv.bitwise_xor": [{}, {"src2": "Scalar"}]
   },
   "modes": {"cv.normalize": {"dst": "O"}},
+  "field_defaults": {"cv.Moments": {"*": "0"}},
   "updates": {
     "cv.add": ["dst"], "cv.subtract": ["dst"], "cv.copyTo": ["dst"], "cv.normalize": ["dst"],
     "cv.bitwise_and": ["dst"], "cv.bitwise_not": ["dst"], "cv.bitwise_or": ["dst"], "cv.bitwise_xor": ["dst"],

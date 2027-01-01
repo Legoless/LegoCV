@@ -86,7 +86,7 @@ public struct MSTEdge: Sendable, Hashable {
   public var target: Int
   public var weight: Double
 
-  public init(source: Int = 0, target: Int = 0, weight: Double = 0) {
+  public init(source: Int, target: Int, weight: Double) {
     self.source = source
     self.target = target
     self.weight = weight

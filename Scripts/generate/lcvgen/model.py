@@ -104,12 +104,15 @@ class Item:
     reason: str = ""
 
 
+_TEST_HELPER = "OpenCV binding test helper. Available to LegoCV tests only"
+
+
 class Overrides:
     """The decisions that the headers cannot answer. README.md describes the keys."""
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
-               "inputs", "updates", "zeroed")
+               "inputs", "updates", "zeroed", "checks", "field_defaults")
     _LISTS = ("memberwise", "keeps_alive", "internal")
 
     def __init__(self, folder):
@@ -143,6 +146,32 @@ class Overrides:
             return getattr(self, table)[name]
         return default
 
+    def listed(self, table, name):
+        """Whether a list names `name`, possibly with a pattern."""
+        patterns = [p for p in getattr(self, table) if fnmatch.fnmatchcase(name, p)]
+        self.used.update((table, p) for p in patterns)
+        return bool(patterns)
+
+    def check_used(self, headers):
+        """A decision that matches nothing has a typo, or OpenCV changed what it was made for."""
+        arguments = {}
+        for function in headers.functions:
+            names = {naming.argument(a.name) for a in function.arguments}
+            for key in (function.name, _signature(function), _signature(function, typed=True)):
+                arguments.setdefault(key, set()).update(names)
+        unused = []
+        for table in self._TABLES + self._LISTS:
+            for key in getattr(self, table):
+                if (table, key) not in self.used and not key.startswith("//"):
+                    unused.append(f"{table}: {key}")
+        for table in ("arguments", "modes", "omit", "inputs", "updates", "zeroed", "variants"):
+            for key, given in getattr(self, table).items():
+                names = {n for item in (given if table == "variants" else [given]) for n in item}
+                unused += [f"{table}: {key}: {n}" for n in sorted(names - arguments.get(key, names))
+                           if not n.startswith(("$", "//"))]
+        if unused:
+            raise SystemExit("error: these overrides have no effect:" + "".join(f"\n  {item}" for item in unused))
+
 
 class Model:
     def __init__(self, headers, overrides, generated):
@@ -161,6 +190,8 @@ class Model:
         self._make_enums()
         self._make_types()
         self._plan()
+        if self.generated == [m for m in MODULE_ORDER if m in {c.module for c in headers.functions}]:
+            self.overrides.check_used(headers)
 
     # Names
 
@@ -222,7 +253,9 @@ class Model:
 
     def _make_enums(self):
         for enum in self.input_enums:
-            module = enum.module if enum.module in self.generated else self.overrides.get("import_enums", enum.name)
+            module = self.overrides.get("import_enums", enum.name)
+            if enum.module in self.generated:
+                module = enum.module
             if module not in self.generated:
                 continue
             reason = self.overrides.excluded(enum.name)
@@ -387,12 +420,16 @@ class Model:
                 item.state, item.reason = "excluded", reason
                 continue
             if self._is_value(c):
-                style = "memberwise" if c.name in self.overrides.memberwise else "wrapped"
+                defaults = self.overrides.get("field_defaults", c.name)
+                if defaults:
+                    c = replace(c, properties=[replace(p, default=defaults.get(p.name, p.default or defaults.get("*", "")))
+                                               for p in c.properties])
+                style = "memberwise" if self.overrides.listed("memberwise", c.name) else "wrapped"
                 info = ValueInfo(c.name, c.name.replace(".", "::"), self.swift_path(c.name),
                                  c_name(c.module, c.name), c.module, c.header, doc=c.doc, style=style, source=c)
                 self.values[c.name] = info
             else:
-                info = ClassInfo(c, self.swift_path(c.name), keeps_alive=c.name in self.overrides.keeps_alive)
+                info = ClassInfo(c, self.swift_path(c.name), keeps_alive=self.overrides.listed("keeps_alive", c.name))
                 self.classes[c.name] = info
             planned.append((c, info, item))
             self._remember(c.name, info)
@@ -607,8 +644,10 @@ class Model:
             for call in calls:
                 self._matrix_inputs(call)
                 if call.internal:
-                    call.item.state = "excluded"
-                    call.item.reason = "OpenCV binding test helper. Available to LegoCV tests only"
+                    call.item.state, call.item.reason = "excluded", _TEST_HELPER
+        for item in self.items:
+            if item.state == "available" and item.kind != "function" and self.overrides.listed("internal", item.name):
+                item.state, item.reason = "excluded", _TEST_HELPER
 
     def _matrix_inputs(self, call):
         """Require a decision for each overload. Even an InputArray can be written by OpenCV."""
@@ -669,7 +708,7 @@ class Model:
             plans.add(tuple(sorted(variant.items())))
             params = [self._param(function, a, scope, docs, variant) for a in function.arguments]
             call = Call(function, owner, self._name(function), "", params, variant=len(result))
-            call.internal = any(fnmatch.fnmatchcase(function.name, p) for p in self.overrides.internal)
+            call.internal = self.overrides.listed("internal", function.name)
             call.constructor = function.is_constructor
             if not call.constructor and function.returns not in ("", "void"):
                 given = self.overrides.get("returns", function.name)
