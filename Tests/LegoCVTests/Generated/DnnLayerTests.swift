@@ -12,6 +12,14 @@ import Testing
     ], "dnn/enums")
   }
 
+  @Test func anEmptyNetworkCannotReportLayerCosts() throws {
+    let empty = try CV.dnn.Net()
+    let inputs = [MatShape([1, 3, 2, 4])], types = [MatType(.float32)]
+    #expect(throws: OpenCVError.self) { try empty.getLayerShapes(inputs, netInputTypes: types, layerId: 0) }
+    #expect(throws: OpenCVError.self) { try empty.getFLOPS(inputs, netInputTypes: types) }
+    #expect(throws: OpenCVError.self) { try empty.getMemoryConsumption(inputs, netInputTypes: types) }
+  }
+
   @Test func scalarLayerParameters() throws {
     let axis = try CV.dnn.DictValue(i: 1)
     let slope = try CV.dnn.DictValue(p: 0.25)

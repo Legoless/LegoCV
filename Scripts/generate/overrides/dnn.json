@@ -20,9 +20,9 @@
     "cv.dnn.Net.getPerfProfile": {"timems": "timeMs"}
   },
   "checks": {
-    "cv.dnn.Net.getMemoryConsumption": ["!value_netInputShapes.empty()"],
-    "cv.dnn.Net.getFLOPS": ["!value_netInputShapes.empty() || instance->object->getMainGraph()"],
-    "cv.dnn.Net.getLayerShapes": ["!value_netInputShapes.empty() || instance->object->getMainGraph()"],
+    "cv.dnn.Net.getMemoryConsumption": ["!instance->object->empty()", "!value_netInputShapes.empty()"],
+    "cv.dnn.Net.getFLOPS": ["!instance->object->empty()", "!value_netInputShapes.empty() || instance->object->getMainGraph()"],
+    "cv.dnn.Net.getLayerShapes": ["!instance->object->empty()", "!value_netInputShapes.empty() || instance->object->getMainGraph()"],
     "cv.dnn.Net.getParam": ["arg_numParam >= 0"],
     "cv.dnn.Net.setParam(layer, numParam, blob)": [
       "arg_numParam >= 0",

@@ -566,6 +566,7 @@ lcv_status lcv_dnn_dnn_Net_getLayerShapes(lcv_dnn_dnn_Net *instance, lcv_array a
     auto value_netInputTypes = lcv::types(arg_netInputTypes);
     std::vector<cv::MatShape> value_inLayerShapes{};
     std::vector<cv::MatShape> value_outLayerShapes{};
+    CV_Assert(!instance->object->empty());
     CV_Assert(!value_netInputShapes.empty() || instance->object->getMainGraph());
     lcv::ref<cv::dnn::Net>(instance).getLayerShapes(value_netInputShapes, value_netInputTypes, arg_layerId, value_inLayerShapes, value_outLayerShapes);
     lcv::Results results;
@@ -581,6 +582,7 @@ lcv_status lcv_dnn_dnn_Net_getFLOPS(lcv_dnn_dnn_Net *instance, lcv_array arg_net
   return lcv::guard([&] {
     auto value_netInputShapes = lcv::in<std::vector<cv::MatShape>>(arg_netInputShapes);
     auto value_netInputTypes = lcv::types(arg_netInputTypes);
+    CV_Assert(!instance->object->empty());
     CV_Assert(!value_netInputShapes.empty() || instance->object->getMainGraph());
     auto returned = lcv::ref<cv::dnn::Net>(instance).getFLOPS(value_netInputShapes, value_netInputTypes);
     auto out_result = returned;
@@ -613,6 +615,7 @@ lcv_status lcv_dnn_dnn_Net_getMemoryConsumption(lcv_dnn_dnn_Net *instance, lcv_a
     auto value_netInputTypes = lcv::types(arg_netInputTypes);
     size_t value_weights{};
     size_t value_blobs{};
+    CV_Assert(!instance->object->empty());
     CV_Assert(!value_netInputShapes.empty());
     lcv::ref<cv::dnn::Net>(instance).getMemoryConsumption(value_netInputShapes, value_netInputTypes, value_weights, value_blobs);
     auto out_arg_weights = value_weights;
