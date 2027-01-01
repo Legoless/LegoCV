@@ -291,6 +291,8 @@ def _lower(t, value):
 
 
 def _lift(t, value):
+    if t.kind == "pointer" and t.swift.endswith("?"):
+        return f"unsafe {value}.map {{ unsafe {t.of.swift}.lift($0) }}"
     if t.is_mat_list:
         return f"try unsafe Mat.liftArray({value})"
     if t.kind in ("object", "pointer"):

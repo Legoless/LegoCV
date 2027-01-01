@@ -12,7 +12,9 @@
   "required": {
     "cv.RgbdNormals.create": ["rows", "cols", "depth", "K"]
   },
+  "// optional": "Odometry returns an empty pointer before normals are needed and for RGB-only tracking.",
   "returns": {
+    "cv.Odometry.getNormalsComputer": "Ptr_RgbdNormals?",
     "cv.RgbdNormals.getDepth": "Depth"
   },
   "arguments": {

@@ -410,13 +410,13 @@ internal import CLegoCV
   /// but not presented by a user. Re-generated each time the related settings change or a new frame arrives with the different size.
   ///
   /// C++: `cv::Odometry::getNormalsComputer`
-  public func getNormalsComputer() throws(CVError) -> RgbdNormals {
+  public func getNormalsComputer() throws(CVError) -> RgbdNormals? {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_ptcloud_Odometry_getNormalsComputer(_instance, &_result))
-    return unsafe RgbdNormals.lift(_result)
+    return unsafe _result.map { unsafe RgbdNormals.lift($0) }
   }
 }
 

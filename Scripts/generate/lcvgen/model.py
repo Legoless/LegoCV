@@ -659,7 +659,11 @@ class Model:
             call.constructor = function.is_constructor
             if not call.constructor and function.returns not in ("", "void"):
                 given = self.overrides.get("returns", function.name)
-                call.result = self.type(given or function.returns, scope, as_int=function.returns == "int")
+                if given and given.startswith("Ptr_") and given.endswith("?"):
+                    pointer = self.type(given[:-1], scope)
+                    call.result = replace(pointer, swift=pointer.swift + "?")
+                else:
+                    call.result = self.type(given or function.returns, scope, as_int=function.returns == "int")
                 if call.result.kind == "object" and not (function.static or function.const) and owner \
                         and isinstance(owner, ClassInfo) and call.result.of in _ancestors(owner):
                     call.fluent = True

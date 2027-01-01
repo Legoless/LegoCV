@@ -272,7 +272,7 @@ lcv_status lcv_ptcloud_Odometry_getNormalsComputer(lcv_ptcloud_Odometry *instanc
   return lcv::guard([&] {
     auto returned = lcv::ref<cv::Odometry>(instance).getNormalsComputer();
     lcv::Results results;
-    auto out_result = lcv::out<cv::Ptr<cv::RgbdNormals>>(results, returned);
+    auto out_result = returned ? lcv::out<cv::Ptr<cv::RgbdNormals>>(results, returned) : nullptr;
     results.commit();
     *result = out_result;
   });

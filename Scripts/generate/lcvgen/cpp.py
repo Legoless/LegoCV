@@ -84,6 +84,8 @@ def _input(t, v):
 
 
 def _output(t, v, *, field=False):
+    if t.kind == "pointer" and t.swift.endswith("?"):
+        return f"{v} ? lcv::out<{t.cpp}>(results, {v}) : nullptr"
     if t.kind == "depth":
         return f"lcv::depthToC({v})"
     if t.kind == "object":

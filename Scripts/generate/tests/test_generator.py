@@ -121,6 +121,13 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn("rvec.withMutableHandle", swift.functions(seeded))
             self.assertIn("tvec.withMutableHandle", swift.functions(seeded))
 
+    def test_odometry_can_have_no_normals_computer(self):
+        getter = next(c for c in self.all.calls["ptcloud"] if c.source.name == "cv.Odometry.getNormalsComputer")
+        self.assertIn("-> RgbdNormals?", swift.functions(getter))
+        self.assertIn(": nullptr", cpp.function(getter))
+        factory = next(c for c in self.all.calls["ptcloud"] if c.source.name == "cv.RgbdNormals.create")
+        self.assertNotIn("-> RgbdNormals?", swift.functions(factory))
+
     def test_normals_require_a_valid_camera_and_floating_point_depth(self):
         factory = next(c for c in self.all.calls["ptcloud"] if c.source.name == "cv.RgbdNormals.create")
         self.assertEqual([p.name for p in factory.inputs if p.default is None], ["rows", "cols", "depth", "K"])
