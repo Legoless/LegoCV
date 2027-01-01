@@ -402,7 +402,7 @@ lcv_status lcv_video_computeECC(const lcv_mat *arg_templateImage, const lcv_mat 
 lcv_status lcv_video_findTransformECC(const lcv_mat *arg_templateImage, const lcv_mat *arg_inputImage, lcv_mat *arg_warpMatrix, int32_t arg_motionType, lcv_core_TermCriteria arg_criteria, const lcv_mat *arg_inputMask, int32_t arg_gaussFiltSize, double *result) noexcept {
   return lcv::guard([&] {
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
-    auto returned = cv::findTransformECC(lcv::mat(arg_templateImage), lcv::mat(arg_inputImage), arg_warpMatrix->m, arg_motionType, value_criteria, lcv::mat(arg_inputMask), arg_gaussFiltSize);
+    auto returned = cv::findTransformECC(lcv::mat(arg_templateImage), lcv::mat(arg_inputImage), arg_warpMatrix->m, arg_motionType, value_criteria, lcv::matOrEmpty(arg_inputMask), arg_gaussFiltSize);
     auto out_result = returned;
     *result = out_result;
   });
@@ -420,7 +420,7 @@ lcv_status lcv_video_findTransformECC_2(const lcv_mat *arg_templateImage, const 
 lcv_status lcv_video_findTransformECCWithMask(const lcv_mat *arg_templateImage, const lcv_mat *arg_inputImage, const lcv_mat *arg_templateMask, const lcv_mat *arg_inputMask, lcv_mat *arg_warpMatrix, int32_t arg_motionType, lcv_core_TermCriteria arg_criteria, int32_t arg_gaussFiltSize, double *result) noexcept {
   return lcv::guard([&] {
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
-    auto returned = cv::findTransformECCWithMask(lcv::mat(arg_templateImage), lcv::mat(arg_inputImage), lcv::mat(arg_templateMask), lcv::mat(arg_inputMask), arg_warpMatrix->m, arg_motionType, value_criteria, arg_gaussFiltSize);
+    auto returned = cv::findTransformECCWithMask(lcv::mat(arg_templateImage), lcv::mat(arg_inputImage), lcv::matOrEmpty(arg_templateMask), lcv::matOrEmpty(arg_inputMask), arg_warpMatrix->m, arg_motionType, value_criteria, arg_gaussFiltSize);
     auto out_result = returned;
     *result = out_result;
   });

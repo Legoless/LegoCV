@@ -1,4 +1,10 @@
 {
+  "defaults": {
+    "cv.seamlessClone": {"mask": "noArray()"},
+    "cv.colorChange": {"mask": "noArray()"},
+    "cv.illuminationChange": {"mask": "noArray()"},
+    "cv.textureFlattening": {"mask": "noArray()"}
+  },
   "arguments": {
     "cv.inpaint": {"flags": "InpaintMethod"},
     "cv.edgePreservingFilter": {"flags": "EdgePreservingFilter"},

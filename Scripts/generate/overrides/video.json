@@ -1,4 +1,8 @@
 {
+  "defaults": {
+    "cv.findTransformECC": {"inputMask": "noArray()"},
+    "cv.findTransformECCWithMask": {"templateMask": "noArray()", "inputMask": "noArray()"}
+  },
   "returns": {
     "cv.FarnebackOpticalFlow.getFlags": "OpticalFlowFlags",
     "cv.SparsePyrLKOpticalFlow.getFlags": "OpticalFlowFlags"

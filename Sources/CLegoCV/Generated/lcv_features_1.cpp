@@ -47,13 +47,13 @@ lcv_status lcv_features_goodFeaturesToTrack(const lcv_mat *arg_image, lcv_mat *a
 
 lcv_status lcv_features_goodFeaturesToTrack_2(const lcv_mat *arg_image, lcv_mat *arg_corners, int32_t arg_maxCorners, double arg_qualityLevel, double arg_minDistance, const lcv_mat *arg_mask, int32_t arg_blockSize, int32_t arg_gradientSize, bool arg_useHarrisDetector, double arg_k) noexcept {
   return lcv::guard([&] {
-    cv::goodFeaturesToTrack(lcv::mat(arg_image), arg_corners->m, arg_maxCorners, arg_qualityLevel, arg_minDistance, lcv::mat(arg_mask), arg_blockSize, arg_gradientSize, arg_useHarrisDetector, arg_k);
+    cv::goodFeaturesToTrack(lcv::mat(arg_image), arg_corners->m, arg_maxCorners, arg_qualityLevel, arg_minDistance, lcv::matOrEmpty(arg_mask), arg_blockSize, arg_gradientSize, arg_useHarrisDetector, arg_k);
   });
 }
 
 lcv_status lcv_features_goodFeaturesToTrack_3(const lcv_mat *arg_image, lcv_mat *arg_corners, int32_t arg_maxCorners, double arg_qualityLevel, double arg_minDistance, const lcv_mat *arg_mask, lcv_mat *arg_cornersQuality, int32_t arg_blockSize, int32_t arg_gradientSize, bool arg_useHarrisDetector, double arg_k) noexcept {
   return lcv::guard([&] {
-    cv::goodFeaturesToTrack(lcv::mat(arg_image), arg_corners->m, arg_maxCorners, arg_qualityLevel, arg_minDistance, lcv::mat(arg_mask), arg_cornersQuality->m, arg_blockSize, arg_gradientSize, arg_useHarrisDetector, arg_k);
+    cv::goodFeaturesToTrack(lcv::mat(arg_image), arg_corners->m, arg_maxCorners, arg_qualityLevel, arg_minDistance, lcv::matOrEmpty(arg_mask), arg_cornersQuality->m, arg_blockSize, arg_gradientSize, arg_useHarrisDetector, arg_k);
   });
 }
 
@@ -113,7 +113,7 @@ lcv_status lcv_features_Feature2D_detectAndCompute(lcv_core_Algorithm *instance,
   return lcv::guard([&] {
     std::vector<cv::KeyPoint> value_keypoints{};
     CV_Assert(lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size == lcv::mat(arg_image).size);
-    lcv::ref<cv::Feature2D>(instance).detectAndCompute(lcv::mat(arg_image), lcv::mat(arg_mask), value_keypoints, arg_descriptors->m, arg_useProvidedKeypoints);
+    lcv::ref<cv::Feature2D>(instance).detectAndCompute(lcv::mat(arg_image), lcv::matOrEmpty(arg_mask), value_keypoints, arg_descriptors->m, arg_useProvidedKeypoints);
     lcv::Results results;
     auto out_arg_keypoints = lcv::out<std::vector<cv::KeyPoint>>(results, value_keypoints);
     results.commit();

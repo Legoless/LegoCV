@@ -145,7 +145,9 @@ The header reader and model run before either emitter. Keep module-specific exce
 `overrides/*.json`. Use `arguments` or `returns` for information lost to int or
 InputArray. An `int` whose documentation names an enum or one of its constants stops the generator until
 `arguments` gives its type, or `int` if it is a number. Use `modes` for a missing direction, `variants` for valid alternative argument
-types and `rename` for an overload. `omit` requires a C++ default. A struct field without a default
+types and `rename` for an overload. `omit` requires a C++ default. The `defaults` table can supply
+`noArray()` for an input mask when the implementation accepts an empty matrix but the header
+requires an argument. A mask's name alone does not tell us this. A struct field without a default
 in the headers stops the generator. Read the C++ constructor and put its value in `field_defaults`, with
 null for a field that C++ leaves uninitialised. An override that matches nothing is an error. `exclude` requires
 a reason. It also accepts an individual `cv.Enum.CONSTANT`, for example a count sentinel. Review the coverage diff, build both configurations, regenerate the independent

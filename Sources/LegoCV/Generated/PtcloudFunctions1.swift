@@ -209,7 +209,7 @@ extension CV {
   public static func warpFrame(
     _ depth: Mat,
     image: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     rt: Mat,
     cameraMatrix: Mat
   ) throws(OpenCVError) -> (warpedDepth: Mat, warpedImage: Mat, warpedMask: Mat) {
@@ -230,7 +230,7 @@ extension CV {
   public static func warpFrame(
     _ depth: Mat,
     image: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     rt: Mat,
     cameraMatrix: Mat,
     into warpedDepth: inout Mat,

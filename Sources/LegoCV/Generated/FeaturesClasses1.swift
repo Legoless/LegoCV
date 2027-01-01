@@ -112,7 +112,7 @@ internal import CLegoCV
   /// C++: `cv::Feature2D::detectAndCompute`
   public func detectAndCompute(
     _ image: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     useProvidedKeypoints: Bool = false
   ) throws(OpenCVError) -> (keypoints: [KeyPoint], descriptors: Mat) {
     var _out_descriptors = Mat()
@@ -125,7 +125,7 @@ internal import CLegoCV
   /// - Parameter descriptors: The destination matrix. Its contents are replaced. Unwritten elements are zero.
   public func detectAndCompute(
     _ image: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     useProvidedKeypoints: Bool = false,
     into descriptors: inout Mat
   ) throws(OpenCVError) -> [KeyPoint] {

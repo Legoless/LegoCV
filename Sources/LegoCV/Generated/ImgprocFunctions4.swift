@@ -499,7 +499,7 @@ extension CV {
   public static func thresholdWithMask(
     _ src: Mat,
     dst: inout Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     thresh: Double,
     maxval: Double,
     type: ThresholdTypes
@@ -701,7 +701,7 @@ extension CV {
   public static func calcHist(
     _ images: [Mat],
     channels: [Int],
-    mask: Mat,
+    mask: Mat? = nil,
     histSize: [Int],
     ranges: [Float],
     accumulate: Bool = false
@@ -718,7 +718,7 @@ extension CV {
   public static func calcHist(
     _ images: [Mat],
     channels: [Int],
-    mask: Mat,
+    mask: Mat? = nil,
     histSize: [Int],
     ranges: [Float],
     accumulate: Bool = false,

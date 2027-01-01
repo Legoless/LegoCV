@@ -406,6 +406,26 @@ class GeneratorTests(unittest.TestCase):
         for info in self.all.values.values():
             self.assertEqual([f.name for f in info.fields if not pattern.fullmatch(f.name)], [], info.name)
 
+    def test_only_reviewed_masks_can_be_omitted(self):
+        optional = {"cv.copyTo", "cv.calcHist", "cv.thresholdWithMask", "cv.goodFeaturesToTrack",
+                    "cv.Feature2D.detectAndCompute", "cv.warpFrame", "cv.seamlessClone", "cv.colorChange",
+                    "cv.illuminationChange", "cv.textureFlattening", "cv.findTransformECC", "cv.findTransformECCWithMask"}
+        required = {"cv.inpaint", "cv.detail.Blender.feed", "cv.detail.createWeightMap", "cv.calibrateMultiview"}
+        seen = set()
+        for calls in self.all.calls.values():
+            for call in calls:
+                name = call.source.name
+                if name in optional | required:
+                    for p in call.inputs:
+                        if p.type.is_mat and p.name.lower().endswith("mask"):
+                            seen.add(name)
+                            with self.subTest(call.c, argument=p.name):
+                                self.assertEqual(p.swift_type, "Mat?" if name in optional else "Mat")
+                                self.assertEqual(p.default, "nil" if name in optional else None)
+                                if name in optional:
+                                    self.assertIn(f"lcv::matOrEmpty(arg_{p.name})", cpp.function(call))
+        self.assertEqual(seen, optional | required)
+
     def test_codes_have_the_type_that_the_documentation_names(self):
         types = {(call.source.name, p.name): p.type.swift
                  for calls in self.all.calls.values() for call in calls for p in call.params if p.type}

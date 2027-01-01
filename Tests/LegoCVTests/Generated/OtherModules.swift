@@ -6,7 +6,7 @@ import Testing
   @Test func orbFactoryAndBaseMethod() throws {
     let source = try fixture("input/corners")
     let detector: Feature2D = try ORB.create(nfeatures: 60)
-    let (keys, descriptors) = try detector.detectAndCompute(source, mask: Mat())
+    let (keys, descriptors) = try detector.detectAndCompute(source, mask: nil)
     let expected = try fixture("features/ORB-keypoints")
     try #require(keys.count == expected.rows)
     try #require(descriptors.shape == [keys.count, 32])

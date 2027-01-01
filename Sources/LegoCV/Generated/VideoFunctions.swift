@@ -390,7 +390,7 @@ extension CV {
     warpMatrix: inout Mat,
     motionType: MotionType,
     criteria: TermCriteria,
-    inputMask: Mat,
+    inputMask: Mat? = nil,
     gaussFiltSize: Int
   ) throws(OpenCVError) -> Double {
     let _arg_motionType = try motionType.c
@@ -462,8 +462,8 @@ extension CV {
   public static func findTransformECCWithMask(
     _ templateImage: Mat,
     inputImage: Mat,
-    templateMask: Mat,
-    inputMask: Mat,
+    templateMask: Mat? = nil,
+    inputMask: Mat? = nil,
     warpMatrix: inout Mat,
     motionType: MotionType = .affine,
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 50, epsilon: 1e-6),

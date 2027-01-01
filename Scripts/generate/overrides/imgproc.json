@@ -1,4 +1,8 @@
 {
+  "defaults": {
+    "cv.calcHist": {"mask": "noArray()"},
+    "cv.thresholdWithMask": {"mask": "noArray()"}
+  },
   "checks": {
     "cv.wrapperEMD": [
       "!lcv::mat(arg_signature1).empty() && !lcv::mat(arg_signature2).empty()",
@@ -44,7 +48,7 @@
     "cv.threshold": ["(arg_type & cv::THRESH_MASK) <= cv::THRESH_TOZERO_INV"],
     "cv.thresholdWithMask": [
       "(arg_type & cv::THRESH_MASK) <= cv::THRESH_TOZERO_INV",
-      "lcv::mat(arg_mask).empty() || lcv::mat(arg_mask).size == lcv::mat(arg_src).size"
+      "lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size == lcv::mat(arg_src).size"
     ],
     "cv.pyrUp": ["!lcv::mat(arg_src).empty()"],
     "cv.calcHist": ["std::all_of(value_histSize.begin(), value_histSize.end(), [](int n) { return n > 0; })"],

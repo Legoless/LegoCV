@@ -192,7 +192,7 @@ lcv_status lcv_ptcloud_rescaleDepth(const lcv_mat *arg_in, int32_t arg_type, lcv
 
 lcv_status lcv_ptcloud_warpFrame(const lcv_mat *arg_depth, const lcv_mat *arg_image, const lcv_mat *arg_mask, const lcv_mat *arg_Rt, const lcv_mat *arg_cameraMatrix, lcv_mat *arg_warpedDepth, lcv_mat *arg_warpedImage, lcv_mat *arg_warpedMask) noexcept {
   return lcv::guard([&] {
-    cv::warpFrame(lcv::mat(arg_depth), lcv::mat(arg_image), lcv::mat(arg_mask), lcv::mat(arg_Rt), lcv::mat(arg_cameraMatrix), arg_warpedDepth->m, arg_warpedImage->m, arg_warpedMask->m);
+    cv::warpFrame(lcv::mat(arg_depth), lcv::mat(arg_image), lcv::matOrEmpty(arg_mask), lcv::mat(arg_Rt), lcv::mat(arg_cameraMatrix), arg_warpedDepth->m, arg_warpedImage->m, arg_warpedMask->m);
   });
 }
 

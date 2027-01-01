@@ -122,7 +122,7 @@ class Overrides:
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
-               "inputs", "updates", "zeroed", "checks", "field_defaults", "combined")
+               "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "defaults")
     _LISTS = ("memberwise", "keeps_alive", "internal")
 
     def __init__(self, folder):
@@ -174,7 +174,7 @@ class Overrides:
             for key in getattr(self, table):
                 if (table, key) not in self.used and not key.startswith("//"):
                     unused.append(f"{table}: {key}")
-        for table in ("arguments", "modes", "omit", "inputs", "updates", "zeroed", "variants"):
+        for table in ("arguments", "modes", "omit", "inputs", "updates", "zeroed", "variants", "defaults"):
             for key, given in getattr(self, table).items():
                 names = {n for item in (given if table == "variants" else [given]) for n in item}
                 unused += [f"{table}: {key}: {n}" for n in sorted(names - arguments.get(key, names))
@@ -591,8 +591,9 @@ class Model:
                 if mode != "O" or not type_.is_mat:
                     raise SystemExit(f"error: {table} lists {name} of {function.name}, which is not an output matrix")
                 param.unwritten = table
-        if argument.default and mode != "O":
-            self._set_default(param, argument.default.strip())
+        default = self.overrides.get("defaults", function.name, {}).get(name, argument.default)
+        if default and mode != "O":
+            self._set_default(param, default.strip())
         elif argument.default and type_.is_mat:
             param.nullable = True
         if type_.kind == "floatref" and mode != "IO":

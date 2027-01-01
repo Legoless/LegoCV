@@ -670,7 +670,7 @@ extension CV {
   ///   - src: source matrix.
   ///   - mask: Operation mask of the same size as \*this. Its non-zero elements indicate which matrix elements need to be copied. The mask has to be of type CV_8U, CV_8S or CV_Bool and can have 1 or multiple channels.
   /// - Returns: Destination matrix. If it does not have a proper size or type before the operation, it is reallocated.
-  public static func copyTo(_ src: Mat, mask: Mat) throws(OpenCVError) -> Mat {
+  public static func copyTo(_ src: Mat, mask: Mat? = nil) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.copyTo(src, mask: mask, into: &_out_dst)
     return _out_dst
@@ -682,7 +682,7 @@ extension CV {
   /// C++: `cv::copyTo`
   /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// - Parameter dst: Destination matrix. If it does not have a proper size or type before the operation, it is reallocated. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
-  public static func copyTo(_ src: Mat, mask: Mat, into dst: inout Mat) throws(OpenCVError) {
+  public static func copyTo(_ src: Mat, mask: Mat? = nil, into dst: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try mask.withHandle { _arg_mask throws(OpenCVError) in
         try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in

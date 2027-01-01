@@ -586,8 +586,8 @@ lcv_status lcv_core_absdiff_3(lcv_core_Scalar arg_src1, const lcv_mat *arg_src2,
 
 lcv_status lcv_core_copyTo(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
-    CV_Assert(lcv::mat(arg_src).dims <= 2 || !lcv::mat(arg_src).empty() || lcv::mat(arg_mask).empty());
-    cv::copyTo(lcv::mat(arg_src), arg_dst->m, lcv::mat(arg_mask));
+    CV_Assert(lcv::mat(arg_src).dims <= 2 || !lcv::mat(arg_src).empty() || lcv::matOrEmpty(arg_mask).empty());
+    cv::copyTo(lcv::mat(arg_src), arg_dst->m, lcv::matOrEmpty(arg_mask));
   });
 }
 

@@ -1,4 +1,5 @@
 {
+  "defaults": {"cv.copyTo": {"mask": "noArray()"}},
   "checks": {
     "cv.reduce(src, dst, params)": ["lcv::mat(arg_src).dims > 0 || lcv::mat(arg_src).data"],
     "cv.borderInterpolate": ["arg_len > 0"],
@@ -9,7 +10,7 @@
     "cv.bitwise_xor": ["lcv::maskFits(arg_mask, arg_src1, arg_src2)"],
     "cv.minMaxLoc": ["!lcv::mat(arg_src).empty() || lcv::matOrEmpty(arg_mask).empty()"],
     "cv.normalize": ["!lcv::mat(arg_src).empty() || lcv::matOrEmpty(arg_mask).empty()"],
-    "cv.copyTo": ["lcv::mat(arg_src).dims <= 2 || !lcv::mat(arg_src).empty() || lcv::mat(arg_mask).empty()"],
+    "cv.copyTo": ["lcv::mat(arg_src).dims <= 2 || !lcv::mat(arg_src).empty() || lcv::matOrEmpty(arg_mask).empty()"],
     "cv.batchDistance": [
       "lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size() == cv::Size(lcv::mat(arg_src2).rows, lcv::mat(arg_src1).rows)",
       "!arg_crosscheck || lcv::mat(arg_src1).depth() != CV_32F || (cv::checkRange(lcv::mat(arg_src1), true, nullptr, -1e15, 1e15) && cv::checkRange(lcv::mat(arg_src2), true, nullptr, -1e15, 1e15))"

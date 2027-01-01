@@ -724,7 +724,7 @@ extension CV {
   public static func seamlessClone(
     _ src: Mat,
     dst: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     p: Point,
     flags: SeamlessCloneFlags
   ) throws(OpenCVError) -> Mat {
@@ -742,7 +742,7 @@ extension CV {
   public static func seamlessClone(
     _ src: Mat,
     dst: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     p: Point,
     flags: SeamlessCloneFlags,
     into blend: inout Mat
@@ -778,7 +778,7 @@ extension CV {
   /// - Returns: Output image with the same size and type as src .
   public static func colorChange(
     _ src: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     redMul: Float = 1.0,
     greenMul: Float = 1.0,
     blueMul: Float = 1.0
@@ -794,7 +794,7 @@ extension CV {
   /// - Parameter dst: Output image with the same size and type as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func colorChange(
     _ src: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     redMul: Float = 1.0,
     greenMul: Float = 1.0,
     blueMul: Float = 1.0,
@@ -826,7 +826,7 @@ extension CV {
   /// - Returns: Output image with the same size and type as src.
   public static func illuminationChange(
     _ src: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     alpha: Float = 0.2,
     beta: Float = 0.4
   ) throws(OpenCVError) -> Mat {
@@ -841,7 +841,7 @@ extension CV {
   /// - Parameter dst: Output image with the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func illuminationChange(
     _ src: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     alpha: Float = 0.2,
     beta: Float = 0.4,
     into dst: inout Mat
@@ -876,7 +876,7 @@ extension CV {
   /// - Returns: Output image with the same size and type as src.
   public static func textureFlattening(
     _ src: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     lowThreshold: Float = 30,
     highThreshold: Float = 45,
     kernelSize: Int = 3
@@ -892,7 +892,7 @@ extension CV {
   /// - Parameter dst: Output image with the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func textureFlattening(
     _ src: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     lowThreshold: Float = 30,
     highThreshold: Float = 45,
     kernelSize: Int = 3,
