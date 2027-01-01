@@ -334,7 +334,8 @@ def _body(call, inputs):
         if t.is_mat:
             args.append(arg)
             if p.mode == "IO":
-                mutable.append((name + ".withMutableHandle", arg, False))
+                handle = ".withUpdatedHandle" if p.unwritten == "updates" else ".withMutableHandle"
+                mutable.append((name + handle, arg, False))
             continue
         if p.mode == "O":
             before.append(f"var {arg} = {_zero(t)}")

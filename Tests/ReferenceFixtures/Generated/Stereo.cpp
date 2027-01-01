@@ -75,6 +75,20 @@ static void disparities(Fixtures &f) {
   f.write("Generated/stereo/cleanWithBuffer", other);
   f.write("Generated/stereo/scratch", scratch);
 
+  // Isolated disparities never use the wavefront stack. Let OpenCV size the
+  // workspace first, then initialize every byte before capturing the reference.
+  cv::Mat isolated(6, 8, CV_16S);
+  for (int i = 0; i < 48; ++i) isolated.at<short>(i) = short(i * 2);
+  cv::Mat workspace, filtered = isolated.clone();
+  cv::filterSpeckles(filtered, -16, 1, 0, workspace);
+  for (int fill : {0, 90}) {
+    workspace.setTo(fill);
+    filtered = isolated.clone();
+    cv::filterSpeckles(filtered, -16, 1, 0, workspace);
+    f.write(fill ? "Generated/stereo/reusedWorkspace" : "Generated/stereo/newWorkspace", workspace);
+  }
+  f.write("Generated/stereo/isolatedFiltered", filtered);
+
   cv::Mat conflict = cv::Mat_<short>({1, 10}, {0, 0, 0, 0, 16, 16, 16, 48, 16, 16});
   const cv::Mat cost = cv::Mat_<int>({1, 10}, {0, 0, 0, 0, 4, 9, 2, 1, 5, 6});
   cv::validateDisparity(conflict, cost, 0, 4);

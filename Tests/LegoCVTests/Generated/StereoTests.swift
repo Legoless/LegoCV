@@ -69,6 +69,20 @@ import Testing
     try expect(left, matches: "Generated/stereo/left")
   }
 
+  @Test func speckleWorkspaceInitializesNewStorageAndPreservesReusedBytes() throws {
+    let input = try Mat(rows: 6, cols: 8, elements: (0..<48).map { Int16($0 * 2) })
+    let allocated = try fixture("Generated/stereo/newWorkspace")
+    let filled = try Mat(shape: allocated.shape, elements: [UInt8](repeating: 90, count: allocated.elementCount))
+    for (buf, reference) in [(Mat(), "newWorkspace"), (try Mat(rows: 1, cols: 5), "newWorkspace"),
+                             (filled, "reusedWorkspace")] {
+      var workspace = buf, disparity = input
+      try CV.filterSpeckles(&disparity, newVal: -16, maxSpeckleSize: 1, maxDiff: 0, buf: &workspace)
+      try expect(disparity, matches: "Generated/stereo/isolatedFiltered")
+      try expect(workspace, matches: "Generated/stereo/\(reference)")
+    }
+    #expect(try filled.elements(as: UInt8.self).allSatisfy { $0 == 90 })
+  }
+
   @Test func specklesConflictingMatchesAndReprojection() throws {
     let input = try fixture("Generated/stereo/speckled")
     var first = input, second = input

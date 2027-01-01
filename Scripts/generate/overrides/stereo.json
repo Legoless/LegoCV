@@ -24,6 +24,10 @@
   "zeroed": {
     "cv.StereoMatcher.compute": ["disparity"]
   },
+  "// updates": "Speckle filtering uses only part of its wavefront stack. Preserve the existing workspace and initialize any newly allocated bytes.",
+  "updates": {
+    "cv.filterSpeckles": ["buf"]
+  },
   "mat_inputs": {
     "cv.StereoMatcher.compute(Mat left, Mat right, Mat disparity)": {"left": "borrow", "right": "borrow"}
   }

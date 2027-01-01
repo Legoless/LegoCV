@@ -285,7 +285,7 @@ extension CV {
   ) throws(OpenCVError) {
     let _arg_maxSpeckleSize = try maxSpeckleSize.c
     try img.withMutableHandle { _arg_img throws(OpenCVError) in
-      try buf.withMutableHandle { _arg_buf throws(OpenCVError) in
+      try buf.withUpdatedHandle { _arg_buf throws(OpenCVError) in
         try unsafe check(lcv_stereo_filterSpeckles(_arg_img, newVal, _arg_maxSpeckleSize, maxDiff, _arg_buf))
       }
     }

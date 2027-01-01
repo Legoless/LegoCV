@@ -126,6 +126,7 @@ mask or behind a transparent border, or that adds to what is there. Two tables l
 
 - `updates`: OpenCV sees the destination. Elements it doesn't write keep their content. If the shape
   or type doesn't fit, and in the form that returns a new matrix, they start as zeros.
+  An inout workspace such as `filterSpeckles`'s `buf` can also need this rule when OpenCV grows it.
 - `zeroed`: OpenCV creates the output and can return without filling it, as `solve` does for a
   singular matrix. Neither the old content nor uninitialised memory means anything, so they are zeros.
 

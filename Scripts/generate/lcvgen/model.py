@@ -594,7 +594,8 @@ class Model:
         param = Param(name, type_, mode, pointer=pointer)
         for table in ("updates", "zeroed"):
             if name in self.overrides.get(table, _signature(function), self.overrides.get(table, function.name, [])):
-                if mode != "O" or not type_.is_mat:
+                modes = ("O", "IO") if table == "updates" else ("O",)
+                if mode not in modes or not type_.is_mat:
                     raise SystemExit(f"error: {table} lists {name} of {function.name}, which is not an output matrix")
                 param.unwritten = table
         if name in self.overrides.get("required", function.name, []):

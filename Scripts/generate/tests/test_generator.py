@@ -401,6 +401,12 @@ class GeneratorTests(unittest.TestCase):
                 for call in calls:
                     self.assertIn(f"{output}.withZeroedHandle", swift.functions(call))
 
+    def test_only_the_speckle_workspace_needs_zeroed_allocations(self):
+        call = next(c for c in self.all.calls["stereo"] if c.name == "filterSpeckles")
+        code = swift.functions(call)
+        self.assertIn("buf.withUpdatedHandle", code)
+        self.assertIn("img.withMutableHandle", code)
+
     def test_partly_written_outputs_must_be_matrices(self):
         for table, name, argument in (("updates", "cv.copyTo", "src"), ("zeroed", "cv.solveCubic", "coeffs")):
             overrides = model.Overrides(HERE / "overrides")
