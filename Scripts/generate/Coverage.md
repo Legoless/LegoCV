@@ -2,34 +2,29 @@
 
 # OpenCV 5.1.0 binding coverage
 
-The selected modules are `core`, `imgproc`.
-The first column of numbers counts public declarations in this output. The other columns describe
-what `--modules all` can emit from the same commit. A trial count alone says nothing about runtime tests.
-Each wrapped overload, constructor, class and enum counts once, including anonymous enums.
-Swift overloads, aliases, fields and helpers added by LegoCV do not inflate the totals.
+The table counts public C++ declarations with generated Swift API, by header module.
+Calls include free functions, methods and constructors. Each wrapped overload, class and enum
+counts once, including anonymous enums. Extra Swift overloads and aliases do not change the totals.
+Availability measures the generated surface. It does not measure runtime test coverage.
 
-| Header module | Public here | Public with all | Excluded | Missing | Parsed |
-|---|---:|---:|---:|---:|---:|
-| core | 366 | 366 | 256 | 0 | 622 |
-| flann | 0 | 8 | 0 | 4 | 12 |
-| imgproc | 208 | 208 | 0 | 0 | 208 |
-| geometry | 1 | 125 | 0 | 1 | 126 |
-| features | 0 | 175 | 0 | 0 | 175 |
-| imgcodecs | 0 | 38 | 0 | 1 | 39 |
-| videoio | 0 | 81 | 6 | 1 | 88 |
-| calib | 0 | 32 | 0 | 1 | 33 |
-| dnn | 0 | 180 | 1 | 9 | 190 |
-| objdetect | 0 | 193 | 0 | 0 | 193 |
-| stereo | 0 | 55 | 0 | 0 | 55 |
-| ptcloud | 0 | 190 | 16 | 2 | 208 |
-| photo | 0 | 145 | 3 | 0 | 148 |
-| video | 0 | 169 | 0 | 0 | 169 |
-| stitching | 0 | 186 | 0 | 21 | 207 |
-| **Total** | **575** | **2151** | **282** | **40** | **2473** |
-
-The table uses the module that owns the header. For example, `imgproc` needs
-`DistanceTypes` from `geometry` even when generating only `core` and `imgproc`.
-The first column can therefore include an imported enum from another module.
+| Module | Calls | Classes | Enums | Available | Excluded | Missing | Parsed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| core | 322 | 15 | 29 | 366 | 256 | 0 | 622 |
+| flann | 6 | 1 | 1 | 8 | 0 | 4 | 12 |
+| imgproc | 171 | 7 | 30 | 208 | 0 | 0 | 208 |
+| geometry | 105 | 3 | 17 | 125 | 0 | 1 | 126 |
+| features | 152 | 15 | 8 | 175 | 0 | 0 | 175 |
+| imgcodecs | 21 | 1 | 16 | 38 | 0 | 1 | 39 |
+| videoio | 49 | 3 | 29 | 81 | 6 | 1 | 88 |
+| calib | 16 | 0 | 16 | 32 | 0 | 1 | 33 |
+| dnn | 151 | 15 | 14 | 180 | 1 | 9 | 190 |
+| objdetect | 161 | 22 | 10 | 193 | 0 | 0 | 193 |
+| stereo | 48 | 3 | 4 | 55 | 0 | 0 | 55 |
+| ptcloud | 167 | 11 | 12 | 190 | 16 | 2 | 208 |
+| photo | 120 | 15 | 10 | 145 | 3 | 0 | 148 |
+| video | 145 | 20 | 4 | 169 | 0 | 0 | 169 |
+| stitching | 138 | 39 | 9 | 186 | 0 | 21 | 207 |
+| **Total** | **1772** | **170** | **209** | **2151** | **282** | **40** | **2473** |
 
 ## What the parser sees
 

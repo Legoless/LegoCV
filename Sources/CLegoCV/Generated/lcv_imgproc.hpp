@@ -2,7 +2,6 @@
 
 // Declarations and documentation adapted for LegoCV from OpenCV 5.1.0.
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
-// modules/geometry/include/opencv2/geometry/2d.hpp
 // modules/imgproc/include/opencv2/imgproc.hpp
 // modules/imgproc/include/opencv2/imgproc/bindings.hpp
 // Copyright (C) 2000-2008, Intel Corporation, all rights reserved.
@@ -14,8 +13,8 @@
 #include "lcv_runtime.hpp"
 #include "../include/Generated/lcv_generated.h"
 #include "lcv_core.hpp"
+#include "lcv_geometry.hpp"
 
-#include <opencv2/geometry/2d.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/imgproc/bindings.hpp>
 

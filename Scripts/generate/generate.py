@@ -67,7 +67,7 @@ def main():
     parser.add_argument("--check", action="store_true", help="fail without writing if generated files differ")
     parser.add_argument("--source", type=Path, help="existing checkout of the pinned OpenCV release")
     parser.add_argument("--output", type=Path, default=source.ROOT, help="write paths relative to this directory")
-    parser.add_argument("--modules", default="core,imgproc", help="comma-separated module names or all")
+    parser.add_argument("--modules", default="all", help="comma-separated module names or all (default)")
     args = parser.parse_args()
     pin = source.Pin()
     modules = pin.modules if args.modules == "all" else args.modules.split(",")

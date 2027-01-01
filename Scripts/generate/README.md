@@ -12,8 +12,8 @@ Scripts/generate/generate.py --check
 python3 -m unittest discover -s Scripts/generate/tests
 ```
 
-The default output covers `core` and `imgproc`, including the distance enum from
-`geometry` that imgproc needs. Commit the generator, its output, [coverage](Coverage.md)
+The default output covers all 15 configured modules. The most extensive reference cases
+are in core and imgproc. Commit the generator, its output, [coverage](Coverage.md)
 and [upstream notices](OpenCV-NOTICES.txt) together. The check compares bytes without
 rewriting files. It fails on missing, changed and obsolete output.
 
@@ -61,12 +61,12 @@ JOBS=6 Scripts/test.sh debug release address
 JOBS=6 Scripts/generate/test-all.sh
 ```
 
-The all-module test builds an isolated, temporary package under `local/` and also
-compares ORB with its C++ fixtures and checks KalmanFilter properties. To inspect that
-output without replacing the selected bindings, use the following command.
+The all-module test regenerates and builds an isolated, temporary package under `local/`.
+To inspect a smaller set without replacing the committed bindings, use the following
+command. The generator brings in the distance enum that imgproc needs from geometry.
 
 ```sh
-Scripts/generate/generate.py --modules all --output local/preview
+Scripts/generate/generate.py --modules core,imgproc --output local/preview
 ```
 
 ## Matrices kept by an object

@@ -2,75 +2,12 @@
 
 // Declarations and documentation adapted for LegoCV from OpenCV 5.1.0.
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
-// modules/geometry/include/opencv2/geometry/2d.hpp
 // modules/imgproc/include/opencv2/imgproc.hpp
 // modules/imgproc/include/opencv2/imgproc/bindings.hpp
 // Copyright (C) 2000-2008, Intel Corporation, all rights reserved.
 // Copyright (C) 2009, Willow Garage Inc., all rights reserved.
 
 internal import CLegoCV
-
-/// Distance types for Distance Transform and M-estimators
-///
-/// See also: distanceTransform, fitLine
-///
-/// C++: `cv::DistanceTypes`
-public enum DistanceTypes: OpenCVEnum, Bridged {
-  /// User defined distance
-  /// `DIST_USER`
-  case user
-  /// distance = |x1-x2| + |y1-y2|
-  /// `DIST_L1`
-  case l1
-  /// the simple euclidean distance
-  /// `DIST_L2`
-  case l2
-  /// distance = max(|x1-x2|,|y1-y2|)
-  /// `DIST_C`
-  case c
-  /// L1-L2 metric: distance = 2(sqrt(1+x*x/2) - 1))
-  /// `DIST_L12`
-  case l12
-  /// distance = c^2(|x|/c-log(1+|x|/c)), c = 1.3998
-  /// `DIST_FAIR`
-  case fair
-  /// distance = c^2/2(1-exp(-(x/c)^2)), c = 2.9846
-  /// `DIST_WELSCH`
-  case welsch
-  /// distance = |x|<c ? x^2/2 : c(|x|-c/2), c=1.345
-  /// `DIST_HUBER`
-  case huber
-  /// A raw value not named by these headers.
-  case other(Int)
-
-  public init(rawValue: Int) {
-    switch rawValue {
-    case -1: self = .user
-    case 1: self = .l1
-    case 2: self = .l2
-    case 3: self = .c
-    case 4: self = .l12
-    case 5: self = .fair
-    case 6: self = .welsch
-    case 7: self = .huber
-    default: self = .other(rawValue)
-    }
-  }
-
-  public var rawValue: Int {
-    switch self {
-    case .user: -1
-    case .l1: 1
-    case .l2: 2
-    case .c: 3
-    case .l12: 4
-    case .fair: 5
-    case .welsch: 6
-    case .huber: 7
-    case .other(let value): value
-    }
-  }
-}
 
 /// C++: `cv::SpecialFilter`
 public enum SpecialFilter: OpenCVEnum, Bridged {
@@ -920,6 +857,58 @@ public enum ShapeMatchModes: OpenCVEnum, Bridged {
     case .i1: 1
     case .i2: 2
     case .i3: 3
+    case .other(let value): value
+    }
+  }
+}
+
+/// Variants of a Hough transform
+///
+/// C++: `cv::HoughModes`
+public enum HoughModes: OpenCVEnum, Bridged {
+  /// classical or standard Hough transform. Every line is represented by two floating-point
+  /// numbers `(\rho, \theta)` , where `\rho` is a distance between (0,0) point and the line,
+  /// and `\theta` is the angle between x-axis and the normal to the line. Thus, the matrix must
+  /// be (the created sequence will be) of CV_32FC2 type
+  /// `HOUGH_STANDARD`
+  case standard
+  /// probabilistic Hough transform (more efficient in case if the picture contains a few long
+  /// linear segments). It returns line segments rather than the whole line. Each segment is
+  /// represented by starting and ending points, and the matrix must be (the created sequence will
+  /// be) of the CV_32SC4 type.
+  /// `HOUGH_PROBABILISTIC`
+  case probabilistic
+  /// multi-scale variant of the classical Hough transform. The lines are encoded the same way as
+  /// HOUGH_STANDARD.
+  /// `HOUGH_MULTI_SCALE`
+  case multiScale
+  /// basically *21HT*, described in (Yuen90)
+  /// `HOUGH_GRADIENT`
+  case gradient
+  /// variation of HOUGH_GRADIENT to get better accuracy
+  /// `HOUGH_GRADIENT_ALT`
+  case gradientAlt
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .standard
+    case 1: self = .probabilistic
+    case 2: self = .multiScale
+    case 3: self = .gradient
+    case 4: self = .gradientAlt
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .standard: 0
+    case .probabilistic: 1
+    case .multiScale: 2
+    case .gradient: 3
+    case .gradientAlt: 4
     case .other(let value): value
     }
   }

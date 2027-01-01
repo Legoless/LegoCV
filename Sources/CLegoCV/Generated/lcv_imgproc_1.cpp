@@ -2,7 +2,6 @@
 
 // Declarations and documentation adapted for LegoCV from OpenCV 5.1.0.
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
-// modules/geometry/include/opencv2/geometry/2d.hpp
 // modules/imgproc/include/opencv2/imgproc.hpp
 // modules/imgproc/include/opencv2/imgproc/bindings.hpp
 // Copyright (C) 2000-2008, Intel Corporation, all rights reserved.
@@ -11,14 +10,6 @@
 #include "lcv_imgproc.hpp"
 
 
-static_assert(static_cast<int64_t>(cv::DIST_USER) == -1);
-static_assert(static_cast<int64_t>(cv::DIST_L1) == 1);
-static_assert(static_cast<int64_t>(cv::DIST_L2) == 2);
-static_assert(static_cast<int64_t>(cv::DIST_C) == 3);
-static_assert(static_cast<int64_t>(cv::DIST_L12) == 4);
-static_assert(static_cast<int64_t>(cv::DIST_FAIR) == 5);
-static_assert(static_cast<int64_t>(cv::DIST_WELSCH) == 6);
-static_assert(static_cast<int64_t>(cv::DIST_HUBER) == 7);
 static_assert(static_cast<int64_t>(cv::FILTER_SCHARR) == -1);
 static_assert(static_cast<int64_t>(cv::MORPH_ERODE) == 0);
 static_assert(static_cast<int64_t>(cv::MORPH_DILATE) == 1);

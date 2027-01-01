@@ -10,7 +10,6 @@ trial=$(mktemp -d "$PWD/local/generator.XXXXXXXX")
 trap 'rm -rf "$trial"' EXIT
 cp -R Package.swift Sources Tests "$trial/"
 ln -s "$PWD/Artifacts" "$trial/Artifacts"
-cp Scripts/generate/tests/OtherModules.swift "$trial/Tests/LegoCVTests/Generated/"
 nice Scripts/generate/generate.py --modules all --output "$trial"
 nice Scripts/generate/generate.py --modules all --output "$trial" --check
 

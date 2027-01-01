@@ -2,65 +2,12 @@
 
 // Declarations and documentation adapted for LegoCV from OpenCV 5.1.0.
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
-// modules/geometry/include/opencv2/geometry/2d.hpp
 // modules/imgproc/include/opencv2/imgproc.hpp
 // modules/imgproc/include/opencv2/imgproc/bindings.hpp
 // Copyright (C) 2000-2008, Intel Corporation, all rights reserved.
 // Copyright (C) 2009, Willow Garage Inc., all rights reserved.
 
 internal import CLegoCV
-
-/// Variants of a Hough transform
-///
-/// C++: `cv::HoughModes`
-public enum HoughModes: OpenCVEnum, Bridged {
-  /// classical or standard Hough transform. Every line is represented by two floating-point
-  /// numbers `(\rho, \theta)` , where `\rho` is a distance between (0,0) point and the line,
-  /// and `\theta` is the angle between x-axis and the normal to the line. Thus, the matrix must
-  /// be (the created sequence will be) of CV_32FC2 type
-  /// `HOUGH_STANDARD`
-  case standard
-  /// probabilistic Hough transform (more efficient in case if the picture contains a few long
-  /// linear segments). It returns line segments rather than the whole line. Each segment is
-  /// represented by starting and ending points, and the matrix must be (the created sequence will
-  /// be) of the CV_32SC4 type.
-  /// `HOUGH_PROBABILISTIC`
-  case probabilistic
-  /// multi-scale variant of the classical Hough transform. The lines are encoded the same way as
-  /// HOUGH_STANDARD.
-  /// `HOUGH_MULTI_SCALE`
-  case multiScale
-  /// basically *21HT*, described in (Yuen90)
-  /// `HOUGH_GRADIENT`
-  case gradient
-  /// variation of HOUGH_GRADIENT to get better accuracy
-  /// `HOUGH_GRADIENT_ALT`
-  case gradientAlt
-  /// A raw value not named by these headers.
-  case other(Int)
-
-  public init(rawValue: Int) {
-    switch rawValue {
-    case 0: self = .standard
-    case 1: self = .probabilistic
-    case 2: self = .multiScale
-    case 3: self = .gradient
-    case 4: self = .gradientAlt
-    default: self = .other(rawValue)
-    }
-  }
-
-  public var rawValue: Int {
-    switch self {
-    case .standard: 0
-    case .probabilistic: 1
-    case .multiScale: 2
-    case .gradient: 3
-    case .gradientAlt: 4
-    case .other(let value): value
-    }
-  }
-}
 
 /// Histogram comparison methods
 ///

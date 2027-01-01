@@ -1,7 +1,7 @@
 import Testing
 @testable import LegoCV
 
-/// Compiled by test-all.sh in the temporary package with all modules.
+/// Cross-module checks alongside the more extensive core and imgproc references.
 @Suite(.checksKeptArguments) struct OtherModules {
   @Test func orbFactoryAndBaseMethod() throws {
     let source = try fixture("input/corners")
