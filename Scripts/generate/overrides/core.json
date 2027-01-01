@@ -1,8 +1,8 @@
 {
-  "// contiguous": "inRange needs packed column bounds to recognize scalars. LUT requires one continuous lookup table.",
-  "contiguous": {
-    "cv.inRange": ["lowerb", "upperb"],
-    "cv.LUT": ["lut"]
+  "// mat_layouts": "inRange needs packed column bounds to recognize scalars. LUT requires one continuous lookup table.",
+  "mat_layouts": {
+    "cv.inRange": {"lowerb": "contiguous", "upperb": "contiguous"},
+    "cv.LUT": {"lut": "contiguous"}
   },
   "checks": {
     "cv.reduce(src, dst, params)": ["lcv::mat(arg_src).dims > 0 || lcv::mat(arg_src).data"],

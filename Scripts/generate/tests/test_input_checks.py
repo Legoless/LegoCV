@@ -57,7 +57,8 @@ class InputChecksTests(unittest.TestCase):
 
     def test_only_matrix_variants_are_packed(self):
         choices = model.Overrides(HERE / "overrides")
-        choices.contiguous.update({"cv.inRange": ["lowerb", "upperb"], "cv.merge": ["mv"]})
+        choices.mat_layouts.update({"cv.inRange": {"lowerb": "contiguous", "upperb": "contiguous"},
+                                    "cv.merge": {"mv": "contiguous"}})
         api = model.Model(self.parsed, choices, self.modules)
         calls = {call.c: cpp.function(call) for call in api.calls["core"]}
         self.assertNotIn("isContinuous()", calls["lcv_core_inRange"])
@@ -67,11 +68,22 @@ class InputChecksTests(unittest.TestCase):
         self.assertIn("for (auto &image : value_mv)", calls["lcv_core_merge"])
         self.assertIn("if (!image.isContinuous()) image = image.clone();", calls["lcv_core_merge"])
 
-    def test_contiguous_rejects_non_inputs_and_numbers(self):
-        for name, argument in [("cv.merge", "dst"), ("cv.GaussianBlur", "sigmaX")]:
+    def test_packed_rows_for_byte_and_point_columns(self):
+        body = self.checked("imgcodecs_imdecodeanimation")
+        self.assertIn("value_buf = value_buf.reshape(1, 1)", body)
+        self.assertNotIn("reshape(", self.checked("imgcodecs_imdecodeanimation_2"))
+        choices = model.Overrides(HERE / "overrides")
+        choices.mat_layouts["cv.Octree.createWithResolution"] = {"pointCloud": "triples"}
+        api = model.Model(self.parsed, choices, self.modules)
+        calls = [c for c in api.calls["ptcloud"] if c.source.name == "cv.Octree.createWithResolution"]
+        self.assertTrue(any("value_pointCloud.reshape(3, 1)" in cpp.function(c) for c in calls))
+
+    def test_layouts_reject_wrong_directions_types_and_unknown_rules(self):
+        for name, argument, layout in [("cv.merge", "dst", "contiguous"), ("cv.merge", "mv", "triples"),
+                                       ("cv.GaussianBlur", "sigmaX", "contiguous"), ("cv.LUT", "lut", "typo")]:
             choices = model.Overrides(HERE / "overrides")
-            choices.contiguous[name] = [argument]
-            with self.assertRaisesRegex(SystemExit, "contiguous lists " + argument):
+            choices.mat_layouts[name] = {argument: layout}
+            with self.assertRaisesRegex(SystemExit, "invalid input matrix layout"):
                 model.Model(self.parsed, choices, self.modules)
 
     def test_output_comparison_preserves_every_byte_and_occurrence(self):

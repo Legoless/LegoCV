@@ -278,13 +278,18 @@ def _argument(p, declared, before, outputs):
         value = f"lcv::matOrEmpty({name})"
     else:
         value = _input(t, name)
-    if p.contiguous:
+    if p.layout:
         before.append(f"auto {local} = {value};")
         if t.is_mat_list:
             before.append(f"for (auto &image : {local})")
             before.append("  if (!image.isContinuous()) image = image.clone();")
         else:
             before.append(f"if (!{local}.isContinuous()) {local} = {local}.clone();")
+        if p.layout == "triples":
+            before.append(f"if ({local}.cols == 1 && {local}.channels() == 3) {local} = {local}.reshape(3, 1);")
+        if p.layout == "byte_row":
+            before.append(f"if ({local}.rows > 1 && {local}.cols == 1 && {local}.type() == CV_8U)")
+            before.append(f"  {local} = {local}.reshape(1, 1);")
         return local
     if t.kind in ("value", "list"):
         # Some setters receive a non-const reference even though it is an input.
@@ -339,11 +344,6 @@ def function(call, *, input_checks=False):
         # The public filesystem API throws StsNotImplemented for that same build.
         before.append('(void)cv::utils::fs::exists(".");')
     args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
-    if source.name == "cv.imdecodeanimation" and call.params[0].contiguous:
-        # Unlike imdecode, the animation reader passes a column straight to
-        # the WebP decoder, which requires a single row of bytes.
-        before.append("if (value_buf.rows > 1 && value_buf.cols == 1 && value_buf.type() == CV_8U)")
-        before.append("  value_buf = value_buf.reshape(1, 1);")
     if source.name in ("cv.imencodeanimation", "cv.imwriteanimation"):
         before.append("lcv::prepareFrames(value_animation.frames);")
     if source.name in ("cv.imencodemulti", "cv.imwritemulti"):

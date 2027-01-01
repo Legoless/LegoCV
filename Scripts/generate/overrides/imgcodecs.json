@@ -21,18 +21,18 @@
   },
   "// imread": "The dst overload validates an existing allocation. The generated into overload of the returning function replaces it.",
   "modes": {"cv.imread": {"dst": "IO"}},
-  "// contiguous": "The PAM writer copies all pixels in one operation. Metadata and encoded input bytes must also be continuous.",
-  "contiguous": {
-    "cv.imdecode": ["buf"],
-    "cv.imdecodeWithMetadata": ["buf"],
-    "cv.imdecodemulti": ["buf"],
-    "cv.imdecodeanimation": ["buf"],
-    "cv.imencode": ["img"],
-    "cv.imencodeWithMetadata": ["img", "metadata"],
-    "cv.imencodemulti": ["imgs"],
-    "cv.imwrite": ["img"],
-    "cv.imwriteWithMetadata": ["img", "metadata"],
-    "cv.imwritemulti": ["img"]
+  "// mat_layouts": "The PAM writer copies all pixels in one operation. Metadata and encoded input bytes must also be continuous. Animated WebP needs a single row.",
+  "mat_layouts": {
+    "cv.imdecode": {"buf": "contiguous"},
+    "cv.imdecodeWithMetadata": {"buf": "contiguous"},
+    "cv.imdecodemulti": {"buf": "contiguous"},
+    "cv.imdecodeanimation": {"buf": "byte_row"},
+    "cv.imencode": {"img": "contiguous"},
+    "cv.imencodeWithMetadata": {"img": "contiguous", "metadata": "contiguous"},
+    "cv.imencodemulti": {"imgs": "contiguous"},
+    "cv.imwrite": {"img": "contiguous"},
+    "cv.imwriteWithMetadata": {"img": "contiguous", "metadata": "contiguous"},
+    "cv.imwritemulti": {"img": "contiguous"}
   },
   "variants": {
     "cv.imdecode": [{}, {"buf": "vector_uchar"}],

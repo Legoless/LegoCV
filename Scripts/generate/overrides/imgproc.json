@@ -63,10 +63,10 @@
   "combined": {
     "cv.WarpPolarMode": "cv.InterpolationFlags"
   },
-  "// contiguous": "Both fisheye paths read the distortion coefficients as one Vec4 at the first pixel.",
-  "contiguous": {
-    "cv.fisheye.initUndistortRectifyMap": ["D"],
-    "cv.fisheye.undistortImage": ["D"]
+  "// mat_layouts": "Both fisheye paths read the distortion coefficients as one Vec4 at the first pixel.",
+  "mat_layouts": {
+    "cv.fisheye.initUndistortRectifyMap": {"D": "contiguous"},
+    "cv.fisheye.undistortImage": {"D": "contiguous"}
   },
   "mat_inputs": {
     "cv.CLAHE.apply(Mat src, Mat dst)": {"src": "borrow"},

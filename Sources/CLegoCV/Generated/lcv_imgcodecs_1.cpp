@@ -245,9 +245,9 @@ lcv_status lcv_imgcodecs_imdecodeanimation(const lcv_mat *arg_buf, lcv_imgcodecs
     using namespace cv;
     auto value_buf = lcv::mat(arg_buf);
     if (!value_buf.isContinuous()) value_buf = value_buf.clone();
-    cv::Animation value_animation{};
     if (value_buf.rows > 1 && value_buf.cols == 1 && value_buf.type() == CV_8U)
       value_buf = value_buf.reshape(1, 1);
+    cv::Animation value_animation{};
     auto returned = cv::imdecodeanimation(value_buf, value_animation, arg_start, (arg_count ? *arg_count : INT16_MAX));
     lcv::Results results;
     auto out_arg_animation = lcv::take(results, std::move(value_animation));
