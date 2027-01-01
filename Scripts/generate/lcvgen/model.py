@@ -298,8 +298,8 @@ class Model:
         name = types._ALIASES.get(name.strip(), name.strip())
         if name.startswith("Ptr_"):
             name = "Ptr_" + types._ALIASES.get(name[4:], name[4:])
-        if name == "Mat":
-            return types.mat()
+        if name in ("Mat", "UMat"):
+            return types.mat(name)
         if name == "String":
             return types.text()
         if name == "NativeByteArray":
@@ -507,7 +507,7 @@ class Model:
         return param
 
     def _set_default(self, param, default):
-        empty = re.match(r"^(cv::)?(Mat|noArray|vector_Mat|InputArray)\(\)$", default)
+        empty = re.match(r"^(cv::)?(Mat|UMat|noArray|vector_Mat|InputArray)\(\)$", default)
         if param.type.kind in ("mat", "object", "pointer", "floatref"):
             if param.type.kind in ("mat", "floatref") or re.match(r"^(cv::|std::)?Ptr<.*>\(\)$", default):
                 if param.type.is_mat and not empty:
@@ -582,9 +582,11 @@ class Model:
 
     def _matrix_inputs(self, call):
         """Require a decision for each overload. Even an InputArray can be written by OpenCV."""
-        if not call.owner and not (call.result and call.result.kind in ("object", "pointer")):
-            return
         signature = _signature(call.source, typed=True)
+        if not call.owner and not (call.result and call.result.kind in ("object", "pointer")):
+            # A few free functions write through a nominal InputArray.
+            if signature not in self.overrides.mat_inputs:
+                return
         for p in call.inputs:
             if not p.type.contains_mat:
                 continue

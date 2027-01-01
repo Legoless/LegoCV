@@ -23,8 +23,8 @@ Availability measures the generated surface. It does not measure runtime test co
 | ptcloud | 167 | 11 | 12 | 190 | 16 | 2 | 208 |
 | photo | 120 | 15 | 10 | 145 | 3 | 0 | 148 |
 | video | 145 | 20 | 4 | 169 | 0 | 0 | 169 |
-| stitching | 138 | 39 | 9 | 186 | 0 | 21 | 207 |
-| **Total** | **1772** | **170** | **209** | **2151** | **282** | **40** | **2473** |
+| stitching | 156 | 40 | 9 | 205 | 2 | 0 | 207 |
+| **Total** | **1790** | **171** | **209** | **2170** | **284** | **19** | **2473** |
 
 ## What the parser sees
 
@@ -35,15 +35,11 @@ outside this inventory. Public CUDA declarations and the `ptcloud` window API ar
 listed below even though the builds omit them.
 
 The 288 wrapped fields are counted separately. In the all-module plan,
-280 have Swift fields or accessors, 4 are excluded and
-4 are missing. Fields of an unavailable class share its reason.
+284 have Swift fields or accessors, 4 are excluded and
+0 are missing. Fields of an unavailable class share its reason.
 
 - `cv.cuda.GpuMat.step` — CUDA is not enabled in the OpenCV builds
 - `cv.cuda.HostMem.step` — CUDA is not enabled in the OpenCV builds
-- `cv.detail.ImageFeatures.descriptors` — a field needs the type UMat
-- `cv.detail.ImageFeatures.img_idx` — a field needs the type UMat
-- `cv.detail.ImageFeatures.img_size` — a field needs the type UMat
-- `cv.detail.ImageFeatures.keypoints` — a field needs the type UMat
 - `cv.utils.ClassWithKeywordProperties.except` — a test of Python keywords in OpenCV's Python bindings
 - `cv.utils.ClassWithKeywordProperties.lambda` — a test of Python keywords in OpenCV's Python bindings
 
@@ -327,6 +323,8 @@ The 288 wrapped fields are counted separately. In the all-module plan,
 | ptcloud | `cv.viz3d.showPoints(String win_name, String obj_name, Mat points)` | window API that requires highgui. The build omits its source and header on every platform |
 | ptcloud | `cv.viz3d.showRGBD(String win_name, String obj_name, Mat img, Matx33f intrinsics, float scale)` | window API that requires highgui. The build omits its source and header on every platform |
 | ptcloud | `cv.viz3d.showSphere(String win_name, String obj_name, float radius, Vec3f color, RenderMode mode, int divs)` | window API that requires highgui. The build omits its source and header on every platform |
+| stitching | `cv.detail.createLaplacePyrGpu(Mat img, int num_levels, vector_UMat pyr)` | requires CUDA, which is not enabled. Use createLaplacePyr |
+| stitching | `cv.detail.restoreImageFromLaplacePyrGpu(vector_UMat pyr)` | requires CUDA, which is not enabled. Use restoreImageFromLaplacePyr |
 | videoio | `cv.<unnamed> (OPEN_CAMERA, …)` | the WinRT window message loop is unavailable on the supported platforms |
 | videoio | `cv.IStreamReader` | a user callback with a writable char buffer. This needs a Swift callback adapter |
 | videoio | `cv.IStreamReader.read(c_string buffer, long long size)` | a user callback with a writable char buffer. This needs a Swift callback adapter |
@@ -356,27 +354,6 @@ The 288 wrapped fields are counted separately. In the all-module plan,
 | imgcodecs | `cv.imread(String filename, Mat dst, int flags)` | in Swift it is the same call as cv.imread(String filename, int flags) |
 | ptcloud | `cv.Octree.KNNSearch(Point3f query, int K, Mat points, Mat colors, Mat squareDists)` | in Swift it is the same call as cv.Octree.KNNSearch(Point3f query, int K, Mat points, Mat squareDists) |
 | ptcloud | `cv.Octree.radiusNNSearch(Point3f query, float radius, Mat points, Mat colors, Mat squareDists)` | in Swift it is the same call as cv.Octree.radiusNNSearch(Point3f query, float radius, Mat points, Mat squareDists) |
-| stitching | `cv.detail.Estimator.operator ()(vector_ImageFeatures features, vector_MatchesInfo pairwise_matches, vector_CameraParams cameras)` | the type ImageFeatures |
-| stitching | `cv.detail.ExposureCompensator.feed(vector_Point corners, vector_UMat images, vector_UMat masks)` | the type UMat |
-| stitching | `cv.detail.FeatherBlender.createWeightMaps(vector_UMat masks, vector_Point corners, vector_UMat weight_maps)` | the type UMat |
-| stitching | `cv.detail.FeaturesMatcher.operator ()(ImageFeatures features1, ImageFeatures features2, MatchesInfo matches_info)` | the type ImageFeatures |
-| stitching | `cv.detail.FeaturesMatcher.operator ()(vector_ImageFeatures features, vector_MatchesInfo pairwise_matches, UMat mask)` | the type ImageFeatures |
-| stitching | `cv.detail.GraphCutSeamFinder.find(vector_UMat src, vector_Point corners, vector_UMat masks)` | the type UMat |
-| stitching | `cv.detail.ImageFeatures` | a field needs the type UMat |
-| stitching | `cv.detail.ImageFeatures.getKeypoints()` | the class cv.detail.ImageFeatures is not available |
-| stitching | `cv.detail.NoSeamFinder.find(vector_UMat arg1, vector_Point arg2, vector_UMat arg3)` | the type UMat |
-| stitching | `cv.detail.PairwiseSeamFinder.find(vector_UMat src, vector_Point corners, vector_UMat masks)` | the type UMat |
-| stitching | `cv.detail.SeamFinder.find(vector_UMat src, vector_Point corners, vector_UMat masks)` | the type UMat |
-| stitching | `cv.detail.Timelapser.getDst()` | the type UMat |
-| stitching | `cv.detail.VoronoiSeamFinder.find(vector_UMat src, vector_Point corners, vector_UMat masks)` | the type UMat |
-| stitching | `cv.detail.computeImageFeatures(Ptr_Feature2D featuresFinder, Mat image, ImageFeatures features, Mat mask)` | the type ImageFeatures |
-| stitching | `cv.detail.computeImageFeatures(Ptr_Feature2D featuresFinder, vector_Mat images, vector_ImageFeatures features, vector_Mat masks)` | the type ImageFeatures |
-| stitching | `cv.detail.createLaplacePyr(Mat img, int num_levels, vector_UMat pyr)` | the type UMat |
-| stitching | `cv.detail.createLaplacePyrGpu(Mat img, int num_levels, vector_UMat pyr)` | the type UMat |
-| stitching | `cv.detail.leaveBiggestComponent(vector_ImageFeatures features, vector_MatchesInfo pairwise_matches, float conf_threshold)` | the type ImageFeatures |
-| stitching | `cv.detail.restoreImageFromLaplacePyr(vector_UMat pyr)` | the type UMat |
-| stitching | `cv.detail.restoreImageFromLaplacePyrGpu(vector_UMat pyr)` | the type UMat |
-| stitching | `cv.detail.resultRoi(vector_Point corners, vector_UMat images)` | the type UMat |
 | videoio | `cv.VideoCapture.waitAny(vector_VideoCapture streams, vector_int readyIndex, int64 timeoutNs)` | a list of cv::VideoCapture objects held by value |
 
 ## Arguments left at their C++ defaults

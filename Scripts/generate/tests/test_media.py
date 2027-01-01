@@ -1,0 +1,54 @@
+"""Contracts for the media modules which header annotations alone cannot express."""
+
+from pathlib import Path
+import sys
+import unittest
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE))
+
+from lcvgen import cpp, headers, model, source, swift
+
+
+class MediaTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        pin = source.Pin()
+        src = source.find_source(pin)
+        parsed = headers.Headers(source.load_header_parser(src), src, pin, pin.modules, source.module_headers)
+        cls.api = model.Model(parsed, model.Overrides(HERE / "overrides"), pin.modules)
+
+    def call(self, module, name, *arguments):
+        matches = [c for c in self.api.calls[module] if c.source.name == name and
+                   (not arguments or [p.name for p in c.params] == list(arguments))]
+        self.assertEqual(len(matches), 1, (name, arguments))
+        return matches[0]
+
+    def test_umat_uses_mat_in_swift_and_umat_in_cpp(self):
+        features = self.api.values.get("cv.detail.ImageFeatures")
+        self.assertIsNotNone(features)
+        self.assertIn("var descriptors: Mat", swift.value(features))
+        self.assertIn("lcv::Bridge<cv::UMat>::in(value.descriptors)", cpp.bridge(self.api, "stitching"))
+        find = self.call("stitching", "cv.detail.SeamFinder.find")
+        self.assertIn("masks: inout [Mat]", swift.functions(find))
+        self.assertIn("std::vector<cv::UMat>", cpp.function(find))
+        self.assertIn("Mat.liftArray", swift.functions(find))
+        matcher = self.call("stitching", "cv.detail.FeaturesMatcher.operator ()",
+                            "features", "pairwise_matches", "mask")
+        self.assertIn("mask: Mat? = nil", swift.functions(matcher))
+        self.assertIn("-> Mat", swift.functions(self.call("stitching", "cv.detail.Timelapser.getDst")))
+
+    def test_stitching_preserves_all_outputs(self):
+        for name, outputs in (
+            ("focalsFromHomography", ["f0", "f1", "f0_ok", "f1_ok"]),
+            ("overlapRoi", ["roi"]),
+            ("createLaplacePyr", ["pyr"]),
+            ("FeatherBlender.createWeightMaps", ["weight_maps"]),
+        ):
+            call = self.call("stitching", "cv.detail." + name)
+            self.assertEqual([p.name for p in call.outputs], outputs)
+        component = self.call("stitching", "cv.detail.leaveBiggestComponent")
+        self.assertEqual([p.name for p in component.inputs if p.mode == "IO"], ["features", "pairwise_matches"])
+        estimate = self.call("stitching", "cv.detail.Estimator.operator ()")
+        self.assertIn(".R.clone()", cpp.function(estimate))
+        self.assertIn(".t.clone()", cpp.function(estimate))

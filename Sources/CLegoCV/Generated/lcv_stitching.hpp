@@ -147,6 +147,26 @@ template <> struct Bridge<cv::detail::CameraParams> {
   }
 };
 
+template <> struct Bridge<cv::detail::ImageFeatures> {
+  using C = lcv_stitching_detail_ImageFeatures;
+  static cv::detail::ImageFeatures in(const C &value) {
+    cv::detail::ImageFeatures result{};
+    result.img_idx = value.img_idx;
+    result.img_size = lcv::in<cv::Size>(value.img_size);
+    result.keypoints = lcv::in<std::vector<cv::KeyPoint>>(value.keypoints);
+    result.descriptors = lcv::Bridge<cv::UMat>::in(value.descriptors);
+    return result;
+  }
+  static C out(Results &results, const cv::detail::ImageFeatures &value) {
+    C result{};
+    result.img_idx = value.img_idx;
+    result.img_size = lcv::out<cv::Size>(results, value.img_size);
+    result.keypoints = lcv::out<std::vector<cv::KeyPoint>>(results, value.keypoints);
+    result.descriptors = lcv::out<cv::UMat>(results, value.descriptors);
+    return result;
+  }
+};
+
 template <> struct Bridge<cv::detail::MatchesInfo> {
   using C = lcv_stitching_detail_MatchesInfo;
   static cv::detail::MatchesInfo in(const C &value) {

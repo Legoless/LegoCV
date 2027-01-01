@@ -69,6 +69,45 @@ extension CV.detail.CameraParams: @unsafe Bridged {
 }
 
 extension CV.detail {
+  /// Structure containing image keypoints and descriptors.
+  ///
+  /// C++: `cv::detail::ImageFeatures`
+  public struct ImageFeatures: Sendable {
+    public var img_idx: Int
+    public var img_size: Size
+    public var keypoints: [KeyPoint]
+    public var descriptors: Mat
+
+    public init(img_idx: Int = 0, img_size: Size, keypoints: [KeyPoint], descriptors: Mat) {
+      self.img_idx = img_idx
+      self.img_size = img_size
+      self.keypoints = keypoints
+      self.descriptors = descriptors
+    }
+  }
+}
+
+extension CV.detail.ImageFeatures: @unsafe Bridged {
+  func lower(_ arena: inout Arena) throws(CVError) -> lcv_stitching_detail_ImageFeatures {
+    var value = unsafe lcv_stitching_detail_ImageFeatures()
+    unsafe value.img_idx = try img_idx.c
+    unsafe value.img_size = try img_size.c
+    unsafe value.keypoints = try unsafe arena.lower(keypoints)
+    unsafe value.descriptors = unsafe descriptors.lower(&arena)
+    return unsafe value
+  }
+
+  static func lift(_ value: lcv_stitching_detail_ImageFeatures) throws(CVError) -> Self { try unsafe Self(lifting: value) }
+
+  private init(lifting value: lcv_stitching_detail_ImageFeatures) throws(CVError) {
+    self.img_idx = unsafe Int(value.img_idx)
+    self.img_size = unsafe Size.lift(value.img_size)
+    self.keypoints = try unsafe [KeyPoint].lift(value.keypoints)
+    self.descriptors = try unsafe Mat.lift(value.descriptors)
+  }
+}
+
+extension CV.detail {
   /// Structure containing information about matches between two images.
   ///
   /// It's assumed that there is a transformation between those images. Transformation may be

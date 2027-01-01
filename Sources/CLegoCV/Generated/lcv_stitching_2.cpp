@@ -20,6 +20,187 @@
 #include "lcv_stitching.hpp"
 
 
+lcv_status lcv_stitching_detail_matchesGraphAsString(lcv_array arg_paths, lcv_array arg_pairwise_matches, float arg_conf_threshold, lcv_array *result) noexcept {
+  return lcv::guard([&] {
+    auto value_paths = lcv::in<std::vector<std::string>>(arg_paths);
+    auto value_pairwise_matches = lcv::in<std::vector<cv::detail::MatchesInfo>>(arg_pairwise_matches);
+    auto returned = cv::detail::matchesGraphAsString(value_paths, value_pairwise_matches, arg_conf_threshold);
+    lcv::Results results;
+    auto out_result = lcv::out<std::string>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_stitching_detail_leaveBiggestComponent(lcv_array *arg_features, lcv_array *arg_pairwise_matches, float arg_conf_threshold, lcv_array *result) noexcept {
+  return lcv::guard([&] {
+    auto value_features = lcv::in<std::vector<cv::detail::ImageFeatures>>(*arg_features);
+    for (auto &element0 : value_features) {
+      element0.descriptors = element0.descriptors.clone();
+    }
+    auto value_pairwise_matches = lcv::in<std::vector<cv::detail::MatchesInfo>>(*arg_pairwise_matches);
+    for (auto &element0 : value_pairwise_matches) {
+      element0.H = element0.H.clone();
+    }
+    auto returned = cv::detail::leaveBiggestComponent(value_features, value_pairwise_matches, arg_conf_threshold);
+    lcv::Results results;
+    auto out_arg_features = lcv::take(results, std::move(value_features));
+    auto out_arg_pairwise_matches = lcv::take(results, std::move(value_pairwise_matches));
+    auto out_result = lcv::out<std::vector<int>>(results, returned);
+    results.commit();
+    *arg_features = out_arg_features;
+    *arg_pairwise_matches = out_arg_pairwise_matches;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_stitching_detail_SeamFinder_find(lcv_stitching_detail_SeamFinder *instance, lcv_array arg_src, lcv_array arg_corners, lcv_array *arg_masks) noexcept {
+  return lcv::guard([&] {
+    auto value_src = lcv::in<std::vector<cv::UMat>>(arg_src);
+    auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
+    auto value_masks = lcv::in<std::vector<cv::UMat>>(*arg_masks);
+    lcv::ref<cv::detail::SeamFinder>(instance).find(value_src, value_corners, value_masks);
+    lcv::Results results;
+    auto out_arg_masks = lcv::take(results, std::move(value_masks));
+    results.commit();
+    *arg_masks = out_arg_masks;
+  });
+}
+
+lcv_status lcv_stitching_detail_SeamFinder_createDefault(int32_t arg_type, lcv_stitching_detail_SeamFinder **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::detail::SeamFinder::createDefault(arg_type);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::detail::SeamFinder>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_stitching_detail_NoSeamFinder_find(lcv_stitching_detail_SeamFinder *instance, lcv_array arg_arg1, lcv_array arg_arg2, lcv_array *arg_arg3) noexcept {
+  return lcv::guard([&] {
+    auto value_arg1 = lcv::in<std::vector<cv::UMat>>(arg_arg1);
+    auto value_arg2 = lcv::in<std::vector<cv::Point>>(arg_arg2);
+    auto value_arg3 = lcv::in<std::vector<cv::UMat>>(*arg_arg3);
+    lcv::ref<cv::detail::NoSeamFinder>(instance).find(value_arg1, value_arg2, value_arg3);
+    lcv::Results results;
+    auto out_arg_arg3 = lcv::take(results, std::move(value_arg3));
+    results.commit();
+    *arg_arg3 = out_arg_arg3;
+  });
+}
+
+lcv_status lcv_stitching_detail_DpSeamFinder_new(lcv_array arg_costFunc, lcv_stitching_detail_SeamFinder **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::makePtr<cv::detail::DpSeamFinder>(lcv::in<std::string>(arg_costFunc));
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::detail::DpSeamFinder>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_stitching_detail_DpSeamFinder_setCostFunction(lcv_stitching_detail_SeamFinder *instance, lcv_array arg_val) noexcept {
+  return lcv::guard([&] {
+    lcv::ref<cv::detail::DpSeamFinder>(instance).setCostFunction(lcv::in<std::string>(arg_val));
+  });
+}
+
+lcv_status lcv_stitching_detail_GraphCutSeamFinder_new(lcv_array arg_cost_type, float arg_terminal_cost, float arg_bad_region_penalty, lcv_stitching_detail_GraphCutSeamFinder **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::makePtr<cv::detail::GraphCutSeamFinder>(lcv::in<std::string>(arg_cost_type), arg_terminal_cost, arg_bad_region_penalty);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::detail::GraphCutSeamFinder>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_stitching_detail_GraphCutSeamFinder_find(lcv_stitching_detail_GraphCutSeamFinder *instance, lcv_array arg_src, lcv_array arg_corners, lcv_array *arg_masks) noexcept {
+  return lcv::guard([&] {
+    auto value_src = lcv::in<std::vector<cv::UMat>>(arg_src);
+    auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
+    auto value_masks = lcv::in<std::vector<cv::UMat>>(*arg_masks);
+    lcv::ref<cv::detail::GraphCutSeamFinder>(instance).find(value_src, value_corners, value_masks);
+    lcv::Results results;
+    auto out_arg_masks = lcv::take(results, std::move(value_masks));
+    results.commit();
+    *arg_masks = out_arg_masks;
+  });
+}
+
+lcv_status lcv_stitching_detail_Timelapser_createDefault(int32_t arg_type, lcv_stitching_detail_Timelapser **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::detail::Timelapser::createDefault(arg_type);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::detail::Timelapser>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_stitching_detail_Timelapser_initialize(lcv_stitching_detail_Timelapser *instance, lcv_array arg_corners, lcv_array arg_sizes) noexcept {
+  return lcv::guard([&] {
+    auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
+    auto value_sizes = lcv::in<std::vector<cv::Size>>(arg_sizes);
+    lcv::ref<cv::detail::Timelapser>(instance).initialize(value_corners, value_sizes);
+  });
+}
+
+lcv_status lcv_stitching_detail_Timelapser_process(lcv_stitching_detail_Timelapser *instance, const lcv_mat *arg_img, const lcv_mat *arg_mask, lcv_core_Point arg_tl) noexcept {
+  return lcv::guard([&] {
+    auto value_tl = lcv::in<cv::Point>(arg_tl);
+    lcv::ref<cv::detail::Timelapser>(instance).process(lcv::mat(arg_img), lcv::mat(arg_mask), value_tl);
+  });
+}
+
+lcv_status lcv_stitching_detail_Timelapser_getDst(lcv_stitching_detail_Timelapser *instance, lcv_mat *result) noexcept {
+  return lcv::guard([&] {
+    lcv::assign(result, lcv::ref<cv::detail::Timelapser>(instance).getDst());
+  });
+}
+
+lcv_status lcv_stitching_detail_overlapRoi(lcv_core_Point arg_tl1, lcv_core_Point arg_tl2, lcv_core_Size arg_sz1, lcv_core_Size arg_sz2, lcv_core_Rect *arg_roi, bool *result) noexcept {
+  return lcv::guard([&] {
+    auto value_tl1 = lcv::in<cv::Point>(arg_tl1);
+    auto value_tl2 = lcv::in<cv::Point>(arg_tl2);
+    auto value_sz1 = lcv::in<cv::Size>(arg_sz1);
+    auto value_sz2 = lcv::in<cv::Size>(arg_sz2);
+    cv::Rect value_roi{};
+    auto returned = cv::detail::overlapRoi(value_tl1, value_tl2, value_sz1, value_sz2, value_roi);
+    lcv::Results results;
+    auto out_arg_roi = lcv::out<cv::Rect>(results, value_roi);
+    auto out_result = returned;
+    results.commit();
+    *arg_roi = out_arg_roi;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_stitching_detail_resultRoi(lcv_array arg_corners, lcv_array arg_images, lcv_core_Rect *result) noexcept {
+  return lcv::guard([&] {
+    auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
+    auto value_images = lcv::in<std::vector<cv::UMat>>(arg_images);
+    auto returned = cv::detail::resultRoi(value_corners, value_images);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Rect>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_stitching_detail_resultRoi_2(lcv_array arg_corners, lcv_array arg_sizes, lcv_core_Rect *result) noexcept {
+  return lcv::guard([&] {
+    auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
+    auto value_sizes = lcv::in<std::vector<cv::Size>>(arg_sizes);
+    auto returned = cv::detail::resultRoi(value_corners, value_sizes);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Rect>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_stitching_detail_resultRoiIntersection(lcv_array arg_corners, lcv_array arg_sizes, lcv_core_Rect *result) noexcept {
   return lcv::guard([&] {
     auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);

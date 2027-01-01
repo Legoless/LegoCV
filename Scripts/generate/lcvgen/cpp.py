@@ -76,8 +76,10 @@ def _input(t, v):
         return f"lcv::ref<{t.cpp}>({v})"
     if t.kind == "pointer":
         return f"lcv::ptr<{t.of.cpp}>({v})"
-    if t.kind == "mat":
+    if t.cpp == "cv::Mat":
         return f"lcv::mat({v})"
+    if t.cpp == "cv::UMat":
+        return f"lcv::Bridge<cv::UMat>::in({v})"
     if t.kind == "number" and t.cpp != "char" or t.as_int:
         return v
     return f"lcv::in<{t.cpp}>({v})"
@@ -223,19 +225,23 @@ def _argument(p, declared, before, outputs):
         if p.mode == "O":
             before.append(f"{t.cpp} {local}{{}};")
         else:
-            expr = f"lcv::copies(*{name})" if t.is_mat_list else _input(t, "*" + name)
+            # UMat inputs already own a snapshot. Arrays of Mat need a private copy.
+            copies = t.is_mat_list and t.element.cpp == "cv::Mat"
+            expr = f"lcv::copies(*{name})" if copies else _input(t, "*" + name)
             if p.nullable:
                 before.append(f"auto {local} = {name} ? {expr} : {t.cpp}();")
                 outputs.append((name, _output(t, local), True))
                 return f"({name} ? cv::_InputOutputArray({local}) : cv::_InputOutputArray())"
             before.append(f"auto {local} = {expr};")
+            if t.contains_mat and not t.is_mat_list:
+                before.extend(_clone_fields(t, local))
         outputs.append((name, _output(t, local), False))
         return ("&" if p.pointer else "") + local
     if p.fallback is not None:
         value = _input(t, name if t.kind in ("pointer", "object") else "*" + name)
         fallback = f"{t.cpp}({p.fallback})" if t.kind == "pointer" else p.fallback
         value = f"({name} ? {value} : {fallback})"
-    elif p.nullable and t.is_mat:
+    elif p.nullable and t.cpp == "cv::Mat":
         value = f"lcv::matOrEmpty({name})"
     else:
         value = _input(t, name)

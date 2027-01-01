@@ -97,8 +97,8 @@ def text(cpp="std::string", swift="String"):
     return Type("text", cpp, "lcv_array", swift, "lcv_array", plain=False, throws=True)
 
 
-def mat():
-    return Type("mat", "cv::Mat", "lcv_mat *", "Mat", "OpaquePointer?")
+def mat(name):
+    return Type("mat", "cv::" + name, "lcv_mat *", "Mat", "OpaquePointer?")
 
 
 def array(element):

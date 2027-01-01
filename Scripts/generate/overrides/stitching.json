@@ -1,4 +1,8 @@
 {
+  "exclude": {
+    "cv.detail.createLaplacePyrGpu": "requires CUDA, which is not enabled. Use createLaplacePyr",
+    "cv.detail.restoreImageFromLaplacePyrGpu": "requires CUDA, which is not enabled. Use restoreImageFromLaplacePyr"
+  },
   "arguments": {
     "cv.detail.Blender.createDefault": {"type": "Blender_Kind"},
     "cv.detail.ExposureCompensator.createDefault": {"type": "ExposureCompensator_Kind"},
@@ -12,6 +16,15 @@
     "cv.detail.Timelapser.AS_IS": "Kind"
   },
   "mat_inputs": {
+    "cv.detail.createLaplacePyr(Mat img, int num_levels, vector_UMat pyr)": {"img": "clone"},
+    "cv.detail.Estimator.operator ()(vector_ImageFeatures features, vector_MatchesInfo pairwise_matches, vector_CameraParams cameras)": {"features": "borrow", "pairwise_matches": "borrow", "cameras": "inout"},
+    "cv.detail.ExposureCompensator.feed(vector_Point corners, vector_UMat images, vector_UMat masks)": {"images": "clone", "masks": "borrow"},
+    "cv.detail.FeatherBlender.createWeightMaps(vector_UMat masks, vector_Point corners, vector_UMat weight_maps)": {"masks": "borrow"},
+    "cv.detail.FeaturesMatcher.operator ()(ImageFeatures features1, ImageFeatures features2, MatchesInfo matches_info)": {"features1": "borrow", "features2": "borrow"},
+    "cv.detail.FeaturesMatcher.operator ()(vector_ImageFeatures features, vector_MatchesInfo pairwise_matches, UMat mask)": {"features": "borrow", "mask": "borrow"},
+    "cv.detail.GraphCutSeamFinder.find(vector_UMat src, vector_Point corners, vector_UMat masks)": {"src": "retain", "masks": "inout"},
+    "cv.detail.SeamFinder.find(vector_UMat src, vector_Point corners, vector_UMat masks)": {"src": "retain", "masks": "inout"},
+    "cv.detail.NoSeamFinder.find(vector_UMat arg1, vector_Point arg2, vector_UMat arg3)": {"arg1": "borrow", "arg3": "inout"},
     "cv.PyRotationWarper.buildMaps(Size src_size, Mat K, Mat R, Mat xmap, Mat ymap)": {"K": "borrow", "R": "borrow"},
     "cv.PyRotationWarper.warp(Mat src, Mat K, Mat R, int interp_mode, int border_mode, Mat dst)": {"K": "borrow", "R": "borrow", "src": "borrow"},
     "cv.PyRotationWarper.warpBackward(Mat src, Mat K, Mat R, int interp_mode, int border_mode, Size dst_size, Mat dst)": {"K": "borrow", "R": "borrow", "src": "borrow"},
@@ -22,7 +35,6 @@
     "cv.Stitcher.estimateTransform(vector_Mat images, vector_Mat masks)": {"images": "clone", "masks": "clone"},
     "cv.Stitcher.stitch(vector_Mat images, Mat pano)": {"images": "clone"},
     "cv.Stitcher.stitch(vector_Mat images, vector_Mat masks, Mat pano)": {"images": "clone", "masks": "clone"},
-    "cv.detail.Blender.blend(Mat dst, Mat dst_mask)": {"dst": "inout", "dst_mask": "inout"},
     "cv.detail.Blender.feed(Mat img, Mat mask, Point tl)": {"img": "borrow", "mask": "borrow"},
     "cv.detail.BundleAdjusterBase.setRefinementMask(Mat mask)": {"mask": "borrow"},
     "cv.detail.ExposureCompensator.apply(int index, Point corner, Mat image, Mat mask)": {"image": "inout", "mask": "borrow"},
@@ -30,5 +42,16 @@
     "cv.detail.NoExposureCompensator.apply(int arg1, Point arg2, Mat arg3, Mat arg4)": {"arg3": "inout", "arg4": "borrow"},
     "cv.detail.Timelapser.process(Mat img, Mat mask, Point tl)": {"img": "borrow", "mask": "borrow"}
   },
-  "modes": {"cv.detail.selectRandomSubset": {"subset": "O"}}
+  "modes": {
+    "cv.detail.Blender.blend": {"dst": "O", "dst_mask": "O"},
+    "cv.detail.FeatherBlender.blend": {"dst": "O", "dst_mask": "O"},
+    "cv.detail.MultiBandBlender.blend": {"dst": "O", "dst_mask": "O"},
+    "cv.detail.FeatherBlender.createWeightMaps": {"weight_maps": "O"},
+    "cv.detail.createLaplacePyr": {"pyr": "O"},
+    "cv.detail.createWeightMap": {"weight": "O"},
+    "cv.detail.focalsFromHomography": {"f0": "O", "f1": "O", "f0_ok": "O", "f1_ok": "O"},
+    "cv.detail.leaveBiggestComponent": {"features": "IO", "pairwise_matches": "IO"},
+    "cv.detail.overlapRoi": {"roi": "O"},
+    "cv.detail.selectRandomSubset": {"subset": "O"}
+  }
 }

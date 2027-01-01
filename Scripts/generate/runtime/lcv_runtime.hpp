@@ -33,6 +33,11 @@ inline void assign(lcv_mat *destination, cv::Mat result) {
     destination->m = std::move(result);
 }
 
+/// A returned UMat can be a view into an object's working storage.
+inline void assign(lcv_mat *destination, const cv::UMat &result) {
+  result.copyTo(destination->m);
+}
+
 /// A null in/out argument requests noArray(), which differs from an empty Mat.
 inline cv::_InputOutputArray arrayOrNone(lcv_mat *handle) {
   return handle ? cv::_InputOutputArray(handle->m) : cv::_InputOutputArray();
@@ -228,6 +233,23 @@ template <> struct Bridge<cv::Mat> {
   using C = lcv_mat *;
   static cv::Mat in(const C &value) { return mat(value); }
   static C out(Results &results, const cv::Mat &value) { return results.matrix(value); }
+};
+
+// Swift uses Mat for CPU-backed UMat too. A temporary getUMat/getMat view can
+// outlive its owner (seam finders keep images and masks). Copy in both directions
+// so neither an in/out vector nor a descriptor field shares writable storage.
+template <> struct Bridge<cv::UMat> {
+  using C = lcv_mat *;
+  static cv::UMat in(const lcv_mat *value) {
+    cv::UMat result;
+    if (value) mat(value).copyTo(result);  // null requests the default empty mask
+    return result;
+  }
+  static C out(Results &results, const cv::UMat &value) {
+    cv::Mat result;
+    value.copyTo(result);
+    return results.matrix(result);
+  }
 };
 
 template <class T> struct Bridge<cv::Ptr<T>> {

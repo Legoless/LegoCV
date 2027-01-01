@@ -20,6 +20,131 @@
 internal import CLegoCV
 
 extension CV.detail {
+  /// Base class for all camera parameters refinement methods.
+  ///
+  /// C++: `cv::detail::BundleAdjusterBase`
+  @safe public class BundleAdjusterBase: CV.detail.Estimator {
+
+    /// C++: `cv::detail::BundleAdjusterBase::refinementMask`
+    public func refinementMask() throws(CVError) -> Mat {
+      var _out_result = Mat()
+      try self.refinementMask(into: &_out_result)
+      return _out_result
+    }
+
+    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+    /// C++: `cv::detail::BundleAdjusterBase::refinementMask`
+    public func refinementMask(into result: inout Mat) throws(CVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      try result.withOutputHandle { _result throws(CVError) in
+        try unsafe check(lcv_stitching_detail_BundleAdjusterBase_refinementMask(_instance, _result))
+      }
+    }
+
+    /// C++: `cv::detail::BundleAdjusterBase::setRefinementMask`
+    public func setRefinementMask(_ mask: Mat) throws(CVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      try mask.withArgumentHandle("detail.BundleAdjusterBase.setRefinementMask", keeping: .no) { _arg_mask throws(CVError) in
+        try unsafe check(lcv_stitching_detail_BundleAdjusterBase_setRefinementMask(_instance, _arg_mask))
+      }
+    }
+
+    /// C++: `cv::detail::BundleAdjusterBase::confThresh`
+    public func confThresh() throws(CVError) -> Double {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      var _result = Double()
+      try unsafe check(lcv_stitching_detail_BundleAdjusterBase_confThresh(_instance, &_result))
+      return _result
+    }
+
+    /// C++: `cv::detail::BundleAdjusterBase::setConfThresh`
+    public func setConfThresh(_ conf_thresh: Double) throws(CVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      try unsafe check(lcv_stitching_detail_BundleAdjusterBase_setConfThresh(_instance, conf_thresh))
+    }
+
+    /// C++: `cv::detail::BundleAdjusterBase::termCriteria`
+    public func termCriteria() throws(CVError) -> TermCriteria {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      var _result = lcv_core_TermCriteria()
+      try unsafe check(lcv_stitching_detail_BundleAdjusterBase_termCriteria(_instance, &_result))
+      return TermCriteria.lift(_result)
+    }
+
+    /// C++: `cv::detail::BundleAdjusterBase::setTermCriteria`
+    public func setTermCriteria(_ term_criteria: TermCriteria) throws(CVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_term_criteria = try term_criteria.c
+      try unsafe check(lcv_stitching_detail_BundleAdjusterBase_setTermCriteria(_instance, _arg_term_criteria))
+    }
+  }
+}
+
+extension CV.detail {
+  /// Stub bundle adjuster that does nothing.
+  ///
+  /// C++: `cv::detail::NoBundleAdjuster`
+  @safe public final class NoBundleAdjuster: CV.detail.BundleAdjusterBase {
+
+    /// C++: `cv::detail::NoBundleAdjuster::NoBundleAdjuster`
+    public convenience init() throws(CVError) {
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_stitching_detail_NoBundleAdjuster_new(&_result))
+      unsafe self.init(adopting: _result!)
+    }
+  }
+}
+
+extension CV.detail {
+  /// Implementation of the camera parameters refinement algorithm which minimizes sum of the reprojection
+  /// error squares
+  ///
+  /// It can estimate focal length, aspect ratio, principal point.
+  /// You can affect only on them via the refinement mask.
+  ///
+  /// C++: `cv::detail::BundleAdjusterReproj`
+  @safe public final class BundleAdjusterReproj: CV.detail.BundleAdjusterBase {
+
+    /// C++: `cv::detail::BundleAdjusterReproj::BundleAdjusterReproj`
+    public convenience init() throws(CVError) {
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_stitching_detail_BundleAdjusterReproj_new(&_result))
+      unsafe self.init(adopting: _result!)
+    }
+  }
+}
+
+extension CV.detail {
+  /// Implementation of the camera parameters refinement algorithm which minimizes sum of the distances
+  /// between the rays passing through the camera center and a feature. :
+  ///
+  /// It can estimate focal length. It ignores the refinement mask for now.
+  ///
+  /// C++: `cv::detail::BundleAdjusterRay`
+  @safe public final class BundleAdjusterRay: CV.detail.BundleAdjusterBase {
+
+    /// C++: `cv::detail::BundleAdjusterRay::BundleAdjusterRay`
+    public convenience init() throws(CVError) {
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_stitching_detail_BundleAdjusterRay_new(&_result))
+      unsafe self.init(adopting: _result!)
+    }
+  }
+}
+
+extension CV.detail {
   /// Bundle adjuster that expects affine transformation
   /// represented in homogeneous coordinates in R for each camera param. Implements
   /// camera parameters refinement algorithm which minimizes sum of the reprojection
@@ -78,6 +203,27 @@ extension CV.detail {
     }
     static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
+    /// Estimates seams.
+    ///
+    /// C++: `cv::detail::SeamFinder::find`
+    ///
+    /// - Parameters:
+    ///   - src: Source images
+    ///   - corners: Source image top-left corners
+    ///   - masks: Source image masks to update
+    public func find(_ src: [Mat], corners: [Point], masks: inout [Mat]) throws(CVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_corners = try unsafe _arena.lower(corners)
+      var _arg_masks = try unsafe _arena.lower(masks)
+      try src.withArgumentHandles("detail.SeamFinder.find", keeping: .reading) { _arg_src_items, _arg_src_count throws(CVError) in
+        let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
+        try unsafe check(lcv_stitching_detail_SeamFinder_find(_instance, _arg_src, _arg_corners, &_arg_masks))
+        masks = try unsafe Mat.liftArray(_arg_masks)
+      }
+    }
+
     /// C++: `cv::detail::SeamFinder::createDefault`
     public static func createDefault(_ type: CV.detail.SeamFinder.Kind) throws(CVError) -> CV.detail.SeamFinder {
       let _arg_type = try type.c
@@ -93,6 +239,20 @@ extension CV.detail {
   ///
   /// C++: `cv::detail::NoSeamFinder`
   @safe public final class NoSeamFinder: CV.detail.SeamFinder {
+
+    /// C++: `cv::detail::NoSeamFinder::find`
+    public func find(_ arg1: [Mat], _ arg2: [Point], arg3: inout [Mat]) throws(CVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_arg2 = try unsafe _arena.lower(arg2)
+      var _arg_arg3 = try unsafe _arena.lower(arg3)
+      try arg1.withArgumentHandles("detail.NoSeamFinder.find", keeping: .no) { _arg_arg1_items, _arg_arg1_count throws(CVError) in
+        let _arg_arg1 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_arg1_items), count: _arg_arg1_count)
+        try unsafe check(lcv_stitching_detail_NoSeamFinder_find(_instance, _arg_arg1, _arg_arg2, &_arg_arg3))
+        arg3 = try unsafe Mat.liftArray(_arg_arg3)
+      }
+    }
   }
 }
 
@@ -167,6 +327,20 @@ extension CV.detail {
       try unsafe check(lcv_stitching_detail_GraphCutSeamFinder_new(_arg_cost_type, terminal_cost, bad_region_penalty, &_result))
       unsafe self.init(adopting: _result!)
     }
+
+    /// C++: `cv::detail::GraphCutSeamFinder::find`
+    public func find(_ src: [Mat], corners: [Point], masks: inout [Mat]) throws(CVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_corners = try unsafe _arena.lower(corners)
+      var _arg_masks = try unsafe _arena.lower(masks)
+      try src.withArgumentHandles("detail.GraphCutSeamFinder.find", keeping: .reading) { _arg_src_items, _arg_src_count throws(CVError) in
+        let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
+        try unsafe check(lcv_stitching_detail_GraphCutSeamFinder_find(_instance, _arg_src, _arg_corners, &_arg_masks))
+        masks = try unsafe Mat.liftArray(_arg_masks)
+      }
+    }
   }
 }
 
@@ -211,6 +385,24 @@ extension CV.detail {
         try mask.withArgumentHandle("detail.Timelapser.process", keeping: .no) { _arg_mask throws(CVError) in
           try unsafe check(lcv_stitching_detail_Timelapser_process(_instance, _arg_img, _arg_mask, _arg_tl))
         }
+      }
+    }
+
+    /// C++: `cv::detail::Timelapser::getDst`
+    public func getDst() throws(CVError) -> Mat {
+      var _out_result = Mat()
+      try self.getDst(into: &_out_result)
+      return _out_result
+    }
+
+    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+    /// C++: `cv::detail::Timelapser::getDst`
+    public func getDst(into result: inout Mat) throws(CVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      try result.withOutputHandle { _result throws(CVError) in
+        try unsafe check(lcv_stitching_detail_Timelapser_getDst(_instance, _result))
       }
     }
   }
@@ -541,328 +733,4 @@ extension CV.detail {
     return unsafe handle
   }
   static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
-}
-
-/// High level image stitcher.
-///
-/// It's possible to use this class without being aware of the entire stitching pipeline. However, to
-/// be able to achieve higher stitching stability and quality of the final images at least being
-/// familiar with the theory is recommended.
-///
-/// Note:
-/// -   A basic example on image stitching can be found at
-///   opencv_source_code/samples/cpp/stitching.cpp
-/// -   A basic example on image stitching in Python can be found at
-///   opencv_source_code/samples/python/stitching.py
-/// -   A detailed example on image stitching can be found at
-///   opencv_source_code/samples/cpp/stitching_detailed.cpp
-///
-/// C++: `cv::Stitcher`
-@safe public final class Stitcher: @unsafe Bridged {
-  let handle: OpaquePointer
-  init(adopting handle: OpaquePointer) { unsafe self.handle = handle }
-  deinit { unsafe lcv_stitching_Stitcher_free(handle) }
-
-  func lower(_ arena: inout Arena) -> OpaquePointer? {
-    arena.keep(self)
-    return unsafe handle
-  }
-  static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
-
-  /// Creates a Stitcher configured in one of the stitching modes.
-  ///
-  /// C++: `cv::Stitcher::create`
-  ///
-  /// - Parameters:
-  ///   - mode: Scenario for stitcher operation. This is usually determined by source of images to stitch and their transformation. Default parameters will be chosen for operation in given scenario.
-  /// - Returns: Stitcher class instance.
-  public static func create(mode: Stitcher.Mode = .panorama) throws(CVError) -> Stitcher {
-    let _arg_mode = try mode.c
-    var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_stitching_Stitcher_create(_arg_mode, &_result))
-    return unsafe Stitcher.lift(_result)
-  }
-
-  /// C++: `cv::Stitcher::registrationResol`
-  public func registrationResol() throws(CVError) -> Double {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    var _result = Double()
-    try unsafe check(lcv_stitching_Stitcher_registrationResol(_instance, &_result))
-    return _result
-  }
-
-  /// C++: `cv::Stitcher::setRegistrationResol`
-  public func setRegistrationResol(_ resol_mpx: Double) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_stitching_Stitcher_setRegistrationResol(_instance, resol_mpx))
-  }
-
-  /// C++: `cv::Stitcher::seamEstimationResol`
-  public func seamEstimationResol() throws(CVError) -> Double {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    var _result = Double()
-    try unsafe check(lcv_stitching_Stitcher_seamEstimationResol(_instance, &_result))
-    return _result
-  }
-
-  /// C++: `cv::Stitcher::setSeamEstimationResol`
-  public func setSeamEstimationResol(_ resol_mpx: Double) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_stitching_Stitcher_setSeamEstimationResol(_instance, resol_mpx))
-  }
-
-  /// C++: `cv::Stitcher::compositingResol`
-  public func compositingResol() throws(CVError) -> Double {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    var _result = Double()
-    try unsafe check(lcv_stitching_Stitcher_compositingResol(_instance, &_result))
-    return _result
-  }
-
-  /// C++: `cv::Stitcher::setCompositingResol`
-  public func setCompositingResol(_ resol_mpx: Double) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_stitching_Stitcher_setCompositingResol(_instance, resol_mpx))
-  }
-
-  /// C++: `cv::Stitcher::panoConfidenceThresh`
-  public func panoConfidenceThresh() throws(CVError) -> Double {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    var _result = Double()
-    try unsafe check(lcv_stitching_Stitcher_panoConfidenceThresh(_instance, &_result))
-    return _result
-  }
-
-  /// C++: `cv::Stitcher::setPanoConfidenceThresh`
-  public func setPanoConfidenceThresh(_ conf_thresh: Double) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_stitching_Stitcher_setPanoConfidenceThresh(_instance, conf_thresh))
-  }
-
-  /// C++: `cv::Stitcher::waveCorrection`
-  public func waveCorrection() throws(CVError) -> Bool {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    var _result = Bool()
-    try unsafe check(lcv_stitching_Stitcher_waveCorrection(_instance, &_result))
-    return _result
-  }
-
-  /// C++: `cv::Stitcher::setWaveCorrection`
-  public func setWaveCorrection(_ flag: Bool) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_stitching_Stitcher_setWaveCorrection(_instance, flag))
-  }
-
-  /// C++: `cv::Stitcher::interpolationFlags`
-  public func interpolationFlags() throws(CVError) -> InterpolationFlags {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    var _result = Int32()
-    try unsafe check(lcv_stitching_Stitcher_interpolationFlags(_instance, &_result))
-    return InterpolationFlags(rawValue: Int(_result))
-  }
-
-  /// C++: `cv::Stitcher::setInterpolationFlags`
-  public func setInterpolationFlags(_ interp_flags: InterpolationFlags) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    let _arg_interp_flags = try interp_flags.c
-    try unsafe check(lcv_stitching_Stitcher_setInterpolationFlags(_instance, _arg_interp_flags))
-  }
-
-  /// These functions try to match the given images and to estimate rotations of each camera.
-  ///
-  /// Note: Use the functions only if you're aware of the stitching pipeline, otherwise use
-  ///   Stitcher::stitch.
-  ///
-  /// C++: `cv::Stitcher::estimateTransform`
-  ///
-  /// - Parameters:
-  ///   - images: Input images.
-  ///   - masks: Masks for each input image specifying where to look for keypoints (optional).
-  /// - Returns: Status code.
-  public func estimateTransform(_ images: [Mat], masks: [Mat] = []) throws(CVError) -> Stitcher.Status {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    var _result = Int32()
-    return try images.withArgumentHandles("Stitcher.estimateTransform", keeping: .writing) { _arg_images_items, _arg_images_count throws(CVError) in
-      let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      return try masks.withArgumentHandles("Stitcher.estimateTransform", keeping: .writing) { _arg_masks_items, _arg_masks_count throws(CVError) in
-        let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
-        try unsafe check(lcv_stitching_Stitcher_estimateTransform(_instance, _arg_images, _arg_masks, &_result))
-        return Stitcher.Status(rawValue: Int(_result))
-      }
-    }
-  }
-
-  /// C++: `cv::Stitcher::composePanorama`
-  public func composePanorama() throws(CVError) -> (result: Stitcher.Status, pano: Mat) {
-    var _out_pano = Mat()
-    let _other = try self.composePanorama(into: &_out_pano)
-    return (result: _other, pano: _out_pano)
-  }
-
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::Stitcher::composePanorama`
-  public func composePanorama(into pano: inout Mat) throws(CVError) -> Stitcher.Status {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    var _result = Int32()
-    return try pano.withOutputHandle { _arg_pano throws(CVError) in
-      try unsafe check(lcv_stitching_Stitcher_composePanorama(_instance, _arg_pano, &_result))
-      return Stitcher.Status(rawValue: Int(_result))
-    }
-  }
-
-  /// These functions try to compose the given images (or images stored internally from the other function
-  ///   calls) into the final pano under the assumption that the image transformations were estimated
-  ///   before.
-  ///
-  /// Note: Use the functions only if you're aware of the stitching pipeline, otherwise use
-  ///   Stitcher::stitch.
-  ///
-  /// C++: `cv::Stitcher::composePanorama`
-  ///
-  /// - Parameters:
-  ///   - images: Input images.
-  /// - Returns: `result`: Status code. `pano`: Final pano.
-  public func composePanorama(_ images: [Mat]) throws(CVError) -> (result: Stitcher.Status, pano: Mat) {
-    var _out_pano = Mat()
-    let _other = try self.composePanorama(images, into: &_out_pano)
-    return (result: _other, pano: _out_pano)
-  }
-
-  /// These functions try to compose the given images (or images stored internally from the other function
-  ///   calls) into the final pano under the assumption that the image transformations were estimated
-  ///   before.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::Stitcher::composePanorama`
-  public func composePanorama(_ images: [Mat], into pano: inout Mat) throws(CVError) -> Stitcher.Status {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    var _result = Int32()
-    return try images.withArgumentHandles("Stitcher.composePanorama", keeping: .writing) { _arg_images_items, _arg_images_count throws(CVError) in
-      let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      return try pano.withOutputHandle { _arg_pano throws(CVError) in
-        try unsafe check(lcv_stitching_Stitcher_composePanorama_2(_instance, _arg_images, _arg_pano, &_result))
-        return Stitcher.Status(rawValue: Int(_result))
-      }
-    }
-  }
-
-  /// C++: `cv::Stitcher::stitch`
-  public func stitch(_ images: [Mat]) throws(CVError) -> (result: Stitcher.Status, pano: Mat) {
-    var _out_pano = Mat()
-    let _other = try self.stitch(images, into: &_out_pano)
-    return (result: _other, pano: _out_pano)
-  }
-
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::Stitcher::stitch`
-  public func stitch(_ images: [Mat], into pano: inout Mat) throws(CVError) -> Stitcher.Status {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    var _result = Int32()
-    return try images.withArgumentHandles("Stitcher.stitch", keeping: .writing) { _arg_images_items, _arg_images_count throws(CVError) in
-      let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      return try pano.withOutputHandle { _arg_pano throws(CVError) in
-        try unsafe check(lcv_stitching_Stitcher_stitch(_instance, _arg_images, _arg_pano, &_result))
-        return Stitcher.Status(rawValue: Int(_result))
-      }
-    }
-  }
-
-  /// These functions try to stitch the given images.
-  ///
-  /// C++: `cv::Stitcher::stitch`
-  ///
-  /// - Parameters:
-  ///   - images: Input images.
-  ///   - masks: Masks for each input image specifying where to look for keypoints (optional).
-  /// - Returns: `result`: Status code. `pano`: Final pano.
-  public func stitch(_ images: [Mat], masks: [Mat]) throws(CVError) -> (result: Stitcher.Status, pano: Mat) {
-    var _out_pano = Mat()
-    let _other = try self.stitch(images, masks: masks, into: &_out_pano)
-    return (result: _other, pano: _out_pano)
-  }
-
-  /// These functions try to stitch the given images.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::Stitcher::stitch`
-  public func stitch(_ images: [Mat], masks: [Mat], into pano: inout Mat) throws(CVError) -> Stitcher.Status {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    var _result = Int32()
-    return try images.withArgumentHandles("Stitcher.stitch", keeping: .writing) { _arg_images_items, _arg_images_count throws(CVError) in
-      let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      return try masks.withArgumentHandles("Stitcher.stitch", keeping: .writing) { _arg_masks_items, _arg_masks_count throws(CVError) in
-        let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
-        return try pano.withOutputHandle { _arg_pano throws(CVError) in
-          try unsafe check(lcv_stitching_Stitcher_stitch_2(_instance, _arg_images, _arg_masks, _arg_pano, &_result))
-          return Stitcher.Status(rawValue: Int(_result))
-        }
-      }
-    }
-  }
-
-  /// Returns indices of input images used in panorama stitching
-  ///
-  /// C++: `cv::Stitcher::component`
-  public func component() throws(CVError) -> [Int] {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    var _result = unsafe lcv_array()
-    try unsafe check(lcv_stitching_Stitcher_component(_instance, &_result))
-    return try unsafe [Int].lift(_result)
-  }
-
-  /// Returns estimated camera parameters for all stitched images
-  ///
-  /// C++: `cv::Stitcher::cameras`
-  public func cameras() throws(CVError) -> [CV.detail.CameraParams] {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    var _result = unsafe lcv_array()
-    try unsafe check(lcv_stitching_Stitcher_cameras(_instance, &_result))
-    return try unsafe [CV.detail.CameraParams].lift(_result)
-  }
-
-  /// C++: `cv::Stitcher::workScale`
-  public func workScale() throws(CVError) -> Double {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    var _result = Double()
-    try unsafe check(lcv_stitching_Stitcher_workScale(_instance, &_result))
-    return _result
-  }
 }

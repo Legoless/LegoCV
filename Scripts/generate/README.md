@@ -47,7 +47,7 @@ the unsupported CUDA and viz3d interfaces so each exclusion has a reason. The pa
   In the overrides, `unnamed` gives each anonymous group a type named by its first constant.
   Qualify the constant by scope when names repeat. Several groups can share an option set.
   When only C++ can compute a default, nil requests that expression in the wrapper.
-- DNN layer parameters, FLANN parameter objects, UMat and callbacks such as IStreamReader
+- DNN layer parameters, FLANN parameter objects and callbacks such as IStreamReader
   need additional handling. [Coverage.md](Coverage.md) lists the exact omissions and their
   reasons. The 39 OpenCV binding-test helpers in core are internal to the test suite.
 
@@ -90,6 +90,12 @@ Read the implementation before choosing a rule.
   including nominal inputs that OpenCV modifies, such as both features in FaceRecognizerSF.match.
 - `inout` requires an actual input/output parameter. The bridge isolates mutable pixels
   before the call and takes independent ownership of any results that an object also keeps.
+
+With OpenCL disabled, Swift also represents `cv::UMat` as `Mat`. The bridge copies pixels
+in both directions, including fields and vector elements. Stitching can keep an input
+mask or overwrite a result buffer on the next call. A mapped view alone would still
+share those pixels. Use `mat_inputs` for free functions too when OpenCV writes through
+an input, as in `createLaplacePyr` on signed images.
 
 Matrix property setters always store clones. A getter or method result must stay unchanged
 when the next operation changes the object's buffers. The all-module suite checks both

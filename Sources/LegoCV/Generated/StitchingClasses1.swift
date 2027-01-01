@@ -95,16 +95,23 @@ extension CV.detail {
     /// Blends and returns the final pano.
     ///
     /// C++: `cv::detail::Blender::blend`
-    ///
-    /// - Parameters:
-    ///   - dst: Final pano
-    ///   - dst_mask: Final pano mask
-    public func blend(_ dst: inout Mat, dst_mask: inout Mat) throws(CVError) {
+    /// - Returns: `dst`: Final pano. `dst_mask`: Final pano mask.
+    public func blend() throws(CVError) -> (dst: Mat, dst_mask: Mat) {
+      var _out_dst = Mat()
+      var _out_dst_mask = Mat()
+      try self.blend(into: &_out_dst, dst_mask: &_out_dst_mask)
+      return (dst: _out_dst, dst_mask: _out_dst_mask)
+    }
+
+    /// Blends and returns the final pano.
+    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+    /// C++: `cv::detail::Blender::blend`
+    public func blend(into dst: inout Mat, dst_mask: inout Mat) throws(CVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try dst.withMutableHandle { _arg_dst throws(CVError) in
-        try dst_mask.withMutableHandle { _arg_dst_mask throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try dst_mask.withOutputHandle { _arg_dst_mask throws(CVError) in
           try unsafe check(lcv_stitching_detail_Blender_blend(_instance, _arg_dst, _arg_dst_mask))
         }
       }
@@ -141,6 +148,24 @@ extension CV.detail {
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       try unsafe check(lcv_stitching_detail_FeatherBlender_setSharpness(_instance, val))
+    }
+
+    /// C++: `cv::detail::FeatherBlender::createWeightMaps`
+    public func createWeightMaps(
+      _ masks: [Mat],
+      corners: [Point]
+    ) throws(CVError) -> (result: Rect, weight_maps: [Mat]) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_corners = try unsafe _arena.lower(corners)
+      var _arg_weight_maps = unsafe lcv_array()
+      var _result = lcv_core_Rect()
+      return try masks.withArgumentHandles("detail.FeatherBlender.createWeightMaps", keeping: .no) { _arg_masks_items, _arg_masks_count throws(CVError) in
+        let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
+        try unsafe check(lcv_stitching_detail_FeatherBlender_createWeightMaps(_instance, _arg_masks, _arg_corners, &_arg_weight_maps, &_result))
+        return (result: Rect.lift(_result), weight_maps: try unsafe Mat.liftArray(_arg_weight_maps))
+      }
     }
   }
 }
@@ -207,6 +232,26 @@ extension CV.detail {
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_stitching_detail_ExposureCompensator_createDefault(_arg_type, &_result))
       return unsafe CV.detail.ExposureCompensator.lift(_result)
+    }
+
+    /// C++: `cv::detail::ExposureCompensator::feed`
+    ///
+    /// - Parameters:
+    ///   - corners: Source image top-left corners
+    ///   - images: Source images
+    ///   - masks: Image masks to update (second value in pair specifies the value which should be used to detect where image is)
+    public func feed(_ corners: [Point], images: [Mat], masks: [Mat]) throws(CVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_corners = try unsafe _arena.lower(corners)
+      try images.withArgumentHandles("detail.ExposureCompensator.feed", keeping: .writing) { _arg_images_items, _arg_images_count throws(CVError) in
+        let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
+        try masks.withArgumentHandles("detail.ExposureCompensator.feed", keeping: .no) { _arg_masks_items, _arg_masks_count throws(CVError) in
+          let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
+          try unsafe check(lcv_stitching_detail_ExposureCompensator_feed(_instance, _arg_corners, _arg_images, _arg_masks))
+        }
+      }
     }
 
     /// Compensate exposure in the specified image.
@@ -564,6 +609,53 @@ extension CV.detail {
     }
     static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
+    /// C++: `cv::detail::FeaturesMatcher::operator ()`
+    ///
+    /// - Parameters:
+    ///   - features1: First image features
+    ///   - features2: Second image features
+    /// - Returns: Found matches
+    public func apply(
+      _ features1: CV.detail.ImageFeatures,
+      _ features2: CV.detail.ImageFeatures
+    ) throws(CVError) -> CV.detail.MatchesInfo {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_features1 = try unsafe _arena.lower(features1)
+      let _arg_features2 = try unsafe _arena.lower(features2)
+      var _arg_matches_info = unsafe lcv_stitching_detail_MatchesInfo()
+      try unsafe check(lcv_stitching_detail_FeaturesMatcher_apply(_instance, _arg_features1, _arg_features2, &_arg_matches_info))
+      return try unsafe CV.detail.MatchesInfo.lift(_arg_matches_info)
+    }
+
+    /// Performs images matching.
+    ///
+    ///   The function is parallelized with the TBB library.
+    ///
+    /// See also: detail::MatchesInfo
+    ///
+    /// C++: `cv::detail::FeaturesMatcher::operator ()`
+    ///
+    /// - Parameters:
+    ///   - features: Features of the source images
+    ///   - mask: Mask indicating which image pairs must be matched
+    /// - Returns: Found pairwise matches
+    public func apply2(
+      _ features: [CV.detail.ImageFeatures],
+      mask: Mat? = nil
+    ) throws(CVError) -> [CV.detail.MatchesInfo] {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_features = try unsafe _arena.lower(features)
+      var _arg_pairwise_matches = unsafe lcv_array()
+      return try mask.withArgumentHandle("detail.FeaturesMatcher.operator ()", keeping: .no) { _arg_mask throws(CVError) in
+        try unsafe check(lcv_stitching_detail_FeaturesMatcher_apply2(_instance, _arg_features, &_arg_pairwise_matches, _arg_mask))
+        return try unsafe [CV.detail.MatchesInfo].lift(_arg_pairwise_matches)
+      }
+    }
+
     /// C++: `cv::detail::FeaturesMatcher::isThreadSafe`
     /// - Returns: True, if it's possible to use the same matcher instance in parallel, false otherwise
     public func isThreadSafe() throws(CVError) -> Bool {
@@ -769,6 +861,32 @@ extension CV.detail {
       return unsafe handle
     }
     static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
+
+    /// Estimates camera parameters.
+    ///
+    /// C++: `cv::detail::Estimator::operator ()`
+    ///
+    /// - Parameters:
+    ///   - features: Features of images
+    ///   - pairwise_matches: Pairwise matches of images
+    ///   - cameras: Estimated camera parameters
+    /// - Returns: True in case of success, false otherwise
+    public func apply(
+      _ features: [CV.detail.ImageFeatures],
+      pairwise_matches: [CV.detail.MatchesInfo],
+      cameras: inout [CV.detail.CameraParams]
+    ) throws(CVError) -> Bool {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_features = try unsafe _arena.lower(features)
+      let _arg_pairwise_matches = try unsafe _arena.lower(pairwise_matches)
+      var _arg_cameras = try unsafe _arena.lower(cameras)
+      var _result = Bool()
+      try unsafe check(lcv_stitching_detail_Estimator_apply(_instance, _arg_features, _arg_pairwise_matches, &_arg_cameras, &_result))
+      cameras = try unsafe [CV.detail.CameraParams].lift(_arg_cameras)
+      return _result
+    }
   }
 }
 
@@ -802,131 +920,6 @@ extension CV.detail {
     public convenience init() throws(CVError) {
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_stitching_detail_AffineBasedEstimator_new(&_result))
-      unsafe self.init(adopting: _result!)
-    }
-  }
-}
-
-extension CV.detail {
-  /// Base class for all camera parameters refinement methods.
-  ///
-  /// C++: `cv::detail::BundleAdjusterBase`
-  @safe public class BundleAdjusterBase: CV.detail.Estimator {
-
-    /// C++: `cv::detail::BundleAdjusterBase::refinementMask`
-    public func refinementMask() throws(CVError) -> Mat {
-      var _out_result = Mat()
-      try self.refinementMask(into: &_out_result)
-      return _out_result
-    }
-
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-    /// C++: `cv::detail::BundleAdjusterBase::refinementMask`
-    public func refinementMask(into result: inout Mat) throws(CVError) {
-      var _arena = Arena()
-      defer { _arena.end() }
-      let _instance = unsafe self.lower(&_arena)
-      try result.withOutputHandle { _result throws(CVError) in
-        try unsafe check(lcv_stitching_detail_BundleAdjusterBase_refinementMask(_instance, _result))
-      }
-    }
-
-    /// C++: `cv::detail::BundleAdjusterBase::setRefinementMask`
-    public func setRefinementMask(_ mask: Mat) throws(CVError) {
-      var _arena = Arena()
-      defer { _arena.end() }
-      let _instance = unsafe self.lower(&_arena)
-      try mask.withArgumentHandle("detail.BundleAdjusterBase.setRefinementMask", keeping: .no) { _arg_mask throws(CVError) in
-        try unsafe check(lcv_stitching_detail_BundleAdjusterBase_setRefinementMask(_instance, _arg_mask))
-      }
-    }
-
-    /// C++: `cv::detail::BundleAdjusterBase::confThresh`
-    public func confThresh() throws(CVError) -> Double {
-      var _arena = Arena()
-      defer { _arena.end() }
-      let _instance = unsafe self.lower(&_arena)
-      var _result = Double()
-      try unsafe check(lcv_stitching_detail_BundleAdjusterBase_confThresh(_instance, &_result))
-      return _result
-    }
-
-    /// C++: `cv::detail::BundleAdjusterBase::setConfThresh`
-    public func setConfThresh(_ conf_thresh: Double) throws(CVError) {
-      var _arena = Arena()
-      defer { _arena.end() }
-      let _instance = unsafe self.lower(&_arena)
-      try unsafe check(lcv_stitching_detail_BundleAdjusterBase_setConfThresh(_instance, conf_thresh))
-    }
-
-    /// C++: `cv::detail::BundleAdjusterBase::termCriteria`
-    public func termCriteria() throws(CVError) -> TermCriteria {
-      var _arena = Arena()
-      defer { _arena.end() }
-      let _instance = unsafe self.lower(&_arena)
-      var _result = lcv_core_TermCriteria()
-      try unsafe check(lcv_stitching_detail_BundleAdjusterBase_termCriteria(_instance, &_result))
-      return TermCriteria.lift(_result)
-    }
-
-    /// C++: `cv::detail::BundleAdjusterBase::setTermCriteria`
-    public func setTermCriteria(_ term_criteria: TermCriteria) throws(CVError) {
-      var _arena = Arena()
-      defer { _arena.end() }
-      let _instance = unsafe self.lower(&_arena)
-      let _arg_term_criteria = try term_criteria.c
-      try unsafe check(lcv_stitching_detail_BundleAdjusterBase_setTermCriteria(_instance, _arg_term_criteria))
-    }
-  }
-}
-
-extension CV.detail {
-  /// Stub bundle adjuster that does nothing.
-  ///
-  /// C++: `cv::detail::NoBundleAdjuster`
-  @safe public final class NoBundleAdjuster: CV.detail.BundleAdjusterBase {
-
-    /// C++: `cv::detail::NoBundleAdjuster::NoBundleAdjuster`
-    public convenience init() throws(CVError) {
-      var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_NoBundleAdjuster_new(&_result))
-      unsafe self.init(adopting: _result!)
-    }
-  }
-}
-
-extension CV.detail {
-  /// Implementation of the camera parameters refinement algorithm which minimizes sum of the reprojection
-  /// error squares
-  ///
-  /// It can estimate focal length, aspect ratio, principal point.
-  /// You can affect only on them via the refinement mask.
-  ///
-  /// C++: `cv::detail::BundleAdjusterReproj`
-  @safe public final class BundleAdjusterReproj: CV.detail.BundleAdjusterBase {
-
-    /// C++: `cv::detail::BundleAdjusterReproj::BundleAdjusterReproj`
-    public convenience init() throws(CVError) {
-      var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_BundleAdjusterReproj_new(&_result))
-      unsafe self.init(adopting: _result!)
-    }
-  }
-}
-
-extension CV.detail {
-  /// Implementation of the camera parameters refinement algorithm which minimizes sum of the distances
-  /// between the rays passing through the camera center and a feature. :
-  ///
-  /// It can estimate focal length. It ignores the refinement mask for now.
-  ///
-  /// C++: `cv::detail::BundleAdjusterRay`
-  @safe public final class BundleAdjusterRay: CV.detail.BundleAdjusterBase {
-
-    /// C++: `cv::detail::BundleAdjusterRay::BundleAdjusterRay`
-    public convenience init() throws(CVError) {
-      var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_BundleAdjusterRay_new(&_result))
       unsafe self.init(adopting: _result!)
     }
   }

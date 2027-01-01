@@ -30,19 +30,17 @@ extension CV.detail {
   ///
   /// - Parameters:
   ///   - H: Homography.
-  ///   - f0: Estimated focal length along X axis.
-  ///   - f1: Estimated focal length along Y axis.
-  ///   - f0_ok: True, if f0 was estimated successfully, false otherwise.
-  ///   - f1_ok: True, if f1 was estimated successfully, false otherwise.
+  /// - Returns: `f0`: Estimated focal length along X axis. `f1`: Estimated focal length along Y axis. `f0_ok`: True, if f0 was estimated successfully, false otherwise. `f1_ok`: True, if f1 was estimated successfully, false otherwise.
   public static func focalsFromHomography(
-    _ H: Mat,
-    f0: Double,
-    f1: Double,
-    f0_ok: Bool,
-    f1_ok: Bool
-  ) throws(CVError) {
-    try H.withHandle { _arg_H throws(CVError) in
-      try unsafe check(lcv_stitching_detail_focalsFromHomography(_arg_H, f0, f1, f0_ok, f1_ok))
+    _ H: Mat
+  ) throws(CVError) -> (f0: Double, f1: Double, f0_ok: Bool, f1_ok: Bool) {
+    var _arg_f0 = Double()
+    var _arg_f1 = Double()
+    var _arg_f0_ok = Bool()
+    var _arg_f1_ok = Bool()
+    return try H.withHandle { _arg_H throws(CVError) in
+      try unsafe check(lcv_stitching_detail_focalsFromHomography(_arg_H, &_arg_f0, &_arg_f1, &_arg_f0_ok, &_arg_f1_ok))
+      return (f0: _arg_f0, f1: _arg_f1, f0_ok: _arg_f0_ok, f1_ok: _arg_f1_ok)
     }
   }
 }
@@ -85,10 +83,83 @@ extension CV.detail {
 
 extension CV.detail {
   /// C++: `cv::detail::createWeightMap`
-  public static func createWeightMap(_ mask: Mat, sharpness: Float, weight: inout Mat) throws(CVError) {
+  public static func createWeightMap(_ mask: Mat, sharpness: Float) throws(CVError) -> Mat {
+    var _out_weight = Mat()
+    try Self.createWeightMap(mask, sharpness: sharpness, into: &_out_weight)
+    return _out_weight
+  }
+
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::detail::createWeightMap`
+  public static func createWeightMap(_ mask: Mat, sharpness: Float, into weight: inout Mat) throws(CVError) {
     try mask.withHandle { _arg_mask throws(CVError) in
-      try weight.withMutableHandle { _arg_weight throws(CVError) in
+      try weight.withOutputHandle { _arg_weight throws(CVError) in
         try unsafe check(lcv_stitching_detail_createWeightMap(_arg_mask, sharpness, _arg_weight))
+      }
+    }
+  }
+}
+
+extension CV.detail {
+  /// C++: `cv::detail::createLaplacePyr`
+  public static func createLaplacePyr(_ img: Mat, num_levels: Int) throws(CVError) -> [Mat] {
+    let _arg_num_levels = try num_levels.c
+    var _arg_pyr = unsafe lcv_array()
+    return try img.withArgumentHandle("detail.createLaplacePyr", keeping: .writing) { _arg_img throws(CVError) in
+      try unsafe check(lcv_stitching_detail_createLaplacePyr(_arg_img, _arg_num_levels, &_arg_pyr))
+      return try unsafe Mat.liftArray(_arg_pyr)
+    }
+  }
+}
+
+extension CV.detail {
+  /// C++: `cv::detail::restoreImageFromLaplacePyr`
+  public static func restoreImageFromLaplacePyr(_ pyr: inout [Mat]) throws(CVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    var _arg_pyr = try unsafe _arena.lower(pyr)
+    try unsafe check(lcv_stitching_detail_restoreImageFromLaplacePyr(&_arg_pyr))
+    pyr = try unsafe Mat.liftArray(_arg_pyr)
+  }
+}
+
+extension CV.detail {
+  /// C++: `cv::detail::computeImageFeatures`
+  public static func computeImageFeatures(
+    _ featuresFinder: Feature2D,
+    images: [Mat],
+    masks: [Mat] = []
+  ) throws(CVError) -> [CV.detail.ImageFeatures] {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_featuresFinder = unsafe featuresFinder.lower(&_arena)
+    var _arg_features = unsafe lcv_array()
+    return try images.withHandles { _arg_images_items, _arg_images_count throws(CVError) in
+      let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
+      return try masks.withHandles { _arg_masks_items, _arg_masks_count throws(CVError) in
+        let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
+        try unsafe check(lcv_stitching_detail_computeImageFeatures(_arg_featuresFinder, _arg_images, &_arg_features, _arg_masks))
+        return try unsafe [CV.detail.ImageFeatures].lift(_arg_features)
+      }
+    }
+  }
+}
+
+extension CV.detail {
+  /// C++: `cv::detail::computeImageFeatures`
+  public static func computeImageFeatures(
+    _ featuresFinder: Feature2D,
+    image: Mat,
+    mask: Mat? = nil
+  ) throws(CVError) -> CV.detail.ImageFeatures {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_featuresFinder = unsafe featuresFinder.lower(&_arena)
+    var _arg_features = unsafe lcv_stitching_detail_ImageFeatures()
+    return try image.withHandle { _arg_image throws(CVError) in
+      return try mask.withHandle { _arg_mask throws(CVError) in
+        try unsafe check(lcv_stitching_detail_computeImageFeatures_2(_arg_featuresFinder, _arg_image, &_arg_features, _arg_mask))
+        return try unsafe CV.detail.ImageFeatures.lift(_arg_features)
       }
     }
   }
@@ -130,16 +201,55 @@ extension CV.detail {
 }
 
 extension CV.detail {
+  /// C++: `cv::detail::leaveBiggestComponent`
+  public static func leaveBiggestComponent(
+    _ features: inout [CV.detail.ImageFeatures],
+    pairwise_matches: inout [CV.detail.MatchesInfo],
+    conf_threshold: Float
+  ) throws(CVError) -> [Int] {
+    var _arena = Arena()
+    defer { _arena.end() }
+    var _arg_features = try unsafe _arena.lower(features)
+    var _arg_pairwise_matches = try unsafe _arena.lower(pairwise_matches)
+    var _result = unsafe lcv_array()
+    try unsafe check(lcv_stitching_detail_leaveBiggestComponent(&_arg_features, &_arg_pairwise_matches, conf_threshold, &_result))
+    features = try unsafe [CV.detail.ImageFeatures].lift(_arg_features)
+    pairwise_matches = try unsafe [CV.detail.MatchesInfo].lift(_arg_pairwise_matches)
+    return try unsafe [Int].lift(_result)
+  }
+}
+
+extension CV.detail {
   /// C++: `cv::detail::overlapRoi`
-  public static func overlapRoi(_ tl1: Point, _ tl2: Point, sz1: Size, sz2: Size, roi: Rect) throws(CVError) -> Bool {
+  public static func overlapRoi(
+    _ tl1: Point,
+    _ tl2: Point,
+    sz1: Size,
+    sz2: Size
+  ) throws(CVError) -> (result: Bool, roi: Rect) {
     let _arg_tl1 = try tl1.c
     let _arg_tl2 = try tl2.c
     let _arg_sz1 = try sz1.c
     let _arg_sz2 = try sz2.c
-    let _arg_roi = try roi.c
+    var _arg_roi = lcv_core_Rect()
     var _result = Bool()
-    try unsafe check(lcv_stitching_detail_overlapRoi(_arg_tl1, _arg_tl2, _arg_sz1, _arg_sz2, _arg_roi, &_result))
-    return _result
+    try unsafe check(lcv_stitching_detail_overlapRoi(_arg_tl1, _arg_tl2, _arg_sz1, _arg_sz2, &_arg_roi, &_result))
+    return (result: _result, roi: Rect.lift(_arg_roi))
+  }
+}
+
+extension CV.detail {
+  /// C++: `cv::detail::resultRoi`
+  public static func resultRoi(_ corners: [Point], images: [Mat]) throws(CVError) -> Rect {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_corners = try unsafe _arena.lower(corners)
+    var _result = lcv_core_Rect()
+    return try images.withHandles { _arg_images_items, _arg_images_count throws(CVError) in
+      let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
+      try unsafe check(lcv_stitching_detail_resultRoi(_arg_corners, _arg_images, &_result))
+      return Rect.lift(_result)
+    }
   }
 }
 
@@ -151,7 +261,7 @@ extension CV.detail {
     let _arg_corners = try unsafe _arena.lower(corners)
     let _arg_sizes = try unsafe _arena.lower(sizes)
     var _result = lcv_core_Rect()
-    try unsafe check(lcv_stitching_detail_resultRoi(_arg_corners, _arg_sizes, &_result))
+    try unsafe check(lcv_stitching_detail_resultRoi_2(_arg_corners, _arg_sizes, &_result))
     return Rect.lift(_result)
   }
 }
@@ -218,6 +328,19 @@ extension CV.detail.CameraParams {
     try result.withOutputHandle { _result throws(CVError) in
       try unsafe check(lcv_stitching_detail_CameraParams_K(_instance, _result))
     }
+  }
+}
+
+extension CV.detail.ImageFeatures {
+  /// C++: `cv::detail::ImageFeatures::getKeypoints`
+  public mutating func getKeypoints() throws(CVError) -> [KeyPoint] {
+    var _arena = Arena()
+    defer { _arena.end() }
+    var _instance = try unsafe _arena.lower(self)
+    var _result = unsafe lcv_array()
+    try unsafe check(lcv_stitching_detail_ImageFeatures_getKeypoints(&_instance, &_result))
+    self = try unsafe CV.detail.ImageFeatures.lift(_instance)
+    return try unsafe [KeyPoint].lift(_result)
   }
 }
 
