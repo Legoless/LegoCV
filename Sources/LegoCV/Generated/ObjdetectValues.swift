@@ -144,7 +144,7 @@ extension CV.aruco {
     public var validBitIdThreshold: Float
 
     /// C++: `cv::aruco::DetectorParameters::DetectorParameters`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = lcv_objdetect_aruco_DetectorParameters()
       try unsafe check(lcv_objdetect_aruco_DetectorParameters_new(&_result))
       self = CV.aruco.DetectorParameters.lift(_result)
@@ -153,10 +153,10 @@ extension CV.aruco {
 }
 
 extension CV.aruco.DetectorParameters: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_objdetect_aruco_DetectorParameters { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_objdetect_aruco_DetectorParameters { try c }
 
   var c: lcv_objdetect_aruco_DetectorParameters {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_objdetect_aruco_DetectorParameters()
       value.adaptiveThreshWinSizeMin = try adaptiveThreshWinSizeMin.c
       value.adaptiveThreshWinSizeMax = try adaptiveThreshWinSizeMax.c
@@ -260,7 +260,7 @@ extension CV.aruco {
       minRepDistance: Float = 10.0,
       errorCorrectionRate: Float = 3.0,
       checkAllOrders: Bool = true
-    ) throws(CVError) {
+    ) throws(OpenCVError) {
       var _result = lcv_objdetect_aruco_RefineParameters()
       try unsafe check(lcv_objdetect_aruco_RefineParameters_new(minRepDistance, errorCorrectionRate, checkAllOrders, &_result))
       self = CV.aruco.RefineParameters.lift(_result)
@@ -269,10 +269,10 @@ extension CV.aruco {
 }
 
 extension CV.aruco.RefineParameters: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_objdetect_aruco_RefineParameters { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_objdetect_aruco_RefineParameters { try c }
 
   var c: lcv_objdetect_aruco_RefineParameters {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_objdetect_aruco_RefineParameters()
       value.minRepDistance = minRepDistance
       value.errorCorrectionRate = errorCorrectionRate
@@ -314,7 +314,7 @@ extension CV.aruco {
     public var maxCorrectionBits: Int
 
     /// C++: `cv::aruco::Dictionary::Dictionary`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = unsafe lcv_objdetect_aruco_Dictionary()
       try unsafe check(lcv_objdetect_aruco_Dictionary_new(&_result))
       self = try unsafe CV.aruco.Dictionary.lift(_result)
@@ -328,11 +328,11 @@ extension CV.aruco {
     ///   - bytesList: bits for all ArUco markers in dictionary see memory layout in the class description
     ///   - markerSize: ArUco marker size in units
     ///   - maxcorr: maximum number of bits that can be corrected
-    public init(bytesList: Mat, markerSize: Int, maxcorr: Int = 0) throws(CVError) {
+    public init(bytesList: Mat, markerSize: Int, maxcorr: Int = 0) throws(OpenCVError) {
       let _arg_markerSize = try markerSize.c
       let _arg_maxcorr = try maxcorr.c
       var _result = unsafe lcv_objdetect_aruco_Dictionary()
-      try bytesList.withArgumentHandle("aruco.Dictionary.Dictionary", keeping: .reading) { _arg_bytesList throws(CVError) in
+      try bytesList.withArgumentHandle("aruco.Dictionary.Dictionary", keeping: .reading) { _arg_bytesList throws(OpenCVError) in
         try unsafe check(lcv_objdetect_aruco_Dictionary_new_2(_arg_bytesList, _arg_markerSize, _arg_maxcorr, &_result))
       }
       self = try unsafe CV.aruco.Dictionary.lift(_result)
@@ -341,7 +341,7 @@ extension CV.aruco {
 }
 
 extension CV.aruco.Dictionary: @unsafe Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_objdetect_aruco_Dictionary {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_objdetect_aruco_Dictionary {
     var value = unsafe lcv_objdetect_aruco_Dictionary()
     unsafe value.bytesList = unsafe bytesList.lower(&arena)
     unsafe value.markerSize = try markerSize.c
@@ -349,9 +349,9 @@ extension CV.aruco.Dictionary: @unsafe Bridged {
     return unsafe value
   }
 
-  static func lift(_ value: lcv_objdetect_aruco_Dictionary) throws(CVError) -> Self { try unsafe Self(lifting: value) }
+  static func lift(_ value: lcv_objdetect_aruco_Dictionary) throws(OpenCVError) -> Self { try unsafe Self(lifting: value) }
 
-  private init(lifting value: lcv_objdetect_aruco_Dictionary) throws(CVError) {
+  private init(lifting value: lcv_objdetect_aruco_Dictionary) throws(OpenCVError) {
     self.bytesList = try unsafe Mat.lift(value.bytesList)
     self.markerSize = unsafe Int(value.markerSize)
     self.maxCorrectionBits = unsafe Int(value.maxCorrectionBits)
@@ -373,7 +373,7 @@ extension CV.aruco {
     public var checkMarkers: Bool
 
     /// C++: `cv::aruco::CharucoParameters::CharucoParameters`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = unsafe lcv_objdetect_aruco_CharucoParameters()
       try unsafe check(lcv_objdetect_aruco_CharucoParameters_new(&_result))
       self = try unsafe CV.aruco.CharucoParameters.lift(_result)
@@ -382,7 +382,7 @@ extension CV.aruco {
 }
 
 extension CV.aruco.CharucoParameters: @unsafe Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_objdetect_aruco_CharucoParameters {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_objdetect_aruco_CharucoParameters {
     var value = unsafe lcv_objdetect_aruco_CharucoParameters()
     unsafe value.cameraMatrix = unsafe cameraMatrix.lower(&arena)
     unsafe value.distCoeffs = unsafe distCoeffs.lower(&arena)
@@ -392,9 +392,9 @@ extension CV.aruco.CharucoParameters: @unsafe Bridged {
     return unsafe value
   }
 
-  static func lift(_ value: lcv_objdetect_aruco_CharucoParameters) throws(CVError) -> Self { try unsafe Self(lifting: value) }
+  static func lift(_ value: lcv_objdetect_aruco_CharucoParameters) throws(OpenCVError) -> Self { try unsafe Self(lifting: value) }
 
-  private init(lifting value: lcv_objdetect_aruco_CharucoParameters) throws(CVError) {
+  private init(lifting value: lcv_objdetect_aruco_CharucoParameters) throws(OpenCVError) {
     self.cameraMatrix = try unsafe Mat.lift(value.cameraMatrix)
     self.distCoeffs = try unsafe Mat.lift(value.distCoeffs)
     self.minMarkers = unsafe Int(value.minMarkers)
@@ -450,7 +450,7 @@ extension CV.mcc {
     public var minGroupSize: Int
 
     /// C++: `cv::mcc::DetectorParametersMCC::DetectorParametersMCC`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = lcv_objdetect_mcc_DetectorParametersMCC()
       try unsafe check(lcv_objdetect_mcc_DetectorParametersMCC_new(&_result))
       self = CV.mcc.DetectorParametersMCC.lift(_result)
@@ -459,10 +459,10 @@ extension CV.mcc {
 }
 
 extension CV.mcc.DetectorParametersMCC: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_objdetect_mcc_DetectorParametersMCC { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_objdetect_mcc_DetectorParametersMCC { try c }
 
   var c: lcv_objdetect_mcc_DetectorParametersMCC {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_objdetect_mcc_DetectorParametersMCC()
       value.adaptiveThreshWinSizeMin = try adaptiveThreshWinSizeMin.c
       value.adaptiveThreshWinSizeMax = try adaptiveThreshWinSizeMax.c
@@ -525,7 +525,7 @@ extension QRCodeEncoder {
     public var structure_number: Int
 
     /// C++: `cv::QRCodeEncoder::Params::Params`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = lcv_objdetect_QRCodeEncoder_Params()
       try unsafe check(lcv_objdetect_QRCodeEncoder_Params_new(&_result))
       self = QRCodeEncoder.Params.lift(_result)
@@ -534,10 +534,10 @@ extension QRCodeEncoder {
 }
 
 extension QRCodeEncoder.Params: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_objdetect_QRCodeEncoder_Params { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_objdetect_QRCodeEncoder_Params { try c }
 
   var c: lcv_objdetect_QRCodeEncoder_Params {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_objdetect_QRCodeEncoder_Params()
       value.version = try version.c
       value.correction_level = try correction_level.c
@@ -569,7 +569,7 @@ extension QRCodeDetectorAruco {
     public var scaleTimingPatternScore: Float
 
     /// C++: `cv::QRCodeDetectorAruco::Params::Params`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = lcv_objdetect_QRCodeDetectorAruco_Params()
       try unsafe check(lcv_objdetect_QRCodeDetectorAruco_Params_new(&_result))
       self = QRCodeDetectorAruco.Params.lift(_result)
@@ -578,10 +578,10 @@ extension QRCodeDetectorAruco {
 }
 
 extension QRCodeDetectorAruco.Params: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_objdetect_QRCodeDetectorAruco_Params { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_objdetect_QRCodeDetectorAruco_Params { try c }
 
   var c: lcv_objdetect_QRCodeDetectorAruco_Params {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_objdetect_QRCodeDetectorAruco_Params()
       value.minModuleSizeInPyramid = minModuleSizeInPyramid
       value.maxRotation = maxRotation
@@ -627,7 +627,7 @@ public struct CirclesGridFinderParameters: Sendable, Hashable {
   public var maxRectifiedDistance: Float
 
   /// C++: `cv::CirclesGridFinderParameters::CirclesGridFinderParameters`
-  public init() throws(CVError) {
+  public init() throws(OpenCVError) {
     var _result = lcv_objdetect_CirclesGridFinderParameters()
     try unsafe check(lcv_objdetect_CirclesGridFinderParameters_new(&_result))
     self = CirclesGridFinderParameters.lift(_result)
@@ -635,10 +635,10 @@ public struct CirclesGridFinderParameters: Sendable, Hashable {
 }
 
 extension CirclesGridFinderParameters: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_objdetect_CirclesGridFinderParameters { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_objdetect_CirclesGridFinderParameters { try c }
 
   var c: lcv_objdetect_CirclesGridFinderParameters {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_objdetect_CirclesGridFinderParameters()
       value.densityNeighborhoodSize = try densityNeighborhoodSize.c
       value.minDensity = minDensity

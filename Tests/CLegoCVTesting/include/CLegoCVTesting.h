@@ -40,6 +40,10 @@ const char *lcvt_type_name(const lcv_mat *m) LCV_NOEXCEPT;
 double lcvt_sum(const lcv_mat *m) LCV_NOEXCEPT;
 /// A second header for the same pixels, as OpenCV functions can return.
 lcv_status lcvt_alias(const lcv_mat *m, lcv_mat **out) LCV_NOEXCEPT;
+/// Give newHandle a header over the input's pixels with no OpenCV owner.
+lcv_status lcvt_unowned(const lcv_mat *m, lcv_mat **out) LCV_NOEXCEPT;
+/// Only the middle of the three headers needs a pixel allocation during copyOut.
+lcv_status lcvt_mixed_vector(const lcv_mat *m, lcv_mat ***out, size_t *count) LCV_NOEXCEPT;
 /// The bits of `cv::bfloat(value)`.
 uint16_t lcvt_bfloat_bits(float value) LCV_NOEXCEPT;
 

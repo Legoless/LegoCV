@@ -45,7 +45,7 @@ extension CV.detail {
 }
 
 extension CV.detail.CameraParams: @unsafe Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_stitching_detail_CameraParams {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_stitching_detail_CameraParams {
     var value = unsafe lcv_stitching_detail_CameraParams()
     unsafe value.focal = focal
     unsafe value.aspect = aspect
@@ -56,9 +56,9 @@ extension CV.detail.CameraParams: @unsafe Bridged {
     return unsafe value
   }
 
-  static func lift(_ value: lcv_stitching_detail_CameraParams) throws(CVError) -> Self { try unsafe Self(lifting: value) }
+  static func lift(_ value: lcv_stitching_detail_CameraParams) throws(OpenCVError) -> Self { try unsafe Self(lifting: value) }
 
-  private init(lifting value: lcv_stitching_detail_CameraParams) throws(CVError) {
+  private init(lifting value: lcv_stitching_detail_CameraParams) throws(OpenCVError) {
     self.focal = unsafe value.focal
     self.aspect = unsafe value.aspect
     self.ppx = unsafe value.ppx
@@ -104,7 +104,7 @@ extension CV.detail {
 }
 
 extension CV.detail.MatchesInfo: @unsafe Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_stitching_detail_MatchesInfo {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_stitching_detail_MatchesInfo {
     var value = unsafe lcv_stitching_detail_MatchesInfo()
     unsafe value.src_img_idx = try src_img_idx.c
     unsafe value.dst_img_idx = try dst_img_idx.c
@@ -116,9 +116,9 @@ extension CV.detail.MatchesInfo: @unsafe Bridged {
     return unsafe value
   }
 
-  static func lift(_ value: lcv_stitching_detail_MatchesInfo) throws(CVError) -> Self { try unsafe Self(lifting: value) }
+  static func lift(_ value: lcv_stitching_detail_MatchesInfo) throws(OpenCVError) -> Self { try unsafe Self(lifting: value) }
 
-  private init(lifting value: lcv_stitching_detail_MatchesInfo) throws(CVError) {
+  private init(lifting value: lcv_stitching_detail_MatchesInfo) throws(OpenCVError) {
     self.src_img_idx = unsafe Int(value.src_img_idx)
     self.dst_img_idx = unsafe Int(value.dst_img_idx)
     self.matches = try unsafe [DMatch].lift(value.matches)

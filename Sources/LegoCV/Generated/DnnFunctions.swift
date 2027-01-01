@@ -13,7 +13,7 @@ internal import CLegoCV
 
 extension CV.dnn {
   /// C++: `cv::dnn::getAvailableTargets`
-  public static func getAvailableTargets(_ be: CV.dnn.Backend) throws(CVError) -> [CV.dnn.Target] {
+  public static func getAvailableTargets(_ be: CV.dnn.Backend) throws(OpenCVError) -> [CV.dnn.Target] {
     let _arg_be = try be.c
     var _result = unsafe lcv_array()
     try unsafe check(lcv_dnn_dnn_getAvailableTargets(_arg_be, &_result))
@@ -33,7 +33,7 @@ extension CV.dnn {
   public static func readNetFromTFLite(
     _ model: String,
     engine: CV.dnn.EngineType = .auto
-  ) throws(CVError) -> CV.dnn.Net {
+  ) throws(OpenCVError) -> CV.dnn.Net {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_model = try unsafe _arena.lower(model)
@@ -56,7 +56,7 @@ extension CV.dnn {
   public static func readNetFromTFLite(
     _ bufferModel: [UInt8],
     engine: CV.dnn.EngineType = .auto
-  ) throws(CVError) -> CV.dnn.Net {
+  ) throws(OpenCVError) -> CV.dnn.Net {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_bufferModel = try unsafe _arena.lower(bufferModel)
@@ -87,7 +87,7 @@ extension CV.dnn {
     config: String = "",
     framework: String = "",
     engine: CV.dnn.EngineType = .auto
-  ) throws(CVError) -> CV.dnn.Net {
+  ) throws(OpenCVError) -> CV.dnn.Net {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_model = try unsafe _arena.lower(model)
@@ -118,7 +118,7 @@ extension CV.dnn {
     bufferModel: [UInt8],
     bufferConfig: [UInt8] = [],
     engine: CV.dnn.EngineType = .auto
-  ) throws(CVError) -> CV.dnn.Net {
+  ) throws(OpenCVError) -> CV.dnn.Net {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_framework = try unsafe _arena.lower(framework)
@@ -140,7 +140,7 @@ extension CV.dnn {
   ///   - xml: XML configuration file with network's topology.
   ///   - bin: Binary file with trained weights.
   /// - Returns: Net object. Networks imported from Intel's Model Optimizer are launched in Intel's Inference Engine backend.
-  public static func readNetFromModelOptimizer(_ xml: String, bin: String = "") throws(CVError) -> CV.dnn.Net {
+  public static func readNetFromModelOptimizer(_ xml: String, bin: String = "") throws(OpenCVError) -> CV.dnn.Net {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_xml = try unsafe _arena.lower(xml)
@@ -163,7 +163,7 @@ extension CV.dnn {
   public static func readNetFromModelOptimizer(
     _ bufferModelConfig: [UInt8],
     bufferWeights: [UInt8]
-  ) throws(CVError) -> CV.dnn.Net {
+  ) throws(OpenCVError) -> CV.dnn.Net {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_bufferModelConfig = try unsafe _arena.lower(bufferModelConfig)
@@ -186,7 +186,7 @@ extension CV.dnn {
   public static func readNetFromONNX(
     _ onnxFile: String,
     engine: CV.dnn.EngineType = .auto
-  ) throws(CVError) -> CV.dnn.Net {
+  ) throws(OpenCVError) -> CV.dnn.Net {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_onnxFile = try unsafe _arena.lower(onnxFile)
@@ -212,7 +212,7 @@ extension CV.dnn {
     _ onnxFile: String,
     engine: Int,
     mapExternalData: Bool
-  ) throws(CVError) -> CV.dnn.Net {
+  ) throws(OpenCVError) -> CV.dnn.Net {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_onnxFile = try unsafe _arena.lower(onnxFile)
@@ -236,7 +236,7 @@ extension CV.dnn {
   public static func readNetFromONNX(
     _ buffer: [UInt8],
     engine: CV.dnn.EngineType = .auto
-  ) throws(CVError) -> CV.dnn.Net {
+  ) throws(OpenCVError) -> CV.dnn.Net {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_buffer = try unsafe _arena.lower(buffer)
@@ -255,7 +255,7 @@ extension CV.dnn {
   /// - Parameters:
   ///   - path: to the .pb file with input tensor.
   /// - Returns: Mat.
-  public static func readTensorFromONNX(_ path: String) throws(CVError) -> Mat {
+  public static func readTensorFromONNX(_ path: String) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.readTensorFromONNX(path, into: &_out_result)
     return _out_result
@@ -264,11 +264,11 @@ extension CV.dnn {
   /// Creates blob from .pb file.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::dnn::readTensorFromONNX`
-  public static func readTensorFromONNX(_ path: String, into result: inout Mat) throws(CVError) {
+  public static func readTensorFromONNX(_ path: String, into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_path = try unsafe _arena.lower(path)
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_dnn_dnn_readTensorFromONNX(_arg_path, _result))
     }
   }
@@ -302,7 +302,7 @@ extension CV.dnn {
     crop: Bool = false,
     ddepth: Mat.Depth = .float32,
     interpolation: InterpolationFlags = .linear
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.blobFromImage(image, scalefactor: scalefactor, size: size, mean: mean, swapRB: swapRB, crop: crop, ddepth: ddepth, interpolation: interpolation, into: &_out_result)
     return _out_result
@@ -322,13 +322,13 @@ extension CV.dnn {
     ddepth: Mat.Depth = .float32,
     interpolation: InterpolationFlags = .linear,
     into result: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_size = try size.c
     let _arg_mean = try mean.c
     let _arg_ddepth = ddepth.c
     let _arg_interpolation = try interpolation.c
-    try image.withHandle { _arg_image throws(CVError) in
-      try result.withOutputHandle { _result throws(CVError) in
+    try image.withHandle { _arg_image throws(OpenCVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_blobFromImage(_arg_image, scalefactor, _arg_size, _arg_mean, swapRB, crop, _arg_ddepth, _arg_interpolation, _result))
       }
     }
@@ -364,7 +364,7 @@ extension CV.dnn {
     crop: Bool = false,
     ddepth: Mat.Depth = .float32,
     interpolation: InterpolationFlags = .linear
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.blobFromImages(images, scalefactor: scalefactor, size: size, mean: mean, swapRB: swapRB, crop: crop, ddepth: ddepth, interpolation: interpolation, into: &_out_result)
     return _out_result
@@ -385,14 +385,14 @@ extension CV.dnn {
     ddepth: Mat.Depth = .float32,
     interpolation: InterpolationFlags = .linear,
     into result: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_size = try size.c
     let _arg_mean = try mean.c
     let _arg_ddepth = ddepth.c
     let _arg_interpolation = try interpolation.c
-    try images.withHandles { _arg_images_items, _arg_images_count throws(CVError) in
+    try images.withHandles { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      try result.withOutputHandle { _result throws(CVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_blobFromImages(_arg_images, scalefactor, _arg_size, _arg_mean, swapRB, crop, _arg_ddepth, _arg_interpolation, _result))
       }
     }
@@ -414,7 +414,7 @@ extension CV.dnn {
   public static func blobFromImageWithParams(
     _ image: Mat,
     param: CV.dnn.Image2BlobParams? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.blobFromImageWithParams(image, param: param, into: &_out_result)
     return _out_result
@@ -427,12 +427,12 @@ extension CV.dnn {
     _ image: Mat,
     param: CV.dnn.Image2BlobParams? = nil,
     into result: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_param = try unsafe _arena.lower(optional: param)
-    try image.withHandle { _arg_image throws(CVError) in
-      try result.withOutputHandle { _result throws(CVError) in
+    try image.withHandle { _arg_image throws(OpenCVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_blobFromImageWithParams(_arg_image, _arg_param, _result))
       }
     }
@@ -454,7 +454,7 @@ extension CV.dnn {
   public static func blobFromImagesWithParams(
     _ images: [Mat],
     param: CV.dnn.Image2BlobParams? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.blobFromImagesWithParams(images, param: param, into: &_out_result)
     return _out_result
@@ -467,13 +467,13 @@ extension CV.dnn {
     _ images: [Mat],
     param: CV.dnn.Image2BlobParams? = nil,
     into result: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_param = try unsafe _arena.lower(optional: param)
-    try images.withHandles { _arg_images_items, _arg_images_count throws(CVError) in
+    try images.withHandles { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      try result.withOutputHandle { _result throws(CVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_blobFromImagesWithParams(_arg_images, _arg_param, _result))
       }
     }
@@ -489,9 +489,9 @@ extension CV.dnn {
   /// - Parameters:
   ///   - blob_: 4 dimensional array (images, channels, height, width) in floating point precision (CV_32F) from which you would like to extract the images.
   /// - Returns: array of 2D Mat containing the images extracted from the blob in floating point precision (CV_32F). They are non normalized neither mean added. The number of returned images equals the first dimension of the blob (batch size). Every image has a number of channels equals to the second dimension of the blob (depth).
-  public static func imagesFromBlob(_ blob_: Mat) throws(CVError) -> [Mat] {
+  public static func imagesFromBlob(_ blob_: Mat) throws(OpenCVError) -> [Mat] {
     var _arg_images_ = unsafe lcv_array()
-    return try blob_.withHandle { _arg_blob_ throws(CVError) in
+    return try blob_.withHandle { _arg_blob_ throws(OpenCVError) in
       try unsafe check(lcv_dnn_dnn_imagesFromBlob(_arg_blob_, &_arg_images_))
       return try unsafe Mat.liftArray(_arg_images_)
     }
@@ -518,7 +518,7 @@ extension CV.dnn {
     nms_threshold: Float,
     eta: Float = 1.0,
     top_k: Int = 0
-  ) throws(CVError) -> [Int] {
+  ) throws(OpenCVError) -> [Int] {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_bboxes = try unsafe _arena.lower(bboxes)
@@ -539,7 +539,7 @@ extension CV.dnn {
     nms_threshold: Float,
     eta: Float = 1.0,
     top_k: Int = 0
-  ) throws(CVError) -> [Int] {
+  ) throws(OpenCVError) -> [Int] {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_bboxes = try unsafe _arena.lower(bboxes)
@@ -573,7 +573,7 @@ extension CV.dnn {
     nms_threshold: Float,
     eta: Float = 1.0,
     top_k: Int = 0
-  ) throws(CVError) -> [Int] {
+  ) throws(OpenCVError) -> [Int] {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_bboxes = try unsafe _arena.lower(bboxes)
@@ -611,7 +611,7 @@ extension CV.dnn {
     top_k: Int = 0,
     sigma: Float = 0.5,
     method: CV.dnn.SoftNMSMethod = .gaussian
-  ) throws(CVError) -> (updated_scores: [Float], indices: [Int]) {
+  ) throws(OpenCVError) -> (updated_scores: [Float], indices: [Int]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_bboxes = try unsafe _arena.lower(bboxes)
@@ -636,7 +636,7 @@ extension CV.dnn {
   ///
   /// C++: `cv::dnn::getInferenceEngineBackendType`
   @available(*, deprecated)
-  public static func getInferenceEngineBackendType() throws(CVError) -> String {
+  public static func getInferenceEngineBackendType() throws(OpenCVError) -> String {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_dnn_dnn_getInferenceEngineBackendType(&_result))
     return try unsafe String.lift(_result)
@@ -653,7 +653,7 @@ extension CV.dnn {
   /// C++: `cv::dnn::setInferenceEngineBackendType`
   /// - Returns: previous value of internal backend API
   @available(*, deprecated)
-  public static func setInferenceEngineBackendType(_ newBackendType: String) throws(CVError) -> String {
+  public static func setInferenceEngineBackendType(_ newBackendType: String) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_newBackendType = try unsafe _arena.lower(newBackendType)
@@ -670,7 +670,7 @@ extension CV.dnn {
   /// Inference Engine's Myriad plugin.
   ///
   /// C++: `cv::dnn::resetMyriadDevice`
-  public static func resetMyriadDevice() throws(CVError) {
+  public static func resetMyriadDevice() throws(OpenCVError) {
     try check(lcv_dnn_dnn_resetMyriadDevice())
   }
 }
@@ -681,7 +681,7 @@ extension CV.dnn {
   /// See values of `CV_DNN_INFERENCE_ENGINE_VPU_TYPE_*` macros.
   ///
   /// C++: `cv::dnn::getInferenceEngineVPUType`
-  public static func getInferenceEngineVPUType() throws(CVError) -> String {
+  public static func getInferenceEngineVPUType() throws(OpenCVError) -> String {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_dnn_dnn_getInferenceEngineVPUType(&_result))
     return try unsafe String.lift(_result)
@@ -694,7 +694,7 @@ extension CV.dnn {
   /// Specify OpenVINO plugin: CPU or ARM.
   ///
   /// C++: `cv::dnn::getInferenceEngineCPUType`
-  public static func getInferenceEngineCPUType() throws(CVError) -> String {
+  public static func getInferenceEngineCPUType() throws(OpenCVError) -> String {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_dnn_dnn_getInferenceEngineCPUType(&_result))
     return try unsafe String.lift(_result)
@@ -705,7 +705,7 @@ extension CV.dnn {
   /// Release a HDDL plugin.
   ///
   /// C++: `cv::dnn::releaseHDDLPlugin`
-  public static func releaseHDDLPlugin() throws(CVError) {
+  public static func releaseHDDLPlugin() throws(OpenCVError) {
     try check(lcv_dnn_dnn_releaseHDDLPlugin())
   }
 }
@@ -723,7 +723,7 @@ extension CV.dnn.Image2BlobParams {
   ///   - rBlob: rect in blob coordinates.
   ///   - size: original input image size.
   /// - Returns: rectangle in original image coordinates.
-  public mutating func blobRectToImageRect(_ rBlob: Rect, size: Size) throws(CVError) -> Rect {
+  public mutating func blobRectToImageRect(_ rBlob: Rect, size: Size) throws(OpenCVError) -> Rect {
     var _instance = try self.c
     let _arg_rBlob = try rBlob.c
     let _arg_size = try size.c
@@ -747,7 +747,7 @@ extension CV.dnn.Image2BlobParams {
   ///   - rBlob: rect in blob coordinates.
   ///   - size: original input image size.
   /// - Returns: result rect in image coordinates.
-  public mutating func blobRectsToImageRects(_ rBlob: [Rect], size: Size) throws(CVError) -> [Rect] {
+  public mutating func blobRectsToImageRects(_ rBlob: [Rect], size: Size) throws(OpenCVError) -> [Rect] {
     var _arena = Arena()
     defer { _arena.end() }
     var _instance = try self.c

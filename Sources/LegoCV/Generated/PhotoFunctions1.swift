@@ -19,7 +19,7 @@ extension CV.ccm {
   ///   - src: Input image.
   ///   - gamma: Gamma correction greater than zero.
   /// - Returns: Output image.
-  public static func gammaCorrection(_ src: Mat, gamma: Double) throws(CVError) -> Mat {
+  public static func gammaCorrection(_ src: Mat, gamma: Double) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.gammaCorrection(src, gamma: gamma, into: &_out_dst)
     return _out_dst
@@ -28,9 +28,9 @@ extension CV.ccm {
   /// Applies gamma correction to the input image.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::ccm::gammaCorrection`
-  public static func gammaCorrection(_ src: Mat, gamma: Double, into dst: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func gammaCorrection(_ src: Mat, gamma: Double, into dst: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_photo_ccm_gammaCorrection(_arg_src, _arg_dst, gamma))
       }
     }
@@ -63,7 +63,7 @@ extension CV {
     inpaintMask: Mat,
     inpaintRadius: Double,
     flags: InpaintMethod
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.inpaint(src, inpaintMask: inpaintMask, inpaintRadius: inpaintRadius, flags: flags, into: &_out_dst)
     return _out_dst
@@ -78,11 +78,11 @@ extension CV {
     inpaintRadius: Double,
     flags: InpaintMethod,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_flags = try flags.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try inpaintMask.withHandle { _arg_inpaintMask throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try inpaintMask.withHandle { _arg_inpaintMask throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_photo_inpaint(_arg_src, _arg_inpaintMask, _arg_dst, inpaintRadius, _arg_flags))
         }
       }
@@ -114,7 +114,7 @@ extension CV {
     h: Float = 3,
     templateWindowSize: Int = 7,
     searchWindowSize: Int = 21
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.fastNlMeansDenoising(src, h: h, templateWindowSize: templateWindowSize, searchWindowSize: searchWindowSize, into: &_out_dst)
     return _out_dst
@@ -131,11 +131,11 @@ extension CV {
     templateWindowSize: Int = 7,
     searchWindowSize: Int = 21,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_templateWindowSize = try templateWindowSize.c
     let _arg_searchWindowSize = try searchWindowSize.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_photo_fastNlMeansDenoising(_arg_src, _arg_dst, h, _arg_templateWindowSize, _arg_searchWindowSize))
       }
     }
@@ -168,7 +168,7 @@ extension CV {
     templateWindowSize: Int = 7,
     searchWindowSize: Int = 21,
     normType: NormTypes = .l2
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.fastNlMeansDenoising(src, h: h, templateWindowSize: templateWindowSize, searchWindowSize: searchWindowSize, normType: normType, into: &_out_dst)
     return _out_dst
@@ -186,15 +186,15 @@ extension CV {
     searchWindowSize: Int = 21,
     normType: NormTypes = .l2,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_h = try unsafe _arena.lower(h)
     let _arg_templateWindowSize = try templateWindowSize.c
     let _arg_searchWindowSize = try searchWindowSize.c
     let _arg_normType = try normType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_photo_fastNlMeansDenoising_2(_arg_src, _arg_dst, _arg_h, _arg_templateWindowSize, _arg_searchWindowSize, _arg_normType))
       }
     }
@@ -222,7 +222,7 @@ extension CV {
     hColor: Float = 3,
     templateWindowSize: Int = 7,
     searchWindowSize: Int = 21
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.fastNlMeansDenoisingColored(src, h: h, hColor: hColor, templateWindowSize: templateWindowSize, searchWindowSize: searchWindowSize, into: &_out_dst)
     return _out_dst
@@ -238,11 +238,11 @@ extension CV {
     templateWindowSize: Int = 7,
     searchWindowSize: Int = 21,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_templateWindowSize = try templateWindowSize.c
     let _arg_searchWindowSize = try searchWindowSize.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_photo_fastNlMeansDenoisingColored(_arg_src, _arg_dst, h, hColor, _arg_templateWindowSize, _arg_searchWindowSize))
       }
     }
@@ -272,7 +272,7 @@ extension CV {
     h: Float = 3,
     templateWindowSize: Int = 7,
     searchWindowSize: Int = 21
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.fastNlMeansDenoisingMulti(srcImgs, imgToDenoiseIndex: imgToDenoiseIndex, temporalWindowSize: temporalWindowSize, h: h, templateWindowSize: templateWindowSize, searchWindowSize: searchWindowSize, into: &_out_dst)
     return _out_dst
@@ -292,14 +292,14 @@ extension CV {
     templateWindowSize: Int = 7,
     searchWindowSize: Int = 21,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_imgToDenoiseIndex = try imgToDenoiseIndex.c
     let _arg_temporalWindowSize = try temporalWindowSize.c
     let _arg_templateWindowSize = try templateWindowSize.c
     let _arg_searchWindowSize = try searchWindowSize.c
-    try srcImgs.withHandles { _arg_srcImgs_items, _arg_srcImgs_count throws(CVError) in
+    try srcImgs.withHandles { _arg_srcImgs_items, _arg_srcImgs_count throws(OpenCVError) in
       let _arg_srcImgs = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_srcImgs_items), count: _arg_srcImgs_count)
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_photo_fastNlMeansDenoisingMulti(_arg_srcImgs, _arg_dst, _arg_imgToDenoiseIndex, _arg_temporalWindowSize, h, _arg_templateWindowSize, _arg_searchWindowSize))
       }
     }
@@ -331,7 +331,7 @@ extension CV {
     templateWindowSize: Int = 7,
     searchWindowSize: Int = 21,
     normType: NormTypes = .l2
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.fastNlMeansDenoisingMulti(srcImgs, imgToDenoiseIndex: imgToDenoiseIndex, temporalWindowSize: temporalWindowSize, h: h, templateWindowSize: templateWindowSize, searchWindowSize: searchWindowSize, normType: normType, into: &_out_dst)
     return _out_dst
@@ -352,7 +352,7 @@ extension CV {
     searchWindowSize: Int = 21,
     normType: NormTypes = .l2,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_imgToDenoiseIndex = try imgToDenoiseIndex.c
@@ -361,9 +361,9 @@ extension CV {
     let _arg_templateWindowSize = try templateWindowSize.c
     let _arg_searchWindowSize = try searchWindowSize.c
     let _arg_normType = try normType.c
-    try srcImgs.withHandles { _arg_srcImgs_items, _arg_srcImgs_count throws(CVError) in
+    try srcImgs.withHandles { _arg_srcImgs_items, _arg_srcImgs_count throws(OpenCVError) in
       let _arg_srcImgs = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_srcImgs_items), count: _arg_srcImgs_count)
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_photo_fastNlMeansDenoisingMulti_2(_arg_srcImgs, _arg_dst, _arg_imgToDenoiseIndex, _arg_temporalWindowSize, _arg_h, _arg_templateWindowSize, _arg_searchWindowSize, _arg_normType))
       }
     }
@@ -395,7 +395,7 @@ extension CV {
     hColor: Float = 3,
     templateWindowSize: Int = 7,
     searchWindowSize: Int = 21
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.fastNlMeansDenoisingColoredMulti(srcImgs, imgToDenoiseIndex: imgToDenoiseIndex, temporalWindowSize: temporalWindowSize, h: h, hColor: hColor, templateWindowSize: templateWindowSize, searchWindowSize: searchWindowSize, into: &_out_dst)
     return _out_dst
@@ -413,14 +413,14 @@ extension CV {
     templateWindowSize: Int = 7,
     searchWindowSize: Int = 21,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_imgToDenoiseIndex = try imgToDenoiseIndex.c
     let _arg_temporalWindowSize = try temporalWindowSize.c
     let _arg_templateWindowSize = try templateWindowSize.c
     let _arg_searchWindowSize = try searchWindowSize.c
-    try srcImgs.withHandles { _arg_srcImgs_items, _arg_srcImgs_count throws(CVError) in
+    try srcImgs.withHandles { _arg_srcImgs_items, _arg_srcImgs_count throws(OpenCVError) in
       let _arg_srcImgs = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_srcImgs_items), count: _arg_srcImgs_count)
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_photo_fastNlMeansDenoisingColoredMulti(_arg_srcImgs, _arg_dst, _arg_imgToDenoiseIndex, _arg_temporalWindowSize, h, hColor, _arg_templateWindowSize, _arg_searchWindowSize))
       }
     }
@@ -464,7 +464,7 @@ extension CV {
     _ observations: [Mat],
     lambda: Double = 1.0,
     niters: Int = 30
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.denoise_TVL1(observations, lambda: lambda, niters: niters, into: &_out_result)
     return _out_result
@@ -481,11 +481,11 @@ extension CV {
     lambda: Double = 1.0,
     niters: Int = 30,
     into result: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_niters = try niters.c
-    try observations.withHandles { _arg_observations_items, _arg_observations_count throws(CVError) in
+    try observations.withHandles { _arg_observations_items, _arg_observations_count throws(OpenCVError) in
       let _arg_observations = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_observations_items), count: _arg_observations_count)
-      try result.withOutputHandle { _arg_result throws(CVError) in
+      try result.withOutputHandle { _arg_result throws(OpenCVError) in
         try unsafe check(lcv_photo_denoise_TVL1(_arg_observations, _arg_result, lambda, _arg_niters))
       }
     }
@@ -499,7 +499,7 @@ extension CV {
   ///
   /// - Parameters:
   ///   - gamma: positive value for gamma correction. Gamma value of 1.0 implies no correction, gamma equal to 2.2f is suitable for most displays. Generally gamma \> 1 brightens the image and gamma \< 1 darkens it.
-  public static func createTonemap(gamma: Float = 1.0) throws(CVError) -> Tonemap {
+  public static func createTonemap(gamma: Float = 1.0) throws(OpenCVError) -> Tonemap {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_photo_createTonemap(gamma, &_result))
     return unsafe Tonemap.lift(_result)
@@ -519,7 +519,7 @@ extension CV {
     gamma: Float = 1.0,
     saturation: Float = 1.0,
     bias: Float = 0.85
-  ) throws(CVError) -> TonemapDrago {
+  ) throws(OpenCVError) -> TonemapDrago {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_photo_createTonemapDrago(gamma, saturation, bias, &_result))
     return unsafe TonemapDrago.lift(_result)
@@ -541,7 +541,7 @@ extension CV {
     intensity: Float = 0.0,
     light_adapt: Float = 1.0,
     color_adapt: Float = 0.0
-  ) throws(CVError) -> TonemapReinhard {
+  ) throws(OpenCVError) -> TonemapReinhard {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_photo_createTonemapReinhard(gamma, intensity, light_adapt, color_adapt, &_result))
     return unsafe TonemapReinhard.lift(_result)
@@ -561,7 +561,7 @@ extension CV {
     gamma: Float = 1.0,
     scale: Float = 0.7,
     saturation: Float = 1.0
-  ) throws(CVError) -> TonemapMantiuk {
+  ) throws(OpenCVError) -> TonemapMantiuk {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_photo_createTonemapMantiuk(gamma, scale, saturation, &_result))
     return unsafe TonemapMantiuk.lift(_result)
@@ -581,7 +581,7 @@ extension CV {
     max_bits: Int = 6,
     exclude_range: Int = 4,
     cut: Bool = true
-  ) throws(CVError) -> AlignMTB {
+  ) throws(OpenCVError) -> AlignMTB {
     let _arg_max_bits = try max_bits.c
     let _arg_exclude_range = try exclude_range.c
     var _result = unsafe OpaquePointer?.none
@@ -603,7 +603,7 @@ extension CV {
     samples: Int = 70,
     lambda: Float = 10.0,
     random: Bool = false
-  ) throws(CVError) -> CalibrateDebevec {
+  ) throws(OpenCVError) -> CalibrateDebevec {
     let _arg_samples = try samples.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_photo_createCalibrateDebevec(_arg_samples, lambda, random, &_result))
@@ -622,7 +622,7 @@ extension CV {
   public static func createCalibrateRobertson(
     max_iter: Int = 30,
     threshold: Float = 0.01
-  ) throws(CVError) -> CalibrateRobertson {
+  ) throws(OpenCVError) -> CalibrateRobertson {
     let _arg_max_iter = try max_iter.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_photo_createCalibrateRobertson(_arg_max_iter, threshold, &_result))
@@ -634,7 +634,7 @@ extension CV {
   /// Creates MergeDebevec object
   ///
   /// C++: `cv::createMergeDebevec`
-  public static func createMergeDebevec() throws(CVError) -> MergeDebevec {
+  public static func createMergeDebevec() throws(OpenCVError) -> MergeDebevec {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_photo_createMergeDebevec(&_result))
     return unsafe MergeDebevec.lift(_result)
@@ -654,7 +654,7 @@ extension CV {
     contrast_weight: Float = 1.0,
     saturation_weight: Float = 1.0,
     exposure_weight: Float = 0.0
-  ) throws(CVError) -> MergeMertens {
+  ) throws(OpenCVError) -> MergeMertens {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_photo_createMergeMertens(contrast_weight, saturation_weight, exposure_weight, &_result))
     return unsafe MergeMertens.lift(_result)
@@ -665,7 +665,7 @@ extension CV {
   /// Creates MergeRobertson object
   ///
   /// C++: `cv::createMergeRobertson`
-  public static func createMergeRobertson() throws(CVError) -> MergeRobertson {
+  public static func createMergeRobertson() throws(OpenCVError) -> MergeRobertson {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_photo_createMergeRobertson(&_result))
     return unsafe MergeRobertson.lift(_result)
@@ -683,7 +683,7 @@ extension CV {
   /// - Parameters:
   ///   - src: Input 8-bit 3-channel image.
   /// - Returns: `grayscale`: Output 8-bit 1-channel image. `color_boost`: Output 8-bit 3-channel image.
-  public static func decolor(_ src: Mat) throws(CVError) -> (grayscale: Mat, color_boost: Mat) {
+  public static func decolor(_ src: Mat) throws(OpenCVError) -> (grayscale: Mat, color_boost: Mat) {
     var _out_grayscale = Mat()
     var _out_color_boost = Mat()
     try Self.decolor(src, into: &_out_grayscale, color_boost: &_out_color_boost)
@@ -694,10 +694,10 @@ extension CV {
   /// black-and-white photograph rendering, and in many single channel image processing applications (CL12) .
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::decolor`
-  public static func decolor(_ src: Mat, into grayscale: inout Mat, color_boost: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try grayscale.withOutputHandle { _arg_grayscale throws(CVError) in
-        try color_boost.withOutputHandle { _arg_color_boost throws(CVError) in
+  public static func decolor(_ src: Mat, into grayscale: inout Mat, color_boost: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try grayscale.withOutputHandle { _arg_grayscale throws(OpenCVError) in
+        try color_boost.withOutputHandle { _arg_color_boost throws(OpenCVError) in
           try unsafe check(lcv_photo_decolor(_arg_src, _arg_grayscale, _arg_color_boost))
         }
       }
@@ -726,7 +726,7 @@ extension CV {
     mask: Mat,
     p: Point,
     flags: SeamlessCloneFlags
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_blend = Mat()
     try Self.seamlessClone(src, dst: dst, mask: mask, p: p, flags: flags, into: &_out_blend)
     return _out_blend
@@ -745,13 +745,13 @@ extension CV {
     p: Point,
     flags: SeamlessCloneFlags,
     into blend: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_p = try p.c
     let _arg_flags = try flags.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withHandle { _arg_dst throws(CVError) in
-        try mask.withHandle { _arg_mask throws(CVError) in
-          try blend.withOutputHandle { _arg_blend throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withHandle { _arg_dst throws(OpenCVError) in
+        try mask.withHandle { _arg_mask throws(OpenCVError) in
+          try blend.withOutputHandle { _arg_blend throws(OpenCVError) in
             try unsafe check(lcv_photo_seamlessClone(_arg_src, _arg_dst, _arg_mask, _arg_p, _arg_blend, _arg_flags))
           }
         }
@@ -781,7 +781,7 @@ extension CV {
     red_mul: Float = 1.0,
     green_mul: Float = 1.0,
     blue_mul: Float = 1.0
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.colorChange(src, mask: mask, red_mul: red_mul, green_mul: green_mul, blue_mul: blue_mul, into: &_out_dst)
     return _out_dst
@@ -798,10 +798,10 @@ extension CV {
     green_mul: Float = 1.0,
     blue_mul: Float = 1.0,
     into dst: inout Mat
-  ) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+  ) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_photo_colorChange(_arg_src, _arg_mask, _arg_dst, red_mul, green_mul, blue_mul))
         }
       }
@@ -828,7 +828,7 @@ extension CV {
     mask: Mat,
     alpha: Float = 0.2,
     beta: Float = 0.4
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.illuminationChange(src, mask: mask, alpha: alpha, beta: beta, into: &_out_dst)
     return _out_dst
@@ -844,10 +844,10 @@ extension CV {
     alpha: Float = 0.2,
     beta: Float = 0.4,
     into dst: inout Mat
-  ) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+  ) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_photo_illuminationChange(_arg_src, _arg_mask, _arg_dst, alpha, beta))
         }
       }
@@ -879,7 +879,7 @@ extension CV {
     low_threshold: Float = 30,
     high_threshold: Float = 45,
     kernel_size: Int = 3
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.textureFlattening(src, mask: mask, low_threshold: low_threshold, high_threshold: high_threshold, kernel_size: kernel_size, into: &_out_dst)
     return _out_dst
@@ -896,11 +896,11 @@ extension CV {
     high_threshold: Float = 45,
     kernel_size: Int = 3,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_kernel_size = try kernel_size.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_photo_textureFlattening(_arg_src, _arg_mask, _arg_dst, low_threshold, high_threshold, _arg_kernel_size))
         }
       }

@@ -27,7 +27,7 @@ public struct UsacParams: Sendable, Hashable {
   public var final_polisher_iterations: Int
 
   /// C++: `cv::UsacParams::UsacParams`
-  public init() throws(CVError) {
+  public init() throws(OpenCVError) {
     var _result = lcv_geometry_UsacParams()
     try unsafe check(lcv_geometry_UsacParams_new(&_result))
     self = UsacParams.lift(_result)
@@ -35,10 +35,10 @@ public struct UsacParams: Sendable, Hashable {
 }
 
 extension UsacParams: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_geometry_UsacParams { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_geometry_UsacParams { try c }
 
   var c: lcv_geometry_UsacParams {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_geometry_UsacParams()
       value.confidence = confidence
       value.isParallel = isParallel
@@ -94,10 +94,10 @@ public struct MSTEdge: Sendable, Hashable {
 }
 
 extension MSTEdge: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_geometry_MSTEdge { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_geometry_MSTEdge { try c }
 
   var c: lcv_geometry_MSTEdge {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_geometry_MSTEdge()
       value.source = try source.c
       value.target = try target.c

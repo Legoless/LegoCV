@@ -23,7 +23,7 @@ public struct VideoDeviceInfo: Sendable, Hashable {
   public var backend: VideoCaptureAPIs
 
   /// C++: `cv::VideoDeviceInfo::VideoDeviceInfo`
-  public init() throws(CVError) {
+  public init() throws(OpenCVError) {
     var _result = unsafe lcv_videoio_VideoDeviceInfo()
     try unsafe check(lcv_videoio_VideoDeviceInfo_new(&_result))
     self = try unsafe VideoDeviceInfo.lift(_result)
@@ -31,7 +31,7 @@ public struct VideoDeviceInfo: Sendable, Hashable {
 }
 
 extension VideoDeviceInfo: @unsafe Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_videoio_VideoDeviceInfo {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_videoio_VideoDeviceInfo {
     var value = unsafe lcv_videoio_VideoDeviceInfo()
     unsafe value.cam_idx = try cam_idx.c
     unsafe value.cam_name = try unsafe arena.lower(cam_name)
@@ -39,9 +39,9 @@ extension VideoDeviceInfo: @unsafe Bridged {
     return unsafe value
   }
 
-  static func lift(_ value: lcv_videoio_VideoDeviceInfo) throws(CVError) -> Self { try unsafe Self(lifting: value) }
+  static func lift(_ value: lcv_videoio_VideoDeviceInfo) throws(OpenCVError) -> Self { try unsafe Self(lifting: value) }
 
-  private init(lifting value: lcv_videoio_VideoDeviceInfo) throws(CVError) {
+  private init(lifting value: lcv_videoio_VideoDeviceInfo) throws(OpenCVError) {
     self.cam_idx = unsafe Int(value.cam_idx)
     self.cam_name = try unsafe String.lift(value.cam_name)
     self.backend = unsafe VideoCaptureAPIs(rawValue: Int(value.backend))

@@ -38,7 +38,7 @@ extension CV {
   ///
   /// - Parameters:
   ///   - val: A function argument.
-  public static func cubeRoot(_ val: Float) throws(CVError) -> Float {
+  public static func cubeRoot(_ val: Float) throws(OpenCVError) -> Float {
     var _result = Float()
     try unsafe check(lcv_core_cubeRoot(val, &_result))
     return _result
@@ -56,7 +56,7 @@ extension CV {
   /// - Parameters:
   ///   - y: y-coordinate of the vector.
   ///   - x: x-coordinate of the vector.
-  public static func fastAtan2(_ y: Float, x: Float) throws(CVError) -> Float {
+  public static func fastAtan2(_ y: Float, x: Float) throws(OpenCVError) -> Float {
     var _result = Float()
     try unsafe check(lcv_core_fastAtan2(y, x, &_result))
     return _result
@@ -99,7 +99,7 @@ extension CV {
     _ Func: Mat,
     Constr: Mat,
     constr_eps: Double
-  ) throws(CVError) -> (result: SolveLPResult, z: Mat) {
+  ) throws(OpenCVError) -> (result: SolveLPResult, z: Mat) {
     var _out_z = Mat()
     let _other = try Self.solveLP(Func, Constr: Constr, constr_eps: constr_eps, into: &_out_z)
     return (result: _other, z: _out_z)
@@ -113,11 +113,11 @@ extension CV {
     Constr: Mat,
     constr_eps: Double,
     into z: inout Mat
-  ) throws(CVError) -> SolveLPResult {
+  ) throws(OpenCVError) -> SolveLPResult {
     var _result = Int32()
-    return try Func.withHandle { _arg_Func throws(CVError) in
-      return try Constr.withHandle { _arg_Constr throws(CVError) in
-        return try z.withOutputHandle { _arg_z throws(CVError) in
+    return try Func.withHandle { _arg_Func throws(OpenCVError) in
+      return try Constr.withHandle { _arg_Constr throws(OpenCVError) in
+        return try z.withOutputHandle { _arg_z throws(OpenCVError) in
           try unsafe check(lcv_core_solveLP(_arg_Func, _arg_Constr, _arg_z, constr_eps, &_result))
           return SolveLPResult(rawValue: Int(_result))
         }
@@ -128,7 +128,7 @@ extension CV {
 
 extension CV {
   /// C++: `cv::solveLP`
-  public static func solveLP(_ Func: Mat, Constr: Mat) throws(CVError) -> (result: SolveLPResult, z: Mat) {
+  public static func solveLP(_ Func: Mat, Constr: Mat) throws(OpenCVError) -> (result: SolveLPResult, z: Mat) {
     var _out_z = Mat()
     let _other = try Self.solveLP(Func, Constr: Constr, into: &_out_z)
     return (result: _other, z: _out_z)
@@ -136,11 +136,11 @@ extension CV {
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::solveLP`
-  public static func solveLP(_ Func: Mat, Constr: Mat, into z: inout Mat) throws(CVError) -> SolveLPResult {
+  public static func solveLP(_ Func: Mat, Constr: Mat, into z: inout Mat) throws(OpenCVError) -> SolveLPResult {
     var _result = Int32()
-    return try Func.withHandle { _arg_Func throws(CVError) in
-      return try Constr.withHandle { _arg_Constr throws(CVError) in
-        return try z.withOutputHandle { _arg_z throws(CVError) in
+    return try Func.withHandle { _arg_Func throws(OpenCVError) in
+      return try Constr.withHandle { _arg_Constr throws(OpenCVError) in
+        return try z.withOutputHandle { _arg_z throws(OpenCVError) in
           try unsafe check(lcv_core_solveLP_2(_arg_Func, _arg_Constr, _arg_z, &_result))
           return SolveLPResult(rawValue: Int(_result))
         }
@@ -186,10 +186,10 @@ extension CV {
   public static func linearAssignment(
     _ cost: Mat,
     costThreshold: Double = Double.greatestFiniteMagnitude
-  ) throws(CVError) -> (result: Double, assignment: [Int]) {
+  ) throws(OpenCVError) -> (result: Double, assignment: [Int]) {
     var _arg_assignment = unsafe lcv_array()
     var _result = Double()
-    return try cost.withHandle { _arg_cost throws(CVError) in
+    return try cost.withHandle { _arg_cost throws(OpenCVError) in
       try unsafe check(lcv_core_linearAssignment(_arg_cost, &_arg_assignment, costThreshold, &_result))
       return (result: _result, assignment: try unsafe [Int].lift(_arg_assignment))
     }
@@ -207,7 +207,7 @@ extension CV {
   ///   - a: First rectangle
   ///   - b: Second rectangle
   /// - Returns: the area of the intersection
-  public static func rectangleIntersectionArea(_ a: Rect2d, b: Rect2d) throws(CVError) -> Double {
+  public static func rectangleIntersectionArea(_ a: Rect2d, b: Rect2d) throws(OpenCVError) -> Double {
     let _arg_a = try a.c
     let _arg_b = try b.c
     var _result = Double()
@@ -239,7 +239,7 @@ extension CV {
   ///
   /// - Parameters:
   ///   - nthreads: Number of threads used by OpenCV.
-  public static func setNumThreads(_ nthreads: Int) throws(CVError) {
+  public static func setNumThreads(_ nthreads: Int) throws(OpenCVError) {
     let _arg_nthreads = try nthreads.c
     try check(lcv_core_setNumThreads(_arg_nthreads))
   }
@@ -264,7 +264,7 @@ extension CV {
   /// See also: setNumThreads, getThreadNum
   ///
   /// C++: `cv::getNumThreads`
-  public static func getNumThreads() throws(CVError) -> Int {
+  public static func getNumThreads() throws(OpenCVError) -> Int {
     var _result = Int32()
     try unsafe check(lcv_core_getNumThreads(&_result))
     return Int(_result)
@@ -289,7 +289,7 @@ extension CV {
   ///
   /// C++: `cv::getThreadNum`
   @available(*, deprecated)
-  public static func getThreadNum() throws(CVError) -> Int {
+  public static func getThreadNum() throws(OpenCVError) -> Int {
     var _result = Int32()
     try unsafe check(lcv_core_getThreadNum(&_result))
     return Int(_result)
@@ -304,7 +304,7 @@ extension CV {
   /// architecture.
   ///
   /// C++: `cv::getBuildInformation`
-  public static func getBuildInformation() throws(CVError) -> String {
+  public static func getBuildInformation() throws(OpenCVError) -> String {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_getBuildInformation(&_result))
     return try unsafe String.lift(_result)
@@ -319,7 +319,7 @@ extension CV {
   /// See also: getMajorVersion, getMinorVersion, getRevisionVersion
   ///
   /// C++: `cv::getVersionString`
-  public static func getVersionString() throws(CVError) -> String {
+  public static func getVersionString() throws(OpenCVError) -> String {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_getVersionString(&_result))
     return try unsafe String.lift(_result)
@@ -330,7 +330,7 @@ extension CV {
   /// Returns major library version
   ///
   /// C++: `cv::getVersionMajor`
-  public static func getVersionMajor() throws(CVError) -> Int {
+  public static func getVersionMajor() throws(OpenCVError) -> Int {
     var _result = Int32()
     try unsafe check(lcv_core_getVersionMajor(&_result))
     return Int(_result)
@@ -341,7 +341,7 @@ extension CV {
   /// Returns minor library version
   ///
   /// C++: `cv::getVersionMinor`
-  public static func getVersionMinor() throws(CVError) -> Int {
+  public static func getVersionMinor() throws(OpenCVError) -> Int {
     var _result = Int32()
     try unsafe check(lcv_core_getVersionMinor(&_result))
     return Int(_result)
@@ -352,7 +352,7 @@ extension CV {
   /// Returns revision field of the library version
   ///
   /// C++: `cv::getVersionRevision`
-  public static func getVersionRevision() throws(CVError) -> Int {
+  public static func getVersionRevision() throws(OpenCVError) -> Int {
     var _result = Int32()
     try unsafe check(lcv_core_getVersionRevision(&_result))
     return Int(_result)
@@ -369,7 +369,7 @@ extension CV {
   /// See also: getTickFrequency, TickMeter
   ///
   /// C++: `cv::getTickCount`
-  public static func getTickCount() throws(CVError) -> Int64 {
+  public static func getTickCount() throws(OpenCVError) -> Int64 {
     var _result = Int64()
     try unsafe check(lcv_core_getTickCount(&_result))
     return _result
@@ -390,7 +390,7 @@ extension CV {
   /// See also: getTickCount, TickMeter
   ///
   /// C++: `cv::getTickFrequency`
-  public static func getTickFrequency() throws(CVError) -> Double {
+  public static func getTickFrequency() throws(OpenCVError) -> Double {
     var _result = Double()
     try unsafe check(lcv_core_getTickFrequency(&_result))
     return _result
@@ -411,7 +411,7 @@ extension CV {
   /// execution time.
   ///
   /// C++: `cv::getCPUTickCount`
-  public static func getCPUTickCount() throws(CVError) -> Int64 {
+  public static func getCPUTickCount() throws(OpenCVError) -> Int64 {
     var _result = Int64()
     try unsafe check(lcv_core_getCPUTickCount(&_result))
     return _result
@@ -430,7 +430,7 @@ extension CV {
   ///
   /// - Parameters:
   ///   - feature: The feature of interest, one of cv::CpuFeatures
-  public static func checkHardwareSupport(_ feature: Int) throws(CVError) -> Bool {
+  public static func checkHardwareSupport(_ feature: Int) throws(OpenCVError) -> Bool {
     let _arg_feature = try feature.c
     var _result = Bool()
     try unsafe check(lcv_core_checkHardwareSupport(_arg_feature, &_result))
@@ -444,7 +444,7 @@ extension CV {
   /// Returns empty string if feature is not defined
   ///
   /// C++: `cv::getHardwareFeatureName`
-  public static func getHardwareFeatureName(_ feature: Int) throws(CVError) -> String {
+  public static func getHardwareFeatureName(_ feature: Int) throws(OpenCVError) -> String {
     let _arg_feature = try feature.c
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_getHardwareFeatureName(_arg_feature, &_result))
@@ -464,7 +464,7 @@ extension CV {
   /// Example: `SSE SSE2 SSE3 *SSE4.1 *SSE4.2 *FP16 *AVX *AVX2 *AVX512-SKX?`
   ///
   /// C++: `cv::getCPUFeaturesLine`
-  public static func getCPUFeaturesLine() throws(CVError) -> String {
+  public static func getCPUFeaturesLine() throws(OpenCVError) -> String {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_getCPUFeaturesLine(&_result))
     return try unsafe String.lift(_result)
@@ -475,7 +475,7 @@ extension CV {
   /// Returns the number of logical CPUs available for the process.
   ///
   /// C++: `cv::getNumberOfCPUs`
-  public static func getNumberOfCPUs() throws(CVError) -> Int {
+  public static func getNumberOfCPUs() throws(OpenCVError) -> Int {
     var _result = Int32()
     try unsafe check(lcv_core_getNumberOfCPUs(&_result))
     return Int(_result)
@@ -484,7 +484,7 @@ extension CV {
 
 extension CV {
   /// C++: `cv::getDefaultAlgorithmHint`
-  public static func getDefaultAlgorithmHint() throws(CVError) -> AlgorithmHint {
+  public static func getDefaultAlgorithmHint() throws(OpenCVError) -> AlgorithmHint {
     var _result = Int32()
     try unsafe check(lcv_core_getDefaultAlgorithmHint(&_result))
     return AlgorithmHint(rawValue: Int(_result))
@@ -507,7 +507,7 @@ extension CV {
   ///
   /// - Parameters:
   ///   - onoff: The boolean flag specifying whether the optimized code should be used (onoff=true) or not (onoff=false).
-  public static func setUseOptimized(_ onoff: Bool) throws(CVError) {
+  public static func setUseOptimized(_ onoff: Bool) throws(OpenCVError) {
     try check(lcv_core_setUseOptimized(onoff))
   }
 }
@@ -518,7 +518,7 @@ extension CV {
   /// The function returns true if the optimized code is enabled. Otherwise, it returns false.
   ///
   /// C++: `cv::useOptimized`
-  public static func useOptimized() throws(CVError) -> Bool {
+  public static func useOptimized() throws(OpenCVError) -> Bool {
     var _result = Bool()
     try unsafe check(lcv_core_useOptimized(&_result))
     return _result
@@ -549,7 +549,7 @@ extension CV {
   ///   - p: 0-based coordinate of the extrapolated pixel along one of the axes, likely \<0 or \>= len
   ///   - len: Length of the array along the corresponding axis.
   ///   - borderType: Border type, one of the `BorderTypes`, except for `BORDER_TRANSPARENT` and `BORDER_ISOLATED`. When borderType==`BORDER_CONSTANT`, the function always returns -1, regardless of p and len.
-  public static func borderInterpolate(_ p: Int, len: Int, borderType: BorderTypes) throws(CVError) -> Int {
+  public static func borderInterpolate(_ p: Int, len: Int, borderType: BorderTypes) throws(OpenCVError) -> Int {
     let _arg_p = try p.c
     let _arg_len = try len.c
     let _arg_borderType = try borderType.c
@@ -611,7 +611,7 @@ extension CV {
     right: Int,
     borderType: BorderTypes,
     value: Scalar = Scalar()
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.copyMakeBorder(src, top: top, bottom: bottom, left: left, right: right, borderType: borderType, value: value, into: &_out_dst)
     return _out_dst
@@ -629,15 +629,15 @@ extension CV {
     borderType: BorderTypes,
     value: Scalar = Scalar(),
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_top = try top.c
     let _arg_bottom = try bottom.c
     let _arg_left = try left.c
     let _arg_right = try right.c
     let _arg_borderType = try borderType.c
     let _arg_value = try value.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_copyMakeBorder(_arg_src, _arg_dst, _arg_top, _arg_bottom, _arg_left, _arg_right, _arg_borderType, _arg_value))
       }
     }
@@ -698,7 +698,12 @@ extension CV {
   ///   - mask: optional operation mask - CV_8U, CV_8S or CV_Bool single channel array, that specifies elements of the output array to be changed.
   ///   - dtype: optional depth of the output array (see the discussion below).
   /// - Returns: output array that has the same size and number of channels as the input array(s); the depth is defined by dtype or src1/src2.
-  public static func add(_ src1: Mat, _ src2: Mat, mask: Mat? = nil, dtype: Mat.Depth? = nil) throws(CVError) -> Mat {
+  public static func add(
+    _ src1: Mat,
+    _ src2: Mat,
+    mask: Mat? = nil,
+    dtype: Mat.Depth? = nil
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.add(src1, src2, mask: mask, dtype: dtype, into: &_out_dst)
     return _out_dst
@@ -713,12 +718,12 @@ extension CV {
     mask: Mat? = nil,
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_dtype = dtype.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try src2.withHandle { _arg_src2 throws(CVError) in
-        try mask.withHandle { _arg_mask throws(CVError) in
-          try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try mask.withHandle { _arg_mask throws(OpenCVError) in
+          try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_core_add(_arg_src1, _arg_src2, _arg_dst, _arg_mask, _arg_dtype))
           }
         }
@@ -735,7 +740,7 @@ extension CV {
     _ src2: Scalar,
     mask: Mat? = nil,
     dtype: Mat.Depth? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.add(src1, src2, mask: mask, dtype: dtype, into: &_out_dst)
     return _out_dst
@@ -750,12 +755,12 @@ extension CV {
     mask: Mat? = nil,
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_src2 = try src2.c
     let _arg_dtype = dtype.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_add_2(_arg_src1, _arg_src2, _arg_dst, _arg_mask, _arg_dtype))
         }
       }
@@ -771,7 +776,7 @@ extension CV {
     _ src2: Mat,
     mask: Mat? = nil,
     dtype: Mat.Depth? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.add(src1, src2, mask: mask, dtype: dtype, into: &_out_dst)
     return _out_dst
@@ -786,12 +791,12 @@ extension CV {
     mask: Mat? = nil,
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_src1 = try src1.c
     let _arg_dtype = dtype.c
-    try src2.withHandle { _arg_src2 throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src2.withHandle { _arg_src2 throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_add_3(_arg_src1, _arg_src2, _arg_dst, _arg_mask, _arg_dtype))
         }
       }
@@ -863,7 +868,7 @@ extension CV {
     _ src2: Mat,
     mask: Mat? = nil,
     dtype: Mat.Depth? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.subtract(src1, src2, mask: mask, dtype: dtype, into: &_out_dst)
     return _out_dst
@@ -878,12 +883,12 @@ extension CV {
     mask: Mat? = nil,
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_dtype = dtype.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try src2.withHandle { _arg_src2 throws(CVError) in
-        try mask.withHandle { _arg_mask throws(CVError) in
-          try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try mask.withHandle { _arg_mask throws(OpenCVError) in
+          try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_core_subtract(_arg_src1, _arg_src2, _arg_dst, _arg_mask, _arg_dtype))
           }
         }
@@ -900,7 +905,7 @@ extension CV {
     _ src2: Scalar,
     mask: Mat? = nil,
     dtype: Mat.Depth? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.subtract(src1, src2, mask: mask, dtype: dtype, into: &_out_dst)
     return _out_dst
@@ -915,12 +920,12 @@ extension CV {
     mask: Mat? = nil,
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_src2 = try src2.c
     let _arg_dtype = dtype.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_subtract_2(_arg_src1, _arg_src2, _arg_dst, _arg_mask, _arg_dtype))
         }
       }

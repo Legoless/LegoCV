@@ -88,9 +88,9 @@ import Testing
     expectError(code: Code.outOfRange, containing: "32-bit") { _ = try m.gaussianBlurred(kernel: (.min, 1), sigmaX: 1) }
     expectError(code: Code.outOfRange, containing: "32-bit") { _ = try m.canny(low: 1, high: 2, aperture: 1 << 32) }
     expectError(code: Code.outOfRange, containing: "32-bit") { _ = try m.orb(maxFeatures: 1 << 40) }
-    #expect(throws: CVError.self) { try m.resized(width: -1, height: 5) }
-    #expect(throws: CVError.self) { try m.canny(low: 1, high: 2, aperture: 4) }
-    #expect(throws: CVError.self) { try m.converted(.bgrToGray) }
+    #expect(throws: OpenCVError.self) { try m.resized(width: -1, height: 5) }
+    #expect(throws: OpenCVError.self) { try m.canny(low: 1, high: 2, aperture: 4) }
+    #expect(throws: OpenCVError.self) { try m.converted(.bgrToGray) }
   }
 
   @Test func destinationIsReused() throws {
@@ -161,9 +161,31 @@ import Testing
 
   @Test func failedOperationLeavesAValidDestination() throws {
     var destination = try counting(rows: 4, cols: 4)
-    #expect(throws: CVError.self) { try Mat().convert(.bgrToGray, into: &destination) }
+    #expect(throws: OpenCVError.self) { try Mat().convert(.bgrToGray, into: &destination) }
     try fixture("input/scene").convert(.bgrToRGB, into: &destination)
     try expect(destination, matches: "imgproc/cvtColor-bgr2rgb")
+  }
+
+  @Test func aFailedAllocationLeavesAValidDestination() throws {
+    let source = try counting(rows: 4, cols: 4)
+    var destination = try counting(rows: 2, cols: 2)
+    expectAllocationFailure {
+      try source.gaussianBlur(kernel: (3, 3), sigmaX: 1, into: &destination)
+    }
+    // A nonempty shape without pixels would make OpenCV read a null pointer on copy.
+    try #require(destination.shape == [])
+    #expect(try destination.copy().isEmpty)
+    try source.gaussianBlur(kernel: (3, 3), sigmaX: 1, into: &destination)
+    #expect(destination.shape == source.shape)
+  }
+
+  @Test func aFailedAllocationLeavesASharedDestinationUnchanged() throws {
+    let source = try counting(rows: 4, cols: 4)
+    let original = try counting(rows: 2, cols: 2)
+    var destination = original
+    expectAllocationFailure { try source.resize(width: 8, height: 8, into: &destination) }
+    #expect(destination.shape == [2, 2] && address(destination) == address(original))
+    #expect(try destination.copy().elements() == [0, 1, 2, 3] as [UInt8])
   }
 }
 

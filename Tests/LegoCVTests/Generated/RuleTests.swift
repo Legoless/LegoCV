@@ -21,8 +21,8 @@ import Testing
     let match = try #require(FlannBasedMatcher().match(Mat(rows: 1, cols: 2, elements: [Float(3), 5]),
                                                        trainDescriptors: training).first)
     try expectNumbers([Double(match.trainIdx), Double(match.distance)], "flannMatch")
-    #expect(throws: CVError.self) { try DISK.create("") }
-    #expect(throws: CVError.self) { try XFeat.create([UInt8]()) }
+    #expect(throws: OpenCVError.self) { try DISK.create("") }
+    #expect(throws: OpenCVError.self) { try XFeat.create([UInt8]()) }
   }
 
   @Test func outputsThatTheHeadersDoNotMark() throws {

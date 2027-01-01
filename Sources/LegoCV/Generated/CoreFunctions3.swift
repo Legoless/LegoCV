@@ -44,7 +44,7 @@ extension CV {
     mask: Mat? = nil,
     update: Int = 0,
     crosscheck: Bool = false
-  ) throws(CVError) -> (dist: Mat, nidx: Mat) {
+  ) throws(OpenCVError) -> (dist: Mat, nidx: Mat) {
     var _out_dist = Mat()
     var _out_nidx = Mat()
     try Self.batchDistance(src1, src2, dtype: dtype, normType: normType, K: K, mask: mask, update: update, crosscheck: crosscheck, into: &_out_dist, nidx: &_out_nidx)
@@ -65,16 +65,16 @@ extension CV {
     crosscheck: Bool = false,
     into dist: inout Mat,
     nidx: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_dtype = dtype.c
     let _arg_normType = try normType.c
     let _arg_K = try K.c
     let _arg_update = try update.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try src2.withHandle { _arg_src2 throws(CVError) in
-        try mask.withHandle { _arg_mask throws(CVError) in
-          try dist.withOutputHandle { _arg_dist throws(CVError) in
-            try nidx.withOutputHandle { _arg_nidx throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try mask.withHandle { _arg_mask throws(OpenCVError) in
+          try dist.withOutputHandle { _arg_dist throws(OpenCVError) in
+            try nidx.withOutputHandle { _arg_nidx throws(OpenCVError) in
               try unsafe check(lcv_core_batchDistance(_arg_src1, _arg_src2, _arg_dist, _arg_dtype, _arg_nidx, _arg_normType, _arg_K, _arg_mask, _arg_update, crosscheck))
             }
           }
@@ -160,7 +160,7 @@ extension CV {
     norm_type: NormTypes = .l2,
     dtype: Mat.Depth? = nil,
     mask: Mat? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.normalize(src, alpha: alpha, beta: beta, norm_type: norm_type, dtype: dtype, mask: mask, into: &_out_dst)
     return _out_dst
@@ -177,12 +177,12 @@ extension CV {
     dtype: Mat.Depth? = nil,
     mask: Mat? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_norm_type = try norm_type.c
     let _arg_dtype = dtype.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_normalize(_arg_src, _arg_dst, alpha, beta, _arg_norm_type, _arg_dtype, _arg_mask))
         }
       }
@@ -220,13 +220,13 @@ extension CV {
   public static func minMaxLoc(
     _ src: Mat,
     mask: Mat? = nil
-  ) throws(CVError) -> (minVal: Double, maxVal: Double, minLoc: Point, maxLoc: Point) {
+  ) throws(OpenCVError) -> (minVal: Double, maxVal: Double, minLoc: Point, maxLoc: Point) {
     var _arg_minVal = Double()
     var _arg_maxVal = Double()
     var _arg_minLoc = lcv_core_Point()
     var _arg_maxLoc = lcv_core_Point()
-    return try src.withHandle { _arg_src throws(CVError) in
-      return try mask.withHandle { _arg_mask throws(CVError) in
+    return try src.withHandle { _arg_src throws(OpenCVError) in
+      return try mask.withHandle { _arg_mask throws(OpenCVError) in
         try unsafe check(lcv_core_minMaxLoc(_arg_src, &_arg_minVal, &_arg_maxVal, &_arg_minLoc, &_arg_maxLoc, _arg_mask))
         return (minVal: _arg_minVal, maxVal: _arg_maxVal, minLoc: Point.lift(_arg_minLoc), maxLoc: Point.lift(_arg_maxLoc))
       }
@@ -251,7 +251,7 @@ extension CV {
   ///   - axis: axis to reduce along.
   ///   - lastIndex: whether to get the index of first or last occurrence of min.
   /// - Returns: output array of type CV_32SC1 with the same dimensionality as src, except for axis being reduced - it should be set to 1.
-  public static func reduceArgMin(_ src: Mat, axis: Int, lastIndex: Bool = false) throws(CVError) -> Mat {
+  public static func reduceArgMin(_ src: Mat, axis: Int, lastIndex: Bool = false) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.reduceArgMin(src, axis: axis, lastIndex: lastIndex, into: &_out_dst)
     return _out_dst
@@ -265,10 +265,10 @@ extension CV {
     axis: Int,
     lastIndex: Bool = false,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_axis = try axis.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_reduceArgMin(_arg_src, _arg_dst, _arg_axis, lastIndex))
       }
     }
@@ -292,7 +292,7 @@ extension CV {
   ///   - axis: axis to reduce along.
   ///   - lastIndex: whether to get the index of first or last occurrence of max.
   /// - Returns: output array of type CV_32SC1 with the same dimensionality as src, except for axis being reduced - it should be set to 1.
-  public static func reduceArgMax(_ src: Mat, axis: Int, lastIndex: Bool = false) throws(CVError) -> Mat {
+  public static func reduceArgMax(_ src: Mat, axis: Int, lastIndex: Bool = false) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.reduceArgMax(src, axis: axis, lastIndex: lastIndex, into: &_out_dst)
     return _out_dst
@@ -306,10 +306,10 @@ extension CV {
     axis: Int,
     lastIndex: Bool = false,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_axis = try axis.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_reduceArgMax(_arg_src, _arg_dst, _arg_axis, lastIndex))
       }
     }
@@ -345,7 +345,7 @@ extension CV {
     dim: Int,
     rtype: ReduceTypes,
     dtype: Mat.Depth? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.reduce(src, dim: dim, rtype: rtype, dtype: dtype, into: &_out_dst)
     return _out_dst
@@ -360,12 +360,12 @@ extension CV {
     rtype: ReduceTypes,
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_dim = try dim.c
     let _arg_rtype = try rtype.c
     let _arg_dtype = dtype.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_reduce(_arg_src, _arg_dst, _arg_dim, _arg_rtype, _arg_dtype))
       }
     }
@@ -396,7 +396,7 @@ extension CV {
   ///   - src: input array.
   ///   - params: the reduction operation and the axes to reduce over, see cv::ReduceParams.
   /// - Returns: output array. With ReduceParams::keepdims, it has the shape of src with the reduced axes set to 1; otherwise the reduced axes are removed (reducing all the axes then gives a 0-dimensional array).
-  public static func reduce(_ src: Mat, params: ReduceParams) throws(CVError) -> Mat {
+  public static func reduce(_ src: Mat, params: ReduceParams) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.reduce(src, params: params, into: &_out_dst)
     return _out_dst
@@ -405,12 +405,12 @@ extension CV {
   /// Reduces an n-dimensional array over the given axes.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::reduce`
-  public static func reduce(_ src: Mat, params: ReduceParams, into dst: inout Mat) throws(CVError) {
+  public static func reduce(_ src: Mat, params: ReduceParams, into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_params = try unsafe _arena.lower(params)
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_reduce_2(_arg_src, _arg_dst, _arg_params))
       }
     }
@@ -423,7 +423,7 @@ extension CV {
   /// - Parameters:
   ///   - mv: input vector of matrices to be merged; all the matrices in mv must have the same size and the same depth.
   /// - Returns: output array of the same size and the same depth as mv[0]; The number of channels will be the total number of channels in the matrix array.
-  public static func merge(_ mv: [Mat]) throws(CVError) -> Mat {
+  public static func merge(_ mv: [Mat]) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.merge(mv, into: &_out_dst)
     return _out_dst
@@ -431,10 +431,10 @@ extension CV {
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::merge`
-  public static func merge(_ mv: [Mat], into dst: inout Mat) throws(CVError) {
-    try mv.withHandles { _arg_mv_items, _arg_mv_count throws(CVError) in
+  public static func merge(_ mv: [Mat], into dst: inout Mat) throws(OpenCVError) {
+    try mv.withHandles { _arg_mv_items, _arg_mv_count throws(OpenCVError) in
       let _arg_mv = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_mv_items), count: _arg_mv_count)
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_merge(_arg_mv, _arg_dst))
       }
     }
@@ -447,9 +447,9 @@ extension CV {
   /// - Parameters:
   ///   - m: input multi-channel array.
   /// - Returns: output vector of arrays; the arrays themselves are reallocated, if needed.
-  public static func split(_ m: Mat) throws(CVError) -> [Mat] {
+  public static func split(_ m: Mat) throws(OpenCVError) -> [Mat] {
     var _arg_mv = unsafe lcv_array()
-    return try m.withHandle { _arg_m throws(CVError) in
+    return try m.withHandle { _arg_m throws(OpenCVError) in
       try unsafe check(lcv_core_split(_arg_m, &_arg_mv))
       return try unsafe Mat.liftArray(_arg_mv)
     }
@@ -463,12 +463,12 @@ extension CV {
   ///   - src: input array or vector of matrices; all of the matrices must have the same size and the same depth.
   ///   - dst: output array or vector of matrices; all the matrices **must be allocated**; their size and depth must be the same as in src[0].
   ///   - fromTo: array of index pairs specifying which channels are copied and where; fromTo[k\*2] is a 0-based index of the input channel in src, fromTo[k\*2+1] is an index of the output channel in dst; the continuous channel numbering is used: the first input image channels are indexed from 0 to src[0].channels()-1, the second input image channels are indexed from src[0].channels() to src[0].channels() + src[1].channels()-1, and so on, the same scheme is used for the output image channels; as a special case, when fromTo[k\*2] is negative, the corresponding output channel is filled with zero .
-  public static func mixChannels(_ src: [Mat], dst: inout [Mat], fromTo: [Int]) throws(CVError) {
+  public static func mixChannels(_ src: [Mat], dst: inout [Mat], fromTo: [Int]) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     var _arg_dst = try unsafe _arena.lower(dst)
     let _arg_fromTo = try unsafe _arena.lower(fromTo)
-    try src.withHandles { _arg_src_items, _arg_src_count throws(CVError) in
+    try src.withHandles { _arg_src_items, _arg_src_count throws(OpenCVError) in
       let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
       try unsafe check(lcv_core_mixChannels(_arg_src, &_arg_dst, _arg_fromTo))
       dst = try unsafe Mat.liftArray(_arg_dst)
@@ -487,7 +487,7 @@ extension CV {
   ///   - src: input array
   ///   - coi: index of channel to extract
   /// - Returns: output array
-  public static func extractChannel(_ src: Mat, coi: Int) throws(CVError) -> Mat {
+  public static func extractChannel(_ src: Mat, coi: Int) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.extractChannel(src, coi: coi, into: &_out_dst)
     return _out_dst
@@ -496,10 +496,10 @@ extension CV {
   /// Extracts a single channel from src (coi is 0-based index)
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::extractChannel`
-  public static func extractChannel(_ src: Mat, coi: Int, into dst: inout Mat) throws(CVError) {
+  public static func extractChannel(_ src: Mat, coi: Int, into dst: inout Mat) throws(OpenCVError) {
     let _arg_coi = try coi.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_extractChannel(_arg_src, _arg_dst, _arg_coi))
       }
     }
@@ -517,10 +517,10 @@ extension CV {
   ///   - src: input array
   ///   - dst: output array
   ///   - coi: index of channel for insertion
-  public static func insertChannel(_ src: Mat, dst: inout Mat, coi: Int) throws(CVError) {
+  public static func insertChannel(_ src: Mat, dst: inout Mat, coi: Int) throws(OpenCVError) {
     let _arg_coi = try coi.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withMutableHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withMutableHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_insertChannel(_arg_src, _arg_dst, _arg_coi))
       }
     }
@@ -564,7 +564,7 @@ extension CV {
   ///   - src: input array.
   ///   - flipCode: a flag to specify how to flip the array; 0 means flipping around the x-axis and positive value (for example, 1) means flipping around y-axis. Negative value (for example, -1) means flipping around both axes.
   /// - Returns: output array of the same size and type as src.
-  public static func flip(_ src: Mat, flipCode: Int) throws(CVError) -> Mat {
+  public static func flip(_ src: Mat, flipCode: Int) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.flip(src, flipCode: flipCode, into: &_out_dst)
     return _out_dst
@@ -573,10 +573,10 @@ extension CV {
   /// Flips a 2D array around vertical, horizontal, or both axes.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::flip`
-  public static func flip(_ src: Mat, flipCode: Int, into dst: inout Mat) throws(CVError) {
+  public static func flip(_ src: Mat, flipCode: Int, into dst: inout Mat) throws(OpenCVError) {
     let _arg_flipCode = try flipCode.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_flip(_arg_src, _arg_dst, _arg_flipCode))
       }
     }
@@ -595,7 +595,7 @@ extension CV {
   ///   - src: input array
   ///   - axis: axis that performs a flip on. -src.dims <= axis < src.dims.
   /// - Returns: output array that has the same shape of src
-  public static func flipND(_ src: Mat, axis: Int) throws(CVError) -> Mat {
+  public static func flipND(_ src: Mat, axis: Int) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.flipND(src, axis: axis, into: &_out_dst)
     return _out_dst
@@ -604,10 +604,10 @@ extension CV {
   /// Flips a n-dimensional at given axis
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::flipND`
-  public static func flipND(_ src: Mat, axis: Int, into dst: inout Mat) throws(CVError) {
+  public static func flipND(_ src: Mat, axis: Int, into dst: inout Mat) throws(OpenCVError) {
     let _arg_axis = try axis.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_flipND(_arg_src, _arg_dst, _arg_axis))
       }
     }
@@ -630,7 +630,7 @@ extension CV {
   ///   - src: input array
   ///   - axes: axes to remove, each of size 1; negative values count from the end. When empty, all the axes of size 1 are removed.
   /// - Returns: output array
-  public static func squeeze(_ src: Mat, axes: [Int] = []) throws(CVError) -> Mat {
+  public static func squeeze(_ src: Mat, axes: [Int] = []) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.squeeze(src, axes: axes, into: &_out_dst)
     return _out_dst
@@ -639,12 +639,12 @@ extension CV {
   /// Removes axes of size 1 from an n-dimensional array.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::squeeze`
-  public static func squeeze(_ src: Mat, axes: [Int] = [], into dst: inout Mat) throws(CVError) {
+  public static func squeeze(_ src: Mat, axes: [Int] = [], into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_axes = try unsafe _arena.lower(axes)
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_squeeze(_arg_src, _arg_dst, _arg_axes))
       }
     }
@@ -662,7 +662,7 @@ extension CV {
   ///   - src: input array
   ///   - axes: positions of the new axes in dst; negative values count from the end of dst.
   /// - Returns: output array with src.dims + axes.size() dimensions
-  public static func unsqueeze(_ src: Mat, axes: [Int]) throws(CVError) -> Mat {
+  public static func unsqueeze(_ src: Mat, axes: [Int]) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.unsqueeze(src, axes: axes, into: &_out_dst)
     return _out_dst
@@ -671,12 +671,12 @@ extension CV {
   /// Inserts axes of size 1 into an n-dimensional array.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::unsqueeze`
-  public static func unsqueeze(_ src: Mat, axes: [Int], into dst: inout Mat) throws(CVError) {
+  public static func unsqueeze(_ src: Mat, axes: [Int], into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_axes = try unsafe _arena.lower(axes)
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_unsqueeze(_arg_src, _arg_dst, _arg_axes))
       }
     }
@@ -697,7 +697,7 @@ extension CV {
   ///   - startAxis: first axis to merge; negative values count from the end.
   ///   - endAxis: last axis to merge (inclusive); negative values count from the end.
   /// - Returns: output array
-  public static func flatten(_ src: Mat, startAxis: Int = 0, endAxis: Int = -1) throws(CVError) -> Mat {
+  public static func flatten(_ src: Mat, startAxis: Int = 0, endAxis: Int = -1) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.flatten(src, startAxis: startAxis, endAxis: endAxis, into: &_out_dst)
     return _out_dst
@@ -706,11 +706,16 @@ extension CV {
   /// Merges consecutive axes of an n-dimensional array into one.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::flatten`
-  public static func flatten(_ src: Mat, startAxis: Int = 0, endAxis: Int = -1, into dst: inout Mat) throws(CVError) {
+  public static func flatten(
+    _ src: Mat,
+    startAxis: Int = 0,
+    endAxis: Int = -1,
+    into dst: inout Mat
+  ) throws(OpenCVError) {
     let _arg_startAxis = try startAxis.c
     let _arg_endAxis = try endAxis.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_flatten(_arg_src, _arg_dst, _arg_startAxis, _arg_endAxis))
       }
     }
@@ -733,7 +738,7 @@ extension CV {
   ///   - newShape: the new shape
   ///   - allowZero: treat 0 in newShape as a size instead of "same as src"
   /// - Returns: output array
-  public static func reshape(_ src: Mat, newShape: [Int], allowZero: Bool = false) throws(CVError) -> Mat {
+  public static func reshape(_ src: Mat, newShape: [Int], allowZero: Bool = false) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.reshape(src, newShape: newShape, allowZero: allowZero, into: &_out_dst)
     return _out_dst
@@ -747,12 +752,12 @@ extension CV {
     newShape: [Int],
     allowZero: Bool = false,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_newShape = try unsafe _arena.lower(newShape)
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_reshape(_arg_src, _arg_dst, _arg_newShape, allowZero))
       }
     }
@@ -775,7 +780,7 @@ extension CV {
   ///   - src: input arrays
   ///   - axis: axis to concatenate along; -dims <= axis < dims
   /// - Returns: output array
-  public static func concat(_ src: [Mat], axis: Int) throws(CVError) -> Mat {
+  public static func concat(_ src: [Mat], axis: Int) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.concat(src, axis: axis, into: &_out_dst)
     return _out_dst
@@ -784,11 +789,11 @@ extension CV {
   /// Concatenates n-dimensional arrays along the given axis.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::concat`
-  public static func concat(_ src: [Mat], axis: Int, into dst: inout Mat) throws(CVError) {
+  public static func concat(_ src: [Mat], axis: Int, into dst: inout Mat) throws(OpenCVError) {
     let _arg_axis = try axis.c
-    try src.withHandles { _arg_src_items, _arg_src_count throws(CVError) in
+    try src.withHandles { _arg_src_items, _arg_src_count throws(OpenCVError) in
       let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_concat(_arg_src, _arg_axis, _arg_dst))
       }
     }
@@ -810,13 +815,13 @@ extension CV {
   ///   - axis: axis to split along; -src.dims <= axis < src.dims
   ///   - sizes: size of each output array along `axis`; the values must sum up to src.size[axis]
   /// - Returns: output arrays, one per element of `sizes`
-  public static func split(_ src: Mat, axis: Int, sizes: [Int]) throws(CVError) -> [Mat] {
+  public static func split(_ src: Mat, axis: Int, sizes: [Int]) throws(OpenCVError) -> [Mat] {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_axis = try axis.c
     let _arg_sizes = try unsafe _arena.lower(sizes)
     var _arg_dst = unsafe lcv_array()
-    return try src.withHandle { _arg_src throws(CVError) in
+    return try src.withHandle { _arg_src throws(OpenCVError) in
       try unsafe check(lcv_core_split_2(_arg_src, _arg_axis, _arg_sizes, &_arg_dst))
       return try unsafe Mat.liftArray(_arg_dst)
     }
@@ -841,7 +846,7 @@ extension CV {
   ///   - ends: end index (exclusive) along each sliced axis
   ///   - steps: step along each sliced axis (non-zero, may be negative); empty means all ones
   /// - Returns: output array of the same type as src
-  public static func slice(_ src: Mat, starts: [Int], ends: [Int], steps: [Int]) throws(CVError) -> Mat {
+  public static func slice(_ src: Mat, starts: [Int], ends: [Int], steps: [Int]) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.slice(src, starts: starts, ends: ends, steps: steps, into: &_out_dst)
     return _out_dst
@@ -856,14 +861,14 @@ extension CV {
     ends: [Int],
     steps: [Int],
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_starts = try unsafe _arena.lower(starts)
     let _arg_ends = try unsafe _arena.lower(ends)
     let _arg_steps = try unsafe _arena.lower(steps)
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_slice(_arg_src, _arg_starts, _arg_ends, _arg_steps, _arg_dst))
       }
     }
@@ -879,7 +884,7 @@ extension CV {
   ///   - src: input array
   ///   - shape: target shape. Should be a list of CV_32S numbers. Note that negative values are not supported.
   /// - Returns: output array that has the given shape
-  public static func broadcast(_ src: Mat, shape: Mat) throws(CVError) -> Mat {
+  public static func broadcast(_ src: Mat, shape: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.broadcast(src, shape: shape, into: &_out_dst)
     return _out_dst
@@ -888,10 +893,10 @@ extension CV {
   /// Broadcast the given Mat to the given shape.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::broadcast`
-  public static func broadcast(_ src: Mat, shape: Mat, into dst: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try shape.withHandle { _arg_shape throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func broadcast(_ src: Mat, shape: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try shape.withHandle { _arg_shape throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_broadcast(_arg_src, _arg_shape, _arg_dst))
         }
       }
@@ -914,12 +919,12 @@ extension CV {
   ///   - expr: the expression string, e.g. `"{0} * 2.5 + {1}"` or `"({0} + {1}, {0} - {1})"`.
   ///   - inputs: the arrays bound to `{0}`, `{1}`, ...
   /// - Returns: receives one array per top-level result (one entry, or several for a tuple).
-  public static func texpr(_ expr: String, inputs: [Mat]) throws(CVError) -> [Mat] {
+  public static func texpr(_ expr: String, inputs: [Mat]) throws(OpenCVError) -> [Mat] {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_expr = try unsafe _arena.lower(expr)
     var _arg_outputs = unsafe lcv_array()
-    return try inputs.withHandles { _arg_inputs_items, _arg_inputs_count throws(CVError) in
+    return try inputs.withHandles { _arg_inputs_items, _arg_inputs_count throws(OpenCVError) in
       let _arg_inputs = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_inputs_items), count: _arg_inputs_count)
       try unsafe check(lcv_core_texpr(_arg_expr, _arg_inputs, &_arg_outputs))
       return try unsafe Mat.liftArray(_arg_outputs)

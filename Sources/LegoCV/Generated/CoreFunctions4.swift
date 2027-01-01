@@ -42,7 +42,7 @@ extension CV {
   ///   - src: input array.
   ///   - rotateCode: an enum to specify how to rotate the array; see the enum `RotateFlags`
   /// - Returns: output array of the same type as src. The size is the same with ROTATE_180, and the rows and cols are switched for ROTATE_90_CLOCKWISE and ROTATE_90_COUNTERCLOCKWISE.
-  public static func rotate(_ src: Mat, rotateCode: RotateFlags) throws(CVError) -> Mat {
+  public static func rotate(_ src: Mat, rotateCode: RotateFlags) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.rotate(src, rotateCode: rotateCode, into: &_out_dst)
     return _out_dst
@@ -55,10 +55,10 @@ extension CV {
   ///   Rotate by 270 degrees clockwise (rotateCode = ROTATE_90_COUNTERCLOCKWISE).
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::rotate`
-  public static func rotate(_ src: Mat, rotateCode: RotateFlags, into dst: inout Mat) throws(CVError) {
+  public static func rotate(_ src: Mat, rotateCode: RotateFlags, into dst: inout Mat) throws(OpenCVError) {
     let _arg_rotateCode = try rotateCode.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_rotate(_arg_src, _arg_dst, _arg_rotateCode))
       }
     }
@@ -84,7 +84,7 @@ extension CV {
   ///   - ny: Flag to specify how many times the `src` is repeated along the vertical axis.
   ///   - nx: Flag to specify how many times the `src` is repeated along the horizontal axis.
   /// - Returns: output array of the same type as `src`.
-  public static func `repeat`(_ src: Mat, ny: Int, nx: Int) throws(CVError) -> Mat {
+  public static func `repeat`(_ src: Mat, ny: Int, nx: Int) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.repeat(src, ny: ny, nx: nx, into: &_out_dst)
     return _out_dst
@@ -93,11 +93,11 @@ extension CV {
   /// Fills the output array with repeated copies of the input array.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::repeat`
-  public static func `repeat`(_ src: Mat, ny: Int, nx: Int, into dst: inout Mat) throws(CVError) {
+  public static func `repeat`(_ src: Mat, ny: Int, nx: Int, into dst: inout Mat) throws(OpenCVError) {
     let _arg_ny = try ny.c
     let _arg_nx = try nx.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_repeat(_arg_src, _arg_ny, _arg_nx, _arg_dst))
       }
     }
@@ -116,7 +116,7 @@ extension CV {
   ///   - src: input array; may be multi-channel and non-continuous
   ///   - repeats: number of copies along each axis; must have src.dims non-negative elements
   /// - Returns: output array of the same type as src
-  public static func `repeat`(_ src: Mat, repeats: [Int]) throws(CVError) -> Mat {
+  public static func `repeat`(_ src: Mat, repeats: [Int]) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.repeat(src, repeats: repeats, into: &_out_dst)
     return _out_dst
@@ -125,12 +125,12 @@ extension CV {
   /// Repeats an n-dimensional array along each axis.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::repeat`
-  public static func `repeat`(_ src: Mat, repeats: [Int], into dst: inout Mat) throws(CVError) {
+  public static func `repeat`(_ src: Mat, repeats: [Int], into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_repeats = try unsafe _arena.lower(repeats)
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_repeat_2(_arg_src, _arg_repeats, _arg_dst))
       }
     }
@@ -157,7 +157,7 @@ extension CV {
   /// - Parameters:
   ///   - src: input array or vector of matrices. all of the matrices must have the same number of rows and the same depth.
   /// - Returns: output array. It has the same number of rows and depth as the src, and the sum of cols of the src. same depth.
-  public static func hconcat(_ src: [Mat]) throws(CVError) -> Mat {
+  public static func hconcat(_ src: [Mat]) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.hconcat(src, into: &_out_dst)
     return _out_dst
@@ -169,10 +169,10 @@ extension CV {
   ///                                   cv::Mat(4, 1, CV_8UC1, cv::Scalar(3)),};
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::hconcat`
-  public static func hconcat(_ src: [Mat], into dst: inout Mat) throws(CVError) {
-    try src.withHandles { _arg_src_items, _arg_src_count throws(CVError) in
+  public static func hconcat(_ src: [Mat], into dst: inout Mat) throws(OpenCVError) {
+    try src.withHandles { _arg_src_items, _arg_src_count throws(OpenCVError) in
       let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_hconcat(_arg_src, _arg_dst))
       }
     }
@@ -198,7 +198,7 @@ extension CV {
   /// - Parameters:
   ///   - src: input array or vector of matrices. all of the matrices must have the same number of cols and the same depth
   /// - Returns: output array. It has the same number of cols and depth as the src, and the sum of rows of the src. same depth.
-  public static func vconcat(_ src: [Mat]) throws(CVError) -> Mat {
+  public static func vconcat(_ src: [Mat]) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.vconcat(src, into: &_out_dst)
     return _out_dst
@@ -210,10 +210,10 @@ extension CV {
   ///                                   cv::Mat(1, 4, CV_8UC1, cv::Scalar(3)),};
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::vconcat`
-  public static func vconcat(_ src: [Mat], into dst: inout Mat) throws(CVError) {
-    try src.withHandles { _arg_src_items, _arg_src_count throws(CVError) in
+  public static func vconcat(_ src: [Mat], into dst: inout Mat) throws(OpenCVError) {
+    try src.withHandles { _arg_src_items, _arg_src_count throws(OpenCVError) in
       let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_vconcat(_arg_src, _arg_dst))
       }
     }
@@ -256,7 +256,7 @@ extension CV {
   ///   - src2: second input array or a scalar.
   ///   - mask: optional operation mask, CV_8U, CV_8S or CV_Bool single channel array, that specifies elements of the output array to be changed.
   /// - Returns: output array that has the same size and type as the input arrays.
-  public static func bitwise_and(_ src1: Mat, _ src2: Mat, mask: Mat? = nil) throws(CVError) -> Mat {
+  public static func bitwise_and(_ src1: Mat, _ src2: Mat, mask: Mat? = nil) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.bitwise_and(src1, src2, mask: mask, into: &_out_dst)
     return _out_dst
@@ -267,11 +267,16 @@ extension CV {
   /// array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::bitwise_and`
-  public static func bitwise_and(_ src1: Mat, _ src2: Mat, mask: Mat? = nil, into dst: inout Mat) throws(CVError) {
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try src2.withHandle { _arg_src2 throws(CVError) in
-        try mask.withHandle { _arg_mask throws(CVError) in
-          try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func bitwise_and(
+    _ src1: Mat,
+    _ src2: Mat,
+    mask: Mat? = nil,
+    into dst: inout Mat
+  ) throws(OpenCVError) {
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try mask.withHandle { _arg_mask throws(OpenCVError) in
+          try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_core_bitwise_and(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
           }
         }
@@ -285,7 +290,7 @@ extension CV {
   /// Calculates the per-element bit-wise conjunction of two arrays or an
   /// array and a scalar.
   /// C++: `cv::bitwise_and`
-  public static func bitwise_and(_ src1: Mat, _ src2: Scalar, mask: Mat? = nil) throws(CVError) -> Mat {
+  public static func bitwise_and(_ src1: Mat, _ src2: Scalar, mask: Mat? = nil) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.bitwise_and(src1, src2, mask: mask, into: &_out_dst)
     return _out_dst
@@ -296,11 +301,16 @@ extension CV {
   /// array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::bitwise_and`
-  public static func bitwise_and(_ src1: Mat, _ src2: Scalar, mask: Mat? = nil, into dst: inout Mat) throws(CVError) {
+  public static func bitwise_and(
+    _ src1: Mat,
+    _ src2: Scalar,
+    mask: Mat? = nil,
+    into dst: inout Mat
+  ) throws(OpenCVError) {
     let _arg_src2 = try src2.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_bitwise_and_2(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
         }
       }
@@ -343,7 +353,7 @@ extension CV {
   ///   - src2: second input array or a scalar.
   ///   - mask: optional operation mask, CV_8U, CV_8S or CV_Bool single channel array, that specifies elements of the output array to be changed.
   /// - Returns: output array that has the same size and type as the input arrays.
-  public static func bitwise_or(_ src1: Mat, _ src2: Mat, mask: Mat? = nil) throws(CVError) -> Mat {
+  public static func bitwise_or(_ src1: Mat, _ src2: Mat, mask: Mat? = nil) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.bitwise_or(src1, src2, mask: mask, into: &_out_dst)
     return _out_dst
@@ -353,11 +363,11 @@ extension CV {
   /// array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::bitwise_or`
-  public static func bitwise_or(_ src1: Mat, _ src2: Mat, mask: Mat? = nil, into dst: inout Mat) throws(CVError) {
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try src2.withHandle { _arg_src2 throws(CVError) in
-        try mask.withHandle { _arg_mask throws(CVError) in
-          try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func bitwise_or(_ src1: Mat, _ src2: Mat, mask: Mat? = nil, into dst: inout Mat) throws(OpenCVError) {
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try mask.withHandle { _arg_mask throws(OpenCVError) in
+          try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_core_bitwise_or(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
           }
         }
@@ -370,7 +380,7 @@ extension CV {
   /// Calculates the per-element bit-wise disjunction of two arrays or an
   /// array and a scalar.
   /// C++: `cv::bitwise_or`
-  public static func bitwise_or(_ src1: Mat, _ src2: Scalar, mask: Mat? = nil) throws(CVError) -> Mat {
+  public static func bitwise_or(_ src1: Mat, _ src2: Scalar, mask: Mat? = nil) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.bitwise_or(src1, src2, mask: mask, into: &_out_dst)
     return _out_dst
@@ -380,11 +390,16 @@ extension CV {
   /// array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::bitwise_or`
-  public static func bitwise_or(_ src1: Mat, _ src2: Scalar, mask: Mat? = nil, into dst: inout Mat) throws(CVError) {
+  public static func bitwise_or(
+    _ src1: Mat,
+    _ src2: Scalar,
+    mask: Mat? = nil,
+    into dst: inout Mat
+  ) throws(OpenCVError) {
     let _arg_src2 = try src2.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_bitwise_or_2(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
         }
       }
@@ -428,7 +443,7 @@ extension CV {
   ///   - src2: second input array or a scalar.
   ///   - mask: optional operation mask, CV_8U, CV_8S or CV_Bool single channel array, that specifies elements of the output array to be changed.
   /// - Returns: output array that has the same size and type as the input arrays.
-  public static func bitwise_xor(_ src1: Mat, _ src2: Mat, mask: Mat? = nil) throws(CVError) -> Mat {
+  public static func bitwise_xor(_ src1: Mat, _ src2: Mat, mask: Mat? = nil) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.bitwise_xor(src1, src2, mask: mask, into: &_out_dst)
     return _out_dst
@@ -438,11 +453,16 @@ extension CV {
   /// arrays or an array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::bitwise_xor`
-  public static func bitwise_xor(_ src1: Mat, _ src2: Mat, mask: Mat? = nil, into dst: inout Mat) throws(CVError) {
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try src2.withHandle { _arg_src2 throws(CVError) in
-        try mask.withHandle { _arg_mask throws(CVError) in
-          try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func bitwise_xor(
+    _ src1: Mat,
+    _ src2: Mat,
+    mask: Mat? = nil,
+    into dst: inout Mat
+  ) throws(OpenCVError) {
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try mask.withHandle { _arg_mask throws(OpenCVError) in
+          try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_core_bitwise_xor(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
           }
         }
@@ -455,7 +475,7 @@ extension CV {
   /// Calculates the per-element bit-wise "exclusive or" operation on two
   /// arrays or an array and a scalar.
   /// C++: `cv::bitwise_xor`
-  public static func bitwise_xor(_ src1: Mat, _ src2: Scalar, mask: Mat? = nil) throws(CVError) -> Mat {
+  public static func bitwise_xor(_ src1: Mat, _ src2: Scalar, mask: Mat? = nil) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.bitwise_xor(src1, src2, mask: mask, into: &_out_dst)
     return _out_dst
@@ -465,11 +485,16 @@ extension CV {
   /// arrays or an array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::bitwise_xor`
-  public static func bitwise_xor(_ src1: Mat, _ src2: Scalar, mask: Mat? = nil, into dst: inout Mat) throws(CVError) {
+  public static func bitwise_xor(
+    _ src1: Mat,
+    _ src2: Scalar,
+    mask: Mat? = nil,
+    into dst: inout Mat
+  ) throws(OpenCVError) {
     let _arg_src2 = try src2.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_bitwise_xor_2(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
         }
       }
@@ -496,7 +521,7 @@ extension CV {
   ///   - src: input array.
   ///   - mask: optional operation mask, CV_8U, CV_8S or CV_Bool single channel array, that specifies elements of the output array to be changed.
   /// - Returns: output array that has the same size and type as the input array.
-  public static func bitwise_not(_ src: Mat, mask: Mat? = nil) throws(CVError) -> Mat {
+  public static func bitwise_not(_ src: Mat, mask: Mat? = nil) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.bitwise_not(src, mask: mask, into: &_out_dst)
     return _out_dst
@@ -505,10 +530,10 @@ extension CV {
   /// Inverts every bit of an array.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::bitwise_not`
-  public static func bitwise_not(_ src: Mat, mask: Mat? = nil, into dst: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func bitwise_not(_ src: Mat, mask: Mat? = nil, into dst: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_bitwise_not(_arg_src, _arg_dst, _arg_mask))
         }
       }
@@ -558,7 +583,7 @@ extension CV {
   ///   - src1: first input array or a scalar.
   ///   - src2: second input array or a scalar.
   /// - Returns: output array that has the same size and type as input arrays.
-  public static func absdiff(_ src1: Mat, _ src2: Mat) throws(CVError) -> Mat {
+  public static func absdiff(_ src1: Mat, _ src2: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.absdiff(src1, src2, into: &_out_dst)
     return _out_dst
@@ -567,10 +592,10 @@ extension CV {
   /// Calculates the per-element absolute difference between two arrays or between an array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::absdiff`
-  public static func absdiff(_ src1: Mat, _ src2: Mat, into dst: inout Mat) throws(CVError) {
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try src2.withHandle { _arg_src2 throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func absdiff(_ src1: Mat, _ src2: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_absdiff(_arg_src1, _arg_src2, _arg_dst))
         }
       }
@@ -581,7 +606,7 @@ extension CV {
 extension CV {
   /// Calculates the per-element absolute difference between two arrays or between an array and a scalar.
   /// C++: `cv::absdiff`
-  public static func absdiff(_ src1: Mat, _ src2: Scalar) throws(CVError) -> Mat {
+  public static func absdiff(_ src1: Mat, _ src2: Scalar) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.absdiff(src1, src2, into: &_out_dst)
     return _out_dst
@@ -590,10 +615,10 @@ extension CV {
   /// Calculates the per-element absolute difference between two arrays or between an array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::absdiff`
-  public static func absdiff(_ src1: Mat, _ src2: Scalar, into dst: inout Mat) throws(CVError) {
+  public static func absdiff(_ src1: Mat, _ src2: Scalar, into dst: inout Mat) throws(OpenCVError) {
     let _arg_src2 = try src2.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_absdiff_2(_arg_src1, _arg_src2, _arg_dst))
       }
     }
@@ -603,7 +628,7 @@ extension CV {
 extension CV {
   /// Calculates the per-element absolute difference between two arrays or between an array and a scalar.
   /// C++: `cv::absdiff`
-  public static func absdiff(_ src1: Scalar, _ src2: Mat) throws(CVError) -> Mat {
+  public static func absdiff(_ src1: Scalar, _ src2: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.absdiff(src1, src2, into: &_out_dst)
     return _out_dst
@@ -612,10 +637,10 @@ extension CV {
   /// Calculates the per-element absolute difference between two arrays or between an array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::absdiff`
-  public static func absdiff(_ src1: Scalar, _ src2: Mat, into dst: inout Mat) throws(CVError) {
+  public static func absdiff(_ src1: Scalar, _ src2: Mat, into dst: inout Mat) throws(OpenCVError) {
     let _arg_src1 = try src1.c
-    try src2.withHandle { _arg_src2 throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src2.withHandle { _arg_src2 throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_absdiff_3(_arg_src1, _arg_src2, _arg_dst))
       }
     }
@@ -633,7 +658,7 @@ extension CV {
   ///   - src: source matrix.
   ///   - mask: Operation mask of the same size as \*this. Its non-zero elements indicate which matrix elements need to be copied. The mask has to be of type CV_8U, CV_8S or CV_Bool and can have 1 or multiple channels.
   /// - Returns: Destination matrix. If it does not have a proper size or type before the operation, it is reallocated.
-  public static func copyTo(_ src: Mat, mask: Mat) throws(CVError) -> Mat {
+  public static func copyTo(_ src: Mat, mask: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.copyTo(src, mask: mask, into: &_out_dst)
     return _out_dst
@@ -644,10 +669,10 @@ extension CV {
   /// When the operation mask is specified, if the Mat::create call shown above reallocates the matrix, the newly allocated matrix is initialized with all zeros before copying the data.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::copyTo`
-  public static func copyTo(_ src: Mat, mask: Mat, into dst: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func copyTo(_ src: Mat, mask: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_copyTo(_arg_src, _arg_dst, _arg_mask))
         }
       }
@@ -684,7 +709,7 @@ extension CV {
   ///   - lowerb: inclusive lower boundary array or a scalar.
   ///   - upperb: inclusive upper boundary array or a scalar.
   /// - Returns: output array of the same size as src and CV_8U type.
-  public static func inRange(_ src: Mat, lowerb: Scalar, upperb: Scalar) throws(CVError) -> Mat {
+  public static func inRange(_ src: Mat, lowerb: Scalar, upperb: Scalar) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.inRange(src, lowerb: lowerb, upperb: upperb, into: &_out_dst)
     return _out_dst
@@ -693,11 +718,11 @@ extension CV {
   /// Checks if array elements lie between the elements of two other arrays.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::inRange`
-  public static func inRange(_ src: Mat, lowerb: Scalar, upperb: Scalar, into dst: inout Mat) throws(CVError) {
+  public static func inRange(_ src: Mat, lowerb: Scalar, upperb: Scalar, into dst: inout Mat) throws(OpenCVError) {
     let _arg_lowerb = try lowerb.c
     let _arg_upperb = try upperb.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_inRange(_arg_src, _arg_lowerb, _arg_upperb, _arg_dst))
       }
     }
@@ -707,7 +732,7 @@ extension CV {
 extension CV {
   /// Checks if array elements lie between the elements of two other arrays.
   /// C++: `cv::inRange`
-  public static func inRange(_ src: Mat, lowerb: Mat, upperb: Mat) throws(CVError) -> Mat {
+  public static func inRange(_ src: Mat, lowerb: Mat, upperb: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.inRange(src, lowerb: lowerb, upperb: upperb, into: &_out_dst)
     return _out_dst
@@ -716,11 +741,11 @@ extension CV {
   /// Checks if array elements lie between the elements of two other arrays.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::inRange`
-  public static func inRange(_ src: Mat, lowerb: Mat, upperb: Mat, into dst: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try lowerb.withHandle { _arg_lowerb throws(CVError) in
-        try upperb.withHandle { _arg_upperb throws(CVError) in
-          try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func inRange(_ src: Mat, lowerb: Mat, upperb: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try lowerb.withHandle { _arg_lowerb throws(OpenCVError) in
+        try upperb.withHandle { _arg_upperb throws(OpenCVError) in
+          try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_core_inRange_2(_arg_src, _arg_lowerb, _arg_upperb, _arg_dst))
           }
         }
@@ -768,7 +793,7 @@ extension CV {
   ///   - src2: second input array or a scalar; when it is an array, it must have a single channel.
   ///   - cmpop: a flag, that specifies correspondence between the arrays (cv::CmpTypes)
   /// - Returns: output array of type ref CV_8U that has the same size and the same number of channels as the input arrays.
-  public static func compare(_ src1: Mat, _ src2: Mat, cmpop: CmpTypes) throws(CVError) -> Mat {
+  public static func compare(_ src1: Mat, _ src2: Mat, cmpop: CmpTypes) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.compare(src1, src2, cmpop: cmpop, into: &_out_dst)
     return _out_dst
@@ -777,11 +802,11 @@ extension CV {
   /// Performs the per-element comparison of two arrays or an array and scalar value.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::compare`
-  public static func compare(_ src1: Mat, _ src2: Mat, cmpop: CmpTypes, into dst: inout Mat) throws(CVError) {
+  public static func compare(_ src1: Mat, _ src2: Mat, cmpop: CmpTypes, into dst: inout Mat) throws(OpenCVError) {
     let _arg_cmpop = try cmpop.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try src2.withHandle { _arg_src2 throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_compare(_arg_src1, _arg_src2, _arg_dst, _arg_cmpop))
         }
       }
@@ -792,7 +817,7 @@ extension CV {
 extension CV {
   /// Performs the per-element comparison of two arrays or an array and scalar value.
   /// C++: `cv::compare`
-  public static func compare(_ src1: Mat, _ src2: Scalar, cmpop: CmpTypes) throws(CVError) -> Mat {
+  public static func compare(_ src1: Mat, _ src2: Scalar, cmpop: CmpTypes) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.compare(src1, src2, cmpop: cmpop, into: &_out_dst)
     return _out_dst
@@ -801,11 +826,11 @@ extension CV {
   /// Performs the per-element comparison of two arrays or an array and scalar value.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::compare`
-  public static func compare(_ src1: Mat, _ src2: Scalar, cmpop: CmpTypes, into dst: inout Mat) throws(CVError) {
+  public static func compare(_ src1: Mat, _ src2: Scalar, cmpop: CmpTypes, into dst: inout Mat) throws(OpenCVError) {
     let _arg_src2 = try src2.c
     let _arg_cmpop = try cmpop.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_compare_2(_arg_src1, _arg_src2, _arg_dst, _arg_cmpop))
       }
     }
@@ -833,7 +858,7 @@ extension CV {
   ///   - src1: first input array.
   ///   - src2: second input array of the same size and type as src1.
   /// - Returns: output array of the same size and type as src1.
-  public static func min(_ src1: Mat, _ src2: Mat) throws(CVError) -> Mat {
+  public static func min(_ src1: Mat, _ src2: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.min(src1, src2, into: &_out_dst)
     return _out_dst
@@ -842,10 +867,10 @@ extension CV {
   /// Calculates per-element minimum of two arrays or an array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::min`
-  public static func min(_ src1: Mat, _ src2: Mat, into dst: inout Mat) throws(CVError) {
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try src2.withHandle { _arg_src2 throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func min(_ src1: Mat, _ src2: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_min(_arg_src1, _arg_src2, _arg_dst))
         }
       }
@@ -856,7 +881,7 @@ extension CV {
 extension CV {
   /// Calculates per-element minimum of two arrays or an array and a scalar.
   /// C++: `cv::min`
-  public static func min(_ src1: Mat, _ src2: Scalar) throws(CVError) -> Mat {
+  public static func min(_ src1: Mat, _ src2: Scalar) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.min(src1, src2, into: &_out_dst)
     return _out_dst
@@ -865,10 +890,10 @@ extension CV {
   /// Calculates per-element minimum of two arrays or an array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::min`
-  public static func min(_ src1: Mat, _ src2: Scalar, into dst: inout Mat) throws(CVError) {
+  public static func min(_ src1: Mat, _ src2: Scalar, into dst: inout Mat) throws(OpenCVError) {
     let _arg_src2 = try src2.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_min_2(_arg_src1, _arg_src2, _arg_dst))
       }
     }
@@ -896,7 +921,7 @@ extension CV {
   ///   - src1: first input array.
   ///   - src2: second input array of the same size and type as src1 .
   /// - Returns: output array of the same size and type as src1.
-  public static func max(_ src1: Mat, _ src2: Mat) throws(CVError) -> Mat {
+  public static func max(_ src1: Mat, _ src2: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.max(src1, src2, into: &_out_dst)
     return _out_dst
@@ -905,34 +930,12 @@ extension CV {
   /// Calculates per-element maximum of two arrays or an array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::max`
-  public static func max(_ src1: Mat, _ src2: Mat, into dst: inout Mat) throws(CVError) {
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try src2.withHandle { _arg_src2 throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func max(_ src1: Mat, _ src2: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_max(_arg_src1, _arg_src2, _arg_dst))
         }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Calculates per-element maximum of two arrays or an array and a scalar.
-  /// C++: `cv::max`
-  public static func max(_ src1: Mat, _ src2: Scalar) throws(CVError) -> Mat {
-    var _out_dst = Mat()
-    try Self.max(src1, src2, into: &_out_dst)
-    return _out_dst
-  }
-
-  /// Calculates per-element maximum of two arrays or an array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::max`
-  public static func max(_ src1: Mat, _ src2: Scalar, into dst: inout Mat) throws(CVError) {
-    let _arg_src2 = try src2.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
-        try unsafe check(lcv_core_max_2(_arg_src1, _arg_src2, _arg_dst))
       }
     }
   }

@@ -46,7 +46,7 @@ extension CV {
     unregisteredDepth: Mat,
     outputImagePlaneSize: Size,
     depthDilation: Bool = false
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_registeredDepth = Mat()
     try Self.registerDepth(unregisteredCameraMatrix, registeredCameraMatrix: registeredCameraMatrix, registeredDistCoeffs: registeredDistCoeffs, Rt: Rt, unregisteredDepth: unregisteredDepth, outputImagePlaneSize: outputImagePlaneSize, depthDilation: depthDilation, into: &_out_registeredDepth)
     return _out_registeredDepth
@@ -67,14 +67,14 @@ extension CV {
     outputImagePlaneSize: Size,
     depthDilation: Bool = false,
     into registeredDepth: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_outputImagePlaneSize = try outputImagePlaneSize.c
-    try unregisteredCameraMatrix.withHandle { _arg_unregisteredCameraMatrix throws(CVError) in
-      try registeredCameraMatrix.withHandle { _arg_registeredCameraMatrix throws(CVError) in
-        try registeredDistCoeffs.withHandle { _arg_registeredDistCoeffs throws(CVError) in
-          try Rt.withHandle { _arg_Rt throws(CVError) in
-            try unregisteredDepth.withHandle { _arg_unregisteredDepth throws(CVError) in
-              try registeredDepth.withOutputHandle { _arg_registeredDepth throws(CVError) in
+    try unregisteredCameraMatrix.withHandle { _arg_unregisteredCameraMatrix throws(OpenCVError) in
+      try registeredCameraMatrix.withHandle { _arg_registeredCameraMatrix throws(OpenCVError) in
+        try registeredDistCoeffs.withHandle { _arg_registeredDistCoeffs throws(OpenCVError) in
+          try Rt.withHandle { _arg_Rt throws(OpenCVError) in
+            try unregisteredDepth.withHandle { _arg_unregisteredDepth throws(OpenCVError) in
+              try registeredDepth.withOutputHandle { _arg_registeredDepth throws(OpenCVError) in
                 try unsafe check(lcv_ptcloud_registerDepth(_arg_unregisteredCameraMatrix, _arg_registeredCameraMatrix, _arg_registeredDistCoeffs, _arg_Rt, _arg_unregisteredDepth, _arg_outputImagePlaneSize, _arg_registeredDepth, depthDilation))
               }
             }
@@ -92,7 +92,7 @@ extension CV {
   ///   - depth: the depth image
   ///   - in_points: the list of xy coordinates
   /// - Returns: the resulting 3d points (point is represented by 4 chanels value [x, y, z, 0])
-  public static func depthTo3dSparse(_ depth: Mat, in_K: Mat, in_points: Mat) throws(CVError) -> Mat {
+  public static func depthTo3dSparse(_ depth: Mat, in_K: Mat, in_points: Mat) throws(OpenCVError) -> Mat {
     var _out_points3d = Mat()
     try Self.depthTo3dSparse(depth, in_K: in_K, in_points: in_points, into: &_out_points3d)
     return _out_points3d
@@ -105,11 +105,11 @@ extension CV {
     in_K: Mat,
     in_points: Mat,
     into points3d: inout Mat
-  ) throws(CVError) {
-    try depth.withHandle { _arg_depth throws(CVError) in
-      try in_K.withHandle { _arg_in_K throws(CVError) in
-        try in_points.withHandle { _arg_in_points throws(CVError) in
-          try points3d.withOutputHandle { _arg_points3d throws(CVError) in
+  ) throws(OpenCVError) {
+    try depth.withHandle { _arg_depth throws(OpenCVError) in
+      try in_K.withHandle { _arg_in_K throws(OpenCVError) in
+        try in_points.withHandle { _arg_in_points throws(OpenCVError) in
+          try points3d.withOutputHandle { _arg_points3d throws(OpenCVError) in
             try unsafe check(lcv_ptcloud_depthTo3dSparse(_arg_depth, _arg_in_K, _arg_in_points, _arg_points3d))
           }
         }
@@ -130,7 +130,7 @@ extension CV {
   ///   - K: The calibration matrix
   ///   - mask: the mask of the points to consider (can be empty)
   /// - Returns: the resulting 3d points (point is represented by 4 channels value [x, y, z, 0]). They are of the same depth as `depth` if it is CV_32F or CV_64F, and the depth of `K` if `depth` is of depth CV_16U or CV_16S
-  public static func depthTo3d(_ depth: Mat, K: Mat, mask: Mat? = nil) throws(CVError) -> Mat {
+  public static func depthTo3d(_ depth: Mat, K: Mat, mask: Mat? = nil) throws(OpenCVError) -> Mat {
     var _out_points3d = Mat()
     try Self.depthTo3d(depth, K: K, mask: mask, into: &_out_points3d)
     return _out_points3d
@@ -141,11 +141,11 @@ extension CV {
   /// The coordinate system is x pointing left, y down and z away from the camera
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::depthTo3d`
-  public static func depthTo3d(_ depth: Mat, K: Mat, mask: Mat? = nil, into points3d: inout Mat) throws(CVError) {
-    try depth.withHandle { _arg_depth throws(CVError) in
-      try K.withHandle { _arg_K throws(CVError) in
-        try mask.withHandle { _arg_mask throws(CVError) in
-          try points3d.withOutputHandle { _arg_points3d throws(CVError) in
+  public static func depthTo3d(_ depth: Mat, K: Mat, mask: Mat? = nil, into points3d: inout Mat) throws(OpenCVError) {
+    try depth.withHandle { _arg_depth throws(OpenCVError) in
+      try K.withHandle { _arg_K throws(OpenCVError) in
+        try mask.withHandle { _arg_mask throws(OpenCVError) in
+          try points3d.withOutputHandle { _arg_points3d throws(OpenCVError) in
             try unsafe check(lcv_ptcloud_depthTo3d(_arg_depth, _arg_K, _arg_points3d, _arg_mask))
           }
         }
@@ -166,7 +166,7 @@ extension CV {
   ///   - type: the desired output depth (CV_32F or CV_64F)
   ///   - depth_factor: (optional) factor by which depth is converted to distance (by default = 1000.0 for Kinect sensor)
   /// - Returns: The rescaled float depth image
-  public static func rescaleDepth(_ `in`: Mat, type: Int, depth_factor: Double = 1000.0) throws(CVError) -> Mat {
+  public static func rescaleDepth(_ `in`: Mat, type: Int, depth_factor: Double = 1000.0) throws(OpenCVError) -> Mat {
     var _out_out = Mat()
     try Self.rescaleDepth(`in`, type: type, depth_factor: depth_factor, into: &_out_out)
     return _out_out
@@ -182,10 +182,10 @@ extension CV {
     type: Int,
     depth_factor: Double = 1000.0,
     into out: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_type = try type.c
-    try `in`.withHandle { _arg_in throws(CVError) in
-      try out.withOutputHandle { _arg_out throws(CVError) in
+    try `in`.withHandle { _arg_in throws(OpenCVError) in
+      try out.withOutputHandle { _arg_out throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_rescaleDepth(_arg_in, _arg_type, _arg_out, depth_factor))
       }
     }
@@ -212,7 +212,7 @@ extension CV {
     mask: Mat,
     Rt: Mat,
     cameraMatrix: Mat
-  ) throws(CVError) -> (warpedDepth: Mat, warpedImage: Mat, warpedMask: Mat) {
+  ) throws(OpenCVError) -> (warpedDepth: Mat, warpedImage: Mat, warpedMask: Mat) {
     var _out_warpedDepth = Mat()
     var _out_warpedImage = Mat()
     var _out_warpedMask = Mat()
@@ -234,15 +234,15 @@ extension CV {
     into warpedDepth: inout Mat,
     warpedImage: inout Mat,
     warpedMask: inout Mat
-  ) throws(CVError) {
-    try depth.withHandle { _arg_depth throws(CVError) in
-      try image.withHandle { _arg_image throws(CVError) in
-        try mask.withHandle { _arg_mask throws(CVError) in
-          try Rt.withHandle { _arg_Rt throws(CVError) in
-            try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
-              try warpedDepth.withOutputHandle { _arg_warpedDepth throws(CVError) in
-                try warpedImage.withOutputHandle { _arg_warpedImage throws(CVError) in
-                  try warpedMask.withOutputHandle { _arg_warpedMask throws(CVError) in
+  ) throws(OpenCVError) {
+    try depth.withHandle { _arg_depth throws(OpenCVError) in
+      try image.withHandle { _arg_image throws(OpenCVError) in
+        try mask.withHandle { _arg_mask throws(OpenCVError) in
+          try Rt.withHandle { _arg_Rt throws(OpenCVError) in
+            try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+              try warpedDepth.withOutputHandle { _arg_warpedDepth throws(OpenCVError) in
+                try warpedImage.withOutputHandle { _arg_warpedImage throws(OpenCVError) in
+                  try warpedMask.withOutputHandle { _arg_warpedMask throws(OpenCVError) in
                     try unsafe check(lcv_ptcloud_warpFrame(_arg_depth, _arg_image, _arg_mask, _arg_Rt, _arg_cameraMatrix, _arg_warpedDepth, _arg_warpedImage, _arg_warpedMask))
                   }
                 }
@@ -281,7 +281,7 @@ extension CV {
     sensor_error_b: Double = 0,
     sensor_error_c: Double = 0,
     method: RgbdPlaneMethod = .planeMethodDefault
-  ) throws(CVError) -> (mask: Mat, plane_coefficients: Mat) {
+  ) throws(OpenCVError) -> (mask: Mat, plane_coefficients: Mat) {
     var _out_mask = Mat()
     var _out_plane_coefficients = Mat()
     try Self.findPlanes(points3d, normals: normals, block_size: block_size, min_size: min_size, threshold: threshold, sensor_error_a: sensor_error_a, sensor_error_b: sensor_error_b, sensor_error_c: sensor_error_c, method: method, into: &_out_mask, plane_coefficients: &_out_plane_coefficients)
@@ -303,16 +303,16 @@ extension CV {
     method: RgbdPlaneMethod = .planeMethodDefault,
     into mask: inout Mat,
     plane_coefficients: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_block_size = try block_size.c
     let _arg_min_size = try unsafe _arena.lower(optional: min_size)
     let _arg_method = try method.c
-    try points3d.withHandle { _arg_points3d throws(CVError) in
-      try normals.withHandle { _arg_normals throws(CVError) in
-        try mask.withOutputHandle { _arg_mask throws(CVError) in
-          try plane_coefficients.withOutputHandle { _arg_plane_coefficients throws(CVError) in
+    try points3d.withHandle { _arg_points3d throws(OpenCVError) in
+      try normals.withHandle { _arg_normals throws(OpenCVError) in
+        try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
+          try plane_coefficients.withOutputHandle { _arg_plane_coefficients throws(OpenCVError) in
             try unsafe check(lcv_ptcloud_findPlanes(_arg_points3d, _arg_normals, _arg_mask, _arg_plane_coefficients, _arg_block_size, _arg_min_size, threshold, sensor_error_a, sensor_error_b, sensor_error_c, _arg_method))
           }
         }
@@ -339,7 +339,9 @@ extension CV {
   /// - Parameters:
   ///   - filename: Name of the file
   /// - Returns: `vertices`: vertex coordinates, each value contains 3 floats. `normals`: per-vertex normals, each value contains 3 floats. `rgb`: per-vertex colors, each value contains 3 floats.
-  public static func loadPointCloud(_ filename: String) throws(CVError) -> (vertices: Mat, normals: Mat, rgb: Mat) {
+  public static func loadPointCloud(
+    _ filename: String
+  ) throws(OpenCVError) -> (vertices: Mat, normals: Mat, rgb: Mat) {
     var _out_vertices = Mat()
     var _out_normals = Mat()
     var _out_rgb = Mat()
@@ -355,13 +357,13 @@ extension CV {
     into vertices: inout Mat,
     normals: inout Mat,
     rgb: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
-    try vertices.withOutputHandle { _arg_vertices throws(CVError) in
-      try normals.withOutputHandle { _arg_normals throws(CVError) in
-        try rgb.withOutputHandle { _arg_rgb throws(CVError) in
+    try vertices.withOutputHandle { _arg_vertices throws(OpenCVError) in
+      try normals.withOutputHandle { _arg_normals throws(OpenCVError) in
+        try rgb.withOutputHandle { _arg_rgb throws(OpenCVError) in
           try unsafe check(lcv_ptcloud_loadPointCloud(_arg_filename, _arg_vertices, _arg_normals, _arg_rgb))
         }
       }
@@ -387,13 +389,13 @@ extension CV {
     vertices: Mat,
     normals: Mat? = nil,
     rgb: Mat? = nil
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
-    try vertices.withHandle { _arg_vertices throws(CVError) in
-      try normals.withHandle { _arg_normals throws(CVError) in
-        try rgb.withHandle { _arg_rgb throws(CVError) in
+    try vertices.withHandle { _arg_vertices throws(OpenCVError) in
+      try normals.withHandle { _arg_normals throws(OpenCVError) in
+        try rgb.withHandle { _arg_rgb throws(OpenCVError) in
           try unsafe check(lcv_ptcloud_savePointCloud(_arg_filename, _arg_vertices, _arg_normals, _arg_rgb))
         }
       }
@@ -419,7 +421,7 @@ extension CV {
     _ inputCloud: Mat,
     meanK: Int = 20,
     stddevMulThresh: Double = 2.0
-  ) throws(CVError) -> (outputCloud: Mat, keptIndices: Mat) {
+  ) throws(OpenCVError) -> (outputCloud: Mat, keptIndices: Mat) {
     var _out_outputCloud = Mat()
     var _out_keptIndices = Mat()
     try Self.removeStatisticalOutliers(inputCloud, meanK: meanK, stddevMulThresh: stddevMulThresh, into: &_out_outputCloud, keptIndices: &_out_keptIndices)
@@ -435,11 +437,11 @@ extension CV {
     stddevMulThresh: Double = 2.0,
     into outputCloud: inout Mat,
     keptIndices: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_meanK = try meanK.c
-    try inputCloud.withHandle { _arg_inputCloud throws(CVError) in
-      try outputCloud.withOutputHandle { _arg_outputCloud throws(CVError) in
-        try keptIndices.withOutputHandle { _arg_keptIndices throws(CVError) in
+    try inputCloud.withHandle { _arg_inputCloud throws(OpenCVError) in
+      try outputCloud.withOutputHandle { _arg_outputCloud throws(OpenCVError) in
+        try keptIndices.withOutputHandle { _arg_keptIndices throws(OpenCVError) in
           try unsafe check(lcv_ptcloud_removeStatisticalOutliers(_arg_inputCloud, _arg_outputCloud, _arg_meanK, stddevMulThresh, _arg_keptIndices))
         }
       }
@@ -464,7 +466,7 @@ extension CV {
     _ inputCloud: Mat,
     radius: Double,
     minNeighbors: Int = 16
-  ) throws(CVError) -> (outputCloud: Mat, keptIndices: Mat) {
+  ) throws(OpenCVError) -> (outputCloud: Mat, keptIndices: Mat) {
     var _out_outputCloud = Mat()
     var _out_keptIndices = Mat()
     try Self.removeRadiusOutliers(inputCloud, radius: radius, minNeighbors: minNeighbors, into: &_out_outputCloud, keptIndices: &_out_keptIndices)
@@ -480,11 +482,11 @@ extension CV {
     minNeighbors: Int = 16,
     into outputCloud: inout Mat,
     keptIndices: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_minNeighbors = try minNeighbors.c
-    try inputCloud.withHandle { _arg_inputCloud throws(CVError) in
-      try outputCloud.withOutputHandle { _arg_outputCloud throws(CVError) in
-        try keptIndices.withOutputHandle { _arg_keptIndices throws(CVError) in
+    try inputCloud.withHandle { _arg_inputCloud throws(OpenCVError) in
+      try outputCloud.withOutputHandle { _arg_outputCloud throws(OpenCVError) in
+        try keptIndices.withOutputHandle { _arg_keptIndices throws(OpenCVError) in
           try unsafe check(lcv_ptcloud_removeRadiusOutliers(_arg_inputCloud, _arg_outputCloud, radius, _arg_minNeighbors, _arg_keptIndices))
         }
       }
@@ -504,10 +506,10 @@ extension CV {
   ///   - inputCloud: Input point cloud, 3-channel float array (CV_32FC3), or an Nx3 / 3xN CV_32F matrix.
   ///   - normals: Per-point normals to orient in place, Nx1 CV_32FC3 (as from cv::normalEstimate).
   ///   - viewpoint: Point the normals should face towards (e.g. the camera center).
-  public static func orientNormals(_ inputCloud: Mat, normals: inout Mat, viewpoint: Point3f) throws(CVError) {
+  public static func orientNormals(_ inputCloud: Mat, normals: inout Mat, viewpoint: Point3f) throws(OpenCVError) {
     let _arg_viewpoint = try viewpoint.c
-    try inputCloud.withHandle { _arg_inputCloud throws(CVError) in
-      try normals.withMutableHandle { _arg_normals throws(CVError) in
+    try inputCloud.withHandle { _arg_inputCloud throws(OpenCVError) in
+      try normals.withMutableHandle { _arg_normals throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_orientNormals(_arg_inputCloud, _arg_normals, _arg_viewpoint))
       }
     }
@@ -528,10 +530,10 @@ extension CV {
   ///   - inputCloud: Input point cloud, 3-channel float array (CV_32FC3), or an Nx3 / 3xN CV_32F matrix.
   ///   - normals: Per-point normals to orient in place, Nx1 CV_32FC3 (as from cv::normalEstimate).
   ///   - k: Number of nearest neighbors used to build the graph.
-  public static func orientNormalsConsistent(_ inputCloud: Mat, normals: inout Mat, k: Int = 30) throws(CVError) {
+  public static func orientNormalsConsistent(_ inputCloud: Mat, normals: inout Mat, k: Int = 30) throws(OpenCVError) {
     let _arg_k = try k.c
-    try inputCloud.withHandle { _arg_inputCloud throws(CVError) in
-      try normals.withMutableHandle { _arg_normals throws(CVError) in
+    try inputCloud.withHandle { _arg_inputCloud throws(OpenCVError) in
+      try normals.withMutableHandle { _arg_normals throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_orientNormalsConsistent(_arg_inputCloud, _arg_normals, _arg_k))
       }
     }
@@ -549,9 +551,9 @@ extension CV {
   /// - Parameters:
   ///   - inputCloud: Input point cloud, 3-channel float array (CV_32FC3), or an Nx3 / 3xN CV_32F matrix.
   /// - Returns: Median nearest-neighbor distance, or 0 if the cloud has fewer than 2 points.
-  public static func estimateMedianSpacing(_ inputCloud: Mat) throws(CVError) -> Float {
+  public static func estimateMedianSpacing(_ inputCloud: Mat) throws(OpenCVError) -> Float {
     var _result = Float()
-    return try inputCloud.withHandle { _arg_inputCloud throws(CVError) in
+    return try inputCloud.withHandle { _arg_inputCloud throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_estimateMedianSpacing(_arg_inputCloud, &_result))
       return _result
     }
@@ -578,7 +580,7 @@ extension CV {
     _ inputCloud: Mat,
     normals: Mat,
     radii: Mat? = nil
-  ) throws(CVError) -> (vertices: Mat, triangles: Mat) {
+  ) throws(OpenCVError) -> (vertices: Mat, triangles: Mat) {
     var _out_vertices = Mat()
     var _out_triangles = Mat()
     try Self.createMeshBPA(inputCloud, normals: normals, radii: radii, into: &_out_vertices, triangles: &_out_triangles)
@@ -594,12 +596,12 @@ extension CV {
     radii: Mat? = nil,
     into vertices: inout Mat,
     triangles: inout Mat
-  ) throws(CVError) {
-    try inputCloud.withHandle { _arg_inputCloud throws(CVError) in
-      try normals.withHandle { _arg_normals throws(CVError) in
-        try radii.withHandle { _arg_radii throws(CVError) in
-          try vertices.withOutputHandle { _arg_vertices throws(CVError) in
-            try triangles.withOutputHandle { _arg_triangles throws(CVError) in
+  ) throws(OpenCVError) {
+    try inputCloud.withHandle { _arg_inputCloud throws(OpenCVError) in
+      try normals.withHandle { _arg_normals throws(OpenCVError) in
+        try radii.withHandle { _arg_radii throws(OpenCVError) in
+          try vertices.withOutputHandle { _arg_vertices throws(OpenCVError) in
+            try triangles.withOutputHandle { _arg_triangles throws(OpenCVError) in
               try unsafe check(lcv_ptcloud_createMeshBPA(_arg_inputCloud, _arg_normals, _arg_vertices, _arg_triangles, _arg_radii))
             }
           }
@@ -617,7 +619,7 @@ extension CV {
   /// - Parameters:
   ///   - inputCloud: Input point cloud, 3-channel float array (CV_32FC3), or an Nx3 / 3xN CV_32F matrix.
   /// - Returns: `minBound`: Output minimum corner (x,y,z), 3x1 CV_32F. `maxBound`: Output maximum corner (x,y,z), 3x1 CV_32F.
-  public static func boundingBox3D(_ inputCloud: Mat) throws(CVError) -> (minBound: Mat, maxBound: Mat) {
+  public static func boundingBox3D(_ inputCloud: Mat) throws(OpenCVError) -> (minBound: Mat, maxBound: Mat) {
     var _out_minBound = Mat()
     var _out_maxBound = Mat()
     try Self.boundingBox3D(inputCloud, into: &_out_minBound, maxBound: &_out_maxBound)
@@ -627,10 +629,14 @@ extension CV {
   /// Computes the axis-aligned bounding box (AABB) of a point cloud.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::boundingBox3D`
-  public static func boundingBox3D(_ inputCloud: Mat, into minBound: inout Mat, maxBound: inout Mat) throws(CVError) {
-    try inputCloud.withHandle { _arg_inputCloud throws(CVError) in
-      try minBound.withOutputHandle { _arg_minBound throws(CVError) in
-        try maxBound.withOutputHandle { _arg_maxBound throws(CVError) in
+  public static func boundingBox3D(
+    _ inputCloud: Mat,
+    into minBound: inout Mat,
+    maxBound: inout Mat
+  ) throws(OpenCVError) {
+    try inputCloud.withHandle { _arg_inputCloud throws(OpenCVError) in
+      try minBound.withOutputHandle { _arg_minBound throws(OpenCVError) in
+        try maxBound.withOutputHandle { _arg_maxBound throws(OpenCVError) in
           try unsafe check(lcv_ptcloud_boundingBox3D(_arg_inputCloud, _arg_minBound, _arg_maxBound))
         }
       }
@@ -652,7 +658,7 @@ extension CV {
   /// - Returns: `center`: Output box center (x,y,z), 3x1 CV_32F. `axes`: Output 3x3 CV_32F; each row is a unit box axis. `halfExtents`: Output half-size along each axis, 3x1 CV_32F.
   public static func orientedBoundingBox3D(
     _ inputCloud: Mat
-  ) throws(CVError) -> (center: Mat, axes: Mat, halfExtents: Mat) {
+  ) throws(OpenCVError) -> (center: Mat, axes: Mat, halfExtents: Mat) {
     var _out_center = Mat()
     var _out_axes = Mat()
     var _out_halfExtents = Mat()
@@ -668,11 +674,11 @@ extension CV {
     into center: inout Mat,
     axes: inout Mat,
     halfExtents: inout Mat
-  ) throws(CVError) {
-    try inputCloud.withHandle { _arg_inputCloud throws(CVError) in
-      try center.withOutputHandle { _arg_center throws(CVError) in
-        try axes.withOutputHandle { _arg_axes throws(CVError) in
-          try halfExtents.withOutputHandle { _arg_halfExtents throws(CVError) in
+  ) throws(OpenCVError) {
+    try inputCloud.withHandle { _arg_inputCloud throws(OpenCVError) in
+      try center.withOutputHandle { _arg_center throws(OpenCVError) in
+        try axes.withOutputHandle { _arg_axes throws(OpenCVError) in
+          try halfExtents.withOutputHandle { _arg_halfExtents throws(OpenCVError) in
             try unsafe check(lcv_ptcloud_orientedBoundingBox3D(_arg_inputCloud, _arg_center, _arg_axes, _arg_halfExtents))
           }
         }
@@ -689,7 +695,7 @@ extension CV {
   /// - Parameters:
   ///   - inputCloud: Input point cloud, 3-channel float array (CV_32FC3), or an Nx3 / 3xN CV_32F matrix.
   /// - Returns: `result`: Sphere radius, or 0 if the cloud is empty. `center`: Output sphere center (x,y,z), 3x1 CV_32F.
-  public static func approxEnclosingSphere3D(_ inputCloud: Mat) throws(CVError) -> (result: Double, center: Mat) {
+  public static func approxEnclosingSphere3D(_ inputCloud: Mat) throws(OpenCVError) -> (result: Double, center: Mat) {
     var _out_center = Mat()
     let _other = try Self.approxEnclosingSphere3D(inputCloud, into: &_out_center)
     return (result: _other, center: _out_center)
@@ -698,10 +704,13 @@ extension CV {
   /// Computes an approximate minimum enclosing sphere of a point cloud (Ritter's algorithm).
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::approxEnclosingSphere3D`
-  public static func approxEnclosingSphere3D(_ inputCloud: Mat, into center: inout Mat) throws(CVError) -> Double {
+  public static func approxEnclosingSphere3D(
+    _ inputCloud: Mat,
+    into center: inout Mat
+  ) throws(OpenCVError) -> Double {
     var _result = Double()
-    return try inputCloud.withHandle { _arg_inputCloud throws(CVError) in
-      return try center.withOutputHandle { _arg_center throws(CVError) in
+    return try inputCloud.withHandle { _arg_inputCloud throws(OpenCVError) in
+      return try center.withOutputHandle { _arg_center throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_approxEnclosingSphere3D(_arg_inputCloud, _arg_center, &_result))
         return _result
       }
@@ -717,7 +726,7 @@ extension CV {
   /// differently, keeping the same order.
   ///
   /// C++: `cv::getGaussianSplatPlyPropNames`
-  public static func getGaussianSplatPlyPropNames() throws(CVError) -> [String] {
+  public static func getGaussianSplatPlyPropNames() throws(OpenCVError) -> [String] {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_ptcloud_getGaussianSplatPlyPropNames(&_result))
     return try unsafe [String].lift(_result)
@@ -739,7 +748,7 @@ extension CV {
   /// - Parameters:
   ///   - attributes: CV_32F matrix with one row per Gaussian and one column per name of cv::getGaussianSplatPlyPropNames, in that order.
   /// - Returns: Decoded scene, see `GaussianSplatLayout`.
-  public static func decodeGaussianSplats(_ attributes: Mat) throws(CVError) -> Mat {
+  public static func decodeGaussianSplats(_ attributes: Mat) throws(OpenCVError) -> Mat {
     var _out_splats = Mat()
     try Self.decodeGaussianSplats(attributes, into: &_out_splats)
     return _out_splats
@@ -748,9 +757,9 @@ extension CV {
   /// Decodes 3D Gaussian Splatting attributes into a renderable scene.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::decodeGaussianSplats`
-  public static func decodeGaussianSplats(_ attributes: Mat, into splats: inout Mat) throws(CVError) {
-    try attributes.withHandle { _arg_attributes throws(CVError) in
-      try splats.withOutputHandle { _arg_splats throws(CVError) in
+  public static func decodeGaussianSplats(_ attributes: Mat, into splats: inout Mat) throws(OpenCVError) {
+    try attributes.withHandle { _arg_attributes throws(OpenCVError) in
+      try splats.withOutputHandle { _arg_splats throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_decodeGaussianSplats(_arg_attributes, _arg_splats))
       }
     }
@@ -770,7 +779,7 @@ extension CV {
   /// - Parameters:
   ///   - buf: CV_8U buffer holding the bytes of a `.splat` file.
   /// - Returns: Decoded scene, see `GaussianSplatLayout`.
-  public static func decodeGaussianSplatsPacked(_ buf: Mat) throws(CVError) -> Mat {
+  public static func decodeGaussianSplatsPacked(_ buf: Mat) throws(OpenCVError) -> Mat {
     var _out_splats = Mat()
     try Self.decodeGaussianSplatsPacked(buf, into: &_out_splats)
     return _out_splats
@@ -779,9 +788,9 @@ extension CV {
   /// Decodes the contents of a `.splat` file into a renderable scene.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::decodeGaussianSplatsPacked`
-  public static func decodeGaussianSplatsPacked(_ buf: Mat, into splats: inout Mat) throws(CVError) {
-    try buf.withHandle { _arg_buf throws(CVError) in
-      try splats.withOutputHandle { _arg_splats throws(CVError) in
+  public static func decodeGaussianSplatsPacked(_ buf: Mat, into splats: inout Mat) throws(OpenCVError) {
+    try buf.withHandle { _arg_buf throws(OpenCVError) in
+      try splats.withOutputHandle { _arg_splats throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_decodeGaussianSplatsPacked(_arg_buf, _arg_splats))
       }
     }
@@ -804,7 +813,10 @@ extension CV {
   ///   - filename: Name of the file, the format is chosen from its extension.
   ///   - ply_properties: Vertex property names to read from a PLY file, in the column order of cv::getGaussianSplatPlyPropNames. Empty selects that default list. Unused for `.splat` files.
   /// - Returns: Decoded scene in the layout cv::viz3d::showGaussianSplats expects, see `GaussianSplatLayout`, or empty on failure.
-  public static func loadGaussianSplats(_ filename: String, ply_properties: [String] = []) throws(CVError) -> Mat {
+  public static func loadGaussianSplats(
+    _ filename: String,
+    ply_properties: [String] = []
+  ) throws(OpenCVError) -> Mat {
     var _out_splats = Mat()
     try Self.loadGaussianSplats(filename, ply_properties: ply_properties, into: &_out_splats)
     return _out_splats
@@ -817,12 +829,12 @@ extension CV {
     _ filename: String,
     ply_properties: [String] = [],
     into splats: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
     let _arg_ply_properties = try unsafe _arena.lower(ply_properties)
-    try splats.withOutputHandle { _arg_splats throws(CVError) in
+    try splats.withOutputHandle { _arg_splats throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_loadGaussianSplats(_arg_filename, _arg_splats, _arg_ply_properties))
     }
   }
@@ -849,7 +861,7 @@ extension CV {
   /// - Returns: `vertices`: vertex coordinates, each value contains 3 floats. `indices`: per-face list of vertices, each value is a vector of ints. `normals`: per-vertex normals, each value contains 3 floats. `colors`: per-vertex colors, each value contains 3 floats. `texCoords`: per-vertex texture coordinates, each value contains 2 or 3 floats.
   public static func loadMesh(
     _ filename: String
-  ) throws(CVError) -> (vertices: Mat, indices: [Mat], normals: Mat, colors: Mat, texCoords: Mat) {
+  ) throws(OpenCVError) -> (vertices: Mat, indices: [Mat], normals: Mat, colors: Mat, texCoords: Mat) {
     var _out_vertices = Mat()
     var _out_normals = Mat()
     var _out_colors = Mat()
@@ -867,15 +879,15 @@ extension CV {
     normals: inout Mat,
     colors: inout Mat,
     texCoords: inout Mat
-  ) throws(CVError) -> [Mat] {
+  ) throws(OpenCVError) -> [Mat] {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
     var _arg_indices = unsafe lcv_array()
-    return try vertices.withOutputHandle { _arg_vertices throws(CVError) in
-      return try normals.withOutputHandle { _arg_normals throws(CVError) in
-        return try colors.withOutputHandle { _arg_colors throws(CVError) in
-          return try texCoords.withOutputHandle { _arg_texCoords throws(CVError) in
+    return try vertices.withOutputHandle { _arg_vertices throws(OpenCVError) in
+      return try normals.withOutputHandle { _arg_normals throws(OpenCVError) in
+        return try colors.withOutputHandle { _arg_colors throws(OpenCVError) in
+          return try texCoords.withOutputHandle { _arg_texCoords throws(OpenCVError) in
             try unsafe check(lcv_ptcloud_loadMesh(_arg_filename, _arg_vertices, &_arg_indices, _arg_normals, _arg_colors, _arg_texCoords))
             return try unsafe Mat.liftArray(_arg_indices)
           }
@@ -907,16 +919,16 @@ extension CV {
     normals: Mat? = nil,
     colors: Mat? = nil,
     texCoords: Mat? = nil
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
-    try vertices.withHandle { _arg_vertices throws(CVError) in
-      try indices.withHandles { _arg_indices_items, _arg_indices_count throws(CVError) in
+    try vertices.withHandle { _arg_vertices throws(OpenCVError) in
+      try indices.withHandles { _arg_indices_items, _arg_indices_count throws(OpenCVError) in
         let _arg_indices = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_indices_items), count: _arg_indices_count)
-        try normals.withHandle { _arg_normals throws(CVError) in
-          try colors.withHandle { _arg_colors throws(CVError) in
-            try texCoords.withHandle { _arg_texCoords throws(CVError) in
+        try normals.withHandle { _arg_normals throws(OpenCVError) in
+          try colors.withHandle { _arg_colors throws(OpenCVError) in
+            try texCoords.withHandle { _arg_texCoords throws(OpenCVError) in
               try unsafe check(lcv_ptcloud_saveMesh(_arg_filename, _arg_vertices, _arg_indices, _arg_normals, _arg_colors, _arg_texCoords))
             }
           }

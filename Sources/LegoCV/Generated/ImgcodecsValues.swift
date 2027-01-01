@@ -43,7 +43,7 @@ extension CV {
     /// - Parameters:
     ///   - loopCount: An integer representing the number of times the animation should loop: - `0` (default) indicates infinite looping, meaning the animation will replay continuously. - Positive values denote finite repeat counts, allowing the animation to play a limited number of times. - If a negative value or a value beyond the maximum of `0xffff` (65535) is provided, it is reset to `0` (infinite looping) to maintain valid bounds.
     ///   - bgColor: A `Scalar` object representing the background color in BGR format: - Defaults to `Scalar()`, indicating an empty color (usually transparent if supported). - This background color provides a solid fill behind frames that have transparency, ensuring a consistent display appearance.
-    public init(loopCount: Int = 0, bgColor: Scalar = Scalar()) throws(CVError) {
+    public init(loopCount: Int = 0, bgColor: Scalar = Scalar()) throws(OpenCVError) {
       let _arg_loopCount = try loopCount.c
       let _arg_bgColor = try bgColor.c
       var _result = unsafe lcv_imgcodecs_Animation()
@@ -54,7 +54,7 @@ extension CV {
 }
 
 extension CV.Animation: @unsafe Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_imgcodecs_Animation {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_imgcodecs_Animation {
     var value = unsafe lcv_imgcodecs_Animation()
     unsafe value.loop_count = try loop_count.c
     unsafe value.bgcolor = try bgcolor.c
@@ -64,9 +64,9 @@ extension CV.Animation: @unsafe Bridged {
     return unsafe value
   }
 
-  static func lift(_ value: lcv_imgcodecs_Animation) throws(CVError) -> Self { try unsafe Self(lifting: value) }
+  static func lift(_ value: lcv_imgcodecs_Animation) throws(OpenCVError) -> Self { try unsafe Self(lifting: value) }
 
-  private init(lifting value: lcv_imgcodecs_Animation) throws(CVError) {
+  private init(lifting value: lcv_imgcodecs_Animation) throws(OpenCVError) {
     self.loop_count = unsafe Int(value.loop_count)
     self.bgcolor = unsafe Scalar.lift(value.bgcolor)
     self.durations = try unsafe [Int].lift(value.durations)

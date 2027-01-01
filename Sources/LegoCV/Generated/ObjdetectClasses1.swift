@@ -51,14 +51,14 @@ extension CV.aruco {
     ///   - objPoints: array of object points of all the marker corners in the board
     ///   - dictionary: the dictionary of markers employed for this board
     ///   - ids: vector of the identifiers of the markers in the board
-    public convenience init(objPoints: [Mat], dictionary: CV.aruco.Dictionary, ids: Mat) throws(CVError) {
+    public convenience init(objPoints: [Mat], dictionary: CV.aruco.Dictionary, ids: Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_dictionary = try unsafe _arena.lower(dictionary)
       var _result = unsafe OpaquePointer?.none
-      try objPoints.withArgumentHandles("aruco.Board.Board", keeping: .no) { _arg_objPoints_items, _arg_objPoints_count throws(CVError) in
+      try objPoints.withArgumentHandles("aruco.Board.Board", keeping: .no) { _arg_objPoints_items, _arg_objPoints_count throws(OpenCVError) in
         let _arg_objPoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_objPoints_items), count: _arg_objPoints_count)
-        try ids.withArgumentHandle("aruco.Board.Board", keeping: .no) { _arg_ids throws(CVError) in
+        try ids.withArgumentHandle("aruco.Board.Board", keeping: .no) { _arg_ids throws(OpenCVError) in
           try unsafe check(lcv_objdetect_aruco_Board_new(_arg_objPoints, _arg_dictionary, _arg_ids, &_result))
         }
       }
@@ -68,7 +68,7 @@ extension CV.aruco {
     /// return the Dictionary of markers employed for this board
     ///
     /// C++: `cv::aruco::Board::getDictionary`
-    public func getDictionary() throws(CVError) -> CV.aruco.Dictionary {
+    public func getDictionary() throws(OpenCVError) -> CV.aruco.Dictionary {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -88,7 +88,7 @@ extension CV.aruco {
     /// Markers are placed in a certain order - row by row, left to right in every row. For M markers, the size is Mx4.
     ///
     /// C++: `cv::aruco::Board::getObjPoints`
-    public func getObjPoints() throws(CVError) -> [[Point3f]] {
+    public func getObjPoints() throws(OpenCVError) -> [[Point3f]] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -101,7 +101,7 @@ extension CV.aruco {
     ///
     /// C++: `cv::aruco::Board::getIds`
     /// - Returns: vector of the identifiers of the markers
-    public func getIds() throws(CVError) -> [Int] {
+    public func getIds() throws(OpenCVError) -> [Int] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -113,7 +113,7 @@ extension CV.aruco {
     /// get coordinate of the bottom right corner of the board, is set when calling the function create()
     ///
     /// C++: `cv::aruco::Board::getRightBottomCorner`
-    public func getRightBottomCorner() throws(CVError) -> Point3f {
+    public func getRightBottomCorner() throws(OpenCVError) -> Point3f {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -136,7 +136,7 @@ extension CV.aruco {
     public func matchImagePoints(
       _ detectedCorners: [Mat],
       detectedIds: Mat
-    ) throws(CVError) -> (objPoints: Mat, imgPoints: Mat) {
+    ) throws(OpenCVError) -> (objPoints: Mat, imgPoints: Mat) {
       var _out_objPoints = Mat()
       var _out_imgPoints = Mat()
       try self.matchImagePoints(detectedCorners, detectedIds: detectedIds, into: &_out_objPoints, imgPoints: &_out_imgPoints)
@@ -152,15 +152,15 @@ extension CV.aruco {
       detectedIds: Mat,
       into objPoints: inout Mat,
       imgPoints: inout Mat
-    ) throws(CVError) {
+    ) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try detectedCorners.withArgumentHandles("aruco.Board.matchImagePoints", keeping: .no) { _arg_detectedCorners_items, _arg_detectedCorners_count throws(CVError) in
+      try detectedCorners.withArgumentHandles("aruco.Board.matchImagePoints", keeping: .no) { _arg_detectedCorners_items, _arg_detectedCorners_count throws(OpenCVError) in
         let _arg_detectedCorners = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_detectedCorners_items), count: _arg_detectedCorners_count)
-        try detectedIds.withArgumentHandle("aruco.Board.matchImagePoints", keeping: .no) { _arg_detectedIds throws(CVError) in
-          try objPoints.withOutputHandle { _arg_objPoints throws(CVError) in
-            try imgPoints.withOutputHandle { _arg_imgPoints throws(CVError) in
+        try detectedIds.withArgumentHandle("aruco.Board.matchImagePoints", keeping: .no) { _arg_detectedIds throws(OpenCVError) in
+          try objPoints.withOutputHandle { _arg_objPoints throws(OpenCVError) in
+            try imgPoints.withOutputHandle { _arg_imgPoints throws(OpenCVError) in
               try unsafe check(lcv_objdetect_aruco_Board_matchImagePoints(_instance, _arg_detectedCorners, _arg_detectedIds, _arg_objPoints, _arg_imgPoints))
             }
           }
@@ -179,7 +179,7 @@ extension CV.aruco {
     ///   - marginSize: minimum margins (in pixels) of the board in the output image
     ///   - borderBits: width of the marker borders.
     /// - Returns: output image with the board. The size of this image will be outSize and the board will be on the center, keeping the board proportions.
-    public func generateImage(_ outSize: Size, marginSize: Int = 0, borderBits: Int = 1) throws(CVError) -> Mat {
+    public func generateImage(_ outSize: Size, marginSize: Int = 0, borderBits: Int = 1) throws(OpenCVError) -> Mat {
       var _out_img = Mat()
       try self.generateImage(outSize, marginSize: marginSize, borderBits: borderBits, into: &_out_img)
       return _out_img
@@ -193,14 +193,14 @@ extension CV.aruco {
       marginSize: Int = 0,
       borderBits: Int = 1,
       into img: inout Mat
-    ) throws(CVError) {
+    ) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_outSize = try outSize.c
       let _arg_marginSize = try marginSize.c
       let _arg_borderBits = try borderBits.c
-      try img.withOutputHandle { _arg_img throws(CVError) in
+      try img.withOutputHandle { _arg_img throws(OpenCVError) in
         try unsafe check(lcv_objdetect_aruco_Board_generateImage(_instance, _arg_outSize, _arg_img, _arg_marginSize, _arg_borderBits))
       }
     }
@@ -233,20 +233,20 @@ extension CV.aruco {
       markerSeparation: Float,
       dictionary: CV.aruco.Dictionary,
       ids: Mat? = nil
-    ) throws(CVError) {
+    ) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_size = try size.c
       let _arg_dictionary = try unsafe _arena.lower(dictionary)
       var _result = unsafe OpaquePointer?.none
-      try ids.withArgumentHandle("aruco.GridBoard.GridBoard", keeping: .no) { _arg_ids throws(CVError) in
+      try ids.withArgumentHandle("aruco.GridBoard.GridBoard", keeping: .no) { _arg_ids throws(OpenCVError) in
         try unsafe check(lcv_objdetect_aruco_GridBoard_new(_arg_size, markerLength, markerSeparation, _arg_dictionary, _arg_ids, &_result))
       }
       unsafe self.init(adopting: _result!)
     }
 
     /// C++: `cv::aruco::GridBoard::getGridSize`
-    public func getGridSize() throws(CVError) -> Size {
+    public func getGridSize() throws(OpenCVError) -> Size {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -256,7 +256,7 @@ extension CV.aruco {
     }
 
     /// C++: `cv::aruco::GridBoard::getMarkerLength`
-    public func getMarkerLength() throws(CVError) -> Float {
+    public func getMarkerLength() throws(OpenCVError) -> Float {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -266,7 +266,7 @@ extension CV.aruco {
     }
 
     /// C++: `cv::aruco::GridBoard::getMarkerSeparation`
-    public func getMarkerSeparation() throws(CVError) -> Float {
+    public func getMarkerSeparation() throws(OpenCVError) -> Float {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -303,13 +303,13 @@ extension CV.aruco {
       markerLength: Float,
       dictionary: CV.aruco.Dictionary,
       ids: Mat? = nil
-    ) throws(CVError) {
+    ) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_size = try size.c
       let _arg_dictionary = try unsafe _arena.lower(dictionary)
       var _result = unsafe OpaquePointer?.none
-      try ids.withArgumentHandle("aruco.CharucoBoard.CharucoBoard", keeping: .no) { _arg_ids throws(CVError) in
+      try ids.withArgumentHandle("aruco.CharucoBoard.CharucoBoard", keeping: .no) { _arg_ids throws(OpenCVError) in
         try unsafe check(lcv_objdetect_aruco_CharucoBoard_new(_arg_size, squareLength, markerLength, _arg_dictionary, _arg_ids, &_result))
       }
       unsafe self.init(adopting: _result!)
@@ -339,7 +339,7 @@ extension CV.aruco {
     /// Default value: false.
     ///
     /// C++: `cv::aruco::CharucoBoard::setLegacyPattern`
-    public func setLegacyPattern(_ legacyPattern: Bool) throws(CVError) {
+    public func setLegacyPattern(_ legacyPattern: Bool) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -347,7 +347,7 @@ extension CV.aruco {
     }
 
     /// C++: `cv::aruco::CharucoBoard::getLegacyPattern`
-    public func getLegacyPattern() throws(CVError) -> Bool {
+    public func getLegacyPattern() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -357,7 +357,7 @@ extension CV.aruco {
     }
 
     /// C++: `cv::aruco::CharucoBoard::getChessboardSize`
-    public func getChessboardSize() throws(CVError) -> Size {
+    public func getChessboardSize() throws(OpenCVError) -> Size {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -367,7 +367,7 @@ extension CV.aruco {
     }
 
     /// C++: `cv::aruco::CharucoBoard::getSquareLength`
-    public func getSquareLength() throws(CVError) -> Float {
+    public func getSquareLength() throws(OpenCVError) -> Float {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -377,7 +377,7 @@ extension CV.aruco {
     }
 
     /// C++: `cv::aruco::CharucoBoard::getMarkerLength`
-    public func getMarkerLength() throws(CVError) -> Float {
+    public func getMarkerLength() throws(OpenCVError) -> Float {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -389,7 +389,7 @@ extension CV.aruco {
     /// get CharucoBoard::chessboardCorners
     ///
     /// C++: `cv::aruco::CharucoBoard::getChessboardCorners`
-    public func getChessboardCorners() throws(CVError) -> [Point3f] {
+    public func getChessboardCorners() throws(OpenCVError) -> [Point3f] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -401,7 +401,7 @@ extension CV.aruco {
     /// get CharucoBoard::nearestMarkerIdx, for each charuco corner, nearest marker index in ids array
     ///
     /// C++: `cv::aruco::CharucoBoard::getNearestMarkerIdx`
-    public func getNearestMarkerIdx() throws(CVError) -> [[Int]] {
+    public func getNearestMarkerIdx() throws(OpenCVError) -> [[Int]] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -413,7 +413,7 @@ extension CV.aruco {
     /// get CharucoBoard::nearestMarkerCorners, for each charuco corner, nearest marker corner id of each marker
     ///
     /// C++: `cv::aruco::CharucoBoard::getNearestMarkerCorners`
-    public func getNearestMarkerCorners() throws(CVError) -> [[Int]] {
+    public func getNearestMarkerCorners() throws(OpenCVError) -> [[Int]] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -434,12 +434,12 @@ extension CV.aruco {
     /// - Parameters:
     ///   - charucoIds: list of identifiers for each corner in charucoCorners per frame.
     /// - Returns: bool value, 1 (true) if detected corners form a line, 0 (false) if they do not. solvePnP, calibration functions will fail if the corners are collinear (true).
-    public func checkCharucoCornersCollinear(_ charucoIds: Mat) throws(CVError) -> Bool {
+    public func checkCharucoCornersCollinear(_ charucoIds: Mat) throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       var _result = Bool()
-      return try charucoIds.withArgumentHandle("aruco.CharucoBoard.checkCharucoCornersCollinear", keeping: .no) { _arg_charucoIds throws(CVError) in
+      return try charucoIds.withArgumentHandle("aruco.CharucoBoard.checkCharucoCornersCollinear", keeping: .no) { _arg_charucoIds throws(OpenCVError) in
         try unsafe check(lcv_objdetect_aruco_CharucoBoard_checkCharucoCornersCollinear(_instance, _arg_charucoIds, &_result))
         return _result
       }
@@ -470,7 +470,7 @@ extension CV.aruco {
       dictionary: CV.aruco.Dictionary? = nil,
       detectorParams: CV.aruco.DetectorParameters? = nil,
       refineParams: CV.aruco.RefineParameters? = nil
-    ) throws(CVError) {
+    ) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_dictionary = try unsafe _arena.lower(optional: dictionary)
@@ -493,7 +493,7 @@ extension CV.aruco {
       dictionaries: [CV.aruco.Dictionary],
       detectorParams: CV.aruco.DetectorParameters? = nil,
       refineParams: CV.aruco.RefineParameters? = nil
-    ) throws(CVError) {
+    ) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_dictionaries = try unsafe _arena.lower(dictionaries)
@@ -521,7 +521,9 @@ extension CV.aruco {
     /// - Parameters:
     ///   - image: input image
     /// - Returns: `corners`: vector of detected marker corners. For each marker, its four corners are provided, (e.g std::vector<std::vector<cv::Point2f> > ). For N detected markers, the dimensions of this array is Nx4. The order of the corners is clockwise. `ids`: vector of identifiers of the detected markers. The identifier is of type int (e.g. std::vector<int>). For N detected markers, the size of ids is also N. The identifiers have the same order than the markers in the imgPoints array. `rejectedImgPoints`: contains the imgPoints of those squares whose inner code has not a correct codification. Useful for debugging purposes.
-    public func detectMarkers(_ image: Mat) throws(CVError) -> (corners: [Mat], ids: Mat, rejectedImgPoints: [Mat]) {
+    public func detectMarkers(
+      _ image: Mat
+    ) throws(OpenCVError) -> (corners: [Mat], ids: Mat, rejectedImgPoints: [Mat]) {
       var _out_ids = Mat()
       let _other = try self.detectMarkers(image, into: &_out_ids)
       return (corners: _other.corners, ids: _out_ids, rejectedImgPoints: _other.rejectedImgPoints)
@@ -533,14 +535,14 @@ extension CV.aruco {
     public func detectMarkers(
       _ image: Mat,
       into ids: inout Mat
-    ) throws(CVError) -> (corners: [Mat], rejectedImgPoints: [Mat]) {
+    ) throws(OpenCVError) -> (corners: [Mat], rejectedImgPoints: [Mat]) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       var _arg_corners = unsafe lcv_array()
       var _arg_rejectedImgPoints = unsafe lcv_array()
-      return try image.withArgumentHandle("aruco.ArucoDetector.detectMarkers", keeping: .no) { _arg_image throws(CVError) in
-        return try ids.withOutputHandle { _arg_ids throws(CVError) in
+      return try image.withArgumentHandle("aruco.ArucoDetector.detectMarkers", keeping: .no) { _arg_image throws(OpenCVError) in
+        return try ids.withOutputHandle { _arg_ids throws(OpenCVError) in
           try unsafe check(lcv_objdetect_aruco_ArucoDetector_detectMarkers(_instance, _arg_image, &_arg_corners, _arg_ids, &_arg_rejectedImgPoints))
           return (corners: try unsafe Mat.liftArray(_arg_corners), rejectedImgPoints: try unsafe Mat.liftArray(_arg_rejectedImgPoints))
         }
@@ -566,7 +568,7 @@ extension CV.aruco {
     /// - Returns: `corners`: vector of detected marker corners. For each marker, its four corners are provided, (e.g std::vector<std::vector<cv::Point2f> > ). For N detected markers, the dimensions of this array is Nx4. The order of the corners is clockwise. `ids`: vector of identifiers of the detected markers. The identifier is of type int (e.g. std::vector<int>). For N detected markers, the size of ids is also N. The identifiers have the same order than the markers in the imgPoints array. `markersConfidence`: contains the normalized confidence [0;1] of the markers' detection, defined as 1 minus the normalized uncertainty (percentage of incorrect pixel detections), with 1 describing a pixel perfect detection. The confidence values are of type float (e.g. std::vector<float>). `rejectedImgPoints`: contains the imgPoints of those squares whose inner code has not a correct codification. Useful for debugging purposes.
     public func detectMarkersWithConfidence(
       _ image: Mat
-    ) throws(CVError) -> (corners: [Mat], ids: Mat, markersConfidence: Mat, rejectedImgPoints: [Mat]) {
+    ) throws(OpenCVError) -> (corners: [Mat], ids: Mat, markersConfidence: Mat, rejectedImgPoints: [Mat]) {
       var _out_ids = Mat()
       var _out_markersConfidence = Mat()
       let _other = try self.detectMarkersWithConfidence(image, into: &_out_ids, markersConfidence: &_out_markersConfidence)
@@ -580,15 +582,15 @@ extension CV.aruco {
       _ image: Mat,
       into ids: inout Mat,
       markersConfidence: inout Mat
-    ) throws(CVError) -> (corners: [Mat], rejectedImgPoints: [Mat]) {
+    ) throws(OpenCVError) -> (corners: [Mat], rejectedImgPoints: [Mat]) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       var _arg_corners = unsafe lcv_array()
       var _arg_rejectedImgPoints = unsafe lcv_array()
-      return try image.withArgumentHandle("aruco.ArucoDetector.detectMarkersWithConfidence", keeping: .no) { _arg_image throws(CVError) in
-        return try ids.withOutputHandle { _arg_ids throws(CVError) in
-          return try markersConfidence.withOutputHandle { _arg_markersConfidence throws(CVError) in
+      return try image.withArgumentHandle("aruco.ArucoDetector.detectMarkersWithConfidence", keeping: .no) { _arg_image throws(OpenCVError) in
+        return try ids.withOutputHandle { _arg_ids throws(OpenCVError) in
+          return try markersConfidence.withOutputHandle { _arg_markersConfidence throws(OpenCVError) in
             try unsafe check(lcv_objdetect_aruco_ArucoDetector_detectMarkersWithConfidence(_instance, _arg_image, &_arg_corners, _arg_ids, _arg_markersConfidence, &_arg_rejectedImgPoints))
             return (corners: try unsafe Mat.liftArray(_arg_corners), rejectedImgPoints: try unsafe Mat.liftArray(_arg_rejectedImgPoints))
           }
@@ -628,7 +630,7 @@ extension CV.aruco {
       rejectedCorners: inout [Mat],
       cameraMatrix: Mat? = nil,
       distCoeffs: Mat? = nil
-    ) throws(CVError) -> Mat {
+    ) throws(OpenCVError) -> Mat {
       var _out_recoveredIdxs = Mat()
       try self.refineDetectedMarkers(image, board: board, detectedCorners: &detectedCorners, detectedIds: &detectedIds, rejectedCorners: &rejectedCorners, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, into: &_out_recoveredIdxs)
       return _out_recoveredIdxs
@@ -646,18 +648,18 @@ extension CV.aruco {
       cameraMatrix: Mat? = nil,
       distCoeffs: Mat? = nil,
       into recoveredIdxs: inout Mat
-    ) throws(CVError) {
+    ) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_board = unsafe board.lower(&_arena)
       var _arg_detectedCorners = try unsafe _arena.lower(detectedCorners)
       var _arg_rejectedCorners = try unsafe _arena.lower(rejectedCorners)
-      try image.withArgumentHandle("aruco.ArucoDetector.refineDetectedMarkers", keeping: .no) { _arg_image throws(CVError) in
-        try cameraMatrix.withArgumentHandle("aruco.ArucoDetector.refineDetectedMarkers", keeping: .no) { _arg_cameraMatrix throws(CVError) in
-          try distCoeffs.withArgumentHandle("aruco.ArucoDetector.refineDetectedMarkers", keeping: .no) { _arg_distCoeffs throws(CVError) in
-            try detectedIds.withMutableHandle { _arg_detectedIds throws(CVError) in
-              try recoveredIdxs.withOutputHandle { _arg_recoveredIdxs throws(CVError) in
+      try image.withArgumentHandle("aruco.ArucoDetector.refineDetectedMarkers", keeping: .no) { _arg_image throws(OpenCVError) in
+        try cameraMatrix.withArgumentHandle("aruco.ArucoDetector.refineDetectedMarkers", keeping: .no) { _arg_cameraMatrix throws(OpenCVError) in
+          try distCoeffs.withArgumentHandle("aruco.ArucoDetector.refineDetectedMarkers", keeping: .no) { _arg_distCoeffs throws(OpenCVError) in
+            try detectedIds.withMutableHandle { _arg_detectedIds throws(OpenCVError) in
+              try recoveredIdxs.withOutputHandle { _arg_recoveredIdxs throws(OpenCVError) in
                 try unsafe check(lcv_objdetect_aruco_ArucoDetector_refineDetectedMarkers(_instance, _arg_image, _arg_board, &_arg_detectedCorners, _arg_detectedIds, &_arg_rejectedCorners, _arg_cameraMatrix, _arg_distCoeffs, _arg_recoveredIdxs))
                 detectedCorners = try unsafe Mat.liftArray(_arg_detectedCorners)
                 rejectedCorners = try unsafe Mat.liftArray(_arg_rejectedCorners)
@@ -687,7 +689,7 @@ extension CV.aruco {
     /// - Returns: `corners`: vector of detected marker corners. For each marker, its four corners are provided, (e.g std::vector<std::vector<cv::Point2f> > ). For N detected markers, the dimensions of this array is Nx4. The order of the corners is clockwise. `ids`: vector of identifiers of the detected markers. The identifier is of type int (e.g. std::vector<int>). For N detected markers, the size of ids is also N. The identifiers have the same order than the markers in the imgPoints array. `rejectedImgPoints`: contains the imgPoints of those squares whose inner code has not a correct codification. Useful for debugging purposes. `dictIndices`: vector of dictionary indices for each detected marker. Use getDictionaries() to get the list of corresponding dictionaries.
     public func detectMarkersMultiDict(
       _ image: Mat
-    ) throws(CVError) -> (corners: [Mat], ids: Mat, rejectedImgPoints: [Mat], dictIndices: Mat) {
+    ) throws(OpenCVError) -> (corners: [Mat], ids: Mat, rejectedImgPoints: [Mat], dictIndices: Mat) {
       var _out_ids = Mat()
       var _out_dictIndices = Mat()
       let _other = try self.detectMarkersMultiDict(image, into: &_out_ids, dictIndices: &_out_dictIndices)
@@ -701,15 +703,15 @@ extension CV.aruco {
       _ image: Mat,
       into ids: inout Mat,
       dictIndices: inout Mat
-    ) throws(CVError) -> (corners: [Mat], rejectedImgPoints: [Mat]) {
+    ) throws(OpenCVError) -> (corners: [Mat], rejectedImgPoints: [Mat]) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       var _arg_corners = unsafe lcv_array()
       var _arg_rejectedImgPoints = unsafe lcv_array()
-      return try image.withArgumentHandle("aruco.ArucoDetector.detectMarkersMultiDict", keeping: .no) { _arg_image throws(CVError) in
-        return try ids.withOutputHandle { _arg_ids throws(CVError) in
-          return try dictIndices.withOutputHandle { _arg_dictIndices throws(CVError) in
+      return try image.withArgumentHandle("aruco.ArucoDetector.detectMarkersMultiDict", keeping: .no) { _arg_image throws(OpenCVError) in
+        return try ids.withOutputHandle { _arg_ids throws(OpenCVError) in
+          return try dictIndices.withOutputHandle { _arg_dictIndices throws(OpenCVError) in
             try unsafe check(lcv_objdetect_aruco_ArucoDetector_detectMarkersMultiDict(_instance, _arg_image, &_arg_corners, _arg_ids, &_arg_rejectedImgPoints, _arg_dictIndices))
             return (corners: try unsafe Mat.liftArray(_arg_corners), rejectedImgPoints: try unsafe Mat.liftArray(_arg_rejectedImgPoints))
           }
@@ -721,7 +723,7 @@ extension CV.aruco {
     ///
     /// C++: `cv::aruco::ArucoDetector::getDictionary`
     /// - Returns: The first dictionary from the configured ArucoDetector.
-    public func getDictionary() throws(CVError) -> CV.aruco.Dictionary {
+    public func getDictionary() throws(OpenCVError) -> CV.aruco.Dictionary {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -736,7 +738,7 @@ extension CV.aruco {
     ///
     /// - Parameters:
     ///   - dictionary: The new dictionary that will replace the first dictionary in the internal list.
-    public func setDictionary(_ dictionary: CV.aruco.Dictionary) throws(CVError) {
+    public func setDictionary(_ dictionary: CV.aruco.Dictionary) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -748,7 +750,7 @@ extension CV.aruco {
     ///
     /// C++: `cv::aruco::ArucoDetector::getDictionaries`
     /// - Returns: A std::vector<Dictionary> containing all dictionaries used by the ArucoDetector.
-    public func getDictionaries() throws(CVError) -> [CV.aruco.Dictionary] {
+    public func getDictionaries() throws(OpenCVError) -> [CV.aruco.Dictionary] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -768,7 +770,7 @@ extension CV.aruco {
     ///
     /// - Parameters:
     ///   - dictionaries: A std::vector<Dictionary> containing the new set of dictionaries to be used.
-    public func setDictionaries(_ dictionaries: [CV.aruco.Dictionary]) throws(CVError) {
+    public func setDictionaries(_ dictionaries: [CV.aruco.Dictionary]) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -777,7 +779,7 @@ extension CV.aruco {
     }
 
     /// C++: `cv::aruco::ArucoDetector::getDetectorParameters`
-    public func getDetectorParameters() throws(CVError) -> CV.aruco.DetectorParameters {
+    public func getDetectorParameters() throws(OpenCVError) -> CV.aruco.DetectorParameters {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -787,7 +789,7 @@ extension CV.aruco {
     }
 
     /// C++: `cv::aruco::ArucoDetector::setDetectorParameters`
-    public func setDetectorParameters(_ detectorParameters: CV.aruco.DetectorParameters) throws(CVError) {
+    public func setDetectorParameters(_ detectorParameters: CV.aruco.DetectorParameters) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -796,7 +798,7 @@ extension CV.aruco {
     }
 
     /// C++: `cv::aruco::ArucoDetector::getRefineParameters`
-    public func getRefineParameters() throws(CVError) -> CV.aruco.RefineParameters {
+    public func getRefineParameters() throws(OpenCVError) -> CV.aruco.RefineParameters {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -806,7 +808,7 @@ extension CV.aruco {
     }
 
     /// C++: `cv::aruco::ArucoDetector::setRefineParameters`
-    public func setRefineParameters(_ refineParameters: CV.aruco.RefineParameters) throws(CVError) {
+    public func setRefineParameters(_ refineParameters: CV.aruco.RefineParameters) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -817,7 +819,7 @@ extension CV.aruco {
     /// simplified API for language bindings
     ///
     /// C++: `cv::aruco::ArucoDetector::write`
-    public override func write(_ fs: FileStorage, name: String) throws(CVError) {
+    public override func write(_ fs: FileStorage, name: String) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)

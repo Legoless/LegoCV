@@ -100,8 +100,8 @@ void lcv_mat_free(lcv_mat *m) LCV_NOEXCEPT;
 bool lcv_mat_is_exclusive(const lcv_mat *m) LCV_NOEXCEPT;
 /// Replaces the pixels with a copy unless they are exclusive already.
 lcv_status lcv_mat_make_exclusive(lcv_mat *m) LCV_NOEXCEPT;
-/// How many headers share the pixels, 0 if nothing owns them. If the count rose during a call to
-/// an object, the object kept the matrix.
+/// How many headers share the pixels, 0 if nothing owns them. A nonempty copy passed to an
+/// object for a retention check starts with one owner.
 size_t lcv_mat_share_count(const lcv_mat *m) LCV_NOEXCEPT;
 
 /// Prepares `m` to receive a result. OpenCV then sees an empty matrix, so the result has the same

@@ -41,10 +41,10 @@ public struct Point: Sendable, Hashable {
 }
 
 extension Point: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Point { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Point { try c }
 
   var c: lcv_core_Point {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Point()
       value.x = try x.c
       value.y = try y.c
@@ -74,10 +74,10 @@ public struct Point2f: Sendable, Hashable {
 }
 
 extension Point2f: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Point2f { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Point2f { try c }
 
   var c: lcv_core_Point2f {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Point2f()
       value.x = x
       value.y = y
@@ -107,10 +107,10 @@ public struct Point2d: Sendable, Hashable {
 }
 
 extension Point2d: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Point2d { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Point2d { try c }
 
   var c: lcv_core_Point2d {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Point2d()
       value.x = x
       value.y = y
@@ -142,10 +142,10 @@ public struct Point3i: Sendable, Hashable {
 }
 
 extension Point3i: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Point3i { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Point3i { try c }
 
   var c: lcv_core_Point3i {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Point3i()
       value.x = try x.c
       value.y = try y.c
@@ -179,10 +179,10 @@ public struct Point3f: Sendable, Hashable {
 }
 
 extension Point3f: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Point3f { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Point3f { try c }
 
   var c: lcv_core_Point3f {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Point3f()
       value.x = x
       value.y = y
@@ -216,10 +216,10 @@ public struct Point3d: Sendable, Hashable {
 }
 
 extension Point3d: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Point3d { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Point3d { try c }
 
   var c: lcv_core_Point3d {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Point3d()
       value.x = x
       value.y = y
@@ -251,10 +251,10 @@ public struct Size: Sendable, Hashable {
 }
 
 extension Size: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Size { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Size { try c }
 
   var c: lcv_core_Size {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Size()
       value.width = try width.c
       value.height = try height.c
@@ -284,10 +284,10 @@ public struct Size2f: Sendable, Hashable {
 }
 
 extension Size2f: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Size2f { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Size2f { try c }
 
   var c: lcv_core_Size2f {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Size2f()
       value.width = width
       value.height = height
@@ -317,10 +317,10 @@ public struct Size2d: Sendable, Hashable {
 }
 
 extension Size2d: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Size2d { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Size2d { try c }
 
   var c: lcv_core_Size2d {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Size2d()
       value.width = width
       value.height = height
@@ -354,10 +354,10 @@ public struct Rect: Sendable, Hashable {
 }
 
 extension Rect: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Rect { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Rect { try c }
 
   var c: lcv_core_Rect {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Rect()
       value.x = try x.c
       value.y = try y.c
@@ -395,10 +395,10 @@ public struct Rect2f: Sendable, Hashable {
 }
 
 extension Rect2f: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Rect2f { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Rect2f { try c }
 
   var c: lcv_core_Rect2f {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Rect2f()
       value.x = x
       value.y = y
@@ -436,10 +436,10 @@ public struct Rect2d: Sendable, Hashable {
 }
 
 extension Rect2d: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Rect2d { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Rect2d { try c }
 
   var c: lcv_core_Rect2d {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Rect2d()
       value.x = x
       value.y = y
@@ -477,10 +477,10 @@ extension CV {
 }
 
 extension CV.Range: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Range { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Range { try c }
 
   var c: lcv_core_Range {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Range()
       value.start = try start.c
       value.end = try end.c
@@ -512,10 +512,10 @@ public struct TermCriteria: Sendable, Hashable {
 }
 
 extension TermCriteria: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_TermCriteria { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_TermCriteria { try c }
 
   var c: lcv_core_TermCriteria {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_TermCriteria()
       value.type = try type.c
       value.maxCount = try maxCount.c
@@ -553,10 +553,10 @@ public struct Scalar: Sendable, Hashable {
 }
 
 extension Scalar: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Scalar { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Scalar { try c }
 
   var c: lcv_core_Scalar {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Scalar()
       value.v0 = v0
       value.v1 = v1
@@ -590,10 +590,10 @@ public struct Vec2i: Sendable, Hashable {
 }
 
 extension Vec2i: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Vec2i { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Vec2i { try c }
 
   var c: lcv_core_Vec2i {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Vec2i()
       value.v0 = try v0.c
       value.v1 = try v1.c
@@ -625,10 +625,10 @@ public struct Vec3i: Sendable, Hashable {
 }
 
 extension Vec3i: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Vec3i { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Vec3i { try c }
 
   var c: lcv_core_Vec3i {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Vec3i()
       value.v0 = try v0.c
       value.v1 = try v1.c
@@ -664,10 +664,10 @@ public struct Vec4i: Sendable, Hashable {
 }
 
 extension Vec4i: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Vec4i { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Vec4i { try c }
 
   var c: lcv_core_Vec4i {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Vec4i()
       value.v0 = try v0.c
       value.v1 = try v1.c
@@ -701,10 +701,10 @@ public struct Vec2f: Sendable, Hashable {
 }
 
 extension Vec2f: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Vec2f { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Vec2f { try c }
 
   var c: lcv_core_Vec2f {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Vec2f()
       value.v0 = v0
       value.v1 = v1
@@ -736,10 +736,10 @@ public struct Vec3f: Sendable, Hashable {
 }
 
 extension Vec3f: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Vec3f { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Vec3f { try c }
 
   var c: lcv_core_Vec3f {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Vec3f()
       value.v0 = v0
       value.v1 = v1
@@ -775,10 +775,10 @@ public struct Vec4f: Sendable, Hashable {
 }
 
 extension Vec4f: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Vec4f { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Vec4f { try c }
 
   var c: lcv_core_Vec4f {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Vec4f()
       value.v0 = v0
       value.v1 = v1
@@ -820,10 +820,10 @@ public struct Vec6f: Sendable, Hashable {
 }
 
 extension Vec6f: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Vec6f { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Vec6f { try c }
 
   var c: lcv_core_Vec6f {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Vec6f()
       value.v0 = v0
       value.v1 = v1
@@ -861,10 +861,10 @@ public struct Vec2d: Sendable, Hashable {
 }
 
 extension Vec2d: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Vec2d { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Vec2d { try c }
 
   var c: lcv_core_Vec2d {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Vec2d()
       value.v0 = v0
       value.v1 = v1
@@ -896,10 +896,10 @@ public struct Vec3d: Sendable, Hashable {
 }
 
 extension Vec3d: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Vec3d { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Vec3d { try c }
 
   var c: lcv_core_Vec3d {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Vec3d()
       value.v0 = v0
       value.v1 = v1

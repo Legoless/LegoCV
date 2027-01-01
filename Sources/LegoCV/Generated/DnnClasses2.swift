@@ -35,7 +35,7 @@ extension CV.dnn {
     static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
     /// C++: `cv::dnn::Net::Net`
-    public convenience init() throws(CVError) {
+    public convenience init() throws(OpenCVError) {
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_dnn_dnn_Net_new(&_result))
       unsafe self.init(adopting: _result!)
@@ -48,7 +48,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - xml: XML configuration file with network's topology.
     ///   - bin: Binary file with trained weights. Networks imported from Intel's Model Optimizer are launched in Intel's Inference Engine backend.
-    public static func readFromModelOptimizer(_ xml: String, bin: String) throws(CVError) -> CV.dnn.Net {
+    public static func readFromModelOptimizer(_ xml: String, bin: String) throws(OpenCVError) -> CV.dnn.Net {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_xml = try unsafe _arena.lower(xml)
@@ -69,7 +69,7 @@ extension CV.dnn {
     public static func readFromModelOptimizer(
       _ bufferModelConfig: [UInt8],
       bufferWeights: [UInt8]
-    ) throws(CVError) -> CV.dnn.Net {
+    ) throws(OpenCVError) -> CV.dnn.Net {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_bufferModelConfig = try unsafe _arena.lower(bufferModelConfig)
@@ -82,7 +82,7 @@ extension CV.dnn {
     /// Returns true if there are no layers in the network.
     ///
     /// C++: `cv::dnn::Net::empty`
-    public func empty() throws(CVError) -> Bool {
+    public func empty() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -95,7 +95,7 @@ extension CV.dnn {
     ///
     /// C++: `cv::dnn::Net::dump`
     /// - Returns: String with structure, hyperparameters, backend, target and fusion Call method after setInput(). To see correct backend, target and fusion run after forward().
-    public func dump() throws(CVError) -> String {
+    public func dump() throws(OpenCVError) -> String {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -112,7 +112,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - path: path to output file with .dot extension
-    public func dumpToFile(_ path: String) throws(CVError) {
+    public func dumpToFile(_ path: String) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -129,7 +129,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - path: path to output file with .pbtxt extension
-    public func dumpToPbtxt(_ path: String) throws(CVError) {
+    public func dumpToPbtxt(_ path: String) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -141,7 +141,7 @@ extension CV.dnn {
     ///
     /// C++: `cv::dnn::Net::getLayerId`
     /// - Returns: id of the layer, or -1 if the layer wasn't found.
-    public func getLayerId(_ layer: String) throws(CVError) -> Int {
+    public func getLayerId(_ layer: String) throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -152,7 +152,7 @@ extension CV.dnn {
     }
 
     /// C++: `cv::dnn::Net::getLayerNames`
-    public func getLayerNames() throws(CVError) -> [String] {
+    public func getLayerNames() throws(OpenCVError) -> [String] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -164,7 +164,7 @@ extension CV.dnn {
     /// Returns pointer to layer with specified id or name which the network use.
     ///
     /// C++: `cv::dnn::Net::getLayer`
-    public func getLayer(_ layerId: Int) throws(CVError) -> CV.dnn.Layer {
+    public func getLayer(_ layerId: Int) throws(OpenCVError) -> CV.dnn.Layer {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -178,7 +178,7 @@ extension CV.dnn {
     ///
     /// C++: `cv::dnn::Net::getLayer`
     @available(*, deprecated)
-    public func getLayer(_ layerName: String) throws(CVError) -> CV.dnn.Layer {
+    public func getLayer(_ layerName: String) throws(OpenCVError) -> CV.dnn.Layer {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -204,7 +204,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - outPin: descriptor of the first layer output.
     ///   - inpPin: descriptor of the second layer input.
-    public func connect(_ outPin: String, inpPin: String) throws(CVError) {
+    public func connect(_ outPin: String, inpPin: String) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -224,7 +224,7 @@ extension CV.dnn {
     ///   - layerId: identifier of the second layer
     ///   - outputPort: number of the second layer input
     /// - Returns: index of bound layer (the same as layerId or newly created)
-    public func registerOutput(_ outputName: String, layerId: Int, outputPort: Int) throws(CVError) -> Int {
+    public func registerOutput(_ outputName: String, layerId: Int, outputPort: Int) throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -244,7 +244,7 @@ extension CV.dnn {
     /// As any other layer, this layer can label its outputs and this function provides an easy way to do this.
     ///
     /// C++: `cv::dnn::Net::setInputsNames`
-    public func setInputsNames(_ inputBlobNames: [String]) throws(CVError) {
+    public func setInputsNames(_ inputBlobNames: [String]) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -259,7 +259,7 @@ extension CV.dnn {
     /// shapes then runs each forward() as one replayed CUDA Graph instead of one launch per layer.
     ///
     /// C++: `cv::dnn::Net::setInputShape`
-    public func setInputShape(_ inputName: String, shape: MatShape) throws(CVError) {
+    public func setInputShape(_ inputName: String, shape: MatShape) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -283,7 +283,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - outputName: name for layer which output is needed to get
     /// - Returns: blob for first output of specified layer. @details By default runs forward pass for the whole network.
-    public func forward(outputName: String = "") throws(CVError) -> Mat {
+    public func forward(outputName: String = "") throws(OpenCVError) -> Mat {
       var _out_result = Mat()
       try self.forward(outputName: outputName, into: &_out_result)
       return _out_result
@@ -292,12 +292,12 @@ extension CV.dnn {
     /// Runs forward pass to compute output of layer with name `outputName`.
     /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::dnn::Net::forward`
-    public func forward(outputName: String = "", into result: inout Mat) throws(CVError) {
+    public func forward(outputName: String = "", into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_outputName = try unsafe _arena.lower(outputName)
-      try result.withOutputHandle { _result throws(CVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_Net_forward(_instance, _arg_outputName, _result))
       }
     }
@@ -311,7 +311,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - outputName: name for layer which output is needed to get @details By default runs forward pass for the whole network.
-    public func forwardAsync(outputName: String = "") throws(CVError) -> AsyncArray {
+    public func forwardAsync(outputName: String = "") throws(OpenCVError) -> AsyncArray {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -330,7 +330,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - outBlobNames: names for layers which outputs are needed to get
     /// - Returns: contains blobs for first outputs of specified layers.
-    public func forward(_ outBlobNames: [String]) throws(CVError) -> [Mat] {
+    public func forward(_ outBlobNames: [String]) throws(OpenCVError) -> [Mat] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -349,7 +349,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - outBlobNames: names for layers which outputs are needed to get
     /// - Returns: contains all output blobs for each layer specified in `outBlobNames`.
-    public func forwardAndRetrieve(_ outBlobNames: [String]) throws(CVError) -> [[Mat]] {
+    public func forwardAndRetrieve(_ outBlobNames: [String]) throws(OpenCVError) -> [[Mat]] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -367,7 +367,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - backendId: backend identifier.
-    public func setPreferableBackend(_ backendId: Int) throws(CVError) {
+    public func setPreferableBackend(_ backendId: Int) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -394,7 +394,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - targetId: target identifier.
-    public func setPreferableTarget(_ targetId: Int) throws(CVError) {
+    public func setPreferableTarget(_ targetId: Int) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -414,7 +414,7 @@ extension CV.dnn {
     /// predictable point and catch configuration errors before inference.
     ///
     /// C++: `cv::dnn::Net::finalizeNet`
-    public func finalizeNet() throws(CVError) {
+    public func finalizeNet() throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -427,7 +427,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - tracingMode: the tracing mode, see DNN_TRACE_*
-    public func setTracingMode(_ tracingMode: CV.dnn.TracingMode) throws(CVError) {
+    public func setTracingMode(_ tracingMode: CV.dnn.TracingMode) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -438,7 +438,7 @@ extension CV.dnn {
     /// Retrieve the current tracing mode
     ///
     /// C++: `cv::dnn::Net::getTracingMode`
-    public func getTracingMode() throws(CVError) -> CV.dnn.TracingMode {
+    public func getTracingMode() throws(OpenCVError) -> CV.dnn.TracingMode {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -453,7 +453,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - profilingMode: the profiling mode, see DNN_PROFILE_*
-    public func setProfilingMode(_ profilingMode: CV.dnn.ProfilingMode) throws(CVError) {
+    public func setProfilingMode(_ profilingMode: CV.dnn.ProfilingMode) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -464,7 +464,7 @@ extension CV.dnn {
     /// Retrieve the current profiling mode
     ///
     /// C++: `cv::dnn::Net::getProfilingMode`
-    public func getProfilingMode() throws(CVError) -> CV.dnn.ProfilingMode {
+    public func getProfilingMode() throws(OpenCVError) -> CV.dnn.ProfilingMode {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -476,7 +476,7 @@ extension CV.dnn {
     /// Retrieve the current model format, see DNN_MODEL_*
     ///
     /// C++: `cv::dnn::Net::getModelFormat`
-    public func getModelFormat() throws(CVError) -> CV.dnn.ModelFormat {
+    public func getModelFormat() throws(OpenCVError) -> CV.dnn.ModelFormat {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -507,13 +507,13 @@ extension CV.dnn {
       name: String = "",
       scalefactor: Double = 1.0,
       mean: Scalar = Scalar()
-    ) throws(CVError) {
+    ) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_name = try unsafe _arena.lower(name)
       let _arg_mean = try mean.c
-      try blob.withArgumentHandle("dnn.Net.setInput", keeping: .no) { _arg_blob throws(CVError) in
+      try blob.withArgumentHandle("dnn.Net.setInput", keeping: .no) { _arg_blob throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_Net_setInput(_instance, _arg_blob, _arg_name, scalefactor, _arg_mean))
       }
     }
@@ -531,13 +531,13 @@ extension CV.dnn {
     ///   - layer: name or id of the layer.
     ///   - numParam: index of the layer parameter in the Layer::blobs array.
     ///   - blob: the new value.
-    public func setParam(_ layer: Int, numParam: Int, blob: Mat) throws(CVError) {
+    public func setParam(_ layer: Int, numParam: Int, blob: Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_layer = try layer.c
       let _arg_numParam = try numParam.c
-      try blob.withArgumentHandle("dnn.Net.setParam", keeping: .writing) { _arg_blob throws(CVError) in
+      try blob.withArgumentHandle("dnn.Net.setParam", keeping: .writing) { _arg_blob throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_Net_setParam(_instance, _arg_layer, _arg_numParam, _arg_blob))
       }
     }
@@ -550,13 +550,13 @@ extension CV.dnn {
     ///   - layerName: raw ONNX output tensor name (ENGINE_OPENCV).
     ///   - numParam: index of the constant weight input to update (0 = kernel, 1 = bias, etc.).
     ///   - blob: the new parameter value.
-    public func setParam(_ layerName: String, numParam: Int, blob: Mat) throws(CVError) {
+    public func setParam(_ layerName: String, numParam: Int, blob: Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_layerName = try unsafe _arena.lower(layerName)
       let _arg_numParam = try numParam.c
-      try blob.withArgumentHandle("dnn.Net.setParam", keeping: .writing) { _arg_blob throws(CVError) in
+      try blob.withArgumentHandle("dnn.Net.setParam", keeping: .writing) { _arg_blob throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_Net_setParam_2(_instance, _arg_layerName, _arg_numParam, _arg_blob))
       }
     }
@@ -570,7 +570,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - layer: name or id of the layer.
     ///   - numParam: index of the layer parameter in the Layer::blobs array.
-    public func getParam(_ layer: Int, numParam: Int = 0) throws(CVError) -> Mat {
+    public func getParam(_ layer: Int, numParam: Int = 0) throws(OpenCVError) -> Mat {
       var _out_result = Mat()
       try self.getParam(layer, numParam: numParam, into: &_out_result)
       return _out_result
@@ -579,19 +579,19 @@ extension CV.dnn {
     /// Returns parameter blob of the layer.
     /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::dnn::Net::getParam`
-    public func getParam(_ layer: Int, numParam: Int = 0, into result: inout Mat) throws(CVError) {
+    public func getParam(_ layer: Int, numParam: Int = 0, into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_layer = try layer.c
       let _arg_numParam = try numParam.c
-      try result.withOutputHandle { _result throws(CVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_Net_getParam(_instance, _arg_layer, _arg_numParam, _result))
       }
     }
 
     /// C++: `cv::dnn::Net::getParam`
-    public func getParam(_ layerName: String, numParam: Int = 0) throws(CVError) -> Mat {
+    public func getParam(_ layerName: String, numParam: Int = 0) throws(OpenCVError) -> Mat {
       var _out_result = Mat()
       try self.getParam(layerName, numParam: numParam, into: &_out_result)
       return _out_result
@@ -599,13 +599,13 @@ extension CV.dnn {
 
     /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::dnn::Net::getParam`
-    public func getParam(_ layerName: String, numParam: Int = 0, into result: inout Mat) throws(CVError) {
+    public func getParam(_ layerName: String, numParam: Int = 0, into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_layerName = try unsafe _arena.lower(layerName)
       let _arg_numParam = try numParam.c
-      try result.withOutputHandle { _result throws(CVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_Net_getParam_2(_instance, _arg_layerName, _arg_numParam, _result))
       }
     }
@@ -615,7 +615,7 @@ extension CV.dnn {
     /// FIXIT: Rework API to registerOutput() approach, deprecate this call
     ///
     /// C++: `cv::dnn::Net::getUnconnectedOutLayers`
-    public func getUnconnectedOutLayers() throws(CVError) -> [Int] {
+    public func getUnconnectedOutLayers() throws(OpenCVError) -> [Int] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -629,7 +629,7 @@ extension CV.dnn {
     /// FIXIT: Rework API to registerOutput() approach, deprecate this call
     ///
     /// C++: `cv::dnn::Net::getUnconnectedOutLayersNames`
-    public func getUnconnectedOutLayersNames() throws(CVError) -> [String] {
+    public func getUnconnectedOutLayersNames() throws(OpenCVError) -> [String] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -645,7 +645,7 @@ extension CV.dnn {
       _ netInputShapes: [MatShape],
       netInputTypes: [Int],
       layerId: Int
-    ) throws(CVError) -> (inLayerShapes: [MatShape], outLayerShapes: [MatShape]) {
+    ) throws(OpenCVError) -> (inLayerShapes: [MatShape], outLayerShapes: [MatShape]) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -666,7 +666,7 @@ extension CV.dnn {
     ///   - netInputShapes: vector of shapes for all net inputs.
     ///   - netInputTypes: vector of types for all net inputs.
     /// - Returns: computed FLOP.
-    public func getFLOPS(_ netInputShapes: [MatShape], netInputTypes: [Int]) throws(CVError) -> Int64 {
+    public func getFLOPS(_ netInputShapes: [MatShape], netInputTypes: [Int]) throws(OpenCVError) -> Int64 {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -681,7 +681,7 @@ extension CV.dnn {
     ///
     /// C++: `cv::dnn::Net::getLayerTypes`
     /// - Returns: output parameter for returning types.
-    public func getLayerTypes() throws(CVError) -> [String] {
+    public func getLayerTypes() throws(OpenCVError) -> [String] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -697,7 +697,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - layerType: type.
     /// - Returns: count of layers
-    public func getLayersCount(_ layerType: String) throws(CVError) -> Int {
+    public func getLayersCount(_ layerType: String) throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -719,7 +719,7 @@ extension CV.dnn {
     public func getMemoryConsumption(
       _ netInputShapes: [MatShape],
       netInputTypes: [Int]
-    ) throws(CVError) -> (weights: Int, blobs: Int) {
+    ) throws(OpenCVError) -> (weights: Int, blobs: Int) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -737,7 +737,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - fusion: true to enable the fusion, false to disable. The fusion is enabled by default.
-    public func enableFusion(_ fusion: Bool) throws(CVError) {
+    public func enableFusion(_ fusion: Bool) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -751,7 +751,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - useWinograd: true to enable the Winograd compute branch. The default is true.
-    public func enableWinograd(_ useWinograd: Bool) throws(CVError) {
+    public func enableWinograd(_ useWinograd: Bool) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -765,7 +765,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - useTF32: true to allow TF32 math. The default is true; set false for exact FP32 math.
-    public func enableTF32(_ useTF32: Bool) throws(CVError) {
+    public func enableTF32(_ useTF32: Bool) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -779,7 +779,7 @@ extension CV.dnn {
     ///
     /// C++: `cv::dnn::Net::getPerfProfile`
     /// - Returns: `result`: overall ticks for model inference. `timings`: vector for tick timings for all layers.
-    public func getPerfProfile() throws(CVError) -> (result: Int64, timings: [Double]) {
+    public func getPerfProfile() throws(OpenCVError) -> (result: Int64, timings: [Double]) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -792,7 +792,7 @@ extension CV.dnn {
     /// Enables KV-Cache for all AttentionOnnxI layers
     ///
     /// C++: `cv::dnn::Net::enableKVCache`
-    public func enableKVCache() throws(CVError) {
+    public func enableKVCache() throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -802,7 +802,7 @@ extension CV.dnn {
     /// Disables KV-Cache for all AttentionOnnxI layers
     ///
     /// C++: `cv::dnn::Net::disableKVCache`
-    public func disableKVCache() throws(CVError) {
+    public func disableKVCache() throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -812,7 +812,7 @@ extension CV.dnn {
     /// Resets KV-Cache for all AttentionOnnxI layers
     ///
     /// C++: `cv::dnn::Net::resetKVCache`
-    public func resetKVCache() throws(CVError) {
+    public func resetKVCache() throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -830,7 +830,7 @@ extension CV.dnn {
     /// otherwise this warns and does nothing.
     ///
     /// C++: `cv::dnn::Net::reserveKVCache`
-    public func reserveKVCache(_ maxSequenceLength: Int) throws(CVError) {
+    public func reserveKVCache(_ maxSequenceLength: Int) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -845,7 +845,7 @@ extension CV.dnn {
     /// Does nothing if profiling is disabled (DNN_PROFILE_NONE) or all timings are zero.
     ///
     /// C++: `cv::dnn::Net::printPerfProfile`
-    public func printPerfProfile() throws(CVError) {
+    public func printPerfProfile() throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)

@@ -24,7 +24,7 @@ internal import CLegoCV
 @safe public final class QRCodeDetector: GraphicalCodeDetector {
 
   /// C++: `cv::QRCodeDetector::QRCodeDetector`
-  public convenience init() throws(CVError) {
+  public convenience init() throws(OpenCVError) {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_objdetect_QRCodeDetector_new(&_result))
     unsafe self.init(adopting: _result!)
@@ -37,7 +37,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - epsX: Epsilon neighborhood, which allows you to determine the horizontal pattern of the scheme 1:1:3:1:1 according to QR code standard.
   @discardableResult
-  public func setEpsX(_ epsX: Double) throws(CVError) -> Self {
+  public func setEpsX(_ epsX: Double) throws(OpenCVError) -> Self {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -52,7 +52,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - epsY: Epsilon neighborhood, which allows you to determine the vertical pattern of the scheme 1:1:3:1:1 according to QR code standard.
   @discardableResult
-  public func setEpsY(_ epsY: Double) throws(CVError) -> Self {
+  public func setEpsY(_ epsY: Double) throws(OpenCVError) -> Self {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -66,7 +66,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::QRCodeDetector::setUseAlignmentMarkers`
   @discardableResult
-  public func setUseAlignmentMarkers(_ useAlignmentMarkers: Bool) throws(CVError) -> Self {
+  public func setUseAlignmentMarkers(_ useAlignmentMarkers: Bool) throws(OpenCVError) -> Self {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -84,7 +84,7 @@ internal import CLegoCV
   ///   - img: grayscale or color (BGR) image containing QR code.
   ///   - points: Quadrangle vertices found by detect() method (or some other algorithm).
   /// - Returns: `straight_qrcode`: The optional output image containing rectified and binarized QR code.
-  public func decodeCurved(_ img: Mat, points: Mat) throws(CVError) -> (result: String, straight_qrcode: Mat) {
+  public func decodeCurved(_ img: Mat, points: Mat) throws(OpenCVError) -> (result: String, straight_qrcode: Mat) {
     var _out_straight_qrcode = Mat()
     let _other = try self.decodeCurved(img, points: points, into: &_out_straight_qrcode)
     return (result: _other, straight_qrcode: _out_straight_qrcode)
@@ -93,14 +93,14 @@ internal import CLegoCV
   /// Decodes QR code on a curved surface in image once it's found by the detect() method.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::QRCodeDetector::decodeCurved`
-  public func decodeCurved(_ img: Mat, points: Mat, into straight_qrcode: inout Mat) throws(CVError) -> String {
+  public func decodeCurved(_ img: Mat, points: Mat, into straight_qrcode: inout Mat) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = unsafe lcv_array()
-    return try img.withArgumentHandle("QRCodeDetector.decodeCurved", keeping: .no) { _arg_img throws(CVError) in
-      return try points.withArgumentHandle("QRCodeDetector.decodeCurved", keeping: .no) { _arg_points throws(CVError) in
-        return try straight_qrcode.withOutputHandle { _arg_straight_qrcode throws(CVError) in
+    return try img.withArgumentHandle("QRCodeDetector.decodeCurved", keeping: .no) { _arg_img throws(OpenCVError) in
+      return try points.withArgumentHandle("QRCodeDetector.decodeCurved", keeping: .no) { _arg_points throws(OpenCVError) in
+        return try straight_qrcode.withOutputHandle { _arg_straight_qrcode throws(OpenCVError) in
           try unsafe check(lcv_objdetect_QRCodeDetector_decodeCurved(_instance, _arg_img, _arg_points, _arg_straight_qrcode, &_result))
           return try unsafe String.lift(_result)
         }
@@ -117,7 +117,7 @@ internal import CLegoCV
   /// - Returns: `points`: optional output array of vertices of the found QR code quadrangle. Will be empty if not found. `straight_qrcode`: The optional output image containing rectified and binarized QR code.
   public func detectAndDecodeCurved(
     _ img: Mat
-  ) throws(CVError) -> (result: String, points: Mat, straight_qrcode: Mat) {
+  ) throws(OpenCVError) -> (result: String, points: Mat, straight_qrcode: Mat) {
     var _out_points = Mat()
     var _out_straight_qrcode = Mat()
     let _other = try self.detectAndDecodeCurved(img, into: &_out_points, straight_qrcode: &_out_straight_qrcode)
@@ -131,14 +131,14 @@ internal import CLegoCV
     _ img: Mat,
     into points: inout Mat,
     straight_qrcode: inout Mat
-  ) throws(CVError) -> String {
+  ) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = unsafe lcv_array()
-    return try img.withArgumentHandle("QRCodeDetector.detectAndDecodeCurved", keeping: .no) { _arg_img throws(CVError) in
-      return try points.withOutputHandle { _arg_points throws(CVError) in
-        return try straight_qrcode.withOutputHandle { _arg_straight_qrcode throws(CVError) in
+    return try img.withArgumentHandle("QRCodeDetector.detectAndDecodeCurved", keeping: .no) { _arg_img throws(OpenCVError) in
+      return try points.withOutputHandle { _arg_points throws(OpenCVError) in
+        return try straight_qrcode.withOutputHandle { _arg_straight_qrcode throws(OpenCVError) in
           try unsafe check(lcv_objdetect_QRCodeDetector_detectAndDecodeCurved(_instance, _arg_img, _arg_points, _arg_straight_qrcode, &_result))
           return try unsafe String.lift(_result)
         }
@@ -152,7 +152,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - codeIdx: an index of the previously decoded QR code. When `decode` or `detectAndDecode` is used, valid value is zero. For `decodeMulti` or `detectAndDecodeMulti` use indices corresponding to the output order.
-  public func getEncoding(codeIdx: Int = 0) throws(CVError) -> QRCodeEncoder.ECIEncodings {
+  public func getEncoding(codeIdx: Int = 0) throws(OpenCVError) -> QRCodeEncoder.ECIEncodings {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -169,7 +169,7 @@ internal import CLegoCV
 @safe public final class QRCodeDetectorAruco: GraphicalCodeDetector {
 
   /// C++: `cv::QRCodeDetectorAruco::QRCodeDetectorAruco`
-  public convenience init() throws(CVError) {
+  public convenience init() throws(OpenCVError) {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_objdetect_QRCodeDetectorAruco_new(&_result))
     unsafe self.init(adopting: _result!)
@@ -178,7 +178,7 @@ internal import CLegoCV
   /// QR code detector constructor for Aruco-based algorithm. See cv::QRCodeDetectorAruco::Params
   ///
   /// C++: `cv::QRCodeDetectorAruco::QRCodeDetectorAruco`
-  public convenience init(params: QRCodeDetectorAruco.Params) throws(CVError) {
+  public convenience init(params: QRCodeDetectorAruco.Params) throws(OpenCVError) {
     let _arg_params = try params.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_objdetect_QRCodeDetectorAruco_new_2(_arg_params, &_result))
@@ -188,7 +188,7 @@ internal import CLegoCV
   /// Detector parameters getter. See cv::QRCodeDetectorAruco::Params
   ///
   /// C++: `cv::QRCodeDetectorAruco::getDetectorParameters`
-  public func getDetectorParameters() throws(CVError) -> QRCodeDetectorAruco.Params {
+  public func getDetectorParameters() throws(OpenCVError) -> QRCodeDetectorAruco.Params {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -201,7 +201,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::QRCodeDetectorAruco::setDetectorParameters`
   @discardableResult
-  public func setDetectorParameters(_ params: QRCodeDetectorAruco.Params) throws(CVError) -> Self {
+  public func setDetectorParameters(_ params: QRCodeDetectorAruco.Params) throws(OpenCVError) -> Self {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -213,7 +213,7 @@ internal import CLegoCV
   /// Aruco detector parameters are used to search for the finder patterns.
   ///
   /// C++: `cv::QRCodeDetectorAruco::getArucoParameters`
-  public func getArucoParameters() throws(CVError) -> CV.aruco.DetectorParameters {
+  public func getArucoParameters() throws(OpenCVError) -> CV.aruco.DetectorParameters {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -225,7 +225,7 @@ internal import CLegoCV
   /// Aruco detector parameters are used to search for the finder patterns.
   ///
   /// C++: `cv::QRCodeDetectorAruco::setArucoParameters`
-  public func setArucoParameters(_ params: CV.aruco.DetectorParameters) throws(CVError) {
+  public func setArucoParameters(_ params: CV.aruco.DetectorParameters) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)

@@ -24,15 +24,15 @@ internal import CLegoCV
   ///   - times: vector of exposure time values for each image
   ///   - response: 256x1 matrix with inverse camera response function for each pixel value, it should have the same number of channels as images.
   /// - Returns: vector of aligned images
-  public func process(_ src: [Mat], times: Mat, response: Mat) throws(CVError) -> [Mat] {
+  public func process(_ src: [Mat], times: Mat, response: Mat) throws(OpenCVError) -> [Mat] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _arg_dst = unsafe lcv_array()
-    return try src.withArgumentHandles("AlignExposures.process", keeping: .no) { _arg_src_items, _arg_src_count throws(CVError) in
+    return try src.withArgumentHandles("AlignExposures.process", keeping: .no) { _arg_src_items, _arg_src_count throws(OpenCVError) in
       let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
-      return try times.withArgumentHandle("AlignExposures.process", keeping: .no) { _arg_times throws(CVError) in
-        return try response.withArgumentHandle("AlignExposures.process", keeping: .no) { _arg_response throws(CVError) in
+      return try times.withArgumentHandle("AlignExposures.process", keeping: .no) { _arg_times throws(OpenCVError) in
+        return try response.withArgumentHandle("AlignExposures.process", keeping: .no) { _arg_response throws(OpenCVError) in
           try unsafe check(lcv_photo_AlignExposures_process(_instance, _arg_src, &_arg_dst, _arg_times, _arg_response))
           return try unsafe Mat.liftArray(_arg_dst)
         }
@@ -60,12 +60,12 @@ internal import CLegoCV
   /// - Parameters:
   ///   - src: vector of input images
   /// - Returns: vector of aligned images
-  public func process(_ src: [Mat]) throws(CVError) -> [Mat] {
+  public func process(_ src: [Mat]) throws(OpenCVError) -> [Mat] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _arg_dst = unsafe lcv_array()
-    return try src.withArgumentHandles("AlignMTB.process", keeping: .no) { _arg_src_items, _arg_src_count throws(CVError) in
+    return try src.withArgumentHandles("AlignMTB.process", keeping: .no) { _arg_src_items, _arg_src_count throws(OpenCVError) in
       let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
       try unsafe check(lcv_photo_AlignMTB_process_2(_instance, _arg_src, &_arg_dst))
       return try unsafe Mat.liftArray(_arg_dst)
@@ -80,13 +80,13 @@ internal import CLegoCV
   /// - Parameters:
   ///   - img0: first image
   ///   - img1: second image
-  public func calculateShift(_ img0: Mat, img1: Mat) throws(CVError) -> Point {
+  public func calculateShift(_ img0: Mat, img1: Mat) throws(OpenCVError) -> Point {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = lcv_core_Point()
-    return try img0.withArgumentHandle("AlignMTB.calculateShift", keeping: .no) { _arg_img0 throws(CVError) in
-      return try img1.withArgumentHandle("AlignMTB.calculateShift", keeping: .no) { _arg_img1 throws(CVError) in
+    return try img0.withArgumentHandle("AlignMTB.calculateShift", keeping: .no) { _arg_img0 throws(OpenCVError) in
+      return try img1.withArgumentHandle("AlignMTB.calculateShift", keeping: .no) { _arg_img1 throws(OpenCVError) in
         try unsafe check(lcv_photo_AlignMTB_calculateShift(_instance, _arg_img0, _arg_img1, &_result))
         return Point.lift(_result)
       }
@@ -101,7 +101,7 @@ internal import CLegoCV
   ///   - src: input image
   ///   - shift: shift value
   /// - Returns: result image
-  public func shiftMat(_ src: Mat, shift: Point) throws(CVError) -> Mat {
+  public func shiftMat(_ src: Mat, shift: Point) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try self.shiftMat(src, shift: shift, into: &_out_dst)
     return _out_dst
@@ -110,13 +110,13 @@ internal import CLegoCV
   /// Helper function, that shift Mat filling new regions with zeros.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::AlignMTB::shiftMat`
-  public func shiftMat(_ src: Mat, shift: Point, into dst: inout Mat) throws(CVError) {
+  public func shiftMat(_ src: Mat, shift: Point, into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_shift = try shift.c
-    try src.withArgumentHandle("AlignMTB.shiftMat", keeping: .no) { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withArgumentHandle("AlignMTB.shiftMat", keeping: .no) { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_photo_AlignMTB_shiftMat(_instance, _arg_src, _arg_dst, _arg_shift))
       }
     }
@@ -129,7 +129,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - img: input image
   /// - Returns: `tb`: median threshold bitmap. `eb`: exclude bitmap.
-  public func computeBitmaps(_ img: Mat) throws(CVError) -> (tb: Mat, eb: Mat) {
+  public func computeBitmaps(_ img: Mat) throws(OpenCVError) -> (tb: Mat, eb: Mat) {
     var _out_tb = Mat()
     var _out_eb = Mat()
     try self.computeBitmaps(img, into: &_out_tb, eb: &_out_eb)
@@ -139,13 +139,13 @@ internal import CLegoCV
   /// Computes median threshold and exclude bitmaps of given image.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::AlignMTB::computeBitmaps`
-  public func computeBitmaps(_ img: Mat, into tb: inout Mat, eb: inout Mat) throws(CVError) {
+  public func computeBitmaps(_ img: Mat, into tb: inout Mat, eb: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try img.withArgumentHandle("AlignMTB.computeBitmaps", keeping: .no) { _arg_img throws(CVError) in
-      try tb.withOutputHandle { _arg_tb throws(CVError) in
-        try eb.withOutputHandle { _arg_eb throws(CVError) in
+    try img.withArgumentHandle("AlignMTB.computeBitmaps", keeping: .no) { _arg_img throws(OpenCVError) in
+      try tb.withOutputHandle { _arg_tb throws(OpenCVError) in
+        try eb.withOutputHandle { _arg_eb throws(OpenCVError) in
           try unsafe check(lcv_photo_AlignMTB_computeBitmaps(_instance, _arg_img, _arg_tb, _arg_eb))
         }
       }
@@ -153,7 +153,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::AlignMTB::getMaxBits`
-  public func getMaxBits() throws(CVError) -> Int {
+  public func getMaxBits() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -163,7 +163,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::AlignMTB::setMaxBits`
-  public func setMaxBits(_ max_bits: Int) throws(CVError) {
+  public func setMaxBits(_ max_bits: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -172,7 +172,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::AlignMTB::getExcludeRange`
-  public func getExcludeRange() throws(CVError) -> Int {
+  public func getExcludeRange() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -182,7 +182,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::AlignMTB::setExcludeRange`
-  public func setExcludeRange(_ exclude_range: Int) throws(CVError) {
+  public func setExcludeRange(_ exclude_range: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -191,7 +191,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::AlignMTB::getCut`
-  public func getCut() throws(CVError) -> Bool {
+  public func getCut() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -201,7 +201,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::AlignMTB::setCut`
-  public func setCut(_ value: Bool) throws(CVError) {
+  public func setCut(_ value: Bool) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -222,7 +222,7 @@ internal import CLegoCV
   ///   - src: vector of input images
   ///   - times: vector of exposure time values for each image
   /// - Returns: 256x1 matrix with inverse camera response function
-  public func process(_ src: [Mat], times: Mat) throws(CVError) -> Mat {
+  public func process(_ src: [Mat], times: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try self.process(src, times: times, into: &_out_dst)
     return _out_dst
@@ -231,14 +231,14 @@ internal import CLegoCV
   /// Recovers inverse camera response.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::CalibrateCRF::process`
-  public func process(_ src: [Mat], times: Mat, into dst: inout Mat) throws(CVError) {
+  public func process(_ src: [Mat], times: Mat, into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try src.withArgumentHandles("CalibrateCRF.process", keeping: .no) { _arg_src_items, _arg_src_count throws(CVError) in
+    try src.withArgumentHandles("CalibrateCRF.process", keeping: .no) { _arg_src_items, _arg_src_count throws(OpenCVError) in
       let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
-      try times.withArgumentHandle("CalibrateCRF.process", keeping: .no) { _arg_times throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+      try times.withArgumentHandle("CalibrateCRF.process", keeping: .no) { _arg_times throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_photo_CalibrateCRF_process(_instance, _arg_src, _arg_dst, _arg_times))
         }
       }
@@ -256,7 +256,7 @@ internal import CLegoCV
 @safe public final class CalibrateDebevec: CalibrateCRF {
 
   /// C++: `cv::CalibrateDebevec::getLambda`
-  public func getLambda() throws(CVError) -> Float {
+  public func getLambda() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -266,7 +266,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::CalibrateDebevec::setLambda`
-  public func setLambda(_ lambda: Float) throws(CVError) {
+  public func setLambda(_ lambda: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -274,7 +274,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::CalibrateDebevec::getSamples`
-  public func getSamples() throws(CVError) -> Int {
+  public func getSamples() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -284,7 +284,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::CalibrateDebevec::setSamples`
-  public func setSamples(_ samples: Int) throws(CVError) {
+  public func setSamples(_ samples: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -293,7 +293,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::CalibrateDebevec::getRandom`
-  public func getRandom() throws(CVError) -> Bool {
+  public func getRandom() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -303,7 +303,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::CalibrateDebevec::setRandom`
-  public func setRandom(_ random: Bool) throws(CVError) {
+  public func setRandom(_ random: Bool) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -320,7 +320,7 @@ internal import CLegoCV
 @safe public final class CalibrateRobertson: CalibrateCRF {
 
   /// C++: `cv::CalibrateRobertson::getMaxIter`
-  public func getMaxIter() throws(CVError) -> Int {
+  public func getMaxIter() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -330,7 +330,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::CalibrateRobertson::setMaxIter`
-  public func setMaxIter(_ max_iter: Int) throws(CVError) {
+  public func setMaxIter(_ max_iter: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -339,7 +339,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::CalibrateRobertson::getThreshold`
-  public func getThreshold() throws(CVError) -> Float {
+  public func getThreshold() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -349,7 +349,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::CalibrateRobertson::setThreshold`
-  public func setThreshold(_ threshold: Float) throws(CVError) {
+  public func setThreshold(_ threshold: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -357,7 +357,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::CalibrateRobertson::getRadiance`
-  public func getRadiance() throws(CVError) -> Mat {
+  public func getRadiance() throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try self.getRadiance(into: &_out_result)
     return _out_result
@@ -365,11 +365,11 @@ internal import CLegoCV
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::CalibrateRobertson::getRadiance`
-  public func getRadiance(into result: inout Mat) throws(CVError) {
+  public func getRadiance(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_photo_CalibrateRobertson_getRadiance(_instance, _result))
     }
   }
@@ -389,7 +389,7 @@ internal import CLegoCV
   ///   - times: vector of exposure time values for each image
   ///   - response: 256x1 matrix with inverse camera response function for each pixel value, it should have the same number of channels as images.
   /// - Returns: result image
-  public func process(_ src: [Mat], times: Mat, response: Mat) throws(CVError) -> Mat {
+  public func process(_ src: [Mat], times: Mat, response: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try self.process(src, times: times, response: response, into: &_out_dst)
     return _out_dst
@@ -398,15 +398,15 @@ internal import CLegoCV
   /// Merges images.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::MergeExposures::process`
-  public func process(_ src: [Mat], times: Mat, response: Mat, into dst: inout Mat) throws(CVError) {
+  public func process(_ src: [Mat], times: Mat, response: Mat, into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try src.withArgumentHandles("MergeExposures.process", keeping: .no) { _arg_src_items, _arg_src_count throws(CVError) in
+    try src.withArgumentHandles("MergeExposures.process", keeping: .no) { _arg_src_items, _arg_src_count throws(OpenCVError) in
       let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
-      try times.withArgumentHandle("MergeExposures.process", keeping: .no) { _arg_times throws(CVError) in
-        try response.withArgumentHandle("MergeExposures.process", keeping: .no) { _arg_response throws(CVError) in
-          try dst.withOutputHandle { _arg_dst throws(CVError) in
+      try times.withArgumentHandle("MergeExposures.process", keeping: .no) { _arg_times throws(OpenCVError) in
+        try response.withArgumentHandle("MergeExposures.process", keeping: .no) { _arg_response throws(OpenCVError) in
+          try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_photo_MergeExposures_process(_instance, _arg_src, _arg_dst, _arg_times, _arg_response))
           }
         }
@@ -424,7 +424,7 @@ internal import CLegoCV
 @safe public final class MergeDebevec: MergeExposures {
 
   /// C++: `cv::MergeDebevec::process`
-  public func process(_ src: [Mat], times: Mat) throws(CVError) -> Mat {
+  public func process(_ src: [Mat], times: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try self.process(src, times: times, into: &_out_dst)
     return _out_dst
@@ -432,14 +432,14 @@ internal import CLegoCV
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::MergeDebevec::process`
-  public func process(_ src: [Mat], times: Mat, into dst: inout Mat) throws(CVError) {
+  public func process(_ src: [Mat], times: Mat, into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try src.withArgumentHandles("MergeDebevec.process", keeping: .no) { _arg_src_items, _arg_src_count throws(CVError) in
+    try src.withArgumentHandles("MergeDebevec.process", keeping: .no) { _arg_src_items, _arg_src_count throws(OpenCVError) in
       let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
-      try times.withArgumentHandle("MergeDebevec.process", keeping: .no) { _arg_times throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+      try times.withArgumentHandle("MergeDebevec.process", keeping: .no) { _arg_times throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_photo_MergeDebevec_process_2(_instance, _arg_src, _arg_dst, _arg_times))
         }
       }
@@ -468,7 +468,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - src: vector of input images
   /// - Returns: result image
-  public func process(_ src: [Mat]) throws(CVError) -> Mat {
+  public func process(_ src: [Mat]) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try self.process(src, into: &_out_dst)
     return _out_dst
@@ -477,20 +477,20 @@ internal import CLegoCV
   /// Short version of process, that doesn't take extra arguments.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::MergeMertens::process`
-  public func process(_ src: [Mat], into dst: inout Mat) throws(CVError) {
+  public func process(_ src: [Mat], into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try src.withArgumentHandles("MergeMertens.process", keeping: .no) { _arg_src_items, _arg_src_count throws(CVError) in
+    try src.withArgumentHandles("MergeMertens.process", keeping: .no) { _arg_src_items, _arg_src_count throws(OpenCVError) in
       let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_photo_MergeMertens_process_2(_instance, _arg_src, _arg_dst))
       }
     }
   }
 
   /// C++: `cv::MergeMertens::getContrastWeight`
-  public func getContrastWeight() throws(CVError) -> Float {
+  public func getContrastWeight() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -500,7 +500,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::MergeMertens::setContrastWeight`
-  public func setContrastWeight(_ contrast_weiht: Float) throws(CVError) {
+  public func setContrastWeight(_ contrast_weiht: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -508,7 +508,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::MergeMertens::getSaturationWeight`
-  public func getSaturationWeight() throws(CVError) -> Float {
+  public func getSaturationWeight() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -518,7 +518,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::MergeMertens::setSaturationWeight`
-  public func setSaturationWeight(_ saturation_weight: Float) throws(CVError) {
+  public func setSaturationWeight(_ saturation_weight: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -526,7 +526,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::MergeMertens::getExposureWeight`
-  public func getExposureWeight() throws(CVError) -> Float {
+  public func getExposureWeight() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -536,7 +536,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::MergeMertens::setExposureWeight`
-  public func setExposureWeight(_ exposure_weight: Float) throws(CVError) {
+  public func setExposureWeight(_ exposure_weight: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -553,7 +553,7 @@ internal import CLegoCV
 @safe public final class MergeRobertson: MergeExposures {
 
   /// C++: `cv::MergeRobertson::process`
-  public func process(_ src: [Mat], times: Mat) throws(CVError) -> Mat {
+  public func process(_ src: [Mat], times: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try self.process(src, times: times, into: &_out_dst)
     return _out_dst
@@ -561,14 +561,14 @@ internal import CLegoCV
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::MergeRobertson::process`
-  public func process(_ src: [Mat], times: Mat, into dst: inout Mat) throws(CVError) {
+  public func process(_ src: [Mat], times: Mat, into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try src.withArgumentHandles("MergeRobertson.process", keeping: .no) { _arg_src_items, _arg_src_count throws(CVError) in
+    try src.withArgumentHandles("MergeRobertson.process", keeping: .no) { _arg_src_items, _arg_src_count throws(OpenCVError) in
       let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
-      try times.withArgumentHandle("MergeRobertson.process", keeping: .no) { _arg_times throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+      try times.withArgumentHandle("MergeRobertson.process", keeping: .no) { _arg_times throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_photo_MergeRobertson_process_2(_instance, _arg_src, _arg_dst, _arg_times))
         }
       }

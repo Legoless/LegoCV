@@ -74,7 +74,7 @@ import Testing
     try CV.convertMaps(x, y, dstmap1type: type, into: &first, dstmap2: &second)
     #expect(address(first) == addresses.0)
     #expect(address(second) == addresses.1)
-    #expect(throws: CVError.self) { try CV.convertMaps(x, y, dstmap1type: MatType(.int16, channels: 0)) }
+    #expect(throws: OpenCVError.self) { try CV.convertMaps(x, y, dstmap1type: MatType(.int16, channels: 0)) }
   }
 
   @Test func vectorAndScalarDestinationsTakeTheResultShape() throws {
@@ -185,10 +185,10 @@ import Testing
     #expect(BorderTypes.default == .reflect101)
     let image = try fixture("input/scene")
     var destination = image
-    #expect(throws: CVError.self) { try CV.cvtColor(image, code: unknown, into: &destination) }
+    #expect(throws: OpenCVError.self) { try CV.cvtColor(image, code: unknown, into: &destination) }
     try expect(destination, matches: "input/scene")
-    #expect(throws: CVError.self) { try CV.cvtColor(image, code: .other(Int.max)) }
-    #expect(throws: CVError.self) { try CV.resize(image, dsize: Size(width: Int.max, height: 2)) }
-    #expect(throws: CVError.self) { try CV.transpose(image, order: [0, Int.max]) }
+    #expect(throws: OpenCVError.self) { try CV.cvtColor(image, code: .other(Int.max)) }
+    #expect(throws: OpenCVError.self) { try CV.resize(image, dsize: Size(width: Int.max, height: 2)) }
+    #expect(throws: OpenCVError.self) { try CV.transpose(image, order: [0, Int.max]) }
   }
 }

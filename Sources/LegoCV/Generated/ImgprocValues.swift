@@ -31,10 +31,10 @@ public struct Filter2DParams: Sendable, Hashable {
 }
 
 extension Filter2DParams: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_imgproc_Filter2DParams { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_imgproc_Filter2DParams { try c }
 
   var c: lcv_imgproc_Filter2DParams {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_imgproc_Filter2DParams()
       value.anchorX = try anchorX.c
       value.anchorY = try anchorY.c

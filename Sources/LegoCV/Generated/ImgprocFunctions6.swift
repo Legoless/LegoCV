@@ -21,7 +21,7 @@ extension CV {
     _ image: Mat,
     connectivity: Int = 8,
     ltype: Mat.Depth = .int32
-  ) throws(CVError) -> (result: Int, labels: Mat) {
+  ) throws(OpenCVError) -> (result: Int, labels: Mat) {
     var _out_labels = Mat()
     let _other = try Self.connectedComponents(image, connectivity: connectivity, ltype: ltype, into: &_out_labels)
     return (result: _other, labels: _out_labels)
@@ -34,12 +34,12 @@ extension CV {
     connectivity: Int = 8,
     ltype: Mat.Depth = .int32,
     into labels: inout Mat
-  ) throws(CVError) -> Int {
+  ) throws(OpenCVError) -> Int {
     let _arg_connectivity = try connectivity.c
     let _arg_ltype = ltype.c
     var _result = Int32()
-    return try image.withHandle { _arg_image throws(CVError) in
-      return try labels.withOutputHandle { _arg_labels throws(CVError) in
+    return try image.withHandle { _arg_image throws(OpenCVError) in
+      return try labels.withOutputHandle { _arg_labels throws(OpenCVError) in
         try unsafe check(lcv_imgproc_connectedComponents_2(_arg_image, _arg_labels, _arg_connectivity, _arg_ltype, &_result))
         return Int(_result)
       }
@@ -73,7 +73,7 @@ extension CV {
     connectivity: Int,
     ltype: Mat.Depth,
     ccltype: ConnectedComponentsAlgorithmsTypes
-  ) throws(CVError) -> (result: Int, labels: Mat, stats: Mat, centroids: Mat) {
+  ) throws(OpenCVError) -> (result: Int, labels: Mat, stats: Mat, centroids: Mat) {
     var _out_labels = Mat()
     var _out_stats = Mat()
     var _out_centroids = Mat()
@@ -92,15 +92,15 @@ extension CV {
     into labels: inout Mat,
     stats: inout Mat,
     centroids: inout Mat
-  ) throws(CVError) -> Int {
+  ) throws(OpenCVError) -> Int {
     let _arg_connectivity = try connectivity.c
     let _arg_ltype = ltype.c
     let _arg_ccltype = try ccltype.c
     var _result = Int32()
-    return try image.withHandle { _arg_image throws(CVError) in
-      return try labels.withOutputHandle { _arg_labels throws(CVError) in
-        return try stats.withOutputHandle { _arg_stats throws(CVError) in
-          return try centroids.withOutputHandle { _arg_centroids throws(CVError) in
+    return try image.withHandle { _arg_image throws(OpenCVError) in
+      return try labels.withOutputHandle { _arg_labels throws(OpenCVError) in
+        return try stats.withOutputHandle { _arg_stats throws(OpenCVError) in
+          return try centroids.withOutputHandle { _arg_centroids throws(OpenCVError) in
             try unsafe check(lcv_imgproc_connectedComponentsWithStats(_arg_image, _arg_labels, _arg_stats, _arg_centroids, _arg_connectivity, _arg_ltype, _arg_ccltype, &_result))
             return Int(_result)
           }
@@ -122,7 +122,7 @@ extension CV {
     _ image: Mat,
     connectivity: Int = 8,
     ltype: Mat.Depth = .int32
-  ) throws(CVError) -> (result: Int, labels: Mat, stats: Mat, centroids: Mat) {
+  ) throws(OpenCVError) -> (result: Int, labels: Mat, stats: Mat, centroids: Mat) {
     var _out_labels = Mat()
     var _out_stats = Mat()
     var _out_centroids = Mat()
@@ -139,14 +139,14 @@ extension CV {
     into labels: inout Mat,
     stats: inout Mat,
     centroids: inout Mat
-  ) throws(CVError) -> Int {
+  ) throws(OpenCVError) -> Int {
     let _arg_connectivity = try connectivity.c
     let _arg_ltype = ltype.c
     var _result = Int32()
-    return try image.withHandle { _arg_image throws(CVError) in
-      return try labels.withOutputHandle { _arg_labels throws(CVError) in
-        return try stats.withOutputHandle { _arg_stats throws(CVError) in
-          return try centroids.withOutputHandle { _arg_centroids throws(CVError) in
+    return try image.withHandle { _arg_image throws(OpenCVError) in
+      return try labels.withOutputHandle { _arg_labels throws(OpenCVError) in
+        return try stats.withOutputHandle { _arg_stats throws(OpenCVError) in
+          return try centroids.withOutputHandle { _arg_centroids throws(OpenCVError) in
             try unsafe check(lcv_imgproc_connectedComponentsWithStats_2(_arg_image, _arg_labels, _arg_stats, _arg_centroids, _arg_connectivity, _arg_ltype, &_result))
             return Int(_result)
           }
@@ -184,13 +184,13 @@ extension CV {
     mode: RetrievalModes,
     method: ContourApproximationModes,
     offset: Point = Point()
-  ) throws(CVError) -> (contours: [[Point]], hierarchy: [Vec4i]) {
+  ) throws(OpenCVError) -> (contours: [[Point]], hierarchy: [Vec4i]) {
     var _arg_contours = unsafe lcv_array()
     var _arg_hierarchy = unsafe lcv_array()
     let _arg_mode = try mode.c
     let _arg_method = try method.c
     let _arg_offset = try offset.c
-    return try image.withHandle { _arg_image throws(CVError) in
+    return try image.withHandle { _arg_image throws(OpenCVError) in
       try unsafe check(lcv_imgproc_findContours(_arg_image, &_arg_contours, &_arg_hierarchy, _arg_mode, _arg_method, _arg_offset))
       return (contours: try unsafe [[Point]].lift(_arg_contours), hierarchy: try unsafe [Vec4i].lift(_arg_hierarchy))
     }
@@ -201,10 +201,10 @@ extension CV {
   /// C++: `cv::findContoursLinkRuns`
   public static func findContoursLinkRunsWithHierarchy(
     _ image: Mat
-  ) throws(CVError) -> (contours: [[Point]], hierarchy: [Vec4i]) {
+  ) throws(OpenCVError) -> (contours: [[Point]], hierarchy: [Vec4i]) {
     var _arg_contours = unsafe lcv_array()
     var _arg_hierarchy = unsafe lcv_array()
-    return try image.withHandle { _arg_image throws(CVError) in
+    return try image.withHandle { _arg_image throws(OpenCVError) in
       try unsafe check(lcv_imgproc_findContoursLinkRuns(_arg_image, &_arg_contours, &_arg_hierarchy))
       return (contours: try unsafe [[Point]].lift(_arg_contours), hierarchy: try unsafe [Vec4i].lift(_arg_hierarchy))
     }
@@ -213,9 +213,9 @@ extension CV {
 
 extension CV {
   /// C++: `cv::findContoursLinkRuns`
-  public static func findContoursLinkRuns(_ image: Mat) throws(CVError) -> [[Point]] {
+  public static func findContoursLinkRuns(_ image: Mat) throws(OpenCVError) -> [[Point]] {
     var _arg_contours = unsafe lcv_array()
-    return try image.withHandle { _arg_image throws(CVError) in
+    return try image.withHandle { _arg_image throws(OpenCVError) in
       try unsafe check(lcv_imgproc_findContoursLinkRuns_2(_arg_image, &_arg_contours))
       return try unsafe [[Point]].lift(_arg_contours)
     }
@@ -226,7 +226,7 @@ extension CV {
   /// Creates a smart pointer to a cv::GeneralizedHoughBallard class and initializes it.
   ///
   /// C++: `cv::createGeneralizedHoughBallard`
-  public static func createGeneralizedHoughBallard() throws(CVError) -> GeneralizedHoughBallard {
+  public static func createGeneralizedHoughBallard() throws(OpenCVError) -> GeneralizedHoughBallard {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_imgproc_createGeneralizedHoughBallard(&_result))
     return unsafe GeneralizedHoughBallard.lift(_result)
@@ -237,7 +237,7 @@ extension CV {
   /// Creates a smart pointer to a cv::GeneralizedHoughGuil class and initializes it.
   ///
   /// C++: `cv::createGeneralizedHoughGuil`
-  public static func createGeneralizedHoughGuil() throws(CVError) -> GeneralizedHoughGuil {
+  public static func createGeneralizedHoughGuil() throws(OpenCVError) -> GeneralizedHoughGuil {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_imgproc_createGeneralizedHoughGuil(&_result))
     return unsafe GeneralizedHoughGuil.lift(_result)
@@ -253,7 +253,7 @@ extension CV {
   ///   - src: The source image, grayscale or colored of type CV_8UC1 or CV_8UC3. If CV_8UC3, then the CV_8UC1 image is generated internally using cv::COLOR_BGR2GRAY.
   ///   - colormap: The colormap to apply, see `ColormapTypes`
   /// - Returns: The result is the colormapped source image. Note: Mat::create is called on dst.
-  public static func applyColorMap(_ src: Mat, colormap: ColormapTypes) throws(CVError) -> Mat {
+  public static func applyColorMap(_ src: Mat, colormap: ColormapTypes) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.applyColorMap(src, colormap: colormap, into: &_out_dst)
     return _out_dst
@@ -262,10 +262,10 @@ extension CV {
   /// Applies a GNU Octave/MATLAB equivalent colormap on a given image.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::applyColorMap`
-  public static func applyColorMap(_ src: Mat, colormap: ColormapTypes, into dst: inout Mat) throws(CVError) {
+  public static func applyColorMap(_ src: Mat, colormap: ColormapTypes, into dst: inout Mat) throws(OpenCVError) {
     let _arg_colormap = try colormap.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_applyColorMap(_arg_src, _arg_dst, _arg_colormap))
       }
     }
@@ -281,7 +281,7 @@ extension CV {
   ///   - src: The source image, grayscale or colored of type CV_8UC1 or CV_8UC3. If CV_8UC3, then the CV_8UC1 image is generated internally using cv::COLOR_BGR2GRAY.
   ///   - userColor: The colormap to apply of type CV_8UC1 or CV_8UC3 and size 256
   /// - Returns: The result is the colormapped source image of the same number of channels as userColor. Note: Mat::create is called on dst.
-  public static func applyColorMap(_ src: Mat, userColor: Mat) throws(CVError) -> Mat {
+  public static func applyColorMap(_ src: Mat, userColor: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.applyColorMap(src, userColor: userColor, into: &_out_dst)
     return _out_dst
@@ -290,10 +290,10 @@ extension CV {
   /// Applies a user colormap on a given image.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::applyColorMap`
-  public static func applyColorMap(_ src: Mat, userColor: Mat, into dst: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try userColor.withHandle { _arg_userColor throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func applyColorMap(_ src: Mat, userColor: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try userColor.withHandle { _arg_userColor throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_applyColorMap_2(_arg_src, _arg_dst, _arg_userColor))
         }
       }
@@ -327,14 +327,14 @@ extension CV {
     thickness: Int = 1,
     lineType: LineTypes = .line8,
     shift: Int = 0
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_pt1 = try pt1.c
     let _arg_pt2 = try pt2.c
     let _arg_color = try color.c
     let _arg_thickness = try thickness.c
     let _arg_lineType = try lineType.c
     let _arg_shift = try shift.c
-    try img.withMutableHandle { _arg_img throws(CVError) in
+    try img.withMutableHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_imgproc_line(_arg_img, _arg_pt1, _arg_pt2, _arg_color, _arg_thickness, _arg_lineType, _arg_shift))
     }
   }
@@ -365,14 +365,14 @@ extension CV {
     line_type: LineTypes = .line8,
     shift: Int = 0,
     tipLength: Double = 0.1
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_pt1 = try pt1.c
     let _arg_pt2 = try pt2.c
     let _arg_color = try color.c
     let _arg_thickness = try thickness.c
     let _arg_line_type = try line_type.c
     let _arg_shift = try shift.c
-    try img.withMutableHandle { _arg_img throws(CVError) in
+    try img.withMutableHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_imgproc_arrowedLine(_arg_img, _arg_pt1, _arg_pt2, _arg_color, _arg_thickness, _arg_line_type, _arg_shift, tipLength))
     }
   }
@@ -402,13 +402,13 @@ extension CV {
     tvec: Mat,
     length: Float,
     thickness: Int = 3
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_thickness = try thickness.c
-    try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
-      try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
-        try rvec.withHandle { _arg_rvec throws(CVError) in
-          try tvec.withHandle { _arg_tvec throws(CVError) in
-            try image.withMutableHandle { _arg_image throws(CVError) in
+    try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+      try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+        try rvec.withHandle { _arg_rvec throws(OpenCVError) in
+          try tvec.withHandle { _arg_tvec throws(OpenCVError) in
+            try image.withMutableHandle { _arg_image throws(OpenCVError) in
               try unsafe check(lcv_imgproc_drawFrameAxes(_arg_image, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, length, _arg_thickness))
             }
           }
@@ -442,14 +442,14 @@ extension CV {
     thickness: Int = 1,
     lineType: LineTypes = .line8,
     shift: Int = 0
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_pt1 = try pt1.c
     let _arg_pt2 = try pt2.c
     let _arg_color = try color.c
     let _arg_thickness = try thickness.c
     let _arg_lineType = try lineType.c
     let _arg_shift = try shift.c
-    try img.withMutableHandle { _arg_img throws(CVError) in
+    try img.withMutableHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_imgproc_rectangle(_arg_img, _arg_pt1, _arg_pt2, _arg_color, _arg_thickness, _arg_lineType, _arg_shift))
     }
   }
@@ -467,13 +467,13 @@ extension CV {
     thickness: Int = 1,
     lineType: LineTypes = .line8,
     shift: Int = 0
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_rec = try rec.c
     let _arg_color = try color.c
     let _arg_thickness = try thickness.c
     let _arg_lineType = try lineType.c
     let _arg_shift = try shift.c
-    try img.withMutableHandle { _arg_img throws(CVError) in
+    try img.withMutableHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_imgproc_rectangle_2(_arg_img, _arg_rec, _arg_color, _arg_thickness, _arg_lineType, _arg_shift))
     }
   }
@@ -502,14 +502,14 @@ extension CV {
     thickness: Int = 1,
     lineType: LineTypes = .line8,
     shift: Int = 0
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_center = try center.c
     let _arg_radius = try radius.c
     let _arg_color = try color.c
     let _arg_thickness = try thickness.c
     let _arg_lineType = try lineType.c
     let _arg_shift = try shift.c
-    try img.withMutableHandle { _arg_img throws(CVError) in
+    try img.withMutableHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_imgproc_circle(_arg_img, _arg_center, _arg_radius, _arg_color, _arg_thickness, _arg_lineType, _arg_shift))
     }
   }
@@ -551,14 +551,14 @@ extension CV {
     thickness: Int = 1,
     lineType: LineTypes = .line8,
     shift: Int = 0
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_center = try center.c
     let _arg_axes = try axes.c
     let _arg_color = try color.c
     let _arg_thickness = try thickness.c
     let _arg_lineType = try lineType.c
     let _arg_shift = try shift.c
-    try img.withMutableHandle { _arg_img throws(CVError) in
+    try img.withMutableHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_imgproc_ellipse(_arg_img, _arg_center, _arg_axes, angle, startAngle, endAngle, _arg_color, _arg_thickness, _arg_lineType, _arg_shift))
     }
   }
@@ -579,12 +579,12 @@ extension CV {
     color: Scalar,
     thickness: Int = 1,
     lineType: LineTypes = .line8
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_box = try box.c
     let _arg_color = try color.c
     let _arg_thickness = try thickness.c
     let _arg_lineType = try lineType.c
-    try img.withMutableHandle { _arg_img throws(CVError) in
+    try img.withMutableHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_imgproc_ellipse_2(_arg_img, _arg_box, _arg_color, _arg_thickness, _arg_lineType))
     }
   }
@@ -614,14 +614,14 @@ extension CV {
     markerSize: Int = 20,
     thickness: Int = 1,
     line_type: LineTypes = .line8
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_position = try position.c
     let _arg_color = try color.c
     let _arg_markerType = try markerType.c
     let _arg_markerSize = try markerSize.c
     let _arg_thickness = try thickness.c
     let _arg_line_type = try line_type.c
-    try img.withMutableHandle { _arg_img throws(CVError) in
+    try img.withMutableHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_imgproc_drawMarker(_arg_img, _arg_position, _arg_color, _arg_markerType, _arg_markerSize, _arg_thickness, _arg_line_type))
     }
   }
@@ -649,14 +649,14 @@ extension CV {
     color: Scalar,
     lineType: LineTypes = .line8,
     shift: Int = 0
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_points = try unsafe _arena.lower(points)
     let _arg_color = try color.c
     let _arg_lineType = try lineType.c
     let _arg_shift = try shift.c
-    try img.withMutableHandle { _arg_img throws(CVError) in
+    try img.withMutableHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_imgproc_fillConvexPoly(_arg_img, _arg_points, _arg_color, _arg_lineType, _arg_shift))
     }
   }
@@ -685,7 +685,7 @@ extension CV {
     lineType: LineTypes = .line8,
     shift: Int = 0,
     offset: Point = Point()
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_pts = try unsafe _arena.lower(pts)
@@ -693,7 +693,7 @@ extension CV {
     let _arg_lineType = try lineType.c
     let _arg_shift = try shift.c
     let _arg_offset = try offset.c
-    try img.withMutableHandle { _arg_img throws(CVError) in
+    try img.withMutableHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_imgproc_fillPoly(_arg_img, _arg_pts, _arg_color, _arg_lineType, _arg_shift, _arg_offset))
     }
   }
@@ -722,7 +722,7 @@ extension CV {
     thickness: Int = 1,
     lineType: LineTypes = .line8,
     shift: Int = 0
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_pts = try unsafe _arena.lower(pts)
@@ -730,7 +730,7 @@ extension CV {
     let _arg_thickness = try thickness.c
     let _arg_lineType = try lineType.c
     let _arg_shift = try shift.c
-    try img.withMutableHandle { _arg_img throws(CVError) in
+    try img.withMutableHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_imgproc_polylines(_arg_img, _arg_pts, isClosed, _arg_color, _arg_thickness, _arg_lineType, _arg_shift))
     }
   }
@@ -771,7 +771,7 @@ extension CV {
     hierarchy: [Vec4i] = [],
     maxLevel: Int = Int(Int32.max),
     offset: Point = Point()
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_contours = try unsafe _arena.lower(contours)
@@ -782,7 +782,7 @@ extension CV {
     let _arg_hierarchy = try unsafe _arena.lower(hierarchy)
     let _arg_maxLevel = try maxLevel.c
     let _arg_offset = try offset.c
-    try image.withMutableHandle { _arg_image throws(CVError) in
+    try image.withMutableHandle { _arg_image throws(OpenCVError) in
       try unsafe check(lcv_imgproc_drawContours(_arg_image, _arg_contours, _arg_contourIdx, _arg_color, _arg_thickness, _arg_lineType, _arg_hierarchy, _arg_maxLevel, _arg_offset))
     }
   }
@@ -795,7 +795,7 @@ extension CV {
   ///   - imgRect: Image rectangle.
   ///   - pt1: First line point.
   ///   - pt2: Second line point.
-  public static func clipLine(_ imgRect: Rect, pt1: inout Point, pt2: inout Point) throws(CVError) -> Bool {
+  public static func clipLine(_ imgRect: Rect, pt1: inout Point, pt2: inout Point) throws(OpenCVError) -> Bool {
     let _arg_imgRect = try imgRect.c
     var _arg_pt1 = try pt1.c
     var _arg_pt2 = try pt2.c
@@ -830,7 +830,7 @@ extension CV {
     arcStart: Int,
     arcEnd: Int,
     delta: Int
-  ) throws(CVError) -> [Point] {
+  ) throws(OpenCVError) -> [Point] {
     let _arg_center = try center.c
     let _arg_axes = try axes.c
     let _arg_angle = try angle.c
@@ -877,7 +877,7 @@ extension CV {
     thickness: Int = 1,
     lineType: LineTypes = .line8,
     bottomLeftOrigin: Bool = false
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_text = try unsafe _arena.lower(text)
@@ -886,7 +886,7 @@ extension CV {
     let _arg_color = try color.c
     let _arg_thickness = try thickness.c
     let _arg_lineType = try lineType.c
-    try img.withMutableHandle { _arg_img throws(CVError) in
+    try img.withMutableHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_imgproc_putText(_arg_img, _arg_text, _arg_org, _arg_fontFace, fontScale, _arg_color, _arg_thickness, _arg_lineType, bottomLeftOrigin))
     }
   }

@@ -24,7 +24,7 @@ extension CV {
   ///   - epsilon: Parameter specifying the approximation accuracy. This is the maximum distance between the original curve and its approximation.
   ///   - closed: If true, the approximated curve is closed (its first and last vertices are connected). Otherwise, it is not closed.
   /// - Returns: Result of the approximation. The type should match the type of the input curve.
-  public static func approxPolyDP(_ curve: Mat, epsilon: Double, closed: Bool) throws(CVError) -> Mat {
+  public static func approxPolyDP(_ curve: Mat, epsilon: Double, closed: Bool) throws(OpenCVError) -> Mat {
     var _out_approxCurve = Mat()
     try Self.approxPolyDP(curve, epsilon: epsilon, closed: closed, into: &_out_approxCurve)
     return _out_approxCurve
@@ -38,9 +38,9 @@ extension CV {
     epsilon: Double,
     closed: Bool,
     into approxCurve: inout Mat
-  ) throws(CVError) {
-    try curve.withHandle { _arg_curve throws(CVError) in
-      try approxCurve.withOutputHandle { _arg_approxCurve throws(CVError) in
+  ) throws(OpenCVError) {
+    try curve.withHandle { _arg_curve throws(OpenCVError) in
+      try approxCurve.withOutputHandle { _arg_approxCurve throws(OpenCVError) in
         try unsafe check(lcv_geometry_approxPolyDP(_arg_curve, _arg_approxCurve, epsilon, closed))
       }
     }
@@ -71,7 +71,7 @@ extension CV {
     nsides: Int,
     epsilon_percentage: Float = -1.0,
     ensure_convex: Bool = true
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_approxCurve = Mat()
     try Self.approxPolyN(curve, nsides: nsides, epsilon_percentage: epsilon_percentage, ensure_convex: ensure_convex, into: &_out_approxCurve)
     return _out_approxCurve
@@ -86,10 +86,10 @@ extension CV {
     epsilon_percentage: Float = -1.0,
     ensure_convex: Bool = true,
     into approxCurve: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_nsides = try nsides.c
-    try curve.withHandle { _arg_curve throws(CVError) in
-      try approxCurve.withOutputHandle { _arg_approxCurve throws(CVError) in
+    try curve.withHandle { _arg_curve throws(OpenCVError) in
+      try approxCurve.withOutputHandle { _arg_approxCurve throws(OpenCVError) in
         try unsafe check(lcv_geometry_approxPolyN(_arg_curve, _arg_approxCurve, _arg_nsides, epsilon_percentage, ensure_convex))
       }
     }
@@ -111,9 +111,9 @@ extension CV {
   ///
   /// - Parameters:
   ///   - points: Input vector of 2D points, stored in std::vector\<\> or Mat
-  public static func minAreaRect(_ points: Mat) throws(CVError) -> RotatedRect {
+  public static func minAreaRect(_ points: Mat) throws(OpenCVError) -> RotatedRect {
     var _result = lcv_core_RotatedRect()
-    return try points.withHandle { _arg_points throws(CVError) in
+    return try points.withHandle { _arg_points throws(OpenCVError) in
       try unsafe check(lcv_geometry_minAreaRect(_arg_points, &_result))
       return RotatedRect.lift(_result)
     }
@@ -135,7 +135,7 @@ extension CV {
   /// - Parameters:
   ///   - box: The input rotated rectangle. It may be the output of `minAreaRect`.
   /// - Returns: The output array of four vertices of rectangles.
-  public static func boxPoints(_ box: RotatedRect) throws(CVError) -> Mat {
+  public static func boxPoints(_ box: RotatedRect) throws(OpenCVError) -> Mat {
     var _out_points = Mat()
     try Self.boxPoints(box, into: &_out_points)
     return _out_points
@@ -144,9 +144,9 @@ extension CV {
   /// Finds the four vertices of a rotated rect. Useful to draw the rotated rectangle.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::boxPoints`
-  public static func boxPoints(_ box: RotatedRect, into points: inout Mat) throws(CVError) {
+  public static func boxPoints(_ box: RotatedRect, into points: inout Mat) throws(OpenCVError) {
     let _arg_box = try box.c
-    try points.withOutputHandle { _arg_points throws(CVError) in
+    try points.withOutputHandle { _arg_points throws(OpenCVError) in
       try unsafe check(lcv_geometry_boxPoints(_arg_box, _arg_points))
     }
   }
@@ -162,10 +162,10 @@ extension CV {
   /// - Parameters:
   ///   - points: Input vector of 2D points, stored in std::vector\<\> or Mat
   /// - Returns: `center`: Output center of the circle. `radius`: Output radius of the circle.
-  public static func minEnclosingCircle(_ points: Mat) throws(CVError) -> (center: Point2f, radius: Float) {
+  public static func minEnclosingCircle(_ points: Mat) throws(OpenCVError) -> (center: Point2f, radius: Float) {
     var _arg_center = lcv_core_Point2f()
     var _arg_radius = Float()
-    return try points.withHandle { _arg_points throws(CVError) in
+    return try points.withHandle { _arg_points throws(OpenCVError) in
       try unsafe check(lcv_geometry_minEnclosingCircle(_arg_points, &_arg_center, &_arg_radius))
       return (center: Point2f.lift(_arg_center), radius: _arg_radius)
     }
@@ -190,7 +190,7 @@ extension CV {
   /// - Parameters:
   ///   - points: Input vector of 2D points with depth CV_32S or CV_32F, stored in std::vector\<\> or Mat
   /// - Returns: `triangle`: Output vector of three 2D points defining the vertices of the triangle. The depth of the OutputArray must be CV_32F.
-  public static func minEnclosingTriangle(_ points: Mat) throws(CVError) -> (result: Double, triangle: Mat) {
+  public static func minEnclosingTriangle(_ points: Mat) throws(OpenCVError) -> (result: Double, triangle: Mat) {
     var _out_triangle = Mat()
     let _other = try Self.minEnclosingTriangle(points, into: &_out_triangle)
     return (result: _other, triangle: _out_triangle)
@@ -199,10 +199,10 @@ extension CV {
   /// Finds a triangle of minimum area enclosing a 2D point set and returns its area.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::minEnclosingTriangle`
-  public static func minEnclosingTriangle(_ points: Mat, into triangle: inout Mat) throws(CVError) -> Double {
+  public static func minEnclosingTriangle(_ points: Mat, into triangle: inout Mat) throws(OpenCVError) -> Double {
     var _result = Double()
-    return try points.withHandle { _arg_points throws(CVError) in
-      return try triangle.withOutputHandle { _arg_triangle throws(CVError) in
+    return try points.withHandle { _arg_points throws(OpenCVError) in
+      return try triangle.withOutputHandle { _arg_triangle throws(OpenCVError) in
         try unsafe check(lcv_geometry_minEnclosingTriangle(_arg_points, _arg_triangle, &_result))
         return _result
       }
@@ -234,7 +234,7 @@ extension CV {
   public static func minEnclosingConvexPolygon(
     _ points: Mat,
     k: Int
-  ) throws(CVError) -> (result: Double, polygon: Mat) {
+  ) throws(OpenCVError) -> (result: Double, polygon: Mat) {
     var _out_polygon = Mat()
     let _other = try Self.minEnclosingConvexPolygon(points, k: k, into: &_out_polygon)
     return (result: _other, polygon: _out_polygon)
@@ -247,11 +247,11 @@ extension CV {
     _ points: Mat,
     k: Int,
     into polygon: inout Mat
-  ) throws(CVError) -> Double {
+  ) throws(OpenCVError) -> Double {
     let _arg_k = try k.c
     var _result = Double()
-    return try points.withHandle { _arg_points throws(CVError) in
-      return try polygon.withOutputHandle { _arg_polygon throws(CVError) in
+    return try points.withHandle { _arg_points throws(OpenCVError) in
+      return try polygon.withOutputHandle { _arg_polygon throws(OpenCVError) in
         try unsafe check(lcv_geometry_minEnclosingConvexPolygon(_arg_points, _arg_polygon, _arg_k, &_result))
         return _result
       }
@@ -288,9 +288,9 @@ extension CV {
   ///   - array: Single channel raster image (CV_8U, CV_16U, CV_16S, CV_32F, CV_64F) or an array ( `1 \times N` or `N \times 1` ) of 2D points (Point or Point2f).
   ///   - binaryImage: If it is true, all non-zero image pixels are treated as 1's. The parameter is used for images only.
   /// - Returns: moments.
-  public static func moments(_ array: Mat, binaryImage: Bool = false) throws(CVError) -> Moments {
+  public static func moments(_ array: Mat, binaryImage: Bool = false) throws(OpenCVError) -> Moments {
     var _result = lcv_core_Moments()
-    return try array.withHandle { _arg_array throws(CVError) in
+    return try array.withHandle { _arg_array throws(OpenCVError) in
       try unsafe check(lcv_geometry_moments(_arg_array, binaryImage, &_result))
       return Moments.lift(_result)
     }
@@ -299,7 +299,7 @@ extension CV {
 
 extension CV {
   /// C++: `cv::HuMoments`
-  public static func HuMoments(_ m: Moments) throws(CVError) -> Mat {
+  public static func HuMoments(_ m: Moments) throws(OpenCVError) -> Mat {
     var _out_hu = Mat()
     try Self.HuMoments(m, into: &_out_hu)
     return _out_hu
@@ -307,9 +307,9 @@ extension CV {
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::HuMoments`
-  public static func HuMoments(_ m: Moments, into hu: inout Mat) throws(CVError) {
+  public static func HuMoments(_ m: Moments, into hu: inout Mat) throws(OpenCVError) {
     let _arg_m = try m.c
-    try hu.withOutputHandle { _arg_hu throws(CVError) in
+    try hu.withOutputHandle { _arg_hu throws(OpenCVError) in
       try unsafe check(lcv_geometry_HuMoments(_arg_m, _arg_hu))
     }
   }
@@ -332,11 +332,11 @@ extension CV {
     _ contour2: Mat,
     method: ShapeMatchModes,
     parameter: Double
-  ) throws(CVError) -> Double {
+  ) throws(OpenCVError) -> Double {
     let _arg_method = try method.c
     var _result = Double()
-    return try contour1.withHandle { _arg_contour1 throws(CVError) in
-      return try contour2.withHandle { _arg_contour2 throws(CVError) in
+    return try contour1.withHandle { _arg_contour1 throws(OpenCVError) in
+      return try contour2.withHandle { _arg_contour2 throws(OpenCVError) in
         try unsafe check(lcv_geometry_matchShapes(_arg_contour1, _arg_contour2, _arg_method, parameter, &_result))
         return _result
       }
@@ -369,7 +369,7 @@ extension CV {
     _ points: Mat,
     clockwise: Bool = false,
     returnPoints: Bool = true
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_hull = Mat()
     try Self.convexHull(points, clockwise: clockwise, returnPoints: returnPoints, into: &_out_hull)
     return _out_hull
@@ -383,9 +383,9 @@ extension CV {
     clockwise: Bool = false,
     returnPoints: Bool = true,
     into hull: inout Mat
-  ) throws(CVError) {
-    try points.withHandle { _arg_points throws(CVError) in
-      try hull.withOutputHandle { _arg_hull throws(CVError) in
+  ) throws(OpenCVError) {
+    try points.withHandle { _arg_points throws(OpenCVError) in
+      try hull.withOutputHandle { _arg_hull throws(OpenCVError) in
         try unsafe check(lcv_geometry_convexHull(_arg_points, _arg_hull, clockwise, returnPoints))
       }
     }
@@ -403,7 +403,7 @@ extension CV {
   ///   - contour: Input contour.
   ///   - convexhull: Convex hull obtained using convexHull that should contain indices of the contour points that make the hull.
   /// - Returns: The output vector of convexity defects. In C++ and the new Python/Java interface each convexity defect is represented as 4-element integer vector (a.k.a. `Vec4i`): (start_index, end_index, farthest_pt_index, fixpt_depth), where indices are 0-based indices in the original contour of the convexity defect beginning, end and the farthest point, and fixpt_depth is fixed-point approximation (with 8 fractional bits) of the distance between the farthest contour point and the hull. That is, to get the floating-point value of the depth will be fixpt_depth/256.0.
-  public static func convexityDefects(_ contour: Mat, convexhull: Mat) throws(CVError) -> Mat {
+  public static func convexityDefects(_ contour: Mat, convexhull: Mat) throws(OpenCVError) -> Mat {
     var _out_convexityDefects = Mat()
     try Self.convexityDefects(contour, convexhull: convexhull, into: &_out_convexityDefects)
     return _out_convexityDefects
@@ -416,10 +416,10 @@ extension CV {
     _ contour: Mat,
     convexhull: Mat,
     into convexityDefects: inout Mat
-  ) throws(CVError) {
-    try contour.withHandle { _arg_contour throws(CVError) in
-      try convexhull.withHandle { _arg_convexhull throws(CVError) in
-        try convexityDefects.withOutputHandle { _arg_convexityDefects throws(CVError) in
+  ) throws(OpenCVError) {
+    try contour.withHandle { _arg_contour throws(OpenCVError) in
+      try convexhull.withHandle { _arg_convexhull throws(OpenCVError) in
+        try convexityDefects.withOutputHandle { _arg_convexityDefects throws(OpenCVError) in
           try unsafe check(lcv_geometry_convexityDefects(_arg_contour, _arg_convexhull, _arg_convexityDefects))
         }
       }
@@ -437,9 +437,9 @@ extension CV {
   ///
   /// - Parameters:
   ///   - contour: Input vector of 2D points, stored in std::vector\<\> or Mat
-  public static func isContourConvex(_ contour: Mat) throws(CVError) -> Bool {
+  public static func isContourConvex(_ contour: Mat) throws(OpenCVError) -> Bool {
     var _result = Bool()
-    return try contour.withHandle { _arg_contour throws(CVError) in
+    return try contour.withHandle { _arg_contour throws(OpenCVError) in
       try unsafe check(lcv_geometry_isContourConvex(_arg_contour, &_result))
       return _result
     }
@@ -462,7 +462,7 @@ extension CV {
     _ p1: Mat,
     _ p2: Mat,
     handleNested: Bool = true
-  ) throws(CVError) -> (result: Float, p12: Mat) {
+  ) throws(OpenCVError) -> (result: Float, p12: Mat) {
     var _out_p12 = Mat()
     let _other = try Self.intersectConvexConvex(p1, p2, handleNested: handleNested, into: &_out_p12)
     return (result: _other, p12: _out_p12)
@@ -476,11 +476,11 @@ extension CV {
     _ p2: Mat,
     handleNested: Bool = true,
     into p12: inout Mat
-  ) throws(CVError) -> Float {
+  ) throws(OpenCVError) -> Float {
     var _result = Float()
-    return try p1.withHandle { _arg_p1 throws(CVError) in
-      return try p2.withHandle { _arg_p2 throws(CVError) in
-        return try p12.withOutputHandle { _arg_p12 throws(CVError) in
+    return try p1.withHandle { _arg_p1 throws(OpenCVError) in
+      return try p2.withHandle { _arg_p2 throws(OpenCVError) in
+        return try p12.withOutputHandle { _arg_p12 throws(OpenCVError) in
           try unsafe check(lcv_geometry_intersectConvexConvex(_arg_p1, _arg_p2, _arg_p12, handleNested, &_result))
           return _result
         }
@@ -506,9 +506,9 @@ extension CV {
   ///
   /// - Parameters:
   ///   - points: Input 2D point set, stored in std::vector\<\> or Mat
-  public static func fitEllipse(_ points: Mat) throws(CVError) -> RotatedRect {
+  public static func fitEllipse(_ points: Mat) throws(OpenCVError) -> RotatedRect {
     var _result = lcv_core_RotatedRect()
-    return try points.withHandle { _arg_points throws(CVError) in
+    return try points.withHandle { _arg_points throws(OpenCVError) in
       try unsafe check(lcv_geometry_fitEllipse(_arg_points, &_result))
       return RotatedRect.lift(_result)
     }
@@ -558,9 +558,9 @@ extension CV {
   ///
   /// - Parameters:
   ///   - points: Input 2D point set, stored in std::vector\<\> or Mat
-  public static func fitEllipseAMS(_ points: Mat) throws(CVError) -> RotatedRect {
+  public static func fitEllipseAMS(_ points: Mat) throws(OpenCVError) -> RotatedRect {
     var _result = lcv_core_RotatedRect()
-    return try points.withHandle { _arg_points throws(CVError) in
+    return try points.withHandle { _arg_points throws(OpenCVError) in
       try unsafe check(lcv_geometry_fitEllipseAMS(_arg_points, &_result))
       return RotatedRect.lift(_result)
     }
@@ -617,9 +617,9 @@ extension CV {
   ///
   /// - Parameters:
   ///   - points: Input 2D point set, stored in std::vector\<\> or Mat
-  public static func fitEllipseDirect(_ points: Mat) throws(CVError) -> RotatedRect {
+  public static func fitEllipseDirect(_ points: Mat) throws(OpenCVError) -> RotatedRect {
     var _result = lcv_core_RotatedRect()
-    return try points.withHandle { _arg_points throws(CVError) in
+    return try points.withHandle { _arg_points throws(OpenCVError) in
       try unsafe check(lcv_geometry_fitEllipseDirect(_arg_points, &_result))
       return RotatedRect.lift(_result)
     }
@@ -642,7 +642,7 @@ extension CV {
   ///   - ellipse_params: Ellipse parameters
   ///   - points: Input 2d points
   /// - Returns: For each 2d point, their corresponding closest 2d point located on a given ellipse
-  public static func getClosestEllipsePoints(_ ellipse_params: RotatedRect, points: Mat) throws(CVError) -> Mat {
+  public static func getClosestEllipsePoints(_ ellipse_params: RotatedRect, points: Mat) throws(OpenCVError) -> Mat {
     var _out_closest_pts = Mat()
     try Self.getClosestEllipsePoints(ellipse_params, points: points, into: &_out_closest_pts)
     return _out_closest_pts
@@ -655,10 +655,10 @@ extension CV {
     _ ellipse_params: RotatedRect,
     points: Mat,
     into closest_pts: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_ellipse_params = try ellipse_params.c
-    try points.withHandle { _arg_points throws(CVError) in
-      try closest_pts.withOutputHandle { _arg_closest_pts throws(CVError) in
+    try points.withHandle { _arg_points throws(OpenCVError) in
+      try closest_pts.withOutputHandle { _arg_closest_pts throws(OpenCVError) in
         try unsafe check(lcv_geometry_getClosestEllipsePoints(_arg_ellipse_params, _arg_points, _arg_closest_pts))
       }
     }
@@ -720,7 +720,7 @@ extension CV {
     param: Double,
     reps: Double,
     aeps: Double
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_line = Mat()
     try Self.fitLine(points, distType: distType, param: param, reps: reps, aeps: aeps, into: &_out_line)
     return _out_line
@@ -736,10 +736,10 @@ extension CV {
     reps: Double,
     aeps: Double,
     into line: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_distType = try distType.c
-    try points.withHandle { _arg_points throws(CVError) in
-      try line.withOutputHandle { _arg_line throws(CVError) in
+    try points.withHandle { _arg_points throws(OpenCVError) in
+      try line.withOutputHandle { _arg_line throws(OpenCVError) in
         try unsafe check(lcv_geometry_fitLine(_arg_points, _arg_line, _arg_distType, param, reps, aeps))
       }
     }
@@ -762,10 +762,10 @@ extension CV {
   ///   - contour: Input contour.
   ///   - pt: Point tested against the contour.
   ///   - measureDist: If true, the function estimates the signed distance from the point to the nearest contour edge. Otherwise, the function only checks if the point is inside a contour or not.
-  public static func pointPolygonTest(_ contour: Mat, pt: Point2f, measureDist: Bool) throws(CVError) -> Double {
+  public static func pointPolygonTest(_ contour: Mat, pt: Point2f, measureDist: Bool) throws(OpenCVError) -> Double {
     let _arg_pt = try pt.c
     var _result = Double()
-    return try contour.withHandle { _arg_contour throws(CVError) in
+    return try contour.withHandle { _arg_contour throws(OpenCVError) in
       try unsafe check(lcv_geometry_pointPolygonTest(_arg_contour, _arg_pt, measureDist, &_result))
       return _result
     }
@@ -789,7 +789,7 @@ extension CV {
   public static func rotatedRectangleIntersection(
     _ rect1: RotatedRect,
     _ rect2: RotatedRect
-  ) throws(CVError) -> (result: Int, intersectingRegion: Mat) {
+  ) throws(OpenCVError) -> (result: Int, intersectingRegion: Mat) {
     var _out_intersectingRegion = Mat()
     let _other = try Self.rotatedRectangleIntersection(rect1, rect2, into: &_out_intersectingRegion)
     return (result: _other, intersectingRegion: _out_intersectingRegion)
@@ -802,11 +802,11 @@ extension CV {
     _ rect1: RotatedRect,
     _ rect2: RotatedRect,
     into intersectingRegion: inout Mat
-  ) throws(CVError) -> Int {
+  ) throws(OpenCVError) -> Int {
     let _arg_rect1 = try rect1.c
     let _arg_rect2 = try rect2.c
     var _result = Int32()
-    return try intersectingRegion.withOutputHandle { _arg_intersectingRegion throws(CVError) in
+    return try intersectingRegion.withOutputHandle { _arg_intersectingRegion throws(OpenCVError) in
       try unsafe check(lcv_geometry_rotatedRectangleIntersection(_arg_rect1, _arg_rect2, _arg_intersectingRegion, &_result))
       return Int(_result)
     }
@@ -823,9 +823,9 @@ extension CV {
   /// - Parameters:
   ///   - curve: Input vector of 2D points, stored in std::vector or Mat.
   ///   - closed: Flag indicating whether the curve is closed or not.
-  public static func arcLength(_ curve: Mat, closed: Bool) throws(CVError) -> Double {
+  public static func arcLength(_ curve: Mat, closed: Bool) throws(OpenCVError) -> Double {
     var _result = Double()
-    return try curve.withHandle { _arg_curve throws(CVError) in
+    return try curve.withHandle { _arg_curve throws(OpenCVError) in
       try unsafe check(lcv_geometry_arcLength(_arg_curve, closed, &_result))
       return _result
     }
@@ -863,9 +863,9 @@ extension CV {
   /// - Parameters:
   ///   - contour: Input vector of 2D points (contour vertices), stored in std::vector or Mat.
   ///   - oriented: Oriented area flag. If it is true, the function returns a signed area value, depending on the contour orientation (clockwise or counter-clockwise). Using this feature you can determine orientation of a contour by taking the sign of an area. By default, the parameter is false, which means that the absolute value is returned.
-  public static func contourArea(_ contour: Mat, oriented: Bool = false) throws(CVError) -> Double {
+  public static func contourArea(_ contour: Mat, oriented: Bool = false) throws(OpenCVError) -> Double {
     var _result = Double()
-    return try contour.withHandle { _arg_contour throws(CVError) in
+    return try contour.withHandle { _arg_contour throws(OpenCVError) in
       try unsafe check(lcv_geometry_contourArea(_arg_contour, oriented, &_result))
       return _result
     }
@@ -885,9 +885,9 @@ extension CV {
   ///
   /// - Parameters:
   ///   - array: Input gray-scale image or 2D point set, stored in std::vector or Mat.
-  public static func boundingRect(_ array: Mat) throws(CVError) -> Rect {
+  public static func boundingRect(_ array: Mat) throws(OpenCVError) -> Rect {
     var _result = lcv_core_Rect()
-    return try array.withHandle { _arg_array throws(CVError) in
+    return try array.withHandle { _arg_array throws(OpenCVError) in
       try unsafe check(lcv_geometry_boundingRect(_arg_array, &_result))
       return Rect.lift(_result)
     }

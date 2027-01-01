@@ -27,9 +27,136 @@
 
 internal import CLegoCV
 
+extension MatShape {
+  /// C++: `cv::MatShape::flatten`
+  public func flatten(startAxis: Int = 0, endAxis: Int = -1) throws(OpenCVError) -> MatShape {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = try _arena.lower(self)
+    let _arg_startAxis = try startAxis.c
+    let _arg_endAxis = try endAxis.c
+    var _result = lcv_core_MatShape()
+    try unsafe check(lcv_core_MatShape_flatten(_instance, _arg_startAxis, _arg_endAxis, &_result))
+    return MatShape.lift(_result)
+  }
+}
+
+extension MatShape {
+  /// C++: `cv::MatShape::reshape`
+  public func reshape(_ newShape: MatShape, allowZero: Bool = false) throws(OpenCVError) -> MatShape {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = try _arena.lower(self)
+    let _arg_newShape = try _arena.lower(newShape)
+    var _result = lcv_core_MatShape()
+    try unsafe check(lcv_core_MatShape_reshape(_instance, _arg_newShape, allowZero, &_result))
+    return MatShape.lift(_result)
+  }
+}
+
+extension MatShape {
+  /// C++: `cv::MatShape::toLayout`
+  public func toLayout(_ newLayout: DataLayout, C0: Int = 0) throws(OpenCVError) -> MatShape {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = try _arena.lower(self)
+    let _arg_newLayout = try newLayout.c
+    let _arg_C0 = try C0.c
+    var _result = lcv_core_MatShape()
+    try unsafe check(lcv_core_MatShape_toLayout(_instance, _arg_newLayout, _arg_C0, &_result))
+    return MatShape.lift(_result)
+  }
+}
+
+extension CV.ocl {
+  /// C++: `cv::ocl::haveOpenCL`
+  public static func haveOpenCL() throws(OpenCVError) -> Bool {
+    var _result = Bool()
+    try unsafe check(lcv_core_ocl_haveOpenCL(&_result))
+    return _result
+  }
+}
+
+extension CV.ocl {
+  /// C++: `cv::ocl::useOpenCL`
+  public static func useOpenCL() throws(OpenCVError) -> Bool {
+    var _result = Bool()
+    try unsafe check(lcv_core_ocl_useOpenCL(&_result))
+    return _result
+  }
+}
+
+extension CV.ocl {
+  /// C++: `cv::ocl::haveAmdBlas`
+  public static func haveAmdBlas() throws(OpenCVError) -> Bool {
+    var _result = Bool()
+    try unsafe check(lcv_core_ocl_haveAmdBlas(&_result))
+    return _result
+  }
+}
+
+extension CV.ocl {
+  /// C++: `cv::ocl::haveAmdFft`
+  public static func haveAmdFft() throws(OpenCVError) -> Bool {
+    var _result = Bool()
+    try unsafe check(lcv_core_ocl_haveAmdFft(&_result))
+    return _result
+  }
+}
+
+extension CV.ocl {
+  /// C++: `cv::ocl::setUseOpenCL`
+  public static func setUseOpenCL(_ flag: Bool) throws(OpenCVError) {
+    try check(lcv_core_ocl_setUseOpenCL(flag))
+  }
+}
+
+extension CV.ocl {
+  /// C++: `cv::ocl::finish`
+  public static func finish() throws(OpenCVError) {
+    try check(lcv_core_ocl_finish())
+  }
+}
+
+extension CV.parallel {
+  /// Change OpenCV parallel_for backend
+  ///
+  /// Note: This call is not thread-safe. Consider calling this function from the `main()` before any other OpenCV processing functions (and without any other created threads).
+  ///
+  /// C++: `cv::parallel::setParallelForBackend`
+  public static func setParallelForBackend(
+    _ backendName: String,
+    propagateNumThreads: Bool = true
+  ) throws(OpenCVError) -> Bool {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_backendName = try unsafe _arena.lower(backendName)
+    var _result = Bool()
+    try unsafe check(lcv_core_parallel_setParallelForBackend(_arg_backendName, propagateNumThreads, &_result))
+    return _result
+  }
+}
+
+extension RotatedRect {
+  /// returns 4 vertices of the rotated rectangle
+  ///
+  /// Note: _Bottom_, _Top_, _Left_ and _Right_ sides refer to the original rectangle (angle is 0),
+  ///   so after 180 degree rotation _bottomLeft_ point will be located at the top right corner of the
+  ///   rectangle.
+  ///
+  /// C++: `cv::RotatedRect::points`
+  /// - Returns: The points array for storing rectangle vertices. The order is _bottomLeft_, _topLeft_, topRight, bottomRight.
+  public func points() throws(OpenCVError) -> [Point2f] {
+    let _instance = try self.c
+    var _arg_pts = unsafe lcv_array()
+    try unsafe check(lcv_core_RotatedRect_points(_instance, &_arg_pts))
+    return try unsafe [Point2f].lift(_arg_pts)
+  }
+}
+
 extension RotatedRect {
   /// C++: `cv::RotatedRect::boundingRect`
-  public func boundingRect() throws(CVError) -> Rect {
+  public func boundingRect() throws(OpenCVError) -> Rect {
     let _instance = try self.c
     var _result = lcv_core_Rect()
     try unsafe check(lcv_core_RotatedRect_boundingRect(_instance, &_result))
@@ -39,7 +166,7 @@ extension RotatedRect {
 
 extension RotatedRect {
   /// C++: `cv::RotatedRect::boundingRect2f`
-  public func boundingRect2f() throws(CVError) -> Rect2f {
+  public func boundingRect2f() throws(OpenCVError) -> Rect2f {
     let _instance = try self.c
     var _result = lcv_core_Rect2f()
     try unsafe check(lcv_core_RotatedRect_boundingRect2f(_instance, &_result))
@@ -49,7 +176,7 @@ extension RotatedRect {
 
 extension KeyPoint {
   /// C++: `cv::KeyPoint::KeyPoint`
-  public init() throws(CVError) {
+  public init() throws(OpenCVError) {
     var _result = lcv_core_KeyPoint()
     try unsafe check(lcv_core_KeyPoint_new(&_result))
     self = KeyPoint.lift(_result)
@@ -75,7 +202,7 @@ extension KeyPoint {
     response: Float = 0,
     octave: Int = 0,
     class_id: Int = -1
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_octave = try octave.c
     let _arg_class_id = try class_id.c
     var _result = lcv_core_KeyPoint()
@@ -94,7 +221,7 @@ extension KeyPoint {
   ///   - keypoints: Keypoints obtained from any feature detection algorithm like SIFT/SURF/ORB
   ///   - keypointIndexes: Array of indexes of keypoints to be converted to points. (Acts like a mask to convert only specified keypoints)
   /// - Returns: Array of (x,y) coordinates of each keypoint
-  public static func convert(_ keypoints: [KeyPoint], keypointIndexes: [Int] = []) throws(CVError) -> [Point2f] {
+  public static func convert(_ keypoints: [KeyPoint], keypointIndexes: [Int] = []) throws(OpenCVError) -> [Point2f] {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_keypoints = try unsafe _arena.lower(keypoints)
@@ -121,7 +248,7 @@ extension KeyPoint {
     response: Float = 1,
     octave: Int = 0,
     class_id: Int = -1
-  ) throws(CVError) -> [KeyPoint] {
+  ) throws(OpenCVError) -> [KeyPoint] {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_points2f = try unsafe _arena.lower(points2f)
@@ -143,7 +270,7 @@ extension KeyPoint {
   /// - Parameters:
   ///   - kp1: First keypoint
   ///   - kp2: Second keypoint
-  public static func overlap(_ kp1: KeyPoint, _ kp2: KeyPoint) throws(CVError) -> Float {
+  public static func overlap(_ kp1: KeyPoint, _ kp2: KeyPoint) throws(OpenCVError) -> Float {
     let _arg_kp1 = try kp1.c
     let _arg_kp2 = try kp2.c
     var _result = Float()
@@ -180,7 +307,7 @@ extension CV.samples {
     _ relative_path: String,
     required: Bool = true,
     silentMode: Bool = false
-  ) throws(CVError) -> String {
+  ) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_relative_path = try unsafe _arena.lower(relative_path)
@@ -192,7 +319,7 @@ extension CV.samples {
 
 extension CV.samples {
   /// C++: `cv::samples::findFileOrKeep`
-  public static func findFileOrKeep(_ relative_path: String, silentMode: Bool = false) throws(CVError) -> String {
+  public static func findFileOrKeep(_ relative_path: String, silentMode: Bool = false) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_relative_path = try unsafe _arena.lower(relative_path)
@@ -212,7 +339,7 @@ extension CV.samples {
   ///
   /// - Parameters:
   ///   - path: Path to used samples data
-  public static func addSamplesDataSearchPath(_ path: String) throws(CVError) {
+  public static func addSamplesDataSearchPath(_ path: String) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_path = try unsafe _arena.lower(path)
@@ -230,7 +357,7 @@ extension CV.samples {
   ///
   /// - Parameters:
   ///   - subdir: samples data sub directory
-  public static func addSamplesDataSearchSubDirectory(_ subdir: String) throws(CVError) {
+  public static func addSamplesDataSearchSubDirectory(_ subdir: String) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_subdir = try unsafe _arena.lower(subdir)
@@ -243,7 +370,9 @@ extension CV.utils.logging {
   ///
   /// C++: `cv::utils::logging::setLogLevel`
   /// - Returns: previous logging level
-  public static func setLogLevel(_ logLevel: CV.utils.logging.LogLevel) throws(CVError) -> CV.utils.logging.LogLevel {
+  public static func setLogLevel(
+    _ logLevel: CV.utils.logging.LogLevel
+  ) throws(OpenCVError) -> CV.utils.logging.LogLevel {
     let _arg_logLevel = try logLevel.c
     var _result = Int32()
     try unsafe check(lcv_core_utils_logging_setLogLevel(_arg_logLevel, &_result))
@@ -255,7 +384,7 @@ extension CV.utils.logging {
   /// Get global logging level
   ///
   /// C++: `cv::utils::logging::getLogLevel`
-  public static func getLogLevel() throws(CVError) -> CV.utils.logging.LogLevel {
+  public static func getLogLevel() throws(OpenCVError) -> CV.utils.logging.LogLevel {
     var _result = Int32()
     try unsafe check(lcv_core_utils_logging_getLogLevel(&_result))
     return CV.utils.logging.LogLevel(rawValue: Int(_result))

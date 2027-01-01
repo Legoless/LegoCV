@@ -27,7 +27,7 @@ extension CV {
     flags: EdgePreservingFilter = .recursFilter,
     sigma_s: Float = 60,
     sigma_r: Float = 0.4
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.edgePreservingFilter(src, flags: flags, sigma_s: sigma_s, sigma_r: sigma_r, into: &_out_dst)
     return _out_dst
@@ -43,10 +43,10 @@ extension CV {
     sigma_s: Float = 60,
     sigma_r: Float = 0.4,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_flags = try flags.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_photo_edgePreservingFilter(_arg_src, _arg_dst, _arg_flags, sigma_s, sigma_r))
       }
     }
@@ -63,7 +63,11 @@ extension CV {
   ///   - sigma_s: %Range between 0 to 200.
   ///   - sigma_r: %Range between 0 to 1.
   /// - Returns: Output image with the same size and type as src.
-  public static func detailEnhance(_ src: Mat, sigma_s: Float = 10, sigma_r: Float = 0.15) throws(CVError) -> Mat {
+  public static func detailEnhance(
+    _ src: Mat,
+    sigma_s: Float = 10,
+    sigma_r: Float = 0.15
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.detailEnhance(src, sigma_s: sigma_s, sigma_r: sigma_r, into: &_out_dst)
     return _out_dst
@@ -77,9 +81,9 @@ extension CV {
     sigma_s: Float = 10,
     sigma_r: Float = 0.15,
     into dst: inout Mat
-  ) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+  ) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_photo_detailEnhance(_arg_src, _arg_dst, sigma_s, sigma_r))
       }
     }
@@ -102,7 +106,7 @@ extension CV {
     sigma_s: Float = 60,
     sigma_r: Float = 0.07,
     shade_factor: Float = 0.02
-  ) throws(CVError) -> (dst1: Mat, dst2: Mat) {
+  ) throws(OpenCVError) -> (dst1: Mat, dst2: Mat) {
     var _out_dst1 = Mat()
     var _out_dst2 = Mat()
     try Self.pencilSketch(src, sigma_s: sigma_s, sigma_r: sigma_r, shade_factor: shade_factor, into: &_out_dst1, dst2: &_out_dst2)
@@ -119,10 +123,10 @@ extension CV {
     shade_factor: Float = 0.02,
     into dst1: inout Mat,
     dst2: inout Mat
-  ) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst1.withOutputHandle { _arg_dst1 throws(CVError) in
-        try dst2.withOutputHandle { _arg_dst2 throws(CVError) in
+  ) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst1.withOutputHandle { _arg_dst1 throws(OpenCVError) in
+        try dst2.withOutputHandle { _arg_dst2 throws(OpenCVError) in
           try unsafe check(lcv_photo_pencilSketch(_arg_src, _arg_dst1, _arg_dst2, sigma_s, sigma_r, shade_factor))
         }
       }
@@ -142,7 +146,7 @@ extension CV {
   ///   - sigma_s: %Range between 0 to 200.
   ///   - sigma_r: %Range between 0 to 1.
   /// - Returns: Output image with the same size and type as src.
-  public static func stylization(_ src: Mat, sigma_s: Float = 60, sigma_r: Float = 0.45) throws(CVError) -> Mat {
+  public static func stylization(_ src: Mat, sigma_s: Float = 60, sigma_r: Float = 0.45) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.stylization(src, sigma_s: sigma_s, sigma_r: sigma_r, into: &_out_dst)
     return _out_dst
@@ -158,9 +162,9 @@ extension CV {
     sigma_s: Float = 60,
     sigma_r: Float = 0.45,
     into dst: inout Mat
-  ) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+  ) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_photo_stylization(_arg_src, _arg_dst, sigma_s, sigma_r))
       }
     }
@@ -202,7 +206,7 @@ extension CV {
     image_size: Size,
     calib_degree: Int,
     bayer_pattern: Int = -1
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_output_image = Mat()
     try Self.correctChromaticAberration(input_image, coefficients: coefficients, image_size: image_size, calib_degree: calib_degree, bayer_pattern: bayer_pattern, into: &_out_output_image)
     return _out_output_image
@@ -218,13 +222,13 @@ extension CV {
     calib_degree: Int,
     bayer_pattern: Int = -1,
     into output_image: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_image_size = try image_size.c
     let _arg_calib_degree = try calib_degree.c
     let _arg_bayer_pattern = try bayer_pattern.c
-    try input_image.withHandle { _arg_input_image throws(CVError) in
-      try coefficients.withHandle { _arg_coefficients throws(CVError) in
-        try output_image.withOutputHandle { _arg_output_image throws(CVError) in
+    try input_image.withHandle { _arg_input_image throws(OpenCVError) in
+      try coefficients.withHandle { _arg_coefficients throws(OpenCVError) in
+        try output_image.withOutputHandle { _arg_output_image throws(OpenCVError) in
           try unsafe check(lcv_photo_correctChromaticAberration(_arg_input_image, _arg_coefficients, _arg_output_image, _arg_image_size, _arg_calib_degree, _arg_bayer_pattern))
         }
       }
@@ -251,7 +255,7 @@ extension CV {
   /// - Returns: `coeffMat`: Output 4xN coefficient matrix (CV_32F). `calib_size`: Calibration image size read from file. `degree`: Polynomial degree inferred from N.
   public static func loadChromaticAberrationParams(
     _ node: FileNode
-  ) throws(CVError) -> (coeffMat: Mat, calib_size: Size, degree: Int) {
+  ) throws(OpenCVError) -> (coeffMat: Mat, calib_size: Size, degree: Int) {
     var _out_coeffMat = Mat()
     let _other = try Self.loadChromaticAberrationParams(node, into: &_out_coeffMat)
     return (coeffMat: _out_coeffMat, calib_size: _other.calib_size, degree: _other.degree)
@@ -263,13 +267,13 @@ extension CV {
   public static func loadChromaticAberrationParams(
     _ node: FileNode,
     into coeffMat: inout Mat
-  ) throws(CVError) -> (calib_size: Size, degree: Int) {
+  ) throws(OpenCVError) -> (calib_size: Size, degree: Int) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_node = unsafe node.lower(&_arena)
     var _arg_calib_size = lcv_core_Size()
     var _arg_degree = Int32()
-    return try coeffMat.withOutputHandle { _arg_coeffMat throws(CVError) in
+    return try coeffMat.withOutputHandle { _arg_coeffMat throws(OpenCVError) in
       try unsafe check(lcv_photo_loadChromaticAberrationParams(_arg_node, _arg_coeffMat, &_arg_calib_size, &_arg_degree))
       return (calib_size: Size.lift(_arg_calib_size), degree: Int(_arg_degree))
     }

@@ -9,9 +9,9 @@ extension Mat {
   /// many elements, ``withRow(_:as:_:)-(Int,_,_)`` is faster.
   public func element<E: MatElement>(
     at indices: [Int], channel: Int = 0, as type: E.Type = E.self
-  ) throws(CVError) -> E {
+  ) throws(OpenCVError) -> E {
     let channel = try Int32(checking: channel)
-    return try withHandle { handle throws(CVError) in
+    return try withHandle { handle throws(OpenCVError) in
       var address: UnsafeMutableRawPointer?
       try unsafe check(
         lcv_mat_element(handle, indices, indices.count, channel, E.depth.cValue, MemoryLayout<E>.stride, &address))
@@ -22,9 +22,9 @@ extension Mat {
   /// Changes one value. See ``element(at:channel:as:)``.
   public mutating func setElement<E: MatElement>(
     _ value: E, at indices: [Int], channel: Int = 0
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let channel = try Int32(checking: channel)
-    try withMutableHandle { handle throws(CVError) in
+    try withMutableHandle { handle throws(OpenCVError) in
       var address: UnsafeMutableRawPointer?
       try unsafe check(
         lcv_mat_element(handle, indices, indices.count, channel, E.depth.cValue, MemoryLayout<E>.stride, &address))
@@ -77,8 +77,8 @@ extension Mat {
 
   /// All values as an array without padding, in the order that `init(rows:cols:channels:elements:)`
   /// takes.
-  public func elements<E: MatElement>(as type: E.Type = E.self) throws(CVError) -> [E] {
-    try withHandle { handle throws(CVError) in
+  public func elements<E: MatElement>(as type: E.Type = E.self) throws(OpenCVError) -> [E] {
+    try withHandle { handle throws(OpenCVError) in
       let count = elementCount
       // With a capacity of 0 the initializer writes to the one shared empty array, which
       // ThreadSanitizer reports when two threads do it at the same time.
@@ -116,7 +116,7 @@ extension Mat {
   /// Calls `body` with the raw bytes, which it can change, and the distance between rows.
   ///
   /// Shared pixels are copied first. A copy has no padding, so use the distance that `body` gets and
-  /// not ``bytesPerRow`` from before the call. Throws ``CVError`` if memory runs out.
+  /// not ``bytesPerRow`` from before the call. Throws ``OpenCVError`` if memory runs out.
   public mutating func withUnsafeMutableBytes<R>(
     _ body: (_ bytes: UnsafeMutableRawBufferPointer, _ bytesPerRow: Int) throws -> R
   ) throws -> R {
@@ -135,7 +135,7 @@ extension Mat {
   @unsafe
   private func rowBytes<E: MatElement>(
     at indices: [Int], as type: E.Type
-  ) throws(CVError) -> UnsafeMutableRawBufferPointer {
+  ) throws(OpenCVError) -> UnsafeMutableRawBufferPointer {
     var address: UnsafeMutableRawPointer?
     var count = 0
     try unsafe check(

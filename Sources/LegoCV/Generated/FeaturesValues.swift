@@ -38,7 +38,7 @@ extension SimpleBlobDetector {
     public var collectContours: Bool
 
     /// C++: `cv::SimpleBlobDetector::Params::Params`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = lcv_features_SimpleBlobDetector_Params()
       try unsafe check(lcv_features_SimpleBlobDetector_Params_new(&_result))
       self = SimpleBlobDetector.Params.lift(_result)
@@ -47,10 +47,10 @@ extension SimpleBlobDetector {
 }
 
 extension SimpleBlobDetector.Params: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_features_SimpleBlobDetector_Params { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_features_SimpleBlobDetector_Params { try c }
 
   var c: lcv_features_SimpleBlobDetector_Params {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_features_SimpleBlobDetector_Params()
       value.thresholdStep = thresholdStep
       value.minThreshold = minThreshold
@@ -112,7 +112,7 @@ extension ALIKED {
     public var target: Int
 
     /// C++: `cv::ALIKED::Params::Params`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = lcv_features_ALIKED_Params()
       try unsafe check(lcv_features_ALIKED_Params_new(&_result))
       self = ALIKED.Params.lift(_result)
@@ -121,10 +121,10 @@ extension ALIKED {
 }
 
 extension ALIKED.Params: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_features_ALIKED_Params { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_features_ALIKED_Params { try c }
 
   var c: lcv_features_ALIKED_Params {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_features_ALIKED_Params()
       value.inputSize = try inputSize.c
       value.normalizeDescriptors = normalizeDescriptors

@@ -87,12 +87,12 @@ func referenceString(_ name: String) throws -> String {
     let erased = try #require(expanded.sizes)
     let tail = try [shape.hasSymbols() ? 1 : 0, erased.count, erased[1]]
     try expectNumbers((values + tail).map(Double.init), "shape")
-    #expect(throws: CVError.self) { try expanded.erase(-1) }
-    #expect(throws: CVError.self) { try expanded.erase(erased.count) }
+    #expect(throws: OpenCVError.self) { try expanded.erase(-1) }
+    #expect(throws: OpenCVError.self) { try expanded.erase(erased.count) }
     try expanded.clear()
     #expect(try expanded.empty())
     #expect(try MatShape([]).isScalar())
-    #expect(throws: CVError.self) { try MatShape([Int](repeating: 1, count: 11)).empty() }
+    #expect(throws: OpenCVError.self) { try MatShape([Int](repeating: 1, count: 11)).empty() }
   }
 
   @Test func geometryAndInoutValues() throws {

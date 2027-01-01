@@ -22,9 +22,9 @@ import Testing
     try expect(copied.dst, matches: "Generated/copy")
     try expect(CV.utils.testAsyncArray(source).get(), matches: "Generated/async")
     #expect(try CV.utils.generateVectorOfRect(0).isEmpty)
-    #expect(throws: CVError.self) { try CV.utils.dumpSizeT(-1) }
-    #expect(throws: CVError.self) { try CV.utils.dumpVectorOfInt([14, .max]) }
-    #expect(throws: CVError.self) { try CV.utils.testRaiseGeneralException() }
+    #expect(throws: OpenCVError.self) { try CV.utils.dumpSizeT(-1) }
+    #expect(throws: OpenCVError.self) { try CV.utils.dumpVectorOfInt([14, .max]) }
+    #expect(throws: OpenCVError.self) { try CV.utils.testRaiseGeneralException() }
   }
 
   @Test func nestedTypesAndArrayOfStructs() throws {
@@ -45,7 +45,7 @@ import Testing
     let reference = try fixture("Generated/device").elements(as: Double.self).map(Int.init)
     let device = try CV.ocl.Device()
     #expect(try device.localMemType().rawValue == reference[0])
-    func verify(_ expected: Int, _ read: () throws(CVError) -> Int) {
+    func verify(_ expected: Int, _ read: () throws(OpenCVError) -> Int) {
       do {
         let value = try read()
         #expect(value == expected)
@@ -53,10 +53,10 @@ import Testing
         #expect(error.code == reference[1])
       }
     }
-    verify(reference[2]) { () throws(CVError) in try device.globalMemCacheType().rawValue }
-    verify(reference[3]) { () throws(CVError) in try device.vendorID().rawValue }
-    verify(0) { () throws(CVError) in try device.type().rawValue }
-    verify(0) { () throws(CVError) in try device.doubleFPConfig().rawValue }
-    verify(0) { () throws(CVError) in try device.executionCapabilities().rawValue }
+    verify(reference[2]) { () throws(OpenCVError) in try device.globalMemCacheType().rawValue }
+    verify(reference[3]) { () throws(OpenCVError) in try device.vendorID().rawValue }
+    verify(0) { () throws(OpenCVError) in try device.type().rawValue }
+    verify(0) { () throws(OpenCVError) in try device.doubleFPConfig().rawValue }
+    verify(0) { () throws(OpenCVError) in try device.executionCapabilities().rawValue }
   }
 }

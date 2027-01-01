@@ -25,11 +25,11 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - descriptors: Descriptors to add. Each descriptors[i] is a set of descriptors from the same train image.
-  public func add(_ descriptors: [Mat]) throws(CVError) {
+  public func add(_ descriptors: [Mat]) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try descriptors.withArgumentHandles("DescriptorMatcher.add", keeping: .reading) { _arg_descriptors_items, _arg_descriptors_count throws(CVError) in
+    try descriptors.withArgumentHandles("DescriptorMatcher.add", keeping: .reading) { _arg_descriptors_items, _arg_descriptors_count throws(OpenCVError) in
       let _arg_descriptors = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_descriptors_items), count: _arg_descriptors_count)
       try unsafe check(lcv_features_DescriptorMatcher_add(_instance, _arg_descriptors))
     }
@@ -38,7 +38,7 @@ internal import CLegoCV
   /// Returns a constant link to the train descriptor collection trainDescCollection .
   ///
   /// C++: `cv::DescriptorMatcher::getTrainDescriptors`
-  public func getTrainDescriptors() throws(CVError) -> [Mat] {
+  public func getTrainDescriptors() throws(OpenCVError) -> [Mat] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -50,7 +50,7 @@ internal import CLegoCV
   /// Returns true if the descriptor matcher supports masking permissible matches.
   ///
   /// C++: `cv::DescriptorMatcher::isMaskSupported`
-  public func isMaskSupported() throws(CVError) -> Bool {
+  public func isMaskSupported() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -76,7 +76,7 @@ internal import CLegoCV
     trainKpts: [KeyPoint],
     queryImageSize: Size = Size(),
     trainImageSize: Size = Size()
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -95,7 +95,7 @@ internal import CLegoCV
   ///   example, FlannBasedMatcher trains flann::Index ).
   ///
   /// C++: `cv::DescriptorMatcher::train`
-  public func train() throws(CVError) {
+  public func train() throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -117,14 +117,18 @@ internal import CLegoCV
   ///   - trainDescriptors: Train set of descriptors. This set is not added to the train descriptors collection stored in the class object.
   ///   - mask: Mask specifying permissible matches between an input query and train matrices of descriptors.
   /// - Returns: Matches. If a query descriptor is masked out in mask , no match is added for this descriptor. So, matches size may be smaller than the query descriptors count.
-  public func match(_ queryDescriptors: Mat, trainDescriptors: Mat, mask: Mat? = nil) throws(CVError) -> [DMatch] {
+  public func match(
+    _ queryDescriptors: Mat,
+    trainDescriptors: Mat,
+    mask: Mat? = nil
+  ) throws(OpenCVError) -> [DMatch] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _arg_matches = unsafe lcv_array()
-    return try queryDescriptors.withArgumentHandle("DescriptorMatcher.match", keeping: .no) { _arg_queryDescriptors throws(CVError) in
-      return try trainDescriptors.withArgumentHandle("DescriptorMatcher.match", keeping: .no) { _arg_trainDescriptors throws(CVError) in
-        return try mask.withArgumentHandle("DescriptorMatcher.match", keeping: .no) { _arg_mask throws(CVError) in
+    return try queryDescriptors.withArgumentHandle("DescriptorMatcher.match", keeping: .no) { _arg_queryDescriptors throws(OpenCVError) in
+      return try trainDescriptors.withArgumentHandle("DescriptorMatcher.match", keeping: .no) { _arg_trainDescriptors throws(OpenCVError) in
+        return try mask.withArgumentHandle("DescriptorMatcher.match", keeping: .no) { _arg_mask throws(OpenCVError) in
           try unsafe check(lcv_features_DescriptorMatcher_match(_instance, _arg_queryDescriptors, _arg_trainDescriptors, &_arg_matches, _arg_mask))
           return try unsafe [DMatch].lift(_arg_matches)
         }
@@ -153,15 +157,15 @@ internal import CLegoCV
     k: Int,
     mask: Mat? = nil,
     compactResult: Bool = false
-  ) throws(CVError) -> [[DMatch]] {
+  ) throws(OpenCVError) -> [[DMatch]] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _arg_matches = unsafe lcv_array()
     let _arg_k = try k.c
-    return try queryDescriptors.withArgumentHandle("DescriptorMatcher.knnMatch", keeping: .no) { _arg_queryDescriptors throws(CVError) in
-      return try trainDescriptors.withArgumentHandle("DescriptorMatcher.knnMatch", keeping: .no) { _arg_trainDescriptors throws(CVError) in
-        return try mask.withArgumentHandle("DescriptorMatcher.knnMatch", keeping: .no) { _arg_mask throws(CVError) in
+    return try queryDescriptors.withArgumentHandle("DescriptorMatcher.knnMatch", keeping: .no) { _arg_queryDescriptors throws(OpenCVError) in
+      return try trainDescriptors.withArgumentHandle("DescriptorMatcher.knnMatch", keeping: .no) { _arg_trainDescriptors throws(OpenCVError) in
+        return try mask.withArgumentHandle("DescriptorMatcher.knnMatch", keeping: .no) { _arg_mask throws(OpenCVError) in
           try unsafe check(lcv_features_DescriptorMatcher_knnMatch(_instance, _arg_queryDescriptors, _arg_trainDescriptors, &_arg_matches, _arg_k, _arg_mask, compactResult))
           return try unsafe [[DMatch]].lift(_arg_matches)
         }
@@ -190,14 +194,14 @@ internal import CLegoCV
     maxDistance: Float,
     mask: Mat? = nil,
     compactResult: Bool = false
-  ) throws(CVError) -> [[DMatch]] {
+  ) throws(OpenCVError) -> [[DMatch]] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _arg_matches = unsafe lcv_array()
-    return try queryDescriptors.withArgumentHandle("DescriptorMatcher.radiusMatch", keeping: .no) { _arg_queryDescriptors throws(CVError) in
-      return try trainDescriptors.withArgumentHandle("DescriptorMatcher.radiusMatch", keeping: .no) { _arg_trainDescriptors throws(CVError) in
-        return try mask.withArgumentHandle("DescriptorMatcher.radiusMatch", keeping: .no) { _arg_mask throws(CVError) in
+    return try queryDescriptors.withArgumentHandle("DescriptorMatcher.radiusMatch", keeping: .no) { _arg_queryDescriptors throws(OpenCVError) in
+      return try trainDescriptors.withArgumentHandle("DescriptorMatcher.radiusMatch", keeping: .no) { _arg_trainDescriptors throws(OpenCVError) in
+        return try mask.withArgumentHandle("DescriptorMatcher.radiusMatch", keeping: .no) { _arg_mask throws(OpenCVError) in
           try unsafe check(lcv_features_DescriptorMatcher_radiusMatch(_instance, _arg_queryDescriptors, _arg_trainDescriptors, &_arg_matches, maxDistance, _arg_mask, compactResult))
           return try unsafe [[DMatch]].lift(_arg_matches)
         }
@@ -211,13 +215,13 @@ internal import CLegoCV
   ///   - queryDescriptors: Query set of descriptors.
   ///   - masks: Set of masks. Each masks[i] specifies permissible matches between the input query descriptors and stored train descriptors from the i-th image trainDescCollection[i].
   /// - Returns: Matches. If a query descriptor is masked out in mask , no match is added for this descriptor. So, matches size may be smaller than the query descriptors count.
-  public func match(_ queryDescriptors: Mat, masks: [Mat] = []) throws(CVError) -> [DMatch] {
+  public func match(_ queryDescriptors: Mat, masks: [Mat] = []) throws(OpenCVError) -> [DMatch] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _arg_matches = unsafe lcv_array()
-    return try queryDescriptors.withArgumentHandle("DescriptorMatcher.match", keeping: .no) { _arg_queryDescriptors throws(CVError) in
-      return try masks.withArgumentHandles("DescriptorMatcher.match", keeping: .no) { _arg_masks_items, _arg_masks_count throws(CVError) in
+    return try queryDescriptors.withArgumentHandle("DescriptorMatcher.match", keeping: .no) { _arg_queryDescriptors throws(OpenCVError) in
+      return try masks.withArgumentHandles("DescriptorMatcher.match", keeping: .no) { _arg_masks_items, _arg_masks_count throws(OpenCVError) in
         let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
         try unsafe check(lcv_features_DescriptorMatcher_match_2(_instance, _arg_queryDescriptors, &_arg_matches, _arg_masks))
         return try unsafe [DMatch].lift(_arg_matches)
@@ -238,14 +242,14 @@ internal import CLegoCV
     k: Int,
     masks: [Mat] = [],
     compactResult: Bool = false
-  ) throws(CVError) -> [[DMatch]] {
+  ) throws(OpenCVError) -> [[DMatch]] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _arg_matches = unsafe lcv_array()
     let _arg_k = try k.c
-    return try queryDescriptors.withArgumentHandle("DescriptorMatcher.knnMatch", keeping: .no) { _arg_queryDescriptors throws(CVError) in
-      return try masks.withArgumentHandles("DescriptorMatcher.knnMatch", keeping: .no) { _arg_masks_items, _arg_masks_count throws(CVError) in
+    return try queryDescriptors.withArgumentHandle("DescriptorMatcher.knnMatch", keeping: .no) { _arg_queryDescriptors throws(OpenCVError) in
+      return try masks.withArgumentHandles("DescriptorMatcher.knnMatch", keeping: .no) { _arg_masks_items, _arg_masks_count throws(OpenCVError) in
         let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
         try unsafe check(lcv_features_DescriptorMatcher_knnMatch_2(_instance, _arg_queryDescriptors, &_arg_matches, _arg_k, _arg_masks, compactResult))
         return try unsafe [[DMatch]].lift(_arg_matches)
@@ -266,13 +270,13 @@ internal import CLegoCV
     maxDistance: Float,
     masks: [Mat] = [],
     compactResult: Bool = false
-  ) throws(CVError) -> [[DMatch]] {
+  ) throws(OpenCVError) -> [[DMatch]] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _arg_matches = unsafe lcv_array()
-    return try queryDescriptors.withArgumentHandle("DescriptorMatcher.radiusMatch", keeping: .no) { _arg_queryDescriptors throws(CVError) in
-      return try masks.withArgumentHandles("DescriptorMatcher.radiusMatch", keeping: .no) { _arg_masks_items, _arg_masks_count throws(CVError) in
+    return try queryDescriptors.withArgumentHandle("DescriptorMatcher.radiusMatch", keeping: .no) { _arg_queryDescriptors throws(OpenCVError) in
+      return try masks.withArgumentHandles("DescriptorMatcher.radiusMatch", keeping: .no) { _arg_masks_items, _arg_masks_count throws(OpenCVError) in
         let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
         try unsafe check(lcv_features_DescriptorMatcher_radiusMatch_2(_instance, _arg_queryDescriptors, &_arg_matches, maxDistance, _arg_masks, compactResult))
         return try unsafe [[DMatch]].lift(_arg_matches)
@@ -281,7 +285,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::DescriptorMatcher::write`
-  public func write(_ fileName: String) throws(CVError) {
+  public func write(_ fileName: String) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -290,7 +294,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::DescriptorMatcher::read`
-  public func read(_ fileName: String) throws(CVError) {
+  public func read(_ fileName: String) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -304,7 +308,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - emptyTrainData: If emptyTrainData is false, the method creates a deep copy of the object, that is, copies both parameters and train data. If emptyTrainData is true, the method creates an object copy with the current parameters but with empty train data.
-  public func clone(emptyTrainData: Bool = false) throws(CVError) -> DescriptorMatcher {
+  public func clone(emptyTrainData: Bool = false) throws(OpenCVError) -> DescriptorMatcher {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -320,7 +324,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - descriptorMatcherType: Descriptor matcher type. Now the following matcher types are supported: - `BruteForce` (it uses L2 ) - `BruteForce-L1` - `BruteForce-Hamming` - `BruteForce-Hamming(2)` - `FlannBased`
-  public static func create(_ descriptorMatcherType: String) throws(CVError) -> DescriptorMatcher {
+  public static func create(_ descriptorMatcherType: String) throws(OpenCVError) -> DescriptorMatcher {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_descriptorMatcherType = try unsafe _arena.lower(descriptorMatcherType)
@@ -330,7 +334,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::DescriptorMatcher::create`
-  public static func create(_ matcherType: DescriptorMatcher.MatcherType) throws(CVError) -> DescriptorMatcher {
+  public static func create(_ matcherType: DescriptorMatcher.MatcherType) throws(OpenCVError) -> DescriptorMatcher {
     let _arg_matcherType = try matcherType.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_features_DescriptorMatcher_create_2(_arg_matcherType, &_result))
@@ -338,7 +342,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::DescriptorMatcher::write`
-  public override func write(_ fs: FileStorage, name: String) throws(CVError) {
+  public override func write(_ fs: FileStorage, name: String) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -360,7 +364,7 @@ internal import CLegoCV
   /// Brute-force matcher constructor (obsolete). Please use BFMatcher.create()
   ///
   /// C++: `cv::BFMatcher::BFMatcher`
-  public convenience init(normType: NormTypes = .l2, crossCheck: Bool = false) throws(CVError) {
+  public convenience init(normType: NormTypes = .l2, crossCheck: Bool = false) throws(OpenCVError) {
     let _arg_normType = try normType.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_features_BFMatcher_new(_arg_normType, crossCheck, &_result))
@@ -374,7 +378,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - normType: One of NORM_L1, NORM_L2, NORM_HAMMING, NORM_HAMMING2. L1 and L2 norms are preferable choices for SIFT and SURF descriptors, NORM_HAMMING should be used with ORB, BRISK and BRIEF, NORM_HAMMING2 should be used with ORB when WTA_K==3 or 4 (see ORB::ORB constructor description).
   ///   - crossCheck: If it is false, this is will be default BFMatcher behaviour when it finds the k nearest neighbors for each query descriptor. If crossCheck==true, then the knnMatch() method with k=1 will only return pairs (i,j) such that for i-th query descriptor the j-th descriptor in the matcher's collection is the nearest and vice versa, i.e. the BFMatcher will only return consistent pairs. Such technique usually produces best results with minimal number of outliers when there are enough matches. This is alternative to the ratio test, used by D. Lowe in SIFT paper.
-  public static func create(normType: NormTypes = .l2, crossCheck: Bool = false) throws(CVError) -> BFMatcher {
+  public static func create(normType: NormTypes = .l2, crossCheck: Bool = false) throws(OpenCVError) -> BFMatcher {
     let _arg_normType = try normType.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_features_BFMatcher_create(_arg_normType, crossCheck, &_result))
@@ -393,14 +397,14 @@ internal import CLegoCV
 @safe public final class FlannBasedMatcher: DescriptorMatcher {
 
   /// C++: `cv::FlannBasedMatcher::FlannBasedMatcher`
-  public convenience init() throws(CVError) {
+  public convenience init() throws(OpenCVError) {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_features_FlannBasedMatcher_new(&_result))
     unsafe self.init(adopting: _result!)
   }
 
   /// C++: `cv::FlannBasedMatcher::create`
-  public static func create() throws(CVError) -> FlannBasedMatcher {
+  public static func create() throws(OpenCVError) -> FlannBasedMatcher {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_features_FlannBasedMatcher_create(&_result))
     return unsafe FlannBasedMatcher.lift(_result)
@@ -437,7 +441,7 @@ internal import CLegoCV
     backend: Int = 0,
     target: Int = 0,
     type: LightGlueType = .aliked
-  ) throws(CVError) -> LightGlueMatcher {
+  ) throws(OpenCVError) -> LightGlueMatcher {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_modelPath = try unsafe _arena.lower(modelPath)
@@ -465,7 +469,7 @@ internal import CLegoCV
     backend: Int = 0,
     target: Int = 0,
     type: LightGlueType = .aliked
-  ) throws(CVError) -> LightGlueMatcher {
+  ) throws(OpenCVError) -> LightGlueMatcher {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_modelData = try unsafe _arena.lower(modelData)
@@ -497,14 +501,14 @@ internal import CLegoCV
     trainKpts: Mat,
     queryImageSize: Size = Size(),
     trainImageSize: Size = Size()
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_queryImageSize = try queryImageSize.c
     let _arg_trainImageSize = try trainImageSize.c
-    try queryKpts.withArgumentHandle("LightGlueMatcher.setPairInfo", keeping: .no) { _arg_queryKpts throws(CVError) in
-      try trainKpts.withArgumentHandle("LightGlueMatcher.setPairInfo", keeping: .no) { _arg_trainKpts throws(CVError) in
+    try queryKpts.withArgumentHandle("LightGlueMatcher.setPairInfo", keeping: .no) { _arg_queryKpts throws(OpenCVError) in
+      try trainKpts.withArgumentHandle("LightGlueMatcher.setPairInfo", keeping: .no) { _arg_trainKpts throws(OpenCVError) in
         try unsafe check(lcv_features_LightGlueMatcher_setPairInfo(_instance, _arg_queryKpts, _arg_trainKpts, _arg_queryImageSize, _arg_trainImageSize))
       }
     }
@@ -513,7 +517,7 @@ internal import CLegoCV
   /// Clears stored pair context information.
   ///
   /// C++: `cv::LightGlueMatcher::clearPairInfo`
-  public func clearPairInfo() throws(CVError) {
+  public func clearPairInfo() throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -534,7 +538,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - normalization: One of LightGlueNormalization.
-  public func setKeypointNormalization(_ normalization: Int) throws(CVError) {
+  public func setKeypointNormalization(_ normalization: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -545,7 +549,7 @@ internal import CLegoCV
   /// Returns the keypoint normalization, one of LightGlueNormalization.
   ///
   /// C++: `cv::LightGlueMatcher::getKeypointNormalization`
-  public func getKeypointNormalization() throws(CVError) -> Int {
+  public func getKeypointNormalization() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -577,11 +581,11 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - features: Matrix containing the feature vectors to index. The size of the matrix is num_features x feature_dimension.
-  public func addItems(_ features: Mat) throws(CVError) {
+  public func addItems(_ features: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try features.withArgumentHandle("ANNIndex.addItems", keeping: .no) { _arg_features throws(CVError) in
+    try features.withArgumentHandle("ANNIndex.addItems", keeping: .no) { _arg_features throws(OpenCVError) in
       try unsafe check(lcv_features_ANNIndex_addItems(_instance, _arg_features))
     }
   }
@@ -592,7 +596,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - trees: Number of trees in the index. If not provided, the number is determined automatically in a way that at most 2x as much memory as the features vectors take is used.
-  public func build(trees: Int = -1) throws(CVError) {
+  public func build(trees: Int = -1) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -609,7 +613,11 @@ internal import CLegoCV
   ///   - knn: Number of nearest neighbors to search for.
   ///   - search_k: The maximum number of nodes to inspect, which defaults to trees x knn if not provided.
   /// - Returns: `indices`: Matrix that will contain the indices of the K-nearest neighbors found, optional. `dists`: Matrix that will contain the distances to the K-nearest neighbors found, optional.
-  public func knnSearch(_ query: Mat, knn: Int, search_k: Int = -1) throws(CVError) -> (indices: Mat, dists: Mat) {
+  public func knnSearch(
+    _ query: Mat,
+    knn: Int,
+    search_k: Int = -1
+  ) throws(OpenCVError) -> (indices: Mat, dists: Mat) {
     var _out_indices = Mat()
     var _out_dists = Mat()
     try self.knnSearch(query, knn: knn, search_k: search_k, into: &_out_indices, dists: &_out_dists)
@@ -625,15 +633,15 @@ internal import CLegoCV
     search_k: Int = -1,
     into indices: inout Mat,
     dists: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_knn = try knn.c
     let _arg_search_k = try search_k.c
-    try query.withArgumentHandle("ANNIndex.knnSearch", keeping: .no) { _arg_query throws(CVError) in
-      try indices.withOutputHandle { _arg_indices throws(CVError) in
-        try dists.withOutputHandle { _arg_dists throws(CVError) in
+    try query.withArgumentHandle("ANNIndex.knnSearch", keeping: .no) { _arg_query throws(OpenCVError) in
+      try indices.withOutputHandle { _arg_indices throws(OpenCVError) in
+        try dists.withOutputHandle { _arg_dists throws(OpenCVError) in
           try unsafe check(lcv_features_ANNIndex_knnSearch(_instance, _arg_query, _arg_indices, _arg_dists, _arg_knn, _arg_search_k))
         }
       }
@@ -647,7 +655,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - filename: Filename of the index to be saved.
   ///   - prefault: If prefault is set to true, it will pre-read the entire file into memory (using mmap with MAP_POPULATE). Default is false.
-  public func save(_ filename: String, prefault: Bool = false) throws(CVError) {
+  public func save(_ filename: String, prefault: Bool = false) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -662,7 +670,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - filename: Filename of the index to be loaded.
   ///   - prefault: If prefault is set to true, it will pre-read the entire file into memory (using mmap with MAP_POPULATE). Default is false.
-  public func load(_ filename: String, prefault: Bool = false) throws(CVError) {
+  public func load(_ filename: String, prefault: Bool = false) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -673,7 +681,7 @@ internal import CLegoCV
   /// Return the number of trees in the index.
   ///
   /// C++: `cv::ANNIndex::getTreeNumber`
-  public func getTreeNumber() throws(CVError) -> Int {
+  public func getTreeNumber() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -685,7 +693,7 @@ internal import CLegoCV
   /// Return the number of feature vectors in the index.
   ///
   /// C++: `cv::ANNIndex::getItemNumber`
-  public func getItemNumber() throws(CVError) -> Int {
+  public func getItemNumber() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -701,7 +709,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - filename: Filename of the index to be built.
-  public func setOnDiskBuild(_ filename: String) throws(CVError) -> Bool {
+  public func setOnDiskBuild(_ filename: String) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -718,7 +726,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - seed: The given seed of the random number generator. Its value should be within the range of uint32_t.
-  public func setSeed(_ seed: Int) throws(CVError) {
+  public func setSeed(_ seed: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -733,7 +741,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - dim: The dimension of the feature vector.
   ///   - distType: Metric to calculate the distance between two feature vectors, can be DIST_EUCLIDEAN, DIST_MANHATTAN, DIST_ANGULAR, DIST_HAMMING, or DIST_DOTPRODUCT.
-  public static func create(_ dim: Int, distType: ANNIndex.Distance = .euclidean) throws(CVError) -> ANNIndex {
+  public static func create(_ dim: Int, distType: ANNIndex.Distance = .euclidean) throws(OpenCVError) -> ANNIndex {
     let _arg_dim = try dim.c
     let _arg_distType = try distType.c
     var _result = unsafe OpaquePointer?.none

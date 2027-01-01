@@ -24,7 +24,7 @@ extension CV {
     history: Int = 500,
     varThreshold: Double = 16,
     detectShadows: Bool = true
-  ) throws(CVError) -> BackgroundSubtractorMOG2 {
+  ) throws(OpenCVError) -> BackgroundSubtractorMOG2 {
     let _arg_history = try history.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_video_createBackgroundSubtractorMOG2(_arg_history, varThreshold, detectShadows, &_result))
@@ -45,7 +45,7 @@ extension CV {
     history: Int = 500,
     dist2Threshold: Double = 400.0,
     detectShadows: Bool = true
-  ) throws(CVError) -> BackgroundSubtractorKNN {
+  ) throws(OpenCVError) -> BackgroundSubtractorKNN {
     let _arg_history = try history.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_video_createBackgroundSubtractorKNN(_arg_history, dist2Threshold, detectShadows, &_result))
@@ -72,11 +72,11 @@ extension CV {
     _ probImage: Mat,
     window: inout Rect,
     criteria: TermCriteria
-  ) throws(CVError) -> RotatedRect {
+  ) throws(OpenCVError) -> RotatedRect {
     var _arg_window = try window.c
     let _arg_criteria = try criteria.c
     var _result = lcv_core_RotatedRect()
-    return try probImage.withHandle { _arg_probImage throws(CVError) in
+    return try probImage.withHandle { _arg_probImage throws(OpenCVError) in
       try unsafe check(lcv_video_CamShift(_arg_probImage, &_arg_window, _arg_criteria, &_result))
       window = Rect.lift(_arg_window)
       return RotatedRect.lift(_result)
@@ -93,11 +93,15 @@ extension CV {
   ///   - probImage: Back projection of the object histogram. See calcBackProject for details.
   ///   - window: Initial search window.
   ///   - criteria: Stop criteria for the iterative search algorithm. returns : Number of iterations CAMSHIFT took to converge. The function implements the iterative object search algorithm. It takes the input back projection of an object and the initial position. The mass center in window of the back projection image is computed and the search window center shifts to the mass center. The procedure is repeated until the specified number of iterations criteria.maxCount is done or until the window center shifts by less than criteria.epsilon. The algorithm is used inside CamShift and, unlike CamShift , the search window size or orientation do not change during the search. You can simply pass the output of calcBackProject to this function. But better results can be obtained if you pre-filter the back projection and remove the noise. For example, you can do this by retrieving connected components with findContours , throwing away contours with small area ( contourArea ), and rendering the remaining contours with drawContours.
-  public static func meanShift(_ probImage: Mat, window: inout Rect, criteria: TermCriteria) throws(CVError) -> Int {
+  public static func meanShift(
+    _ probImage: Mat,
+    window: inout Rect,
+    criteria: TermCriteria
+  ) throws(OpenCVError) -> Int {
     var _arg_window = try window.c
     let _arg_criteria = try criteria.c
     var _result = Int32()
-    return try probImage.withHandle { _arg_probImage throws(CVError) in
+    return try probImage.withHandle { _arg_probImage throws(OpenCVError) in
       try unsafe check(lcv_video_meanShift(_arg_probImage, &_arg_window, _arg_criteria, &_result))
       window = Rect.lift(_arg_window)
       return Int(_result)
@@ -127,14 +131,14 @@ extension CV {
     pyrBorder: BorderTypes = .reflect101,
     derivBorder: BorderTypes = .constant,
     tryReuseInputImage: Bool = true
-  ) throws(CVError) -> (result: Int, pyramid: [Mat]) {
+  ) throws(OpenCVError) -> (result: Int, pyramid: [Mat]) {
     var _arg_pyramid = unsafe lcv_array()
     let _arg_winSize = try winSize.c
     let _arg_maxLevel = try maxLevel.c
     let _arg_pyrBorder = try pyrBorder.c
     let _arg_derivBorder = try derivBorder.c
     var _result = Int32()
-    return try img.withHandle { _arg_img throws(CVError) in
+    return try img.withHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_video_buildOpticalFlowPyramid(_arg_img, &_arg_pyramid, _arg_winSize, _arg_maxLevel, withDerivatives, _arg_pyrBorder, _arg_derivBorder, tryReuseInputImage, &_result))
       return (result: Int(_result), pyramid: try unsafe Mat.liftArray(_arg_pyramid))
     }
@@ -179,7 +183,7 @@ extension CV {
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 30, epsilon: 0.01),
     flags: OpticalFlowFlags = [],
     minEigThreshold: Double = 1e-4
-  ) throws(CVError) -> (status: Mat, err: Mat) {
+  ) throws(OpenCVError) -> (status: Mat, err: Mat) {
     var _out_status = Mat()
     var _out_err = Mat()
     try Self.calcOpticalFlowPyrLK(prevImg, nextImg: nextImg, prevPts: prevPts, nextPts: &nextPts, winSize: winSize, maxLevel: maxLevel, criteria: criteria, flags: flags, minEigThreshold: minEigThreshold, into: &_out_status, err: &_out_err)
@@ -202,17 +206,17 @@ extension CV {
     minEigThreshold: Double = 1e-4,
     into status: inout Mat,
     err: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_winSize = try winSize.c
     let _arg_maxLevel = try maxLevel.c
     let _arg_criteria = try criteria.c
     let _arg_flags = try flags.c
-    try prevImg.withHandle { _arg_prevImg throws(CVError) in
-      try nextImg.withHandle { _arg_nextImg throws(CVError) in
-        try prevPts.withHandle { _arg_prevPts throws(CVError) in
-          try nextPts.withMutableHandle { _arg_nextPts throws(CVError) in
-            try status.withOutputHandle { _arg_status throws(CVError) in
-              try err.withOutputHandle { _arg_err throws(CVError) in
+    try prevImg.withHandle { _arg_prevImg throws(OpenCVError) in
+      try nextImg.withHandle { _arg_nextImg throws(OpenCVError) in
+        try prevPts.withHandle { _arg_prevPts throws(OpenCVError) in
+          try nextPts.withMutableHandle { _arg_nextPts throws(OpenCVError) in
+            try status.withOutputHandle { _arg_status throws(OpenCVError) in
+              try err.withOutputHandle { _arg_err throws(OpenCVError) in
                 try unsafe check(lcv_video_calcOpticalFlowPyrLK(_arg_prevImg, _arg_nextImg, _arg_prevPts, _arg_nextPts, _arg_status, _arg_err, _arg_winSize, _arg_maxLevel, _arg_criteria, _arg_flags, minEigThreshold))
               }
             }
@@ -263,15 +267,15 @@ extension CV {
     poly_n: Int,
     poly_sigma: Double,
     flags: OpticalFlowFlags
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_levels = try levels.c
     let _arg_winsize = try winsize.c
     let _arg_iterations = try iterations.c
     let _arg_poly_n = try poly_n.c
     let _arg_flags = try flags.c
-    try prev.withHandle { _arg_prev throws(CVError) in
-      try next.withHandle { _arg_next throws(CVError) in
-        try flow.withMutableHandle { _arg_flow throws(CVError) in
+    try prev.withHandle { _arg_prev throws(OpenCVError) in
+      try next.withHandle { _arg_next throws(OpenCVError) in
+        try flow.withMutableHandle { _arg_flow throws(OpenCVError) in
           try unsafe check(lcv_video_calcOpticalFlowFarneback(_arg_prev, _arg_next, _arg_flow, pyr_scale, _arg_levels, _arg_winsize, _arg_iterations, _arg_poly_n, poly_sigma, _arg_flags))
         }
       }
@@ -321,11 +325,11 @@ extension CV {
     _ templateImage: Mat,
     inputImage: Mat,
     inputMask: Mat? = nil
-  ) throws(CVError) -> Double {
+  ) throws(OpenCVError) -> Double {
     var _result = Double()
-    return try templateImage.withHandle { _arg_templateImage throws(CVError) in
-      return try inputImage.withHandle { _arg_inputImage throws(CVError) in
-        return try inputMask.withHandle { _arg_inputMask throws(CVError) in
+    return try templateImage.withHandle { _arg_templateImage throws(OpenCVError) in
+      return try inputImage.withHandle { _arg_inputImage throws(OpenCVError) in
+        return try inputMask.withHandle { _arg_inputMask throws(OpenCVError) in
           try unsafe check(lcv_video_computeECC(_arg_templateImage, _arg_inputImage, _arg_inputMask, &_result))
           return _result
         }
@@ -387,15 +391,15 @@ extension CV {
     criteria: TermCriteria,
     inputMask: Mat,
     gaussFiltSize: Int
-  ) throws(CVError) -> Double {
+  ) throws(OpenCVError) -> Double {
     let _arg_motionType = try motionType.c
     let _arg_criteria = try criteria.c
     let _arg_gaussFiltSize = try gaussFiltSize.c
     var _result = Double()
-    return try templateImage.withHandle { _arg_templateImage throws(CVError) in
-      return try inputImage.withHandle { _arg_inputImage throws(CVError) in
-        return try inputMask.withHandle { _arg_inputMask throws(CVError) in
-          return try warpMatrix.withMutableHandle { _arg_warpMatrix throws(CVError) in
+    return try templateImage.withHandle { _arg_templateImage throws(OpenCVError) in
+      return try inputImage.withHandle { _arg_inputImage throws(OpenCVError) in
+        return try inputMask.withHandle { _arg_inputMask throws(OpenCVError) in
+          return try warpMatrix.withMutableHandle { _arg_warpMatrix throws(OpenCVError) in
             try unsafe check(lcv_video_findTransformECC(_arg_templateImage, _arg_inputImage, _arg_warpMatrix, _arg_motionType, _arg_criteria, _arg_inputMask, _arg_gaussFiltSize, &_result))
             return _result
           }
@@ -414,14 +418,14 @@ extension CV {
     motionType: MotionType = .affine,
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 50, epsilon: 0.001),
     inputMask: Mat? = nil
-  ) throws(CVError) -> Double {
+  ) throws(OpenCVError) -> Double {
     let _arg_motionType = try motionType.c
     let _arg_criteria = try criteria.c
     var _result = Double()
-    return try templateImage.withHandle { _arg_templateImage throws(CVError) in
-      return try inputImage.withHandle { _arg_inputImage throws(CVError) in
-        return try inputMask.withHandle { _arg_inputMask throws(CVError) in
-          return try warpMatrix.withMutableHandle { _arg_warpMatrix throws(CVError) in
+    return try templateImage.withHandle { _arg_templateImage throws(OpenCVError) in
+      return try inputImage.withHandle { _arg_inputImage throws(OpenCVError) in
+        return try inputMask.withHandle { _arg_inputMask throws(OpenCVError) in
+          return try warpMatrix.withMutableHandle { _arg_warpMatrix throws(OpenCVError) in
             try unsafe check(lcv_video_findTransformECC_2(_arg_templateImage, _arg_inputImage, _arg_warpMatrix, _arg_motionType, _arg_criteria, _arg_inputMask, &_result))
             return _result
           }
@@ -463,16 +467,16 @@ extension CV {
     motionType: MotionType = .affine,
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 50, epsilon: 1e-6),
     gaussFiltSize: Int = 5
-  ) throws(CVError) -> Double {
+  ) throws(OpenCVError) -> Double {
     let _arg_motionType = try motionType.c
     let _arg_criteria = try criteria.c
     let _arg_gaussFiltSize = try gaussFiltSize.c
     var _result = Double()
-    return try templateImage.withHandle { _arg_templateImage throws(CVError) in
-      return try inputImage.withHandle { _arg_inputImage throws(CVError) in
-        return try templateMask.withHandle { _arg_templateMask throws(CVError) in
-          return try inputMask.withHandle { _arg_inputMask throws(CVError) in
-            return try warpMatrix.withMutableHandle { _arg_warpMatrix throws(CVError) in
+    return try templateImage.withHandle { _arg_templateImage throws(OpenCVError) in
+      return try inputImage.withHandle { _arg_inputImage throws(OpenCVError) in
+        return try templateMask.withHandle { _arg_templateMask throws(OpenCVError) in
+          return try inputMask.withHandle { _arg_inputMask throws(OpenCVError) in
+            return try warpMatrix.withMutableHandle { _arg_warpMatrix throws(OpenCVError) in
               try unsafe check(lcv_video_findTransformECCWithMask(_arg_templateImage, _arg_inputImage, _arg_templateMask, _arg_inputMask, _arg_warpMatrix, _arg_motionType, _arg_criteria, _arg_gaussFiltSize, &_result))
               return _result
             }
@@ -536,16 +540,16 @@ extension CV {
     eccParams: ECCParameters? = nil,
     referenceMask: Mat? = nil,
     sampleMask: Mat? = nil
-  ) throws(CVError) -> Double {
+  ) throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_eccParams = try unsafe _arena.lower(optional: eccParams)
     var _result = Double()
-    return try reference.withHandle { _arg_reference throws(CVError) in
-      return try sample.withHandle { _arg_sample throws(CVError) in
-        return try referenceMask.withHandle { _arg_referenceMask throws(CVError) in
-          return try sampleMask.withHandle { _arg_sampleMask throws(CVError) in
-            return try warpMatrix.withMutableHandle { _arg_warpMatrix throws(CVError) in
+    return try reference.withHandle { _arg_reference throws(OpenCVError) in
+      return try sample.withHandle { _arg_sample throws(OpenCVError) in
+        return try referenceMask.withHandle { _arg_referenceMask throws(OpenCVError) in
+          return try sampleMask.withHandle { _arg_sampleMask throws(OpenCVError) in
+            return try warpMatrix.withMutableHandle { _arg_warpMatrix throws(OpenCVError) in
               try unsafe check(lcv_video_findTransformECCMultiScale(_arg_reference, _arg_sample, _arg_warpMatrix, _arg_eccParams, _arg_referenceMask, _arg_sampleMask, &_result))
               return _result
             }
@@ -567,7 +571,7 @@ extension CV {
   ///
   /// - Parameters:
   ///   - path: Path to the file to be loaded
-  public static func readOpticalFlow(_ path: String) throws(CVError) -> Mat {
+  public static func readOpticalFlow(_ path: String) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.readOpticalFlow(path, into: &_out_result)
     return _out_result
@@ -576,11 +580,11 @@ extension CV {
   /// Read a .flo file
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::readOpticalFlow`
-  public static func readOpticalFlow(_ path: String, into result: inout Mat) throws(CVError) {
+  public static func readOpticalFlow(_ path: String, into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_path = try unsafe _arena.lower(path)
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_video_readOpticalFlow(_arg_path, _result))
     }
   }
@@ -598,12 +602,12 @@ extension CV {
   /// - Parameters:
   ///   - path: Path to the file to be written
   ///   - flow: Flow field to be stored
-  public static func writeOpticalFlow(_ path: String, flow: Mat) throws(CVError) -> Bool {
+  public static func writeOpticalFlow(_ path: String, flow: Mat) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_path = try unsafe _arena.lower(path)
     var _result = Bool()
-    return try flow.withHandle { _arg_flow throws(CVError) in
+    return try flow.withHandle { _arg_flow throws(OpenCVError) in
       try unsafe check(lcv_video_writeOpticalFlow(_arg_path, _arg_flow, &_result))
       return _result
     }

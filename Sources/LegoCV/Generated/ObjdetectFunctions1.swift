@@ -22,7 +22,7 @@ extension CV.aruco.DetectorParameters {
   /// Read a new set of DetectorParameters from FileNode (use FileStorage.root()).
   ///
   /// C++: `cv::aruco::DetectorParameters::readDetectorParameters`
-  public mutating func readDetectorParameters(_ fn: FileNode) throws(CVError) -> Bool {
+  public mutating func readDetectorParameters(_ fn: FileNode) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     var _instance = try self.c
@@ -38,7 +38,7 @@ extension CV.aruco.DetectorParameters {
   /// Write a set of DetectorParameters to FileStorage
   ///
   /// C++: `cv::aruco::DetectorParameters::writeDetectorParameters`
-  public mutating func writeDetectorParameters(_ fs: FileStorage, name: String = "") throws(CVError) -> Bool {
+  public mutating func writeDetectorParameters(_ fs: FileStorage, name: String = "") throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     var _instance = try self.c
@@ -55,7 +55,7 @@ extension CV.aruco.RefineParameters {
   /// Read a new set of RefineParameters from FileNode (use FileStorage.root()).
   ///
   /// C++: `cv::aruco::RefineParameters::readRefineParameters`
-  public mutating func readRefineParameters(_ fn: FileNode) throws(CVError) -> Bool {
+  public mutating func readRefineParameters(_ fn: FileNode) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     var _instance = try self.c
@@ -71,7 +71,7 @@ extension CV.aruco.RefineParameters {
   /// Write a set of RefineParameters to FileStorage
   ///
   /// C++: `cv::aruco::RefineParameters::writeRefineParameters`
-  public mutating func writeRefineParameters(_ fs: FileStorage, name: String = "") throws(CVError) -> Bool {
+  public mutating func writeRefineParameters(_ fs: FileStorage, name: String = "") throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     var _instance = try self.c
@@ -103,12 +103,12 @@ extension CV.aruco {
     corners: [Mat],
     ids: Mat? = nil,
     borderColor: Scalar = Scalar(0, 255, 0)
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_borderColor = try borderColor.c
-    try corners.withHandles { _arg_corners_items, _arg_corners_count throws(CVError) in
+    try corners.withHandles { _arg_corners_items, _arg_corners_count throws(OpenCVError) in
       let _arg_corners = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_corners_items), count: _arg_corners_count)
-      try ids.withHandle { _arg_ids throws(CVError) in
-        try image.withMutableHandle { _arg_image throws(CVError) in
+      try ids.withHandle { _arg_ids throws(OpenCVError) in
+        try image.withMutableHandle { _arg_image throws(OpenCVError) in
           try unsafe check(lcv_objdetect_aruco_drawDetectedMarkers(_arg_image, _arg_corners, _arg_ids, _arg_borderColor))
         }
       }
@@ -134,7 +134,7 @@ extension CV.aruco {
     id: Int,
     sidePixels: Int,
     borderBits: Int = 1
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_img = Mat()
     try Self.generateImageMarker(dictionary, id: id, sidePixels: sidePixels, borderBits: borderBits, into: &_out_img)
     return _out_img
@@ -149,14 +149,14 @@ extension CV.aruco {
     sidePixels: Int,
     borderBits: Int = 1,
     into img: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_dictionary = try unsafe _arena.lower(dictionary)
     let _arg_id = try id.c
     let _arg_sidePixels = try sidePixels.c
     let _arg_borderBits = try borderBits.c
-    try img.withOutputHandle { _arg_img throws(CVError) in
+    try img.withOutputHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_objdetect_aruco_generateImageMarker(_arg_dictionary, _arg_id, _arg_sidePixels, _arg_img, _arg_borderBits))
     }
   }
@@ -168,7 +168,7 @@ extension CV.aruco {
   /// C++: `cv::aruco::getPredefinedDictionary`
   public static func getPredefinedDictionary(
     _ dict: CV.aruco.PredefinedDictionaryType
-  ) throws(CVError) -> CV.aruco.Dictionary {
+  ) throws(OpenCVError) -> CV.aruco.Dictionary {
     let _arg_dict = try dict.c
     var _result = unsafe lcv_objdetect_aruco_Dictionary()
     try unsafe check(lcv_objdetect_aruco_getPredefinedDictionary(_arg_dict, &_result))
@@ -196,7 +196,7 @@ extension CV.aruco {
     markerSize: Int,
     baseDictionary: CV.aruco.Dictionary? = nil,
     randomSeed: Int = 0
-  ) throws(CVError) -> CV.aruco.Dictionary {
+  ) throws(OpenCVError) -> CV.aruco.Dictionary {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_nMarkers = try nMarkers.c
@@ -227,11 +227,11 @@ extension CV.aruco {
     charucoCorners: Mat,
     charucoIds: Mat? = nil,
     cornerColor: Scalar = Scalar(255, 0, 0)
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_cornerColor = try cornerColor.c
-    try charucoCorners.withHandle { _arg_charucoCorners throws(CVError) in
-      try charucoIds.withHandle { _arg_charucoIds throws(CVError) in
-        try image.withMutableHandle { _arg_image throws(CVError) in
+    try charucoCorners.withHandle { _arg_charucoCorners throws(OpenCVError) in
+      try charucoIds.withHandle { _arg_charucoIds throws(OpenCVError) in
+        try image.withMutableHandle { _arg_image throws(OpenCVError) in
           try unsafe check(lcv_objdetect_aruco_drawDetectedCornersCharuco(_arg_image, _arg_charucoCorners, _arg_charucoIds, _arg_cornerColor))
         }
       }
@@ -258,12 +258,12 @@ extension CV.aruco {
     diamondCorners: [Mat],
     diamondIds: Mat? = nil,
     borderColor: Scalar = Scalar(0, 0, 255)
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_borderColor = try borderColor.c
-    try diamondCorners.withHandles { _arg_diamondCorners_items, _arg_diamondCorners_count throws(CVError) in
+    try diamondCorners.withHandles { _arg_diamondCorners_items, _arg_diamondCorners_count throws(OpenCVError) in
       let _arg_diamondCorners = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_diamondCorners_items), count: _arg_diamondCorners_count)
-      try diamondIds.withHandle { _arg_diamondIds throws(CVError) in
-        try image.withMutableHandle { _arg_image throws(CVError) in
+      try diamondIds.withHandle { _arg_diamondIds throws(OpenCVError) in
+        try image.withMutableHandle { _arg_image throws(OpenCVError) in
           try unsafe check(lcv_objdetect_aruco_drawDetectedDiamonds(_arg_image, _arg_diamondCorners, _arg_diamondIds, _arg_borderColor))
         }
       }
@@ -283,7 +283,7 @@ extension CV.aruco.Dictionary {
   /// marker_34: "011111010000111011111110110101100101"
   ///
   /// C++: `cv::aruco::Dictionary::readDictionary`
-  public mutating func readDictionary(_ fn: FileNode) throws(CVError) -> Bool {
+  public mutating func readDictionary(_ fn: FileNode) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     var _instance = try unsafe _arena.lower(self)
@@ -299,7 +299,7 @@ extension CV.aruco.Dictionary {
   /// Write a dictionary to FileStorage, format is the same as in readDictionary().
   ///
   /// C++: `cv::aruco::Dictionary::writeDictionary`
-  public mutating func writeDictionary(_ fs: FileStorage, name: String = "") throws(CVError) {
+  public mutating func writeDictionary(_ fs: FileStorage, name: String = "") throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     var _instance = try unsafe _arena.lower(self)
@@ -319,14 +319,14 @@ extension CV.aruco.Dictionary {
   public func identify(
     _ onlyBits: Mat,
     maxCorrectionRate: Double
-  ) throws(CVError) -> (result: Bool, idx: Int, rotation: Int) {
+  ) throws(OpenCVError) -> (result: Bool, idx: Int, rotation: Int) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = try unsafe _arena.lower(self)
     var _arg_idx = Int32()
     var _arg_rotation = Int32()
     var _result = Bool()
-    return try onlyBits.withArgumentHandle("aruco.Dictionary.identify", keeping: .no) { _arg_onlyBits throws(CVError) in
+    return try onlyBits.withArgumentHandle("aruco.Dictionary.identify", keeping: .no) { _arg_onlyBits throws(OpenCVError) in
       try unsafe check(lcv_objdetect_aruco_Dictionary_identify(_instance, _arg_onlyBits, &_arg_idx, &_arg_rotation, maxCorrectionRate, &_result))
       return (result: _result, idx: Int(_arg_idx), rotation: Int(_arg_rotation))
     }
@@ -343,14 +343,14 @@ extension CV.aruco.Dictionary {
     _ onlyCellPixelRatio: Mat,
     maxCorrectionRate: Double,
     validBitIdThreshold: Float
-  ) throws(CVError) -> (result: Bool, idx: Int, rotation: Int) {
+  ) throws(OpenCVError) -> (result: Bool, idx: Int, rotation: Int) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = try unsafe _arena.lower(self)
     var _arg_idx = Int32()
     var _arg_rotation = Int32()
     var _result = Bool()
-    return try onlyCellPixelRatio.withArgumentHandle("aruco.Dictionary.identify", keeping: .no) { _arg_onlyCellPixelRatio throws(CVError) in
+    return try onlyCellPixelRatio.withArgumentHandle("aruco.Dictionary.identify", keeping: .no) { _arg_onlyCellPixelRatio throws(OpenCVError) in
       try unsafe check(lcv_objdetect_aruco_Dictionary_identify_2(_instance, _arg_onlyCellPixelRatio, &_arg_idx, &_arg_rotation, maxCorrectionRate, validBitIdThreshold, &_result))
       return (result: _result, idx: Int(_arg_idx), rotation: Int(_arg_rotation))
     }
@@ -363,13 +363,13 @@ extension CV.aruco.Dictionary {
   /// If `allRotations` flag is set, the four possible marker rotations are considered
   ///
   /// C++: `cv::aruco::Dictionary::getDistanceToId`
-  public func getDistanceToId(_ bits: Mat, id: Int, allRotations: Bool = true) throws(CVError) -> Int {
+  public func getDistanceToId(_ bits: Mat, id: Int, allRotations: Bool = true) throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = try unsafe _arena.lower(self)
     let _arg_id = try id.c
     var _result = Int32()
-    return try bits.withArgumentHandle("aruco.Dictionary.getDistanceToId", keeping: .no) { _arg_bits throws(CVError) in
+    return try bits.withArgumentHandle("aruco.Dictionary.getDistanceToId", keeping: .no) { _arg_bits throws(OpenCVError) in
       try unsafe check(lcv_objdetect_aruco_Dictionary_getDistanceToId(_instance, _arg_bits, _arg_id, allRotations, &_result))
       return Int(_result)
     }
@@ -395,13 +395,13 @@ extension CV.aruco.Dictionary {
     id: Int,
     allRotations: Bool,
     validBitIdThreshold: Float
-  ) throws(CVError) -> Int {
+  ) throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = try unsafe _arena.lower(self)
     let _arg_id = try id.c
     var _result = Int32()
-    return try onlyCellPixelRatio.withArgumentHandle("aruco.Dictionary.getDistanceToId", keeping: .no) { _arg_onlyCellPixelRatio throws(CVError) in
+    return try onlyCellPixelRatio.withArgumentHandle("aruco.Dictionary.getDistanceToId", keeping: .no) { _arg_onlyCellPixelRatio throws(OpenCVError) in
       try unsafe check(lcv_objdetect_aruco_Dictionary_getDistanceToId_2(_instance, _arg_onlyCellPixelRatio, _arg_id, allRotations, validBitIdThreshold, &_result))
       return Int(_result)
     }
@@ -412,7 +412,7 @@ extension CV.aruco.Dictionary {
   /// Generate a canonical marker image
   ///
   /// C++: `cv::aruco::Dictionary::generateImageMarker`
-  public func generateImageMarker(_ id: Int, sidePixels: Int, borderBits: Int = 1) throws(CVError) -> Mat {
+  public func generateImageMarker(_ id: Int, sidePixels: Int, borderBits: Int = 1) throws(OpenCVError) -> Mat {
     var _out_img = Mat()
     try self.generateImageMarker(id, sidePixels: sidePixels, borderBits: borderBits, into: &_out_img)
     return _out_img
@@ -426,14 +426,14 @@ extension CV.aruco.Dictionary {
     sidePixels: Int,
     borderBits: Int = 1,
     into img: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = try unsafe _arena.lower(self)
     let _arg_id = try id.c
     let _arg_sidePixels = try sidePixels.c
     let _arg_borderBits = try borderBits.c
-    try img.withOutputHandle { _arg_img throws(CVError) in
+    try img.withOutputHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_objdetect_aruco_Dictionary_generateImageMarker(_instance, _arg_id, _arg_sidePixels, _arg_img, _arg_borderBits))
     }
   }
@@ -443,7 +443,7 @@ extension CV.aruco.Dictionary {
   /// Transform matrix of bits to list of bytes with 4 marker rotations
   ///
   /// C++: `cv::aruco::Dictionary::getByteListFromBits`
-  public static func getByteListFromBits(_ bits: Mat) throws(CVError) -> Mat {
+  public static func getByteListFromBits(_ bits: Mat) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.getByteListFromBits(bits, into: &_out_result)
     return _out_result
@@ -452,9 +452,9 @@ extension CV.aruco.Dictionary {
   /// Transform matrix of bits to list of bytes with 4 marker rotations
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::aruco::Dictionary::getByteListFromBits`
-  public static func getByteListFromBits(_ bits: Mat, into result: inout Mat) throws(CVError) {
-    try bits.withArgumentHandle("aruco.Dictionary.getByteListFromBits", keeping: .no) { _arg_bits throws(CVError) in
-      try result.withOutputHandle { _result throws(CVError) in
+  public static func getByteListFromBits(_ bits: Mat, into result: inout Mat) throws(OpenCVError) {
+    try bits.withArgumentHandle("aruco.Dictionary.getByteListFromBits", keeping: .no) { _arg_bits throws(OpenCVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_objdetect_aruco_Dictionary_getByteListFromBits(_arg_bits, _result))
       }
     }
@@ -469,7 +469,7 @@ extension CV.aruco.Dictionary {
     _ byteList: Mat,
     markerSize: Int,
     rotationId: Int = 0
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.getBitsFromByteList(byteList, markerSize: markerSize, rotationId: rotationId, into: &_out_result)
     return _out_result
@@ -483,11 +483,11 @@ extension CV.aruco.Dictionary {
     markerSize: Int,
     rotationId: Int = 0,
     into result: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_markerSize = try markerSize.c
     let _arg_rotationId = try rotationId.c
-    try byteList.withArgumentHandle("aruco.Dictionary.getBitsFromByteList", keeping: .no) { _arg_byteList throws(CVError) in
-      try result.withOutputHandle { _result throws(CVError) in
+    try byteList.withArgumentHandle("aruco.Dictionary.getBitsFromByteList", keeping: .no) { _arg_byteList throws(OpenCVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_objdetect_aruco_Dictionary_getBitsFromByteList(_arg_byteList, _arg_markerSize, _arg_rotationId, _result))
       }
     }
@@ -498,7 +498,7 @@ extension CV.aruco.Dictionary {
   /// Get ground truth bits float
   ///
   /// C++: `cv::aruco::Dictionary::getMarkerBits`
-  public func getMarkerBits(_ markerId: Int, rotationId: Int = 0) throws(CVError) -> Mat {
+  public func getMarkerBits(_ markerId: Int, rotationId: Int = 0) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try self.getMarkerBits(markerId, rotationId: rotationId, into: &_out_result)
     return _out_result
@@ -507,13 +507,13 @@ extension CV.aruco.Dictionary {
   /// Get ground truth bits float
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::aruco::Dictionary::getMarkerBits`
-  public func getMarkerBits(_ markerId: Int, rotationId: Int = 0, into result: inout Mat) throws(CVError) {
+  public func getMarkerBits(_ markerId: Int, rotationId: Int = 0, into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = try unsafe _arena.lower(self)
     let _arg_markerId = try markerId.c
     let _arg_rotationId = try rotationId.c
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_objdetect_aruco_Dictionary_getMarkerBits(_instance, _arg_markerId, _arg_rotationId, _result))
     }
   }
@@ -586,7 +586,7 @@ extension CV {
     _ image: Mat,
     patternSize: Size,
     flags: ChessboardFlags = [.adaptiveThresh, .normalizeImage]
-  ) throws(CVError) -> (result: Bool, corners: Mat) {
+  ) throws(OpenCVError) -> (result: Bool, corners: Mat) {
     var _out_corners = Mat()
     let _other = try Self.findChessboardCorners(image, patternSize: patternSize, flags: flags, into: &_out_corners)
     return (result: _other, corners: _out_corners)
@@ -600,12 +600,12 @@ extension CV {
     patternSize: Size,
     flags: ChessboardFlags = [.adaptiveThresh, .normalizeImage],
     into corners: inout Mat
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     let _arg_patternSize = try patternSize.c
     let _arg_flags = try flags.c
     var _result = Bool()
-    return try image.withHandle { _arg_image throws(CVError) in
-      return try corners.withOutputHandle { _arg_corners throws(CVError) in
+    return try image.withHandle { _arg_image throws(OpenCVError) in
+      return try corners.withOutputHandle { _arg_corners throws(OpenCVError) in
         try unsafe check(lcv_objdetect_findChessboardCorners(_arg_image, _arg_patternSize, _arg_corners, _arg_flags, &_result))
         return _result
       }
@@ -622,10 +622,10 @@ extension CV {
   ///   - img: Source chessboard view.
   ///   - size: Size of the chessboard.
   /// - Returns: Whether a chessboard was found.
-  public static func checkChessboard(_ img: Mat, size: Size) throws(CVError) -> Bool {
+  public static func checkChessboard(_ img: Mat, size: Size) throws(OpenCVError) -> Bool {
     let _arg_size = try size.c
     var _result = Bool()
-    return try img.withHandle { _arg_img throws(CVError) in
+    return try img.withHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_objdetect_checkChessboard(_arg_img, _arg_size, &_result))
       return _result
     }
@@ -674,7 +674,7 @@ extension CV {
     _ image: Mat,
     patternSize: Size,
     flags: ChessboardFlags
-  ) throws(CVError) -> (result: Bool, corners: Mat, meta: Mat) {
+  ) throws(OpenCVError) -> (result: Bool, corners: Mat, meta: Mat) {
     var _out_corners = Mat()
     var _out_meta = Mat()
     let _other = try Self.findChessboardCornersSBWithMeta(image, patternSize: patternSize, flags: flags, into: &_out_corners, meta: &_out_meta)
@@ -690,13 +690,13 @@ extension CV {
     flags: ChessboardFlags,
     into corners: inout Mat,
     meta: inout Mat
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     let _arg_patternSize = try patternSize.c
     let _arg_flags = try flags.c
     var _result = Bool()
-    return try image.withHandle { _arg_image throws(CVError) in
-      return try corners.withOutputHandle { _arg_corners throws(CVError) in
-        return try meta.withOutputHandle { _arg_meta throws(CVError) in
+    return try image.withHandle { _arg_image throws(OpenCVError) in
+      return try corners.withOutputHandle { _arg_corners throws(OpenCVError) in
+        return try meta.withOutputHandle { _arg_meta throws(OpenCVError) in
           try unsafe check(lcv_objdetect_findChessboardCornersSB(_arg_image, _arg_patternSize, _arg_corners, _arg_flags, _arg_meta, &_result))
           return _result
         }
@@ -711,7 +711,7 @@ extension CV {
     _ image: Mat,
     patternSize: Size,
     flags: ChessboardFlags = []
-  ) throws(CVError) -> (result: Bool, corners: Mat) {
+  ) throws(OpenCVError) -> (result: Bool, corners: Mat) {
     var _out_corners = Mat()
     let _other = try Self.findChessboardCornersSB(image, patternSize: patternSize, flags: flags, into: &_out_corners)
     return (result: _other, corners: _out_corners)
@@ -724,12 +724,12 @@ extension CV {
     patternSize: Size,
     flags: ChessboardFlags = [],
     into corners: inout Mat
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     let _arg_patternSize = try patternSize.c
     let _arg_flags = try flags.c
     var _result = Bool()
-    return try image.withHandle { _arg_image throws(CVError) in
-      return try corners.withOutputHandle { _arg_corners throws(CVError) in
+    return try image.withHandle { _arg_image throws(OpenCVError) in
+      return try corners.withOutputHandle { _arg_corners throws(OpenCVError) in
         try unsafe check(lcv_objdetect_findChessboardCornersSB_2(_arg_image, _arg_patternSize, _arg_corners, _arg_flags, &_result))
         return _result
       }
@@ -771,7 +771,7 @@ extension CV {
     corners: Mat,
     rise_distance: Float = 0.8,
     vertical: Bool = false
-  ) throws(CVError) -> (result: Scalar, sharpness: Mat) {
+  ) throws(OpenCVError) -> (result: Scalar, sharpness: Mat) {
     var _out_sharpness = Mat()
     let _other = try Self.estimateChessboardSharpness(image, patternSize: patternSize, corners: corners, rise_distance: rise_distance, vertical: vertical, into: &_out_sharpness)
     return (result: _other, sharpness: _out_sharpness)
@@ -787,12 +787,12 @@ extension CV {
     rise_distance: Float = 0.8,
     vertical: Bool = false,
     into sharpness: inout Mat
-  ) throws(CVError) -> Scalar {
+  ) throws(OpenCVError) -> Scalar {
     let _arg_patternSize = try patternSize.c
     var _result = lcv_core_Scalar()
-    return try image.withHandle { _arg_image throws(CVError) in
-      return try corners.withHandle { _arg_corners throws(CVError) in
-        return try sharpness.withOutputHandle { _arg_sharpness throws(CVError) in
+    return try image.withHandle { _arg_image throws(OpenCVError) in
+      return try corners.withHandle { _arg_corners throws(OpenCVError) in
+        return try sharpness.withOutputHandle { _arg_sharpness throws(OpenCVError) in
           try unsafe check(lcv_objdetect_estimateChessboardSharpness(_arg_image, _arg_patternSize, _arg_corners, rise_distance, vertical, _arg_sharpness, &_result))
           return Scalar.lift(_result)
         }
@@ -807,11 +807,11 @@ extension CV {
     _ img: Mat,
     corners: inout Mat,
     region_size: Size
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     let _arg_region_size = try region_size.c
     var _result = Bool()
-    return try img.withHandle { _arg_img throws(CVError) in
-      return try corners.withMutableHandle { _arg_corners throws(CVError) in
+    return try img.withHandle { _arg_img throws(OpenCVError) in
+      return try corners.withMutableHandle { _arg_corners throws(OpenCVError) in
         try unsafe check(lcv_objdetect_find4QuadCornerSubpix(_arg_img, _arg_corners, _arg_region_size, &_result))
         return _result
       }
@@ -837,10 +837,10 @@ extension CV {
     patternSize: Size,
     corners: Mat,
     patternWasFound: Bool
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_patternSize = try patternSize.c
-    try corners.withHandle { _arg_corners throws(CVError) in
-      try image.withMutableHandle { _arg_image throws(CVError) in
+    try corners.withHandle { _arg_corners throws(OpenCVError) in
+      try image.withMutableHandle { _arg_image throws(OpenCVError) in
         try unsafe check(lcv_objdetect_drawChessboardCorners(_arg_image, _arg_patternSize, _arg_corners, patternWasFound))
       }
     }
@@ -902,7 +902,7 @@ extension CV {
     flags: CirclesGridFlags,
     blobDetector: Feature2D,
     parameters: CirclesGridFinderParameters
-  ) throws(CVError) -> (result: Bool, centers: Mat) {
+  ) throws(OpenCVError) -> (result: Bool, centers: Mat) {
     var _out_centers = Mat()
     let _other = try Self.findCirclesGrid(image, patternSize: patternSize, flags: flags, blobDetector: blobDetector, parameters: parameters, into: &_out_centers)
     return (result: _other, centers: _out_centers)
@@ -918,7 +918,7 @@ extension CV {
     blobDetector: Feature2D,
     parameters: CirclesGridFinderParameters,
     into centers: inout Mat
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_patternSize = try patternSize.c
@@ -926,8 +926,8 @@ extension CV {
     let _arg_blobDetector = unsafe blobDetector.lower(&_arena)
     let _arg_parameters = try parameters.c
     var _result = Bool()
-    return try image.withHandle { _arg_image throws(CVError) in
-      return try centers.withOutputHandle { _arg_centers throws(CVError) in
+    return try image.withHandle { _arg_image throws(OpenCVError) in
+      return try centers.withOutputHandle { _arg_centers throws(OpenCVError) in
         try unsafe check(lcv_objdetect_findCirclesGrid(_arg_image, _arg_patternSize, _arg_centers, _arg_flags, _arg_blobDetector, _arg_parameters, &_result))
         return _result
       }

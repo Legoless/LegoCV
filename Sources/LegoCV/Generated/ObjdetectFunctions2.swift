@@ -25,7 +25,7 @@ extension CV {
     patternSize: Size,
     flags: CirclesGridFlags = .symmetricGrid,
     blobDetector: Feature2D? = nil
-  ) throws(CVError) -> (result: Bool, centers: Mat) {
+  ) throws(OpenCVError) -> (result: Bool, centers: Mat) {
     var _out_centers = Mat()
     let _other = try Self.findCirclesGrid(image, patternSize: patternSize, flags: flags, blobDetector: blobDetector, into: &_out_centers)
     return (result: _other, centers: _out_centers)
@@ -39,15 +39,15 @@ extension CV {
     flags: CirclesGridFlags = .symmetricGrid,
     blobDetector: Feature2D? = nil,
     into centers: inout Mat
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_patternSize = try patternSize.c
     let _arg_flags = try flags.c
     let _arg_blobDetector = unsafe blobDetector?.lower(&_arena)
     var _result = Bool()
-    return try image.withHandle { _arg_image throws(CVError) in
-      return try centers.withOutputHandle { _arg_centers throws(CVError) in
+    return try image.withHandle { _arg_image throws(OpenCVError) in
+      return try centers.withOutputHandle { _arg_centers throws(OpenCVError) in
         try unsafe check(lcv_objdetect_findCirclesGrid_2(_arg_image, _arg_patternSize, _arg_centers, _arg_flags, _arg_blobDetector, &_result))
         return _result
       }

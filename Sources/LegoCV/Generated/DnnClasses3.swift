@@ -41,7 +41,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - model: Binary file contains trained weights.
     ///   - config: Text file contains network configuration.
-    public convenience init(model: String, config: String = "") throws(CVError) {
+    public convenience init(model: String, config: String = "") throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_model = try unsafe _arena.lower(model)
@@ -57,7 +57,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - network: Net object.
-    public convenience init(network: CV.dnn.Net) throws(CVError) {
+    public convenience init(network: CV.dnn.Net) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_network = unsafe network.lower(&_arena)
@@ -75,7 +75,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - size: New input size.
     @discardableResult
-    public func setInputSize(_ size: Size) throws(CVError) -> Self {
+    public func setInputSize(_ size: Size) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -90,7 +90,7 @@ extension CV.dnn {
     ///   - width: New input width.
     ///   - height: New input height.
     @discardableResult
-    public func setInputSize(_ width: Int, height: Int) throws(CVError) -> Self {
+    public func setInputSize(_ width: Int, height: Int) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -107,7 +107,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - mean: Scalar with mean values which are subtracted from channels.
     @discardableResult
-    public func setInputMean(_ mean: Scalar) throws(CVError) -> Self {
+    public func setInputMean(_ mean: Scalar) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -123,7 +123,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - scale: Multiplier for frame values.
     @discardableResult
-    public func setInputScale(_ scale: Scalar) throws(CVError) -> Self {
+    public func setInputScale(_ scale: Scalar) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -139,7 +139,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - crop: Flag which indicates whether image will be cropped after resize or not.
     @discardableResult
-    public func setInputCrop(_ crop: Bool) throws(CVError) -> Self {
+    public func setInputCrop(_ crop: Bool) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -154,7 +154,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - swapRB: Flag which indicates that swap first and last channels.
     @discardableResult
-    public func setInputSwapRB(_ swapRB: Bool) throws(CVError) -> Self {
+    public func setInputSwapRB(_ swapRB: Bool) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -169,7 +169,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - outNames: Names for output layers.
     @discardableResult
-    public func setOutputNames(_ outNames: [String]) throws(CVError) -> Self {
+    public func setOutputNames(_ outNames: [String]) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -194,7 +194,7 @@ extension CV.dnn {
       mean: Scalar = Scalar(),
       swapRB: Bool = false,
       crop: Bool = false
-    ) throws(CVError) {
+    ) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -210,12 +210,12 @@ extension CV.dnn {
     /// - Parameters:
     ///   - frame: The input image.
     /// - Returns: Allocated output blobs, which will store results of the computation.
-    public func predict(_ frame: Mat) throws(CVError) -> [Mat] {
+    public func predict(_ frame: Mat) throws(OpenCVError) -> [Mat] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       var _arg_outs = unsafe lcv_array()
-      return try frame.withArgumentHandle("dnn.Model.predict", keeping: .no) { _arg_frame throws(CVError) in
+      return try frame.withArgumentHandle("dnn.Model.predict", keeping: .no) { _arg_frame throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_Model_predict(_instance, _arg_frame, &_arg_outs))
         return try unsafe Mat.liftArray(_arg_outs)
       }
@@ -223,7 +223,7 @@ extension CV.dnn {
 
     /// C++: `cv::dnn::Model::setPreferableBackend`
     @discardableResult
-    public func setPreferableBackend(_ backendId: CV.dnn.Backend) throws(CVError) -> Self {
+    public func setPreferableBackend(_ backendId: CV.dnn.Backend) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -234,7 +234,7 @@ extension CV.dnn {
 
     /// C++: `cv::dnn::Model::setPreferableTarget`
     @discardableResult
-    public func setPreferableTarget(_ targetId: CV.dnn.Target) throws(CVError) -> Self {
+    public func setPreferableTarget(_ targetId: CV.dnn.Target) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -245,7 +245,7 @@ extension CV.dnn {
 
     /// C++: `cv::dnn::Model::enableWinograd`
     @discardableResult
-    public func enableWinograd(_ useWinograd: Bool) throws(CVError) -> Self {
+    public func enableWinograd(_ useWinograd: Bool) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -255,7 +255,7 @@ extension CV.dnn {
 
     /// C++: `cv::dnn::Model::enableTF32`
     @discardableResult
-    public func enableTF32(_ useTF32: Bool) throws(CVError) -> Self {
+    public func enableTF32(_ useTF32: Bool) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -284,7 +284,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - model: Binary file contains trained weights.
     ///   - config: Text file contains network configuration.
-    public convenience init(model: String, config: String = "") throws(CVError) {
+    public convenience init(model: String, config: String = "") throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_model = try unsafe _arena.lower(model)
@@ -300,7 +300,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - network: Net object.
-    public convenience init(network: CV.dnn.Net) throws(CVError) {
+    public convenience init(network: CV.dnn.Net) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_network = unsafe network.lower(&_arena)
@@ -321,7 +321,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - enable: Set enable softmax post processing within the classify() function.
     @discardableResult
-    public func setEnableSoftmaxPostProcessing(_ enable: Bool) throws(CVError) -> Self {
+    public func setEnableSoftmaxPostProcessing(_ enable: Bool) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -334,7 +334,7 @@ extension CV.dnn {
     /// This option defaults to false, softmax post processing is not applied within the classify() function.
     ///
     /// C++: `cv::dnn::ClassificationModel::getEnableSoftmaxPostProcessing`
-    public func getEnableSoftmaxPostProcessing() throws(CVError) -> Bool {
+    public func getEnableSoftmaxPostProcessing() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -344,13 +344,13 @@ extension CV.dnn {
     }
 
     /// C++: `cv::dnn::ClassificationModel::classify`
-    public func classify(_ frame: Mat) throws(CVError) -> (classId: Int, conf: Float) {
+    public func classify(_ frame: Mat) throws(OpenCVError) -> (classId: Int, conf: Float) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       var _arg_classId = Int32()
       var _arg_conf = Float()
-      return try frame.withArgumentHandle("dnn.ClassificationModel.classify", keeping: .no) { _arg_frame throws(CVError) in
+      return try frame.withArgumentHandle("dnn.ClassificationModel.classify", keeping: .no) { _arg_frame throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_ClassificationModel_classify(_instance, _arg_frame, &_arg_classId, &_arg_conf))
         return (classId: Int(_arg_classId), conf: _arg_conf)
       }
@@ -377,7 +377,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - model: Binary file contains trained weights.
     ///   - config: Text file contains network configuration.
-    public convenience init(model: String, config: String = "") throws(CVError) {
+    public convenience init(model: String, config: String = "") throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_model = try unsafe _arena.lower(model)
@@ -393,7 +393,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - network: Net object.
-    public convenience init(network: CV.dnn.Net) throws(CVError) {
+    public convenience init(network: CV.dnn.Net) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_network = unsafe network.lower(&_arena)
@@ -410,12 +410,12 @@ extension CV.dnn {
     ///   - frame: The input image.
     ///   - thresh: minimum confidence threshold to select a keypoint
     /// - Returns: a vector holding the x and y coordinates of each detected keypoint
-    public func estimate(_ frame: Mat, thresh: Float = 0.5) throws(CVError) -> [Point2f] {
+    public func estimate(_ frame: Mat, thresh: Float = 0.5) throws(OpenCVError) -> [Point2f] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       var _result = unsafe lcv_array()
-      return try frame.withArgumentHandle("dnn.KeypointsModel.estimate", keeping: .no) { _arg_frame throws(CVError) in
+      return try frame.withArgumentHandle("dnn.KeypointsModel.estimate", keeping: .no) { _arg_frame throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_KeypointsModel_estimate(_instance, _arg_frame, thresh, &_result))
         return try unsafe [Point2f].lift(_result)
       }
@@ -442,7 +442,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - model: Binary file contains trained weights.
     ///   - config: Text file contains network configuration.
-    public convenience init(model: String, config: String = "") throws(CVError) {
+    public convenience init(model: String, config: String = "") throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_model = try unsafe _arena.lower(model)
@@ -458,7 +458,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - network: Net object.
-    public convenience init(network: CV.dnn.Net) throws(CVError) {
+    public convenience init(network: CV.dnn.Net) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_network = unsafe network.lower(&_arena)
@@ -474,7 +474,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - frame: The input image.
     /// - Returns: Allocated class prediction for each pixel
-    public func segment(_ frame: Mat) throws(CVError) -> Mat {
+    public func segment(_ frame: Mat) throws(OpenCVError) -> Mat {
       var _out_mask = Mat()
       try self.segment(frame, into: &_out_mask)
       return _out_mask
@@ -483,12 +483,12 @@ extension CV.dnn {
     /// Given the `input` frame, create input blob, run net
     /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::dnn::SegmentationModel::segment`
-    public func segment(_ frame: Mat, into mask: inout Mat) throws(CVError) {
+    public func segment(_ frame: Mat, into mask: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try frame.withArgumentHandle("dnn.SegmentationModel.segment", keeping: .no) { _arg_frame throws(CVError) in
-        try mask.withOutputHandle { _arg_mask throws(CVError) in
+      try frame.withArgumentHandle("dnn.SegmentationModel.segment", keeping: .no) { _arg_frame throws(OpenCVError) in
+        try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
           try unsafe check(lcv_dnn_dnn_SegmentationModel_segment(_instance, _arg_frame, _arg_mask))
         }
       }
@@ -516,7 +516,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - model: Binary file contains trained weights.
     ///   - config: Text file contains network configuration.
-    public convenience init(model: String, config: String = "") throws(CVError) {
+    public convenience init(model: String, config: String = "") throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_model = try unsafe _arena.lower(model)
@@ -532,7 +532,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - network: Net object.
-    public convenience init(network: CV.dnn.Net) throws(CVError) {
+    public convenience init(network: CV.dnn.Net) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_network = unsafe network.lower(&_arena)
@@ -550,7 +550,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - value: The new value for nmsAcrossClasses
     @discardableResult
-    public func setNmsAcrossClasses(_ value: Bool) throws(CVError) -> Self {
+    public func setNmsAcrossClasses(_ value: Bool) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -562,7 +562,7 @@ extension CV.dnn {
     /// such that when non max suppression is used during the detect() function, it will do so only per-class
     ///
     /// C++: `cv::dnn::DetectionModel::getNmsAcrossClasses`
-    public func getNmsAcrossClasses() throws(CVError) -> Bool {
+    public func getNmsAcrossClasses() throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -584,14 +584,14 @@ extension CV.dnn {
       _ frame: Mat,
       confThreshold: Float = 0.5,
       nmsThreshold: Float = 0.0
-    ) throws(CVError) -> (classIds: [Int], confidences: [Float], boxes: [Rect]) {
+    ) throws(OpenCVError) -> (classIds: [Int], confidences: [Float], boxes: [Rect]) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       var _arg_classIds = unsafe lcv_array()
       var _arg_confidences = unsafe lcv_array()
       var _arg_boxes = unsafe lcv_array()
-      return try frame.withArgumentHandle("dnn.DetectionModel.detect", keeping: .no) { _arg_frame throws(CVError) in
+      return try frame.withArgumentHandle("dnn.DetectionModel.detect", keeping: .no) { _arg_frame throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_DetectionModel_detect(_instance, _arg_frame, &_arg_classIds, &_arg_confidences, &_arg_boxes, confThreshold, nmsThreshold))
         return (classIds: try unsafe [Int].lift(_arg_classIds), confidences: try unsafe [Float].lift(_arg_confidences), boxes: try unsafe [Rect].lift(_arg_boxes))
       }
@@ -618,7 +618,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - network: Net object
-    public convenience init(network: CV.dnn.Net) throws(CVError) {
+    public convenience init(network: CV.dnn.Net) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_network = unsafe network.lower(&_arena)
@@ -635,7 +635,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - model: Binary file contains trained weights
     ///   - config: Text file contains network configuration
-    public convenience init(model: String, config: String = "") throws(CVError) {
+    public convenience init(model: String, config: String = "") throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_model = try unsafe _arena.lower(model)
@@ -652,7 +652,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - decodeType: The decoding method of translating the network output into string, currently supported type: - `"CTC-greedy"` greedy decoding for the output of CTC-based methods - `"CTC-prefix-beam-search"` Prefix beam search decoding for the output of CTC-based methods
     @discardableResult
-    public func setDecodeType(_ decodeType: String) throws(CVError) -> Self {
+    public func setDecodeType(_ decodeType: String) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -665,7 +665,7 @@ extension CV.dnn {
     ///
     /// C++: `cv::dnn::TextRecognitionModel::getDecodeType`
     /// - Returns: the decoding method
-    public func getDecodeType() throws(CVError) -> String {
+    public func getDecodeType() throws(OpenCVError) -> String {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -682,7 +682,7 @@ extension CV.dnn {
     ///   - beamSize: Beam size for search
     ///   - vocPruneSize: Parameter to optimize big vocabulary search, only take top `vocPruneSize` tokens in each search step, `vocPruneSize` <= 0 stands for disable this prune.
     @discardableResult
-    public func setDecodeOptsCTCPrefixBeamSearch(_ beamSize: Int, vocPruneSize: Int = 0) throws(CVError) -> Self {
+    public func setDecodeOptsCTCPrefixBeamSearch(_ beamSize: Int, vocPruneSize: Int = 0) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -699,7 +699,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - vocabulary: the associated vocabulary of the network.
     @discardableResult
-    public func setVocabulary(_ vocabulary: [String]) throws(CVError) -> Self {
+    public func setVocabulary(_ vocabulary: [String]) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -712,7 +712,7 @@ extension CV.dnn {
     ///
     /// C++: `cv::dnn::TextRecognitionModel::getVocabulary`
     /// - Returns: vocabulary the associated vocabulary
-    public func getVocabulary() throws(CVError) -> [String] {
+    public func getVocabulary() throws(OpenCVError) -> [String] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -728,12 +728,12 @@ extension CV.dnn {
     /// - Parameters:
     ///   - frame: The input image
     /// - Returns: The text recognition result
-    public func recognize(_ frame: Mat) throws(CVError) -> String {
+    public func recognize(_ frame: Mat) throws(OpenCVError) -> String {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       var _result = unsafe lcv_array()
-      return try frame.withArgumentHandle("dnn.TextRecognitionModel.recognize", keeping: .no) { _arg_frame throws(CVError) in
+      return try frame.withArgumentHandle("dnn.TextRecognitionModel.recognize", keeping: .no) { _arg_frame throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_TextRecognitionModel_recognize(_instance, _arg_frame, &_result))
         return try unsafe String.lift(_result)
       }
@@ -747,13 +747,13 @@ extension CV.dnn {
     ///   - frame: The input image
     ///   - roiRects: List of text detection regions of interest (cv::Rect, CV_32SC4). ROIs is be cropped as the network inputs
     /// - Returns: A set of text recognition results.
-    public func recognize(_ frame: Mat, roiRects: [Mat]) throws(CVError) -> [String] {
+    public func recognize(_ frame: Mat, roiRects: [Mat]) throws(OpenCVError) -> [String] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       var _arg_results = unsafe lcv_array()
-      return try frame.withArgumentHandle("dnn.TextRecognitionModel.recognize", keeping: .no) { _arg_frame throws(CVError) in
-        return try roiRects.withArgumentHandles("dnn.TextRecognitionModel.recognize", keeping: .no) { _arg_roiRects_items, _arg_roiRects_count throws(CVError) in
+      return try frame.withArgumentHandle("dnn.TextRecognitionModel.recognize", keeping: .no) { _arg_frame throws(OpenCVError) in
+        return try roiRects.withArgumentHandles("dnn.TextRecognitionModel.recognize", keeping: .no) { _arg_roiRects_items, _arg_roiRects_count throws(OpenCVError) in
           let _arg_roiRects = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_roiRects_items), count: _arg_roiRects_count)
           try unsafe check(lcv_dnn_dnn_TextRecognitionModel_recognize_2(_instance, _arg_frame, _arg_roiRects, &_arg_results))
           return try unsafe [String].lift(_arg_results)
@@ -789,13 +789,13 @@ extension CV.dnn {
     /// - Parameters:
     ///   - frame: The input image
     /// - Returns: `detections`: array with detections' quadrangles (4 points per result). `confidences`: array with detection confidences.
-    public func detect(_ frame: Mat) throws(CVError) -> (detections: [[Point]], confidences: [Float]) {
+    public func detect(_ frame: Mat) throws(OpenCVError) -> (detections: [[Point]], confidences: [Float]) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       var _arg_detections = unsafe lcv_array()
       var _arg_confidences = unsafe lcv_array()
-      return try frame.withArgumentHandle("dnn.TextDetectionModel.detect", keeping: .no) { _arg_frame throws(CVError) in
+      return try frame.withArgumentHandle("dnn.TextDetectionModel.detect", keeping: .no) { _arg_frame throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_TextDetectionModel_detect(_instance, _arg_frame, &_arg_detections, &_arg_confidences))
         return (detections: try unsafe [[Point]].lift(_arg_detections), confidences: try unsafe [Float].lift(_arg_confidences))
       }
@@ -816,13 +816,13 @@ extension CV.dnn {
     /// - Returns: `detections`: array with detections' RotationRect results. `confidences`: array with detection confidences.
     public func detectTextRectangles(
       _ frame: Mat
-    ) throws(CVError) -> (detections: [RotatedRect], confidences: [Float]) {
+    ) throws(OpenCVError) -> (detections: [RotatedRect], confidences: [Float]) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       var _arg_detections = unsafe lcv_array()
       var _arg_confidences = unsafe lcv_array()
-      return try frame.withArgumentHandle("dnn.TextDetectionModel.detectTextRectangles", keeping: .no) { _arg_frame throws(CVError) in
+      return try frame.withArgumentHandle("dnn.TextDetectionModel.detectTextRectangles", keeping: .no) { _arg_frame throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_TextDetectionModel_detectTextRectangles(_instance, _arg_frame, &_arg_detections, &_arg_confidences))
         return (detections: try unsafe [RotatedRect].lift(_arg_detections), confidences: try unsafe [Float].lift(_arg_confidences))
       }

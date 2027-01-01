@@ -35,7 +35,7 @@ extension CV {
     _ input_pts: Mat,
     nn_idx: [Mat],
     max_neighbor_num: Int = 0
-  ) throws(CVError) -> (normals: Mat, curvatures: Mat) {
+  ) throws(OpenCVError) -> (normals: Mat, curvatures: Mat) {
     var _out_normals = Mat()
     var _out_curvatures = Mat()
     try Self.normalEstimate(input_pts, nn_idx: nn_idx, max_neighbor_num: max_neighbor_num, into: &_out_normals, curvatures: &_out_curvatures)
@@ -51,13 +51,13 @@ extension CV {
     max_neighbor_num: Int = 0,
     into normals: inout Mat,
     curvatures: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_max_neighbor_num = try max_neighbor_num.c
-    try input_pts.withHandle { _arg_input_pts throws(CVError) in
-      try nn_idx.withHandles { _arg_nn_idx_items, _arg_nn_idx_count throws(CVError) in
+    try input_pts.withHandle { _arg_input_pts throws(OpenCVError) in
+      try nn_idx.withHandles { _arg_nn_idx_items, _arg_nn_idx_count throws(OpenCVError) in
         let _arg_nn_idx = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_nn_idx_items), count: _arg_nn_idx_count)
-        try normals.withOutputHandle { _arg_normals throws(CVError) in
-          try curvatures.withOutputHandle { _arg_curvatures throws(CVError) in
+        try normals.withOutputHandle { _arg_normals throws(OpenCVError) in
+          try curvatures.withOutputHandle { _arg_curvatures throws(OpenCVError) in
             try unsafe check(lcv_geometry_normalEstimate(_arg_normals, _arg_curvatures, _arg_input_pts, _arg_nn_idx, _arg_max_neighbor_num))
           }
         }
@@ -75,7 +75,7 @@ extension CV.fisheye {
     K: Mat,
     D: Mat,
     alpha: Double = 0
-  ) throws(CVError) -> (imagePoints: Mat, jacobian: Mat) {
+  ) throws(OpenCVError) -> (imagePoints: Mat, jacobian: Mat) {
     var _out_imagePoints = Mat()
     var _out_jacobian = Mat()
     try Self.projectPoints(objectPoints, rvec: rvec, tvec: tvec, K: K, D: D, alpha: alpha, into: &_out_imagePoints, jacobian: &_out_jacobian)
@@ -93,14 +93,14 @@ extension CV.fisheye {
     alpha: Double = 0,
     into imagePoints: inout Mat,
     jacobian: inout Mat
-  ) throws(CVError) {
-    try objectPoints.withHandle { _arg_objectPoints throws(CVError) in
-      try rvec.withHandle { _arg_rvec throws(CVError) in
-        try tvec.withHandle { _arg_tvec throws(CVError) in
-          try K.withHandle { _arg_K throws(CVError) in
-            try D.withHandle { _arg_D throws(CVError) in
-              try imagePoints.withOutputHandle { _arg_imagePoints throws(CVError) in
-                try jacobian.withOutputHandle { _arg_jacobian throws(CVError) in
+  ) throws(OpenCVError) {
+    try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
+      try rvec.withHandle { _arg_rvec throws(OpenCVError) in
+        try tvec.withHandle { _arg_tvec throws(OpenCVError) in
+          try K.withHandle { _arg_K throws(OpenCVError) in
+            try D.withHandle { _arg_D throws(OpenCVError) in
+              try imagePoints.withOutputHandle { _arg_imagePoints throws(OpenCVError) in
+                try jacobian.withOutputHandle { _arg_jacobian throws(OpenCVError) in
                   try unsafe check(lcv_geometry_fisheye_projectPoints(_arg_objectPoints, _arg_imagePoints, _arg_rvec, _arg_tvec, _arg_K, _arg_D, alpha, _arg_jacobian))
                 }
               }
@@ -127,7 +127,7 @@ extension CV.fisheye {
   ///   - D: Input vector of distortion coefficients `\distcoeffsfisheye`.
   ///   - alpha: The skew coefficient.
   /// - Returns: Output array of image points, 1xN/Nx1 2-channel, or vector\<Point2f\> .
-  public static func distortPoints(_ undistorted: Mat, K: Mat, D: Mat, alpha: Double = 0) throws(CVError) -> Mat {
+  public static func distortPoints(_ undistorted: Mat, K: Mat, D: Mat, alpha: Double = 0) throws(OpenCVError) -> Mat {
     var _out_distorted = Mat()
     try Self.distortPoints(undistorted, K: K, D: D, alpha: alpha, into: &_out_distorted)
     return _out_distorted
@@ -142,11 +142,11 @@ extension CV.fisheye {
     D: Mat,
     alpha: Double = 0,
     into distorted: inout Mat
-  ) throws(CVError) {
-    try undistorted.withHandle { _arg_undistorted throws(CVError) in
-      try K.withHandle { _arg_K throws(CVError) in
-        try D.withHandle { _arg_D throws(CVError) in
-          try distorted.withOutputHandle { _arg_distorted throws(CVError) in
+  ) throws(OpenCVError) {
+    try undistorted.withHandle { _arg_undistorted throws(OpenCVError) in
+      try K.withHandle { _arg_K throws(OpenCVError) in
+        try D.withHandle { _arg_D throws(OpenCVError) in
+          try distorted.withOutputHandle { _arg_distorted throws(OpenCVError) in
             try unsafe check(lcv_geometry_fisheye_distortPoints(_arg_undistorted, _arg_distorted, _arg_K, _arg_D, alpha))
           }
         }
@@ -176,7 +176,7 @@ extension CV.fisheye {
     K: Mat,
     D: Mat,
     alpha: Double = 0
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_distorted = Mat()
     try Self.distortPoints(undistorted, Kundistorted: Kundistorted, K: K, D: D, alpha: alpha, into: &_out_distorted)
     return _out_distorted
@@ -193,12 +193,12 @@ extension CV.fisheye {
     D: Mat,
     alpha: Double = 0,
     into distorted: inout Mat
-  ) throws(CVError) {
-    try undistorted.withHandle { _arg_undistorted throws(CVError) in
-      try Kundistorted.withHandle { _arg_Kundistorted throws(CVError) in
-        try K.withHandle { _arg_K throws(CVError) in
-          try D.withHandle { _arg_D throws(CVError) in
-            try distorted.withOutputHandle { _arg_distorted throws(CVError) in
+  ) throws(OpenCVError) {
+    try undistorted.withHandle { _arg_undistorted throws(OpenCVError) in
+      try Kundistorted.withHandle { _arg_Kundistorted throws(OpenCVError) in
+        try K.withHandle { _arg_K throws(OpenCVError) in
+          try D.withHandle { _arg_D throws(OpenCVError) in
+            try distorted.withOutputHandle { _arg_distorted throws(OpenCVError) in
               try unsafe check(lcv_geometry_fisheye_distortPoints_2(_arg_undistorted, _arg_distorted, _arg_Kundistorted, _arg_K, _arg_D, alpha))
             }
           }
@@ -249,7 +249,7 @@ extension CV.fisheye {
     R: Mat? = nil,
     P: Mat? = nil,
     criteria: TermCriteria = TermCriteria(type: [.maxIter, .eps], maxCount: 10, epsilon: 1e-8)
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_undistorted = Mat()
     try Self.undistortPoints(distorted, K: K, D: D, R: R, P: P, criteria: criteria, into: &_out_undistorted)
     return _out_undistorted
@@ -266,14 +266,14 @@ extension CV.fisheye {
     P: Mat? = nil,
     criteria: TermCriteria = TermCriteria(type: [.maxIter, .eps], maxCount: 10, epsilon: 1e-8),
     into undistorted: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_criteria = try criteria.c
-    try distorted.withHandle { _arg_distorted throws(CVError) in
-      try K.withHandle { _arg_K throws(CVError) in
-        try D.withHandle { _arg_D throws(CVError) in
-          try R.withHandle { _arg_R throws(CVError) in
-            try P.withHandle { _arg_P throws(CVError) in
-              try undistorted.withOutputHandle { _arg_undistorted throws(CVError) in
+    try distorted.withHandle { _arg_distorted throws(OpenCVError) in
+      try K.withHandle { _arg_K throws(OpenCVError) in
+        try D.withHandle { _arg_D throws(OpenCVError) in
+          try R.withHandle { _arg_R throws(OpenCVError) in
+            try P.withHandle { _arg_P throws(OpenCVError) in
+              try undistorted.withOutputHandle { _arg_undistorted throws(OpenCVError) in
                 try unsafe check(lcv_geometry_fisheye_undistortPoints(_arg_distorted, _arg_undistorted, _arg_K, _arg_D, _arg_R, _arg_P, _arg_criteria))
               }
             }
@@ -306,7 +306,7 @@ extension CV.fisheye {
     balance: Double = 0.0,
     new_size: Size = Size(),
     fov_scale: Double = 1.0
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_P = Mat()
     try Self.estimateNewCameraMatrixForUndistortRectify(K, D: D, image_size: image_size, R: R, balance: balance, new_size: new_size, fov_scale: fov_scale, into: &_out_P)
     return _out_P
@@ -324,13 +324,13 @@ extension CV.fisheye {
     new_size: Size = Size(),
     fov_scale: Double = 1.0,
     into P: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_image_size = try image_size.c
     let _arg_new_size = try new_size.c
-    try K.withHandle { _arg_K throws(CVError) in
-      try D.withHandle { _arg_D throws(CVError) in
-        try R.withHandle { _arg_R throws(CVError) in
-          try P.withOutputHandle { _arg_P throws(CVError) in
+    try K.withHandle { _arg_K throws(OpenCVError) in
+      try D.withHandle { _arg_D throws(OpenCVError) in
+        try R.withHandle { _arg_R throws(OpenCVError) in
+          try P.withOutputHandle { _arg_P throws(OpenCVError) in
             try unsafe check(lcv_geometry_fisheye_estimateNewCameraMatrixForUndistortRectify(_arg_K, _arg_D, _arg_image_size, _arg_R, _arg_P, balance, _arg_new_size, fov_scale))
           }
         }
@@ -361,7 +361,7 @@ extension CV.fisheye {
     useExtrinsicGuess: Bool = false,
     flags: SolvePnPMethod = .iterative,
     criteria: TermCriteria = TermCriteria(type: [.maxIter, .eps], maxCount: 10, epsilon: 1e-8)
-  ) throws(CVError) -> (result: Bool, rvec: Mat, tvec: Mat) {
+  ) throws(OpenCVError) -> (result: Bool, rvec: Mat, tvec: Mat) {
     var _out_rvec = Mat()
     var _out_tvec = Mat()
     let _other = try Self.solvePnP(objectPoints, imagePoints: imagePoints, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, useExtrinsicGuess: useExtrinsicGuess, flags: flags, criteria: criteria, into: &_out_rvec, tvec: &_out_tvec)
@@ -381,16 +381,16 @@ extension CV.fisheye {
     criteria: TermCriteria = TermCriteria(type: [.maxIter, .eps], maxCount: 10, epsilon: 1e-8),
     into rvec: inout Mat,
     tvec: inout Mat
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     let _arg_flags = try flags.c
     let _arg_criteria = try criteria.c
     var _result = Bool()
-    return try objectPoints.withHandle { _arg_objectPoints throws(CVError) in
-      return try imagePoints.withHandle { _arg_imagePoints throws(CVError) in
-        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
-          return try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
-            return try rvec.withOutputHandle { _arg_rvec throws(CVError) in
-              return try tvec.withOutputHandle { _arg_tvec throws(CVError) in
+    return try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
+      return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
+        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+          return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+            return try rvec.withOutputHandle { _arg_rvec throws(OpenCVError) in
+              return try tvec.withOutputHandle { _arg_tvec throws(OpenCVError) in
                 try unsafe check(lcv_geometry_fisheye_solvePnP(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, useExtrinsicGuess, _arg_flags, _arg_criteria, &_result))
                 return _result
               }
@@ -430,7 +430,7 @@ extension CV.fisheye {
     confidence: Double = 0.99,
     flags: SolvePnPMethod = .iterative,
     criteria: TermCriteria = TermCriteria(type: [.maxIter, .eps], maxCount: 10, epsilon: 1e-8)
-  ) throws(CVError) -> (result: Bool, rvec: Mat, tvec: Mat, inliers: Mat) {
+  ) throws(OpenCVError) -> (result: Bool, rvec: Mat, tvec: Mat, inliers: Mat) {
     var _out_rvec = Mat()
     var _out_tvec = Mat()
     var _out_inliers = Mat()
@@ -455,18 +455,18 @@ extension CV.fisheye {
     into rvec: inout Mat,
     tvec: inout Mat,
     inliers: inout Mat
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     let _arg_iterationsCount = try iterationsCount.c
     let _arg_flags = try flags.c
     let _arg_criteria = try criteria.c
     var _result = Bool()
-    return try objectPoints.withHandle { _arg_objectPoints throws(CVError) in
-      return try imagePoints.withHandle { _arg_imagePoints throws(CVError) in
-        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
-          return try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
-            return try rvec.withOutputHandle { _arg_rvec throws(CVError) in
-              return try tvec.withOutputHandle { _arg_tvec throws(CVError) in
-                return try inliers.withOutputHandle { _arg_inliers throws(CVError) in
+    return try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
+      return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
+        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+          return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+            return try rvec.withOutputHandle { _arg_rvec throws(OpenCVError) in
+              return try tvec.withOutputHandle { _arg_tvec throws(OpenCVError) in
+                return try inliers.withOutputHandle { _arg_inliers throws(OpenCVError) in
                   try unsafe check(lcv_geometry_fisheye_solvePnPRansac(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, useExtrinsicGuess, _arg_iterationsCount, reprojectionError, confidence, _arg_inliers, _arg_flags, _arg_criteria, &_result))
                   return _result
                 }

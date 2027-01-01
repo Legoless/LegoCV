@@ -75,7 +75,7 @@ internal import CLegoCV
     size: Double,
     origin: Point3f = Point3f(),
     withColors: Bool = false
-  ) throws(CVError) -> Octree {
+  ) throws(OpenCVError) -> Octree {
     let _arg_maxDepth = try maxDepth.c
     let _arg_origin = try origin.c
     var _result = unsafe OpaquePointer?.none
@@ -92,11 +92,15 @@ internal import CLegoCV
   ///   - pointCloud: point cloud data, should be 3-channel float array
   ///   - colors: color attribute of point cloud in the same 3-channel float format
   /// - Returns: resulting Octree
-  public static func createWithDepth(_ maxDepth: Int, pointCloud: Mat, colors: Mat? = nil) throws(CVError) -> Octree {
+  public static func createWithDepth(
+    _ maxDepth: Int,
+    pointCloud: Mat,
+    colors: Mat? = nil
+  ) throws(OpenCVError) -> Octree {
     let _arg_maxDepth = try maxDepth.c
     var _result = unsafe OpaquePointer?.none
-    return try pointCloud.withArgumentHandle("Octree.createWithDepth", keeping: .no) { _arg_pointCloud throws(CVError) in
-      return try colors.withArgumentHandle("Octree.createWithDepth", keeping: .no) { _arg_colors throws(CVError) in
+    return try pointCloud.withArgumentHandle("Octree.createWithDepth", keeping: .no) { _arg_pointCloud throws(OpenCVError) in
+      return try colors.withArgumentHandle("Octree.createWithDepth", keeping: .no) { _arg_colors throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_Octree_createWithDepth_2(_arg_maxDepth, _arg_pointCloud, _arg_colors, &_result))
         return unsafe Octree.lift(_result)
       }
@@ -118,7 +122,7 @@ internal import CLegoCV
     size: Double,
     origin: Point3f = Point3f(),
     withColors: Bool = false
-  ) throws(CVError) -> Octree {
+  ) throws(OpenCVError) -> Octree {
     let _arg_origin = try origin.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_ptcloud_Octree_createWithResolution(resolution, size, _arg_origin, withColors, &_result))
@@ -138,10 +142,10 @@ internal import CLegoCV
     _ resolution: Double,
     pointCloud: Mat,
     colors: Mat? = nil
-  ) throws(CVError) -> Octree {
+  ) throws(OpenCVError) -> Octree {
     var _result = unsafe OpaquePointer?.none
-    return try pointCloud.withArgumentHandle("Octree.createWithResolution", keeping: .no) { _arg_pointCloud throws(CVError) in
-      return try colors.withArgumentHandle("Octree.createWithResolution", keeping: .no) { _arg_colors throws(CVError) in
+    return try pointCloud.withArgumentHandle("Octree.createWithResolution", keeping: .no) { _arg_pointCloud throws(OpenCVError) in
+      return try colors.withArgumentHandle("Octree.createWithResolution", keeping: .no) { _arg_colors throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_Octree_createWithResolution_2(resolution, _arg_pointCloud, _arg_colors, &_result))
         return unsafe Octree.lift(_result)
       }
@@ -156,7 +160,7 @@ internal import CLegoCV
   ///   - point: The point data in Point3f format.
   ///   - color: The color attribute of point in Point3f format.
   /// - Returns: Returns whether the insertion is successful.
-  public func insertPoint(_ point: Point3f, color: Point3f = Point3f()) throws(CVError) -> Bool {
+  public func insertPoint(_ point: Point3f, color: Point3f = Point3f()) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -174,7 +178,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - point: The point coordinates.
   /// - Returns: If point is in bound, return ture. Otherwise, false.
-  public func isPointInBound(_ point: Point3f) throws(CVError) -> Bool {
+  public func isPointInBound(_ point: Point3f) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -185,7 +189,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::Octree::empty`
-  public func empty() throws(CVError) -> Bool {
+  public func empty() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -199,7 +203,7 @@ internal import CLegoCV
   ///  Clear all the nodes of the octree and initialize the parameters.
   ///
   /// C++: `cv::Octree::clear`
-  public func clear() throws(CVError) {
+  public func clear() throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -217,7 +221,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - point: The point coordinates, comparison is epsilon-based
   /// - Returns: return ture if the point is deleted successfully.
-  public func deletePoint(_ point: Point3f) throws(CVError) -> Bool {
+  public func deletePoint(_ point: Point3f) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -234,7 +238,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::Octree::getPointCloudByOctree`
   /// - Returns: `restoredPointCloud`: The output point cloud data, can be replaced by noArray() if not needed. `restoredColor`: The color attribute of point cloud data, can be omitted if not needed.
-  public func getPointCloudByOctree() throws(CVError) -> (restoredPointCloud: Mat, restoredColor: Mat) {
+  public func getPointCloudByOctree() throws(OpenCVError) -> (restoredPointCloud: Mat, restoredColor: Mat) {
     var _out_restoredPointCloud = Mat()
     var _out_restoredColor = Mat()
     try self.getPointCloudByOctree(into: &_out_restoredPointCloud, restoredColor: &_out_restoredColor)
@@ -244,12 +248,15 @@ internal import CLegoCV
   /// restore point cloud data from Octree.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Octree::getPointCloudByOctree`
-  public func getPointCloudByOctree(into restoredPointCloud: inout Mat, restoredColor: inout Mat) throws(CVError) {
+  public func getPointCloudByOctree(
+    into restoredPointCloud: inout Mat,
+    restoredColor: inout Mat
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try restoredPointCloud.withOutputHandle { _arg_restoredPointCloud throws(CVError) in
-      try restoredColor.withOutputHandle { _arg_restoredColor throws(CVError) in
+    try restoredPointCloud.withOutputHandle { _arg_restoredPointCloud throws(OpenCVError) in
+      try restoredColor.withOutputHandle { _arg_restoredColor throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_Octree_getPointCloudByOctree(_instance, _arg_restoredPointCloud, _arg_restoredColor))
       }
     }
@@ -269,7 +276,7 @@ internal import CLegoCV
   public func radiusNNSearch(
     _ query: Point3f,
     radius: Float
-  ) throws(CVError) -> (result: Int, points: Mat, squareDists: Mat) {
+  ) throws(OpenCVError) -> (result: Int, points: Mat, squareDists: Mat) {
     var _out_points = Mat()
     var _out_squareDists = Mat()
     let _other = try self.radiusNNSearch(query, radius: radius, into: &_out_points, squareDists: &_out_squareDists)
@@ -284,14 +291,14 @@ internal import CLegoCV
     radius: Float,
     into points: inout Mat,
     squareDists: inout Mat
-  ) throws(CVError) -> Int {
+  ) throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_query = try query.c
     var _result = Int32()
-    return try points.withOutputHandle { _arg_points throws(CVError) in
-      return try squareDists.withOutputHandle { _arg_squareDists throws(CVError) in
+    return try points.withOutputHandle { _arg_points throws(OpenCVError) in
+      return try squareDists.withOutputHandle { _arg_squareDists throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_Octree_radiusNNSearch(_instance, _arg_query, radius, _arg_points, _arg_squareDists, &_result))
         return Int(_result)
       }
@@ -308,7 +315,7 @@ internal import CLegoCV
   ///   - query: Query point.
   ///   - K: amount of nearest neighbors to find
   /// - Returns: `points`: Point output. Contains K points in 3-float format, arranged in order of distance from near to far, can be replaced by noArray() if not needed. `squareDists`: Dist output. Contains K squared distance in floats, arranged in order of distance from near to far, can be omitted if not needed.
-  public func KNNSearch(_ query: Point3f, K: Int) throws(CVError) -> (points: Mat, squareDists: Mat) {
+  public func KNNSearch(_ query: Point3f, K: Int) throws(OpenCVError) -> (points: Mat, squareDists: Mat) {
     var _out_points = Mat()
     var _out_squareDists = Mat()
     try self.KNNSearch(query, K: K, into: &_out_points, squareDists: &_out_squareDists)
@@ -318,14 +325,19 @@ internal import CLegoCV
   /// K Nearest Neighbor Search in Octree.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Octree::KNNSearch`
-  public func KNNSearch(_ query: Point3f, K: Int, into points: inout Mat, squareDists: inout Mat) throws(CVError) {
+  public func KNNSearch(
+    _ query: Point3f,
+    K: Int,
+    into points: inout Mat,
+    squareDists: inout Mat
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_query = try query.c
     let _arg_K = try K.c
-    try points.withOutputHandle { _arg_points throws(CVError) in
-      try squareDists.withOutputHandle { _arg_squareDists throws(CVError) in
+    try points.withOutputHandle { _arg_points throws(OpenCVError) in
+      try squareDists.withOutputHandle { _arg_squareDists throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_Octree_KNNSearch(_instance, _arg_query, _arg_K, _arg_points, _arg_squareDists))
       }
     }

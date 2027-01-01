@@ -22,14 +22,14 @@ extension CV.flann {
     static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
     /// C++: `cv::flann::Index::Index`
-    public convenience init() throws(CVError) {
+    public convenience init() throws(OpenCVError) {
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_flann_flann_Index_new(&_result))
       unsafe self.init(adopting: _result!)
     }
 
     /// C++: `cv::flann::Index::knnSearch`
-    public func knnSearch(_ query: Mat, knn: Int) throws(CVError) -> (indices: Mat, dists: Mat) {
+    public func knnSearch(_ query: Mat, knn: Int) throws(OpenCVError) -> (indices: Mat, dists: Mat) {
       var _out_indices = Mat()
       var _out_dists = Mat()
       try self.knnSearch(query, knn: knn, into: &_out_indices, dists: &_out_dists)
@@ -38,14 +38,14 @@ extension CV.flann {
 
     /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::flann::Index::knnSearch`
-    public func knnSearch(_ query: Mat, knn: Int, into indices: inout Mat, dists: inout Mat) throws(CVError) {
+    public func knnSearch(_ query: Mat, knn: Int, into indices: inout Mat, dists: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_knn = try knn.c
-      try query.withArgumentHandle("flann.Index.knnSearch", keeping: .no) { _arg_query throws(CVError) in
-        try indices.withOutputHandle { _arg_indices throws(CVError) in
-          try dists.withOutputHandle { _arg_dists throws(CVError) in
+      try query.withArgumentHandle("flann.Index.knnSearch", keeping: .no) { _arg_query throws(OpenCVError) in
+        try indices.withOutputHandle { _arg_indices throws(OpenCVError) in
+          try dists.withOutputHandle { _arg_dists throws(OpenCVError) in
             try unsafe check(lcv_flann_flann_Index_knnSearch(_instance, _arg_query, _arg_indices, _arg_dists, _arg_knn))
           }
         }
@@ -57,7 +57,7 @@ extension CV.flann {
       _ query: Mat,
       radius: Double,
       maxResults: Int
-    ) throws(CVError) -> (result: Int, indices: Mat, dists: Mat) {
+    ) throws(OpenCVError) -> (result: Int, indices: Mat, dists: Mat) {
       var _out_indices = Mat()
       var _out_dists = Mat()
       let _other = try self.radiusSearch(query, radius: radius, maxResults: maxResults, into: &_out_indices, dists: &_out_dists)
@@ -72,15 +72,15 @@ extension CV.flann {
       maxResults: Int,
       into indices: inout Mat,
       dists: inout Mat
-    ) throws(CVError) -> Int {
+    ) throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_maxResults = try maxResults.c
       var _result = Int32()
-      return try query.withArgumentHandle("flann.Index.radiusSearch", keeping: .no) { _arg_query throws(CVError) in
-        return try indices.withOutputHandle { _arg_indices throws(CVError) in
-          return try dists.withOutputHandle { _arg_dists throws(CVError) in
+      return try query.withArgumentHandle("flann.Index.radiusSearch", keeping: .no) { _arg_query throws(OpenCVError) in
+        return try indices.withOutputHandle { _arg_indices throws(OpenCVError) in
+          return try dists.withOutputHandle { _arg_dists throws(OpenCVError) in
             try unsafe check(lcv_flann_flann_Index_radiusSearch(_instance, _arg_query, _arg_indices, _arg_dists, radius, _arg_maxResults, &_result))
             return Int(_result)
           }
@@ -89,7 +89,7 @@ extension CV.flann {
     }
 
     /// C++: `cv::flann::Index::save`
-    public func save(_ filename: String) throws(CVError) {
+    public func save(_ filename: String) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -98,20 +98,20 @@ extension CV.flann {
     }
 
     /// C++: `cv::flann::Index::load`
-    public func load(_ features: Mat, filename: String) throws(CVError) -> Bool {
+    public func load(_ features: Mat, filename: String) throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_filename = try unsafe _arena.lower(filename)
       var _result = Bool()
-      return try features.withArgumentHandle("flann.Index.load", keeping: .no) { _arg_features throws(CVError) in
+      return try features.withArgumentHandle("flann.Index.load", keeping: .no) { _arg_features throws(OpenCVError) in
         try unsafe check(lcv_flann_flann_Index_load(_instance, _arg_features, _arg_filename, &_result))
         return _result
       }
     }
 
     /// C++: `cv::flann::Index::release`
-    public func release() throws(CVError) {
+    public func release() throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)

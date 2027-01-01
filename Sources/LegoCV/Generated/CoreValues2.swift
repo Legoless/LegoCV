@@ -45,10 +45,10 @@ public struct Vec4d: Sendable, Hashable {
 }
 
 extension Vec4d: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Vec4d { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Vec4d { try c }
 
   var c: lcv_core_Vec4d {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Vec4d()
       value.v0 = v0
       value.v1 = v1
@@ -94,10 +94,10 @@ public struct Matx33f: Sendable, Hashable {
 }
 
 extension Matx33f: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Matx33f { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Matx33f { try c }
 
   var c: lcv_core_Matx33f {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Matx33f()
       value.v0 = v0
       value.v1 = v1
@@ -153,10 +153,10 @@ public struct Matx33d: Sendable, Hashable {
 }
 
 extension Matx33d: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Matx33d { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Matx33d { try c }
 
   var c: lcv_core_Matx33d {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Matx33d()
       value.v0 = v0
       value.v1 = v1
@@ -226,10 +226,10 @@ public struct Matx44d: Sendable, Hashable {
 }
 
 extension Matx44d: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Matx44d { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Matx44d { try c }
 
   var c: lcv_core_Matx44d {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Matx44d()
       value.v0 = v0
       value.v1 = v1
@@ -287,10 +287,10 @@ extension CV.utils {
 }
 
 extension CV.utils.FunctionParams: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_utils_FunctionParams { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_utils_FunctionParams { try c }
 
   var c: lcv_core_utils_FunctionParams {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_utils_FunctionParams()
       value.lambda = try lambda.c
       value.sigma = sigma
@@ -313,7 +313,7 @@ extension CV.utils.nested.OriginalClassName {
     public var float_value: Float
 
     /// C++: `cv::utils::nested::OriginalClassName::Params::Params`
-    init(int_param: Int = 123, float_param: Float = 3.5) throws(CVError) {
+    init(int_param: Int = 123, float_param: Float = 3.5) throws(OpenCVError) {
       let _arg_int_param = try int_param.c
       var _result = lcv_core_utils_nested_OriginalClassName_Params()
       try unsafe check(lcv_core_utils_nested_OriginalClassName_Params_new(_arg_int_param, float_param, &_result))
@@ -323,10 +323,10 @@ extension CV.utils.nested.OriginalClassName {
 }
 
 extension CV.utils.nested.OriginalClassName.Params: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_utils_nested_OriginalClassName_Params { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_utils_nested_OriginalClassName_Params { try c }
 
   var c: lcv_core_utils_nested_OriginalClassName_Params {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_utils_nested_OriginalClassName_Params()
       value.int_value = try int_value.c
       value.float_value = float_value
@@ -361,7 +361,7 @@ public struct RotatedRect: Sendable, Hashable {
   public var angle: Float
 
   /// C++: `cv::RotatedRect::RotatedRect`
-  public init() throws(CVError) {
+  public init() throws(OpenCVError) {
     var _result = lcv_core_RotatedRect()
     try unsafe check(lcv_core_RotatedRect_new(&_result))
     self = RotatedRect.lift(_result)
@@ -375,7 +375,7 @@ public struct RotatedRect: Sendable, Hashable {
   ///   - center: The rectangle mass center.
   ///   - size: Width and height of the rectangle.
   ///   - angle: The rotation angle in a clockwise direction. When the angle is 0, 90, 180, 270 etc., the rectangle becomes an up-right rectangle.
-  public init(center: Point2f, size: Size2f, angle: Float) throws(CVError) {
+  public init(center: Point2f, size: Size2f, angle: Float) throws(OpenCVError) {
     let _arg_center = try center.c
     let _arg_size = try size.c
     var _result = lcv_core_RotatedRect()
@@ -387,7 +387,7 @@ public struct RotatedRect: Sendable, Hashable {
   ///   anticlockwise).
   ///
   /// C++: `cv::RotatedRect::RotatedRect`
-  public init(point1: Point2f, point2: Point2f, point3: Point2f) throws(CVError) {
+  public init(point1: Point2f, point2: Point2f, point3: Point2f) throws(OpenCVError) {
     let _arg_point1 = try point1.c
     let _arg_point2 = try point2.c
     let _arg_point3 = try point3.c
@@ -398,10 +398,10 @@ public struct RotatedRect: Sendable, Hashable {
 }
 
 extension RotatedRect: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_RotatedRect { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_RotatedRect { try c }
 
   var c: lcv_core_RotatedRect {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_RotatedRect()
       value.center = try center.c
       value.size = try size.c
@@ -432,10 +432,10 @@ extension KeyPoint {
 }
 
 extension KeyPoint: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_KeyPoint { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_KeyPoint { try c }
 
   var c: lcv_core_KeyPoint {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_KeyPoint()
       value.pt = try pt.c
       value.size = size
@@ -469,14 +469,14 @@ public struct DMatch: Sendable, Hashable {
   public var distance: Float
 
   /// C++: `cv::DMatch::DMatch`
-  public init() throws(CVError) {
+  public init() throws(OpenCVError) {
     var _result = lcv_core_DMatch()
     try unsafe check(lcv_core_DMatch_new(&_result))
     self = DMatch.lift(_result)
   }
 
   /// C++: `cv::DMatch::DMatch`
-  public init(queryIdx: Int, trainIdx: Int, distance: Float) throws(CVError) {
+  public init(queryIdx: Int, trainIdx: Int, distance: Float) throws(OpenCVError) {
     let _arg_queryIdx = try queryIdx.c
     let _arg_trainIdx = try trainIdx.c
     var _result = lcv_core_DMatch()
@@ -485,7 +485,7 @@ public struct DMatch: Sendable, Hashable {
   }
 
   /// C++: `cv::DMatch::DMatch`
-  public init(queryIdx: Int, trainIdx: Int, imgIdx: Int, distance: Float) throws(CVError) {
+  public init(queryIdx: Int, trainIdx: Int, imgIdx: Int, distance: Float) throws(OpenCVError) {
     let _arg_queryIdx = try queryIdx.c
     let _arg_trainIdx = try trainIdx.c
     let _arg_imgIdx = try imgIdx.c
@@ -496,10 +496,10 @@ public struct DMatch: Sendable, Hashable {
 }
 
 extension DMatch: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_DMatch { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_DMatch { try c }
 
   var c: lcv_core_DMatch {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_DMatch()
       value.queryIdx = try queryIdx.c
       value.trainIdx = try trainIdx.c
@@ -639,10 +639,10 @@ public struct Moments: Sendable, Hashable {
 }
 
 extension Moments: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Moments { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Moments { try c }
 
   var c: lcv_core_Moments {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Moments()
       value.m00 = m00
       value.m10 = m10
@@ -727,7 +727,7 @@ public struct ReduceParams: Sendable, Hashable {
     axes: [Int] = [],
     keepdims: Bool = true,
     dtype: Mat.Depth? = nil
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_rtype = try rtype.c
@@ -740,7 +740,7 @@ public struct ReduceParams: Sendable, Hashable {
 }
 
 extension ReduceParams: @unsafe Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_ReduceParams {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_ReduceParams {
     var value = unsafe lcv_core_ReduceParams()
     unsafe value.rtype = try rtype.c
     unsafe value.axes = try unsafe arena.lower(axes)
@@ -749,9 +749,9 @@ extension ReduceParams: @unsafe Bridged {
     return unsafe value
   }
 
-  static func lift(_ value: lcv_core_ReduceParams) throws(CVError) -> Self { try unsafe Self(lifting: value) }
+  static func lift(_ value: lcv_core_ReduceParams) throws(OpenCVError) -> Self { try unsafe Self(lifting: value) }
 
-  private init(lifting value: lcv_core_ReduceParams) throws(CVError) {
+  private init(lifting value: lcv_core_ReduceParams) throws(OpenCVError) {
     self.rtype = unsafe ReduceTypes(rawValue: Int(value.rtype))
     self.axes = try unsafe [Int].lift(value.axes)
     self.keepdims = unsafe value.keepdims

@@ -157,11 +157,11 @@ def value(info):
     unsafe = "" if info.plain else "@unsafe "
     lines = [f"extension {info.swift}: {unsafe}Bridged {{"]
     if info.plain:
-        lines += [f"  func lower(_ arena: inout Arena) throws(CVError) -> {info.c} {{ try c }}", "",
-                  f"  var c: {info.c} {{", "    get throws(CVError) {"]
+        lines += [f"  func lower(_ arena: inout Arena) throws(OpenCVError) -> {info.c} {{ try c }}", "",
+                  f"  var c: {info.c} {{", "    get throws(OpenCVError) {"]
         pad = "      "
     else:
-        lines += [f"  func lower(_ arena: inout Arena) throws(CVError) -> {info.c} {{"]
+        lines += [f"  func lower(_ arena: inout Arena) throws(OpenCVError) -> {info.c} {{"]
         pad = "    "
     lines += [f"{pad}var value = {_zero(info.type())}"]
     for field in info.fields:
@@ -176,7 +176,7 @@ def value(info):
                   "                          response: value.response, octave: value.octave, class_id: value.class_id))",
                   "  }"]
     else:
-        effect = "" if info.plain else " throws(CVError)"
+        effect = "" if info.plain else " throws(OpenCVError)"
         attempt = "" if info.plain else "try "
         attempt += "" if info.plain else "unsafe "
         lines += [f"  static func lift(_ value: {info.c}){effect} -> Self {{ {attempt}Self(lifting: value) }}", "",
@@ -276,7 +276,7 @@ def _method(call, inputs, into):
         name = "func " + escaped(call.name)
     args = _arguments(call, inputs, into)
     result = [(n, t.swift) for n, t in _items(call, into)]
-    suffix = " throws(CVError)"
+    suffix = " throws(OpenCVError)"
     if result or call.fluent:
         suffix += " -> " + ("Self" if call.fluent else _tuple(result))
     decl = access + name
@@ -410,7 +410,7 @@ def _body(call, inputs):
             parameters = f"{arg}_items, {arg}_count"
             body.insert(0, f"let {arg} = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: {arg}_items), "
                            f"count: {arg}_count)")
-        body = [f"{prefix}try {method} {{ {parameters} throws(CVError) in"] + [
+        body = [f"{prefix}try {method} {{ {parameters} throws(OpenCVError) in"] + [
             "  " + line for line in body] + ["}"]
     return before + body + tail
 

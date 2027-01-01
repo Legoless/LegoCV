@@ -20,7 +20,7 @@ internal import CLegoCV
     threshold: Int = 10,
     nonmaxSuppression: Bool = true,
     type: FastFeatureDetector.DetectorType = .type9_16
-  ) throws(CVError) -> FastFeatureDetector {
+  ) throws(OpenCVError) -> FastFeatureDetector {
     let _arg_threshold = try threshold.c
     let _arg_type = try type.c
     var _result = unsafe OpaquePointer?.none
@@ -29,7 +29,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FastFeatureDetector::setThreshold`
-  public func setThreshold(_ threshold: Int) throws(CVError) {
+  public func setThreshold(_ threshold: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -38,7 +38,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FastFeatureDetector::getThreshold`
-  public func getThreshold() throws(CVError) -> Int {
+  public func getThreshold() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -48,7 +48,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FastFeatureDetector::setNonmaxSuppression`
-  public func setNonmaxSuppression(_ f: Bool) throws(CVError) {
+  public func setNonmaxSuppression(_ f: Bool) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -56,7 +56,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FastFeatureDetector::getNonmaxSuppression`
-  public func getNonmaxSuppression() throws(CVError) -> Bool {
+  public func getNonmaxSuppression() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -66,7 +66,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FastFeatureDetector::setType`
-  public func setType(_ type: FastFeatureDetector.DetectorType) throws(CVError) {
+  public func setType(_ type: FastFeatureDetector.DetectorType) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -75,7 +75,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FastFeatureDetector::getType`
-  public func getType() throws(CVError) -> FastFeatureDetector.DetectorType {
+  public func getType() throws(OpenCVError) -> FastFeatureDetector.DetectorType {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -98,7 +98,7 @@ internal import CLegoCV
     blockSize: Int = 3,
     useHarrisDetector: Bool = false,
     k: Double = 0.04
-  ) throws(CVError) -> GFTTDetector {
+  ) throws(OpenCVError) -> GFTTDetector {
     let _arg_maxCorners = try maxCorners.c
     let _arg_blockSize = try blockSize.c
     var _result = unsafe OpaquePointer?.none
@@ -115,7 +115,7 @@ internal import CLegoCV
     gradientSize: Int,
     useHarrisDetector: Bool = false,
     k: Double = 0.04
-  ) throws(CVError) -> GFTTDetector {
+  ) throws(OpenCVError) -> GFTTDetector {
     let _arg_maxCorners = try maxCorners.c
     let _arg_blockSize = try blockSize.c
     let _arg_gradientSize = try gradientSize.c
@@ -125,7 +125,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GFTTDetector::setMaxFeatures`
-  public func setMaxFeatures(_ maxFeatures: Int) throws(CVError) {
+  public func setMaxFeatures(_ maxFeatures: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -134,7 +134,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GFTTDetector::getMaxFeatures`
-  public func getMaxFeatures() throws(CVError) -> Int {
+  public func getMaxFeatures() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -144,7 +144,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GFTTDetector::setQualityLevel`
-  public func setQualityLevel(_ qlevel: Double) throws(CVError) {
+  public func setQualityLevel(_ qlevel: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -152,7 +152,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GFTTDetector::getQualityLevel`
-  public func getQualityLevel() throws(CVError) -> Double {
+  public func getQualityLevel() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -162,7 +162,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GFTTDetector::setMinDistance`
-  public func setMinDistance(_ minDistance: Double) throws(CVError) {
+  public func setMinDistance(_ minDistance: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -170,7 +170,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GFTTDetector::getMinDistance`
-  public func getMinDistance() throws(CVError) -> Double {
+  public func getMinDistance() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -180,7 +180,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GFTTDetector::setBlockSize`
-  public func setBlockSize(_ blockSize: Int) throws(CVError) {
+  public func setBlockSize(_ blockSize: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -189,7 +189,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GFTTDetector::getBlockSize`
-  public func getBlockSize() throws(CVError) -> Int {
+  public func getBlockSize() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -199,7 +199,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GFTTDetector::setGradientSize`
-  public func setGradientSize(_ gradientSize_: Int) throws(CVError) {
+  public func setGradientSize(_ gradientSize_: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -208,7 +208,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GFTTDetector::getGradientSize`
-  public func getGradientSize() throws(CVError) -> Int {
+  public func getGradientSize() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -218,7 +218,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GFTTDetector::setHarrisDetector`
-  public func setHarrisDetector(_ val: Bool) throws(CVError) {
+  public func setHarrisDetector(_ val: Bool) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -226,7 +226,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GFTTDetector::getHarrisDetector`
-  public func getHarrisDetector() throws(CVError) -> Bool {
+  public func getHarrisDetector() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -236,7 +236,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GFTTDetector::setK`
-  public func setK(_ k: Double) throws(CVError) {
+  public func setK(_ k: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -244,7 +244,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GFTTDetector::getK`
-  public func getK() throws(CVError) -> Double {
+  public func getK() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -287,7 +287,7 @@ internal import CLegoCV
     imageSize: Size = Size(),
     backendId: Int = 0,
     targetId: Int = 0
-  ) throws(CVError) -> DISK {
+  ) throws(OpenCVError) -> DISK {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_modelPath = try unsafe _arena.lower(modelPath)
@@ -326,7 +326,7 @@ internal import CLegoCV
     imageSize: Size = Size(),
     backendId: Int = 0,
     targetId: Int = 0
-  ) throws(CVError) -> DISK {
+  ) throws(OpenCVError) -> DISK {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_bufferModel = try unsafe _arena.lower(bufferModel)
@@ -340,7 +340,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::DISK::setMaxKeypoints`
-  public func setMaxKeypoints(_ maxKeypoints: Int) throws(CVError) {
+  public func setMaxKeypoints(_ maxKeypoints: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -349,7 +349,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::DISK::getMaxKeypoints`
-  public func getMaxKeypoints() throws(CVError) -> Int {
+  public func getMaxKeypoints() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -359,7 +359,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::DISK::setScoreThreshold`
-  public func setScoreThreshold(_ threshold: Float) throws(CVError) {
+  public func setScoreThreshold(_ threshold: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -367,7 +367,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::DISK::getScoreThreshold`
-  public func getScoreThreshold() throws(CVError) -> Float {
+  public func getScoreThreshold() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -377,7 +377,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::DISK::setImageSize`
-  public func setImageSize(_ size: Size) throws(CVError) {
+  public func setImageSize(_ size: Size) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -386,7 +386,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::DISK::getImageSize`
-  public func getImageSize() throws(CVError) -> Size {
+  public func getImageSize() throws(OpenCVError) -> Size {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -429,7 +429,7 @@ internal import CLegoCV
     inputSize: Size = Size(width: 640, height: 640),
     backendId: Int = 0,
     targetId: Int = 0
-  ) throws(CVError) -> XFeat {
+  ) throws(OpenCVError) -> XFeat {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_modelPath = try unsafe _arena.lower(modelPath)
@@ -452,7 +452,7 @@ internal import CLegoCV
     inputSize: Size = Size(width: 640, height: 640),
     backendId: Int = 0,
     targetId: Int = 0
-  ) throws(CVError) -> XFeat {
+  ) throws(OpenCVError) -> XFeat {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_bufferModel = try unsafe _arena.lower(bufferModel)
@@ -466,7 +466,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::XFeat::setMaxKeypoints`
-  public func setMaxKeypoints(_ maxKeypoints: Int) throws(CVError) {
+  public func setMaxKeypoints(_ maxKeypoints: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -475,7 +475,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::XFeat::getMaxKeypoints`
-  public func getMaxKeypoints() throws(CVError) -> Int {
+  public func getMaxKeypoints() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -485,7 +485,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::XFeat::setScoreThreshold`
-  public func setScoreThreshold(_ threshold: Float) throws(CVError) {
+  public func setScoreThreshold(_ threshold: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -493,7 +493,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::XFeat::getScoreThreshold`
-  public func getScoreThreshold() throws(CVError) -> Float {
+  public func getScoreThreshold() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -503,7 +503,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::XFeat::setInputSize`
-  public func setInputSize(_ inputSize: Size) throws(CVError) {
+  public func setInputSize(_ inputSize: Size) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -512,7 +512,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::XFeat::getInputSize`
-  public func getInputSize() throws(CVError) -> Size {
+  public func getInputSize() throws(OpenCVError) -> Size {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -563,7 +563,7 @@ internal import CLegoCV
   /// Note: Default value is false.
   ///
   /// C++: `cv::SimpleBlobDetector::create`
-  public static func create(parameters: SimpleBlobDetector.Params? = nil) throws(CVError) -> SimpleBlobDetector {
+  public static func create(parameters: SimpleBlobDetector.Params? = nil) throws(OpenCVError) -> SimpleBlobDetector {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_parameters = try unsafe _arena.lower(optional: parameters)
@@ -573,7 +573,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::SimpleBlobDetector::setParams`
-  public func setParams(_ params: SimpleBlobDetector.Params) throws(CVError) {
+  public func setParams(_ params: SimpleBlobDetector.Params) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -582,7 +582,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::SimpleBlobDetector::getParams`
-  public func getParams() throws(CVError) -> SimpleBlobDetector.Params {
+  public func getParams() throws(OpenCVError) -> SimpleBlobDetector.Params {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -597,7 +597,7 @@ internal import CLegoCV
   ///   detect() for this method to return any data.
   ///
   /// C++: `cv::SimpleBlobDetector::getBlobContours`
-  public func getBlobContours() throws(CVError) -> [[Point]] {
+  public func getBlobContours() throws(OpenCVError) -> [[Point]] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -625,7 +625,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - modelPath: Path to the ONNX model file.
   ///   - params: ALIKED parameters.
-  public static func create(_ modelPath: String, params: ALIKED.Params? = nil) throws(CVError) -> ALIKED {
+  public static func create(_ modelPath: String, params: ALIKED.Params? = nil) throws(OpenCVError) -> ALIKED {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_modelPath = try unsafe _arena.lower(modelPath)

@@ -71,12 +71,12 @@ import Testing
     let reader = try FileStorage(filename: yaml, flags: [.read, .memory])
     let stale = try reader.getNode("pair")
     try reader.release()
-    #expect(throws: CVError.self) { try stale.keys() }
+    #expect(throws: OpenCVError.self) { try stale.keys() }
     #expect(try reader.open(yaml, flags: [.read, .memory]))
     let current = try reader.getNode("pair").getNode("names")
     #expect(try reader.open(yaml, flags: [.read, .memory]))
-    #expect(throws: CVError.self) { try current.size() }
-    #expect(throws: CVError.self) { try CV.createCLAHE().read(current) }
+    #expect(throws: OpenCVError.self) { try current.size() }
+    #expect(throws: OpenCVError.self) { try CV.createCLAHE().read(current) }
   }
 
   @Test func textOverloadsAndRange() throws {
@@ -139,7 +139,7 @@ import Testing
         do {
           _ = try CV.utils.testAsyncException().get()
           Issue.record("An asynchronous OpenCV exception was lost")
-        } catch is CVError {}
+        } catch is OpenCVError {}
       }
     }
   }

@@ -25,7 +25,7 @@ extension CV {
     imagePoints: [Mat],
     imageSize: Size,
     aspectRatio: Double = 1.0
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.initCameraMatrix2D(objectPoints, imagePoints: imagePoints, imageSize: imageSize, aspectRatio: aspectRatio, into: &_out_result)
     return _out_result
@@ -40,13 +40,13 @@ extension CV {
     imageSize: Size,
     aspectRatio: Double = 1.0,
     into result: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_imageSize = try imageSize.c
-    try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(CVError) in
+    try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(OpenCVError) in
       let _arg_objectPoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_objectPoints_items), count: _arg_objectPoints_count)
-      try imagePoints.withHandles { _arg_imagePoints_items, _arg_imagePoints_count throws(CVError) in
+      try imagePoints.withHandles { _arg_imagePoints_items, _arg_imagePoints_count throws(OpenCVError) in
         let _arg_imagePoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints_items), count: _arg_imagePoints_count)
-        try result.withOutputHandle { _result throws(CVError) in
+        try result.withOutputHandle { _result throws(OpenCVError) in
           try unsafe check(lcv_calib_initCameraMatrix2D(_arg_objectPoints, _arg_imagePoints, _arg_imageSize, aspectRatio, _result))
         }
       }
@@ -128,7 +128,7 @@ extension CV {
     distCoeffs: inout Mat,
     flags: CalibrationFlags = [],
     criteria: TermCriteria? = nil
-  ) throws(CVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat], stdDeviationsIntrinsics: Mat, stdDeviationsExtrinsics: Mat, perViewErrors: Mat) {
+  ) throws(OpenCVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat], stdDeviationsIntrinsics: Mat, stdDeviationsExtrinsics: Mat, perViewErrors: Mat) {
     var _out_stdDeviationsIntrinsics = Mat()
     var _out_stdDeviationsExtrinsics = Mat()
     var _out_perViewErrors = Mat()
@@ -151,7 +151,7 @@ extension CV {
     into stdDeviationsIntrinsics: inout Mat,
     stdDeviationsExtrinsics: inout Mat,
     perViewErrors: inout Mat
-  ) throws(CVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
+  ) throws(OpenCVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_imageSize = try imageSize.c
@@ -160,15 +160,15 @@ extension CV {
     let _arg_flags = try flags.c
     let _arg_criteria = try unsafe _arena.lower(optional: criteria)
     var _result = Double()
-    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(CVError) in
+    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(OpenCVError) in
       let _arg_objectPoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_objectPoints_items), count: _arg_objectPoints_count)
-      return try imagePoints.withHandles { _arg_imagePoints_items, _arg_imagePoints_count throws(CVError) in
+      return try imagePoints.withHandles { _arg_imagePoints_items, _arg_imagePoints_count throws(OpenCVError) in
         let _arg_imagePoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints_items), count: _arg_imagePoints_count)
-        return try cameraMatrix.withMutableHandle { _arg_cameraMatrix throws(CVError) in
-          return try distCoeffs.withMutableHandle { _arg_distCoeffs throws(CVError) in
-            return try stdDeviationsIntrinsics.withOutputHandle { _arg_stdDeviationsIntrinsics throws(CVError) in
-              return try stdDeviationsExtrinsics.withOutputHandle { _arg_stdDeviationsExtrinsics throws(CVError) in
-                return try perViewErrors.withOutputHandle { _arg_perViewErrors throws(CVError) in
+        return try cameraMatrix.withMutableHandle { _arg_cameraMatrix throws(OpenCVError) in
+          return try distCoeffs.withMutableHandle { _arg_distCoeffs throws(OpenCVError) in
+            return try stdDeviationsIntrinsics.withOutputHandle { _arg_stdDeviationsIntrinsics throws(OpenCVError) in
+              return try stdDeviationsExtrinsics.withOutputHandle { _arg_stdDeviationsExtrinsics throws(OpenCVError) in
+                return try perViewErrors.withOutputHandle { _arg_perViewErrors throws(OpenCVError) in
                   try unsafe check(lcv_calib_calibrateCamera(_arg_objectPoints, _arg_imagePoints, _arg_imageSize, _arg_cameraMatrix, _arg_distCoeffs, &_arg_rvecs, &_arg_tvecs, _arg_stdDeviationsIntrinsics, _arg_stdDeviationsExtrinsics, _arg_perViewErrors, _arg_flags, _arg_criteria, &_result))
                   return (result: _result, rvecs: try unsafe Mat.liftArray(_arg_rvecs), tvecs: try unsafe Mat.liftArray(_arg_tvecs))
                 }
@@ -191,7 +191,7 @@ extension CV {
     distCoeffs: inout Mat,
     flags: CalibrationFlags = [],
     criteria: TermCriteria? = nil
-  ) throws(CVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
+  ) throws(OpenCVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_imageSize = try imageSize.c
@@ -200,12 +200,12 @@ extension CV {
     let _arg_flags = try flags.c
     let _arg_criteria = try unsafe _arena.lower(optional: criteria)
     var _result = Double()
-    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(CVError) in
+    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(OpenCVError) in
       let _arg_objectPoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_objectPoints_items), count: _arg_objectPoints_count)
-      return try imagePoints.withHandles { _arg_imagePoints_items, _arg_imagePoints_count throws(CVError) in
+      return try imagePoints.withHandles { _arg_imagePoints_items, _arg_imagePoints_count throws(OpenCVError) in
         let _arg_imagePoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints_items), count: _arg_imagePoints_count)
-        return try cameraMatrix.withMutableHandle { _arg_cameraMatrix throws(CVError) in
-          return try distCoeffs.withMutableHandle { _arg_distCoeffs throws(CVError) in
+        return try cameraMatrix.withMutableHandle { _arg_cameraMatrix throws(OpenCVError) in
+          return try distCoeffs.withMutableHandle { _arg_distCoeffs throws(OpenCVError) in
             try unsafe check(lcv_calib_calibrateCamera_2(_arg_objectPoints, _arg_imagePoints, _arg_imageSize, _arg_cameraMatrix, _arg_distCoeffs, &_arg_rvecs, &_arg_tvecs, _arg_flags, _arg_criteria, &_result))
             return (result: _result, rvecs: try unsafe Mat.liftArray(_arg_rvecs), tvecs: try unsafe Mat.liftArray(_arg_tvecs))
           }
@@ -253,7 +253,7 @@ extension CV {
     distCoeffs: inout Mat,
     flags: CalibrationFlags = [],
     criteria: TermCriteria? = nil
-  ) throws(CVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat], newObjPoints: Mat, stdDeviationsIntrinsics: Mat, stdDeviationsExtrinsics: Mat, stdDeviationsObjPoints: Mat, perViewErrors: Mat) {
+  ) throws(OpenCVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat], newObjPoints: Mat, stdDeviationsIntrinsics: Mat, stdDeviationsExtrinsics: Mat, stdDeviationsObjPoints: Mat, perViewErrors: Mat) {
     var _out_newObjPoints = Mat()
     var _out_stdDeviationsIntrinsics = Mat()
     var _out_stdDeviationsExtrinsics = Mat()
@@ -280,7 +280,7 @@ extension CV {
     stdDeviationsExtrinsics: inout Mat,
     stdDeviationsObjPoints: inout Mat,
     perViewErrors: inout Mat
-  ) throws(CVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
+  ) throws(OpenCVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_imageSize = try imageSize.c
@@ -290,17 +290,17 @@ extension CV {
     let _arg_flags = try flags.c
     let _arg_criteria = try unsafe _arena.lower(optional: criteria)
     var _result = Double()
-    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(CVError) in
+    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(OpenCVError) in
       let _arg_objectPoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_objectPoints_items), count: _arg_objectPoints_count)
-      return try imagePoints.withHandles { _arg_imagePoints_items, _arg_imagePoints_count throws(CVError) in
+      return try imagePoints.withHandles { _arg_imagePoints_items, _arg_imagePoints_count throws(OpenCVError) in
         let _arg_imagePoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints_items), count: _arg_imagePoints_count)
-        return try cameraMatrix.withMutableHandle { _arg_cameraMatrix throws(CVError) in
-          return try distCoeffs.withMutableHandle { _arg_distCoeffs throws(CVError) in
-            return try newObjPoints.withOutputHandle { _arg_newObjPoints throws(CVError) in
-              return try stdDeviationsIntrinsics.withOutputHandle { _arg_stdDeviationsIntrinsics throws(CVError) in
-                return try stdDeviationsExtrinsics.withOutputHandle { _arg_stdDeviationsExtrinsics throws(CVError) in
-                  return try stdDeviationsObjPoints.withOutputHandle { _arg_stdDeviationsObjPoints throws(CVError) in
-                    return try perViewErrors.withOutputHandle { _arg_perViewErrors throws(CVError) in
+        return try cameraMatrix.withMutableHandle { _arg_cameraMatrix throws(OpenCVError) in
+          return try distCoeffs.withMutableHandle { _arg_distCoeffs throws(OpenCVError) in
+            return try newObjPoints.withOutputHandle { _arg_newObjPoints throws(OpenCVError) in
+              return try stdDeviationsIntrinsics.withOutputHandle { _arg_stdDeviationsIntrinsics throws(OpenCVError) in
+                return try stdDeviationsExtrinsics.withOutputHandle { _arg_stdDeviationsExtrinsics throws(OpenCVError) in
+                  return try stdDeviationsObjPoints.withOutputHandle { _arg_stdDeviationsObjPoints throws(OpenCVError) in
+                    return try perViewErrors.withOutputHandle { _arg_perViewErrors throws(OpenCVError) in
                       try unsafe check(lcv_calib_calibrateCameraRO(_arg_objectPoints, _arg_imagePoints, _arg_imageSize, _arg_iFixedPoint, _arg_cameraMatrix, _arg_distCoeffs, &_arg_rvecs, &_arg_tvecs, _arg_newObjPoints, _arg_stdDeviationsIntrinsics, _arg_stdDeviationsExtrinsics, _arg_stdDeviationsObjPoints, _arg_perViewErrors, _arg_flags, _arg_criteria, &_result))
                       return (result: _result, rvecs: try unsafe Mat.liftArray(_arg_rvecs), tvecs: try unsafe Mat.liftArray(_arg_tvecs))
                     }
@@ -326,7 +326,7 @@ extension CV {
     distCoeffs: inout Mat,
     flags: CalibrationFlags = [],
     criteria: TermCriteria? = nil
-  ) throws(CVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat], newObjPoints: Mat) {
+  ) throws(OpenCVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat], newObjPoints: Mat) {
     var _out_newObjPoints = Mat()
     let _other = try Self.calibrateCameraRO(objectPoints, imagePoints: imagePoints, imageSize: imageSize, iFixedPoint: iFixedPoint, cameraMatrix: &cameraMatrix, distCoeffs: &distCoeffs, flags: flags, criteria: criteria, into: &_out_newObjPoints)
     return (result: _other.result, rvecs: _other.rvecs, tvecs: _other.tvecs, newObjPoints: _out_newObjPoints)
@@ -344,7 +344,7 @@ extension CV {
     flags: CalibrationFlags = [],
     criteria: TermCriteria? = nil,
     into newObjPoints: inout Mat
-  ) throws(CVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
+  ) throws(OpenCVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_imageSize = try imageSize.c
@@ -354,13 +354,13 @@ extension CV {
     let _arg_flags = try flags.c
     let _arg_criteria = try unsafe _arena.lower(optional: criteria)
     var _result = Double()
-    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(CVError) in
+    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(OpenCVError) in
       let _arg_objectPoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_objectPoints_items), count: _arg_objectPoints_count)
-      return try imagePoints.withHandles { _arg_imagePoints_items, _arg_imagePoints_count throws(CVError) in
+      return try imagePoints.withHandles { _arg_imagePoints_items, _arg_imagePoints_count throws(OpenCVError) in
         let _arg_imagePoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints_items), count: _arg_imagePoints_count)
-        return try cameraMatrix.withMutableHandle { _arg_cameraMatrix throws(CVError) in
-          return try distCoeffs.withMutableHandle { _arg_distCoeffs throws(CVError) in
-            return try newObjPoints.withOutputHandle { _arg_newObjPoints throws(CVError) in
+        return try cameraMatrix.withMutableHandle { _arg_cameraMatrix throws(OpenCVError) in
+          return try distCoeffs.withMutableHandle { _arg_distCoeffs throws(OpenCVError) in
+            return try newObjPoints.withOutputHandle { _arg_newObjPoints throws(OpenCVError) in
               try unsafe check(lcv_calib_calibrateCameraRO_2(_arg_objectPoints, _arg_imagePoints, _arg_imageSize, _arg_iFixedPoint, _arg_cameraMatrix, _arg_distCoeffs, &_arg_rvecs, &_arg_tvecs, _arg_newObjPoints, _arg_flags, _arg_criteria, &_result))
               return (result: _result, rvecs: try unsafe Mat.liftArray(_arg_rvecs), tvecs: try unsafe Mat.liftArray(_arg_tvecs))
             }
@@ -468,7 +468,7 @@ extension CV {
     T: inout Mat,
     flags: CalibrationFlags = .fixIntrinsic,
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 100, epsilon: 1e-6)
-  ) throws(CVError) -> (result: Double, E: Mat, F: Mat, rvecs: [Mat], tvecs: [Mat], perViewErrors: Mat) {
+  ) throws(OpenCVError) -> (result: Double, E: Mat, F: Mat, rvecs: [Mat], tvecs: [Mat], perViewErrors: Mat) {
     var _out_E = Mat()
     var _out_F = Mat()
     var _out_perViewErrors = Mat()
@@ -496,28 +496,28 @@ extension CV {
     into E: inout Mat,
     F: inout Mat,
     perViewErrors: inout Mat
-  ) throws(CVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
+  ) throws(OpenCVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
     let _arg_imageSize = try imageSize.c
     var _arg_rvecs = unsafe lcv_array()
     var _arg_tvecs = unsafe lcv_array()
     let _arg_flags = try flags.c
     let _arg_criteria = try criteria.c
     var _result = Double()
-    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(CVError) in
+    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(OpenCVError) in
       let _arg_objectPoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_objectPoints_items), count: _arg_objectPoints_count)
-      return try imagePoints1.withHandles { _arg_imagePoints1_items, _arg_imagePoints1_count throws(CVError) in
+      return try imagePoints1.withHandles { _arg_imagePoints1_items, _arg_imagePoints1_count throws(OpenCVError) in
         let _arg_imagePoints1 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints1_items), count: _arg_imagePoints1_count)
-        return try imagePoints2.withHandles { _arg_imagePoints2_items, _arg_imagePoints2_count throws(CVError) in
+        return try imagePoints2.withHandles { _arg_imagePoints2_items, _arg_imagePoints2_count throws(OpenCVError) in
           let _arg_imagePoints2 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints2_items), count: _arg_imagePoints2_count)
-          return try cameraMatrix1.withMutableHandle { _arg_cameraMatrix1 throws(CVError) in
-            return try distCoeffs1.withMutableHandle { _arg_distCoeffs1 throws(CVError) in
-              return try cameraMatrix2.withMutableHandle { _arg_cameraMatrix2 throws(CVError) in
-                return try distCoeffs2.withMutableHandle { _arg_distCoeffs2 throws(CVError) in
-                  return try R.withMutableHandle { _arg_R throws(CVError) in
-                    return try T.withMutableHandle { _arg_T throws(CVError) in
-                      return try E.withOutputHandle { _arg_E throws(CVError) in
-                        return try F.withOutputHandle { _arg_F throws(CVError) in
-                          return try perViewErrors.withOutputHandle { _arg_perViewErrors throws(CVError) in
+          return try cameraMatrix1.withMutableHandle { _arg_cameraMatrix1 throws(OpenCVError) in
+            return try distCoeffs1.withMutableHandle { _arg_distCoeffs1 throws(OpenCVError) in
+              return try cameraMatrix2.withMutableHandle { _arg_cameraMatrix2 throws(OpenCVError) in
+                return try distCoeffs2.withMutableHandle { _arg_distCoeffs2 throws(OpenCVError) in
+                  return try R.withMutableHandle { _arg_R throws(OpenCVError) in
+                    return try T.withMutableHandle { _arg_T throws(OpenCVError) in
+                      return try E.withOutputHandle { _arg_E throws(OpenCVError) in
+                        return try F.withOutputHandle { _arg_F throws(OpenCVError) in
+                          return try perViewErrors.withOutputHandle { _arg_perViewErrors throws(OpenCVError) in
                             try unsafe check(lcv_calib_stereoCalibrate(_arg_objectPoints, _arg_imagePoints1, _arg_imagePoints2, _arg_cameraMatrix1, _arg_distCoeffs1, _arg_cameraMatrix2, _arg_distCoeffs2, _arg_imageSize, _arg_R, _arg_T, _arg_E, _arg_F, &_arg_rvecs, &_arg_tvecs, _arg_perViewErrors, _arg_flags, _arg_criteria, &_result))
                             return (result: _result, rvecs: try unsafe Mat.liftArray(_arg_rvecs), tvecs: try unsafe Mat.liftArray(_arg_tvecs))
                           }
@@ -548,7 +548,7 @@ extension CV {
     imageSize: Size,
     flags: CalibrationFlags = .fixIntrinsic,
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 100, epsilon: 1e-6)
-  ) throws(CVError) -> (result: Double, R: Mat, T: Mat, E: Mat, F: Mat) {
+  ) throws(OpenCVError) -> (result: Double, R: Mat, T: Mat, E: Mat, F: Mat) {
     var _out_R = Mat()
     var _out_T = Mat()
     var _out_E = Mat()
@@ -574,25 +574,25 @@ extension CV {
     T: inout Mat,
     E: inout Mat,
     F: inout Mat
-  ) throws(CVError) -> Double {
+  ) throws(OpenCVError) -> Double {
     let _arg_imageSize = try imageSize.c
     let _arg_flags = try flags.c
     let _arg_criteria = try criteria.c
     var _result = Double()
-    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(CVError) in
+    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(OpenCVError) in
       let _arg_objectPoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_objectPoints_items), count: _arg_objectPoints_count)
-      return try imagePoints1.withHandles { _arg_imagePoints1_items, _arg_imagePoints1_count throws(CVError) in
+      return try imagePoints1.withHandles { _arg_imagePoints1_items, _arg_imagePoints1_count throws(OpenCVError) in
         let _arg_imagePoints1 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints1_items), count: _arg_imagePoints1_count)
-        return try imagePoints2.withHandles { _arg_imagePoints2_items, _arg_imagePoints2_count throws(CVError) in
+        return try imagePoints2.withHandles { _arg_imagePoints2_items, _arg_imagePoints2_count throws(OpenCVError) in
           let _arg_imagePoints2 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints2_items), count: _arg_imagePoints2_count)
-          return try cameraMatrix1.withMutableHandle { _arg_cameraMatrix1 throws(CVError) in
-            return try distCoeffs1.withMutableHandle { _arg_distCoeffs1 throws(CVError) in
-              return try cameraMatrix2.withMutableHandle { _arg_cameraMatrix2 throws(CVError) in
-                return try distCoeffs2.withMutableHandle { _arg_distCoeffs2 throws(CVError) in
-                  return try R.withOutputHandle { _arg_R throws(CVError) in
-                    return try T.withOutputHandle { _arg_T throws(CVError) in
-                      return try E.withOutputHandle { _arg_E throws(CVError) in
-                        return try F.withOutputHandle { _arg_F throws(CVError) in
+          return try cameraMatrix1.withMutableHandle { _arg_cameraMatrix1 throws(OpenCVError) in
+            return try distCoeffs1.withMutableHandle { _arg_distCoeffs1 throws(OpenCVError) in
+              return try cameraMatrix2.withMutableHandle { _arg_cameraMatrix2 throws(OpenCVError) in
+                return try distCoeffs2.withMutableHandle { _arg_distCoeffs2 throws(OpenCVError) in
+                  return try R.withOutputHandle { _arg_R throws(OpenCVError) in
+                    return try T.withOutputHandle { _arg_T throws(OpenCVError) in
+                      return try E.withOutputHandle { _arg_E throws(OpenCVError) in
+                        return try F.withOutputHandle { _arg_F throws(OpenCVError) in
                           try unsafe check(lcv_calib_stereoCalibrate_2(_arg_objectPoints, _arg_imagePoints1, _arg_imagePoints2, _arg_cameraMatrix1, _arg_distCoeffs1, _arg_cameraMatrix2, _arg_distCoeffs2, _arg_imageSize, _arg_R, _arg_T, _arg_E, _arg_F, _arg_flags, _arg_criteria, &_result))
                           return _result
                         }
@@ -624,7 +624,7 @@ extension CV {
     T: inout Mat,
     flags: CalibrationFlags = .fixIntrinsic,
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 30, epsilon: 1e-6)
-  ) throws(CVError) -> (result: Double, E: Mat, F: Mat, perViewErrors: Mat) {
+  ) throws(OpenCVError) -> (result: Double, E: Mat, F: Mat, perViewErrors: Mat) {
     var _out_E = Mat()
     var _out_F = Mat()
     var _out_perViewErrors = Mat()
@@ -650,26 +650,26 @@ extension CV {
     into E: inout Mat,
     F: inout Mat,
     perViewErrors: inout Mat
-  ) throws(CVError) -> Double {
+  ) throws(OpenCVError) -> Double {
     let _arg_imageSize = try imageSize.c
     let _arg_flags = try flags.c
     let _arg_criteria = try criteria.c
     var _result = Double()
-    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(CVError) in
+    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(OpenCVError) in
       let _arg_objectPoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_objectPoints_items), count: _arg_objectPoints_count)
-      return try imagePoints1.withHandles { _arg_imagePoints1_items, _arg_imagePoints1_count throws(CVError) in
+      return try imagePoints1.withHandles { _arg_imagePoints1_items, _arg_imagePoints1_count throws(OpenCVError) in
         let _arg_imagePoints1 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints1_items), count: _arg_imagePoints1_count)
-        return try imagePoints2.withHandles { _arg_imagePoints2_items, _arg_imagePoints2_count throws(CVError) in
+        return try imagePoints2.withHandles { _arg_imagePoints2_items, _arg_imagePoints2_count throws(OpenCVError) in
           let _arg_imagePoints2 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints2_items), count: _arg_imagePoints2_count)
-          return try cameraMatrix1.withMutableHandle { _arg_cameraMatrix1 throws(CVError) in
-            return try distCoeffs1.withMutableHandle { _arg_distCoeffs1 throws(CVError) in
-              return try cameraMatrix2.withMutableHandle { _arg_cameraMatrix2 throws(CVError) in
-                return try distCoeffs2.withMutableHandle { _arg_distCoeffs2 throws(CVError) in
-                  return try R.withMutableHandle { _arg_R throws(CVError) in
-                    return try T.withMutableHandle { _arg_T throws(CVError) in
-                      return try E.withOutputHandle { _arg_E throws(CVError) in
-                        return try F.withOutputHandle { _arg_F throws(CVError) in
-                          return try perViewErrors.withOutputHandle { _arg_perViewErrors throws(CVError) in
+          return try cameraMatrix1.withMutableHandle { _arg_cameraMatrix1 throws(OpenCVError) in
+            return try distCoeffs1.withMutableHandle { _arg_distCoeffs1 throws(OpenCVError) in
+              return try cameraMatrix2.withMutableHandle { _arg_cameraMatrix2 throws(OpenCVError) in
+                return try distCoeffs2.withMutableHandle { _arg_distCoeffs2 throws(OpenCVError) in
+                  return try R.withMutableHandle { _arg_R throws(OpenCVError) in
+                    return try T.withMutableHandle { _arg_T throws(OpenCVError) in
+                      return try E.withOutputHandle { _arg_E throws(OpenCVError) in
+                        return try F.withOutputHandle { _arg_F throws(OpenCVError) in
+                          return try perViewErrors.withOutputHandle { _arg_perViewErrors throws(OpenCVError) in
                             try unsafe check(lcv_calib_stereoCalibrate_3(_arg_objectPoints, _arg_imagePoints1, _arg_imagePoints2, _arg_cameraMatrix1, _arg_distCoeffs1, _arg_cameraMatrix2, _arg_distCoeffs2, _arg_imageSize, _arg_R, _arg_T, _arg_E, _arg_F, _arg_perViewErrors, _arg_flags, _arg_criteria, &_result))
                             return _result
                           }
@@ -736,7 +736,7 @@ extension CV {
     T: inout Mat,
     flags: CalibrationFlags = [],
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 100, epsilon: 1e-6)
-  ) throws(CVError) -> (result: Double, E: Mat, F: Mat, rvecs: [Mat], tvecs: [Mat], perViewErrors: Mat) {
+  ) throws(OpenCVError) -> (result: Double, E: Mat, F: Mat, rvecs: [Mat], tvecs: [Mat], perViewErrors: Mat) {
     var _out_E = Mat()
     var _out_F = Mat()
     var _out_perViewErrors = Mat()
@@ -765,7 +765,7 @@ extension CV {
     into E: inout Mat,
     F: inout Mat,
     perViewErrors: inout Mat
-  ) throws(CVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
+  ) throws(OpenCVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
     let _arg_cameraModel1 = try cameraModel1.c
     let _arg_cameraModel2 = try cameraModel2.c
     var _arg_rvecs = unsafe lcv_array()
@@ -773,23 +773,23 @@ extension CV {
     let _arg_flags = try flags.c
     let _arg_criteria = try criteria.c
     var _result = Double()
-    return try objectPoints1.withHandles { _arg_objectPoints1_items, _arg_objectPoints1_count throws(CVError) in
+    return try objectPoints1.withHandles { _arg_objectPoints1_items, _arg_objectPoints1_count throws(OpenCVError) in
       let _arg_objectPoints1 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_objectPoints1_items), count: _arg_objectPoints1_count)
-      return try objectPoints2.withHandles { _arg_objectPoints2_items, _arg_objectPoints2_count throws(CVError) in
+      return try objectPoints2.withHandles { _arg_objectPoints2_items, _arg_objectPoints2_count throws(OpenCVError) in
         let _arg_objectPoints2 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_objectPoints2_items), count: _arg_objectPoints2_count)
-        return try imagePoints1.withHandles { _arg_imagePoints1_items, _arg_imagePoints1_count throws(CVError) in
+        return try imagePoints1.withHandles { _arg_imagePoints1_items, _arg_imagePoints1_count throws(OpenCVError) in
           let _arg_imagePoints1 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints1_items), count: _arg_imagePoints1_count)
-          return try imagePoints2.withHandles { _arg_imagePoints2_items, _arg_imagePoints2_count throws(CVError) in
+          return try imagePoints2.withHandles { _arg_imagePoints2_items, _arg_imagePoints2_count throws(OpenCVError) in
             let _arg_imagePoints2 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints2_items), count: _arg_imagePoints2_count)
-            return try cameraMatrix1.withHandle { _arg_cameraMatrix1 throws(CVError) in
-              return try distCoeffs1.withHandle { _arg_distCoeffs1 throws(CVError) in
-                return try cameraMatrix2.withHandle { _arg_cameraMatrix2 throws(CVError) in
-                  return try distCoeffs2.withHandle { _arg_distCoeffs2 throws(CVError) in
-                    return try R.withMutableHandle { _arg_R throws(CVError) in
-                      return try T.withMutableHandle { _arg_T throws(CVError) in
-                        return try E.withOutputHandle { _arg_E throws(CVError) in
-                          return try F.withOutputHandle { _arg_F throws(CVError) in
-                            return try perViewErrors.withOutputHandle { _arg_perViewErrors throws(CVError) in
+            return try cameraMatrix1.withHandle { _arg_cameraMatrix1 throws(OpenCVError) in
+              return try distCoeffs1.withHandle { _arg_distCoeffs1 throws(OpenCVError) in
+                return try cameraMatrix2.withHandle { _arg_cameraMatrix2 throws(OpenCVError) in
+                  return try distCoeffs2.withHandle { _arg_distCoeffs2 throws(OpenCVError) in
+                    return try R.withMutableHandle { _arg_R throws(OpenCVError) in
+                      return try T.withMutableHandle { _arg_T throws(OpenCVError) in
+                        return try E.withOutputHandle { _arg_E throws(OpenCVError) in
+                          return try F.withOutputHandle { _arg_F throws(OpenCVError) in
+                            return try perViewErrors.withOutputHandle { _arg_perViewErrors throws(OpenCVError) in
                               try unsafe check(lcv_calib_registerCameras(_arg_objectPoints1, _arg_objectPoints2, _arg_imagePoints1, _arg_imagePoints2, _arg_cameraMatrix1, _arg_distCoeffs1, _arg_cameraModel1, _arg_cameraMatrix2, _arg_distCoeffs2, _arg_cameraModel2, _arg_R, _arg_T, _arg_E, _arg_F, &_arg_rvecs, &_arg_tvecs, _arg_perViewErrors, _arg_flags, _arg_criteria, &_result))
                               return (result: _result, rvecs: try unsafe Mat.liftArray(_arg_rvecs), tvecs: try unsafe Mat.liftArray(_arg_tvecs))
                             }
@@ -825,7 +825,7 @@ extension CV {
     T: inout Mat,
     flags: CalibrationFlags = [],
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 100, epsilon: 1e-6)
-  ) throws(CVError) -> (result: Double, E: Mat, F: Mat, perViewErrors: Mat) {
+  ) throws(OpenCVError) -> (result: Double, E: Mat, F: Mat, perViewErrors: Mat) {
     var _out_E = Mat()
     var _out_F = Mat()
     var _out_perViewErrors = Mat()
@@ -853,29 +853,29 @@ extension CV {
     into E: inout Mat,
     F: inout Mat,
     perViewErrors: inout Mat
-  ) throws(CVError) -> Double {
+  ) throws(OpenCVError) -> Double {
     let _arg_cameraModel1 = try cameraModel1.c
     let _arg_cameraModel2 = try cameraModel2.c
     let _arg_flags = try flags.c
     let _arg_criteria = try criteria.c
     var _result = Double()
-    return try objectPoints1.withHandles { _arg_objectPoints1_items, _arg_objectPoints1_count throws(CVError) in
+    return try objectPoints1.withHandles { _arg_objectPoints1_items, _arg_objectPoints1_count throws(OpenCVError) in
       let _arg_objectPoints1 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_objectPoints1_items), count: _arg_objectPoints1_count)
-      return try objectPoints2.withHandles { _arg_objectPoints2_items, _arg_objectPoints2_count throws(CVError) in
+      return try objectPoints2.withHandles { _arg_objectPoints2_items, _arg_objectPoints2_count throws(OpenCVError) in
         let _arg_objectPoints2 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_objectPoints2_items), count: _arg_objectPoints2_count)
-        return try imagePoints1.withHandles { _arg_imagePoints1_items, _arg_imagePoints1_count throws(CVError) in
+        return try imagePoints1.withHandles { _arg_imagePoints1_items, _arg_imagePoints1_count throws(OpenCVError) in
           let _arg_imagePoints1 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints1_items), count: _arg_imagePoints1_count)
-          return try imagePoints2.withHandles { _arg_imagePoints2_items, _arg_imagePoints2_count throws(CVError) in
+          return try imagePoints2.withHandles { _arg_imagePoints2_items, _arg_imagePoints2_count throws(OpenCVError) in
             let _arg_imagePoints2 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints2_items), count: _arg_imagePoints2_count)
-            return try cameraMatrix1.withHandle { _arg_cameraMatrix1 throws(CVError) in
-              return try distCoeffs1.withHandle { _arg_distCoeffs1 throws(CVError) in
-                return try cameraMatrix2.withHandle { _arg_cameraMatrix2 throws(CVError) in
-                  return try distCoeffs2.withHandle { _arg_distCoeffs2 throws(CVError) in
-                    return try R.withMutableHandle { _arg_R throws(CVError) in
-                      return try T.withMutableHandle { _arg_T throws(CVError) in
-                        return try E.withOutputHandle { _arg_E throws(CVError) in
-                          return try F.withOutputHandle { _arg_F throws(CVError) in
-                            return try perViewErrors.withOutputHandle { _arg_perViewErrors throws(CVError) in
+            return try cameraMatrix1.withHandle { _arg_cameraMatrix1 throws(OpenCVError) in
+              return try distCoeffs1.withHandle { _arg_distCoeffs1 throws(OpenCVError) in
+                return try cameraMatrix2.withHandle { _arg_cameraMatrix2 throws(OpenCVError) in
+                  return try distCoeffs2.withHandle { _arg_distCoeffs2 throws(OpenCVError) in
+                    return try R.withMutableHandle { _arg_R throws(OpenCVError) in
+                      return try T.withMutableHandle { _arg_T throws(OpenCVError) in
+                        return try E.withOutputHandle { _arg_E throws(OpenCVError) in
+                          return try F.withOutputHandle { _arg_F throws(OpenCVError) in
+                            return try perViewErrors.withOutputHandle { _arg_perViewErrors throws(OpenCVError) in
                               try unsafe check(lcv_calib_registerCameras_2(_arg_objectPoints1, _arg_objectPoints2, _arg_imagePoints1, _arg_imagePoints2, _arg_cameraMatrix1, _arg_distCoeffs1, _arg_cameraModel1, _arg_cameraMatrix2, _arg_distCoeffs2, _arg_cameraModel2, _arg_R, _arg_T, _arg_E, _arg_F, _arg_perViewErrors, _arg_flags, _arg_criteria, &_result))
                               return _result
                             }

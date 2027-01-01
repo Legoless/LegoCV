@@ -33,7 +33,7 @@ extension CV.detail {
   @safe public final class BundleAdjusterAffine: CV.detail.BundleAdjusterBase {
 
     /// C++: `cv::detail::BundleAdjusterAffine::BundleAdjusterAffine`
-    public convenience init() throws(CVError) {
+    public convenience init() throws(OpenCVError) {
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_stitching_detail_BundleAdjusterAffine_new(&_result))
       unsafe self.init(adopting: _result!)
@@ -55,7 +55,7 @@ extension CV.detail {
   @safe public final class BundleAdjusterAffinePartial: CV.detail.BundleAdjusterBase {
 
     /// C++: `cv::detail::BundleAdjusterAffinePartial::BundleAdjusterAffinePartial`
-    public convenience init() throws(CVError) {
+    public convenience init() throws(OpenCVError) {
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_stitching_detail_BundleAdjusterAffinePartial_new(&_result))
       unsafe self.init(adopting: _result!)
@@ -79,7 +79,7 @@ extension CV.detail {
     static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
     /// C++: `cv::detail::SeamFinder::createDefault`
-    public static func createDefault(_ type: CV.detail.SeamFinder.Kind) throws(CVError) -> CV.detail.SeamFinder {
+    public static func createDefault(_ type: CV.detail.SeamFinder.Kind) throws(OpenCVError) -> CV.detail.SeamFinder {
       let _arg_type = try type.c
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_stitching_detail_SeamFinder_createDefault(_arg_type, &_result))
@@ -119,7 +119,7 @@ extension CV.detail {
   @safe public final class DpSeamFinder: CV.detail.SeamFinder {
 
     /// C++: `cv::detail::DpSeamFinder::DpSeamFinder`
-    public convenience init(costFunc: String) throws(CVError) {
+    public convenience init(costFunc: String) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_costFunc = try unsafe _arena.lower(costFunc)
@@ -129,7 +129,7 @@ extension CV.detail {
     }
 
     /// C++: `cv::detail::DpSeamFinder::setCostFunction`
-    public func setCostFunction(_ val: String) throws(CVError) {
+    public func setCostFunction(_ val: String) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -159,7 +159,7 @@ extension CV.detail {
       cost_type: String,
       terminal_cost: Float = 10000.0,
       bad_region_penalty: Float = 1000.0
-    ) throws(CVError) {
+    ) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_cost_type = try unsafe _arena.lower(cost_type)
@@ -184,7 +184,7 @@ extension CV.detail {
     static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
     /// C++: `cv::detail::Timelapser::createDefault`
-    public static func createDefault(_ type: CV.detail.Timelapser.Kind) throws(CVError) -> CV.detail.Timelapser {
+    public static func createDefault(_ type: CV.detail.Timelapser.Kind) throws(OpenCVError) -> CV.detail.Timelapser {
       let _arg_type = try type.c
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_stitching_detail_Timelapser_createDefault(_arg_type, &_result))
@@ -192,7 +192,7 @@ extension CV.detail {
     }
 
     /// C++: `cv::detail::Timelapser::initialize`
-    public func initialize(_ corners: [Point], sizes: [Size]) throws(CVError) {
+    public func initialize(_ corners: [Point], sizes: [Size]) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -202,13 +202,13 @@ extension CV.detail {
     }
 
     /// C++: `cv::detail::Timelapser::process`
-    public func process(_ img: Mat, mask: Mat, tl: Point) throws(CVError) {
+    public func process(_ img: Mat, mask: Mat, tl: Point) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_tl = try tl.c
-      try img.withArgumentHandle("detail.Timelapser.process", keeping: .no) { _arg_img throws(CVError) in
-        try mask.withArgumentHandle("detail.Timelapser.process", keeping: .no) { _arg_mask throws(CVError) in
+      try img.withArgumentHandle("detail.Timelapser.process", keeping: .no) { _arg_img throws(OpenCVError) in
+        try mask.withArgumentHandle("detail.Timelapser.process", keeping: .no) { _arg_mask throws(OpenCVError) in
           try unsafe check(lcv_stitching_detail_Timelapser_process(_instance, _arg_img, _arg_mask, _arg_tl))
         }
       }
@@ -247,7 +247,7 @@ extension CV.detail {
   @safe public final class SphericalProjector: CV.detail.ProjectorBase {
 
     /// C++: `cv::detail::SphericalProjector::mapForward`
-    public func mapForward(_ x: Float, y: Float) throws(CVError) -> (u: Float, v: Float) {
+    public func mapForward(_ x: Float, y: Float) throws(OpenCVError) -> (u: Float, v: Float) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -258,7 +258,7 @@ extension CV.detail {
     }
 
     /// C++: `cv::detail::SphericalProjector::mapBackward`
-    public func mapBackward(_ u: Float, v: Float) throws(CVError) -> (x: Float, y: Float) {
+    public func mapBackward(_ u: Float, v: Float) throws(OpenCVError) -> (x: Float, y: Float) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -283,7 +283,7 @@ extension CV.detail {
   static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
   /// C++: `cv::PyRotationWarper::PyRotationWarper`
-  public convenience init(type: String, scale: Float) throws(CVError) {
+  public convenience init(type: String, scale: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_type = try unsafe _arena.lower(type)
@@ -293,7 +293,7 @@ extension CV.detail {
   }
 
   /// C++: `cv::PyRotationWarper::PyRotationWarper`
-  public convenience init() throws(CVError) {
+  public convenience init() throws(OpenCVError) {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_stitching_PyRotationWarper_new_2(&_result))
     unsafe self.init(adopting: _result!)
@@ -308,14 +308,14 @@ extension CV.detail {
   ///   - K: Camera intrinsic parameters
   ///   - R: Camera rotation matrix
   /// - Returns: Projected point
-  public func warpPoint(_ pt: Point2f, K: Mat, R: Mat) throws(CVError) -> Point2f {
+  public func warpPoint(_ pt: Point2f, K: Mat, R: Mat) throws(OpenCVError) -> Point2f {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_pt = try pt.c
     var _result = lcv_core_Point2f()
-    return try K.withArgumentHandle("PyRotationWarper.warpPoint", keeping: .no) { _arg_K throws(CVError) in
-      return try R.withArgumentHandle("PyRotationWarper.warpPoint", keeping: .no) { _arg_R throws(CVError) in
+    return try K.withArgumentHandle("PyRotationWarper.warpPoint", keeping: .no) { _arg_K throws(OpenCVError) in
+      return try R.withArgumentHandle("PyRotationWarper.warpPoint", keeping: .no) { _arg_R throws(OpenCVError) in
         try unsafe check(lcv_stitching_PyRotationWarper_warpPoint(_instance, _arg_pt, _arg_K, _arg_R, &_result))
         return Point2f.lift(_result)
       }
@@ -331,14 +331,14 @@ extension CV.detail {
   ///   - K: Camera intrinsic parameters
   ///   - R: Camera rotation matrix
   /// - Returns: Backward-projected point
-  public func warpPointBackward(_ pt: Point2f, K: Mat, R: Mat) throws(CVError) -> Point2f {
+  public func warpPointBackward(_ pt: Point2f, K: Mat, R: Mat) throws(OpenCVError) -> Point2f {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_pt = try pt.c
     var _result = lcv_core_Point2f()
-    return try K.withArgumentHandle("PyRotationWarper.warpPointBackward", keeping: .no) { _arg_K throws(CVError) in
-      return try R.withArgumentHandle("PyRotationWarper.warpPointBackward", keeping: .no) { _arg_R throws(CVError) in
+    return try K.withArgumentHandle("PyRotationWarper.warpPointBackward", keeping: .no) { _arg_K throws(OpenCVError) in
+      return try R.withArgumentHandle("PyRotationWarper.warpPointBackward", keeping: .no) { _arg_R throws(OpenCVError) in
         try unsafe check(lcv_stitching_PyRotationWarper_warpPointBackward(_instance, _arg_pt, _arg_K, _arg_R, &_result))
         return Point2f.lift(_result)
       }
@@ -354,7 +354,11 @@ extension CV.detail {
   ///   - K: Camera intrinsic parameters
   ///   - R: Camera rotation matrix
   /// - Returns: `result`: Projected image minimum bounding box. `xmap`: Projection map for the x axis. `ymap`: Projection map for the y axis.
-  public func buildMaps(_ src_size: Size, K: Mat, R: Mat) throws(CVError) -> (result: Rect, xmap: Mat, ymap: Mat) {
+  public func buildMaps(
+    _ src_size: Size,
+    K: Mat,
+    R: Mat
+  ) throws(OpenCVError) -> (result: Rect, xmap: Mat, ymap: Mat) {
     var _out_xmap = Mat()
     var _out_ymap = Mat()
     let _other = try self.buildMaps(src_size, K: K, R: R, into: &_out_xmap, ymap: &_out_ymap)
@@ -370,16 +374,16 @@ extension CV.detail {
     R: Mat,
     into xmap: inout Mat,
     ymap: inout Mat
-  ) throws(CVError) -> Rect {
+  ) throws(OpenCVError) -> Rect {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_src_size = try src_size.c
     var _result = lcv_core_Rect()
-    return try K.withArgumentHandle("PyRotationWarper.buildMaps", keeping: .no) { _arg_K throws(CVError) in
-      return try R.withArgumentHandle("PyRotationWarper.buildMaps", keeping: .no) { _arg_R throws(CVError) in
-        return try xmap.withOutputHandle { _arg_xmap throws(CVError) in
-          return try ymap.withOutputHandle { _arg_ymap throws(CVError) in
+    return try K.withArgumentHandle("PyRotationWarper.buildMaps", keeping: .no) { _arg_K throws(OpenCVError) in
+      return try R.withArgumentHandle("PyRotationWarper.buildMaps", keeping: .no) { _arg_R throws(OpenCVError) in
+        return try xmap.withOutputHandle { _arg_xmap throws(OpenCVError) in
+          return try ymap.withOutputHandle { _arg_ymap throws(OpenCVError) in
             try unsafe check(lcv_stitching_PyRotationWarper_buildMaps(_instance, _arg_src_size, _arg_K, _arg_R, _arg_xmap, _arg_ymap, &_result))
             return Rect.lift(_result)
           }
@@ -405,7 +409,7 @@ extension CV.detail {
     R: Mat,
     interp_mode: Int,
     border_mode: Int
-  ) throws(CVError) -> (result: Point, dst: Mat) {
+  ) throws(OpenCVError) -> (result: Point, dst: Mat) {
     var _out_dst = Mat()
     let _other = try self.warp(src, K: K, R: R, interp_mode: interp_mode, border_mode: border_mode, into: &_out_dst)
     return (result: _other, dst: _out_dst)
@@ -421,17 +425,17 @@ extension CV.detail {
     interp_mode: Int,
     border_mode: Int,
     into dst: inout Mat
-  ) throws(CVError) -> Point {
+  ) throws(OpenCVError) -> Point {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_interp_mode = try interp_mode.c
     let _arg_border_mode = try border_mode.c
     var _result = lcv_core_Point()
-    return try src.withArgumentHandle("PyRotationWarper.warp", keeping: .no) { _arg_src throws(CVError) in
-      return try K.withArgumentHandle("PyRotationWarper.warp", keeping: .no) { _arg_K throws(CVError) in
-        return try R.withArgumentHandle("PyRotationWarper.warp", keeping: .no) { _arg_R throws(CVError) in
-          return try dst.withOutputHandle { _arg_dst throws(CVError) in
+    return try src.withArgumentHandle("PyRotationWarper.warp", keeping: .no) { _arg_src throws(OpenCVError) in
+      return try K.withArgumentHandle("PyRotationWarper.warp", keeping: .no) { _arg_K throws(OpenCVError) in
+        return try R.withArgumentHandle("PyRotationWarper.warp", keeping: .no) { _arg_R throws(OpenCVError) in
+          return try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_stitching_PyRotationWarper_warp(_instance, _arg_src, _arg_K, _arg_R, _arg_interp_mode, _arg_border_mode, _arg_dst, &_result))
             return Point.lift(_result)
           }
@@ -459,7 +463,7 @@ extension CV.detail {
     interp_mode: Int,
     border_mode: Int,
     dst_size: Size
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try self.warpBackward(src, K: K, R: R, interp_mode: interp_mode, border_mode: border_mode, dst_size: dst_size, into: &_out_dst)
     return _out_dst
@@ -476,17 +480,17 @@ extension CV.detail {
     border_mode: Int,
     dst_size: Size,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_interp_mode = try interp_mode.c
     let _arg_border_mode = try border_mode.c
     let _arg_dst_size = try dst_size.c
-    try src.withArgumentHandle("PyRotationWarper.warpBackward", keeping: .no) { _arg_src throws(CVError) in
-      try K.withArgumentHandle("PyRotationWarper.warpBackward", keeping: .no) { _arg_K throws(CVError) in
-        try R.withArgumentHandle("PyRotationWarper.warpBackward", keeping: .no) { _arg_R throws(CVError) in
-          try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withArgumentHandle("PyRotationWarper.warpBackward", keeping: .no) { _arg_src throws(OpenCVError) in
+      try K.withArgumentHandle("PyRotationWarper.warpBackward", keeping: .no) { _arg_K throws(OpenCVError) in
+        try R.withArgumentHandle("PyRotationWarper.warpBackward", keeping: .no) { _arg_R throws(OpenCVError) in
+          try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_stitching_PyRotationWarper_warpBackward(_instance, _arg_src, _arg_K, _arg_R, _arg_interp_mode, _arg_border_mode, _arg_dst_size, _arg_dst))
           }
         }
@@ -501,14 +505,14 @@ extension CV.detail {
   ///   - K: Camera intrinsic parameters
   ///   - R: Camera rotation matrix
   /// - Returns: Projected image minimum bounding box
-  public func warpRoi(_ src_size: Size, K: Mat, R: Mat) throws(CVError) -> Rect {
+  public func warpRoi(_ src_size: Size, K: Mat, R: Mat) throws(OpenCVError) -> Rect {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_src_size = try src_size.c
     var _result = lcv_core_Rect()
-    return try K.withArgumentHandle("PyRotationWarper.warpRoi", keeping: .no) { _arg_K throws(CVError) in
-      return try R.withArgumentHandle("PyRotationWarper.warpRoi", keeping: .no) { _arg_R throws(CVError) in
+    return try K.withArgumentHandle("PyRotationWarper.warpRoi", keeping: .no) { _arg_K throws(OpenCVError) in
+      return try R.withArgumentHandle("PyRotationWarper.warpRoi", keeping: .no) { _arg_R throws(OpenCVError) in
         try unsafe check(lcv_stitching_PyRotationWarper_warpRoi(_instance, _arg_src_size, _arg_K, _arg_R, &_result))
         return Rect.lift(_result)
       }
@@ -516,7 +520,7 @@ extension CV.detail {
   }
 
   /// C++: `cv::PyRotationWarper::getScale`
-  public func getScale() throws(CVError) -> Float {
+  public func getScale() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -526,7 +530,7 @@ extension CV.detail {
   }
 
   /// C++: `cv::PyRotationWarper::setScale`
-  public func setScale(_ arg1: Float) throws(CVError) {
+  public func setScale(_ arg1: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -582,7 +586,7 @@ extension CV.detail {
   /// - Parameters:
   ///   - mode: Scenario for stitcher operation. This is usually determined by source of images to stitch and their transformation. Default parameters will be chosen for operation in given scenario.
   /// - Returns: Stitcher class instance.
-  public static func create(mode: Stitcher.Mode = .panorama) throws(CVError) -> Stitcher {
+  public static func create(mode: Stitcher.Mode = .panorama) throws(OpenCVError) -> Stitcher {
     let _arg_mode = try mode.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_stitching_Stitcher_create(_arg_mode, &_result))
@@ -590,7 +594,7 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::registrationResol`
-  public func registrationResol() throws(CVError) -> Double {
+  public func registrationResol() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -600,7 +604,7 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::setRegistrationResol`
-  public func setRegistrationResol(_ resol_mpx: Double) throws(CVError) {
+  public func setRegistrationResol(_ resol_mpx: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -608,7 +612,7 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::seamEstimationResol`
-  public func seamEstimationResol() throws(CVError) -> Double {
+  public func seamEstimationResol() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -618,7 +622,7 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::setSeamEstimationResol`
-  public func setSeamEstimationResol(_ resol_mpx: Double) throws(CVError) {
+  public func setSeamEstimationResol(_ resol_mpx: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -626,7 +630,7 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::compositingResol`
-  public func compositingResol() throws(CVError) -> Double {
+  public func compositingResol() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -636,7 +640,7 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::setCompositingResol`
-  public func setCompositingResol(_ resol_mpx: Double) throws(CVError) {
+  public func setCompositingResol(_ resol_mpx: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -644,7 +648,7 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::panoConfidenceThresh`
-  public func panoConfidenceThresh() throws(CVError) -> Double {
+  public func panoConfidenceThresh() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -654,7 +658,7 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::setPanoConfidenceThresh`
-  public func setPanoConfidenceThresh(_ conf_thresh: Double) throws(CVError) {
+  public func setPanoConfidenceThresh(_ conf_thresh: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -662,7 +666,7 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::waveCorrection`
-  public func waveCorrection() throws(CVError) -> Bool {
+  public func waveCorrection() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -672,7 +676,7 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::setWaveCorrection`
-  public func setWaveCorrection(_ flag: Bool) throws(CVError) {
+  public func setWaveCorrection(_ flag: Bool) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -680,7 +684,7 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::interpolationFlags`
-  public func interpolationFlags() throws(CVError) -> InterpolationFlags {
+  public func interpolationFlags() throws(OpenCVError) -> InterpolationFlags {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -690,7 +694,7 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::setInterpolationFlags`
-  public func setInterpolationFlags(_ interp_flags: InterpolationFlags) throws(CVError) {
+  public func setInterpolationFlags(_ interp_flags: InterpolationFlags) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -709,14 +713,14 @@ extension CV.detail {
   ///   - images: Input images.
   ///   - masks: Masks for each input image specifying where to look for keypoints (optional).
   /// - Returns: Status code.
-  public func estimateTransform(_ images: [Mat], masks: [Mat] = []) throws(CVError) -> Stitcher.Status {
+  public func estimateTransform(_ images: [Mat], masks: [Mat] = []) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
-    return try images.withArgumentHandles("Stitcher.estimateTransform", keeping: .writing) { _arg_images_items, _arg_images_count throws(CVError) in
+    return try images.withArgumentHandles("Stitcher.estimateTransform", keeping: .writing) { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      return try masks.withArgumentHandles("Stitcher.estimateTransform", keeping: .writing) { _arg_masks_items, _arg_masks_count throws(CVError) in
+      return try masks.withArgumentHandles("Stitcher.estimateTransform", keeping: .writing) { _arg_masks_items, _arg_masks_count throws(OpenCVError) in
         let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
         try unsafe check(lcv_stitching_Stitcher_estimateTransform(_instance, _arg_images, _arg_masks, &_result))
         return Stitcher.Status(rawValue: Int(_result))
@@ -725,7 +729,7 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::composePanorama`
-  public func composePanorama() throws(CVError) -> (result: Stitcher.Status, pano: Mat) {
+  public func composePanorama() throws(OpenCVError) -> (result: Stitcher.Status, pano: Mat) {
     var _out_pano = Mat()
     let _other = try self.composePanorama(into: &_out_pano)
     return (result: _other, pano: _out_pano)
@@ -733,12 +737,12 @@ extension CV.detail {
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Stitcher::composePanorama`
-  public func composePanorama(into pano: inout Mat) throws(CVError) -> Stitcher.Status {
+  public func composePanorama(into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
-    return try pano.withOutputHandle { _arg_pano throws(CVError) in
+    return try pano.withOutputHandle { _arg_pano throws(OpenCVError) in
       try unsafe check(lcv_stitching_Stitcher_composePanorama(_instance, _arg_pano, &_result))
       return Stitcher.Status(rawValue: Int(_result))
     }
@@ -756,7 +760,7 @@ extension CV.detail {
   /// - Parameters:
   ///   - images: Input images.
   /// - Returns: `result`: Status code. `pano`: Final pano.
-  public func composePanorama(_ images: [Mat]) throws(CVError) -> (result: Stitcher.Status, pano: Mat) {
+  public func composePanorama(_ images: [Mat]) throws(OpenCVError) -> (result: Stitcher.Status, pano: Mat) {
     var _out_pano = Mat()
     let _other = try self.composePanorama(images, into: &_out_pano)
     return (result: _other, pano: _out_pano)
@@ -767,14 +771,14 @@ extension CV.detail {
   ///   before.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Stitcher::composePanorama`
-  public func composePanorama(_ images: [Mat], into pano: inout Mat) throws(CVError) -> Stitcher.Status {
+  public func composePanorama(_ images: [Mat], into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
-    return try images.withArgumentHandles("Stitcher.composePanorama", keeping: .writing) { _arg_images_items, _arg_images_count throws(CVError) in
+    return try images.withArgumentHandles("Stitcher.composePanorama", keeping: .writing) { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      return try pano.withOutputHandle { _arg_pano throws(CVError) in
+      return try pano.withOutputHandle { _arg_pano throws(OpenCVError) in
         try unsafe check(lcv_stitching_Stitcher_composePanorama_2(_instance, _arg_images, _arg_pano, &_result))
         return Stitcher.Status(rawValue: Int(_result))
       }
@@ -782,7 +786,7 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::stitch`
-  public func stitch(_ images: [Mat]) throws(CVError) -> (result: Stitcher.Status, pano: Mat) {
+  public func stitch(_ images: [Mat]) throws(OpenCVError) -> (result: Stitcher.Status, pano: Mat) {
     var _out_pano = Mat()
     let _other = try self.stitch(images, into: &_out_pano)
     return (result: _other, pano: _out_pano)
@@ -790,14 +794,14 @@ extension CV.detail {
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Stitcher::stitch`
-  public func stitch(_ images: [Mat], into pano: inout Mat) throws(CVError) -> Stitcher.Status {
+  public func stitch(_ images: [Mat], into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
-    return try images.withArgumentHandles("Stitcher.stitch", keeping: .writing) { _arg_images_items, _arg_images_count throws(CVError) in
+    return try images.withArgumentHandles("Stitcher.stitch", keeping: .writing) { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      return try pano.withOutputHandle { _arg_pano throws(CVError) in
+      return try pano.withOutputHandle { _arg_pano throws(OpenCVError) in
         try unsafe check(lcv_stitching_Stitcher_stitch(_instance, _arg_images, _arg_pano, &_result))
         return Stitcher.Status(rawValue: Int(_result))
       }
@@ -812,7 +816,7 @@ extension CV.detail {
   ///   - images: Input images.
   ///   - masks: Masks for each input image specifying where to look for keypoints (optional).
   /// - Returns: `result`: Status code. `pano`: Final pano.
-  public func stitch(_ images: [Mat], masks: [Mat]) throws(CVError) -> (result: Stitcher.Status, pano: Mat) {
+  public func stitch(_ images: [Mat], masks: [Mat]) throws(OpenCVError) -> (result: Stitcher.Status, pano: Mat) {
     var _out_pano = Mat()
     let _other = try self.stitch(images, masks: masks, into: &_out_pano)
     return (result: _other, pano: _out_pano)
@@ -821,16 +825,16 @@ extension CV.detail {
   /// These functions try to stitch the given images.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Stitcher::stitch`
-  public func stitch(_ images: [Mat], masks: [Mat], into pano: inout Mat) throws(CVError) -> Stitcher.Status {
+  public func stitch(_ images: [Mat], masks: [Mat], into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
-    return try images.withArgumentHandles("Stitcher.stitch", keeping: .writing) { _arg_images_items, _arg_images_count throws(CVError) in
+    return try images.withArgumentHandles("Stitcher.stitch", keeping: .writing) { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      return try masks.withArgumentHandles("Stitcher.stitch", keeping: .writing) { _arg_masks_items, _arg_masks_count throws(CVError) in
+      return try masks.withArgumentHandles("Stitcher.stitch", keeping: .writing) { _arg_masks_items, _arg_masks_count throws(OpenCVError) in
         let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
-        return try pano.withOutputHandle { _arg_pano throws(CVError) in
+        return try pano.withOutputHandle { _arg_pano throws(OpenCVError) in
           try unsafe check(lcv_stitching_Stitcher_stitch_2(_instance, _arg_images, _arg_masks, _arg_pano, &_result))
           return Stitcher.Status(rawValue: Int(_result))
         }
@@ -841,7 +845,7 @@ extension CV.detail {
   /// Returns indices of input images used in panorama stitching
   ///
   /// C++: `cv::Stitcher::component`
-  public func component() throws(CVError) -> [Int] {
+  public func component() throws(OpenCVError) -> [Int] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -853,7 +857,7 @@ extension CV.detail {
   /// Returns estimated camera parameters for all stitched images
   ///
   /// C++: `cv::Stitcher::cameras`
-  public func cameras() throws(CVError) -> [CV.detail.CameraParams] {
+  public func cameras() throws(OpenCVError) -> [CV.detail.CameraParams] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -863,7 +867,7 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::workScale`
-  public func workScale() throws(CVError) -> Double {
+  public func workScale() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)

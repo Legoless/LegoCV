@@ -28,7 +28,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - network: Net object
-    public convenience init(network: CV.dnn.Net) throws(CVError) {
+    public convenience init(network: CV.dnn.Net) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_network = unsafe network.lower(&_arena)
@@ -45,7 +45,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - model: Binary file contains trained weights.
     ///   - config: Text file contains network configuration.
-    public convenience init(model: String, config: String = "") throws(CVError) {
+    public convenience init(model: String, config: String = "") throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_model = try unsafe _arena.lower(model)
@@ -62,7 +62,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - confThreshold: A threshold used to filter boxes by confidences
     @discardableResult
-    public func setConfidenceThreshold(_ confThreshold: Float) throws(CVError) -> Self {
+    public func setConfidenceThreshold(_ confThreshold: Float) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -73,7 +73,7 @@ extension CV.dnn {
     /// Get the detection confidence threshold
     ///
     /// C++: `cv::dnn::TextDetectionModel_EAST::getConfidenceThreshold`
-    public func getConfidenceThreshold() throws(CVError) -> Float {
+    public func getConfidenceThreshold() throws(OpenCVError) -> Float {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -89,7 +89,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - nmsThreshold: A threshold used in non maximum suppression
     @discardableResult
-    public func setNMSThreshold(_ nmsThreshold: Float) throws(CVError) -> Self {
+    public func setNMSThreshold(_ nmsThreshold: Float) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -100,7 +100,7 @@ extension CV.dnn {
     /// Get the detection confidence threshold
     ///
     /// C++: `cv::dnn::TextDetectionModel_EAST::getNMSThreshold`
-    public func getNMSThreshold() throws(CVError) -> Float {
+    public func getNMSThreshold() throws(OpenCVError) -> Float {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -134,7 +134,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - network: Net object.
-    public convenience init(network: CV.dnn.Net) throws(CVError) {
+    public convenience init(network: CV.dnn.Net) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_network = unsafe network.lower(&_arena)
@@ -151,7 +151,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - model: Binary file contains trained weights.
     ///   - config: Text file contains network configuration.
-    public convenience init(model: String, config: String = "") throws(CVError) {
+    public convenience init(model: String, config: String = "") throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_model = try unsafe _arena.lower(model)
@@ -163,7 +163,7 @@ extension CV.dnn {
 
     /// C++: `cv::dnn::TextDetectionModel_DB::setBinaryThreshold`
     @discardableResult
-    public func setBinaryThreshold(_ binaryThreshold: Float) throws(CVError) -> Self {
+    public func setBinaryThreshold(_ binaryThreshold: Float) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -172,7 +172,7 @@ extension CV.dnn {
     }
 
     /// C++: `cv::dnn::TextDetectionModel_DB::getBinaryThreshold`
-    public func getBinaryThreshold() throws(CVError) -> Float {
+    public func getBinaryThreshold() throws(OpenCVError) -> Float {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -183,7 +183,7 @@ extension CV.dnn {
 
     /// C++: `cv::dnn::TextDetectionModel_DB::setPolygonThreshold`
     @discardableResult
-    public func setPolygonThreshold(_ polygonThreshold: Float) throws(CVError) -> Self {
+    public func setPolygonThreshold(_ polygonThreshold: Float) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -192,7 +192,7 @@ extension CV.dnn {
     }
 
     /// C++: `cv::dnn::TextDetectionModel_DB::getPolygonThreshold`
-    public func getPolygonThreshold() throws(CVError) -> Float {
+    public func getPolygonThreshold() throws(OpenCVError) -> Float {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -203,7 +203,7 @@ extension CV.dnn {
 
     /// C++: `cv::dnn::TextDetectionModel_DB::setUnclipRatio`
     @discardableResult
-    public func setUnclipRatio(_ unclipRatio: Double) throws(CVError) -> Self {
+    public func setUnclipRatio(_ unclipRatio: Double) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -212,7 +212,7 @@ extension CV.dnn {
     }
 
     /// C++: `cv::dnn::TextDetectionModel_DB::getUnclipRatio`
-    public func getUnclipRatio() throws(CVError) -> Double {
+    public func getUnclipRatio() throws(OpenCVError) -> Double {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -223,7 +223,7 @@ extension CV.dnn {
 
     /// C++: `cv::dnn::TextDetectionModel_DB::setMaxCandidates`
     @discardableResult
-    public func setMaxCandidates(_ maxCandidates: Int) throws(CVError) -> Self {
+    public func setMaxCandidates(_ maxCandidates: Int) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -233,7 +233,7 @@ extension CV.dnn {
     }
 
     /// C++: `cv::dnn::TextDetectionModel_DB::getMaxCandidates`
-    public func getMaxCandidates() throws(CVError) -> Int {
+    public func getMaxCandidates() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -283,7 +283,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - model_config: Model directory, or the path to its config.json.
     /// - Returns: A Tokenizer ready for use. Throws cv::Exception if files are missing or `method` is unsupported.
-    public static func load(_ model_config: String) throws(CVError) -> CV.dnn.Tokenizer {
+    public static func load(_ model_config: String) throws(OpenCVError) -> CV.dnn.Tokenizer {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_model_config = try unsafe _arena.lower(model_config)
@@ -303,7 +303,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - text: UTF-8 input string.
     /// - Returns: Vector of token ids (32-bit ids narrowed to int for convenience).
-    public func encode(_ text: String) throws(CVError) -> [Int] {
+    public func encode(_ text: String) throws(OpenCVError) -> [Int] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -330,7 +330,7 @@ extension CV.dnn {
     /// - Parameters:
     ///   - textChunks: UTF-8 input chunks; must not be empty.
     /// - Returns: Vector of token ids. Throws cv::Exception if `textChunks` is empty, or if it holds more than one chunk and the loaded tokenizer has no pair template.
-    public func encode(_ textChunks: [String]) throws(CVError) -> [Int] {
+    public func encode(_ textChunks: [String]) throws(OpenCVError) -> [Int] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -341,7 +341,7 @@ extension CV.dnn {
     }
 
     /// C++: `cv::dnn::Tokenizer::decode`
-    public func decode(_ tokens: [Int]) throws(CVError) -> String {
+    public func decode(_ tokens: [Int]) throws(OpenCVError) -> String {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
