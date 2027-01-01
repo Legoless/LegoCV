@@ -22,6 +22,7 @@
 lcv_status lcv_objdetect_find4QuadCornerSubpix(const lcv_mat *arg_img, lcv_mat *arg_corners, lcv_core_Size arg_region_size, bool *result) noexcept {
   return lcv::guard([&] {
     auto packed_img = lcv::packShortRows(arg_img);
+    lcv::packMutable(arg_corners);
     auto value_region_size = lcv::in<cv::Size>(arg_region_size);
     auto returned = cv::find4QuadCornerSubpix(lcv::mat(arg_img), arg_corners->m, value_region_size);
     auto out_result = returned;

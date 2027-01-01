@@ -101,6 +101,14 @@ void board(Fixtures &f) {
   a.convertTo(integer, CV_32S);
   aruco::drawDetectedMarkers(image, std::vector<Mat>{integer});
   f.write("Generated/layout/markerCorners", image);
+
+  Mat squares(48, 48, CV_8U);
+  for (int i = 0; i < 48 * 48; ++i)
+    squares.data[i] = (i / (48 * 8) + i % 48 / 8) % 2 ? 255 : 0;
+  Mat guesses = Mat_<Point2f>({2, 1}, {{15, 16}, {32, 31}});
+  const bool found = find4QuadCornerSubpix(squares, guesses, {4, 4});
+  numbers(f, "layout/refined", {double(found)});
+  f.write("Generated/layout/guesses", guesses);
 }
 
 void codes(Fixtures &f) {

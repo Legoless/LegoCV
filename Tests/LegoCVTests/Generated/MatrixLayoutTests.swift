@@ -125,4 +125,16 @@ extension PaddedInputTests {
     try expectNumbers([Double(text.result.utf8.count), Double(text.straightCode.elementCount), typed.result ? 1 : 0,
                        Double(typed.decodedInfo.count), Double(typed.decodedType.count)], "layout/barcodeTypes")
   }
+
+  @Test func refinedQuadCorners() throws {
+    let pixels = (0..<(48 * 48)).map { i -> UInt8 in
+      let row = i / 48, col = i % 48
+      return (row / 8 + col / 8) % 2 == 0 ? 0 : 255
+    }
+    let image = try Mat(rows: 48, cols: 48, elements: pixels)
+    var guesses = try padded(Mat(rows: 2, cols: 1, channels: 2, elements: [Float(15), 16, 32, 31]))
+    let found = try CV.find4QuadCornerSubpix(image, corners: &guesses, regionSize: Size(width: 4, height: 4))
+    try expectNumbers([found ? 1 : 0], "layout/refined")
+    try expect(guesses, matches: "Generated/layout/guesses")
+  }
 }

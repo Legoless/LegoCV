@@ -51,6 +51,8 @@
     "cv.aruco.CharucoDetector.setCharucoParameters": ["charucoParameters"],
     "cv.mcc.CCheckerDetector.draw": ["checkers"]
   },
+  "// mat_layouts": "Corner refinement checks and updates a packed Point2f vector.",
+  "mat_layouts": {"cv.find4QuadCornerSubpix": {"corners": "contiguous"}},
   "mat_inputs": {
     "cv.FaceDetectorYN.detect(Mat image, Mat faces)": {"image": "borrow"},
     "cv.FaceRecognizerSF.alignCrop(Mat src_img, Mat face_box, Mat aligned_img)": {"face_box": "borrow", "src_img": "borrow"},
