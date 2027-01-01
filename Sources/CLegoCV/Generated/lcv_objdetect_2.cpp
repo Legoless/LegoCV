@@ -459,7 +459,7 @@ lcv_status lcv_objdetect_mcc_CCheckerDetector_getBestColorChecker(lcv_core_Algor
   return lcv::guard([&] {
     auto returned = lcv::ref<cv::mcc::CCheckerDetector>(instance).getBestColorChecker();
     lcv::Results results;
-    auto out_result = lcv::out<cv::Ptr<cv::mcc::CChecker>>(results, returned);
+    auto out_result = returned ? lcv::out<cv::Ptr<cv::mcc::CChecker>>(results, returned) : nullptr;
     results.commit();
     *result = out_result;
   });
@@ -514,6 +514,8 @@ lcv_status lcv_objdetect_mcc_CCheckerDetector_getRefColors(lcv_core_Algorithm *i
 lcv_status lcv_objdetect_mcc_CCheckerDetector_setDetectionParams(lcv_core_Algorithm *instance, lcv_objdetect_mcc_DetectorParametersMCC arg_params) noexcept {
   return lcv::guard([&] {
     auto value_params = lcv::in<cv::mcc::DetectorParametersMCC>(arg_params);
+    CV_Assert(value_params.adaptiveThreshWinSizeStep > 0);
+    CV_Assert(value_params.adaptiveThreshWinSizeMin > 1 && value_params.adaptiveThreshWinSizeMin <= value_params.adaptiveThreshWinSizeMax);
     lcv::ref<cv::mcc::CCheckerDetector>(instance).setDetectionParams(value_params);
   });
 }

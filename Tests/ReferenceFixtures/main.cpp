@@ -103,6 +103,7 @@ int main(int argc, char **argv) {
     generated::faces(f);
     generated::qrCodes(f);
     generated::barcodes(f);
+    generated::colorCheckers(f);
   } catch (const std::exception &e) {
     std::fprintf(stderr, "%s\n", e.what());
     return 1;

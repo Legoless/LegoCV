@@ -1,9 +1,16 @@
 {
+  "returns": {
+    "cv.mcc.CCheckerDetector.getBestColorChecker": "Ptr_mcc_CChecker?"
+  },
   "variants": {
     "cv.aruco.Board.Board": [{}, {"objPoints": "vector_vector_Point3f", "ids": "vector_int"}],
     "cv.aruco.Board.matchImagePoints": [{}, {"detectedCorners": "Mat"}]
   },
   "checks": {
+    "cv.mcc.CCheckerDetector.setDetectionParams": [
+      "value_params.adaptiveThreshWinSizeStep > 0",
+      "value_params.adaptiveThreshWinSizeMin > 1 && value_params.adaptiveThreshWinSizeMin <= value_params.adaptiveThreshWinSizeMax"
+    ],
     "cv.QRCodeEncoder.create": [
       "value_parameters.version >= 0 && value_parameters.version <= 40",
       "unsigned(value_parameters.correction_level) <= unsigned(cv::QRCodeEncoder::CORRECT_LEVEL_H)"

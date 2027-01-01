@@ -109,3 +109,12 @@ class FeatureTests(unittest.TestCase):
         make = next(c for c in self.api.calls["objdetect"] if c.source.name == "cv.QRCodeEncoder.create")
         self.assertIn("value_parameters.version <= 40", " ".join(make.checks))
         self.assertIn("value_parameters.correction_level", " ".join(make.checks))
+
+    def test_no_color_checker_is_an_optional_result(self):
+        best = next(c for c in self.api.calls["objdetect"] if c.source.name == "cv.mcc.CCheckerDetector.getBestColorChecker")
+        self.assertIn("-> CV.mcc.CChecker?", swift.functions(best))
+        self.assertIn(": nullptr", cpp.function(best))
+
+    def test_color_checker_binarization_needs_a_positive_step(self):
+        setter = next(c for c in self.api.calls["objdetect"] if c.source.name == "cv.mcc.CCheckerDetector.setDetectionParams")
+        self.assertIn("value_params.adaptiveThreshWinSizeStep > 0", setter.checks)

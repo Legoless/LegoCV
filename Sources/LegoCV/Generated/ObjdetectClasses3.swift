@@ -564,13 +564,13 @@ extension CV.mcc {
     ///
     /// C++: `cv::mcc::CCheckerDetector::getBestColorChecker`
     /// - Returns: checker A single colorchecker, if atleast one colorchecker was detected, 'nullptr' otherwise.
-    public func getBestColorChecker() throws(OpenCVError) -> CV.mcc.CChecker {
+    public func getBestColorChecker() throws(OpenCVError) -> CV.mcc.CChecker? {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_objdetect_mcc_CCheckerDetector_getBestColorChecker(_instance, &_result))
-      return unsafe CV.mcc.CChecker.lift(_result)
+      return unsafe _result.map { unsafe CV.mcc.CChecker.lift($0) }
     }
 
     /// Get the list of all detected colorcheckers
