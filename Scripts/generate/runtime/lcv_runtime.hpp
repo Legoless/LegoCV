@@ -157,9 +157,11 @@ inline bool boardCorners(const lcv_array &corners) {
 inline bool quads(const std::vector<cv::Mat> &corners) {
   return std::all_of(corners.begin(), corners.end(), [](const cv::Mat &m) { return m.total() * m.channels() == 8; });
 }
-/// Whether the markers of a cv::aruco::Dictionary have enough bytes for their size.
+/// Each ArUco dictionary row stores four rotations of a square of bits.
+inline size_t markerBytes(int size) { return (size_t(size) * size + 7) / 8; }
 template <class Dictionary> bool complete(const Dictionary &value) {
-  return !value.bytesList.rows || size_t(value.bytesList.cols) * 8 >= size_t(value.markerSize) * value.markerSize;
+  return !value.bytesList.rows || (value.markerSize > 0 && value.bytesList.type() == CV_8UC4 &&
+      size_t(value.bytesList.cols) == markerBytes(value.markerSize));
 }
 
 /// Whether every mask is empty or has the size of its image.

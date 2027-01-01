@@ -118,3 +118,11 @@ class FeatureTests(unittest.TestCase):
     def test_color_checker_binarization_needs_a_positive_step(self):
         setter = next(c for c in self.api.calls["objdetect"] if c.source.name == "cv.mcc.CCheckerDetector.setDetectionParams")
         self.assertIn("value_params.adaptiveThreshWinSizeStep > 0", setter.checks)
+
+    def test_dictionary_rows_store_all_rotations(self):
+        calls = self.api.classes.get("cv.aruco.Dictionary") or self.api.values["cv.aruco.Dictionary"]
+        for call in calls.functions:
+            if call.name == "getDistanceToId" and call.inputs[0].name == "bits":
+                self.assertIn("lcv::mat(arg_bits).rows == self.markerSize", " ".join(call.checks))
+            if call.name == "getBitsFromByteList":
+                self.assertIn("lcv::markerBytes", " ".join(call.checks))

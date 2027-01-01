@@ -562,6 +562,7 @@ lcv_status lcv_objdetect_aruco_drawDetectedMarkers(lcv_mat *arg_image, lcv_array
 lcv_status lcv_objdetect_aruco_generateImageMarker(lcv_objdetect_aruco_Dictionary arg_dictionary, int32_t arg_id, int32_t arg_sidePixels, lcv_mat *arg_img, int32_t arg_borderBits) noexcept {
   return lcv::guard([&] {
     auto value_dictionary = lcv::in<cv::aruco::Dictionary>(arg_dictionary);
+    CV_Assert(lcv::complete(value_dictionary));
     cv::aruco::generateImageMarker(value_dictionary, arg_id, arg_sidePixels, arg_img->m, arg_borderBits);
   });
 }
@@ -646,6 +647,7 @@ lcv_status lcv_objdetect_aruco_Dictionary_getDistanceToId(lcv_objdetect_aruco_Di
   return lcv::guard([&] {
     auto self = lcv::in<cv::aruco::Dictionary>(instance);
     CV_Assert(lcv::complete(self));
+    CV_Assert(lcv::mat(arg_bits).rows == self.markerSize && lcv::mat(arg_bits).cols == self.markerSize);
     auto returned = self.getDistanceToId(lcv::mat(arg_bits), arg_id, arg_allRotations);
     auto out_result = returned;
     *result = out_result;
@@ -665,6 +667,7 @@ lcv_status lcv_objdetect_aruco_Dictionary_getDistanceToId_2(lcv_objdetect_aruco_
 lcv_status lcv_objdetect_aruco_Dictionary_generateImageMarker(lcv_objdetect_aruco_Dictionary instance, int32_t arg_id, int32_t arg_sidePixels, lcv_mat *arg_img, int32_t arg_borderBits) noexcept {
   return lcv::guard([&] {
     auto self = lcv::in<cv::aruco::Dictionary>(instance);
+    CV_Assert(lcv::complete(self));
     self.generateImageMarker(arg_id, arg_sidePixels, arg_img->m, arg_borderBits);
   });
 }
@@ -677,6 +680,8 @@ lcv_status lcv_objdetect_aruco_Dictionary_getByteListFromBits(const lcv_mat *arg
 
 lcv_status lcv_objdetect_aruco_Dictionary_getBitsFromByteList(const lcv_mat *arg_byteList, int32_t arg_markerSize, int32_t arg_rotationId, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_markerSize > 0 && lcv::mat(arg_byteList).total() == lcv::markerBytes(arg_markerSize));
+    CV_Assert(lcv::mat(arg_byteList).type() == CV_8UC4 && lcv::mat(arg_byteList).isContinuous());
     lcv::assign(result, cv::aruco::Dictionary::getBitsFromByteList(lcv::mat(arg_byteList), arg_markerSize, arg_rotationId));
   });
 }
@@ -684,6 +689,7 @@ lcv_status lcv_objdetect_aruco_Dictionary_getBitsFromByteList(const lcv_mat *arg
 lcv_status lcv_objdetect_aruco_Dictionary_getMarkerBits(lcv_objdetect_aruco_Dictionary instance, int32_t arg_markerId, int32_t arg_rotationId, lcv_mat *result) noexcept {
   return lcv::guard([&] {
     auto self = lcv::in<cv::aruco::Dictionary>(instance);
+    CV_Assert(lcv::complete(self));
     lcv::assign(result, self.getMarkerBits(arg_markerId, arg_rotationId));
   });
 }

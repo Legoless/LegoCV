@@ -46,6 +46,17 @@
     "cv.aruco.CharucoDetector.detectDiamonds": ["lcv::ids(arg_markerIds)", "lcv::quads(value_markerCorners)"],
     "cv.aruco.Dictionary.identify": ["lcv::complete(self)"],
     "cv.aruco.Dictionary.getDistanceToId": ["lcv::complete(self)"],
+    "cv.aruco.Dictionary.getDistanceToId(bits, id, allRotations)": [
+      "lcv::complete(self)",
+      "lcv::mat(arg_bits).rows == self.markerSize && lcv::mat(arg_bits).cols == self.markerSize"
+    ],
+    "cv.aruco.Dictionary.getBitsFromByteList": [
+      "arg_markerSize > 0 && lcv::mat(arg_byteList).total() == lcv::markerBytes(arg_markerSize)",
+      "lcv::mat(arg_byteList).type() == CV_8UC4 && lcv::mat(arg_byteList).isContinuous()"
+    ],
+    "cv.aruco.Dictionary.getMarkerBits": ["lcv::complete(self)"],
+    "cv.aruco.Dictionary.generateImageMarker": ["lcv::complete(self)"],
+    "cv.aruco.generateImageMarker": ["lcv::complete(value_dictionary)"],
     "cv.aruco.drawDetectedMarkers": ["lcv::ids(arg_ids)"],
     "cv.aruco.drawDetectedCornersCharuco": ["lcv::ids(arg_charucoIds)"],
     "cv.aruco.drawDetectedDiamonds": ["lcv::ids(arg_diamondIds, CV_32SC4)"],

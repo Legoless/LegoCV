@@ -100,6 +100,7 @@ int main(int argc, char **argv) {
     bindings(f);
     generated::media(f);
     generated::boards(f);
+    generated::markers(f);
     generated::faces(f);
     generated::qrCodes(f);
     generated::barcodes(f);

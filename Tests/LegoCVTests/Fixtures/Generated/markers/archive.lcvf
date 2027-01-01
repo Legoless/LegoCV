@@ -1,0 +1,81 @@
+LCVF uint8 1 1 2618
+%YAML 1.2
+---
+dictionary:
+   nmarkers: 6
+   markersize: 5
+   maxCorrectionBits: 5
+   marker_0: "1000000111001010111110111"
+   marker_1: "1101011101011010100100100"
+   marker_2: "0001100101010000111001011"
+   marker_3: "1111100110000111100100110"
+   marker_4: "1010111000000010111101010"
+   marker_5: "1010001001011000010111001"
+parameters:
+   adaptiveThreshWinSizeMin: 5
+   adaptiveThreshWinSizeMax: 31
+   adaptiveThreshWinSizeStep: 6
+   adaptiveThreshConstant: 7.
+   minMarkerPerimeterRate: 0.029999999999999999
+   maxMarkerPerimeterRate: 4.
+   polygonalApproxAccuracyRate: 0.029999999999999999
+   minCornerDistanceRate: 0.050000000000000003
+   minDistanceToBorder: 7
+   minMarkerDistanceRate: 0.125
+   cornerRefinementMethod: 1
+   cornerRefinementWinSize: 9
+   relativeCornerRefinmentWinSize: 0.30000001192092896
+   cornerRefinementMaxIterations: 25
+   cornerRefinementMinAccuracy: 0.10000000000000001
+   markerBorderBits: 1
+   perspectiveRemovePixelPerCell: 4
+   perspectiveRemoveIgnoredMarginPerCell: 0.13
+   maxErroneousBitsInBorderRate: 0.34999999999999998
+   minOtsuStdDev: 5.
+   errorCorrectionRate: 0.75
+   minGroupDistance: 0.25
+   useAruco3Detection: false
+   minSideLengthCanonicalImg: 32
+   minMarkerLengthRatioOriginalImg: 0.
+refinement:
+   minRepDistance: 6.5
+   errorCorrectionRate: 1.75
+   checkAllOrders: false
+detector:
+   nmarkers: 6
+   markersize: 5
+   maxCorrectionBits: 5
+   marker_0: "1000000111001010111110111"
+   marker_1: "1101011101011010100100100"
+   marker_2: "0001100101010000111001011"
+   marker_3: "1111100110000111100100110"
+   marker_4: "1010111000000010111101010"
+   marker_5: "1010001001011000010111001"
+   adaptiveThreshWinSizeMin: 5
+   adaptiveThreshWinSizeMax: 31
+   adaptiveThreshWinSizeStep: 6
+   adaptiveThreshConstant: 7.
+   minMarkerPerimeterRate: 0.029999999999999999
+   maxMarkerPerimeterRate: 4.
+   polygonalApproxAccuracyRate: 0.029999999999999999
+   minCornerDistanceRate: 0.050000000000000003
+   minDistanceToBorder: 7
+   minMarkerDistanceRate: 0.125
+   cornerRefinementMethod: 1
+   cornerRefinementWinSize: 9
+   relativeCornerRefinmentWinSize: 0.30000001192092896
+   cornerRefinementMaxIterations: 25
+   cornerRefinementMinAccuracy: 0.10000000000000001
+   markerBorderBits: 1
+   perspectiveRemovePixelPerCell: 4
+   perspectiveRemoveIgnoredMarginPerCell: 0.13
+   maxErroneousBitsInBorderRate: 0.34999999999999998
+   minOtsuStdDev: 5.
+   errorCorrectionRate: 0.75
+   minGroupDistance: 0.25
+   useAruco3Detection: false
+   minSideLengthCanonicalImg: 32
+   minMarkerLengthRatioOriginalImg: 0.
+   minRepDistance: 6.5
+   errorCorrectionRate: 1.75
+   checkAllOrders: false

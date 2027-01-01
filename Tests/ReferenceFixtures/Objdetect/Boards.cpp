@@ -5,9 +5,6 @@
 #include <opencv2/objdetect.hpp>
 
 namespace generated {
-namespace {
-
-using namespace cv::aruco;
 
 void coordinates(Fixtures &f, const std::string &name, const std::vector<cv::Mat> &corners) {
   std::vector<double> values{double(corners.size())};
@@ -17,6 +14,10 @@ void coordinates(Fixtures &f, const std::string &name, const std::vector<cv::Mat
   }
   numbers(f, "boards/" + name, values);
 }
+
+namespace {
+
+using namespace cv::aruco;
 
 void pose(Fixtures &f, const std::string &name, const cv::Mat &object, const cv::Mat &image) {
   const cv::Mat camera = cv::Mat_<double>({3, 3}, {387, 0, 123, 0, 394, 93, 0, 0, 1});
