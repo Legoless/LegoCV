@@ -625,6 +625,10 @@ lcv_status lcv_geometry_solvePnPRansac(const lcv_mat *arg_objectPoints, const lc
   return lcv::guard([&] {
     using namespace cv;
     auto returned = cv::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, false, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags);
+    if (!returned) {
+      arg_rvec->m.release();
+      arg_tvec->m.release();
+    }
     auto out_result = returned;
     *result = out_result;
   });

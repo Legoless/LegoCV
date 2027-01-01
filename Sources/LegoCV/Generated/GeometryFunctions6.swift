@@ -619,6 +619,7 @@ extension CV.fisheye {
 extension CV.fisheye {
   /// Finds an object pose from 3D-2D point correspondences using the RANSAC scheme for fisheye camera moodel.
   ///
+  /// When the result is `false`, `rvec` and `tvec` are empty.
   /// C++: `cv::fisheye::solvePnPRansac`
   ///
   /// - Parameters:
@@ -651,7 +652,7 @@ extension CV.fisheye {
   }
 
   /// Finds an object pose from 3D-2D point correspondences using the RANSAC scheme for fisheye camera moodel.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// When the result is `false`, `rvec` and `tvec` are empty.
   /// C++: `cv::fisheye::solvePnPRansac`
   public static func solvePnPRansac(
     _ objectPoints: Mat,
@@ -675,8 +676,8 @@ extension CV.fisheye {
       return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
         return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
           return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-            return try rvec.withOutputHandle { _arg_rvec throws(OpenCVError) in
-              return try tvec.withOutputHandle { _arg_tvec throws(OpenCVError) in
+            return try rvec.withZeroedHandle { _arg_rvec throws(OpenCVError) in
+              return try tvec.withZeroedHandle { _arg_tvec throws(OpenCVError) in
                 return try inliers.withZeroedHandle { _arg_inliers throws(OpenCVError) in
                   try unsafe check(lcv_geometry_fisheye_solvePnPRansac(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_iterationsCount, reprojectionError, confidence, _arg_inliers, _arg_flags, _arg_criteria, &_result))
                   return _result

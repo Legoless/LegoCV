@@ -18,8 +18,8 @@
     "cv.findEssentialMat": ["mask"],
     "cv.estimateAffine3D": ["inliers"],
     "cv.estimateTranslation3D": ["inliers"],
-    "cv.solvePnPRansac": ["inliers"],
-    "cv.fisheye.solvePnPRansac": ["inliers"],
+    "cv.solvePnPRansac": ["rvec", "tvec", "inliers"],
+    "cv.fisheye.solvePnPRansac": ["rvec", "tvec", "inliers"],
     "cv.projectPoints": ["jacobian"],
     "cv.fisheye.projectPoints": ["jacobian"],
     "cv.initInverseRectificationMap": ["map2"]
@@ -44,11 +44,12 @@
     "cv.estimateAffine3D": [{}, {"scale": null, "$name": "estimateAffine3DWithoutScale"}]
   },
   "// pose": "OpenCV reads the initial rvec and tvec despite declaring both as OutputArray. The inout form supplies the guess.",
+  "// failed pose": "On failure RANSAC can assign two uninitialized temporary vectors over even a zeroed destination. Discard these outputs only in the unseeded form.",
   "initial_guesses": {
     "cv.solvePnP": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"]},
-    "cv.solvePnPRansac": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"]},
+    "cv.solvePnPRansac": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"], "empty_on_failure": true},
     "cv.fisheye.solvePnP": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"]},
-    "cv.fisheye.solvePnPRansac": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"]}
+    "cv.fisheye.solvePnPRansac": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"], "empty_on_failure": true}
   },
   "// field_defaults": "C++ leaves the fields uninitialised, so Swift asks for them.",
   "field_defaults": {"cv.MSTEdge": {"*": null}},

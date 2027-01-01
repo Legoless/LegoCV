@@ -194,6 +194,13 @@ class GeneratorTests(unittest.TestCase):
             self.assertEqual([p.name for p in seeded.inputs if p.mode == "IO"], ["rvec", "tvec"])
             self.assertIn("rvec.withMutableHandle", swift.functions(seeded))
             self.assertIn("tvec.withMutableHandle", swift.functions(seeded))
+            if name.endswith("Ransac"):
+                for vector in ("rvec", "tvec"):
+                    self.assertIn(f"{vector}.withZeroedHandle", swift.functions(fresh))
+                    self.assertIn(f"arg_{vector}->m.release()", cpp.function(fresh))
+                    self.assertNotIn(f"arg_{vector}->m.release()", cpp.function(seeded))
+                self.assertIn("if (!returned)", cpp.function(fresh))
+                self.assertIn("are empty", swift.functions(fresh))
 
     def test_check_arguments_before_native_indexing(self):
         for module, name, test in [

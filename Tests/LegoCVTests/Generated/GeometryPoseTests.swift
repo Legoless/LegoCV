@@ -189,6 +189,27 @@ extension GeometryPoseTests {
     try expectNumbers(status.map(Double.init), "geometry/solvers")
   }
 
+  @Test func failedPoseDoesNotExposeUninitializedVectors() throws {
+    let s = try Scene()
+    let world = try Mat(rows: 6, cols: 1, depth: .float32, channels: 3)
+    let image = try Mat(rows: 6, cols: 1, depth: .float32, channels: 2)
+    try CV.setRNGSeed(713)
+    var r = try s.r.copy(), t = try s.t.copy(), inliers = Mat()
+    let pin = try CV.solvePnPRansac(world, imagePoints: image, cameraMatrix: s.k, distCoeffs: s.d,
+                                    iterationsCount: 1, flags: .p3p, into: &r, tvec: &t, inliers: &inliers)
+    let fish = try CV.fisheye.solvePnPRansac(world, imagePoints: image, cameraMatrix: s.k, distCoeffs: s.d,
+                                            iterationsCount: 1, flags: .p3p)
+    try expectNumbers([pin, inliers.isEmpty, fish.result, fish.inliers.isEmpty].map { $0 ? 1 : 0 }, "geometry/noPose")
+    #expect(r.isEmpty && t.isEmpty)
+    #expect(fish.rvec.isEmpty && fish.tvec.isEmpty)
+    r = s.r
+    t = s.t
+    let seeded = try CV.solvePnPRansac(world, imagePoints: image, cameraMatrix: s.k, distCoeffs: s.d,
+                                       rvec: &r, tvec: &t, iterationsCount: 1, flags: .p3p)
+    try expectNumbers([seeded.result, seeded.inliers.isEmpty].map { $0 ? 1 : 0 }, "geometry/noPoseSeeded")
+    try expectViews([r, t], matches: "geometry/unsolvedEstimate", 0)
+  }
+
   @Test func iterativeRefinementMutatesBothVectors() throws {
     let s = try Scene()
     let image = try fixture("Generated/geometry/image")

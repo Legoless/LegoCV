@@ -145,6 +145,24 @@ static void poseSolvers(const CameraFixtures &out, const PoseScene &s) {
   out.values("solvers", {double(solved), double(count), double(generic), double(consensus), double(seeded), double(usac)});
 }
 
+static void noPose(const CameraFixtures &out, const PoseScene &s) {
+  const cv::Mat world = cv::Mat::zeros(6, 1, CV_32FC3);
+  const cv::Mat image = cv::Mat::zeros(6, 1, CV_32FC2);
+  cv::setRNGSeed(713);
+  cv::Mat r, t, inliers;
+  const bool pinhole = cv::solvePnPRansac(world, image, s.k, s.d, r, t, false, 1, 8, 0.99, inliers, cv::SOLVEPNP_P3P);
+  const bool empty = inliers.empty();
+  const bool fish = cv::fisheye::solvePnPRansac(world, image, s.k, s.d, r, t, false, 1, 8, 0.99, inliers, cv::SOLVEPNP_P3P);
+  // There is no pose. OpenCV 5.1 can assign uninitialized temporary vectors here.
+  // Only the status and the empty inlier set are defined for an unseeded call.
+  out.values("noPose", {double(pinhole), double(empty), double(fish), double(inliers.empty())});
+  r = s.r.clone();
+  t = s.t.clone();
+  const bool seeded = cv::solvePnPRansac(world, image, s.k, s.d, r, t, true, 1, 8, 0.99, inliers, cv::SOLVEPNP_P3P);
+  out.values("noPoseSeeded", {double(seeded), double(inliers.empty())});
+  out.views("unsolvedEstimate", {r, t});
+}
+
 static void fisheye(const CameraFixtures &out, const PoseScene &s) {
   cv::Mat image, j, normal, pixels, r, t, inliers;
   cv::fisheye::projectPoints(s.points, image, s.r, s.t, s.k, s.d, 0, j);
@@ -193,6 +211,7 @@ void geometryPose(Fixtures &f) {
   pinhole(out, scene);
   rectificationMaps(out, scene);
   poseSolvers(out, scene);
+  noPose(out, scene);
   fisheye(out, scene);
 
   // With only three points the iterative solver requires a nonempty initial pose.

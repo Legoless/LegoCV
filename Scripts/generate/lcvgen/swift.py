@@ -404,6 +404,9 @@ def _body(call, inputs):
 
 def _unwritten(call, returned=False):
     """What the caller gets where OpenCV does not write, for example outside a mask."""
+    if call.empty_on_failure:
+        outputs = " and ".join(f"`{p.swift}`" for p in call.empty_on_failure)
+        return [f"When the result is `false`, {outputs} are empty."]
     updated = " and ".join(f"`{p.swift}`" for p in call.mats if p.unwritten == "updates")
     if not updated:
         return []
@@ -432,7 +435,8 @@ def functions(call):
                     initial = ", ".join(f"`{p.swift}`" for p in inputs if p.mode == "IO")
                     comment.append(f"Uses {initial} as the initial estimate and replaces them with the solution.")
                 if into:
-                    comment += ["Reuses the destination's pixels when they are exclusive and the shape and type fit."]
+                    if not call.empty_on_failure:
+                        comment += ["Reuses the destination's pixels when they are exclusive and the shape and type fit."]
                     comment += _unwritten(call)
                 comment.append(f"C++: `{cpp}`")
             else:

@@ -151,6 +151,8 @@ A variant can set a parameter to `null` to use its C++ default in just that form
 pointer from `estimateAffine3D` fixes the scale at one and changes the translation.
 
 - `initial_guesses` adds an inout form when a flag makes output matrices inputs too.
+  Its `empty_on_failure` option discards the unseeded outputs when the solver returns
+  false. OpenCV can assign uninitialized temporary pose vectors over a zeroed buffer.
 - `required` removes invalid defaults. `defaults` can replace a C++ default that depends
   on another argument, as with the settings for a hash volume.
 - `default_constructors` exposes reviewed public constructors that lack `CV_WRAP`.

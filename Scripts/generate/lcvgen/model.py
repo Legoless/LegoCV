@@ -55,6 +55,7 @@ class Call:
     fluent: bool = False      # returns self
     variant: int = 0
     initial_guess: bool = False
+    empty_on_failure: tuple = ()  # unseeded outputs without a defined value when the call returns false
     requires_filesystem: bool = False
     override: bool = False
     overridden: bool = False
@@ -791,9 +792,13 @@ class Model:
                     raise SystemExit(f"error: {function.name} needs matrix outputs for {sorted(initial)}")
                 call.params = [replace(p, fixed="false") if p.name == flag else p for p in params]
                 seeded = [replace(p, fixed="true") if p.name == flag else
-                          replace(p, mode="IO") if p.name in initial else p for p in params]
+                          replace(p, mode="IO", unwritten="") if p.name in initial else p for p in params]
                 guess = replace(call, c=call.c + "_guess", params=seeded, initial_guess=True, variant=1)
                 self._label(guess)
+                if guesses.get("empty_on_failure"):
+                    if not call.result or call.result.cpp != "bool":
+                        raise SystemExit(f"error: {function.name} needs a boolean result for empty_on_failure")
+                    call.empty_on_failure = tuple(p for p in call.mats if p.name in initial)
                 result.extend([call, guess])
             else:
                 result.append(call)

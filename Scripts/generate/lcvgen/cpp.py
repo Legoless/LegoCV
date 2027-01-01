@@ -328,6 +328,10 @@ def function(call):
             outputs.append(("result", _output(call.result, "returned"), False))
     body = before
     body.append(expression + ";")
+    if call.empty_on_failure:
+        body.append("if (!returned) {")
+        body.extend(f"  arg_{p.name}->m.release();" for p in call.empty_on_failure)
+        body.append("}")
     if source.name == "cv.FileStorage.startWriteStruct":
         body.append("++instance->structures;")
     elif source.name == "cv.FileStorage.endWriteStruct":
