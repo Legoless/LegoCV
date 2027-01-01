@@ -117,18 +117,30 @@ final class KeptArguments: Sendable {
     try keeper.setState(counting(rows: 2, cols: 2))
     var output = Mat()
     var changed = try counting(rows: 2, cols: 2)
-    do {
-      lcvt_fail_allocations(true)
-      defer { lcvt_fail_allocations(false) }
-      let fill = #expect(throws: OpenCVError.self) { try keeper.fill(into: &output) }
-      #expect(fill?.code == Code.noMemory)
-      let update = #expect(throws: OpenCVError.self) { try updater.update(&changed) }
-      #expect(update?.code == Code.noMemory)
-    }
+    expectAllocationFailure { try keeper.fill(into: &output) }
+    expectAllocationFailure { try updater.update(&changed) }
     _ = try keeper.step()
     _ = try updater.step()
     #expect(output.isEmpty)
     #expect(changed.isEmpty)
+  }
+
+  @Test func aFailedAllocationInsideNestedHandlesLeavesBothValid() throws {
+    let source = try counting(rows: 4, cols: 4, channels: 3)
+    var outer = try counting(rows: 2, cols: 2)
+    var inner = try counting(rows: 2, cols: 2)
+    expectAllocationFailure {
+      try source.withHandle { src throws(OpenCVError) in
+        try outer.withOutputHandle { _ throws(OpenCVError) in
+          try inner.withMutableHandle { dst throws(OpenCVError) in
+            try check(lcv_cvt_color(src, dst, LCV_COLOR_BGR_TO_GRAY))
+          }
+        }
+      }
+    }
+    try #require(outer.shape == [] && inner.shape == [])
+    #expect(try outer.copy().isEmpty && inner.copy().isEmpty)
+    #expect(throws: OpenCVError.self) { try inner.setElement(7 as UInt8, at: []) }
   }
 
   @Test func anArgumentKeptForWritingIsACopy() throws {
@@ -166,6 +178,48 @@ final class KeptArguments: Sendable {
     let other = try counting(rows: 1, cols: 1)
     #expect(try KeptArguments.check { try keeper.keepAll([other, value], keeping: .no) } == ["Keeper.keepAll"])
     #expect(try KeptArguments.check { try keeper.keepAll([other, value], keeping: .writing) } == [])
+  }
+
+  /// Replacing a retained header with another for the same pixels leaves the original count unchanged.
+  @Test func retainingAnAlreadyKeptArgumentIsReported() throws {
+    let keeper = Keeper()
+    let value = try counting(rows: 2, cols: 2)
+    try keeper.keep(value, keeping: .reading)
+    try keeper.keepAll([value, value], keeping: .reading)
+    let reports = try KeptArguments.check {
+      try keeper.keep(value, keeping: .no)
+      try keeper.keepAll([value, value], keeping: .no)
+    }
+    #expect(reports == ["Keeper.keep", "Keeper.keepAll"])
+  }
+
+  @Test func anOutputSharingAnInputIsNotReportedAsRetained() throws {
+    let keeper = Keeper()
+    let value = try counting(rows: 2, cols: 2)
+    var output = Mat()
+    let reports = try KeptArguments.check {
+      try value.withArgumentHandle("Keeper.echo") { input throws(OpenCVError) in
+        try output.withOutputHandle { dst throws(OpenCVError) in
+          try check(lcvt_keeper_set_state(keeper.handle, input))
+          try check(lcvt_keeper_fill(keeper.handle, dst))
+          try keeper.setState(Mat())  // Only the output still aliases the input.
+        }
+      }
+    }
+    #expect(reports.isEmpty)
+    #expect(try output.elements() == values)
+  }
+
+  @Test func borrowedArgumentsNeedNoCopiesOutsideCheckMode() throws {
+    let value = try counting(rows: 2, cols: 2)
+    try Mat.$keptArgumentHandler.withValue(nil) {
+      try value.withArgumentHandle("read") { input in
+        #expect(input == value.storage.handle)
+      }
+      try [value].withArgumentHandles("readAll") { inputs, count in
+        #expect(count == 1 && inputs?[0] == value.storage.handle)
+      }
+    }
   }
 
   @Test func keptArgumentsAreReportedEvenOnFailure() throws {
@@ -300,9 +354,7 @@ final class KeptArguments: Sendable {
   @Test func kalmanAllocationFailureIsAnError() {
     var handle: OpaquePointer?
     defer { lcvt_kalman_free(handle) }
-    lcvt_fail_allocations(true)
-    defer { lcvt_fail_allocations(false) }
-    let error = #expect(throws: OpenCVError.self) { try check(lcvt_kalman_new(&handle)) }
-    #expect(error?.code == Code.noMemory && handle == nil)
+    expectAllocationFailure { try check(lcvt_kalman_new(&handle)) }
+    #expect(handle == nil)
   }
 }

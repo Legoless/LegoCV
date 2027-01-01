@@ -102,6 +102,14 @@ func allocations(_ body: () throws -> Void) rethrows -> Int {
   return Int(lcvt_allocated_buffers())
 }
 
+/// Force OpenCV pixel allocation to fail on this thread, and check the resulting error.
+func expectAllocationFailure(sourceLocation: SourceLocation = #_sourceLocation, _ body: () throws -> Void) {
+  lcvt_fail_allocations(true)
+  defer { lcvt_fail_allocations(false) }
+  let error = #expect(throws: OpenCVError.self, sourceLocation: sourceLocation, performing: body)
+  #expect(error?.code == Code.noMemory, sourceLocation: sourceLocation)
+}
+
 // MARK: - Helpers
 
 /// Where the pixels are, to see whether two values share them.

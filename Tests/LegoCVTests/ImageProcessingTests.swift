@@ -165,6 +165,28 @@ import Testing
     try fixture("input/scene").convert(.bgrToRGB, into: &destination)
     try expect(destination, matches: "imgproc/cvtColor-bgr2rgb")
   }
+
+  @Test func aFailedAllocationLeavesAValidDestination() throws {
+    let source = try counting(rows: 4, cols: 4)
+    var destination = try counting(rows: 2, cols: 2)
+    expectAllocationFailure {
+      try source.gaussianBlur(kernel: (3, 3), sigmaX: 1, into: &destination)
+    }
+    // A nonempty shape without pixels would make OpenCV read a null pointer on copy.
+    try #require(destination.shape == [])
+    #expect(try destination.copy().isEmpty)
+    try source.gaussianBlur(kernel: (3, 3), sigmaX: 1, into: &destination)
+    #expect(destination.shape == source.shape)
+  }
+
+  @Test func aFailedAllocationLeavesASharedDestinationUnchanged() throws {
+    let source = try counting(rows: 4, cols: 4)
+    let original = try counting(rows: 2, cols: 2)
+    var destination = original
+    expectAllocationFailure { try source.resize(width: 8, height: 8, into: &destination) }
+    #expect(destination.shape == [2, 2] && address(destination) == address(original))
+    #expect(try destination.copy().elements() == [0, 1, 2, 3] as [UInt8])
+  }
 }
 
 /// OpenCV can keep the shape of an existing destination, for example [8] instead of [1, 8].

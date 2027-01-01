@@ -76,6 +76,22 @@ import Testing
     }
   }
 
+  /// New outputs, returned handles and vectors stay local until all their copies succeed.
+  @Test func failedResultsReleaseEveryHandle() throws {
+    try expectNoLeaks {
+      let source = try counting(rows: 4, cols: 4, channels: 3)
+      let keeper = Keeper()
+      try keeper.setState(source)
+      try keeper.keepAll([source, source], keeping: .reading)
+      expectAllocationFailure { _ = try source.converted(.bgrToGray) }
+      expectAllocationFailure { _ = try source.copy() }
+      expectAllocationFailure { _ = try keeper.state }
+      expectAllocationFailure { _ = try keeper.all() }
+      #expect(try keeper.state.shape == source.shape)
+      #expect(try keeper.all().count == 2)
+    }
+  }
+
   /// Proves that `expectNoLeaks` sees a matrix whose release is missing.
   @Test func aMissingReleaseIsNoticed() throws {
     lcvt_start_tracking()

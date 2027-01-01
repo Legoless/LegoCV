@@ -30,8 +30,10 @@ C++ helpers for the tests are in `CLegoCVTesting`.
 
 ## OpenCV objects
 
-Give every suite the trait `.checksKeptArguments`. It fails a test when an OpenCV object keeps a
-matrix argument that its wrapper passes with `keeping: .no`. Then look at what the object does with
-it, and pass it with `keeping: .reading` or `.writing`. The rules are next to the helpers in
+Give every suite the trait `.checksKeptArguments`. Methods, constructors and factories can keep
+matrices. In tests, each `keeping: .no` argument gets a fresh copy, including each matrix in a
+vector. More than one owner after the call fails the test, even when the object already held the
+original. Put `withArgumentHandle` outside `withOutputHandle` so outputs detach before the check.
+For intentional retention, choose `keeping: .reading` or `.writing`. The rules are next to the helpers in
 `Sources/LegoCV/Mat.swift`. `KeptMatrixTests` checks them with a small C++ object, `lcvt_keeper`, and
 with `cv::KalmanFilter`.

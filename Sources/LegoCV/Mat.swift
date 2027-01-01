@@ -152,8 +152,9 @@ public struct Mat: @unchecked Sendable {
 
 // Every wrapper, generated or not, passes matrices to C through these functions:
 //
-//   input of a function         try src.withHandle { ... }
-//   input of an object method   try src.withArgumentHandle("KalmanFilter.correct", keeping: ...) { ... }
+//   ordinary function input     try src.withHandle { ... }
+//   method, constructor or
+//   factory input               try src.withArgumentHandle("KalmanFilter.correct", keeping: ...) { ... }
 //   new output                  try Mat.output { ... }
 //   reused output (`into:`)     try dst.withOutputHandle { ... }
 //   in and out                  try image.withMutableHandle { ... }
@@ -166,13 +167,17 @@ public struct Mat: @unchecked Sendable {
 // - Swift writes only to pixels that nothing else shares. See makeExclusive().
 // - A matrix that a function or method returns or fills gets its own pixels if anything else, such
 //   as an OpenCV object, still shares them after the call. So does an in-out matrix. If the call
-//   or the copy fails, a still-shared output is cleared.
+//   or the copy fails, the destination may be empty.
 // - A property getter returns a matrix of its own through `Mat.make`. A setter passes its value
 //   with `keeping: .writing`, so the object stores a copy.
-// - An object may keep a matrix that a method gets. If it only reads it, that is fine, because a
-//   write in Swift copies the pixels first: pass `keeping: .reading`. If it may write to it later,
-//   pass `keeping: .writing`. With the default `.no`, tests fail if the object keeps it anyway.
-// - The same applies to every matrix in a vector.
+// - Methods, constructors and factories may keep a matrix. Use `keeping: .reading` for read-only
+//   retention and `.writing` if the object may write to it. With the default `.no`, tests fail
+//   if the object keeps the argument.
+// - Nest withOutputHandle inside withArgumentHandle. This lets outputs detach before the check
+//   counts references, so a temporary output alias doesn't look like a retained argument.
+// - The same rules apply to vectors. For an in-out std::vector<cv::Mat>, clone shared matrices
+//   before the call and detach shared results afterwards. The generator uses lcv::copies and
+//   Mat.makeArray for this.
 //
 // The functions are marked safe because they keep the handle valid. Using it in `body` still takes
 // `unsafe`. C functions report errors through a status, which `body` passes to `check(_:)`.
@@ -184,7 +189,7 @@ extension Mat {
     return try unsafe body(storage.handle)
   }
 
-  /// How an OpenCV object's method treats a matrix argument.
+  /// How a method, constructor or factory treats a matrix argument.
   enum Keeping: Sendable {
     /// It doesn't keep the matrix. If it does, a test with `keptArgumentHandler` set fails.
     case no
@@ -198,7 +203,7 @@ extension Mat {
   /// Tests set it; otherwise nothing checks.
   @TaskLocal static var keptArgumentHandler: (@Sendable (String) -> Void)?
 
-  /// The handle of an argument to a method of an OpenCV object, which may keep the matrix.
+  /// A matrix argument that an OpenCV object may keep. Wrap the output handles inside this call.
   ///
   /// - Parameter function: The method's name for reports, for example `KalmanFilter.correct`.
   @safe func withArgumentHandle<R>(
@@ -209,9 +214,9 @@ extension Mat {
     case .reading: return try withHandle(body)
     case .no:
       guard let report = Mat.keptArgumentHandler else { return try withHandle(body) }
-      return try withHandle { handle throws(OpenCVError) in
-        let before = unsafe lcv_mat_share_count(handle)
-        defer { if unsafe lcv_mat_share_count(handle) > before { report(function) } }
+      // Replacing a reference to the same pixels would leave the original count unchanged.
+      return try copy().withHandle { handle throws(OpenCVError) in
+        defer { if unsafe lcv_mat_share_count(handle) > 1 { report(function) } }
         return try unsafe body(handle)
       }
     }
@@ -265,13 +270,17 @@ extension Mat {
       try makeExclusive()
       return result
     } catch {
-      if !isExclusive() { self = Mat() }
+      // cv::Mat::create sets the shape before allocating. A failed allocation can leave
+      // a nonzero shape with no pixels, which OpenCV cannot safely copy.
+      if isEmpty || !isExclusive() { self = Mat() }
       throw error
     }
   }
 
   /// Takes ownership of a handle that a C function returns. The matrix gets pixels of its own if
   /// anything else still shares them, for example the object that returned it.
+  /// An OpenCV region that still owns its larger image can expose surrounding pixels to filters.
+  /// Use ``copy()`` to isolate it. Regions made with ``region(rows:cols:)`` are already isolated.
   @safe static func make(_ body: (inout OpaquePointer?) -> lcv_status) throws(OpenCVError) -> Mat {
     let result = try makeView(body)
     try result.withHandle { handle throws(OpenCVError) in try unsafe check(lcv_mat_make_exclusive(handle)) }
@@ -332,7 +341,7 @@ extension Array where Element == Mat {
     }
   }
 
-  /// The handles of a vector argument to a method of an OpenCV object. See
+  /// The handles of a vector argument to a method, constructor or factory. See
   /// ``Mat/withArgumentHandle(_:keeping:_:)``, which applies to every matrix.
   @safe func withArgumentHandles<R>(
     _ function: String, keeping: Mat.Keeping = .no,
@@ -345,12 +354,13 @@ extension Array where Element == Mat {
     case .reading: return try withHandles(body)
     case .no:
       guard let report = Mat.keptArgumentHandler else { return try withHandles(body) }
-      let before = map { mat in mat.withHandle { unsafe lcv_mat_share_count($0) } }
+      let copies = try map { mat throws(OpenCVError) in try mat.copy() }
       defer {
-        let after = map { mat in mat.withHandle { unsafe lcv_mat_share_count($0) } }
-        if zip(before, after).contains(where: { $1 > $0 }) { report(function) }
+        if copies.contains(where: { mat in mat.withHandle { unsafe lcv_mat_share_count($0) > 1 } }) {
+          report(function)
+        }
       }
-      return try withHandles(body)
+      return try copies.withHandles(body)
     }
   }
 }

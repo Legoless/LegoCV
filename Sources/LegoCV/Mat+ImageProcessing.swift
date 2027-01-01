@@ -55,7 +55,7 @@ public struct KeyPoint: Sendable, Equatable {
 
 /// The forms with `into:` give the same shape, type and values as a new result. They can reuse
 /// the memory of a uniquely owned image of the same byte count. The destination may be the source.
-/// If they throw, the destination may have changed, but it is still a valid matrix.
+/// If they throw, the destination may be empty. A shared Swift value can remain unchanged.
 extension Mat {
   /// Changes the colour space, like `cv::cvtColor`.
   public func converted(_ conversion: ColorConversion) throws(OpenCVError) -> Mat {
