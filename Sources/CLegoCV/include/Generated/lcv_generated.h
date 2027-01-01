@@ -1574,6 +1574,7 @@ lcv_status lcv_imgcodecs_imreadmulti(lcv_array arg_filename, lcv_array *arg_mats
 lcv_status lcv_imgcodecs_imreadmulti_2(lcv_array arg_filename, lcv_array *arg_mats, int32_t arg_start, int32_t arg_count, int32_t arg_flags, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_imgcodecs_imreadanimation(lcv_array arg_filename, lcv_imgcodecs_Animation *arg_animation, int32_t arg_start, const int32_t *arg_count, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_imgcodecs_imdecodeanimation(const lcv_mat *arg_buf, lcv_imgcodecs_Animation *arg_animation, int32_t arg_start, const int32_t *arg_count, bool *result) LCV_NOEXCEPT;
+lcv_status lcv_imgcodecs_imdecodeanimation_2(lcv_array arg_buf, lcv_imgcodecs_Animation *arg_animation, int32_t arg_start, const int32_t *arg_count, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_imgcodecs_imwriteanimation(lcv_array arg_filename, lcv_imgcodecs_Animation arg_animation, lcv_array arg_params, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_imgcodecs_imencodeanimation(lcv_array arg_ext, lcv_imgcodecs_Animation arg_animation, lcv_array *arg_buf, lcv_array arg_params, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_imgcodecs_imcount(lcv_array arg_filename, int32_t arg_flags, size_t *result) LCV_NOEXCEPT;
@@ -1581,8 +1582,11 @@ lcv_status lcv_imgcodecs_imwrite(lcv_array arg_filename, const lcv_mat *arg_img,
 lcv_status lcv_imgcodecs_imwriteWithMetadata(lcv_array arg_filename, const lcv_mat *arg_img, lcv_array arg_metadataTypes, lcv_array arg_metadata, lcv_array arg_params, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_imgcodecs_imwritemulti(lcv_array arg_filename, lcv_array arg_img, lcv_array arg_params, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_imgcodecs_imdecode(const lcv_mat *arg_buf, int32_t arg_flags, lcv_mat *result) LCV_NOEXCEPT;
+lcv_status lcv_imgcodecs_imdecode_2(lcv_array arg_buf, int32_t arg_flags, lcv_mat *result) LCV_NOEXCEPT;
 lcv_status lcv_imgcodecs_imdecodeWithMetadata(const lcv_mat *arg_buf, lcv_array *arg_metadataTypes, lcv_array *arg_metadata, int32_t arg_flags, lcv_mat *result) LCV_NOEXCEPT;
+lcv_status lcv_imgcodecs_imdecodeWithMetadata_2(lcv_array arg_buf, lcv_array *arg_metadataTypes, lcv_array *arg_metadata, int32_t arg_flags, lcv_mat *result) LCV_NOEXCEPT;
 lcv_status lcv_imgcodecs_imdecodemulti(const lcv_mat *arg_buf, int32_t arg_flags, lcv_array *arg_mats, lcv_core_Range arg_range, bool *result) LCV_NOEXCEPT;
+lcv_status lcv_imgcodecs_imdecodemulti_2(lcv_array arg_buf, int32_t arg_flags, lcv_array *arg_mats, lcv_core_Range arg_range, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_imgcodecs_imencode(lcv_array arg_ext, const lcv_mat *arg_img, lcv_array *arg_buf, lcv_array arg_params, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_imgcodecs_imencodeWithMetadata(lcv_array arg_ext, const lcv_mat *arg_img, lcv_array arg_metadataTypes, lcv_array arg_metadata, lcv_array *arg_buf, lcv_array arg_params, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_imgcodecs_imencodemulti(lcv_array arg_ext, lcv_array arg_imgs, lcv_array *arg_buf, lcv_array arg_params, bool *result) LCV_NOEXCEPT;

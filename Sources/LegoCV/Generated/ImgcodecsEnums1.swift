@@ -736,31 +736,56 @@ public enum ImwritePNGFlags: OpenCVEnum, Bridged {
 /// Imwrite PNG specific values for IMWRITE_PNG_FILTER parameter key
 ///
 /// C++: `cv::ImwritePNGFilterFlags`
-public struct ImwritePNGFilterFlags: OpenCVOptions, Bridged {
-  public let rawValue: Int
-  public init(rawValue: Int) { self.rawValue = rawValue }
-
+public enum ImwritePNGFilterFlags: OpenCVEnum, Bridged {
   /// Applies no filter to the PNG image (useful when you want to save the raw pixel data without any compression filter).
   /// `IMWRITE_PNG_FILTER_NONE`
-  public static let filterNone: Self = Self(rawValue: 8)
+  case filterNone
   /// Applies the "sub" filter, which calculates the difference between the current byte and the previous byte in the row.
   /// `IMWRITE_PNG_FILTER_SUB`
-  public static let filterSub: Self = Self(rawValue: 16)
+  case filterSub
   /// applies the "up" filter, which calculates the difference between the current byte and the corresponding byte directly above it.
   /// `IMWRITE_PNG_FILTER_UP`
-  public static let filterUp: Self = Self(rawValue: 32)
+  case filterUp
   /// applies the "average" filter, which calculates the average of the byte to the left and the byte above.
   /// `IMWRITE_PNG_FILTER_AVG`
-  public static let filterAvg: Self = Self(rawValue: 64)
+  case filterAvg
   /// applies the "Paeth" filter, a more complex filter that predicts the next pixel value based on neighboring pixels.
   /// `IMWRITE_PNG_FILTER_PAETH`
-  public static let filterPaeth: Self = Self(rawValue: 128)
+  case filterPaeth
   /// This is a combination of IMWRITE_PNG_FILTER_NONE, IMWRITE_PNG_FILTER_SUB, and IMWRITE_PNG_FILTER_UP, typically used for faster compression.
   /// `IMWRITE_PNG_FAST_FILTERS`
-  public static let fastFilters: Self = Self(rawValue: 56)
+  case fastFilters
   /// This combines all available filters (NONE, SUB, UP, AVG, and PAETH), which will attempt to apply all of them for the best possible compression.
   /// `IMWRITE_PNG_ALL_FILTERS`
-  public static let allFilters: Self = Self(rawValue: 248)
+  case allFilters
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 8: self = .filterNone
+    case 16: self = .filterSub
+    case 32: self = .filterUp
+    case 64: self = .filterAvg
+    case 128: self = .filterPaeth
+    case 56: self = .fastFilters
+    case 248: self = .allFilters
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .filterNone: 8
+    case .filterSub: 16
+    case .filterUp: 32
+    case .filterAvg: 64
+    case .filterPaeth: 128
+    case .fastFilters: 56
+    case .allFilters: 248
+    case .other(let value): value
+    }
+  }
 }
 
 /// Imwrite PAM specific tupletype flags used to define the 'TUPLETYPE' field of a PAM file.
@@ -865,36 +890,6 @@ public enum ImwriteHDRCompressionFlags: OpenCVEnum, Bridged {
     switch self {
     case .none: 0
     case .rle: 1
-    case .other(let value): value
-    }
-  }
-}
-
-/// Imwrite BMP specific values for IMWRITE_BMP_COMPRESSION parameter key.
-///
-/// C++: `cv::ImwriteBMPCompressionFlags`
-public enum ImwriteBMPCompressionFlags: OpenCVEnum, Bridged {
-  /// Use BI_RGB. OpenCV v4.12.0 or before supports to encode with this compression only.
-  /// `IMWRITE_BMP_COMPRESSION_RGB`
-  case rgb
-  /// Use BI_BITFIELDS. OpenCV v4.13.0 or later can support to encode with this compression. (only for 32 BPP images)
-  /// `IMWRITE_BMP_COMPRESSION_BITFIELDS`
-  case bitfields
-  /// A raw value not named by these headers.
-  case other(Int)
-
-  public init(rawValue: Int) {
-    switch rawValue {
-    case 0: self = .rgb
-    case 3: self = .bitfields
-    default: self = .other(rawValue)
-    }
-  }
-
-  public var rawValue: Int {
-    switch self {
-    case .rgb: 0
-    case .bitfields: 3
     case .other(let value): value
     }
   }

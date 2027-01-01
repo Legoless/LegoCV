@@ -15,12 +15,11 @@ import Testing
     let patch = try fixture("Generated/patch")
     let mono = try fixture("imgcodecs/mono")
     let floats = try fixture("imgcodecs/float")
-    let filters: ImwritePNGFilterFlags = [.filterSub, .filterUp]
     let formats: [(String, Mat, [Int])] = [
       ("jpg", patch, [ImwriteFlags.jpegQuality.rawValue, 68, ImwriteFlags.jpegProgressive.rawValue, 1]),
       ("png", patch, [ImwriteFlags.pngCompression.rawValue, 7,
                       ImwriteFlags.pngStrategy.rawValue, ImwritePNGFlags.rle.rawValue,
-                      ImwriteFlags.pngFilter.rawValue, filters.rawValue]),
+                      ImwriteFlags.pngFilter.rawValue, ImwritePNGFilterFlags.fastFilters.rawValue]),
       ("webp", patch, [ImwriteFlags.webpQuality.rawValue, 101]),
       ("tif", patch, [ImwriteFlags.tiffCompression.rawValue, ImwriteTiffCompressionFlags.none.rawValue]),
       ("bmp", patch, []), ("ras", patch, []), ("gif", patch, []), ("ppm", patch, []), ("pnm", patch, []),
@@ -36,6 +35,7 @@ import Testing
         try #require(encoded.result, "\(format)")
         let expected = try referenceBytes(format + "-encoded")
         #expect(encoded.buf == expected, "\(format)")
+        try expect(CV.imdecode(encoded.buf, flags: .unchanged), matches: "imgcodecs/" + format)
         try expect(CV.imdecode(buffer(encoded.buf), flags: .unchanged), matches: "imgcodecs/" + format)
         try #require(try CV.imwrite(path, img: image, params: params))
         #expect(try CV.haveImageReader(path))
@@ -91,6 +91,7 @@ import Testing
       }
     }
     let bytes = try buffer(encoded.buf)
+    try verify(CV.imdecodemulti(encoded.buf, flags: .unchanged), start: 0)
     try verify(CV.imdecodemulti(bytes, flags: .unchanged), start: 0)
     try verify(CV.imdecodemulti(bytes, flags: .unchanged, range: CV.Range(start: 1, end: 3)), start: 1)
     #expect(throws: CVError.self) {
@@ -130,6 +131,7 @@ import Testing
         #expect(a.still_image.isEmpty)
       }
     }
+    try verify(CV.imdecodeanimation(encoded.buf), start: 0)
     try verify(CV.imdecodeanimation(buffer(encoded.buf), start: 1, count: 2), start: 1)
     try withMediaDirectory { directory throws in
       let path = directory.appendingPathComponent("frames." + format).path
@@ -152,6 +154,7 @@ import Testing
       try #require(output.metadata.count == 2)
       for (i, chunk) in output.metadata.enumerated() { try expect(chunk, matches: "imgcodecs/chunk\(i)") }
     }
+    try verify(CV.imdecodeWithMetadata(encoded.buf, flags: .colorRgb))
     try verify(CV.imdecodeWithMetadata(buffer(encoded.buf), flags: .colorRgb))
     try withMediaDirectory { directory throws in
       let path = directory.appendingPathComponent("metadata.png").path
@@ -195,7 +198,8 @@ import Testing
     try expectMediaEnums([
       ImwriteFlags.pngCompression, ImwriteJPEGSamplingFactorParams.factor422,
       ImwriteTiffCompressionFlags.lzw, ImwriteTiffPredictorFlags.horizontal, ImwriteTiffResolutionUnitFlags.inch,
-      ImwriteEXRTypeFlags.half, ImwriteEXRCompressionFlags.zip, ImwritePNGFlags.rle, ImwritePAMFlags.rgb,
+      ImwriteEXRTypeFlags.half, ImwriteEXRCompressionFlags.zip, ImwritePNGFlags.rle, ImwritePNGFilterFlags.fastFilters,
+      ImwritePAMFlags.rgb,
       ImwriteWEBPLosslessMode.on, ImwriteHDRCompressionFlags.rle, ImwriteBMPCompressionFlags.bitfields,
       ImwriteGIFCompressionFlags.colortableSize32, ImageMetadataType.cicp
     ], "imgcodecs/options")

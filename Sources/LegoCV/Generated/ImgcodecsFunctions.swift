@@ -279,6 +279,26 @@ extension CV {
 }
 
 extension CV {
+  /// Loads frames from an animated image buffer into an Animation structure.
+  /// C++: `cv::imdecodeanimation`
+  public static func imdecodeanimation(
+    _ buf: [UInt8],
+    start: Int = 0,
+    count: Int? = nil
+  ) throws(CVError) -> (result: Bool, animation: CV.Animation) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_buf = try unsafe _arena.lower(buf)
+    var _arg_animation = unsafe lcv_imgcodecs_Animation()
+    let _arg_start = try start.c
+    let _arg_count = try unsafe _arena.lower(optional: count)
+    var _result = Bool()
+    try unsafe check(lcv_imgcodecs_imdecodeanimation_2(_arg_buf, &_arg_animation, _arg_start, _arg_count, &_result))
+    return (result: _result, animation: try unsafe CV.Animation.lift(_arg_animation))
+  }
+}
+
+extension CV {
   /// Saves an Animation to a specified file.
   ///
   /// The function imwriteanimation saves the provided Animation data to the specified file in an animated format.
@@ -531,6 +551,29 @@ extension CV {
 }
 
 extension CV {
+  /// Reads an image from a buffer in memory.
+  /// C++: `cv::imdecode`
+  public static func imdecode(_ buf: [UInt8], flags: ImreadModes) throws(CVError) -> Mat {
+    var _out_result = Mat()
+    try Self.imdecode(buf, flags: flags, into: &_out_result)
+    return _out_result
+  }
+
+  /// Reads an image from a buffer in memory.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::imdecode`
+  public static func imdecode(_ buf: [UInt8], flags: ImreadModes, into result: inout Mat) throws(CVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_buf = try unsafe _arena.lower(buf)
+    let _arg_flags = try flags.c
+    try result.withOutputHandle { _result throws(CVError) in
+      try unsafe check(lcv_imgcodecs_imdecode_2(_arg_buf, _arg_flags, _result))
+    }
+  }
+}
+
+extension CV {
   /// Reads an image from a memory buffer and extracts associated metadata.
   ///
   /// This function decodes an image from the specified memory buffer. If the buffer is too short or
@@ -576,6 +619,39 @@ extension CV {
 }
 
 extension CV {
+  /// Reads an image from a memory buffer and extracts associated metadata.
+  /// C++: `cv::imdecodeWithMetadata`
+  public static func imdecodeWithMetadata(
+    _ buf: [UInt8],
+    flags: ImreadModes
+  ) throws(CVError) -> (result: Mat, metadataTypes: [ImageMetadataType], metadata: [Mat]) {
+    var _out_result = Mat()
+    let _other = try Self.imdecodeWithMetadata(buf, flags: flags, into: &_out_result)
+    return (result: _out_result, metadataTypes: _other.metadataTypes, metadata: _other.metadata)
+  }
+
+  /// Reads an image from a memory buffer and extracts associated metadata.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::imdecodeWithMetadata`
+  public static func imdecodeWithMetadata(
+    _ buf: [UInt8],
+    flags: ImreadModes,
+    into result: inout Mat
+  ) throws(CVError) -> (metadataTypes: [ImageMetadataType], metadata: [Mat]) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_buf = try unsafe _arena.lower(buf)
+    var _arg_metadataTypes = unsafe lcv_array()
+    var _arg_metadata = unsafe lcv_array()
+    let _arg_flags = try flags.c
+    return try result.withOutputHandle { _result throws(CVError) in
+      try unsafe check(lcv_imgcodecs_imdecodeWithMetadata_2(_arg_buf, &_arg_metadataTypes, &_arg_metadata, _arg_flags, _result))
+      return (metadataTypes: try unsafe [ImageMetadataType].lift(_arg_metadataTypes), metadata: try unsafe Mat.liftArray(_arg_metadata))
+    }
+  }
+}
+
+extension CV {
   /// Reads a multi-page image from a buffer in memory.
   ///
   /// The function imdecodemulti reads a multi-page image from the specified buffer in the memory. If the buffer is too short or
@@ -605,6 +681,26 @@ extension CV {
       try unsafe check(lcv_imgcodecs_imdecodemulti(_arg_buf, _arg_flags, &_arg_mats, _arg_range, &_result))
       return (result: _result, mats: try unsafe Mat.liftArray(_arg_mats))
     }
+  }
+}
+
+extension CV {
+  /// Reads a multi-page image from a buffer in memory.
+  /// C++: `cv::imdecodemulti`
+  public static func imdecodemulti(
+    _ buf: [UInt8],
+    flags: ImreadModes,
+    range: CV.Range = CV.Range.all
+  ) throws(CVError) -> (result: Bool, mats: [Mat]) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_buf = try unsafe _arena.lower(buf)
+    let _arg_flags = try flags.c
+    var _arg_mats = unsafe lcv_array()
+    let _arg_range = try range.c
+    var _result = Bool()
+    try unsafe check(lcv_imgcodecs_imdecodemulti_2(_arg_buf, _arg_flags, &_arg_mats, _arg_range, &_result))
+    return (result: _result, mats: try unsafe Mat.liftArray(_arg_mats))
   }
 }
 

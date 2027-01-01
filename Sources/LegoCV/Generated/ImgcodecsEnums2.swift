@@ -8,6 +8,36 @@
 
 internal import CLegoCV
 
+/// Imwrite BMP specific values for IMWRITE_BMP_COMPRESSION parameter key.
+///
+/// C++: `cv::ImwriteBMPCompressionFlags`
+public enum ImwriteBMPCompressionFlags: OpenCVEnum, Bridged {
+  /// Use BI_RGB. OpenCV v4.12.0 or before supports to encode with this compression only.
+  /// `IMWRITE_BMP_COMPRESSION_RGB`
+  case rgb
+  /// Use BI_BITFIELDS. OpenCV v4.13.0 or later can support to encode with this compression. (only for 32 BPP images)
+  /// `IMWRITE_BMP_COMPRESSION_BITFIELDS`
+  case bitfields
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .rgb
+    case 3: self = .bitfields
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .rgb: 0
+    case .bitfields: 3
+    case .other(let value): value
+    }
+  }
+}
+
 /// Imwrite GIF specific values for IMWRITE_GIF_QUALITY parameter key, if larger than 3, then its related to the size of the color table.
 ///
 /// C++: `cv::ImwriteGIFCompressionFlags`

@@ -72,11 +72,14 @@ class MediaTests(unittest.TestCase):
         self.assertIn("arg_dst->m", cpp.function(read))
         self.assertTrue(self.api.enums["cv.ImreadModes"].options)
         self.assertFalse(self.api.enums["cv.ImwriteFlags"].options)
+        self.assertFalse(self.api.enums["cv.ImwritePNGFilterFlags"].options)
         for name in ("imread", "imwrite", "imdecode", "imencode"):
-            call = self.call("imgcodecs", "cv." + name + "WithMetadata")
-            types = next(p.type for p in call.params if p.name == "metadataTypes")
-            self.assertEqual(types.swift, "[ImageMetadataType]")
-            self.assertEqual(types.cpp, "std::vector<int>")
+            calls = [c for c in self.api.calls["imgcodecs"] if c.name == name + "WithMetadata"]
+            self.assertTrue(calls)
+            for call in calls:
+                types = next(p.type for p in call.params if p.name == "metadataTypes")
+                self.assertEqual(types.swift, "[ImageMetadataType]")
+                self.assertEqual(types.cpp, "std::vector<int>")
 
     def test_photo_masks_are_private_and_integer_choices_are_typed(self):
         for name in ("seamlessClone", "colorChange", "illuminationChange", "textureFlattening"):
@@ -137,3 +140,8 @@ class MediaTests(unittest.TestCase):
             self.assertIn(check, cpp.function(self.call("stitching", name)))
         compose = self.call("stitching", "cv.Stitcher.composePanorama", "pano")
         self.assertIn("instance->hasSeams", cpp.function(compose))
+
+    def test_decoders_accept_the_bytes_returned_by_encoders(self):
+        for name in ("imdecode", "imdecodemulti", "imdecodeanimation", "imdecodeWithMetadata"):
+            calls = [c for c in self.api.calls["imgcodecs"] if c.name == name]
+            self.assertEqual({c.inputs[0].type.swift for c in calls}, {"Mat", "[UInt8]"}, name)
