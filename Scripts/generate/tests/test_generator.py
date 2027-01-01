@@ -310,6 +310,8 @@ class GeneratorTests(unittest.TestCase):
     def test_overrides_without_effect_stop_generation(self):
         for table, key, value, message in (
                 ("exclude", "cv.nothing.*", "a typo", "exclude: cv.nothing.*"),
+                ("initial_guesses", "cv.solvePnPRansac", {"flag": "useExtrinsicGues", "outputs": ["rvec", "tvec"]},
+                 "initial_guesses: cv.solvePnPRansac"),
                 ("constants", "cv.NormTypes.NORM_NONE", "none", "constants: cv.NormTypes.NORM_NONE"),
                 ("arguments", "cv.sort", {"flag": "SortFlags"}, "arguments: cv.sort: flag"),
                 ("variants", "cv.inRange", [{"lower": "Scalar"}], "variants: cv.inRange: lower")):

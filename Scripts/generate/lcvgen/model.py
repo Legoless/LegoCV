@@ -786,8 +786,10 @@ class Model:
             call.c = base if names[base] == 1 else f"{base}_{names[base]}"
             # Some OutputArrays are read before being filled when a boolean is true.
             # Make supplying initial values select that mode, so a fresh output is never read.
-            guesses = self.overrides.get("initial_guesses", function.name)
+            # Only an overload with the named flag consumes this rule.
+            guesses = self.overrides.initial_guesses.get(function.name)
             if guesses and guesses["flag"] in known:
+                self.overrides.used.add(("initial_guesses", function.name))
                 flag = guesses["flag"]
                 initial = set(guesses["outputs"])
                 if not initial <= {p.name for p in call.mats}:
