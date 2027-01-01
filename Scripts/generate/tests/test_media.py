@@ -65,3 +65,15 @@ class MediaTests(unittest.TestCase):
             for param in call.inputs:
                 if param.name == "apiPreference":
                     self.assertEqual(param.type.swift, "VideoCaptureAPIs", call.c)
+
+    def test_existing_image_and_metadata_types(self):
+        read = self.call("imgcodecs", "cv.imread", "filename", "dst", "flags")
+        self.assertIn("dst.withMutableHandle", swift.functions(read))
+        self.assertIn("arg_dst->m", cpp.function(read))
+        self.assertTrue(self.api.enums["cv.ImreadModes"].options)
+        self.assertFalse(self.api.enums["cv.ImwriteFlags"].options)
+        for name in ("imread", "imwrite", "imdecode", "imencode"):
+            call = self.call("imgcodecs", "cv." + name + "WithMetadata")
+            types = next(p.type for p in call.params if p.name == "metadataTypes")
+            self.assertEqual(types.swift, "[ImageMetadataType]")
+            self.assertEqual(types.cpp, "std::vector<int>")

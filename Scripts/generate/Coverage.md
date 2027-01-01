@@ -14,7 +14,7 @@ Availability measures the generated surface. It does not measure runtime test co
 | imgproc | 171 | 7 | 30 | 208 | 0 | 0 | 208 |
 | geometry | 105 | 3 | 17 | 125 | 0 | 1 | 126 |
 | features | 152 | 15 | 8 | 175 | 0 | 0 | 175 |
-| imgcodecs | 21 | 1 | 16 | 38 | 0 | 1 | 39 |
+| imgcodecs | 22 | 1 | 16 | 39 | 0 | 0 | 39 |
 | videoio | 50 | 3 | 29 | 82 | 6 | 0 | 88 |
 | calib | 16 | 0 | 16 | 32 | 0 | 1 | 33 |
 | dnn | 151 | 15 | 14 | 180 | 1 | 9 | 190 |
@@ -24,7 +24,7 @@ Availability measures the generated surface. It does not measure runtime test co
 | photo | 120 | 15 | 10 | 145 | 3 | 0 | 148 |
 | video | 145 | 20 | 4 | 169 | 0 | 0 | 169 |
 | stitching | 156 | 40 | 9 | 205 | 2 | 0 | 207 |
-| **Total** | **1791** | **171** | **209** | **2171** | **284** | **18** | **2473** |
+| **Total** | **1792** | **171** | **209** | **2172** | **284** | **17** | **2473** |
 
 ## What the parser sees
 
@@ -351,7 +351,6 @@ The 288 wrapped fields are counted separately. In the all-module plan,
 | flann | `cv.flann.Index.getAlgorithm()` | the type cvflann_flann_algorithm_t |
 | flann | `cv.flann.Index.getDistance()` | the type cvflann_flann_distance_t |
 | geometry | `cv.estimateAffine3D(Mat src, Mat dst, double* scale, bool force_rotation)` | in Swift it is the same call as cv.estimateAffine3D(Mat src, Mat dst, Mat out, Mat inliers, double ransacThreshold, double confidence) |
-| imgcodecs | `cv.imread(String filename, Mat dst, int flags)` | in Swift it is the same call as cv.imread(String filename, int flags) |
 | ptcloud | `cv.Octree.KNNSearch(Point3f query, int K, Mat points, Mat colors, Mat squareDists)` | in Swift it is the same call as cv.Octree.KNNSearch(Point3f query, int K, Mat points, Mat squareDists) |
 | ptcloud | `cv.Octree.radiusNNSearch(Point3f query, float radius, Mat points, Mat colors, Mat squareDists)` | in Swift it is the same call as cv.Octree.radiusNNSearch(Point3f query, float radius, Mat points, Mat squareDists) |
 

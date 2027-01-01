@@ -86,6 +86,31 @@ extension CV {
 }
 
 extension CV {
+  /// Loads an image from a file.
+  ///
+  /// This is an overloaded member function, provided for convenience. It differs from the above function only in what argument(s) it accepts and the return value.
+  ///
+  /// Note:
+  /// The image passing through the img parameter can be pre-allocated. The memory is reused if the shape and the type match with the load image.
+  ///
+  /// C++: `cv::imread`
+  ///
+  /// - Parameters:
+  ///   - filename: Name of file to be loaded.
+  ///   - dst: object in which the image will be loaded.
+  ///   - flags: Flag that can take values of cv::ImreadModes, default with cv::IMREAD_COLOR_BGR.
+  public static func imread(_ filename: String, dst: inout Mat, flags: ImreadModes = .colorBgr) throws(CVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_filename = try unsafe _arena.lower(filename)
+    let _arg_flags = try flags.c
+    try dst.withMutableHandle { _arg_dst throws(CVError) in
+      try unsafe check(lcv_imgcodecs_imread_2(_arg_filename, _arg_dst, _arg_flags))
+    }
+  }
+}
+
+extension CV {
   /// Reads an image from a file along with associated metadata.
   ///
   /// This function behaves similarly to cv::imread(), loading an image from the specified file.
@@ -103,7 +128,7 @@ extension CV {
   public static func imreadWithMetadata(
     _ filename: String,
     flags: ImreadModes
-  ) throws(CVError) -> (result: Mat, metadataTypes: [Int], metadata: [Mat]) {
+  ) throws(CVError) -> (result: Mat, metadataTypes: [ImageMetadataType], metadata: [Mat]) {
     var _out_result = Mat()
     let _other = try Self.imreadWithMetadata(filename, flags: flags, into: &_out_result)
     return (result: _out_result, metadataTypes: _other.metadataTypes, metadata: _other.metadata)
@@ -116,7 +141,7 @@ extension CV {
     _ filename: String,
     flags: ImreadModes,
     into result: inout Mat
-  ) throws(CVError) -> (metadataTypes: [Int], metadata: [Mat]) {
+  ) throws(CVError) -> (metadataTypes: [ImageMetadataType], metadata: [Mat]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
@@ -125,7 +150,7 @@ extension CV {
     let _arg_flags = try flags.c
     return try result.withOutputHandle { _result throws(CVError) in
       try unsafe check(lcv_imgcodecs_imreadWithMetadata(_arg_filename, &_arg_metadataTypes, &_arg_metadata, _arg_flags, _result))
-      return (metadataTypes: try unsafe [Int].lift(_arg_metadataTypes), metadata: try unsafe Mat.liftArray(_arg_metadata))
+      return (metadataTypes: try unsafe [ImageMetadataType].lift(_arg_metadataTypes), metadata: try unsafe Mat.liftArray(_arg_metadata))
     }
   }
 }
@@ -179,7 +204,7 @@ extension CV {
     _ filename: String,
     start: Int,
     count: Int,
-    flags: ImreadModes = .anycolor
+    flags: ImreadModes = .anyColor
   ) throws(CVError) -> (result: Bool, mats: [Mat]) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -435,7 +460,7 @@ extension CV {
   public static func imwriteWithMetadata(
     _ filename: String,
     img: Mat,
-    metadataTypes: [Int],
+    metadataTypes: [ImageMetadataType],
     metadata: [Mat],
     params: [Int] = []
   ) throws(CVError) -> Bool {
@@ -524,7 +549,7 @@ extension CV {
   public static func imdecodeWithMetadata(
     _ buf: Mat,
     flags: ImreadModes
-  ) throws(CVError) -> (result: Mat, metadataTypes: [Int], metadata: [Mat]) {
+  ) throws(CVError) -> (result: Mat, metadataTypes: [ImageMetadataType], metadata: [Mat]) {
     var _out_result = Mat()
     let _other = try Self.imdecodeWithMetadata(buf, flags: flags, into: &_out_result)
     return (result: _out_result, metadataTypes: _other.metadataTypes, metadata: _other.metadata)
@@ -537,14 +562,14 @@ extension CV {
     _ buf: Mat,
     flags: ImreadModes,
     into result: inout Mat
-  ) throws(CVError) -> (metadataTypes: [Int], metadata: [Mat]) {
+  ) throws(CVError) -> (metadataTypes: [ImageMetadataType], metadata: [Mat]) {
     var _arg_metadataTypes = unsafe lcv_array()
     var _arg_metadata = unsafe lcv_array()
     let _arg_flags = try flags.c
     return try buf.withHandle { _arg_buf throws(CVError) in
       return try result.withOutputHandle { _result throws(CVError) in
         try unsafe check(lcv_imgcodecs_imdecodeWithMetadata(_arg_buf, &_arg_metadataTypes, &_arg_metadata, _arg_flags, _result))
-        return (metadataTypes: try unsafe [Int].lift(_arg_metadataTypes), metadata: try unsafe Mat.liftArray(_arg_metadata))
+        return (metadataTypes: try unsafe [ImageMetadataType].lift(_arg_metadataTypes), metadata: try unsafe Mat.liftArray(_arg_metadata))
       }
     }
   }
@@ -632,7 +657,7 @@ extension CV {
   public static func imencodeWithMetadata(
     _ ext: String,
     img: Mat,
-    metadataTypes: [Int],
+    metadataTypes: [ImageMetadataType],
     metadata: [Mat],
     params: [Int] = []
   ) throws(CVError) -> (result: Bool, buf: [UInt8]) {

@@ -53,6 +53,7 @@ class Call:
     internal: bool = False
     accessor: str = ""       # get or set for a CV_PROP field of a reference type
     item: object = None
+    checks: tuple = ()       # preconditions not checked by the C++ implementation
 
     @property
     def static(self):
@@ -103,7 +104,8 @@ class Overrides:
     """The decisions that the headers cannot answer. README.md describes the keys."""
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
-               "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs")
+               "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
+               "checks")
     _LISTS = ("memberwise", "keeps_alive", "internal")
 
     def __init__(self, folder):
@@ -313,7 +315,7 @@ class Model:
         if name == "MatType":
             return types.mat_type()
         if name.startswith("vector_"):
-            element = self.type(name[len("vector_"):], scope)
+            element = self.type(name[len("vector_"):], scope, as_int=as_int)
             # VideoCapture is copyable and waitAny takes a const vector by value type.
             if element.kind == "object" and element.cpp != "cv::VideoCapture":
                 raise Unsupported(f"a list of {element.cpp} objects held by value")
@@ -467,7 +469,7 @@ class Model:
                                    scope, source.module)
                 if enum:
                     return enum.type(as_int=True)
-        return self.type(given or declared, scope, as_int=declared == "int")
+        return self.type(given or declared, scope, as_int=declared in ("int", "vector_int"))
 
     def _param(self, function, argument, scope, docs, variant):
         name = naming.argument(argument.name)
@@ -643,6 +645,7 @@ class Model:
             params = [self._param(function, a, scope, docs, variant) for a in function.arguments]
             call = Call(function, owner, self._name(function), "", params, variant=len(result))
             call.internal = any(fnmatch.fnmatchcase(function.name, p) for p in self.overrides.internal)
+            call.checks = self.overrides.get("checks", _signature(function)) or self.overrides.get("checks", function.name, ())
             call.constructor = function.is_constructor
             if not call.constructor and function.returns not in ("", "void"):
                 given = self.overrides.get("returns", function.name)

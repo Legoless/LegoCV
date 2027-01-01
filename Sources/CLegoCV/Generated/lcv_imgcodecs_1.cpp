@@ -181,6 +181,12 @@ lcv_status lcv_imgcodecs_imread(lcv_array arg_filename, int32_t arg_flags, lcv_m
   });
 }
 
+lcv_status lcv_imgcodecs_imread_2(lcv_array arg_filename, lcv_mat *arg_dst, int32_t arg_flags) noexcept {
+  return lcv::guard([&] {
+    cv::imread(lcv::in<std::string>(arg_filename), arg_dst->m, arg_flags);
+  });
+}
+
 lcv_status lcv_imgcodecs_imreadWithMetadata(lcv_array arg_filename, lcv_array *arg_metadataTypes, lcv_array *arg_metadata, int32_t arg_flags, lcv_mat *result) noexcept {
   return lcv::guard([&] {
     std::vector<int> value_metadataTypes{};
@@ -296,6 +302,7 @@ lcv_status lcv_imgcodecs_imwriteWithMetadata(lcv_array arg_filename, const lcv_m
     auto value_metadataTypes = lcv::in<std::vector<int>>(arg_metadataTypes);
     auto value_metadata = lcv::in<std::vector<cv::Mat>>(arg_metadata);
     auto value_params = lcv::in<std::vector<int>>(arg_params);
+    CV_Assert(value_metadataTypes.size() == value_metadata.size());
     auto returned = cv::imwriteWithMetadata(lcv::in<std::string>(arg_filename), lcv::mat(arg_img), value_metadataTypes, value_metadata, value_params);
     auto out_result = returned;
     *result = out_result;
@@ -366,6 +373,7 @@ lcv_status lcv_imgcodecs_imencodeWithMetadata(lcv_array arg_ext, const lcv_mat *
     auto value_metadata = lcv::in<std::vector<cv::Mat>>(arg_metadata);
     std::vector<uchar> value_buf{};
     auto value_params = lcv::in<std::vector<int>>(arg_params);
+    CV_Assert(value_metadataTypes.size() == value_metadata.size());
     auto returned = cv::imencodeWithMetadata(lcv::in<std::string>(arg_ext), lcv::mat(arg_img), value_metadataTypes, value_metadata, value_buf, value_params);
     lcv::Results results;
     auto out_arg_buf = lcv::out<std::vector<uchar>>(results, value_buf);

@@ -107,6 +107,8 @@ Update the pin one upstream release at a time and use a clean checkout of that t
 The header reader and model run before either emitter. Keep module-specific exceptions in
 `overrides/*.json`. Use `arguments` or `returns` for information lost to int or
 InputArray, `modes` for a missing direction, `variants` for valid alternative argument
-types and `rename` for an overload. `omit` requires a C++ default. `exclude` requires
+types and `rename` for an overload. A `vector_int` can carry enum values, for example
+image metadata types. `checks` lists C++ conditions for calls that index inputs without
+validating them. They run inside the exception boundary after argument conversion. `omit` requires a C++ default. `exclude` requires
 a reason. Review the coverage diff, build both configurations, regenerate the independent
 fixtures and rerun the tests. Never patch the generated sources.

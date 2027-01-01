@@ -1,0 +1,32 @@
+{
+  "// imread": "The dst overload validates an existing allocation. The generated into overload of the returning function replaces it.",
+  "modes": {"cv.imread": {"dst": "IO"}},
+  "arguments": {
+    "cv.imreadWithMetadata": {"metadataTypes": "vector_ImageMetadataType"},
+    "cv.imdecodeWithMetadata": {"metadataTypes": "vector_ImageMetadataType"},
+    "cv.imwriteWithMetadata": {"metadataTypes": "vector_ImageMetadataType"},
+    "cv.imencodeWithMetadata": {"metadataTypes": "vector_ImageMetadataType"}
+  },
+  "checks": {
+    "cv.imwriteWithMetadata": ["value_metadataTypes.size() == value_metadata.size()"],
+    "cv.imencodeWithMetadata": ["value_metadataTypes.size() == value_metadata.size()"]
+  },
+  "enums": {
+    "cv.ImreadModes": "options",
+    "cv.ImwriteFlags": "enum",
+    "cv.ImwriteTiffCompressionFlags": "enum",
+    "cv.ImwriteTiffPredictorFlags": "enum",
+    "cv.ImwriteTiffResolutionUnitFlags": "enum",
+    "cv.ImwriteEXRTypeFlags": "enum",
+    "cv.ImwriteEXRCompressionFlags": "enum",
+    "cv.ImwritePNGFlags": "enum",
+    "cv.ImwritePAMFlags": "enum",
+    "cv.ImwriteHDRCompressionFlags": "enum",
+    "cv.ImwriteBMPCompressionFlags": "enum",
+    "cv.ImwriteGIFCompressionFlags": "enum"
+  },
+  "constants": {
+    "cv.ImreadModes.IMREAD_ANYCOLOR": "anyColor",
+    "cv.ImreadModes.IMREAD_ANYDEPTH": "anyDepth"
+  }
+}

@@ -1570,6 +1570,7 @@ lcv_status lcv_features_ANNIndex_create(int32_t arg_dim, int32_t arg_distType, l
 
 lcv_status lcv_imgcodecs_Animation_new(int32_t arg_loopCount, lcv_core_Scalar arg_bgColor, lcv_imgcodecs_Animation *result) LCV_NOEXCEPT;
 lcv_status lcv_imgcodecs_imread(lcv_array arg_filename, int32_t arg_flags, lcv_mat *result) LCV_NOEXCEPT;
+lcv_status lcv_imgcodecs_imread_2(lcv_array arg_filename, lcv_mat *arg_dst, int32_t arg_flags) LCV_NOEXCEPT;
 lcv_status lcv_imgcodecs_imreadWithMetadata(lcv_array arg_filename, lcv_array *arg_metadataTypes, lcv_array *arg_metadata, int32_t arg_flags, lcv_mat *result) LCV_NOEXCEPT;
 lcv_status lcv_imgcodecs_imreadmulti(lcv_array arg_filename, lcv_array *arg_mats, int32_t arg_flags, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_imgcodecs_imreadmulti_2(lcv_array arg_filename, lcv_array *arg_mats, int32_t arg_start, int32_t arg_count, int32_t arg_flags, bool *result) LCV_NOEXCEPT;

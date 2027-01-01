@@ -13,232 +13,290 @@ internal import CLegoCV
 /// Note: IMREAD_COLOR_BGR (IMREAD_COLOR) and IMREAD_COLOR_RGB can not be set at the same time.
 ///
 /// C++: `cv::ImreadModes`
-public enum ImreadModes: OpenCVEnum, Bridged {
+public struct ImreadModes: OpenCVOptions, Bridged {
+  public let rawValue: Int
+  public init(rawValue: Int) { self.rawValue = rawValue }
+
   /// If set, return the loaded image as is (with alpha channel, otherwise it gets cropped). Ignore EXIF orientation.
   /// `IMREAD_UNCHANGED`
-  case unchanged
+  public static let unchanged: Self = Self(rawValue: -1)
   /// If set, always convert image to the single channel grayscale image (codec internal conversion).
   /// `IMREAD_GRAYSCALE`
-  case grayscale
+  public static let grayscale: Self = []
   /// If set, always convert image to the 3 channel BGR color image.
   /// `IMREAD_COLOR_BGR`
-  case colorBgr
+  public static let colorBgr: Self = Self(rawValue: 1)
   /// Same as IMREAD_COLOR_BGR.
   /// `IMREAD_COLOR`
-  public static var color: Self { .colorBgr }
+  public static let color: Self = Self(rawValue: 1)
   /// If set, return 16-bit/32-bit image when the input has the corresponding depth, otherwise convert it to 8-bit.
   /// `IMREAD_ANYDEPTH`
-  case anydepth
+  public static let anyDepth: Self = Self(rawValue: 2)
   /// If set, the image is read in any possible color format.
   /// `IMREAD_ANYCOLOR`
-  case anycolor
+  public static let anyColor: Self = Self(rawValue: 4)
   /// If set, use the gdal driver for loading the image.
   /// `IMREAD_LOAD_GDAL`
-  case loadGdal
+  public static let loadGdal: Self = Self(rawValue: 8)
   /// If set, always convert image to the single channel grayscale image and the image size reduced 1/2.
   /// `IMREAD_REDUCED_GRAYSCALE_2`
-  case reducedGrayscale2
+  public static let reducedGrayscale2: Self = Self(rawValue: 16)
   /// If set, always convert image to the 3 channel BGR color image and the image size reduced 1/2.
   /// `IMREAD_REDUCED_COLOR_2`
-  case reducedColor2
+  public static let reducedColor2: Self = Self(rawValue: 17)
   /// If set, always convert image to the single channel grayscale image and the image size reduced 1/4.
   /// `IMREAD_REDUCED_GRAYSCALE_4`
-  case reducedGrayscale4
+  public static let reducedGrayscale4: Self = Self(rawValue: 32)
   /// If set, always convert image to the 3 channel BGR color image and the image size reduced 1/4.
   /// `IMREAD_REDUCED_COLOR_4`
-  case reducedColor4
+  public static let reducedColor4: Self = Self(rawValue: 33)
   /// If set, always convert image to the single channel grayscale image and the image size reduced 1/8.
   /// `IMREAD_REDUCED_GRAYSCALE_8`
-  case reducedGrayscale8
+  public static let reducedGrayscale8: Self = Self(rawValue: 64)
   /// If set, always convert image to the 3 channel BGR color image and the image size reduced 1/8.
   /// `IMREAD_REDUCED_COLOR_8`
-  case reducedColor8
+  public static let reducedColor8: Self = Self(rawValue: 65)
   /// If set, do not rotate the image according to EXIF's orientation flag.
   /// `IMREAD_IGNORE_ORIENTATION`
-  case ignoreOrientation
+  public static let ignoreOrientation: Self = Self(rawValue: 128)
   /// If set, always convert image to the 3 channel RGB color image.
   /// `IMREAD_COLOR_RGB`
-  case colorRgb
+  public static let colorRgb: Self = Self(rawValue: 256)
+}
+
+/// Imwrite flags
+///
+/// C++: `cv::ImwriteFlags`
+public enum ImwriteFlags: OpenCVEnum, Bridged {
+  /// For JPEG, it can be a quality from 0 to 100 (the higher is the better). Default value is 95.
+  /// `IMWRITE_JPEG_QUALITY`
+  case jpegQuality
+  /// Enable JPEG features, 0 or 1, default is False.
+  /// `IMWRITE_JPEG_PROGRESSIVE`
+  case jpegProgressive
+  /// Enable JPEG features, 0 or 1, default is False.
+  /// `IMWRITE_JPEG_OPTIMIZE`
+  case jpegOptimize
+  /// JPEG restart interval, 0 - 65535, default is 0 - no restart.
+  /// `IMWRITE_JPEG_RST_INTERVAL`
+  case jpegRstInterval
+  /// Separate luma quality level, 0 - 100, default is -1 - don't use. If JPEG_LIB_VERSION < 70, Not supported.
+  /// `IMWRITE_JPEG_LUMA_QUALITY`
+  case jpegLumaQuality
+  /// Separate chroma quality level, 0 - 100, default is -1 - don't use. If JPEG_LIB_VERSION < 70, Not supported.
+  /// `IMWRITE_JPEG_CHROMA_QUALITY`
+  case jpegChromaQuality
+  /// For JPEG, set sampling factor. See cv::ImwriteJPEGSamplingFactorParams.
+  /// `IMWRITE_JPEG_SAMPLING_FACTOR`
+  case jpegSamplingFactor
+  /// For PNG, it can be the compression level from 0 to 9. A higher value means a smaller size and longer compression time. If specified, strategy is changed to IMWRITE_PNG_STRATEGY_DEFAULT (Z_DEFAULT_STRATEGY). Default value is 1 (best speed setting).
+  /// `IMWRITE_PNG_COMPRESSION`
+  case pngCompression
+  /// For PNG, One of cv::ImwritePNGFlags, default is IMWRITE_PNG_STRATEGY_RLE.
+  /// `IMWRITE_PNG_STRATEGY`
+  case pngStrategy
+  /// For PNG, Binary level PNG, 0 or 1, default is 0. For APNG, it is not supported.
+  /// `IMWRITE_PNG_BILEVEL`
+  case pngBilevel
+  /// For PNG, One of cv::ImwritePNGFilterFlags, default is IMWRITE_PNG_FILTER_SUB. For APNG, it is not supported.
+  /// `IMWRITE_PNG_FILTER`
+  case pngFilter
+  /// For PNG with libpng, sets the size of the internal zlib compression buffer in bytes, from 6 to 1048576(1024 KiB). Default is 8192(8 KiB). For normal use, 131072(128 KiB) or 262144(256 KiB) may be sufficient. If WITH_SPNG=ON, it is not supported. For APNG, it is not supported.
+  /// `IMWRITE_PNG_ZLIBBUFFER_SIZE`
+  case pngZlibbufferSize
+  /// For PPM, PGM, or PBM, it can be a binary format flag, 0 or 1. Default value is 1.
+  /// `IMWRITE_PXM_BINARY`
+  case pxmBinary
+  /// override EXR storage type (FLOAT (FP32) is default)
+  /// `IMWRITE_EXR_TYPE`
+  case exrType
+  /// override EXR compression type (ZIP_COMPRESSION = 3 is default)
+  /// `IMWRITE_EXR_COMPRESSION`
+  case exrCompression
+  /// override EXR DWA compression level (45 is default)
+  /// `IMWRITE_EXR_DWA_COMPRESSION_LEVEL`
+  case exrDwaCompressionLevel
+  /// For WEBP, it can be a lossy quality from 1 to 100 (the higher is the better) for IMWRITE_WEBP_LOSSLESS_OFF. By default (without this parameter) or if quality > 100, IMWRITE_WEBP_LOSSLESS_ON is used instead.
+  /// `IMWRITE_WEBP_QUALITY`
+  case webpQuality
+  /// For WEBP, it can be a lossless compression strategy. See cv::ImwriteWEBPLosslessMode. Default is IMWRITE_WEBP_LOSSLESS_OFF. For Animated WEBP, it is not supported.
+  /// `IMWRITE_WEBP_LOSSLESS_MODE`
+  case webpLosslessMode
+  /// specify HDR compression
+  /// `IMWRITE_HDR_COMPRESSION`
+  case hdrCompression
+  /// For PAM, sets the TUPLETYPE field to the corresponding string value that is defined for the format
+  /// `IMWRITE_PAM_TUPLETYPE`
+  case pamTupletype
+  /// For TIFF, use to specify which DPI resolution unit to set. See ImwriteTiffResolutionUnitFlags. Default is IMWRITE_TIFF_RESOLUTION_UNIT_INCH.
+  /// `IMWRITE_TIFF_RESUNIT`
+  case tiffResunit
+  /// For TIFF, use to specify the X direction DPI
+  /// `IMWRITE_TIFF_XDPI`
+  case tiffXdpi
+  /// For TIFF, use to specify the Y direction DPI
+  /// `IMWRITE_TIFF_YDPI`
+  case tiffYdpi
+  /// For TIFF, use to specify the image compression scheme. See cv::ImwriteTiffCompressionFlags. The compression scheme can be specified by this flag; the default is LZW compression, except for 32F depth where it is NONE
+  /// `IMWRITE_TIFF_COMPRESSION`
+  case tiffCompression
+  /// For TIFF, if IMWRITE_TIFF_COMPRESSION was used and supports it, sets a compression level. Valid range and meaning depends on the compression scheme. It is currently 1-9 for DEFLATE, 0-9 for LZMA, 1-22 for ZSTD, 1-100 for WEBP. -1 can be used as default.
+  /// `IMWRITE_TIFF_COMPRESSION_LEVEL`
+  case tiffCompressionLevel
+  /// For TIFF, use to specify the number of rows per strip.
+  /// `IMWRITE_TIFF_ROWSPERSTRIP`
+  case tiffRowsperstrip
+  /// For TIFF, use to specify predictor. See cv::ImwriteTiffPredictorFlags. Default is IMWRITE_TIFF_PREDICTOR_HORIZONTAL .
+  /// `IMWRITE_TIFF_PREDICTOR`
+  case tiffPredictor
+  /// For JPEG2000, use to specify the target compression rate (multiplied by 1000). The value can be from 0 to 1000. Default is 1000.
+  /// `IMWRITE_JPEG2000_COMPRESSION_X1000`
+  case jpeg2000CompressionX1000
+  /// For AVIF, it can be a **color-planes** quality between 0 and 100 (the higher the better). Default is 95.
+  /// `IMWRITE_AVIF_QUALITY`
+  case avifQuality
+  /// For AVIF, it can be 8, 10, 12 or 16. 16 requires libavif v1.4.0 or later (for a single still image only, not animation). If >8, it is stored/read as CV_16U. Default is 8.
+  /// `IMWRITE_AVIF_DEPTH`
+  case avifDepth
+  /// For AVIF, it is between 0 (slowest) and 10(fastest). Default is 9.
+  /// `IMWRITE_AVIF_SPEED`
+  case avifSpeed
+  /// For AVIF, it can be an **alpha-plane** quality between 0 and 100 (the higher the better). If not specified, it is synced with the color plane quality. Default is 95.
+  /// `IMWRITE_AVIF_ALPHA_QUALITY`
+  case avifAlphaQuality
+  /// For JPEG XL, it can be a quality from 0 to 100 (the higher is the better). Default value is 95. If set, distance parameter is re-calicurated from quality level automatically. This parameter request libjxl v0.10 or later.
+  /// `IMWRITE_JPEGXL_QUALITY`
+  case jpegxlQuality
+  /// For JPEG XL, encoder effort/speed level without affecting decoding speed; it is between 1 (fastest) and 10 (slowest). Default is 7.
+  /// `IMWRITE_JPEGXL_EFFORT`
+  case jpegxlEffort
+  /// For JPEG XL, distance level for lossy compression: target max butteraugli distance, lower = higher quality, 0 = lossless; range: 0 .. 25. Default is 1.
+  /// `IMWRITE_JPEGXL_DISTANCE`
+  case jpegxlDistance
+  /// For JPEG XL, decoding speed tier for the provided options; minimum is 0 (slowest to decode, best quality/density), and maximum is 4 (fastest to decode, at the cost of some quality/density). Default is 0.
+  /// `IMWRITE_JPEGXL_DECODING_SPEED`
+  case jpegxlDecodingSpeed
+  /// For BMP, use to specify compress parameter for 32bpp image. Default is IMWRITE_BMP_COMPRESSION_BITFIELDS. See cv::ImwriteBMPCompressionFlags.
+  /// `IMWRITE_BMP_COMPRESSION`
+  case bmpCompression
+  /// Not functional since 4.12.0. Replaced by cv::Animation::loop_count.
+  /// `IMWRITE_GIF_LOOP`
+  case gifLoop
+  /// Not functional since 4.12.0. Replaced by cv::Animation::durations.
+  /// `IMWRITE_GIF_SPEED`
+  case gifSpeed
+  /// For GIF, it can be a quality from 1 to 8. Default is 2. See cv::ImwriteGifCompressionFlags.
+  /// `IMWRITE_GIF_QUALITY`
+  case gifQuality
+  /// For GIF, it can be a quality from -1(most dither) to 3(no dither). Default is 0.
+  /// `IMWRITE_GIF_DITHER`
+  case gifDither
+  /// For GIF, the alpha channel lower than this will be set to transparent. Default is 1.
+  /// `IMWRITE_GIF_TRANSPARENCY`
+  case gifTransparency
+  /// For GIF, 0 means global color table is used, 1 means local color table is used. Default is 0.
+  /// `IMWRITE_GIF_COLORTABLE`
+  case gifColortable
   /// A raw value not named by these headers.
   case other(Int)
 
   public init(rawValue: Int) {
     switch rawValue {
-    case -1: self = .unchanged
-    case 0: self = .grayscale
-    case 1: self = .colorBgr
-    case 2: self = .anydepth
-    case 4: self = .anycolor
-    case 8: self = .loadGdal
-    case 16: self = .reducedGrayscale2
-    case 17: self = .reducedColor2
-    case 32: self = .reducedGrayscale4
-    case 33: self = .reducedColor4
-    case 64: self = .reducedGrayscale8
-    case 65: self = .reducedColor8
-    case 128: self = .ignoreOrientation
-    case 256: self = .colorRgb
+    case 1: self = .jpegQuality
+    case 2: self = .jpegProgressive
+    case 3: self = .jpegOptimize
+    case 4: self = .jpegRstInterval
+    case 5: self = .jpegLumaQuality
+    case 6: self = .jpegChromaQuality
+    case 7: self = .jpegSamplingFactor
+    case 16: self = .pngCompression
+    case 17: self = .pngStrategy
+    case 18: self = .pngBilevel
+    case 19: self = .pngFilter
+    case 20: self = .pngZlibbufferSize
+    case 32: self = .pxmBinary
+    case 48: self = .exrType
+    case 49: self = .exrCompression
+    case 50: self = .exrDwaCompressionLevel
+    case 64: self = .webpQuality
+    case 65: self = .webpLosslessMode
+    case 80: self = .hdrCompression
+    case 128: self = .pamTupletype
+    case 256: self = .tiffResunit
+    case 257: self = .tiffXdpi
+    case 258: self = .tiffYdpi
+    case 259: self = .tiffCompression
+    case 260: self = .tiffCompressionLevel
+    case 278: self = .tiffRowsperstrip
+    case 317: self = .tiffPredictor
+    case 272: self = .jpeg2000CompressionX1000
+    case 512: self = .avifQuality
+    case 513: self = .avifDepth
+    case 514: self = .avifSpeed
+    case 515: self = .avifAlphaQuality
+    case 640: self = .jpegxlQuality
+    case 641: self = .jpegxlEffort
+    case 642: self = .jpegxlDistance
+    case 643: self = .jpegxlDecodingSpeed
+    case 768: self = .bmpCompression
+    case 1024: self = .gifLoop
+    case 1025: self = .gifSpeed
+    case 1026: self = .gifQuality
+    case 1027: self = .gifDither
+    case 1028: self = .gifTransparency
+    case 1029: self = .gifColortable
     default: self = .other(rawValue)
     }
   }
 
   public var rawValue: Int {
     switch self {
-    case .unchanged: -1
-    case .grayscale: 0
-    case .colorBgr: 1
-    case .anydepth: 2
-    case .anycolor: 4
-    case .loadGdal: 8
-    case .reducedGrayscale2: 16
-    case .reducedColor2: 17
-    case .reducedGrayscale4: 32
-    case .reducedColor4: 33
-    case .reducedGrayscale8: 64
-    case .reducedColor8: 65
-    case .ignoreOrientation: 128
-    case .colorRgb: 256
+    case .jpegQuality: 1
+    case .jpegProgressive: 2
+    case .jpegOptimize: 3
+    case .jpegRstInterval: 4
+    case .jpegLumaQuality: 5
+    case .jpegChromaQuality: 6
+    case .jpegSamplingFactor: 7
+    case .pngCompression: 16
+    case .pngStrategy: 17
+    case .pngBilevel: 18
+    case .pngFilter: 19
+    case .pngZlibbufferSize: 20
+    case .pxmBinary: 32
+    case .exrType: 48
+    case .exrCompression: 49
+    case .exrDwaCompressionLevel: 50
+    case .webpQuality: 64
+    case .webpLosslessMode: 65
+    case .hdrCompression: 80
+    case .pamTupletype: 128
+    case .tiffResunit: 256
+    case .tiffXdpi: 257
+    case .tiffYdpi: 258
+    case .tiffCompression: 259
+    case .tiffCompressionLevel: 260
+    case .tiffRowsperstrip: 278
+    case .tiffPredictor: 317
+    case .jpeg2000CompressionX1000: 272
+    case .avifQuality: 512
+    case .avifDepth: 513
+    case .avifSpeed: 514
+    case .avifAlphaQuality: 515
+    case .jpegxlQuality: 640
+    case .jpegxlEffort: 641
+    case .jpegxlDistance: 642
+    case .jpegxlDecodingSpeed: 643
+    case .bmpCompression: 768
+    case .gifLoop: 1024
+    case .gifSpeed: 1025
+    case .gifQuality: 1026
+    case .gifDither: 1027
+    case .gifTransparency: 1028
+    case .gifColortable: 1029
     case .other(let value): value
     }
   }
-}
-
-/// Imwrite flags
-///
-/// C++: `cv::ImwriteFlags`
-public struct ImwriteFlags: OpenCVOptions, Bridged {
-  public let rawValue: Int
-  public init(rawValue: Int) { self.rawValue = rawValue }
-
-  /// For JPEG, it can be a quality from 0 to 100 (the higher is the better). Default value is 95.
-  /// `IMWRITE_JPEG_QUALITY`
-  public static let jpegQuality: Self = Self(rawValue: 1)
-  /// Enable JPEG features, 0 or 1, default is False.
-  /// `IMWRITE_JPEG_PROGRESSIVE`
-  public static let jpegProgressive: Self = Self(rawValue: 2)
-  /// Enable JPEG features, 0 or 1, default is False.
-  /// `IMWRITE_JPEG_OPTIMIZE`
-  public static let jpegOptimize: Self = Self(rawValue: 3)
-  /// JPEG restart interval, 0 - 65535, default is 0 - no restart.
-  /// `IMWRITE_JPEG_RST_INTERVAL`
-  public static let jpegRstInterval: Self = Self(rawValue: 4)
-  /// Separate luma quality level, 0 - 100, default is -1 - don't use. If JPEG_LIB_VERSION < 70, Not supported.
-  /// `IMWRITE_JPEG_LUMA_QUALITY`
-  public static let jpegLumaQuality: Self = Self(rawValue: 5)
-  /// Separate chroma quality level, 0 - 100, default is -1 - don't use. If JPEG_LIB_VERSION < 70, Not supported.
-  /// `IMWRITE_JPEG_CHROMA_QUALITY`
-  public static let jpegChromaQuality: Self = Self(rawValue: 6)
-  /// For JPEG, set sampling factor. See cv::ImwriteJPEGSamplingFactorParams.
-  /// `IMWRITE_JPEG_SAMPLING_FACTOR`
-  public static let jpegSamplingFactor: Self = Self(rawValue: 7)
-  /// For PNG, it can be the compression level from 0 to 9. A higher value means a smaller size and longer compression time. If specified, strategy is changed to IMWRITE_PNG_STRATEGY_DEFAULT (Z_DEFAULT_STRATEGY). Default value is 1 (best speed setting).
-  /// `IMWRITE_PNG_COMPRESSION`
-  public static let pngCompression: Self = Self(rawValue: 16)
-  /// For PNG, One of cv::ImwritePNGFlags, default is IMWRITE_PNG_STRATEGY_RLE.
-  /// `IMWRITE_PNG_STRATEGY`
-  public static let pngStrategy: Self = Self(rawValue: 17)
-  /// For PNG, Binary level PNG, 0 or 1, default is 0. For APNG, it is not supported.
-  /// `IMWRITE_PNG_BILEVEL`
-  public static let pngBilevel: Self = Self(rawValue: 18)
-  /// For PNG, One of cv::ImwritePNGFilterFlags, default is IMWRITE_PNG_FILTER_SUB. For APNG, it is not supported.
-  /// `IMWRITE_PNG_FILTER`
-  public static let pngFilter: Self = Self(rawValue: 19)
-  /// For PNG with libpng, sets the size of the internal zlib compression buffer in bytes, from 6 to 1048576(1024 KiB). Default is 8192(8 KiB). For normal use, 131072(128 KiB) or 262144(256 KiB) may be sufficient. If WITH_SPNG=ON, it is not supported. For APNG, it is not supported.
-  /// `IMWRITE_PNG_ZLIBBUFFER_SIZE`
-  public static let pngZlibbufferSize: Self = Self(rawValue: 20)
-  /// For PPM, PGM, or PBM, it can be a binary format flag, 0 or 1. Default value is 1.
-  /// `IMWRITE_PXM_BINARY`
-  public static let pxmBinary: Self = Self(rawValue: 32)
-  /// override EXR storage type (FLOAT (FP32) is default)
-  /// `IMWRITE_EXR_TYPE`
-  public static let exrType: Self = Self(rawValue: 48)
-  /// override EXR compression type (ZIP_COMPRESSION = 3 is default)
-  /// `IMWRITE_EXR_COMPRESSION`
-  public static let exrCompression: Self = Self(rawValue: 49)
-  /// override EXR DWA compression level (45 is default)
-  /// `IMWRITE_EXR_DWA_COMPRESSION_LEVEL`
-  public static let exrDwaCompressionLevel: Self = Self(rawValue: 50)
-  /// For WEBP, it can be a lossy quality from 1 to 100 (the higher is the better) for IMWRITE_WEBP_LOSSLESS_OFF. By default (without this parameter) or if quality > 100, IMWRITE_WEBP_LOSSLESS_ON is used instead.
-  /// `IMWRITE_WEBP_QUALITY`
-  public static let webpQuality: Self = Self(rawValue: 64)
-  /// For WEBP, it can be a lossless compression strategy. See cv::ImwriteWEBPLosslessMode. Default is IMWRITE_WEBP_LOSSLESS_OFF. For Animated WEBP, it is not supported.
-  /// `IMWRITE_WEBP_LOSSLESS_MODE`
-  public static let webpLosslessMode: Self = Self(rawValue: 65)
-  /// specify HDR compression
-  /// `IMWRITE_HDR_COMPRESSION`
-  public static let hdrCompression: Self = Self(rawValue: 80)
-  /// For PAM, sets the TUPLETYPE field to the corresponding string value that is defined for the format
-  /// `IMWRITE_PAM_TUPLETYPE`
-  public static let pamTupletype: Self = Self(rawValue: 128)
-  /// For TIFF, use to specify which DPI resolution unit to set. See ImwriteTiffResolutionUnitFlags. Default is IMWRITE_TIFF_RESOLUTION_UNIT_INCH.
-  /// `IMWRITE_TIFF_RESUNIT`
-  public static let tiffResunit: Self = Self(rawValue: 256)
-  /// For TIFF, use to specify the X direction DPI
-  /// `IMWRITE_TIFF_XDPI`
-  public static let tiffXdpi: Self = Self(rawValue: 257)
-  /// For TIFF, use to specify the Y direction DPI
-  /// `IMWRITE_TIFF_YDPI`
-  public static let tiffYdpi: Self = Self(rawValue: 258)
-  /// For TIFF, use to specify the image compression scheme. See cv::ImwriteTiffCompressionFlags. The compression scheme can be specified by this flag; the default is LZW compression, except for 32F depth where it is NONE
-  /// `IMWRITE_TIFF_COMPRESSION`
-  public static let tiffCompression: Self = Self(rawValue: 259)
-  /// For TIFF, if IMWRITE_TIFF_COMPRESSION was used and supports it, sets a compression level. Valid range and meaning depends on the compression scheme. It is currently 1-9 for DEFLATE, 0-9 for LZMA, 1-22 for ZSTD, 1-100 for WEBP. -1 can be used as default.
-  /// `IMWRITE_TIFF_COMPRESSION_LEVEL`
-  public static let tiffCompressionLevel: Self = Self(rawValue: 260)
-  /// For TIFF, use to specify the number of rows per strip.
-  /// `IMWRITE_TIFF_ROWSPERSTRIP`
-  public static let tiffRowsperstrip: Self = Self(rawValue: 278)
-  /// For TIFF, use to specify predictor. See cv::ImwriteTiffPredictorFlags. Default is IMWRITE_TIFF_PREDICTOR_HORIZONTAL .
-  /// `IMWRITE_TIFF_PREDICTOR`
-  public static let tiffPredictor: Self = Self(rawValue: 317)
-  /// For JPEG2000, use to specify the target compression rate (multiplied by 1000). The value can be from 0 to 1000. Default is 1000.
-  /// `IMWRITE_JPEG2000_COMPRESSION_X1000`
-  public static let jpeg2000CompressionX1000: Self = Self(rawValue: 272)
-  /// For AVIF, it can be a **color-planes** quality between 0 and 100 (the higher the better). Default is 95.
-  /// `IMWRITE_AVIF_QUALITY`
-  public static let avifQuality: Self = Self(rawValue: 512)
-  /// For AVIF, it can be 8, 10, 12 or 16. 16 requires libavif v1.4.0 or later (for a single still image only, not animation). If >8, it is stored/read as CV_16U. Default is 8.
-  /// `IMWRITE_AVIF_DEPTH`
-  public static let avifDepth: Self = Self(rawValue: 513)
-  /// For AVIF, it is between 0 (slowest) and 10(fastest). Default is 9.
-  /// `IMWRITE_AVIF_SPEED`
-  public static let avifSpeed: Self = Self(rawValue: 514)
-  /// For AVIF, it can be an **alpha-plane** quality between 0 and 100 (the higher the better). If not specified, it is synced with the color plane quality. Default is 95.
-  /// `IMWRITE_AVIF_ALPHA_QUALITY`
-  public static let avifAlphaQuality: Self = Self(rawValue: 515)
-  /// For JPEG XL, it can be a quality from 0 to 100 (the higher is the better). Default value is 95. If set, distance parameter is re-calicurated from quality level automatically. This parameter request libjxl v0.10 or later.
-  /// `IMWRITE_JPEGXL_QUALITY`
-  public static let jpegxlQuality: Self = Self(rawValue: 640)
-  /// For JPEG XL, encoder effort/speed level without affecting decoding speed; it is between 1 (fastest) and 10 (slowest). Default is 7.
-  /// `IMWRITE_JPEGXL_EFFORT`
-  public static let jpegxlEffort: Self = Self(rawValue: 641)
-  /// For JPEG XL, distance level for lossy compression: target max butteraugli distance, lower = higher quality, 0 = lossless; range: 0 .. 25. Default is 1.
-  /// `IMWRITE_JPEGXL_DISTANCE`
-  public static let jpegxlDistance: Self = Self(rawValue: 642)
-  /// For JPEG XL, decoding speed tier for the provided options; minimum is 0 (slowest to decode, best quality/density), and maximum is 4 (fastest to decode, at the cost of some quality/density). Default is 0.
-  /// `IMWRITE_JPEGXL_DECODING_SPEED`
-  public static let jpegxlDecodingSpeed: Self = Self(rawValue: 643)
-  /// For BMP, use to specify compress parameter for 32bpp image. Default is IMWRITE_BMP_COMPRESSION_BITFIELDS. See cv::ImwriteBMPCompressionFlags.
-  /// `IMWRITE_BMP_COMPRESSION`
-  public static let bmpCompression: Self = Self(rawValue: 768)
-  /// Not functional since 4.12.0. Replaced by cv::Animation::loop_count.
-  /// `IMWRITE_GIF_LOOP`
-  public static let gifLoop: Self = Self(rawValue: 1024)
-  /// Not functional since 4.12.0. Replaced by cv::Animation::durations.
-  /// `IMWRITE_GIF_SPEED`
-  public static let gifSpeed: Self = Self(rawValue: 1025)
-  /// For GIF, it can be a quality from 1 to 8. Default is 2. See cv::ImwriteGifCompressionFlags.
-  /// `IMWRITE_GIF_QUALITY`
-  public static let gifQuality: Self = Self(rawValue: 1026)
-  /// For GIF, it can be a quality from -1(most dither) to 3(no dither). Default is 0.
-  /// `IMWRITE_GIF_DITHER`
-  public static let gifDither: Self = Self(rawValue: 1027)
-  /// For GIF, the alpha channel lower than this will be set to transparent. Default is 1.
-  /// `IMWRITE_GIF_TRANSPARENCY`
-  public static let gifTransparency: Self = Self(rawValue: 1028)
-  /// For GIF, 0 means global color table is used, 1 means local color table is used. Default is 0.
-  /// `IMWRITE_GIF_COLORTABLE`
-  public static let gifColortable: Self = Self(rawValue: 1029)
 }
 
 /// C++: `cv::ImwriteJPEGSamplingFactorParams`
@@ -285,191 +343,344 @@ public enum ImwriteJPEGSamplingFactorParams: OpenCVEnum, Bridged {
 }
 
 /// C++: `cv::ImwriteTiffCompressionFlags`
-public struct ImwriteTiffCompressionFlags: OpenCVOptions, Bridged {
-  public let rawValue: Int
-  public init(rawValue: Int) { self.rawValue = rawValue }
-
+public enum ImwriteTiffCompressionFlags: OpenCVEnum, Bridged {
   /// dump mode
   /// `IMWRITE_TIFF_COMPRESSION_NONE`
-  public static let none: Self = Self(rawValue: 1)
+  case none
   /// CCITT modified Huffman RLE
   /// `IMWRITE_TIFF_COMPRESSION_CCITTRLE`
-  public static let ccittrle: Self = Self(rawValue: 2)
+  case ccittrle
   /// CCITT Group 3 fax encoding
   /// `IMWRITE_TIFF_COMPRESSION_CCITTFAX3`
-  public static let ccittfax3: Self = Self(rawValue: 3)
+  case ccittfax3
   /// CCITT T.4 (TIFF 6 name)
   /// `IMWRITE_TIFF_COMPRESSION_CCITT_T4`
-  public static let ccittT4: Self = Self(rawValue: 3)
+  public static var ccittT4: Self { .ccittfax3 }
   /// CCITT Group 4 fax encoding
   /// `IMWRITE_TIFF_COMPRESSION_CCITTFAX4`
-  public static let ccittfax4: Self = Self(rawValue: 4)
+  case ccittfax4
   /// CCITT T.6 (TIFF 6 name)
   /// `IMWRITE_TIFF_COMPRESSION_CCITT_T6`
-  public static let ccittT6: Self = Self(rawValue: 4)
+  public static var ccittT6: Self { .ccittfax4 }
   /// Lempel-Ziv  & Welch
   /// `IMWRITE_TIFF_COMPRESSION_LZW`
-  public static let lzw: Self = Self(rawValue: 5)
+  case lzw
   /// !6.0 JPEG
   /// `IMWRITE_TIFF_COMPRESSION_OJPEG`
-  public static let ojpeg: Self = Self(rawValue: 6)
+  case ojpeg
   /// %JPEG DCT compression
   /// `IMWRITE_TIFF_COMPRESSION_JPEG`
-  public static let jpeg: Self = Self(rawValue: 7)
+  case jpeg
   /// !TIFF/FX T.85 JBIG compression
   /// `IMWRITE_TIFF_COMPRESSION_T85`
-  public static let t85: Self = Self(rawValue: 9)
+  case t85
   /// !TIFF/FX T.43 colour by layered JBIG compression
   /// `IMWRITE_TIFF_COMPRESSION_T43`
-  public static let t43: Self = Self(rawValue: 10)
+  case t43
   /// NeXT 2-bit RLE
   /// `IMWRITE_TIFF_COMPRESSION_NEXT`
-  public static let next: Self = Self(rawValue: 32766)
+  case next
   /// #1 w/ word alignment
   /// `IMWRITE_TIFF_COMPRESSION_CCITTRLEW`
-  public static let ccittrlew: Self = Self(rawValue: 32771)
+  case ccittrlew
   /// Macintosh RLE
   /// `IMWRITE_TIFF_COMPRESSION_PACKBITS`
-  public static let packbits: Self = Self(rawValue: 32773)
+  case packbits
   /// ThunderScan RLE
   /// `IMWRITE_TIFF_COMPRESSION_THUNDERSCAN`
-  public static let thunderscan: Self = Self(rawValue: 32809)
+  case thunderscan
   /// IT8 CT w/padding
   /// `IMWRITE_TIFF_COMPRESSION_IT8CTPAD`
-  public static let it8ctpad: Self = Self(rawValue: 32895)
+  case it8ctpad
   /// IT8 Linework RLE
   /// `IMWRITE_TIFF_COMPRESSION_IT8LW`
-  public static let it8lw: Self = Self(rawValue: 32896)
+  case it8lw
   /// IT8 Monochrome picture
   /// `IMWRITE_TIFF_COMPRESSION_IT8MP`
-  public static let it8mp: Self = Self(rawValue: 32897)
+  case it8mp
   /// IT8 Binary line art
   /// `IMWRITE_TIFF_COMPRESSION_IT8BL`
-  public static let it8bl: Self = Self(rawValue: 32898)
+  case it8bl
   /// Pixar companded 10bit LZW
   /// `IMWRITE_TIFF_COMPRESSION_PIXARFILM`
-  public static let pixarfilm: Self = Self(rawValue: 32908)
+  case pixarfilm
   /// Pixar companded 11bit ZIP
   /// `IMWRITE_TIFF_COMPRESSION_PIXARLOG`
-  public static let pixarlog: Self = Self(rawValue: 32909)
+  case pixarlog
   /// Deflate compression, legacy tag
   /// `IMWRITE_TIFF_COMPRESSION_DEFLATE`
-  public static let deflate: Self = Self(rawValue: 32946)
+  case deflate
   /// Deflate compression, as recognized by Adobe
   /// `IMWRITE_TIFF_COMPRESSION_ADOBE_DEFLATE`
-  public static let adobeDeflate: Self = Self(rawValue: 8)
+  case adobeDeflate
   /// Kodak DCS encoding
   /// `IMWRITE_TIFF_COMPRESSION_DCS`
-  public static let dcs: Self = Self(rawValue: 32947)
+  case dcs
   /// ISO JBIG
   /// `IMWRITE_TIFF_COMPRESSION_JBIG`
-  public static let jbig: Self = Self(rawValue: 34661)
+  case jbig
   /// SGI Log Luminance RLE
   /// `IMWRITE_TIFF_COMPRESSION_SGILOG`
-  public static let sgilog: Self = Self(rawValue: 34676)
+  case sgilog
   /// SGI Log 24-bit packed
   /// `IMWRITE_TIFF_COMPRESSION_SGILOG24`
-  public static let sgilog24: Self = Self(rawValue: 34677)
+  case sgilog24
   /// Leadtools JPEG2000
   /// `IMWRITE_TIFF_COMPRESSION_JP2000`
-  public static let jp2000: Self = Self(rawValue: 34712)
+  case jp2000
   /// ESRI Lerc codec: https://github.com/Esri/lerc
   /// `IMWRITE_TIFF_COMPRESSION_LERC`
-  public static let lerc: Self = Self(rawValue: 34887)
+  case lerc
   /// LZMA2
   /// `IMWRITE_TIFF_COMPRESSION_LZMA`
-  public static let lzma: Self = Self(rawValue: 34925)
+  case lzma
   /// ZSTD: WARNING not registered in Adobe-maintained registry
   /// `IMWRITE_TIFF_COMPRESSION_ZSTD`
-  public static let zstd: Self = Self(rawValue: 50000)
+  case zstd
   /// WEBP: WARNING not registered in Adobe-maintained registry
   /// `IMWRITE_TIFF_COMPRESSION_WEBP`
-  public static let webp: Self = Self(rawValue: 50001)
+  case webp
   /// JPEGXL: WARNING not registered in Adobe-maintained registry
   /// `IMWRITE_TIFF_COMPRESSION_JXL`
-  public static let jxl: Self = Self(rawValue: 50002)
+  case jxl
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 1: self = .none
+    case 2: self = .ccittrle
+    case 3: self = .ccittfax3
+    case 4: self = .ccittfax4
+    case 5: self = .lzw
+    case 6: self = .ojpeg
+    case 7: self = .jpeg
+    case 9: self = .t85
+    case 10: self = .t43
+    case 32766: self = .next
+    case 32771: self = .ccittrlew
+    case 32773: self = .packbits
+    case 32809: self = .thunderscan
+    case 32895: self = .it8ctpad
+    case 32896: self = .it8lw
+    case 32897: self = .it8mp
+    case 32898: self = .it8bl
+    case 32908: self = .pixarfilm
+    case 32909: self = .pixarlog
+    case 32946: self = .deflate
+    case 8: self = .adobeDeflate
+    case 32947: self = .dcs
+    case 34661: self = .jbig
+    case 34676: self = .sgilog
+    case 34677: self = .sgilog24
+    case 34712: self = .jp2000
+    case 34887: self = .lerc
+    case 34925: self = .lzma
+    case 50000: self = .zstd
+    case 50001: self = .webp
+    case 50002: self = .jxl
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .none: 1
+    case .ccittrle: 2
+    case .ccittfax3: 3
+    case .ccittfax4: 4
+    case .lzw: 5
+    case .ojpeg: 6
+    case .jpeg: 7
+    case .t85: 9
+    case .t43: 10
+    case .next: 32766
+    case .ccittrlew: 32771
+    case .packbits: 32773
+    case .thunderscan: 32809
+    case .it8ctpad: 32895
+    case .it8lw: 32896
+    case .it8mp: 32897
+    case .it8bl: 32898
+    case .pixarfilm: 32908
+    case .pixarlog: 32909
+    case .deflate: 32946
+    case .adobeDeflate: 8
+    case .dcs: 32947
+    case .jbig: 34661
+    case .sgilog: 34676
+    case .sgilog24: 34677
+    case .jp2000: 34712
+    case .lerc: 34887
+    case .lzma: 34925
+    case .zstd: 50000
+    case .webp: 50001
+    case .jxl: 50002
+    case .other(let value): value
+    }
+  }
 }
 
 /// C++: `cv::ImwriteTiffPredictorFlags`
-public struct ImwriteTiffPredictorFlags: OpenCVOptions, Bridged {
-  public let rawValue: Int
-  public init(rawValue: Int) { self.rawValue = rawValue }
-
+public enum ImwriteTiffPredictorFlags: OpenCVEnum, Bridged {
   /// no prediction scheme used
   /// `IMWRITE_TIFF_PREDICTOR_NONE`
-  public static let none: Self = Self(rawValue: 1)
+  case none
   /// horizontal differencing
   /// `IMWRITE_TIFF_PREDICTOR_HORIZONTAL`
-  public static let horizontal: Self = Self(rawValue: 2)
+  case horizontal
   /// floating point predictor
   /// `IMWRITE_TIFF_PREDICTOR_FLOATINGPOINT`
-  public static let floatingpoint: Self = Self(rawValue: 3)
+  case floatingpoint
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 1: self = .none
+    case 2: self = .horizontal
+    case 3: self = .floatingpoint
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .none: 1
+    case .horizontal: 2
+    case .floatingpoint: 3
+    case .other(let value): value
+    }
+  }
 }
 
 /// C++: `cv::ImwriteTiffResolutionUnitFlags`
-public struct ImwriteTiffResolutionUnitFlags: OpenCVOptions, Bridged {
-  public let rawValue: Int
-  public init(rawValue: Int) { self.rawValue = rawValue }
-
+public enum ImwriteTiffResolutionUnitFlags: OpenCVEnum, Bridged {
   /// no absolute unit of measurement.
   /// `IMWRITE_TIFF_RESOLUTION_UNIT_NONE`
-  public static let none: Self = Self(rawValue: 1)
+  case none
   /// inch
   /// `IMWRITE_TIFF_RESOLUTION_UNIT_INCH`
-  public static let inch: Self = Self(rawValue: 2)
+  case inch
   /// centimeter
   /// `IMWRITE_TIFF_RESOLUTION_UNIT_CENTIMETER`
-  public static let centimeter: Self = Self(rawValue: 3)
+  case centimeter
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 1: self = .none
+    case 2: self = .inch
+    case 3: self = .centimeter
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .none: 1
+    case .inch: 2
+    case .centimeter: 3
+    case .other(let value): value
+    }
+  }
 }
 
 /// C++: `cv::ImwriteEXRTypeFlags`
-public struct ImwriteEXRTypeFlags: OpenCVOptions, Bridged {
-  public let rawValue: Int
-  public init(rawValue: Int) { self.rawValue = rawValue }
-
+public enum ImwriteEXRTypeFlags: OpenCVEnum, Bridged {
   /// store as HALF (FP16)
   /// `IMWRITE_EXR_TYPE_HALF`
-  public static let half: Self = Self(rawValue: 1)
+  case half
   /// store as FP32 (default)
   /// `IMWRITE_EXR_TYPE_FLOAT`
-  public static let float: Self = Self(rawValue: 2)
+  case float
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 1: self = .half
+    case 2: self = .float
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .half: 1
+    case .float: 2
+    case .other(let value): value
+    }
+  }
 }
 
 /// C++: `cv::ImwriteEXRCompressionFlags`
-public struct ImwriteEXRCompressionFlags: OpenCVOptions, Bridged {
-  public let rawValue: Int
-  public init(rawValue: Int) { self.rawValue = rawValue }
-
+public enum ImwriteEXRCompressionFlags: OpenCVEnum, Bridged {
   /// no compression
   /// `IMWRITE_EXR_COMPRESSION_NO`
-  public static let no: Self = []
+  case no
   /// run length encoding
   /// `IMWRITE_EXR_COMPRESSION_RLE`
-  public static let rle: Self = Self(rawValue: 1)
+  case rle
   /// zlib compression, one scan line at a time
   /// `IMWRITE_EXR_COMPRESSION_ZIPS`
-  public static let zips: Self = Self(rawValue: 2)
+  case zips
   /// zlib compression, in blocks of 16 scan lines
   /// `IMWRITE_EXR_COMPRESSION_ZIP`
-  public static let zip: Self = Self(rawValue: 3)
+  case zip
   /// piz-based wavelet compression
   /// `IMWRITE_EXR_COMPRESSION_PIZ`
-  public static let piz: Self = Self(rawValue: 4)
+  case piz
   /// lossy 24-bit float compression
   /// `IMWRITE_EXR_COMPRESSION_PXR24`
-  public static let pxr24: Self = Self(rawValue: 5)
+  case pxr24
   /// lossy 4-by-4 pixel block compression, fixed compression rate
   /// `IMWRITE_EXR_COMPRESSION_B44`
-  public static let b44: Self = Self(rawValue: 6)
+  case b44
   /// lossy 4-by-4 pixel block compression, flat fields are compressed more
   /// `IMWRITE_EXR_COMPRESSION_B44A`
-  public static let b44a: Self = Self(rawValue: 7)
+  case b44a
   /// lossy DCT based compression, in blocks of 32 scanlines. More efficient for partial buffer access. Supported since OpenEXR 2.2.0.
   /// `IMWRITE_EXR_COMPRESSION_DWAA`
-  public static let dwaa: Self = Self(rawValue: 8)
+  case dwaa
   /// lossy DCT based compression, in blocks of 256 scanlines. More efficient space wise and faster to decode full frames than DWAA_COMPRESSION. Supported since OpenEXR 2.2.0.
   /// `IMWRITE_EXR_COMPRESSION_DWAB`
-  public static let dwab: Self = Self(rawValue: 9)
+  case dwab
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .no
+    case 1: self = .rle
+    case 2: self = .zips
+    case 3: self = .zip
+    case 4: self = .piz
+    case 5: self = .pxr24
+    case 6: self = .b44
+    case 7: self = .b44a
+    case 8: self = .dwaa
+    case 9: self = .dwab
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .no: 0
+    case .rle: 1
+    case .zips: 2
+    case .zip: 3
+    case .piz: 4
+    case .pxr24: 5
+    case .b44: 6
+    case .b44a: 7
+    case .dwaa: 8
+    case .dwab: 9
+    case .other(let value): value
+    }
+  }
 }
 
 /// These flags will be modify the way of PNG image compression and will be passed to the underlying zlib processing stage.
@@ -480,25 +691,46 @@ public struct ImwriteEXRCompressionFlags: OpenCVOptions, Bridged {
 /// -   IMWRITE_PNG_STRATEGY_FIXED prevents the use of dynamic Huffman codes, allowing for a simpler decoder for special applications.
 ///
 /// C++: `cv::ImwritePNGFlags`
-public struct ImwritePNGFlags: OpenCVOptions, Bridged {
-  public let rawValue: Int
-  public init(rawValue: Int) { self.rawValue = rawValue }
-
+public enum ImwritePNGFlags: OpenCVEnum, Bridged {
   /// Use this value for normal data.
   /// `IMWRITE_PNG_STRATEGY_DEFAULT`
-  public static let `default`: Self = []
+  case `default`
   /// Use this value for data produced by a filter (or predictor).Filtered data consists mostly of small values with a somewhat random distribution. In this case, the compression algorithm is tuned to compress them better.
   /// `IMWRITE_PNG_STRATEGY_FILTERED`
-  public static let filtered: Self = Self(rawValue: 1)
+  case filtered
   /// Use this value to force Huffman encoding only (no string match).
   /// `IMWRITE_PNG_STRATEGY_HUFFMAN_ONLY`
-  public static let huffmanOnly: Self = Self(rawValue: 2)
+  case huffmanOnly
   /// Use this value to limit match distances to one (run-length encoding).
   /// `IMWRITE_PNG_STRATEGY_RLE`
-  public static let rle: Self = Self(rawValue: 3)
+  case rle
   /// Using this value prevents the use of dynamic Huffman codes, allowing for a simpler decoder for special applications.
   /// `IMWRITE_PNG_STRATEGY_FIXED`
-  public static let fixed: Self = Self(rawValue: 4)
+  case fixed
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .default
+    case 1: self = .filtered
+    case 2: self = .huffmanOnly
+    case 3: self = .rle
+    case 4: self = .fixed
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .default: 0
+    case .filtered: 1
+    case .huffmanOnly: 2
+    case .rle: 3
+    case .fixed: 4
+    case .other(let value): value
+    }
+  }
 }
 
 /// Imwrite PNG specific values for IMWRITE_PNG_FILTER parameter key
@@ -534,22 +766,45 @@ public struct ImwritePNGFilterFlags: OpenCVOptions, Bridged {
 /// Imwrite PAM specific tupletype flags used to define the 'TUPLETYPE' field of a PAM file.
 ///
 /// C++: `cv::ImwritePAMFlags`
-public struct ImwritePAMFlags: OpenCVOptions, Bridged {
-  public let rawValue: Int
-  public init(rawValue: Int) { self.rawValue = rawValue }
-
+public enum ImwritePAMFlags: OpenCVEnum, Bridged {
   /// `IMWRITE_PAM_FORMAT_NULL`
-  public static let null: Self = []
+  case null
   /// `IMWRITE_PAM_FORMAT_BLACKANDWHITE`
-  public static let blackandwhite: Self = Self(rawValue: 1)
+  case blackandwhite
   /// `IMWRITE_PAM_FORMAT_GRAYSCALE`
-  public static let grayscale: Self = Self(rawValue: 2)
+  case grayscale
   /// `IMWRITE_PAM_FORMAT_GRAYSCALE_ALPHA`
-  public static let grayscaleAlpha: Self = Self(rawValue: 3)
+  case grayscaleAlpha
   /// `IMWRITE_PAM_FORMAT_RGB`
-  public static let rgb: Self = Self(rawValue: 4)
+  case rgb
   /// `IMWRITE_PAM_FORMAT_RGB_ALPHA`
-  public static let rgbAlpha: Self = Self(rawValue: 5)
+  case rgbAlpha
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .null
+    case 1: self = .blackandwhite
+    case 2: self = .grayscale
+    case 3: self = .grayscaleAlpha
+    case 4: self = .rgb
+    case 5: self = .rgbAlpha
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .null: 0
+    case .blackandwhite: 1
+    case .grayscale: 2
+    case .grayscaleAlpha: 3
+    case .rgb: 4
+    case .rgbAlpha: 5
+    case .other(let value): value
+    }
+  }
 }
 
 /// Imwrite WEBP specific values for IMWRITE_WEBP_LOSSLESS_MODE parameter key.
@@ -590,91 +845,56 @@ public enum ImwriteWEBPLosslessMode: OpenCVEnum, Bridged {
 /// Imwrite HDR specific values for IMWRITE_HDR_COMPRESSION parameter key
 ///
 /// C++: `cv::ImwriteHDRCompressionFlags`
-public struct ImwriteHDRCompressionFlags: OpenCVOptions, Bridged {
-  public let rawValue: Int
-  public init(rawValue: Int) { self.rawValue = rawValue }
-
+public enum ImwriteHDRCompressionFlags: OpenCVEnum, Bridged {
   /// `IMWRITE_HDR_COMPRESSION_NONE`
-  public static let none: Self = []
+  case none
   /// `IMWRITE_HDR_COMPRESSION_RLE`
-  public static let rle: Self = Self(rawValue: 1)
-}
-
-/// Imwrite BMP specific values for IMWRITE_BMP_COMPRESSION parameter key.
-///
-/// C++: `cv::ImwriteBMPCompressionFlags`
-public struct ImwriteBMPCompressionFlags: OpenCVOptions, Bridged {
-  public let rawValue: Int
-  public init(rawValue: Int) { self.rawValue = rawValue }
-
-  /// Use BI_RGB. OpenCV v4.12.0 or before supports to encode with this compression only.
-  /// `IMWRITE_BMP_COMPRESSION_RGB`
-  public static let rgb: Self = []
-  /// Use BI_BITFIELDS. OpenCV v4.13.0 or later can support to encode with this compression. (only for 32 BPP images)
-  /// `IMWRITE_BMP_COMPRESSION_BITFIELDS`
-  public static let bitfields: Self = Self(rawValue: 3)
-}
-
-/// Imwrite GIF specific values for IMWRITE_GIF_QUALITY parameter key, if larger than 3, then its related to the size of the color table.
-///
-/// C++: `cv::ImwriteGIFCompressionFlags`
-public struct ImwriteGIFCompressionFlags: OpenCVOptions, Bridged {
-  public let rawValue: Int
-  public init(rawValue: Int) { self.rawValue = rawValue }
-
-  /// `IMWRITE_GIF_FAST_NO_DITHER`
-  public static let fastNoDither: Self = Self(rawValue: 1)
-  /// `IMWRITE_GIF_FAST_FLOYD_DITHER`
-  public static let fastFloydDither: Self = Self(rawValue: 2)
-  /// `IMWRITE_GIF_COLORTABLE_SIZE_8`
-  public static let colortableSize8: Self = Self(rawValue: 3)
-  /// `IMWRITE_GIF_COLORTABLE_SIZE_16`
-  public static let colortableSize16: Self = Self(rawValue: 4)
-  /// `IMWRITE_GIF_COLORTABLE_SIZE_32`
-  public static let colortableSize32: Self = Self(rawValue: 5)
-  /// `IMWRITE_GIF_COLORTABLE_SIZE_64`
-  public static let colortableSize64: Self = Self(rawValue: 6)
-  /// `IMWRITE_GIF_COLORTABLE_SIZE_128`
-  public static let colortableSize128: Self = Self(rawValue: 7)
-  /// `IMWRITE_GIF_COLORTABLE_SIZE_256`
-  public static let colortableSize256: Self = Self(rawValue: 8)
-}
-
-/// C++: `cv::ImageMetadataType`
-public enum ImageMetadataType: OpenCVEnum, Bridged {
-  /// `IMAGE_METADATA_UNKNOWN`
-  case unknown
-  /// `IMAGE_METADATA_EXIF`
-  case exif
-  /// `IMAGE_METADATA_XMP`
-  case xmp
-  /// `IMAGE_METADATA_ICCP`
-  case iccp
-  /// `IMAGE_METADATA_CICP`
-  case cicp
-  /// `IMAGE_METADATA_MAX`
-  public static var max: Self { .cicp }
+  case rle
   /// A raw value not named by these headers.
   case other(Int)
 
   public init(rawValue: Int) {
     switch rawValue {
-    case -1: self = .unknown
-    case 0: self = .exif
-    case 1: self = .xmp
-    case 2: self = .iccp
-    case 3: self = .cicp
+    case 0: self = .none
+    case 1: self = .rle
     default: self = .other(rawValue)
     }
   }
 
   public var rawValue: Int {
     switch self {
-    case .unknown: -1
-    case .exif: 0
-    case .xmp: 1
-    case .iccp: 2
-    case .cicp: 3
+    case .none: 0
+    case .rle: 1
+    case .other(let value): value
+    }
+  }
+}
+
+/// Imwrite BMP specific values for IMWRITE_BMP_COMPRESSION parameter key.
+///
+/// C++: `cv::ImwriteBMPCompressionFlags`
+public enum ImwriteBMPCompressionFlags: OpenCVEnum, Bridged {
+  /// Use BI_RGB. OpenCV v4.12.0 or before supports to encode with this compression only.
+  /// `IMWRITE_BMP_COMPRESSION_RGB`
+  case rgb
+  /// Use BI_BITFIELDS. OpenCV v4.13.0 or later can support to encode with this compression. (only for 32 BPP images)
+  /// `IMWRITE_BMP_COMPRESSION_BITFIELDS`
+  case bitfields
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .rgb
+    case 3: self = .bitfields
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .rgb: 0
+    case .bitfields: 3
     case .other(let value): value
     }
   }
