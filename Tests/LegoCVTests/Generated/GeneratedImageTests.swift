@@ -145,6 +145,8 @@ import Testing
     try expect(image, matches: "Generated/fill")
     try expect(saved, matches: "Generated/polygons")
     var background = Mat(), foreground = Mat(), segmentation = Mat()
+    // GrabCut initializes its two mixture models with randomized clustering.
+    try CV.setRNGSeed(4321)
     try CV.grabCut(fixture("input/scene"), mask: &segmentation, rect: Rect(x: 20, y: 10, width: 18, height: 19),
                    bgdModel: &background, fgdModel: &foreground, iterCount: 0, mode: .initWithRect)
     try expect(segmentation.region(rows: 8..<32, cols: 18..<42), matches: "Generated/grab")

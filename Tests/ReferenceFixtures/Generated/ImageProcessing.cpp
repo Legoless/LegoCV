@@ -87,6 +87,7 @@ static void contours(Fixtures &f) {
   numbers(f, "components", {double(count), double(changed), double(rect.x), double(rect.y),
                             double(rect.width), double(rect.height)});
   cv::Mat model1, model2, segmentation;
+  cv::setRNGSeed(4321);
   cv::grabCut(f.scene, segmentation, {20, 10, 18, 19}, model1, model2, 0, cv::GC_INIT_WITH_RECT);
   f.write("Generated/grab", segmentation(cv::Rect(18, 8, 24, 24)));
 }
