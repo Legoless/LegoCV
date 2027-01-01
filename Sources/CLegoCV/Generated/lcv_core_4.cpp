@@ -351,7 +351,7 @@ lcv_status lcv_core_split(const lcv_mat *arg_m, lcv_array *arg_mv) noexcept {
     std::vector<cv::Mat> value_mv{};
     cv::split(lcv::mat(arg_m), value_mv);
     lcv::Results results;
-    auto out_arg_mv = lcv::out<std::vector<cv::Mat>>(results, value_mv);
+    auto out_arg_mv = lcv::take(results, std::move(value_mv));
     results.commit();
     *arg_mv = out_arg_mv;
   });
@@ -364,7 +364,7 @@ lcv_status lcv_core_mixChannels(lcv_array arg_src, lcv_array *arg_dst, lcv_array
     auto value_fromTo = lcv::in<std::vector<int>>(arg_fromTo);
     cv::mixChannels(value_src, value_dst, value_fromTo);
     lcv::Results results;
-    auto out_arg_dst = lcv::out<std::vector<cv::Mat>>(results, value_dst);
+    auto out_arg_dst = lcv::take(results, std::move(value_dst));
     results.commit();
     *arg_dst = out_arg_dst;
   });
@@ -434,7 +434,7 @@ lcv_status lcv_core_split_2(const lcv_mat *arg_src, int32_t arg_axis, lcv_array 
     std::vector<cv::Mat> value_dst{};
     cv::split(lcv::mat(arg_src), arg_axis, value_sizes, value_dst);
     lcv::Results results;
-    auto out_arg_dst = lcv::out<std::vector<cv::Mat>>(results, value_dst);
+    auto out_arg_dst = lcv::take(results, std::move(value_dst));
     results.commit();
     *arg_dst = out_arg_dst;
   });
@@ -461,7 +461,7 @@ lcv_status lcv_core_texpr(lcv_array arg_expr, lcv_array arg_inputs, lcv_array *a
     std::vector<cv::Mat> value_outputs{};
     cv::texpr(lcv::in<std::string>(arg_expr), value_inputs, value_outputs);
     lcv::Results results;
-    auto out_arg_outputs = lcv::out<std::vector<cv::Mat>>(results, value_outputs);
+    auto out_arg_outputs = lcv::take(results, std::move(value_outputs));
     results.commit();
     *arg_outputs = out_arg_outputs;
   });

@@ -25,6 +25,16 @@ inline const cv::Mat &matOrEmpty(const lcv_mat *handle) {
   return handle ? handle->m : empty;
 }
 
+/// Mat.withOutputHandle presents an empty header. When begin_output supplied an
+/// allocator, copy into the reusable destination. Otherwise take the returned header
+/// directly. The shared Swift helper detaches pixels still held by an object.
+inline void assign(lcv_mat *destination, cv::Mat result) {
+  if (destination->m.allocator)
+    result.copyTo(destination->m);
+  else
+    destination->m = std::move(result);
+}
+
 /// A null in/out argument requests noArray(), which differs from an empty Mat.
 inline cv::_InputOutputArray arrayOrNone(lcv_mat *handle) {
   return handle ? cv::_InputOutputArray(handle->m) : cv::_InputOutputArray();
@@ -111,6 +121,7 @@ template <class T, class R> void returnsItself(R &&) {
 class Results {
   using Entry = std::unique_ptr<void, void (*)(void *)>;
   std::vector<Entry> pending;
+  std::vector<lcv_mat *> matrixHandles;
 
  public:
   template <class T> T *keep(T *object) {
@@ -129,28 +140,43 @@ class Results {
     pending.push_back(std::move(entry));
     return items;
   }
+  lcv_mat *matrix(const cv::Mat &value) {
+    auto *handle = keep(newHandle(value));
+    matrixHandles.push_back(handle);
+    return handle;
+  }
   lcv_array matrices(const std::vector<cv::Mat> &value) {
     // copyOut handles failure within this vector. Reserve first so taking ownership of
     // the completed vector and each of its handles cannot fail.
     pending.reserve(pending.size() + value.size() + 1);
+    matrixHandles.reserve(matrixHandles.size() + value.size());
     lcv_mat **items = nullptr;
     size_t count = 0;
     copyOut(value, &items, &count);
     pending.emplace_back(items, lcv_free);
-    for (size_t i = 0; i < count; ++i)
+    for (size_t i = 0; i < count; ++i) {
       pending.emplace_back(items[i], [](void *p) { lcv_mat_free(static_cast<lcv_mat *>(p)); });
+      matrixHandles.push_back(items[i]);
+    }
     return {items, count};
   }
-  void commit() noexcept {
+  void commit() {
+    // A nested result or a tuple can contain more handles than Swift can adopt in
+    // one Mat.makeArray call. Complete all potentially throwing copies while the
+    // entire result still has an owner. A failure here rolls back every allocation.
+    for (auto *handle : matrixHandles)
+      if (!lcv_mat_is_exclusive(handle)) handle->m = handle->m.clone();
     for (auto &entry : pending) entry.release();
   }
 };
 
 /// `Bridge<T>::C` is the C type for T. `in` reads a borrowed value, `out` makes one that the
-/// caller owns. Swift takes all handles before checking for shared pixels.
+/// caller owns. Move composite results into take() to drop their temporary headers
+/// before Results::commit checks for pixels still owned elsewhere.
 template <class T, class = void> struct Bridge;
 template <class T> T in(const typename Bridge<T>::C &value) { return Bridge<T>::in(value); }
 template <class T> typename Bridge<T>::C out(Results &results, const T &value) { return Bridge<T>::out(results, value); }
+template <class T> typename Bridge<T>::C take(Results &results, T value) { return Bridge<T>::out(results, value); }
 
 template <class T> struct Bridge<T, std::enable_if_t<std::is_arithmetic_v<T>>> {
   using C = std::conditional_t<std::is_same_v<T, char>, uint8_t, T>;
@@ -203,7 +229,7 @@ template <> struct Bridge<std::string> {
 template <> struct Bridge<cv::Mat> {
   using C = lcv_mat *;
   static cv::Mat in(const C &value) { return mat(value); }
-  static C out(Results &results, const cv::Mat &value) { return results.keep(newHandle(value)); }
+  static C out(Results &results, const cv::Mat &value) { return results.matrix(value); }
 };
 
 template <class T> struct Bridge<cv::Ptr<T>> {

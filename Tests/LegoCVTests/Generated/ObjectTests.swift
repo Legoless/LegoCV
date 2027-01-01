@@ -87,6 +87,12 @@ import Testing
     try expectNumbers(values.map(Double.init), "text")
   }
 
+  @Test func nestedResultsOwnTheirPixelsBeforeTransfer() throws {
+    try expectNoLeaks {
+      for _ in 0..<100 { try check(lcvt_nested_result()) }
+    }
+  }
+
   @Test func aFailedConversionReleasesEveryPartialResult() {
     expectNoLeaks {
       for _ in 0..<100 {

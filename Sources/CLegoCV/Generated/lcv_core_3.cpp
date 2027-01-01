@@ -245,7 +245,7 @@ lcv_status lcv_core_FileNode_string(lcv_core_FileNode *instance, lcv_array *resu
 
 lcv_status lcv_core_FileNode_mat(lcv_core_FileNode *instance, lcv_mat *result) noexcept {
   return lcv::guard([&] {
-    (lcv::ref<cv::FileNode>(instance).mat()).copyTo(result->m);
+    lcv::assign(result, lcv::ref<cv::FileNode>(instance).mat());
   });
 }
 

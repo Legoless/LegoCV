@@ -398,7 +398,7 @@ lcv_status lcv_core_utils_dumpInputOutputArrayOfArrays(lcv_array *arg_argument, 
     auto value_argument = lcv::copies(*arg_argument);
     auto returned = cv::utils::dumpInputOutputArrayOfArrays(value_argument);
     lcv::Results results;
-    auto out_arg_argument = lcv::out<std::vector<cv::Mat>>(results, value_argument);
+    auto out_arg_argument = lcv::take(results, std::move(value_argument));
     auto out_result = lcv::out<std::string>(results, returned);
     results.commit();
     *arg_argument = out_arg_argument;
@@ -650,7 +650,7 @@ lcv_status lcv_core_utils_generateVectorOfMat(size_t arg_len, int32_t arg_rows, 
     std::vector<cv::Mat> value_vec{};
     cv::utils::generateVectorOfMat(arg_len, arg_rows, arg_cols, lcv::depth(arg_dtype), value_vec);
     lcv::Results results;
-    auto out_arg_vec = lcv::out<std::vector<cv::Mat>>(results, value_vec);
+    auto out_arg_vec = lcv::take(results, std::move(value_vec));
     results.commit();
     *arg_vec = out_arg_vec;
   });

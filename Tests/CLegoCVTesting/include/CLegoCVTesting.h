@@ -29,6 +29,8 @@ lcv_status lcvt_throw(lcvt_exception exception) LCV_NOEXCEPT;
 
 /// Fails during conversion of a list after other outputs have already been allocated.
 lcv_status lcvt_partial_results(void) LCV_NOEXCEPT;
+/// A nested array must not require fallible copies while Swift is adopting its handles.
+lcv_status lcvt_nested_result(void) LCV_NOEXCEPT;
 
 /// OpenCV's name for the type, for example "CV_8UC3". Valid until the next call on this thread.
 const char *lcvt_type_name(const lcv_mat *m) LCV_NOEXCEPT;

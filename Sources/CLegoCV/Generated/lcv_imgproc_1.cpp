@@ -885,7 +885,7 @@ lcv_status lcv_imgproc_createLineSegmentDetector(int32_t arg_refine, double arg_
 
 lcv_status lcv_imgproc_getGaussianKernel(int32_t arg_ksize, double arg_sigma, int32_t arg_ktype, lcv_mat *result) noexcept {
   return lcv::guard([&] {
-    (cv::getGaussianKernel(arg_ksize, arg_sigma, lcv::depth(arg_ktype))).copyTo(result->m);
+    lcv::assign(result, cv::getGaussianKernel(arg_ksize, arg_sigma, lcv::depth(arg_ktype)));
   });
 }
 
@@ -898,7 +898,7 @@ lcv_status lcv_imgproc_getDerivKernels(lcv_mat *arg_kx, lcv_mat *arg_ky, int32_t
 lcv_status lcv_imgproc_getGaborKernel(lcv_core_Size arg_ksize, double arg_sigma, double arg_theta, double arg_lambd, double arg_gamma, double arg_psi, int32_t arg_ktype, lcv_mat *result) noexcept {
   return lcv::guard([&] {
     auto value_ksize = lcv::in<cv::Size>(arg_ksize);
-    (cv::getGaborKernel(value_ksize, arg_sigma, arg_theta, arg_lambd, arg_gamma, arg_psi, lcv::depth(arg_ktype))).copyTo(result->m);
+    lcv::assign(result, cv::getGaborKernel(value_ksize, arg_sigma, arg_theta, arg_lambd, arg_gamma, arg_psi, lcv::depth(arg_ktype)));
   });
 }
 
@@ -906,7 +906,7 @@ lcv_status lcv_imgproc_getStructuringElement(int32_t arg_shape, lcv_core_Size ar
   return lcv::guard([&] {
     auto value_ksize = lcv::in<cv::Size>(arg_ksize);
     auto value_anchor = lcv::in<cv::Point>(arg_anchor);
-    (cv::getStructuringElement(arg_shape, value_ksize, value_anchor)).copyTo(result->m);
+    lcv::assign(result, cv::getStructuringElement(arg_shape, value_ksize, value_anchor));
   });
 }
 

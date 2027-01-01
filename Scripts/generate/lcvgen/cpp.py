@@ -83,13 +83,15 @@ def _input(t, v):
     return f"lcv::in<{t.cpp}>({v})"
 
 
-def _output(t, v):
+def _output(t, v, *, field=False):
     if t.kind == "depth":
         return f"lcv::depthToC({v})"
     if t.kind == "object":
         return f"results.keep(lcv::newObject(cv::makePtr<{t.cpp}>(std::move({v}))))"
     if t.kind == "number" and t.cpp != "char" or t.as_int:
         return v
+    if not field and t.contains_mat:
+        return f"lcv::take(results, std::move({v}))"
     return f"lcv::out<{t.cpp}>(results, {v})"
 
 
@@ -101,7 +103,7 @@ def _value_bridge(info):
     lines += ["    return result;", "  }", f"  static C out(Results &results, const {info.cpp} &value) {{",
               "    C result{};"]
     for f in info.fields:
-        lines.append(f"    result.{f.name} = {_output(f.type, 'value' + f.access)};")
+        lines.append(f"    result.{f.name} = {_output(f.type, 'value' + f.access, field=True)};")
     if not any("(results," in line for line in lines):
         lines = [line.replace("Results &results,", "Results &,") for line in lines]
     return "\n".join(lines + ["    return result;", "  }", "};", ""])
@@ -301,9 +303,7 @@ def function(call):
         expression = f"lcv::returnsItself<{owner.cpp}>({expression})"
     elif call.result:
         if call.result.is_mat:
-            # For a returned matrix, independent storage also protects property getters
-            # and objects that reuse the same result buffer, e.g. KalmanFilter.predict.
-            expression = f"({expression}).copyTo(result->m)"
+            expression = f"lcv::assign(result, {expression})"
         else:
             expression = "auto returned = " + expression
             outputs.append(("result", _output(call.result, "returned"), False))

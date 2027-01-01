@@ -52,6 +52,14 @@ import Testing
     try expect(CV.applyColorMap(input, colormap: .jet), matches: "Generated/map")
   }
 
+  @Test func uniqueOutputBuffersDoNotGetCopied() throws {
+    let source = try fixture("input/scene")
+    let splitBuffers = try allocations { _ = try CV.split(source) }
+    #expect(splitBuffers == source.channels)
+    let kernelBuffers = try allocations { _ = try CV.getGaussianKernel(5, sigma: 1.5) }
+    #expect(kernelBuffers == 1)
+  }
+
   @Test func channelsAndMultipleDestinations() throws {
     let fg = try Mat(rows: 2, cols: 2, channels: 4, elements: Array(repeating: [UInt8(12), 24, 36, 100], count: 4).flatMap { $0 })
     let bg = try Mat(rows: 2, cols: 2, channels: 3, elements: Array(repeating: [UInt8(125), 19, 42], count: 4).flatMap { $0 })

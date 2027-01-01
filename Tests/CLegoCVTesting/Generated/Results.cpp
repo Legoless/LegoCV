@@ -10,3 +10,19 @@ lcv_status lcvt_partial_results(void) noexcept {
     lcv::out(results, std::vector<cv::Ptr<cv::TickMeter>>{cv::makePtr<cv::TickMeter>(), {}});
   });
 }
+
+lcv_status lcvt_nested_result(void) noexcept {
+  return lcv::guard([&] {
+    cv::Mat kept(2, 2, CV_8U, cv::Scalar(7));
+    lcv::Results results;
+    const auto outer = lcv::out(results, std::vector<std::vector<cv::Mat>>{{kept}});
+    results.commit();
+    auto *inner = static_cast<lcv_array *>(outer.data);
+    auto **items = static_cast<lcv_mat **>(inner->data);
+    const bool independent = lcv_mat_is_exclusive(items[0]);
+    lcv_mat_free(items[0]);
+    lcv_free(items);
+    lcv_free(inner);
+    if (!independent) lcv::fail(cv::Error::StsError, "Nested result still aliases its owner", "");
+  });
+}
