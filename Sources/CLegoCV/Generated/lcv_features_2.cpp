@@ -351,7 +351,10 @@ lcv_status lcv_features_DescriptorMatcher_train(lcv_core_Algorithm *instance) no
 
 lcv_status lcv_features_DescriptorMatcher_match(lcv_core_Algorithm *instance, const lcv_mat *arg_queryDescriptors, const lcv_mat *arg_trainDescriptors, lcv_array *arg_matches, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
+    auto packed_queryDescriptors = lcv::packShortRows(arg_queryDescriptors);
+    auto packed_trainDescriptors = lcv::packShortRows(arg_trainDescriptors);
     std::vector<cv::DMatch> value_matches{};
+    auto packed_mask = lcv::packShortRows(arg_mask);
     lcv::ref<cv::DescriptorMatcher>(instance).match(lcv::mat(arg_queryDescriptors), lcv::mat(arg_trainDescriptors), value_matches, lcv::matOrEmpty(arg_mask));
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<cv::DMatch>>(results, value_matches);
@@ -362,7 +365,10 @@ lcv_status lcv_features_DescriptorMatcher_match(lcv_core_Algorithm *instance, co
 
 lcv_status lcv_features_DescriptorMatcher_knnMatch(lcv_core_Algorithm *instance, const lcv_mat *arg_queryDescriptors, const lcv_mat *arg_trainDescriptors, lcv_array *arg_matches, int32_t arg_k, const lcv_mat *arg_mask, bool arg_compactResult) noexcept {
   return lcv::guard([&] {
+    auto packed_queryDescriptors = lcv::packShortRows(arg_queryDescriptors);
+    auto packed_trainDescriptors = lcv::packShortRows(arg_trainDescriptors);
     std::vector<std::vector<cv::DMatch>> value_matches{};
+    auto packed_mask = lcv::packShortRows(arg_mask);
     lcv::ref<cv::DescriptorMatcher>(instance).knnMatch(lcv::mat(arg_queryDescriptors), lcv::mat(arg_trainDescriptors), value_matches, arg_k, lcv::matOrEmpty(arg_mask), arg_compactResult);
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<std::vector<cv::DMatch>>>(results, value_matches);
@@ -373,7 +379,10 @@ lcv_status lcv_features_DescriptorMatcher_knnMatch(lcv_core_Algorithm *instance,
 
 lcv_status lcv_features_DescriptorMatcher_radiusMatch(lcv_core_Algorithm *instance, const lcv_mat *arg_queryDescriptors, const lcv_mat *arg_trainDescriptors, lcv_array *arg_matches, float arg_maxDistance, const lcv_mat *arg_mask, bool arg_compactResult) noexcept {
   return lcv::guard([&] {
+    auto packed_queryDescriptors = lcv::packShortRows(arg_queryDescriptors);
+    auto packed_trainDescriptors = lcv::packShortRows(arg_trainDescriptors);
     std::vector<std::vector<cv::DMatch>> value_matches{};
+    auto packed_mask = lcv::packShortRows(arg_mask);
     lcv::ref<cv::DescriptorMatcher>(instance).radiusMatch(lcv::mat(arg_queryDescriptors), lcv::mat(arg_trainDescriptors), value_matches, arg_maxDistance, lcv::matOrEmpty(arg_mask), arg_compactResult);
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<std::vector<cv::DMatch>>>(results, value_matches);
@@ -384,8 +393,10 @@ lcv_status lcv_features_DescriptorMatcher_radiusMatch(lcv_core_Algorithm *instan
 
 lcv_status lcv_features_DescriptorMatcher_match_2(lcv_core_Algorithm *instance, const lcv_mat *arg_queryDescriptors, lcv_array *arg_matches, lcv_array arg_masks) noexcept {
   return lcv::guard([&] {
+    auto packed_queryDescriptors = lcv::packShortRows(arg_queryDescriptors);
     std::vector<cv::DMatch> value_matches{};
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
+    lcv::packShortRows(value_masks);
     lcv::ref<cv::DescriptorMatcher>(instance).match(lcv::mat(arg_queryDescriptors), value_matches, value_masks);
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<cv::DMatch>>(results, value_matches);
@@ -396,8 +407,10 @@ lcv_status lcv_features_DescriptorMatcher_match_2(lcv_core_Algorithm *instance, 
 
 lcv_status lcv_features_DescriptorMatcher_knnMatch_2(lcv_core_Algorithm *instance, const lcv_mat *arg_queryDescriptors, lcv_array *arg_matches, int32_t arg_k, lcv_array arg_masks, bool arg_compactResult) noexcept {
   return lcv::guard([&] {
+    auto packed_queryDescriptors = lcv::packShortRows(arg_queryDescriptors);
     std::vector<std::vector<cv::DMatch>> value_matches{};
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
+    lcv::packShortRows(value_masks);
     lcv::ref<cv::DescriptorMatcher>(instance).knnMatch(lcv::mat(arg_queryDescriptors), value_matches, arg_k, value_masks, arg_compactResult);
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<std::vector<cv::DMatch>>>(results, value_matches);
@@ -408,8 +421,10 @@ lcv_status lcv_features_DescriptorMatcher_knnMatch_2(lcv_core_Algorithm *instanc
 
 lcv_status lcv_features_DescriptorMatcher_radiusMatch_2(lcv_core_Algorithm *instance, const lcv_mat *arg_queryDescriptors, lcv_array *arg_matches, float arg_maxDistance, lcv_array arg_masks, bool arg_compactResult) noexcept {
   return lcv::guard([&] {
+    auto packed_queryDescriptors = lcv::packShortRows(arg_queryDescriptors);
     std::vector<std::vector<cv::DMatch>> value_matches{};
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
+    lcv::packShortRows(value_masks);
     lcv::ref<cv::DescriptorMatcher>(instance).radiusMatch(lcv::mat(arg_queryDescriptors), value_matches, arg_maxDistance, value_masks, arg_compactResult);
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<std::vector<cv::DMatch>>>(results, value_matches);
@@ -530,6 +545,8 @@ lcv_status lcv_features_LightGlueMatcher_create_2(lcv_array arg_modelData, float
 
 lcv_status lcv_features_LightGlueMatcher_setPairInfo(lcv_core_Algorithm *instance, const lcv_mat *arg_queryKpts, const lcv_mat *arg_trainKpts, lcv_core_Size arg_queryImageSize, lcv_core_Size arg_trainImageSize) noexcept {
   return lcv::guard([&] {
+    auto packed_queryKpts = lcv::packShortRows(arg_queryKpts);
+    auto packed_trainKpts = lcv::packShortRows(arg_trainKpts);
     auto value_queryImageSize = lcv::in<cv::Size>(arg_queryImageSize);
     auto value_trainImageSize = lcv::in<cv::Size>(arg_trainImageSize);
     lcv::ref<cv::LightGlueMatcher>(instance).setPairInfo(lcv::mat(arg_queryKpts), lcv::mat(arg_trainKpts), value_queryImageSize, value_trainImageSize);
@@ -559,6 +576,7 @@ lcv_status lcv_features_LightGlueMatcher_getKeypointNormalization(lcv_core_Algor
 lcv_status lcv_features_drawKeypoints(const lcv_mat *arg_image, lcv_array arg_keypoints, lcv_mat *arg_outImage, const lcv_core_Scalar *arg_color, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    auto packed_image = lcv::packShortRows(arg_image);
     auto value_keypoints = lcv::in<std::vector<cv::KeyPoint>>(arg_keypoints);
     auto value_color = (arg_color ? lcv::in<cv::Scalar>(*arg_color) : Scalar::all(-1));
     cv::drawKeypoints(lcv::mat(arg_image), value_keypoints, arg_outImage->m, value_color, lcv::in<cv::DrawMatchesFlags>(arg_flags));
@@ -568,7 +586,9 @@ lcv_status lcv_features_drawKeypoints(const lcv_mat *arg_image, lcv_array arg_ke
 lcv_status lcv_features_drawMatches(const lcv_mat *arg_img1, lcv_array arg_keypoints1, const lcv_mat *arg_img2, lcv_array arg_keypoints2, lcv_array arg_matches1to2, lcv_mat *arg_outImg, const lcv_core_Scalar *arg_matchColor, const lcv_core_Scalar *arg_singlePointColor, lcv_array arg_matchesMask, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    auto packed_img1 = lcv::packShortRows(arg_img1);
     auto value_keypoints1 = lcv::in<std::vector<cv::KeyPoint>>(arg_keypoints1);
+    auto packed_img2 = lcv::packShortRows(arg_img2);
     auto value_keypoints2 = lcv::in<std::vector<cv::KeyPoint>>(arg_keypoints2);
     auto value_matches1to2 = lcv::in<std::vector<cv::DMatch>>(arg_matches1to2);
     auto value_matchColor = (arg_matchColor ? lcv::in<cv::Scalar>(*arg_matchColor) : Scalar::all(-1));
@@ -582,7 +602,9 @@ lcv_status lcv_features_drawMatches(const lcv_mat *arg_img1, lcv_array arg_keypo
 lcv_status lcv_features_drawMatches_2(const lcv_mat *arg_img1, lcv_array arg_keypoints1, const lcv_mat *arg_img2, lcv_array arg_keypoints2, lcv_array arg_matches1to2, lcv_mat *arg_outImg, int32_t arg_matchesThickness, const lcv_core_Scalar *arg_matchColor, const lcv_core_Scalar *arg_singlePointColor, lcv_array arg_matchesMask, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    auto packed_img1 = lcv::packShortRows(arg_img1);
     auto value_keypoints1 = lcv::in<std::vector<cv::KeyPoint>>(arg_keypoints1);
+    auto packed_img2 = lcv::packShortRows(arg_img2);
     auto value_keypoints2 = lcv::in<std::vector<cv::KeyPoint>>(arg_keypoints2);
     auto value_matches1to2 = lcv::in<std::vector<cv::DMatch>>(arg_matches1to2);
     auto value_matchColor = (arg_matchColor ? lcv::in<cv::Scalar>(*arg_matchColor) : Scalar::all(-1));
@@ -595,7 +617,9 @@ lcv_status lcv_features_drawMatches_2(const lcv_mat *arg_img1, lcv_array arg_key
 lcv_status lcv_features_drawMatches_3(const lcv_mat *arg_img1, lcv_array arg_keypoints1, const lcv_mat *arg_img2, lcv_array arg_keypoints2, lcv_array arg_matches1to2, lcv_mat *arg_outImg, const lcv_core_Scalar *arg_matchColor, const lcv_core_Scalar *arg_singlePointColor, lcv_array arg_matchesMask, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    auto packed_img1 = lcv::packShortRows(arg_img1);
     auto value_keypoints1 = lcv::in<std::vector<cv::KeyPoint>>(arg_keypoints1);
+    auto packed_img2 = lcv::packShortRows(arg_img2);
     auto value_keypoints2 = lcv::in<std::vector<cv::KeyPoint>>(arg_keypoints2);
     auto value_matches1to2 = lcv::in<std::vector<std::vector<cv::DMatch>>>(arg_matches1to2);
     auto value_matchColor = (arg_matchColor ? lcv::in<cv::Scalar>(*arg_matchColor) : Scalar::all(-1));
@@ -608,6 +632,7 @@ lcv_status lcv_features_drawMatches_3(const lcv_mat *arg_img1, lcv_array arg_key
 
 lcv_status lcv_features_ANNIndex_addItems(lcv_features_ANNIndex *instance, const lcv_mat *arg_features) noexcept {
   return lcv::guard([&] {
+    auto packed_features = lcv::packShortRows(arg_features);
     lcv::ref<cv::ANNIndex>(instance).addItems(lcv::mat(arg_features));
   });
 }
@@ -620,6 +645,7 @@ lcv_status lcv_features_ANNIndex_build(lcv_features_ANNIndex *instance, int32_t 
 
 lcv_status lcv_features_ANNIndex_knnSearch(lcv_features_ANNIndex *instance, const lcv_mat *arg_query, lcv_mat *arg_indices, lcv_mat *arg_dists, int32_t arg_knn, int32_t arg_search_k) noexcept {
   return lcv::guard([&] {
+    auto packed_query = lcv::packShortRows(arg_query);
     CV_Assert(lcv::mat(arg_query).cols == instance->dimension);
     lcv::ref<cv::ANNIndex>(instance).knnSearch(lcv::mat(arg_query), arg_indices->m, arg_dists->m, arg_knn, arg_search_k);
   });

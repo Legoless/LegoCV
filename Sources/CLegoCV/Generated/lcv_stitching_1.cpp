@@ -79,6 +79,7 @@ lcv_status lcv_stitching_detail_focalsFromHomography(const lcv_mat *arg_H, doubl
 lcv_status lcv_stitching_detail_calibrateRotatingCamera(lcv_array arg_Hs, lcv_mat *arg_K, bool *result) noexcept {
   return lcv::guard([&] {
     auto value_Hs = lcv::in<std::vector<cv::Mat>>(arg_Hs);
+    lcv::packShortRows(value_Hs);
     auto returned = cv::detail::calibrateRotatingCamera(value_Hs, arg_K->m);
     auto out_result = returned;
     *result = out_result;
@@ -116,6 +117,8 @@ lcv_status lcv_stitching_detail_Blender_prepare_2(lcv_stitching_detail_Blender *
 
 lcv_status lcv_stitching_detail_Blender_feed(lcv_stitching_detail_Blender *instance, const lcv_mat *arg_img, const lcv_mat *arg_mask, lcv_core_Point arg_tl) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
+    auto packed_mask = lcv::packShortRows(arg_mask);
     auto value_tl = lcv::in<cv::Point>(arg_tl);
     CV_Assert(lcv::mat(arg_img).size() == lcv::mat(arg_mask).size() && !lcv::mat(arg_img).empty());
     CV_Assert((cv::Rect(value_tl, lcv::mat(arg_img).size()) & instance->prepared) == cv::Rect(value_tl, lcv::mat(arg_img).size()));
@@ -199,6 +202,7 @@ lcv_status lcv_stitching_detail_MultiBandBlender_setNumBands(lcv_stitching_detai
 
 lcv_status lcv_stitching_detail_normalizeUsingWeightMap(const lcv_mat *arg_weight, lcv_mat *arg_src) noexcept {
   return lcv::guard([&] {
+    auto packed_weight = lcv::packShortRows(arg_weight);
     CV_Assert(lcv::mat(arg_weight).size() == lcv::mat(arg_src).size());
     cv::detail::normalizeUsingWeightMap(lcv::mat(arg_weight), arg_src->m);
   });
@@ -206,6 +210,7 @@ lcv_status lcv_stitching_detail_normalizeUsingWeightMap(const lcv_mat *arg_weigh
 
 lcv_status lcv_stitching_detail_createWeightMap(const lcv_mat *arg_mask, float arg_sharpness, lcv_mat *arg_weight) noexcept {
   return lcv::guard([&] {
+    auto packed_mask = lcv::packShortRows(arg_mask);
     cv::detail::createWeightMap(lcv::mat(arg_mask), arg_sharpness, arg_weight->m);
   });
 }
@@ -237,6 +242,8 @@ lcv_status lcv_stitching_detail_restoreImageFromLaplacePyr(lcv_array *arg_pyr) n
 lcv_status lcv_stitching_detail_CameraParams_K(lcv_stitching_detail_CameraParams instance, lcv_mat *result) noexcept {
   return lcv::guard([&] {
     auto self = lcv::in<cv::detail::CameraParams>(instance);
+    lcv::packShortRows(self.R);
+    lcv::packShortRows(self.t);
     lcv::assign(result, self.K());
   });
 }
@@ -266,6 +273,7 @@ lcv_status lcv_stitching_detail_ExposureCompensator_feed(lcv_stitching_detail_Ex
 lcv_status lcv_stitching_detail_ExposureCompensator_apply(lcv_stitching_detail_ExposureCompensator *instance, int32_t arg_index, lcv_core_Point arg_corner, lcv_mat *arg_image, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
     auto value_corner = lcv::in<cv::Point>(arg_corner);
+    auto packed_mask = lcv::packShortRows(arg_mask);
     if (auto *gain = dynamic_cast<cv::detail::GainCompensator *>(instance->object.get()))
       CV_Assert(size_t(arg_index) < gain->gains().size());
     lcv::ref<cv::detail::ExposureCompensator>(instance).apply(arg_index, value_corner, arg_image->m, lcv::mat(arg_mask));
@@ -286,6 +294,7 @@ lcv_status lcv_stitching_detail_ExposureCompensator_getMatGains(lcv_stitching_de
 lcv_status lcv_stitching_detail_ExposureCompensator_setMatGains(lcv_stitching_detail_ExposureCompensator *instance, lcv_array arg_arg1) noexcept {
   return lcv::guard([&] {
     auto value_arg1 = lcv::in<std::vector<cv::Mat>>(arg_arg1);
+    lcv::packShortRows(value_arg1);
     lcv::ref<cv::detail::ExposureCompensator>(instance).setMatGains(value_arg1);
   });
 }
@@ -509,8 +518,10 @@ lcv_status lcv_stitching_detail_ImageFeatures_getKeypoints(lcv_stitching_detail_
 lcv_status lcv_stitching_detail_computeImageFeatures(lcv_core_Algorithm *arg_featuresFinder, lcv_array arg_images, lcv_array *arg_features, lcv_array arg_masks) noexcept {
   return lcv::guard([&] {
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
+    lcv::packShortRows(value_images);
     std::vector<cv::detail::ImageFeatures> value_features{};
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
+    lcv::packShortRows(value_masks);
     CV_Assert(value_masks.empty() || lcv::validMasks(value_images, value_masks));
     cv::detail::computeImageFeatures(lcv::ptr<cv::Feature2D>(arg_featuresFinder), value_images, value_features, value_masks);
     lcv::Results results;
@@ -522,7 +533,9 @@ lcv_status lcv_stitching_detail_computeImageFeatures(lcv_core_Algorithm *arg_fea
 
 lcv_status lcv_stitching_detail_computeImageFeatures_2(lcv_core_Algorithm *arg_featuresFinder, const lcv_mat *arg_image, lcv_stitching_detail_ImageFeatures *arg_features, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     cv::detail::ImageFeatures value_features{};
+    auto packed_mask = lcv::packShortRows(arg_mask);
     cv::detail::computeImageFeatures(lcv::ptr<cv::Feature2D>(arg_featuresFinder), lcv::mat(arg_image), value_features, lcv::matOrEmpty(arg_mask));
     lcv::Results results;
     auto out_arg_features = lcv::take(results, std::move(value_features));
@@ -534,6 +547,7 @@ lcv_status lcv_stitching_detail_computeImageFeatures_2(lcv_core_Algorithm *arg_f
 lcv_status lcv_stitching_detail_MatchesInfo_getMatches(lcv_stitching_detail_MatchesInfo instance, lcv_array *result) noexcept {
   return lcv::guard([&] {
     auto self = lcv::in<cv::detail::MatchesInfo>(instance);
+    lcv::packShortRows(self.H);
     auto returned = self.getMatches();
     lcv::Results results;
     auto out_result = lcv::out<std::vector<cv::DMatch>>(results, returned);
@@ -545,6 +559,7 @@ lcv_status lcv_stitching_detail_MatchesInfo_getMatches(lcv_stitching_detail_Matc
 lcv_status lcv_stitching_detail_MatchesInfo_getInliers(lcv_stitching_detail_MatchesInfo instance, lcv_array *result) noexcept {
   return lcv::guard([&] {
     auto self = lcv::in<cv::detail::MatchesInfo>(instance);
+    lcv::packShortRows(self.H);
     auto returned = self.getInliers();
     lcv::Results results;
     auto out_result = lcv::out<std::vector<uchar>>(results, returned);
@@ -655,6 +670,9 @@ lcv_status lcv_stitching_detail_Estimator_apply(lcv_stitching_detail_Estimator *
   return lcv::guard([&] {
     auto value_features = lcv::in<std::vector<cv::detail::ImageFeatures>>(arg_features);
     auto value_pairwise_matches = lcv::in<std::vector<cv::detail::MatchesInfo>>(arg_pairwise_matches);
+    for (auto &element0 : value_pairwise_matches) {
+      lcv::packShortRows(element0.H);
+    }
     auto value_cameras = lcv::in<std::vector<cv::detail::CameraParams>>(*arg_cameras);
     for (auto &element0 : value_cameras) {
       element0.R = element0.R.clone();
@@ -703,6 +721,7 @@ lcv_status lcv_stitching_detail_BundleAdjusterBase_refinementMask(lcv_stitching_
 
 lcv_status lcv_stitching_detail_BundleAdjusterBase_setRefinementMask(lcv_stitching_detail_Estimator *instance, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
+    auto packed_mask = lcv::packShortRows(arg_mask);
     lcv::ref<cv::detail::BundleAdjusterBase>(instance).setRefinementMask(lcv::mat(arg_mask));
   });
 }
@@ -803,6 +822,9 @@ lcv_status lcv_stitching_detail_matchesGraphAsString(lcv_array arg_paths, lcv_ar
   return lcv::guard([&] {
     auto value_paths = lcv::in<std::vector<std::string>>(arg_paths);
     auto value_pairwise_matches = lcv::in<std::vector<cv::detail::MatchesInfo>>(arg_pairwise_matches);
+    for (auto &element0 : value_pairwise_matches) {
+      lcv::packShortRows(element0.H);
+    }
     CV_Assert(value_pairwise_matches.size() == value_paths.size() * value_paths.size());
     auto returned = cv::detail::matchesGraphAsString(value_paths, value_pairwise_matches, arg_conf_threshold);
     lcv::Results results;

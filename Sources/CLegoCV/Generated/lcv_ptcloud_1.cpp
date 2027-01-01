@@ -81,6 +81,7 @@ lcv_status lcv_ptcloud_RgbdNormals_create(int32_t arg_rows, int32_t arg_cols, in
 
 lcv_status lcv_ptcloud_RgbdNormals_apply(lcv_ptcloud_RgbdNormals *instance, const lcv_mat *arg_points, lcv_mat *arg_normals) noexcept {
   return lcv::guard([&] {
+    auto packed_points = lcv::packShortRows(arg_points);
     CV_Assert(lcv::mat(arg_points).rows == lcv::ref<cv::RgbdNormals>(instance).getRows() && lcv::mat(arg_points).cols == lcv::ref<cv::RgbdNormals>(instance).getCols());
     lcv::ref<cv::RgbdNormals>(instance).apply(lcv::mat(arg_points), arg_normals->m);
   });
@@ -167,6 +168,11 @@ lcv_status lcv_ptcloud_RgbdNormals_getMethod(lcv_ptcloud_RgbdNormals *instance, 
 
 lcv_status lcv_ptcloud_registerDepth(const lcv_mat *arg_unregisteredCameraMatrix, const lcv_mat *arg_registeredCameraMatrix, const lcv_mat *arg_registeredDistCoeffs, const lcv_mat *arg_Rt, const lcv_mat *arg_unregisteredDepth, lcv_core_Size arg_outputImagePlaneSize, lcv_mat *arg_registeredDepth, bool arg_depthDilation) noexcept {
   return lcv::guard([&] {
+    auto packed_unregisteredCameraMatrix = lcv::packShortRows(arg_unregisteredCameraMatrix);
+    auto packed_registeredCameraMatrix = lcv::packShortRows(arg_registeredCameraMatrix);
+    auto packed_registeredDistCoeffs = lcv::packShortRows(arg_registeredDistCoeffs);
+    auto packed_Rt = lcv::packShortRows(arg_Rt);
+    auto packed_unregisteredDepth = lcv::packShortRows(arg_unregisteredDepth);
     auto value_outputImagePlaneSize = lcv::in<cv::Size>(arg_outputImagePlaneSize);
     cv::registerDepth(lcv::mat(arg_unregisteredCameraMatrix), lcv::mat(arg_registeredCameraMatrix), lcv::mat(arg_registeredDistCoeffs), lcv::mat(arg_Rt), lcv::mat(arg_unregisteredDepth), value_outputImagePlaneSize, arg_registeredDepth->m, arg_depthDilation);
   });
@@ -174,6 +180,9 @@ lcv_status lcv_ptcloud_registerDepth(const lcv_mat *arg_unregisteredCameraMatrix
 
 lcv_status lcv_ptcloud_depthTo3dSparse(const lcv_mat *arg_depth, const lcv_mat *arg_in_K, const lcv_mat *arg_in_points, lcv_mat *arg_points3d) noexcept {
   return lcv::guard([&] {
+    auto packed_depth = lcv::packShortRows(arg_depth);
+    auto packed_in_K = lcv::packShortRows(arg_in_K);
+    auto packed_in_points = lcv::packShortRows(arg_in_points);
     CV_Assert(lcv::mat(arg_in_K).size() == cv::Size(3, 3) && lcv::mat(arg_depth).channels() == 1);
     CV_Assert(lcv::mat(arg_in_points).channels() == 2 && !lcv::mat(arg_in_points).empty());
     CV_Assert(cv::checkRange(lcv::mat(arg_in_points).reshape(1, (int)lcv::mat(arg_in_points).total()).col(0), true, nullptr, 0, lcv::mat(arg_depth).cols));
@@ -184,6 +193,9 @@ lcv_status lcv_ptcloud_depthTo3dSparse(const lcv_mat *arg_depth, const lcv_mat *
 
 lcv_status lcv_ptcloud_depthTo3d(const lcv_mat *arg_depth, const lcv_mat *arg_K, lcv_mat *arg_points3d, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
+    auto packed_depth = lcv::packShortRows(arg_depth);
+    auto packed_K = lcv::packShortRows(arg_K);
+    auto packed_mask = lcv::packShortRows(arg_mask);
     CV_Assert(lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size() == lcv::mat(arg_depth).size());
     cv::depthTo3d(lcv::mat(arg_depth), lcv::mat(arg_K), arg_points3d->m, lcv::matOrEmpty(arg_mask));
   });
@@ -191,12 +203,18 @@ lcv_status lcv_ptcloud_depthTo3d(const lcv_mat *arg_depth, const lcv_mat *arg_K,
 
 lcv_status lcv_ptcloud_rescaleDepth(const lcv_mat *arg_in, int32_t arg_type, lcv_mat *arg_out, double arg_depth_factor) noexcept {
   return lcv::guard([&] {
+    auto packed_in = lcv::packShortRows(arg_in);
     cv::rescaleDepth(lcv::mat(arg_in), lcv::depth(arg_type), arg_out->m, arg_depth_factor);
   });
 }
 
 lcv_status lcv_ptcloud_warpFrame(const lcv_mat *arg_depth, const lcv_mat *arg_image, const lcv_mat *arg_mask, const lcv_mat *arg_Rt, const lcv_mat *arg_cameraMatrix, lcv_mat *arg_warpedDepth, lcv_mat *arg_warpedImage, lcv_mat *arg_warpedMask) noexcept {
   return lcv::guard([&] {
+    auto packed_depth = lcv::packShortRows(arg_depth);
+    auto packed_image = lcv::packShortRows(arg_image);
+    auto packed_mask = lcv::packShortRows(arg_mask);
+    auto packed_Rt = lcv::packShortRows(arg_Rt);
+    auto packed_cameraMatrix = lcv::packShortRows(arg_cameraMatrix);
     cv::warpFrame(lcv::mat(arg_depth), lcv::mat(arg_image), lcv::mat(arg_mask), lcv::mat(arg_Rt), lcv::mat(arg_cameraMatrix), arg_warpedDepth->m, arg_warpedImage->m, arg_warpedMask->m);
   });
 }
@@ -204,6 +222,8 @@ lcv_status lcv_ptcloud_warpFrame(const lcv_mat *arg_depth, const lcv_mat *arg_im
 lcv_status lcv_ptcloud_findPlanes(const lcv_mat *arg_points3d, const lcv_mat *arg_normals, lcv_mat *arg_mask, lcv_mat *arg_plane_coefficients, int32_t arg_block_size, const int32_t *arg_min_size, double arg_threshold, double arg_sensor_error_a, double arg_sensor_error_b, double arg_sensor_error_c, int32_t arg_method) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    auto packed_points3d = lcv::packShortRows(arg_points3d);
+    auto packed_normals = lcv::packShortRows(arg_normals);
     CV_Assert(arg_block_size > 0);
     CV_Assert(lcv::mat(arg_normals).empty() || lcv::mat(arg_normals).size() == lcv::mat(arg_points3d).size());
     cv::findPlanes(lcv::mat(arg_points3d), lcv::mat(arg_normals), arg_mask->m, arg_plane_coefficients->m, arg_block_size, (arg_min_size ? *arg_min_size : 40*40), arg_threshold, arg_sensor_error_a, arg_sensor_error_b, arg_sensor_error_c, lcv::in<cv::RgbdPlaneMethod>(arg_method));
@@ -262,6 +282,8 @@ lcv_status lcv_ptcloud_Odometry_compute(lcv_ptcloud_Odometry *instance, lcv_ptcl
 
 lcv_status lcv_ptcloud_Odometry_compute_2(lcv_ptcloud_Odometry *instance, const lcv_mat *arg_srcDepth, const lcv_mat *arg_dstDepth, lcv_mat *arg_Rt, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_srcDepth = lcv::packShortRows(arg_srcDepth);
+    auto packed_dstDepth = lcv::packShortRows(arg_dstDepth);
     auto returned = lcv::ref<cv::Odometry>(instance).compute(lcv::mat(arg_srcDepth), lcv::mat(arg_dstDepth), arg_Rt->m);
     auto out_result = returned;
     *result = out_result;
@@ -270,6 +292,10 @@ lcv_status lcv_ptcloud_Odometry_compute_2(lcv_ptcloud_Odometry *instance, const 
 
 lcv_status lcv_ptcloud_Odometry_compute_3(lcv_ptcloud_Odometry *instance, const lcv_mat *arg_srcDepth, const lcv_mat *arg_srcRGB, const lcv_mat *arg_dstDepth, const lcv_mat *arg_dstRGB, lcv_mat *arg_Rt, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_srcDepth = lcv::packShortRows(arg_srcDepth);
+    auto packed_srcRGB = lcv::packShortRows(arg_srcRGB);
+    auto packed_dstDepth = lcv::packShortRows(arg_dstDepth);
+    auto packed_dstRGB = lcv::packShortRows(arg_dstRGB);
     auto returned = lcv::ref<cv::Odometry>(instance).compute(lcv::mat(arg_srcDepth), lcv::mat(arg_srcRGB), lcv::mat(arg_dstDepth), lcv::mat(arg_dstRGB), arg_Rt->m);
     auto out_result = returned;
     *result = out_result;
@@ -288,6 +314,10 @@ lcv_status lcv_ptcloud_Odometry_getNormalsComputer(lcv_ptcloud_Odometry *instanc
 
 lcv_status lcv_ptcloud_OdometryFrame_new(const lcv_mat *arg_depth, const lcv_mat *arg_image, const lcv_mat *arg_mask, const lcv_mat *arg_normals, lcv_ptcloud_OdometryFrame **result) noexcept {
   return lcv::guard([&] {
+    auto packed_depth = lcv::packShortRows(arg_depth);
+    auto packed_image = lcv::packShortRows(arg_image);
+    auto packed_mask = lcv::packShortRows(arg_mask);
+    auto packed_normals = lcv::packShortRows(arg_normals);
     CV_Assert(lcv::matOrEmpty(arg_depth).empty() || lcv::matOrEmpty(arg_image).empty() || lcv::matOrEmpty(arg_depth).size() == lcv::matOrEmpty(arg_image).size());
     auto returned = cv::makePtr<cv::OdometryFrame>(lcv::matOrEmpty(arg_depth), lcv::matOrEmpty(arg_image), lcv::matOrEmpty(arg_mask), lcv::matOrEmpty(arg_normals));
     lcv::Results results;
@@ -360,6 +390,7 @@ lcv_status lcv_ptcloud_OdometrySettings_new(lcv_ptcloud_OdometrySettings **resul
 
 lcv_status lcv_ptcloud_OdometrySettings_setCameraMatrix(lcv_ptcloud_OdometrySettings *instance, const lcv_mat *arg_val) noexcept {
   return lcv::guard([&] {
+    auto packed_val = lcv::packShortRows(arg_val);
     lcv::ref<cv::OdometrySettings>(instance).setCameraMatrix(lcv::mat(arg_val));
   });
 }
@@ -604,6 +635,8 @@ lcv_status lcv_ptcloud_slam_VisualOdometry_create(lcv_core_Algorithm *arg_detect
   return lcv::guard([&] {
     using namespace cv;
     using namespace cv::slam;
+    auto packed_cameraMatrix = lcv::packShortRows(arg_cameraMatrix);
+    auto packed_distCoeffs = lcv::packShortRows(arg_distCoeffs);
     auto value_params = (arg_params ? lcv::in<cv::slam::OdometryParams>(*arg_params) : OdometryParams());
     auto returned = cv::slam::VisualOdometry::create(lcv::ptr<cv::Feature2D>(arg_detector), lcv::ptr<cv::DescriptorMatcher>(arg_matcher), lcv::mat(arg_cameraMatrix), lcv::matOrEmpty(arg_distCoeffs), value_params);
     lcv::Results results;
@@ -615,6 +648,7 @@ lcv_status lcv_ptcloud_slam_VisualOdometry_create(lcv_core_Algorithm *arg_detect
 
 lcv_status lcv_ptcloud_slam_VisualOdometry_processFrame(lcv_ptcloud_slam_VisualOdometry *instance, const lcv_mat *arg_image, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     auto returned = lcv::ref<cv::slam::VisualOdometry>(instance).processFrame(lcv::mat(arg_image));
     auto out_result = returned;
     *result = out_result;

@@ -223,14 +223,16 @@ def definitions(model, module):
     return "\n".join(lines) + "\n"
 
 
-def _clone_fields(t, variable, depth=0):
-    """Clone pixel storage inside a struct or an array of structs before passing it on."""
+def _prepare_fields(t, variable, *, clone=False, depth=0):
+    """Make private copies for writes or pack borrowed short rows in local headers."""
     # Bridge<UMat>::in has already copied its pixels.
-    if t.cpp == "cv::Mat":
+    if not clone and t.cpp in ("cv::Mat", "std::vector<cv::Mat>"):
+        yield f"lcv::packShortRows({variable});"
+    elif t.cpp == "cv::Mat":
         yield f"{variable} = {variable}.clone();"
     elif t.kind == "list":
         item = f"element{depth}"
-        fields = list(_clone_fields(t.element, item, depth + 1))
+        fields = list(_prepare_fields(t.element, item, clone=clone, depth=depth + 1))
         if not fields:
             return
         yield f"for (auto &{item} : {variable}) {{"
@@ -240,7 +242,7 @@ def _clone_fields(t, variable, depth=0):
     elif t.kind == "value":
         for field in t.of.fields:
             if field.type.contains_mat:
-                yield from _clone_fields(field.type, variable + field.access, depth)
+                yield from _prepare_fields(field.type, variable + field.access, clone=clone, depth=depth)
 
 
 def _argument(p, declared, before, outputs):
@@ -267,7 +269,7 @@ def _argument(p, declared, before, outputs):
                 return f"({name} ? cv::_InputOutputArray({local}) : cv::_InputOutputArray())"
             before.append(f"auto {local} = {expr};")
             if t.contains_mat and not t.is_mat_list:
-                before.extend(_clone_fields(t, local))
+                before.extend(_prepare_fields(t, local, clone=True))
         outputs.append((name, _output(t, local), False))
         return ("&" if p.pointer else "") + local
     if p.fallback is not None:
@@ -278,7 +280,7 @@ def _argument(p, declared, before, outputs):
         value = f"lcv::matOrEmpty({name})"
     else:
         value = _input(t, name)
-    if p.layout:
+    if p.layout and p.layout != "preserve":
         before.append(f"auto {local} = {value};")
         if t.is_mat_list:
             before.append(f"for (auto &image : {local})")
@@ -291,11 +293,16 @@ def _argument(p, declared, before, outputs):
             before.append(f"if ({local}.rows > 1 && {local}.cols == 1 && {local}.type() == CV_8U)")
             before.append(f"  {local} = {local}.reshape(1, 1);")
         return local
+    borrowed = not p.layout and p.ownership not in ("clone", "retain")
+    if borrowed and t.cpp == "cv::Mat":
+        before.append(f"auto packed_{p.name} = lcv::packShortRows({name});")
     if t.kind in ("value", "list"):
         # Some setters receive a non-const reference even though it is an input.
         before.append(f"auto {local} = {value};")
         if p.ownership == "clone" and not t.is_mat_list:
-            before.extend(_clone_fields(t, local))
+            before.extend(_prepare_fields(t, local, clone=True))
+        elif borrowed and t.contains_mat:
+            before.extend(_prepare_fields(t, local))
         return local
     return value + ".c_str()" if declared.type == "c_string" else value
 
@@ -325,6 +332,8 @@ def function(call, *, input_checks=False):
         before.append(f"auto self = lcv::in<{owner.cpp}>({'*' if call.mutating else ''}instance);")
         if call.mutating:
             outputs.append(("instance", _output(owner.type(), "self"), False))
+        elif owner.type().contains_mat:
+            before.extend(_prepare_fields(owner.type(), "self"))
         name = "self." + source.simple_name
     else:
         if source.name in ("cv.FileStorage.open", "cv.FileStorage.release", "cv.FileStorage.releaseAndGetString"):

@@ -21,6 +21,7 @@
 
 lcv_status lcv_objdetect_find4QuadCornerSubpix(const lcv_mat *arg_img, lcv_mat *arg_corners, lcv_core_Size arg_region_size, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
     auto value_region_size = lcv::in<cv::Size>(arg_region_size);
     auto returned = cv::find4QuadCornerSubpix(lcv::mat(arg_img), arg_corners->m, value_region_size);
     auto out_result = returned;
@@ -31,6 +32,7 @@ lcv_status lcv_objdetect_find4QuadCornerSubpix(const lcv_mat *arg_img, lcv_mat *
 lcv_status lcv_objdetect_drawChessboardCorners(lcv_mat *arg_image, lcv_core_Size arg_patternSize, const lcv_mat *arg_corners, bool arg_patternWasFound) noexcept {
   return lcv::guard([&] {
     auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
+    auto packed_corners = lcv::packShortRows(arg_corners);
     cv::drawChessboardCorners(arg_image->m, value_patternSize, lcv::mat(arg_corners), arg_patternWasFound);
   });
 }
@@ -47,6 +49,7 @@ lcv_status lcv_objdetect_CirclesGridFinderParameters_new(lcv_objdetect_CirclesGr
 
 lcv_status lcv_objdetect_findCirclesGrid(const lcv_mat *arg_image, lcv_core_Size arg_patternSize, lcv_mat *arg_centers, int32_t arg_flags, lcv_core_Algorithm *arg_blobDetector, lcv_objdetect_CirclesGridFinderParameters arg_parameters, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
     auto value_parameters = lcv::in<cv::CirclesGridFinderParameters>(arg_parameters);
     CV_Assert(value_patternSize.width > 0 && value_patternSize.height > 0 && value_patternSize != cv::Size(1, 1));
@@ -59,6 +62,7 @@ lcv_status lcv_objdetect_findCirclesGrid(const lcv_mat *arg_image, lcv_core_Size
 lcv_status lcv_objdetect_findCirclesGrid_2(const lcv_mat *arg_image, lcv_core_Size arg_patternSize, lcv_mat *arg_centers, int32_t arg_flags, lcv_core_Algorithm *arg_blobDetector, bool *result) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    auto packed_image = lcv::packShortRows(arg_image);
     auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
     CV_Assert(value_patternSize.width > 0 && value_patternSize.height > 0 && value_patternSize != cv::Size(1, 1));
     auto returned = cv::findCirclesGrid(lcv::mat(arg_image), value_patternSize, arg_centers->m, arg_flags, (arg_blobDetector ? lcv::ptr<cv::Feature2D>(arg_blobDetector) : cv::Ptr<cv::Feature2D>(cv::SimpleBlobDetector::create())));

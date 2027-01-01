@@ -883,6 +883,7 @@ lcv_status lcv_videoio_VideoWriter_release(lcv_videoio_VideoWriter *instance) no
 
 lcv_status lcv_videoio_VideoWriter_write(lcv_videoio_VideoWriter *instance, const lcv_mat *arg_image, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     CV_Assert(lcv::mat(arg_image).depth() == CV_8U || instance->object->get(cv::CAP_PROP_BACKEND) != cv::CAP_OPENCV_MJPEG);
     CV_Assert(lcv::mat(arg_image).depth() == CV_8U || instance->object->get(cv::CAP_PROP_BACKEND) != cv::CAP_AVFOUNDATION);
     auto returned = lcv::ref<cv::VideoWriter>(instance).write(lcv::mat(arg_image));

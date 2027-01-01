@@ -5,12 +5,29 @@ import Testing
 // Use the original views here. The separate kept-argument checks make packed
 // copies of borrowed method arguments so they can measure their reference counts.
 struct PaddedInputTests {
-  private func padded(_ image: Mat) throws -> Mat {
+  func padded(_ image: Mat) throws -> Mat {
     let parent = try CV.copyMakeBorder(image, top: 1, bottom: 1, left: 2, right: 3,
                                         borderType: .constant, value: Scalar(173, 93, 211, 37))
     let view = try parent.region(rows: 1..<(image.rows + 1), cols: 2..<(image.cols + 2))
     #expect(view.bytesPerRow > image.bytesPerRow)
     return view
+  }
+
+  @Test func packingCountsChannelsAndReleasesTemporaryPixels() throws {
+    // Sum has no output buffer. Exactly one allocation means the wrapper
+    // packed this view, and zero means it passed the original pixels.
+    for (columns, channels) in [(16, 1), (17, 1), (8, 2), (9, 2), (6, 3), (640, 3)] {
+      let owner = try Mat(rows: 4, cols: columns + 2, channels: channels)
+      let view = try owner.region(rows: 0..<4, cols: 1..<(columns + 1))
+      let count = try allocations { _ = try CV.sum(view) }
+      #expect(count == (columns * channels <= 16 ? 1 : 0))
+    }
+    let view = try padded(Mat(rows: 4, cols: 1, elements: [Int32(1), 2, 3, 4]))
+    try expectNoLeaks {
+      for _ in 0..<100 { _ = try CV.sum(view) }
+      expectAllocationFailure { _ = try CV.sum(view) }
+    }
+    #expect(try view.elements(as: Int32.self) == [1, 2, 3, 4])
   }
 
   @Test func rangeWithColumnBounds() throws {

@@ -13,6 +13,10 @@
 
 lcv_status lcv_geometry_recoverPose_4(const lcv_mat *arg_E, const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix, lcv_mat *arg_R, lcv_mat *arg_t, double arg_distanceThresh, lcv_mat *arg_mask, lcv_mat *arg_triangulatedPoints, int32_t *result) noexcept {
   return lcv::guard([&] {
+    auto packed_E = lcv::packShortRows(arg_E);
+    auto packed_points1 = lcv::packShortRows(arg_points1);
+    auto packed_points2 = lcv::packShortRows(arg_points2);
+    auto packed_cameraMatrix = lcv::packShortRows(arg_cameraMatrix);
     auto returned = cv::recoverPose(lcv::mat(arg_E), lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix), arg_R->m, arg_t->m, arg_distanceThresh, lcv::arrayOrNone(arg_mask), arg_triangulatedPoints->m);
     auto out_result = returned;
     *result = out_result;
@@ -21,24 +25,36 @@ lcv_status lcv_geometry_recoverPose_4(const lcv_mat *arg_E, const lcv_mat *arg_p
 
 lcv_status lcv_geometry_computeCorrespondEpilines(const lcv_mat *arg_points, int32_t arg_whichImage, const lcv_mat *arg_F, lcv_mat *arg_lines) noexcept {
   return lcv::guard([&] {
+    auto packed_points = lcv::packShortRows(arg_points);
+    auto packed_F = lcv::packShortRows(arg_F);
     cv::computeCorrespondEpilines(lcv::mat(arg_points), arg_whichImage, lcv::mat(arg_F), arg_lines->m);
   });
 }
 
 lcv_status lcv_geometry_triangulatePoints(const lcv_mat *arg_projMatr1, const lcv_mat *arg_projMatr2, const lcv_mat *arg_projPoints1, const lcv_mat *arg_projPoints2, lcv_mat *arg_points4D) noexcept {
   return lcv::guard([&] {
+    auto packed_projMatr1 = lcv::packShortRows(arg_projMatr1);
+    auto packed_projMatr2 = lcv::packShortRows(arg_projMatr2);
+    auto packed_projPoints1 = lcv::packShortRows(arg_projPoints1);
+    auto packed_projPoints2 = lcv::packShortRows(arg_projPoints2);
     cv::triangulatePoints(lcv::mat(arg_projMatr1), lcv::mat(arg_projMatr2), lcv::mat(arg_projPoints1), lcv::mat(arg_projPoints2), arg_points4D->m);
   });
 }
 
 lcv_status lcv_geometry_correctMatches(const lcv_mat *arg_F, const lcv_mat *arg_points1, const lcv_mat *arg_points2, lcv_mat *arg_newPoints1, lcv_mat *arg_newPoints2) noexcept {
   return lcv::guard([&] {
+    auto packed_F = lcv::packShortRows(arg_F);
+    auto packed_points1 = lcv::packShortRows(arg_points1);
+    auto packed_points2 = lcv::packShortRows(arg_points2);
     cv::correctMatches(lcv::mat(arg_F), lcv::mat(arg_points1), lcv::mat(arg_points2), arg_newPoints1->m, arg_newPoints2->m);
   });
 }
 
 lcv_status lcv_geometry_sampsonDistance(const lcv_mat *arg_pt1, const lcv_mat *arg_pt2, const lcv_mat *arg_F, double *result) noexcept {
   return lcv::guard([&] {
+    auto packed_pt1 = lcv::packShortRows(arg_pt1);
+    auto packed_pt2 = lcv::packShortRows(arg_pt2);
+    auto packed_F = lcv::packShortRows(arg_F);
     auto returned = cv::sampsonDistance(lcv::mat(arg_pt1), lcv::mat(arg_pt2), lcv::mat(arg_F));
     auto out_result = returned;
     *result = out_result;
@@ -47,6 +63,8 @@ lcv_status lcv_geometry_sampsonDistance(const lcv_mat *arg_pt1, const lcv_mat *a
 
 lcv_status lcv_geometry_estimateAffine3D(const lcv_mat *arg_src, const lcv_mat *arg_dst, lcv_mat *arg_out, lcv_mat *arg_inliers, double arg_ransacThreshold, double arg_confidence, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
+    auto packed_dst = lcv::packShortRows(arg_dst);
     auto returned = cv::estimateAffine3D(lcv::mat(arg_src), lcv::mat(arg_dst), arg_out->m, arg_inliers->m, arg_ransacThreshold, arg_confidence);
     auto out_result = returned;
     *result = out_result;
@@ -55,6 +73,8 @@ lcv_status lcv_geometry_estimateAffine3D(const lcv_mat *arg_src, const lcv_mat *
 
 lcv_status lcv_geometry_estimateAffine3D_2(const lcv_mat *arg_src, const lcv_mat *arg_dst, double *arg_scale, bool arg_force_rotation, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
+    auto packed_dst = lcv::packShortRows(arg_dst);
     double value_scale{};
     lcv::assign(result, cv::estimateAffine3D(lcv::mat(arg_src), lcv::mat(arg_dst), &value_scale, arg_force_rotation));
     auto out_arg_scale = value_scale;
@@ -65,12 +85,16 @@ lcv_status lcv_geometry_estimateAffine3D_2(const lcv_mat *arg_src, const lcv_mat
 lcv_status lcv_geometry_estimateAffine3D_3(const lcv_mat *arg_src, const lcv_mat *arg_dst, bool arg_force_rotation, lcv_mat *result) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    auto packed_src = lcv::packShortRows(arg_src);
+    auto packed_dst = lcv::packShortRows(arg_dst);
     lcv::assign(result, cv::estimateAffine3D(lcv::mat(arg_src), lcv::mat(arg_dst), nullptr, arg_force_rotation));
   });
 }
 
 lcv_status lcv_geometry_estimateTranslation3D(const lcv_mat *arg_src, const lcv_mat *arg_dst, lcv_mat *arg_out, lcv_mat *arg_inliers, double arg_ransacThreshold, double arg_confidence, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
+    auto packed_dst = lcv::packShortRows(arg_dst);
     auto returned = cv::estimateTranslation3D(lcv::mat(arg_src), lcv::mat(arg_dst), arg_out->m, arg_inliers->m, arg_ransacThreshold, arg_confidence);
     auto out_result = returned;
     *result = out_result;
@@ -79,12 +103,16 @@ lcv_status lcv_geometry_estimateTranslation3D(const lcv_mat *arg_src, const lcv_
 
 lcv_status lcv_geometry_estimateAffine2D(const lcv_mat *arg_from, const lcv_mat *arg_to, lcv_mat *arg_inliers, int32_t arg_method, double arg_ransacReprojThreshold, size_t arg_maxIters, double arg_confidence, size_t arg_refineIters, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    auto packed_from = lcv::packShortRows(arg_from);
+    auto packed_to = lcv::packShortRows(arg_to);
     lcv::assign(result, cv::estimateAffine2D(lcv::mat(arg_from), lcv::mat(arg_to), arg_inliers->m, arg_method, arg_ransacReprojThreshold, arg_maxIters, arg_confidence, arg_refineIters));
   });
 }
 
 lcv_status lcv_geometry_estimateAffine2D_2(const lcv_mat *arg_pts1, const lcv_mat *arg_pts2, lcv_mat *arg_inliers, lcv_geometry_UsacParams arg_params, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    auto packed_pts1 = lcv::packShortRows(arg_pts1);
+    auto packed_pts2 = lcv::packShortRows(arg_pts2);
     auto value_params = lcv::in<cv::UsacParams>(arg_params);
     lcv::assign(result, cv::estimateAffine2D(lcv::mat(arg_pts1), lcv::mat(arg_pts2), arg_inliers->m, value_params));
   });
@@ -92,12 +120,16 @@ lcv_status lcv_geometry_estimateAffine2D_2(const lcv_mat *arg_pts1, const lcv_ma
 
 lcv_status lcv_geometry_estimateAffinePartial2D(const lcv_mat *arg_from, const lcv_mat *arg_to, lcv_mat *arg_inliers, int32_t arg_method, double arg_ransacReprojThreshold, size_t arg_maxIters, double arg_confidence, size_t arg_refineIters, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    auto packed_from = lcv::packShortRows(arg_from);
+    auto packed_to = lcv::packShortRows(arg_to);
     lcv::assign(result, cv::estimateAffinePartial2D(lcv::mat(arg_from), lcv::mat(arg_to), arg_inliers->m, arg_method, arg_ransacReprojThreshold, arg_maxIters, arg_confidence, arg_refineIters));
   });
 }
 
 lcv_status lcv_geometry_estimateTranslation2D(const lcv_mat *arg_from, const lcv_mat *arg_to, lcv_mat *arg_inliers, int32_t arg_method, double arg_ransacReprojThreshold, size_t arg_maxIters, double arg_confidence, size_t arg_refineIters, lcv_core_Vec2d *result) noexcept {
   return lcv::guard([&] {
+    auto packed_from = lcv::packShortRows(arg_from);
+    auto packed_to = lcv::packShortRows(arg_to);
     auto returned = cv::estimateTranslation2D(lcv::mat(arg_from), lcv::mat(arg_to), arg_inliers->m, arg_method, arg_ransacReprojThreshold, arg_maxIters, arg_confidence, arg_refineIters);
     lcv::Results results;
     auto out_result = lcv::out<cv::Vec2d>(results, returned);
@@ -108,6 +140,8 @@ lcv_status lcv_geometry_estimateTranslation2D(const lcv_mat *arg_from, const lcv
 
 lcv_status lcv_geometry_decomposeHomographyMat(const lcv_mat *arg_H, const lcv_mat *arg_K, lcv_array *arg_rotations, lcv_array *arg_translations, lcv_array *arg_normals, int32_t *result) noexcept {
   return lcv::guard([&] {
+    auto packed_H = lcv::packShortRows(arg_H);
+    auto packed_K = lcv::packShortRows(arg_K);
     std::vector<cv::Mat> value_rotations{};
     std::vector<cv::Mat> value_translations{};
     std::vector<cv::Mat> value_normals{};
@@ -128,13 +162,19 @@ lcv_status lcv_geometry_decomposeHomographyMat(const lcv_mat *arg_H, const lcv_m
 lcv_status lcv_geometry_filterHomographyDecompByVisibleRefpoints(lcv_array arg_rotations, lcv_array arg_normals, const lcv_mat *arg_beforePoints, const lcv_mat *arg_afterPoints, lcv_mat *arg_possibleSolutions, const lcv_mat *arg_pointsMask) noexcept {
   return lcv::guard([&] {
     auto value_rotations = lcv::in<std::vector<cv::Mat>>(arg_rotations);
+    lcv::packShortRows(value_rotations);
     auto value_normals = lcv::in<std::vector<cv::Mat>>(arg_normals);
+    lcv::packShortRows(value_normals);
+    auto packed_beforePoints = lcv::packShortRows(arg_beforePoints);
+    auto packed_afterPoints = lcv::packShortRows(arg_afterPoints);
+    auto packed_pointsMask = lcv::packShortRows(arg_pointsMask);
     cv::filterHomographyDecompByVisibleRefpoints(value_rotations, value_normals, lcv::mat(arg_beforePoints), lcv::mat(arg_afterPoints), arg_possibleSolutions->m, lcv::matOrEmpty(arg_pointsMask));
   });
 }
 
 lcv_status lcv_geometry_calibrationMatrixValues(const lcv_mat *arg_cameraMatrix, lcv_core_Size arg_imageSize, double arg_apertureWidth, double arg_apertureHeight, double *arg_fovx, double *arg_fovy, double *arg_focalLength, lcv_core_Point2d *arg_principalPoint, double *arg_aspectRatio) noexcept {
   return lcv::guard([&] {
+    auto packed_cameraMatrix = lcv::packShortRows(arg_cameraMatrix);
     auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
     double value_fovx{};
     double value_fovy{};
@@ -159,6 +199,7 @@ lcv_status lcv_geometry_calibrationMatrixValues(const lcv_mat *arg_cameraMatrix,
 
 lcv_status lcv_geometry_getDefaultNewCameraMatrix(const lcv_mat *arg_cameraMatrix, lcv_core_Size arg_imgsize, bool arg_centerPrincipalPoint, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    auto packed_cameraMatrix = lcv::packShortRows(arg_cameraMatrix);
     auto value_imgsize = lcv::in<cv::Size>(arg_imgsize);
     lcv::assign(result, cv::getDefaultNewCameraMatrix(lcv::mat(arg_cameraMatrix), value_imgsize, arg_centerPrincipalPoint));
   });
@@ -166,6 +207,8 @@ lcv_status lcv_geometry_getDefaultNewCameraMatrix(const lcv_mat *arg_cameraMatri
 
 lcv_status lcv_geometry_getOptimalNewCameraMatrix(const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_core_Size arg_imageSize, double arg_alpha, lcv_core_Size arg_newImgSize, lcv_core_Rect *arg_validPixROI, bool arg_centerPrincipalPoint, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    auto packed_cameraMatrix = lcv::packShortRows(arg_cameraMatrix);
+    auto packed_distCoeffs = lcv::packShortRows(arg_distCoeffs);
     auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
     auto value_newImgSize = lcv::in<cv::Size>(arg_newImgSize);
     cv::Rect value_validPixROI{};
@@ -179,6 +222,11 @@ lcv_status lcv_geometry_getOptimalNewCameraMatrix(const lcv_mat *arg_cameraMatri
 
 lcv_status lcv_geometry_undistortPoints(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, const lcv_mat *arg_R, const lcv_mat *arg_P, lcv_core_TermCriteria arg_criteria) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
+    auto packed_cameraMatrix = lcv::packShortRows(arg_cameraMatrix);
+    auto packed_distCoeffs = lcv::packShortRows(arg_distCoeffs);
+    auto packed_R = lcv::packShortRows(arg_R);
+    auto packed_P = lcv::packShortRows(arg_P);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     cv::undistortPoints(lcv::mat(arg_src), arg_dst->m, lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), lcv::matOrEmpty(arg_R), lcv::matOrEmpty(arg_P), value_criteria);
   });
@@ -186,6 +234,9 @@ lcv_status lcv_geometry_undistortPoints(const lcv_mat *arg_src, lcv_mat *arg_dst
 
 lcv_status lcv_geometry_undistortImagePoints(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_core_TermCriteria arg_criteria) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
+    auto packed_cameraMatrix = lcv::packShortRows(arg_cameraMatrix);
+    auto packed_distCoeffs = lcv::packShortRows(arg_distCoeffs);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     cv::undistortImagePoints(lcv::mat(arg_src), arg_dst->m, lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), value_criteria);
   });
@@ -193,24 +244,41 @@ lcv_status lcv_geometry_undistortImagePoints(const lcv_mat *arg_src, lcv_mat *ar
 
 lcv_status lcv_geometry_fisheye_projectPoints(const lcv_mat *arg_objectPoints, lcv_mat *arg_imagePoints, const lcv_mat *arg_rvec, const lcv_mat *arg_tvec, const lcv_mat *arg_K, const lcv_mat *arg_D, double arg_alpha, lcv_mat *arg_jacobian) noexcept {
   return lcv::guard([&] {
+    auto packed_objectPoints = lcv::packShortRows(arg_objectPoints);
+    auto packed_rvec = lcv::packShortRows(arg_rvec);
+    auto packed_tvec = lcv::packShortRows(arg_tvec);
+    auto packed_K = lcv::packShortRows(arg_K);
+    auto packed_D = lcv::packShortRows(arg_D);
     cv::fisheye::projectPoints(lcv::mat(arg_objectPoints), arg_imagePoints->m, lcv::mat(arg_rvec), lcv::mat(arg_tvec), lcv::mat(arg_K), lcv::mat(arg_D), arg_alpha, arg_jacobian->m);
   });
 }
 
 lcv_status lcv_geometry_fisheye_distortPoints(const lcv_mat *arg_undistorted, lcv_mat *arg_distorted, const lcv_mat *arg_K, const lcv_mat *arg_D, double arg_alpha) noexcept {
   return lcv::guard([&] {
+    auto packed_undistorted = lcv::packShortRows(arg_undistorted);
+    auto packed_K = lcv::packShortRows(arg_K);
+    auto packed_D = lcv::packShortRows(arg_D);
     cv::fisheye::distortPoints(lcv::mat(arg_undistorted), arg_distorted->m, lcv::mat(arg_K), lcv::mat(arg_D), arg_alpha);
   });
 }
 
 lcv_status lcv_geometry_fisheye_distortPoints_2(const lcv_mat *arg_undistorted, lcv_mat *arg_distorted, const lcv_mat *arg_Kundistorted, const lcv_mat *arg_K, const lcv_mat *arg_D, double arg_alpha) noexcept {
   return lcv::guard([&] {
+    auto packed_undistorted = lcv::packShortRows(arg_undistorted);
+    auto packed_Kundistorted = lcv::packShortRows(arg_Kundistorted);
+    auto packed_K = lcv::packShortRows(arg_K);
+    auto packed_D = lcv::packShortRows(arg_D);
     cv::fisheye::distortPoints(lcv::mat(arg_undistorted), arg_distorted->m, lcv::mat(arg_Kundistorted), lcv::mat(arg_K), lcv::mat(arg_D), arg_alpha);
   });
 }
 
 lcv_status lcv_geometry_fisheye_undistortPoints(const lcv_mat *arg_distorted, lcv_mat *arg_undistorted, const lcv_mat *arg_K, const lcv_mat *arg_D, const lcv_mat *arg_R, const lcv_mat *arg_P, lcv_core_TermCriteria arg_criteria) noexcept {
   return lcv::guard([&] {
+    auto packed_distorted = lcv::packShortRows(arg_distorted);
+    auto packed_K = lcv::packShortRows(arg_K);
+    auto packed_D = lcv::packShortRows(arg_D);
+    auto packed_R = lcv::packShortRows(arg_R);
+    auto packed_P = lcv::packShortRows(arg_P);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     cv::fisheye::undistortPoints(lcv::mat(arg_distorted), arg_undistorted->m, lcv::mat(arg_K), lcv::mat(arg_D), lcv::matOrEmpty(arg_R), lcv::matOrEmpty(arg_P), value_criteria);
   });
@@ -218,7 +286,10 @@ lcv_status lcv_geometry_fisheye_undistortPoints(const lcv_mat *arg_distorted, lc
 
 lcv_status lcv_geometry_fisheye_estimateNewCameraMatrixForUndistortRectify(const lcv_mat *arg_K, const lcv_mat *arg_D, lcv_core_Size arg_image_size, const lcv_mat *arg_R, lcv_mat *arg_P, double arg_balance, lcv_core_Size arg_new_size, double arg_fov_scale) noexcept {
   return lcv::guard([&] {
+    auto packed_K = lcv::packShortRows(arg_K);
+    auto packed_D = lcv::packShortRows(arg_D);
     auto value_image_size = lcv::in<cv::Size>(arg_image_size);
+    auto packed_R = lcv::packShortRows(arg_R);
     auto value_new_size = lcv::in<cv::Size>(arg_new_size);
     cv::fisheye::estimateNewCameraMatrixForUndistortRectify(lcv::mat(arg_K), lcv::mat(arg_D), value_image_size, lcv::mat(arg_R), arg_P->m, arg_balance, value_new_size, arg_fov_scale);
   });
@@ -228,6 +299,10 @@ lcv_status lcv_geometry_fisheye_solvePnP(const lcv_mat *arg_objectPoints, const 
   return lcv::guard([&] {
     using namespace cv;
     using namespace cv::fisheye;
+    auto packed_objectPoints = lcv::packShortRows(arg_objectPoints);
+    auto packed_imagePoints = lcv::packShortRows(arg_imagePoints);
+    auto packed_cameraMatrix = lcv::packShortRows(arg_cameraMatrix);
+    auto packed_distCoeffs = lcv::packShortRows(arg_distCoeffs);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     auto returned = cv::fisheye::solvePnP(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, false, arg_flags, value_criteria);
     auto out_result = returned;
@@ -239,6 +314,10 @@ lcv_status lcv_geometry_fisheye_solvePnP_guess(const lcv_mat *arg_objectPoints, 
   return lcv::guard([&] {
     using namespace cv;
     using namespace cv::fisheye;
+    auto packed_objectPoints = lcv::packShortRows(arg_objectPoints);
+    auto packed_imagePoints = lcv::packShortRows(arg_imagePoints);
+    auto packed_cameraMatrix = lcv::packShortRows(arg_cameraMatrix);
+    auto packed_distCoeffs = lcv::packShortRows(arg_distCoeffs);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     auto returned = cv::fisheye::solvePnP(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, true, arg_flags, value_criteria);
     auto out_result = returned;
@@ -250,6 +329,10 @@ lcv_status lcv_geometry_fisheye_solvePnPRansac(const lcv_mat *arg_objectPoints, 
   return lcv::guard([&] {
     using namespace cv;
     using namespace cv::fisheye;
+    auto packed_objectPoints = lcv::packShortRows(arg_objectPoints);
+    auto packed_imagePoints = lcv::packShortRows(arg_imagePoints);
+    auto packed_cameraMatrix = lcv::packShortRows(arg_cameraMatrix);
+    auto packed_distCoeffs = lcv::packShortRows(arg_distCoeffs);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     auto returned = cv::fisheye::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, false, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags, value_criteria);
     if (!returned) {
@@ -269,6 +352,10 @@ lcv_status lcv_geometry_fisheye_solvePnPRansac_guess(const lcv_mat *arg_objectPo
     arg_rvec->m.reshape(1, 3).convertTo(arg_rvec->m, CV_64F);
     CV_Assert((arg_tvec->m.type() == CV_32F || arg_tvec->m.type() == CV_64F) && arg_tvec->m.checkVector(1) == 3);
     arg_tvec->m.reshape(1, 3).convertTo(arg_tvec->m, CV_64F);
+    auto packed_objectPoints = lcv::packShortRows(arg_objectPoints);
+    auto packed_imagePoints = lcv::packShortRows(arg_imagePoints);
+    auto packed_cameraMatrix = lcv::packShortRows(arg_cameraMatrix);
+    auto packed_distCoeffs = lcv::packShortRows(arg_distCoeffs);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     auto returned = cv::fisheye::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, true, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags, value_criteria);
     auto out_result = returned;
@@ -292,7 +379,9 @@ lcv_status lcv_geometry_buildMST(int32_t arg_numNodes, lcv_array arg_inputEdges,
 
 lcv_status lcv_geometry_normalEstimate(lcv_mat *arg_normals, lcv_mat *arg_curvatures, const lcv_mat *arg_input_pts, lcv_array arg_nn_idx, int32_t arg_max_neighbor_num) noexcept {
   return lcv::guard([&] {
+    auto packed_input_pts = lcv::packShortRows(arg_input_pts);
     auto value_nn_idx = lcv::in<std::vector<cv::Mat>>(arg_nn_idx);
+    lcv::packShortRows(value_nn_idx);
     cv::normalEstimate(arg_normals->m, arg_curvatures->m, lcv::mat(arg_input_pts), value_nn_idx, arg_max_neighbor_num);
   });
 }

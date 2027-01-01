@@ -33,12 +33,15 @@ void lcv_video_Tracker_free(lcv_video_Tracker *instance) noexcept { delete insta
 
 lcv_status lcv_video_BackgroundSubtractor_apply(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_mat *arg_fgmask, double arg_learningRate) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     lcv::ref<cv::BackgroundSubtractor>(instance).apply(lcv::mat(arg_image), arg_fgmask->m, arg_learningRate);
   });
 }
 
 lcv_status lcv_video_BackgroundSubtractor_apply_2(lcv_core_Algorithm *instance, const lcv_mat *arg_image, const lcv_mat *arg_knownForegroundMask, lcv_mat *arg_fgmask, double arg_learningRate) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
+    auto packed_knownForegroundMask = lcv::packShortRows(arg_knownForegroundMask);
     lcv::ref<cv::BackgroundSubtractor>(instance).apply(lcv::mat(arg_image), lcv::mat(arg_knownForegroundMask), arg_fgmask->m, arg_learningRate);
   });
 }
@@ -339,6 +342,7 @@ lcv_status lcv_video_createBackgroundSubtractorKNN(int32_t arg_history, double a
 
 lcv_status lcv_video_CamShift(const lcv_mat *arg_probImage, lcv_core_Rect *arg_window, lcv_core_TermCriteria arg_criteria, lcv_core_RotatedRect *result) noexcept {
   return lcv::guard([&] {
+    auto packed_probImage = lcv::packShortRows(arg_probImage);
     auto value_window = lcv::in<cv::Rect>(*arg_window);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     auto returned = cv::CamShift(lcv::mat(arg_probImage), value_window, value_criteria);
@@ -353,6 +357,7 @@ lcv_status lcv_video_CamShift(const lcv_mat *arg_probImage, lcv_core_Rect *arg_w
 
 lcv_status lcv_video_meanShift(const lcv_mat *arg_probImage, lcv_core_Rect *arg_window, lcv_core_TermCriteria arg_criteria, int32_t *result) noexcept {
   return lcv::guard([&] {
+    auto packed_probImage = lcv::packShortRows(arg_probImage);
     auto value_window = lcv::in<cv::Rect>(*arg_window);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     auto returned = cv::meanShift(lcv::mat(arg_probImage), value_window, value_criteria);
@@ -367,6 +372,7 @@ lcv_status lcv_video_meanShift(const lcv_mat *arg_probImage, lcv_core_Rect *arg_
 
 lcv_status lcv_video_buildOpticalFlowPyramid(const lcv_mat *arg_img, lcv_array *arg_pyramid, lcv_core_Size arg_winSize, int32_t arg_maxLevel, bool arg_withDerivatives, int32_t arg_pyrBorder, int32_t arg_derivBorder, bool arg_tryReuseInputImage, int32_t *result) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
     std::vector<cv::Mat> value_pyramid{};
     auto value_winSize = lcv::in<cv::Size>(arg_winSize);
     auto returned = cv::buildOpticalFlowPyramid(lcv::mat(arg_img), value_pyramid, value_winSize, arg_maxLevel, arg_withDerivatives, arg_pyrBorder, arg_derivBorder, arg_tryReuseInputImage);
@@ -381,22 +387,28 @@ lcv_status lcv_video_buildOpticalFlowPyramid(const lcv_mat *arg_img, lcv_array *
 
 lcv_status lcv_video_calcOpticalFlowPyrLK(const lcv_mat *arg_prevImg, const lcv_mat *arg_nextImg, const lcv_mat *arg_prevPts, lcv_mat *arg_nextPts, lcv_mat *arg_status, lcv_mat *arg_err, lcv_core_Size arg_winSize, int32_t arg_maxLevel, lcv_core_TermCriteria arg_criteria, int32_t arg_flags, double arg_minEigThreshold) noexcept {
   return lcv::guard([&] {
-    auto value_prevPts = lcv::mat(arg_prevPts);
-    if (!value_prevPts.isContinuous()) value_prevPts = value_prevPts.clone();
+    auto packed_prevImg = lcv::packShortRows(arg_prevImg);
+    auto packed_nextImg = lcv::packShortRows(arg_nextImg);
+    auto packed_prevPts = lcv::packShortRows(arg_prevPts);
     auto value_winSize = lcv::in<cv::Size>(arg_winSize);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
-    cv::calcOpticalFlowPyrLK(lcv::mat(arg_prevImg), lcv::mat(arg_nextImg), value_prevPts, arg_nextPts->m, arg_status->m, arg_err->m, value_winSize, arg_maxLevel, value_criteria, arg_flags, arg_minEigThreshold);
+    cv::calcOpticalFlowPyrLK(lcv::mat(arg_prevImg), lcv::mat(arg_nextImg), lcv::mat(arg_prevPts), arg_nextPts->m, arg_status->m, arg_err->m, value_winSize, arg_maxLevel, value_criteria, arg_flags, arg_minEigThreshold);
   });
 }
 
 lcv_status lcv_video_calcOpticalFlowFarneback(const lcv_mat *arg_prev, const lcv_mat *arg_next, lcv_mat *arg_flow, double arg_pyr_scale, int32_t arg_levels, int32_t arg_winsize, int32_t arg_iterations, int32_t arg_poly_n, double arg_poly_sigma, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
+    auto packed_prev = lcv::packShortRows(arg_prev);
+    auto packed_next = lcv::packShortRows(arg_next);
     cv::calcOpticalFlowFarneback(lcv::mat(arg_prev), lcv::mat(arg_next), arg_flow->m, arg_pyr_scale, arg_levels, arg_winsize, arg_iterations, arg_poly_n, arg_poly_sigma, arg_flags);
   });
 }
 
 lcv_status lcv_video_computeECC(const lcv_mat *arg_templateImage, const lcv_mat *arg_inputImage, const lcv_mat *arg_inputMask, double *result) noexcept {
   return lcv::guard([&] {
+    auto packed_templateImage = lcv::packShortRows(arg_templateImage);
+    auto packed_inputImage = lcv::packShortRows(arg_inputImage);
+    auto packed_inputMask = lcv::packShortRows(arg_inputMask);
     auto returned = cv::computeECC(lcv::mat(arg_templateImage), lcv::mat(arg_inputImage), lcv::matOrEmpty(arg_inputMask));
     auto out_result = returned;
     *result = out_result;
@@ -405,7 +417,10 @@ lcv_status lcv_video_computeECC(const lcv_mat *arg_templateImage, const lcv_mat 
 
 lcv_status lcv_video_findTransformECC(const lcv_mat *arg_templateImage, const lcv_mat *arg_inputImage, lcv_mat *arg_warpMatrix, int32_t arg_motionType, lcv_core_TermCriteria arg_criteria, const lcv_mat *arg_inputMask, int32_t arg_gaussFiltSize, double *result) noexcept {
   return lcv::guard([&] {
+    auto packed_templateImage = lcv::packShortRows(arg_templateImage);
+    auto packed_inputImage = lcv::packShortRows(arg_inputImage);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
+    auto packed_inputMask = lcv::packShortRows(arg_inputMask);
     auto returned = cv::findTransformECC(lcv::mat(arg_templateImage), lcv::mat(arg_inputImage), arg_warpMatrix->m, arg_motionType, value_criteria, lcv::mat(arg_inputMask), arg_gaussFiltSize);
     auto out_result = returned;
     *result = out_result;
@@ -414,7 +429,10 @@ lcv_status lcv_video_findTransformECC(const lcv_mat *arg_templateImage, const lc
 
 lcv_status lcv_video_findTransformECC_2(const lcv_mat *arg_templateImage, const lcv_mat *arg_inputImage, lcv_mat *arg_warpMatrix, int32_t arg_motionType, lcv_core_TermCriteria arg_criteria, const lcv_mat *arg_inputMask, double *result) noexcept {
   return lcv::guard([&] {
+    auto packed_templateImage = lcv::packShortRows(arg_templateImage);
+    auto packed_inputImage = lcv::packShortRows(arg_inputImage);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
+    auto packed_inputMask = lcv::packShortRows(arg_inputMask);
     auto returned = cv::findTransformECC(lcv::mat(arg_templateImage), lcv::mat(arg_inputImage), arg_warpMatrix->m, arg_motionType, value_criteria, lcv::matOrEmpty(arg_inputMask));
     auto out_result = returned;
     *result = out_result;
@@ -423,6 +441,10 @@ lcv_status lcv_video_findTransformECC_2(const lcv_mat *arg_templateImage, const 
 
 lcv_status lcv_video_findTransformECCWithMask(const lcv_mat *arg_templateImage, const lcv_mat *arg_inputImage, const lcv_mat *arg_templateMask, const lcv_mat *arg_inputMask, lcv_mat *arg_warpMatrix, int32_t arg_motionType, lcv_core_TermCriteria arg_criteria, int32_t arg_gaussFiltSize, double *result) noexcept {
   return lcv::guard([&] {
+    auto packed_templateImage = lcv::packShortRows(arg_templateImage);
+    auto packed_inputImage = lcv::packShortRows(arg_inputImage);
+    auto packed_templateMask = lcv::packShortRows(arg_templateMask);
+    auto packed_inputMask = lcv::packShortRows(arg_inputMask);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     auto returned = cv::findTransformECCWithMask(lcv::mat(arg_templateImage), lcv::mat(arg_inputImage), lcv::mat(arg_templateMask), lcv::mat(arg_inputMask), arg_warpMatrix->m, arg_motionType, value_criteria, arg_gaussFiltSize);
     auto out_result = returned;
@@ -443,7 +465,11 @@ lcv_status lcv_video_ECCParameters_new(lcv_video_ECCParameters *result) noexcept
 lcv_status lcv_video_findTransformECCMultiScale(const lcv_mat *arg_reference, const lcv_mat *arg_sample, lcv_mat *arg_warpMatrix, const lcv_video_ECCParameters *arg_eccParams, const lcv_mat *arg_referenceMask, const lcv_mat *arg_sampleMask, double *result) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    auto packed_reference = lcv::packShortRows(arg_reference);
+    auto packed_sample = lcv::packShortRows(arg_sample);
     auto value_eccParams = (arg_eccParams ? lcv::in<cv::ECCParameters>(*arg_eccParams) : ECCParameters());
+    auto packed_referenceMask = lcv::packShortRows(arg_referenceMask);
+    auto packed_sampleMask = lcv::packShortRows(arg_sampleMask);
     CV_Assert(value_eccParams.nlevels > 0);
     auto returned = cv::findTransformECCMultiScale(lcv::mat(arg_reference), lcv::mat(arg_sample), arg_warpMatrix->m, value_eccParams, lcv::matOrEmpty(arg_referenceMask), lcv::matOrEmpty(arg_sampleMask));
     auto out_result = returned;
@@ -473,12 +499,14 @@ lcv_status lcv_video_KalmanFilter_new_2(int32_t arg_dynamParams, int32_t arg_mea
 
 lcv_status lcv_video_KalmanFilter_predict(lcv_video_KalmanFilter *instance, const lcv_mat *arg_control, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    auto packed_control = lcv::packShortRows(arg_control);
     lcv::assign(result, lcv::ref<cv::KalmanFilter>(instance).predict(lcv::matOrEmpty(arg_control)));
   });
 }
 
 lcv_status lcv_video_KalmanFilter_correct(lcv_video_KalmanFilter *instance, const lcv_mat *arg_measurement, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    auto packed_measurement = lcv::packShortRows(arg_measurement);
     lcv::assign(result, lcv::ref<cv::KalmanFilter>(instance).correct(lcv::mat(arg_measurement)));
   });
 }
@@ -491,6 +519,7 @@ lcv_status lcv_video_readOpticalFlow(lcv_array arg_path, lcv_mat *result) noexce
 
 lcv_status lcv_video_writeOpticalFlow(lcv_array arg_path, const lcv_mat *arg_flow, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_flow = lcv::packShortRows(arg_flow);
     auto returned = cv::writeOpticalFlow(lcv::in<std::string>(arg_path), lcv::mat(arg_flow));
     auto out_result = returned;
     *result = out_result;
@@ -515,9 +544,10 @@ lcv_status lcv_video_DenseOpticalFlow_collectGarbage(lcv_core_Algorithm *instanc
 
 lcv_status lcv_video_SparseOpticalFlow_calc(lcv_core_Algorithm *instance, const lcv_mat *arg_prevImg, const lcv_mat *arg_nextImg, const lcv_mat *arg_prevPts, lcv_mat *arg_nextPts, lcv_mat *arg_status, lcv_mat *arg_err) noexcept {
   return lcv::guard([&] {
-    auto value_prevPts = lcv::mat(arg_prevPts);
-    if (!value_prevPts.isContinuous()) value_prevPts = value_prevPts.clone();
-    lcv::ref<cv::SparseOpticalFlow>(instance).calc(lcv::mat(arg_prevImg), lcv::mat(arg_nextImg), value_prevPts, arg_nextPts->m, arg_status->m, arg_err->m);
+    auto packed_prevImg = lcv::packShortRows(arg_prevImg);
+    auto packed_nextImg = lcv::packShortRows(arg_nextImg);
+    auto packed_prevPts = lcv::packShortRows(arg_prevPts);
+    lcv::ref<cv::SparseOpticalFlow>(instance).calc(lcv::mat(arg_prevImg), lcv::mat(arg_nextImg), lcv::mat(arg_prevPts), arg_nextPts->m, arg_status->m, arg_err->m);
   });
 }
 

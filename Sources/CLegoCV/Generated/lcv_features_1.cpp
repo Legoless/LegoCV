@@ -41,25 +41,33 @@ void lcv_features_ANNIndex_free(lcv_features_ANNIndex *instance) noexcept { dele
 
 lcv_status lcv_features_goodFeaturesToTrack(const lcv_mat *arg_image, lcv_mat *arg_corners, int32_t arg_maxCorners, double arg_qualityLevel, double arg_minDistance, const lcv_mat *arg_mask, int32_t arg_blockSize, bool arg_useHarrisDetector, double arg_k) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
+    auto packed_mask = lcv::packShortRows(arg_mask);
     cv::goodFeaturesToTrack(lcv::mat(arg_image), arg_corners->m, arg_maxCorners, arg_qualityLevel, arg_minDistance, lcv::matOrEmpty(arg_mask), arg_blockSize, arg_useHarrisDetector, arg_k);
   });
 }
 
 lcv_status lcv_features_goodFeaturesToTrack_2(const lcv_mat *arg_image, lcv_mat *arg_corners, int32_t arg_maxCorners, double arg_qualityLevel, double arg_minDistance, const lcv_mat *arg_mask, int32_t arg_blockSize, int32_t arg_gradientSize, bool arg_useHarrisDetector, double arg_k) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
+    auto packed_mask = lcv::packShortRows(arg_mask);
     cv::goodFeaturesToTrack(lcv::mat(arg_image), arg_corners->m, arg_maxCorners, arg_qualityLevel, arg_minDistance, lcv::mat(arg_mask), arg_blockSize, arg_gradientSize, arg_useHarrisDetector, arg_k);
   });
 }
 
 lcv_status lcv_features_goodFeaturesToTrack_3(const lcv_mat *arg_image, lcv_mat *arg_corners, int32_t arg_maxCorners, double arg_qualityLevel, double arg_minDistance, const lcv_mat *arg_mask, lcv_mat *arg_cornersQuality, int32_t arg_blockSize, int32_t arg_gradientSize, bool arg_useHarrisDetector, double arg_k) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
+    auto packed_mask = lcv::packShortRows(arg_mask);
     cv::goodFeaturesToTrack(lcv::mat(arg_image), arg_corners->m, arg_maxCorners, arg_qualityLevel, arg_minDistance, lcv::mat(arg_mask), arg_cornersQuality->m, arg_blockSize, arg_gradientSize, arg_useHarrisDetector, arg_k);
   });
 }
 
 lcv_status lcv_features_Feature2D_detect(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_array *arg_keypoints, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     std::vector<cv::KeyPoint> value_keypoints{};
+    auto packed_mask = lcv::packShortRows(arg_mask);
     CV_Assert(lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size == lcv::mat(arg_image).size);
     lcv::ref<cv::Feature2D>(instance).detect(lcv::mat(arg_image), value_keypoints, lcv::matOrEmpty(arg_mask));
     lcv::Results results;
@@ -72,8 +80,10 @@ lcv_status lcv_features_Feature2D_detect(lcv_core_Algorithm *instance, const lcv
 lcv_status lcv_features_Feature2D_detect_2(lcv_core_Algorithm *instance, lcv_array arg_images, lcv_array *arg_keypoints, lcv_array arg_masks) noexcept {
   return lcv::guard([&] {
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
+    lcv::packShortRows(value_images);
     std::vector<std::vector<cv::KeyPoint>> value_keypoints{};
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
+    lcv::packShortRows(value_masks);
     CV_Assert(lcv::sizesFit(value_masks, value_images));
     lcv::ref<cv::Feature2D>(instance).detect(value_images, value_keypoints, value_masks);
     lcv::Results results;
@@ -85,6 +95,7 @@ lcv_status lcv_features_Feature2D_detect_2(lcv_core_Algorithm *instance, lcv_arr
 
 lcv_status lcv_features_Feature2D_compute(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_array *arg_keypoints, lcv_mat *arg_descriptors) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     auto value_keypoints = lcv::in<std::vector<cv::KeyPoint>>(*arg_keypoints);
     lcv::ref<cv::Feature2D>(instance).compute(lcv::mat(arg_image), value_keypoints, arg_descriptors->m);
     lcv::Results results;
@@ -97,6 +108,7 @@ lcv_status lcv_features_Feature2D_compute(lcv_core_Algorithm *instance, const lc
 lcv_status lcv_features_Feature2D_compute_2(lcv_core_Algorithm *instance, lcv_array arg_images, lcv_array *arg_keypoints, lcv_array *arg_descriptors) noexcept {
   return lcv::guard([&] {
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
+    lcv::packShortRows(value_images);
     auto value_keypoints = lcv::in<std::vector<std::vector<cv::KeyPoint>>>(*arg_keypoints);
     std::vector<cv::Mat> value_descriptors{};
     lcv::ref<cv::Feature2D>(instance).compute(value_images, value_keypoints, value_descriptors);
@@ -111,6 +123,8 @@ lcv_status lcv_features_Feature2D_compute_2(lcv_core_Algorithm *instance, lcv_ar
 
 lcv_status lcv_features_Feature2D_detectAndCompute(lcv_core_Algorithm *instance, const lcv_mat *arg_image, const lcv_mat *arg_mask, lcv_array *arg_keypoints, lcv_mat *arg_descriptors, bool arg_useProvidedKeypoints) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
+    auto packed_mask = lcv::packShortRows(arg_mask);
     std::vector<cv::KeyPoint> value_keypoints{};
     CV_Assert(lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size == lcv::mat(arg_image).size);
     lcv::ref<cv::Feature2D>(instance).detectAndCompute(lcv::mat(arg_image), lcv::mat(arg_mask), value_keypoints, arg_descriptors->m, arg_useProvidedKeypoints);
@@ -435,6 +449,7 @@ lcv_status lcv_features_MSER_create(int32_t arg_delta, int32_t arg_min_area, int
 
 lcv_status lcv_features_MSER_detectRegions(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_array *arg_msers, lcv_array *arg_bboxes) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     std::vector<std::vector<cv::Point>> value_msers{};
     std::vector<cv::Rect> value_bboxes{};
     lcv::ref<cv::MSER>(instance).detectRegions(lcv::mat(arg_image), value_msers, value_bboxes);

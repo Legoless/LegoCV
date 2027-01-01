@@ -37,6 +37,7 @@ lcv_status lcv_ptcloud_Volume_new(int32_t arg_vtype, lcv_ptcloud_VolumeSettings 
 
 lcv_status lcv_ptcloud_Volume_integrate(lcv_ptcloud_Volume *instance, lcv_ptcloud_OdometryFrame *arg_frame, const lcv_mat *arg_pose) noexcept {
   return lcv::guard([&] {
+    auto packed_pose = lcv::packShortRows(arg_pose);
     CV_Assert(lcv::mat(arg_pose).size() == cv::Size(4, 4));
     lcv::ref<cv::Volume>(instance).integrate(lcv::ref<cv::OdometryFrame>(arg_frame), lcv::mat(arg_pose));
   });
@@ -44,6 +45,8 @@ lcv_status lcv_ptcloud_Volume_integrate(lcv_ptcloud_Volume *instance, lcv_ptclou
 
 lcv_status lcv_ptcloud_Volume_integrate_2(lcv_ptcloud_Volume *instance, const lcv_mat *arg_depth, const lcv_mat *arg_pose) noexcept {
   return lcv::guard([&] {
+    auto packed_depth = lcv::packShortRows(arg_depth);
+    auto packed_pose = lcv::packShortRows(arg_pose);
     CV_Assert(lcv::mat(arg_pose).size() == cv::Size(4, 4));
     lcv::ref<cv::Volume>(instance).integrate(lcv::mat(arg_depth), lcv::mat(arg_pose));
   });
@@ -51,6 +54,9 @@ lcv_status lcv_ptcloud_Volume_integrate_2(lcv_ptcloud_Volume *instance, const lc
 
 lcv_status lcv_ptcloud_Volume_integrate_3(lcv_ptcloud_Volume *instance, const lcv_mat *arg_depth, const lcv_mat *arg_image, const lcv_mat *arg_pose) noexcept {
   return lcv::guard([&] {
+    auto packed_depth = lcv::packShortRows(arg_depth);
+    auto packed_image = lcv::packShortRows(arg_image);
+    auto packed_pose = lcv::packShortRows(arg_pose);
     CV_Assert(lcv::mat(arg_pose).size() == cv::Size(4, 4));
     CV_Assert(!lcv::mat(arg_depth).empty() && lcv::mat(arg_image).size() == lcv::mat(arg_depth).size());
     lcv::ref<cv::Volume>(instance).integrate(lcv::mat(arg_depth), lcv::mat(arg_image), lcv::mat(arg_pose));
@@ -59,30 +65,37 @@ lcv_status lcv_ptcloud_Volume_integrate_3(lcv_ptcloud_Volume *instance, const lc
 
 lcv_status lcv_ptcloud_Volume_raycast(lcv_ptcloud_Volume *instance, const lcv_mat *arg_cameraPose, lcv_mat *arg_points, lcv_mat *arg_normals) noexcept {
   return lcv::guard([&] {
+    auto packed_cameraPose = lcv::packShortRows(arg_cameraPose);
     lcv::ref<cv::Volume>(instance).raycast(lcv::mat(arg_cameraPose), arg_points->m, arg_normals->m);
   });
 }
 
 lcv_status lcv_ptcloud_Volume_raycast_2(lcv_ptcloud_Volume *instance, const lcv_mat *arg_cameraPose, lcv_mat *arg_points, lcv_mat *arg_normals, lcv_mat *arg_colors) noexcept {
   return lcv::guard([&] {
+    auto packed_cameraPose = lcv::packShortRows(arg_cameraPose);
     lcv::ref<cv::Volume>(instance).raycast(lcv::mat(arg_cameraPose), arg_points->m, arg_normals->m, arg_colors->m);
   });
 }
 
 lcv_status lcv_ptcloud_Volume_raycast_3(lcv_ptcloud_Volume *instance, const lcv_mat *arg_cameraPose, int32_t arg_height, int32_t arg_width, const lcv_mat *arg_K, lcv_mat *arg_points, lcv_mat *arg_normals) noexcept {
   return lcv::guard([&] {
+    auto packed_cameraPose = lcv::packShortRows(arg_cameraPose);
+    auto packed_K = lcv::packShortRows(arg_K);
     lcv::ref<cv::Volume>(instance).raycast(lcv::mat(arg_cameraPose), arg_height, arg_width, lcv::mat(arg_K), arg_points->m, arg_normals->m);
   });
 }
 
 lcv_status lcv_ptcloud_Volume_raycast_4(lcv_ptcloud_Volume *instance, const lcv_mat *arg_cameraPose, int32_t arg_height, int32_t arg_width, const lcv_mat *arg_K, lcv_mat *arg_points, lcv_mat *arg_normals, lcv_mat *arg_colors) noexcept {
   return lcv::guard([&] {
+    auto packed_cameraPose = lcv::packShortRows(arg_cameraPose);
+    auto packed_K = lcv::packShortRows(arg_K);
     lcv::ref<cv::Volume>(instance).raycast(lcv::mat(arg_cameraPose), arg_height, arg_width, lcv::mat(arg_K), arg_points->m, arg_normals->m, arg_colors->m);
   });
 }
 
 lcv_status lcv_ptcloud_Volume_fetchNormals(lcv_ptcloud_Volume *instance, const lcv_mat *arg_points, lcv_mat *arg_normals) noexcept {
   return lcv::guard([&] {
+    auto packed_points = lcv::packShortRows(arg_points);
     lcv::ref<cv::Volume>(instance).fetchNormals(lcv::mat(arg_points), arg_normals->m);
   });
 }
@@ -325,6 +338,7 @@ lcv_status lcv_ptcloud_VolumeSettings_getRaycastStepFactor(lcv_ptcloud_VolumeSet
 
 lcv_status lcv_ptcloud_VolumeSettings_setVolumePose(lcv_ptcloud_VolumeSettings *instance, const lcv_mat *arg_val) noexcept {
   return lcv::guard([&] {
+    auto packed_val = lcv::packShortRows(arg_val);
     lcv::ref<cv::VolumeSettings>(instance).setVolumePose(lcv::mat(arg_val));
   });
 }
@@ -337,6 +351,7 @@ lcv_status lcv_ptcloud_VolumeSettings_getVolumePose(lcv_ptcloud_VolumeSettings *
 
 lcv_status lcv_ptcloud_VolumeSettings_setVolumeResolution(lcv_ptcloud_VolumeSettings *instance, const lcv_mat *arg_val) noexcept {
   return lcv::guard([&] {
+    auto packed_val = lcv::packShortRows(arg_val);
     CV_Assert(lcv::mat(arg_val).empty() || (lcv::mat(arg_val).total() * lcv::mat(arg_val).channels() == 3 && cv::checkRange(lcv::mat(arg_val), true, nullptr, 1, INT_MAX)));
     lcv::ref<cv::VolumeSettings>(instance).setVolumeResolution(lcv::mat(arg_val));
   });
@@ -356,6 +371,7 @@ lcv_status lcv_ptcloud_VolumeSettings_getVolumeStrides(lcv_ptcloud_VolumeSetting
 
 lcv_status lcv_ptcloud_VolumeSettings_setCameraIntegrateIntrinsics(lcv_ptcloud_VolumeSettings *instance, const lcv_mat *arg_val) noexcept {
   return lcv::guard([&] {
+    auto packed_val = lcv::packShortRows(arg_val);
     lcv::ref<cv::VolumeSettings>(instance).setCameraIntegrateIntrinsics(lcv::mat(arg_val));
   });
 }
@@ -368,6 +384,7 @@ lcv_status lcv_ptcloud_VolumeSettings_getCameraIntegrateIntrinsics(lcv_ptcloud_V
 
 lcv_status lcv_ptcloud_VolumeSettings_setCameraRaycastIntrinsics(lcv_ptcloud_VolumeSettings *instance, const lcv_mat *arg_val) noexcept {
   return lcv::guard([&] {
+    auto packed_val = lcv::packShortRows(arg_val);
     lcv::ref<cv::VolumeSettings>(instance).setCameraRaycastIntrinsics(lcv::mat(arg_val));
   });
 }
@@ -389,6 +406,9 @@ lcv_status lcv_ptcloud_loadPointCloud(lcv_array arg_filename, lcv_mat *arg_verti
 lcv_status lcv_ptcloud_savePointCloud(lcv_array arg_filename, const lcv_mat *arg_vertices, const lcv_mat *arg_normals, const lcv_mat *arg_rgb) noexcept {
   return lcv::guard([&] {
     (void)cv::utils::fs::exists(".");
+    auto packed_vertices = lcv::packShortRows(arg_vertices);
+    auto packed_normals = lcv::packShortRows(arg_normals);
+    auto packed_rgb = lcv::packShortRows(arg_rgb);
     CV_Assert(!lcv::mat(arg_vertices).empty());
     CV_Assert(lcv::matOrEmpty(arg_normals).empty() || lcv::matOrEmpty(arg_normals).total() == lcv::mat(arg_vertices).total());
     CV_Assert(lcv::matOrEmpty(arg_rgb).empty() || lcv::matOrEmpty(arg_rgb).total() == lcv::mat(arg_vertices).total());
@@ -398,18 +418,21 @@ lcv_status lcv_ptcloud_savePointCloud(lcv_array arg_filename, const lcv_mat *arg
 
 lcv_status lcv_ptcloud_removeStatisticalOutliers(const lcv_mat *arg_inputCloud, lcv_mat *arg_outputCloud, int32_t arg_meanK, double arg_stddevMulThresh, lcv_mat *arg_keptIndices) noexcept {
   return lcv::guard([&] {
+    auto packed_inputCloud = lcv::packShortRows(arg_inputCloud);
     cv::removeStatisticalOutliers(lcv::mat(arg_inputCloud), arg_outputCloud->m, arg_meanK, arg_stddevMulThresh, arg_keptIndices->m);
   });
 }
 
 lcv_status lcv_ptcloud_removeRadiusOutliers(const lcv_mat *arg_inputCloud, lcv_mat *arg_outputCloud, double arg_radius, int32_t arg_minNeighbors, lcv_mat *arg_keptIndices) noexcept {
   return lcv::guard([&] {
+    auto packed_inputCloud = lcv::packShortRows(arg_inputCloud);
     cv::removeRadiusOutliers(lcv::mat(arg_inputCloud), arg_outputCloud->m, arg_radius, arg_minNeighbors, arg_keptIndices->m);
   });
 }
 
 lcv_status lcv_ptcloud_orientNormals(const lcv_mat *arg_inputCloud, lcv_mat *arg_normals, lcv_core_Point3f arg_viewpoint) noexcept {
   return lcv::guard([&] {
+    auto packed_inputCloud = lcv::packShortRows(arg_inputCloud);
     auto value_viewpoint = lcv::in<cv::Point3f>(arg_viewpoint);
     cv::orientNormals(lcv::mat(arg_inputCloud), arg_normals->m, value_viewpoint);
   });
@@ -417,12 +440,14 @@ lcv_status lcv_ptcloud_orientNormals(const lcv_mat *arg_inputCloud, lcv_mat *arg
 
 lcv_status lcv_ptcloud_orientNormalsConsistent(const lcv_mat *arg_inputCloud, lcv_mat *arg_normals, int32_t arg_k) noexcept {
   return lcv::guard([&] {
+    auto packed_inputCloud = lcv::packShortRows(arg_inputCloud);
     cv::orientNormalsConsistent(lcv::mat(arg_inputCloud), arg_normals->m, arg_k);
   });
 }
 
 lcv_status lcv_ptcloud_estimateMedianSpacing(const lcv_mat *arg_inputCloud, float *result) noexcept {
   return lcv::guard([&] {
+    auto packed_inputCloud = lcv::packShortRows(arg_inputCloud);
     auto returned = cv::estimateMedianSpacing(lcv::mat(arg_inputCloud));
     auto out_result = returned;
     *result = out_result;
@@ -431,24 +456,30 @@ lcv_status lcv_ptcloud_estimateMedianSpacing(const lcv_mat *arg_inputCloud, floa
 
 lcv_status lcv_ptcloud_createMeshBPA(const lcv_mat *arg_inputCloud, const lcv_mat *arg_normals, lcv_mat *arg_vertices, lcv_mat *arg_triangles, const lcv_mat *arg_radii) noexcept {
   return lcv::guard([&] {
+    auto packed_inputCloud = lcv::packShortRows(arg_inputCloud);
+    auto packed_normals = lcv::packShortRows(arg_normals);
+    auto packed_radii = lcv::packShortRows(arg_radii);
     cv::createMeshBPA(lcv::mat(arg_inputCloud), lcv::mat(arg_normals), arg_vertices->m, arg_triangles->m, lcv::matOrEmpty(arg_radii));
   });
 }
 
 lcv_status lcv_ptcloud_boundingBox3D(const lcv_mat *arg_inputCloud, lcv_mat *arg_minBound, lcv_mat *arg_maxBound) noexcept {
   return lcv::guard([&] {
+    auto packed_inputCloud = lcv::packShortRows(arg_inputCloud);
     cv::boundingBox3D(lcv::mat(arg_inputCloud), arg_minBound->m, arg_maxBound->m);
   });
 }
 
 lcv_status lcv_ptcloud_orientedBoundingBox3D(const lcv_mat *arg_inputCloud, lcv_mat *arg_center, lcv_mat *arg_axes, lcv_mat *arg_halfExtents) noexcept {
   return lcv::guard([&] {
+    auto packed_inputCloud = lcv::packShortRows(arg_inputCloud);
     cv::orientedBoundingBox3D(lcv::mat(arg_inputCloud), arg_center->m, arg_axes->m, arg_halfExtents->m);
   });
 }
 
 lcv_status lcv_ptcloud_approxEnclosingSphere3D(const lcv_mat *arg_inputCloud, lcv_mat *arg_center, double *result) noexcept {
   return lcv::guard([&] {
+    auto packed_inputCloud = lcv::packShortRows(arg_inputCloud);
     auto returned = cv::approxEnclosingSphere3D(lcv::mat(arg_inputCloud), arg_center->m);
     auto out_result = returned;
     *result = out_result;
@@ -467,12 +498,14 @@ lcv_status lcv_ptcloud_getGaussianSplatPlyPropNames(lcv_array *result) noexcept 
 
 lcv_status lcv_ptcloud_decodeGaussianSplats(const lcv_mat *arg_attributes, lcv_mat *arg_splats) noexcept {
   return lcv::guard([&] {
+    auto packed_attributes = lcv::packShortRows(arg_attributes);
     cv::decodeGaussianSplats(lcv::mat(arg_attributes), arg_splats->m);
   });
 }
 
 lcv_status lcv_ptcloud_decodeGaussianSplatsPacked(const lcv_mat *arg_buf, lcv_mat *arg_splats) noexcept {
   return lcv::guard([&] {
+    auto packed_buf = lcv::packShortRows(arg_buf);
     cv::decodeGaussianSplatsPacked(lcv::mat(arg_buf), arg_splats->m);
   });
 }
@@ -502,7 +535,11 @@ lcv_status lcv_ptcloud_loadMesh(lcv_array arg_filename, lcv_mat *arg_vertices, l
 lcv_status lcv_ptcloud_saveMesh(lcv_array arg_filename, const lcv_mat *arg_vertices, lcv_array arg_indices, const lcv_mat *arg_normals, const lcv_mat *arg_colors, const lcv_mat *arg_texCoords) noexcept {
   return lcv::guard([&] {
     (void)cv::utils::fs::exists(".");
+    auto packed_vertices = lcv::packShortRows(arg_vertices);
     auto value_indices = lcv::in<std::vector<std::vector<int>>>(arg_indices);
+    auto packed_normals = lcv::packShortRows(arg_normals);
+    auto packed_colors = lcv::packShortRows(arg_colors);
+    auto packed_texCoords = lcv::packShortRows(arg_texCoords);
     CV_Assert(!lcv::mat(arg_vertices).empty());
     CV_Assert(lcv::matOrEmpty(arg_normals).empty() || lcv::matOrEmpty(arg_normals).total() == lcv::mat(arg_vertices).total());
     CV_Assert(lcv::matOrEmpty(arg_colors).empty() || lcv::matOrEmpty(arg_colors).total() == lcv::mat(arg_vertices).total());
@@ -532,6 +569,10 @@ lcv_status lcv_ptcloud_TriangleRasterizeSettings_setGlCompatibleMode(lcv_ptcloud
 lcv_status lcv_ptcloud_triangleRasterize(const lcv_mat *arg_vertices, const lcv_mat *arg_indices, const lcv_mat *arg_colors, lcv_mat *arg_colorBuf, lcv_mat *arg_depthBuf, const lcv_mat *arg_world2cam, double arg_fovY, double arg_zNear, double arg_zFar, lcv_ptcloud_TriangleRasterizeSettings *arg_settings) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    auto packed_vertices = lcv::packShortRows(arg_vertices);
+    auto packed_indices = lcv::packShortRows(arg_indices);
+    auto packed_colors = lcv::packShortRows(arg_colors);
+    auto packed_world2cam = lcv::packShortRows(arg_world2cam);
     CV_Assert(lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3));
     cv::triangleRasterize(lcv::mat(arg_vertices), lcv::mat(arg_indices), lcv::mat(arg_colors), arg_colorBuf->m, arg_depthBuf->m, lcv::mat(arg_world2cam), arg_fovY, arg_zNear, arg_zFar, (arg_settings ? lcv::ref<cv::TriangleRasterizeSettings>(arg_settings) : TriangleRasterizeSettings()));
   });
@@ -540,6 +581,9 @@ lcv_status lcv_ptcloud_triangleRasterize(const lcv_mat *arg_vertices, const lcv_
 lcv_status lcv_ptcloud_triangleRasterizeDepth(const lcv_mat *arg_vertices, const lcv_mat *arg_indices, lcv_mat *arg_depthBuf, const lcv_mat *arg_world2cam, double arg_fovY, double arg_zNear, double arg_zFar, lcv_ptcloud_TriangleRasterizeSettings *arg_settings) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    auto packed_vertices = lcv::packShortRows(arg_vertices);
+    auto packed_indices = lcv::packShortRows(arg_indices);
+    auto packed_world2cam = lcv::packShortRows(arg_world2cam);
     CV_Assert(lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3));
     cv::triangleRasterizeDepth(lcv::mat(arg_vertices), lcv::mat(arg_indices), arg_depthBuf->m, lcv::mat(arg_world2cam), arg_fovY, arg_zNear, arg_zFar, (arg_settings ? lcv::ref<cv::TriangleRasterizeSettings>(arg_settings) : TriangleRasterizeSettings()));
   });
@@ -548,6 +592,10 @@ lcv_status lcv_ptcloud_triangleRasterizeDepth(const lcv_mat *arg_vertices, const
 lcv_status lcv_ptcloud_triangleRasterizeColor(const lcv_mat *arg_vertices, const lcv_mat *arg_indices, const lcv_mat *arg_colors, lcv_mat *arg_colorBuf, const lcv_mat *arg_world2cam, double arg_fovY, double arg_zNear, double arg_zFar, lcv_ptcloud_TriangleRasterizeSettings *arg_settings) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    auto packed_vertices = lcv::packShortRows(arg_vertices);
+    auto packed_indices = lcv::packShortRows(arg_indices);
+    auto packed_colors = lcv::packShortRows(arg_colors);
+    auto packed_world2cam = lcv::packShortRows(arg_world2cam);
     CV_Assert(lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3));
     cv::triangleRasterizeColor(lcv::mat(arg_vertices), lcv::mat(arg_indices), lcv::mat(arg_colors), arg_colorBuf->m, lcv::mat(arg_world2cam), arg_fovY, arg_zNear, arg_zFar, (arg_settings ? lcv::ref<cv::TriangleRasterizeSettings>(arg_settings) : TriangleRasterizeSettings()));
   });
@@ -566,6 +614,8 @@ lcv_status lcv_ptcloud_Octree_createWithDepth(int32_t arg_maxDepth, double arg_s
 
 lcv_status lcv_ptcloud_Octree_createWithDepth_2(int32_t arg_maxDepth, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) noexcept {
   return lcv::guard([&] {
+    auto packed_pointCloud = lcv::packShortRows(arg_pointCloud);
+    auto packed_colors = lcv::packShortRows(arg_colors);
     auto returned = cv::Octree::createWithDepth(arg_maxDepth, lcv::mat(arg_pointCloud), lcv::matOrEmpty(arg_colors));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::Octree>>(results, returned);
@@ -587,6 +637,8 @@ lcv_status lcv_ptcloud_Octree_createWithResolution(double arg_resolution, double
 
 lcv_status lcv_ptcloud_Octree_createWithResolution_2(double arg_resolution, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) noexcept {
   return lcv::guard([&] {
+    auto packed_pointCloud = lcv::packShortRows(arg_pointCloud);
+    auto packed_colors = lcv::packShortRows(arg_colors);
     auto returned = cv::Octree::createWithResolution(arg_resolution, lcv::mat(arg_pointCloud), lcv::matOrEmpty(arg_colors));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::Octree>>(results, returned);

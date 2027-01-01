@@ -467,6 +467,7 @@ lcv_status lcv_dnn_dnn_Net_getModelFormat(lcv_dnn_dnn_Net *instance, int32_t *re
 
 lcv_status lcv_dnn_dnn_Net_setInput(lcv_dnn_dnn_Net *instance, const lcv_mat *arg_blob, lcv_array arg_name, double arg_scalefactor, lcv_core_Scalar arg_mean) noexcept {
   return lcv::guard([&] {
+    auto packed_blob = lcv::packShortRows(arg_blob);
     auto value_mean = lcv::in<cv::Scalar>(arg_mean);
     lcv::ref<cv::dnn::Net>(instance).setInput(lcv::mat(arg_blob), lcv::in<std::string>(arg_name), arg_scalefactor, value_mean);
   });

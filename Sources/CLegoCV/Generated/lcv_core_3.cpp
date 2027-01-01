@@ -48,6 +48,7 @@ lcv_status lcv_core_FileStorage_write_5(lcv_core_FileStorage *instance, lcv_arra
 
 lcv_status lcv_core_FileStorage_write_6(lcv_core_FileStorage *instance, lcv_array arg_name, const lcv_mat *arg_val) noexcept {
   return lcv::guard([&] {
+    auto packed_val = lcv::packShortRows(arg_val);
     lcv::ref<cv::FileStorage>(instance).write(lcv::in<std::string>(arg_name), lcv::mat(arg_val));
   });
 }

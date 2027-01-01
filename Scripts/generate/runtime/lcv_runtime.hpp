@@ -26,6 +26,30 @@ inline const cv::Mat &matOrEmpty(const lcv_mat *handle) {
   return handle ? handle->m : empty;
 }
 
+/// OpenCV often reads vectors, points and coefficients through a single
+/// pointer. Count scalar components in the last dimension, including channels.
+inline bool needsPacking(const cv::Mat &m) {
+  return !m.isContinuous() && !m.empty() && m.size[m.dims - 1] <= 16 / m.channels();
+}
+
+/// Rebind only the wrapper's local argument so checks and OpenCV see the
+/// same pixels. The caller keeps the returned owner alive through the call.
+[[nodiscard]] inline std::unique_ptr<lcv_mat> packShortRows(const lcv_mat *&input) {
+  if (!input || !needsPacking(input->m)) return {};
+  auto copy = std::make_unique<lcv_mat>();
+  copy->m = input->m.clone();
+  input = copy.get();
+  return copy;
+}
+
+/// Structs and arrays already have local Mat headers.
+inline void packShortRows(cv::Mat &m) {
+  if (needsPacking(m)) m = m.clone();
+}
+inline void packShortRows(std::vector<cv::Mat> &images) {
+  for (auto &image : images) packShortRows(image);
+}
+
 /// Mat.withOutputHandle presents an empty header. When begin_output supplied an
 /// allocator, copy into the reusable destination. Otherwise take the returned header
 /// directly. The shared Swift helper detaches pixels still held by an object.

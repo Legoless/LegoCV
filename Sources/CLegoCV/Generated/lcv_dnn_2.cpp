@@ -131,6 +131,7 @@ lcv_status lcv_dnn_dnn_Model_setInputParams(lcv_dnn_dnn_Model *instance, double 
 
 lcv_status lcv_dnn_dnn_Model_predict(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, lcv_array *arg_outs) noexcept {
   return lcv::guard([&] {
+    auto packed_frame = lcv::packShortRows(arg_frame);
     std::vector<cv::Mat> value_outs{};
     lcv::ref<cv::dnn::Model>(instance).predict(lcv::mat(arg_frame), value_outs);
     lcv::Results results;
@@ -200,6 +201,7 @@ lcv_status lcv_dnn_dnn_ClassificationModel_getEnableSoftmaxPostProcessing(lcv_dn
 
 lcv_status lcv_dnn_dnn_ClassificationModel_classify(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, int32_t *arg_classId, float *arg_conf) noexcept {
   return lcv::guard([&] {
+    auto packed_frame = lcv::packShortRows(arg_frame);
     int value_classId{};
     float value_conf{};
     lcv::ref<cv::dnn::ClassificationModel>(instance).classify(lcv::mat(arg_frame), value_classId, value_conf);
@@ -232,6 +234,7 @@ lcv_status lcv_dnn_dnn_KeypointsModel_new_2(lcv_dnn_dnn_Net *arg_network, lcv_dn
 
 lcv_status lcv_dnn_dnn_KeypointsModel_estimate(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, float arg_thresh, lcv_array *result) noexcept {
   return lcv::guard([&] {
+    auto packed_frame = lcv::packShortRows(arg_frame);
     auto returned = lcv::ref<cv::dnn::KeypointsModel>(instance).estimate(lcv::mat(arg_frame), arg_thresh);
     lcv::Results results;
     auto out_result = lcv::out<std::vector<cv::Point2f>>(results, returned);
@@ -262,6 +265,7 @@ lcv_status lcv_dnn_dnn_SegmentationModel_new_2(lcv_dnn_dnn_Net *arg_network, lcv
 
 lcv_status lcv_dnn_dnn_SegmentationModel_segment(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
+    auto packed_frame = lcv::packShortRows(arg_frame);
     lcv::ref<cv::dnn::SegmentationModel>(instance).segment(lcv::mat(arg_frame), arg_mask->m);
   });
 }
@@ -302,6 +306,7 @@ lcv_status lcv_dnn_dnn_DetectionModel_getNmsAcrossClasses(lcv_dnn_dnn_Model *ins
 
 lcv_status lcv_dnn_dnn_DetectionModel_detect(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, lcv_array *arg_classIds, lcv_array *arg_confidences, lcv_array *arg_boxes, float arg_confThreshold, float arg_nmsThreshold) noexcept {
   return lcv::guard([&] {
+    auto packed_frame = lcv::packShortRows(arg_frame);
     std::vector<int> value_classIds{};
     std::vector<float> value_confidences{};
     std::vector<cv::Rect> value_boxes{};
@@ -379,6 +384,7 @@ lcv_status lcv_dnn_dnn_TextRecognitionModel_getVocabulary(lcv_dnn_dnn_Model *ins
 
 lcv_status lcv_dnn_dnn_TextRecognitionModel_recognize(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, lcv_array *result) noexcept {
   return lcv::guard([&] {
+    auto packed_frame = lcv::packShortRows(arg_frame);
     auto returned = lcv::ref<cv::dnn::TextRecognitionModel>(instance).recognize(lcv::mat(arg_frame));
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
@@ -389,7 +395,9 @@ lcv_status lcv_dnn_dnn_TextRecognitionModel_recognize(lcv_dnn_dnn_Model *instanc
 
 lcv_status lcv_dnn_dnn_TextRecognitionModel_recognize_2(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, lcv_array arg_roiRects, lcv_array *arg_results) noexcept {
   return lcv::guard([&] {
+    auto packed_frame = lcv::packShortRows(arg_frame);
     auto value_roiRects = lcv::in<std::vector<cv::Mat>>(arg_roiRects);
+    lcv::packShortRows(value_roiRects);
     std::vector<std::string> value_results{};
     lcv::ref<cv::dnn::TextRecognitionModel>(instance).recognize(lcv::mat(arg_frame), value_roiRects, value_results);
     lcv::Results results;
@@ -401,6 +409,7 @@ lcv_status lcv_dnn_dnn_TextRecognitionModel_recognize_2(lcv_dnn_dnn_Model *insta
 
 lcv_status lcv_dnn_dnn_TextDetectionModel_detect(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, lcv_array *arg_detections, lcv_array *arg_confidences) noexcept {
   return lcv::guard([&] {
+    auto packed_frame = lcv::packShortRows(arg_frame);
     std::vector<std::vector<cv::Point>> value_detections{};
     std::vector<float> value_confidences{};
     lcv::ref<cv::dnn::TextDetectionModel>(instance).detect(lcv::mat(arg_frame), value_detections, value_confidences);
@@ -415,6 +424,7 @@ lcv_status lcv_dnn_dnn_TextDetectionModel_detect(lcv_dnn_dnn_Model *instance, co
 
 lcv_status lcv_dnn_dnn_TextDetectionModel_detectTextRectangles(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, lcv_array *arg_detections, lcv_array *arg_confidences) noexcept {
   return lcv::guard([&] {
+    auto packed_frame = lcv::packShortRows(arg_frame);
     std::vector<cv::RotatedRect> value_detections{};
     std::vector<float> value_confidences{};
     lcv::ref<cv::dnn::TextDetectionModel>(instance).detectTextRectangles(lcv::mat(arg_frame), value_detections, value_confidences);

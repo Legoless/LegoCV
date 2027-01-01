@@ -36,6 +36,7 @@ lcv_status lcv_flann_flann_Index_knnSearch(lcv_flann_flann_Index *instance, cons
   return lcv::guard([&] {
     using namespace cv;
     using namespace cv::flann;
+    auto packed_query = lcv::packShortRows(arg_query);
     CV_Assert(lcv::SearchIndex<cv::flann::Index>::built(*instance->object));
     CV_Assert(lcv::mat(arg_query).cols == lcv::SearchIndex<cv::flann::Index>::columns(*instance->object));
     lcv::ref<cv::flann::Index>(instance).knnSearch(lcv::mat(arg_query), arg_indices->m, arg_dists->m, arg_knn, SearchParams());
@@ -46,6 +47,7 @@ lcv_status lcv_flann_flann_Index_radiusSearch(lcv_flann_flann_Index *instance, c
   return lcv::guard([&] {
     using namespace cv;
     using namespace cv::flann;
+    auto packed_query = lcv::packShortRows(arg_query);
     CV_Assert(lcv::SearchIndex<cv::flann::Index>::built(*instance->object));
     CV_Assert(lcv::mat(arg_query).cols == lcv::SearchIndex<cv::flann::Index>::columns(*instance->object));
     auto returned = lcv::ref<cv::flann::Index>(instance).radiusSearch(lcv::mat(arg_query), arg_indices->m, arg_dists->m, arg_radius, arg_maxResults, SearchParams());
@@ -63,6 +65,7 @@ lcv_status lcv_flann_flann_Index_save(lcv_flann_flann_Index *instance, lcv_array
 
 lcv_status lcv_flann_flann_Index_load(lcv_flann_flann_Index *instance, const lcv_mat *arg_features, lcv_array arg_filename, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_features = lcv::packShortRows(arg_features);
     auto returned = lcv::ref<cv::flann::Index>(instance).load(lcv::mat(arg_features), lcv::in<std::string>(arg_filename));
     auto out_result = returned;
     *result = out_result;

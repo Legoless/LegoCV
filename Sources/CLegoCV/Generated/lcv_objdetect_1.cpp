@@ -87,7 +87,9 @@ void lcv_objdetect_QRCodeEncoder_free(lcv_objdetect_QRCodeEncoder *instance) noe
 lcv_status lcv_objdetect_aruco_Board_new(lcv_array arg_objPoints, lcv_objdetect_aruco_Dictionary arg_dictionary, const lcv_mat *arg_ids, lcv_objdetect_aruco_Board **result) noexcept {
   return lcv::guard([&] {
     auto value_objPoints = lcv::in<std::vector<cv::Mat>>(arg_objPoints);
+    lcv::packShortRows(value_objPoints);
     auto value_dictionary = lcv::in<cv::aruco::Dictionary>(arg_dictionary);
+    auto packed_ids = lcv::packShortRows(arg_ids);
     auto returned = cv::makePtr<cv::aruco::Board>(value_objPoints, value_dictionary, lcv::mat(arg_ids));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::aruco::Board>>(results, returned);
@@ -139,6 +141,8 @@ lcv_status lcv_objdetect_aruco_Board_getRightBottomCorner(lcv_objdetect_aruco_Bo
 lcv_status lcv_objdetect_aruco_Board_matchImagePoints(lcv_objdetect_aruco_Board *instance, lcv_array arg_detectedCorners, const lcv_mat *arg_detectedIds, lcv_mat *arg_objPoints, lcv_mat *arg_imgPoints) noexcept {
   return lcv::guard([&] {
     auto value_detectedCorners = lcv::in<std::vector<cv::Mat>>(arg_detectedCorners);
+    lcv::packShortRows(value_detectedCorners);
+    auto packed_detectedIds = lcv::packShortRows(arg_detectedIds);
     CV_Assert(lcv::ids(arg_detectedIds));
     CV_Assert(std::all_of(value_detectedCorners.begin(), value_detectedCorners.end(), [&](const cv::Mat &m) { return m.total() * m.channels() == value_detectedCorners[0].total() * value_detectedCorners[0].channels(); }));
     lcv::ref<cv::aruco::Board>(instance).matchImagePoints(value_detectedCorners, lcv::mat(arg_detectedIds), arg_objPoints->m, arg_imgPoints->m);
@@ -156,6 +160,7 @@ lcv_status lcv_objdetect_aruco_GridBoard_new(lcv_core_Size arg_size, float arg_m
   return lcv::guard([&] {
     auto value_size = lcv::in<cv::Size>(arg_size);
     auto value_dictionary = lcv::in<cv::aruco::Dictionary>(arg_dictionary);
+    auto packed_ids = lcv::packShortRows(arg_ids);
     CV_Assert(value_size.width > 0 && value_size.height > 0);
     auto returned = cv::makePtr<cv::aruco::GridBoard>(value_size, arg_markerLength, arg_markerSeparation, value_dictionary, lcv::matOrEmpty(arg_ids));
     lcv::Results results;
@@ -195,6 +200,7 @@ lcv_status lcv_objdetect_aruco_CharucoBoard_new(lcv_core_Size arg_size, float ar
   return lcv::guard([&] {
     auto value_size = lcv::in<cv::Size>(arg_size);
     auto value_dictionary = lcv::in<cv::aruco::Dictionary>(arg_dictionary);
+    auto packed_ids = lcv::packShortRows(arg_ids);
     CV_Assert(lcv::complete(value_dictionary));
     auto returned = cv::makePtr<cv::aruco::CharucoBoard>(value_size, arg_squareLength, arg_markerLength, value_dictionary, lcv::matOrEmpty(arg_ids));
     lcv::Results results;
@@ -276,6 +282,7 @@ lcv_status lcv_objdetect_aruco_CharucoBoard_getNearestMarkerCorners(lcv_objdetec
 
 lcv_status lcv_objdetect_aruco_CharucoBoard_checkCharucoCornersCollinear(lcv_objdetect_aruco_Board *instance, const lcv_mat *arg_charucoIds, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_charucoIds = lcv::packShortRows(arg_charucoIds);
     CV_Assert(lcv::indices(lcv::mat(arg_charucoIds), lcv::ref<cv::aruco::CharucoBoard>(instance).getChessboardCorners().size()));
     auto returned = lcv::ref<cv::aruco::CharucoBoard>(instance).checkCharucoCornersCollinear(lcv::mat(arg_charucoIds));
     auto out_result = returned;
@@ -393,6 +400,7 @@ lcv_status lcv_objdetect_aruco_ArucoDetector_new_2(lcv_array arg_dictionaries, c
 
 lcv_status lcv_objdetect_aruco_ArucoDetector_detectMarkers(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_array *arg_corners, lcv_mat *arg_ids, lcv_array *arg_rejectedImgPoints) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     std::vector<cv::Mat> value_corners{};
     std::vector<cv::Mat> value_rejectedImgPoints{};
     lcv::ref<cv::aruco::ArucoDetector>(instance).detectMarkers(lcv::mat(arg_image), value_corners, arg_ids->m, value_rejectedImgPoints);
@@ -407,6 +415,7 @@ lcv_status lcv_objdetect_aruco_ArucoDetector_detectMarkers(lcv_core_Algorithm *i
 
 lcv_status lcv_objdetect_aruco_ArucoDetector_detectMarkersWithConfidence(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_array *arg_corners, lcv_mat *arg_ids, lcv_mat *arg_markersConfidence, lcv_array *arg_rejectedImgPoints) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     std::vector<cv::Mat> value_corners{};
     std::vector<cv::Mat> value_rejectedImgPoints{};
     lcv::ref<cv::aruco::ArucoDetector>(instance).detectMarkersWithConfidence(lcv::mat(arg_image), value_corners, arg_ids->m, arg_markersConfidence->m, value_rejectedImgPoints);
@@ -421,8 +430,11 @@ lcv_status lcv_objdetect_aruco_ArucoDetector_detectMarkersWithConfidence(lcv_cor
 
 lcv_status lcv_objdetect_aruco_ArucoDetector_refineDetectedMarkers(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_objdetect_aruco_Board *arg_board, lcv_array *arg_detectedCorners, lcv_mat *arg_detectedIds, lcv_array *arg_rejectedCorners, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_recoveredIdxs) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     auto value_detectedCorners = lcv::copies(*arg_detectedCorners);
     auto value_rejectedCorners = lcv::copies(*arg_rejectedCorners);
+    auto packed_cameraMatrix = lcv::packShortRows(arg_cameraMatrix);
+    auto packed_distCoeffs = lcv::packShortRows(arg_distCoeffs);
     CV_Assert(lcv::ids(arg_detectedIds));
     CV_Assert(lcv::quads(value_detectedCorners) && lcv::quads(value_rejectedCorners));
     lcv::ref<cv::aruco::ArucoDetector>(instance).refineDetectedMarkers(lcv::mat(arg_image), lcv::ref<cv::aruco::Board>(arg_board), value_detectedCorners, arg_detectedIds->m, value_rejectedCorners, lcv::matOrEmpty(arg_cameraMatrix), lcv::matOrEmpty(arg_distCoeffs), arg_recoveredIdxs->m);
@@ -437,6 +449,7 @@ lcv_status lcv_objdetect_aruco_ArucoDetector_refineDetectedMarkers(lcv_core_Algo
 
 lcv_status lcv_objdetect_aruco_ArucoDetector_detectMarkersMultiDict(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_array *arg_corners, lcv_mat *arg_ids, lcv_array *arg_rejectedImgPoints, lcv_mat *arg_dictIndices) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     std::vector<cv::Mat> value_corners{};
     std::vector<cv::Mat> value_rejectedImgPoints{};
     lcv::ref<cv::aruco::ArucoDetector>(instance).detectMarkersMultiDict(lcv::mat(arg_image), value_corners, arg_ids->m, value_rejectedImgPoints, arg_dictIndices->m);
@@ -532,6 +545,8 @@ lcv_status lcv_objdetect_aruco_ArucoDetector_write(lcv_core_Algorithm *instance,
 lcv_status lcv_objdetect_aruco_drawDetectedMarkers(lcv_mat *arg_image, lcv_array arg_corners, const lcv_mat *arg_ids, lcv_core_Scalar arg_borderColor) noexcept {
   return lcv::guard([&] {
     auto value_corners = lcv::in<std::vector<cv::Mat>>(arg_corners);
+    lcv::packShortRows(value_corners);
+    auto packed_ids = lcv::packShortRows(arg_ids);
     auto value_borderColor = lcv::in<cv::Scalar>(arg_borderColor);
     CV_Assert(lcv::ids(arg_ids));
     cv::aruco::drawDetectedMarkers(arg_image->m, value_corners, lcv::matOrEmpty(arg_ids), value_borderColor);
@@ -541,6 +556,7 @@ lcv_status lcv_objdetect_aruco_drawDetectedMarkers(lcv_mat *arg_image, lcv_array
 lcv_status lcv_objdetect_aruco_generateImageMarker(lcv_objdetect_aruco_Dictionary arg_dictionary, int32_t arg_id, int32_t arg_sidePixels, lcv_mat *arg_img, int32_t arg_borderBits) noexcept {
   return lcv::guard([&] {
     auto value_dictionary = lcv::in<cv::aruco::Dictionary>(arg_dictionary);
+    lcv::packShortRows(value_dictionary.bytesList);
     cv::aruco::generateImageMarker(value_dictionary, arg_id, arg_sidePixels, arg_img->m, arg_borderBits);
   });
 }
@@ -592,6 +608,8 @@ lcv_status lcv_objdetect_aruco_Dictionary_writeDictionary(lcv_objdetect_aruco_Di
 lcv_status lcv_objdetect_aruco_Dictionary_identify(lcv_objdetect_aruco_Dictionary instance, const lcv_mat *arg_onlyBits, int32_t *arg_idx, int32_t *arg_rotation, double arg_maxCorrectionRate, bool *result) noexcept {
   return lcv::guard([&] {
     auto self = lcv::in<cv::aruco::Dictionary>(instance);
+    lcv::packShortRows(self.bytesList);
+    auto packed_onlyBits = lcv::packShortRows(arg_onlyBits);
     int value_idx{};
     int value_rotation{};
     CV_Assert(lcv::complete(self));
@@ -608,6 +626,8 @@ lcv_status lcv_objdetect_aruco_Dictionary_identify(lcv_objdetect_aruco_Dictionar
 lcv_status lcv_objdetect_aruco_Dictionary_identify_2(lcv_objdetect_aruco_Dictionary instance, const lcv_mat *arg_onlyCellPixelRatio, int32_t *arg_idx, int32_t *arg_rotation, double arg_maxCorrectionRate, float arg_validBitIdThreshold, bool *result) noexcept {
   return lcv::guard([&] {
     auto self = lcv::in<cv::aruco::Dictionary>(instance);
+    lcv::packShortRows(self.bytesList);
+    auto packed_onlyCellPixelRatio = lcv::packShortRows(arg_onlyCellPixelRatio);
     int value_idx{};
     int value_rotation{};
     CV_Assert(lcv::complete(self));
@@ -624,6 +644,8 @@ lcv_status lcv_objdetect_aruco_Dictionary_identify_2(lcv_objdetect_aruco_Diction
 lcv_status lcv_objdetect_aruco_Dictionary_getDistanceToId(lcv_objdetect_aruco_Dictionary instance, const lcv_mat *arg_bits, int32_t arg_id, bool arg_allRotations, int32_t *result) noexcept {
   return lcv::guard([&] {
     auto self = lcv::in<cv::aruco::Dictionary>(instance);
+    lcv::packShortRows(self.bytesList);
+    auto packed_bits = lcv::packShortRows(arg_bits);
     CV_Assert(lcv::complete(self));
     auto returned = self.getDistanceToId(lcv::mat(arg_bits), arg_id, arg_allRotations);
     auto out_result = returned;
@@ -634,6 +656,8 @@ lcv_status lcv_objdetect_aruco_Dictionary_getDistanceToId(lcv_objdetect_aruco_Di
 lcv_status lcv_objdetect_aruco_Dictionary_getDistanceToId_2(lcv_objdetect_aruco_Dictionary instance, const lcv_mat *arg_onlyCellPixelRatio, int32_t arg_id, bool arg_allRotations, float arg_validBitIdThreshold, int32_t *result) noexcept {
   return lcv::guard([&] {
     auto self = lcv::in<cv::aruco::Dictionary>(instance);
+    lcv::packShortRows(self.bytesList);
+    auto packed_onlyCellPixelRatio = lcv::packShortRows(arg_onlyCellPixelRatio);
     CV_Assert(lcv::complete(self));
     auto returned = self.getDistanceToId(lcv::mat(arg_onlyCellPixelRatio), arg_id, arg_allRotations, arg_validBitIdThreshold);
     auto out_result = returned;
@@ -644,18 +668,21 @@ lcv_status lcv_objdetect_aruco_Dictionary_getDistanceToId_2(lcv_objdetect_aruco_
 lcv_status lcv_objdetect_aruco_Dictionary_generateImageMarker(lcv_objdetect_aruco_Dictionary instance, int32_t arg_id, int32_t arg_sidePixels, lcv_mat *arg_img, int32_t arg_borderBits) noexcept {
   return lcv::guard([&] {
     auto self = lcv::in<cv::aruco::Dictionary>(instance);
+    lcv::packShortRows(self.bytesList);
     self.generateImageMarker(arg_id, arg_sidePixels, arg_img->m, arg_borderBits);
   });
 }
 
 lcv_status lcv_objdetect_aruco_Dictionary_getByteListFromBits(const lcv_mat *arg_bits, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    auto packed_bits = lcv::packShortRows(arg_bits);
     lcv::assign(result, cv::aruco::Dictionary::getByteListFromBits(lcv::mat(arg_bits)));
   });
 }
 
 lcv_status lcv_objdetect_aruco_Dictionary_getBitsFromByteList(const lcv_mat *arg_byteList, int32_t arg_markerSize, int32_t arg_rotationId, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    auto packed_byteList = lcv::packShortRows(arg_byteList);
     lcv::assign(result, cv::aruco::Dictionary::getBitsFromByteList(lcv::mat(arg_byteList), arg_markerSize, arg_rotationId));
   });
 }
@@ -663,6 +690,7 @@ lcv_status lcv_objdetect_aruco_Dictionary_getBitsFromByteList(const lcv_mat *arg
 lcv_status lcv_objdetect_aruco_Dictionary_getMarkerBits(lcv_objdetect_aruco_Dictionary instance, int32_t arg_markerId, int32_t arg_rotationId, lcv_mat *result) noexcept {
   return lcv::guard([&] {
     auto self = lcv::in<cv::aruco::Dictionary>(instance);
+    lcv::packShortRows(self.bytesList);
     lcv::assign(result, self.getMarkerBits(arg_markerId, arg_rotationId));
   });
 }
@@ -682,6 +710,7 @@ lcv_status lcv_objdetect_aruco_extendDictionary(int32_t arg_nMarkers, int32_t ar
     using namespace cv;
     using namespace cv::aruco;
     auto value_baseDictionary = (arg_baseDictionary ? lcv::in<cv::aruco::Dictionary>(*arg_baseDictionary) : Dictionary());
+    lcv::packShortRows(value_baseDictionary.bytesList);
     auto returned = cv::aruco::extendDictionary(arg_nMarkers, arg_markerSize, value_baseDictionary, arg_randomSeed);
     lcv::Results results;
     auto out_result = lcv::take(results, std::move(returned));
@@ -712,6 +741,8 @@ lcv_status lcv_objdetect_barcode_BarcodeDetector_new_2(lcv_array arg_super_resol
 
 lcv_status lcv_objdetect_barcode_BarcodeDetector_decodeWithType(lcv_objdetect_GraphicalCodeDetector *instance, const lcv_mat *arg_img, const lcv_mat *arg_points, lcv_array *arg_decoded_info, lcv_array *arg_decoded_type, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
+    auto packed_points = lcv::packShortRows(arg_points);
     std::vector<std::string> value_decoded_info{};
     std::vector<std::string> value_decoded_type{};
     auto returned = lcv::ref<cv::barcode::BarcodeDetector>(instance).decodeWithType(lcv::mat(arg_img), lcv::mat(arg_points), value_decoded_info, value_decoded_type);
@@ -728,6 +759,7 @@ lcv_status lcv_objdetect_barcode_BarcodeDetector_decodeWithType(lcv_objdetect_Gr
 
 lcv_status lcv_objdetect_barcode_BarcodeDetector_detectAndDecodeWithType(lcv_objdetect_GraphicalCodeDetector *instance, const lcv_mat *arg_img, lcv_array *arg_decoded_info, lcv_array *arg_decoded_type, lcv_mat *arg_points, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
     std::vector<std::string> value_decoded_info{};
     std::vector<std::string> value_decoded_type{};
     auto returned = lcv::ref<cv::barcode::BarcodeDetector>(instance).detectAndDecodeWithType(lcv::mat(arg_img), value_decoded_info, value_decoded_type, arg_points->m);
@@ -882,6 +914,7 @@ lcv_status lcv_objdetect_aruco_CharucoDetector_setRefineParameters(lcv_core_Algo
 
 lcv_status lcv_objdetect_aruco_CharucoDetector_detectBoard(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_mat *arg_charucoCorners, lcv_mat *arg_charucoIds, lcv_array *arg_markerCorners, lcv_mat *arg_markerIds) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     auto value_markerCorners = arg_markerCorners ? lcv::copies(*arg_markerCorners) : std::vector<cv::Mat>();
     CV_Assert(lcv::ids(arg_markerIds));
     CV_Assert(lcv::quads(value_markerCorners));
@@ -895,6 +928,7 @@ lcv_status lcv_objdetect_aruco_CharucoDetector_detectBoard(lcv_core_Algorithm *i
 
 lcv_status lcv_objdetect_aruco_CharucoDetector_detectDiamonds(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_array *arg_diamondCorners, lcv_mat *arg_diamondIds, lcv_array *arg_markerCorners, lcv_mat *arg_markerIds) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     std::vector<cv::Mat> value_diamondCorners{};
     auto value_markerCorners = arg_markerCorners ? lcv::copies(*arg_markerCorners) : std::vector<cv::Mat>();
     CV_Assert(lcv::ids(arg_markerIds));

@@ -187,4 +187,5 @@ void bindings(Fixtures &f) {
   generated::geometryPose(f);
   generated::modules(f);
   generated::rules(f);
+  generated::matrixLayouts(f);
 }

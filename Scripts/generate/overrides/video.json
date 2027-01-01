@@ -57,10 +57,8 @@
   },
   "inputs": {"cv.SparsePyrLKOpticalFlow.setTermCriteria": ["crit"]},
   "zeroed": {"cv.SparseOpticalFlow.calc": ["err"], "cv.calcOpticalFlowPyrLK": ["err"]},
-  "// mat_layouts": "Lucas-Kanade checks for a packed point vector. Dense inverse search requires both frames to be continuous.",
+  "// mat_layouts": "Dense inverse search requires both frames to be continuous.",
   "mat_layouts": {
-    "cv.calcOpticalFlowPyrLK": {"prevPts": "contiguous"},
-    "cv.SparseOpticalFlow.calc": {"prevPts": "contiguous"},
     "cv.DenseOpticalFlow.calc": {"I0": "contiguous", "I1": "contiguous"}
   },
   "mat_inputs": {

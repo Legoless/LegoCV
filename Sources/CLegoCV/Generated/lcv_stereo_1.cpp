@@ -20,7 +20,13 @@ static_assert(static_cast<int64_t>(cv::StereoSGBM::MODE_HH4) == 3);
 
 lcv_status lcv_stereo_stereoRectify(const lcv_mat *arg_cameraMatrix1, const lcv_mat *arg_distCoeffs1, const lcv_mat *arg_cameraMatrix2, const lcv_mat *arg_distCoeffs2, lcv_core_Size arg_imageSize, const lcv_mat *arg_R, const lcv_mat *arg_T, lcv_mat *arg_R1, lcv_mat *arg_R2, lcv_mat *arg_P1, lcv_mat *arg_P2, lcv_mat *arg_Q, int32_t arg_flags, double arg_alpha, lcv_core_Size arg_newImageSize, lcv_core_Rect *arg_validPixROI1, lcv_core_Rect *arg_validPixROI2) noexcept {
   return lcv::guard([&] {
+    auto packed_cameraMatrix1 = lcv::packShortRows(arg_cameraMatrix1);
+    auto packed_distCoeffs1 = lcv::packShortRows(arg_distCoeffs1);
+    auto packed_cameraMatrix2 = lcv::packShortRows(arg_cameraMatrix2);
+    auto packed_distCoeffs2 = lcv::packShortRows(arg_distCoeffs2);
     auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
+    auto packed_R = lcv::packShortRows(arg_R);
+    auto packed_T = lcv::packShortRows(arg_T);
     auto value_newImageSize = lcv::in<cv::Size>(arg_newImageSize);
     cv::Rect value_validPixROI1{};
     cv::Rect value_validPixROI2{};
@@ -36,6 +42,9 @@ lcv_status lcv_stereo_stereoRectify(const lcv_mat *arg_cameraMatrix1, const lcv_
 
 lcv_status lcv_stereo_stereoRectifyUncalibrated(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_F, lcv_core_Size arg_imgSize, lcv_mat *arg_H1, lcv_mat *arg_H2, double arg_threshold, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_points1 = lcv::packShortRows(arg_points1);
+    auto packed_points2 = lcv::packShortRows(arg_points2);
+    auto packed_F = lcv::packShortRows(arg_F);
     auto value_imgSize = lcv::in<cv::Size>(arg_imgSize);
     auto returned = cv::stereoRectifyUncalibrated(lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_F), value_imgSize, arg_H1->m, arg_H2->m, arg_threshold);
     auto out_result = returned;
@@ -45,7 +54,13 @@ lcv_status lcv_stereo_stereoRectifyUncalibrated(const lcv_mat *arg_points1, cons
 
 lcv_status lcv_stereo_fisheye_stereoRectify(const lcv_mat *arg_K1, const lcv_mat *arg_D1, const lcv_mat *arg_K2, const lcv_mat *arg_D2, lcv_core_Size arg_imageSize, const lcv_mat *arg_R, const lcv_mat *arg_tvec, lcv_mat *arg_R1, lcv_mat *arg_R2, lcv_mat *arg_P1, lcv_mat *arg_P2, lcv_mat *arg_Q, int32_t arg_flags, lcv_core_Size arg_newImageSize, double arg_balance, double arg_fov_scale) noexcept {
   return lcv::guard([&] {
+    auto packed_K1 = lcv::packShortRows(arg_K1);
+    auto packed_D1 = lcv::packShortRows(arg_D1);
+    auto packed_K2 = lcv::packShortRows(arg_K2);
+    auto packed_D2 = lcv::packShortRows(arg_D2);
     auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
+    auto packed_R = lcv::packShortRows(arg_R);
+    auto packed_tvec = lcv::packShortRows(arg_tvec);
     auto value_newImageSize = lcv::in<cv::Size>(arg_newImageSize);
     cv::fisheye::stereoRectify(lcv::mat(arg_K1), lcv::mat(arg_D1), lcv::mat(arg_K2), lcv::mat(arg_D2), value_imageSize, lcv::mat(arg_R), lcv::mat(arg_tvec), arg_R1->m, arg_R2->m, arg_P1->m, arg_P2->m, arg_Q->m, arg_flags, value_newImageSize, arg_balance, arg_fov_scale);
   });
@@ -53,6 +68,8 @@ lcv_status lcv_stereo_fisheye_stereoRectify(const lcv_mat *arg_K1, const lcv_mat
 
 lcv_status lcv_stereo_StereoMatcher_compute(lcv_core_Algorithm *instance, const lcv_mat *arg_left, const lcv_mat *arg_right, lcv_mat *arg_disparity) noexcept {
   return lcv::guard([&] {
+    auto packed_left = lcv::packShortRows(arg_left);
+    auto packed_right = lcv::packShortRows(arg_right);
     lcv::ref<cv::StereoMatcher>(instance).compute(lcv::mat(arg_left), lcv::mat(arg_right), arg_disparity->m);
   });
 }
@@ -369,12 +386,15 @@ lcv_status lcv_stereo_getValidDisparityROI(lcv_core_Rect arg_roi1, lcv_core_Rect
 
 lcv_status lcv_stereo_validateDisparity(lcv_mat *arg_disparity, const lcv_mat *arg_cost, int32_t arg_minDisparity, int32_t arg_numberOfDisparities, int32_t arg_disp12MaxDisp) noexcept {
   return lcv::guard([&] {
+    auto packed_cost = lcv::packShortRows(arg_cost);
     cv::validateDisparity(arg_disparity->m, lcv::mat(arg_cost), arg_minDisparity, arg_numberOfDisparities, arg_disp12MaxDisp);
   });
 }
 
 lcv_status lcv_stereo_reprojectImageTo3D(const lcv_mat *arg_disparity, lcv_mat *arg__3dImage, const lcv_mat *arg_Q, bool arg_handleMissingValues, int32_t arg_ddepth) noexcept {
   return lcv::guard([&] {
+    auto packed_disparity = lcv::packShortRows(arg_disparity);
+    auto packed_Q = lcv::packShortRows(arg_Q);
     cv::reprojectImageTo3D(lcv::mat(arg_disparity), arg__3dImage->m, lcv::mat(arg_Q), arg_handleMissingValues, lcv::depth(arg_ddepth));
   });
 }

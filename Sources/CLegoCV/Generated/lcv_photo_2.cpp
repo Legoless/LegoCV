@@ -102,15 +102,18 @@ lcv_status lcv_photo_createCalibrateRobertson(int32_t arg_max_iter, float arg_th
 lcv_status lcv_photo_MergeExposures_process(lcv_core_Algorithm *instance, lcv_array arg_src, lcv_mat *arg_dst, const lcv_mat *arg_times, const lcv_mat *arg_response) noexcept {
   return lcv::guard([&] {
     auto value_src = lcv::in<std::vector<cv::Mat>>(arg_src);
-    auto value_response = lcv::mat(arg_response);
-    if (!value_response.isContinuous()) value_response = value_response.clone();
-    lcv::ref<cv::MergeExposures>(instance).process(value_src, arg_dst->m, lcv::mat(arg_times), value_response);
+    lcv::packShortRows(value_src);
+    auto packed_times = lcv::packShortRows(arg_times);
+    auto packed_response = lcv::packShortRows(arg_response);
+    lcv::ref<cv::MergeExposures>(instance).process(value_src, arg_dst->m, lcv::mat(arg_times), lcv::mat(arg_response));
   });
 }
 
 lcv_status lcv_photo_MergeDebevec_process_2(lcv_core_Algorithm *instance, lcv_array arg_src, lcv_mat *arg_dst, const lcv_mat *arg_times) noexcept {
   return lcv::guard([&] {
     auto value_src = lcv::in<std::vector<cv::Mat>>(arg_src);
+    lcv::packShortRows(value_src);
+    auto packed_times = lcv::packShortRows(arg_times);
     lcv::ref<cv::MergeDebevec>(instance).process(value_src, arg_dst->m, lcv::mat(arg_times));
   });
 }
@@ -128,6 +131,7 @@ lcv_status lcv_photo_createMergeDebevec(lcv_core_Algorithm **result) noexcept {
 lcv_status lcv_photo_MergeMertens_process_2(lcv_core_Algorithm *instance, lcv_array arg_src, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
     auto value_src = lcv::in<std::vector<cv::Mat>>(arg_src);
+    lcv::packShortRows(value_src);
     lcv::ref<cv::MergeMertens>(instance).process(value_src, arg_dst->m);
   });
 }
@@ -187,6 +191,8 @@ lcv_status lcv_photo_createMergeMertens(float arg_contrast_weight, float arg_sat
 lcv_status lcv_photo_MergeRobertson_process_2(lcv_core_Algorithm *instance, lcv_array arg_src, lcv_mat *arg_dst, const lcv_mat *arg_times) noexcept {
   return lcv::guard([&] {
     auto value_src = lcv::in<std::vector<cv::Mat>>(arg_src);
+    lcv::packShortRows(value_src);
+    auto packed_times = lcv::packShortRows(arg_times);
     lcv::ref<cv::MergeRobertson>(instance).process(value_src, arg_dst->m, lcv::mat(arg_times));
   });
 }
@@ -203,12 +209,15 @@ lcv_status lcv_photo_createMergeRobertson(lcv_core_Algorithm **result) noexcept 
 
 lcv_status lcv_photo_decolor(const lcv_mat *arg_src, lcv_mat *arg_grayscale, lcv_mat *arg_color_boost) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::decolor(lcv::mat(arg_src), arg_grayscale->m, arg_color_boost->m);
   });
 }
 
 lcv_status lcv_photo_seamlessClone(const lcv_mat *arg_src, const lcv_mat *arg_dst, const lcv_mat *arg_mask, lcv_core_Point arg_p, lcv_mat *arg_blend, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
+    auto packed_dst = lcv::packShortRows(arg_dst);
     auto value_p = lcv::in<cv::Point>(arg_p);
     cv::seamlessClone(lcv::mat(arg_src), lcv::mat(arg_dst), lcv::mat(arg_mask), value_p, arg_blend->m, arg_flags);
   });
@@ -216,36 +225,42 @@ lcv_status lcv_photo_seamlessClone(const lcv_mat *arg_src, const lcv_mat *arg_ds
 
 lcv_status lcv_photo_colorChange(const lcv_mat *arg_src, const lcv_mat *arg_mask, lcv_mat *arg_dst, float arg_red_mul, float arg_green_mul, float arg_blue_mul) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::colorChange(lcv::mat(arg_src), lcv::mat(arg_mask), arg_dst->m, arg_red_mul, arg_green_mul, arg_blue_mul);
   });
 }
 
 lcv_status lcv_photo_illuminationChange(const lcv_mat *arg_src, const lcv_mat *arg_mask, lcv_mat *arg_dst, float arg_alpha, float arg_beta) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::illuminationChange(lcv::mat(arg_src), lcv::mat(arg_mask), arg_dst->m, arg_alpha, arg_beta);
   });
 }
 
 lcv_status lcv_photo_textureFlattening(const lcv_mat *arg_src, const lcv_mat *arg_mask, lcv_mat *arg_dst, float arg_low_threshold, float arg_high_threshold, int32_t arg_kernel_size) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::textureFlattening(lcv::mat(arg_src), lcv::mat(arg_mask), arg_dst->m, arg_low_threshold, arg_high_threshold, arg_kernel_size);
   });
 }
 
 lcv_status lcv_photo_edgePreservingFilter(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_flags, float arg_sigma_s, float arg_sigma_r) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::edgePreservingFilter(lcv::mat(arg_src), arg_dst->m, arg_flags, arg_sigma_s, arg_sigma_r);
   });
 }
 
 lcv_status lcv_photo_detailEnhance(const lcv_mat *arg_src, lcv_mat *arg_dst, float arg_sigma_s, float arg_sigma_r) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::detailEnhance(lcv::mat(arg_src), arg_dst->m, arg_sigma_s, arg_sigma_r);
   });
 }
 
 lcv_status lcv_photo_pencilSketch(const lcv_mat *arg_src, lcv_mat *arg_dst1, lcv_mat *arg_dst2, float arg_sigma_s, float arg_sigma_r, float arg_shade_factor) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     CV_Assert(lcv::mat(arg_src).type() == CV_8UC3);
     cv::pencilSketch(lcv::mat(arg_src), arg_dst1->m, arg_dst2->m, arg_sigma_s, arg_sigma_r, arg_shade_factor);
   });
@@ -253,6 +268,7 @@ lcv_status lcv_photo_pencilSketch(const lcv_mat *arg_src, lcv_mat *arg_dst1, lcv
 
 lcv_status lcv_photo_stylization(const lcv_mat *arg_src, lcv_mat *arg_dst, float arg_sigma_s, float arg_sigma_r) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     CV_Assert(lcv::mat(arg_src).type() == CV_8UC3);
     cv::stylization(lcv::mat(arg_src), arg_dst->m, arg_sigma_s, arg_sigma_r);
   });
@@ -261,6 +277,8 @@ lcv_status lcv_photo_stylization(const lcv_mat *arg_src, lcv_mat *arg_dst, float
 lcv_status lcv_photo_correctChromaticAberration(const lcv_mat *arg_input_image, const lcv_mat *arg_coefficients, lcv_mat *arg_output_image, lcv_core_Size arg_image_size, int32_t arg_calib_degree, const int32_t *arg_bayer_pattern) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    auto packed_input_image = lcv::packShortRows(arg_input_image);
+    auto packed_coefficients = lcv::packShortRows(arg_coefficients);
     auto value_image_size = lcv::in<cv::Size>(arg_image_size);
     CV_Assert(lcv::mat(arg_input_image).channels() == 3 || lcv::mat(arg_input_image).channels() == 1);
     CV_Assert(lcv::mat(arg_input_image).channels() == 3 || (arg_bayer_pattern && ((*arg_bayer_pattern >= cv::COLOR_BayerBG2BGR && *arg_bayer_pattern <= cv::COLOR_BayerGR2BGR) || (*arg_bayer_pattern >= cv::COLOR_BayerBG2BGR_VNG && *arg_bayer_pattern <= cv::COLOR_BayerGR2BGR_VNG) || (*arg_bayer_pattern >= cv::COLOR_BayerBG2BGR_EA && *arg_bayer_pattern <= cv::COLOR_BayerGR2BGR_EA))));

@@ -89,6 +89,7 @@ void lcv_photo_segmentation_IntelligentScissorsMB_free(lcv_photo_segmentation_In
 
 lcv_status lcv_photo_ccm_gammaCorrection(const lcv_mat *arg_src, lcv_mat *arg_dst, double arg_gamma) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::ccm::gammaCorrection(lcv::mat(arg_src), arg_dst->m, arg_gamma);
   });
 }
@@ -290,6 +291,7 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_getWeights(lcv_photo_ccm_ColorCorr
 lcv_status lcv_photo_ccm_ColorCorrectionModel_correctImage(lcv_photo_ccm_ColorCorrectionModel *instance, const lcv_mat *arg_src, lcv_mat *arg_dst, bool arg_islinear) noexcept {
   return lcv::guard([&] {
     std::lock_guard<std::mutex> lock(lcv::colorSpaces);
+    auto packed_src = lcv::packShortRows(arg_src);
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).correctImage(lcv::mat(arg_src), arg_dst->m, arg_islinear);
   });
 }
@@ -345,6 +347,7 @@ lcv_status lcv_photo_segmentation_IntelligentScissorsMB_setEdgeFeatureCannyParam
 
 lcv_status lcv_photo_segmentation_IntelligentScissorsMB_applyImage(lcv_photo_segmentation_IntelligentScissorsMB *instance, const lcv_mat *arg_image) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     instance->bounds = {};
     lcv::returnsItself<cv::segmentation::IntelligentScissorsMB>(lcv::ref<cv::segmentation::IntelligentScissorsMB>(instance).applyImage(lcv::mat(arg_image)));
     instance->bounds = cv::Rect(cv::Point(), lcv::mat(arg_image).size());
@@ -353,6 +356,7 @@ lcv_status lcv_photo_segmentation_IntelligentScissorsMB_applyImage(lcv_photo_seg
 
 lcv_status lcv_photo_segmentation_IntelligentScissorsMB_applyImageFeatures(lcv_photo_segmentation_IntelligentScissorsMB *instance, const lcv_mat *arg_non_edge, const lcv_mat *arg_gradient_direction, const lcv_mat *arg_gradient_magnitude, const lcv_mat *arg_image) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     instance->bounds = {};
     lcv::returnsItself<cv::segmentation::IntelligentScissorsMB>(lcv::ref<cv::segmentation::IntelligentScissorsMB>(instance).applyImageFeatures(lcv::mat(arg_non_edge), lcv::mat(arg_gradient_direction), lcv::mat(arg_gradient_magnitude), lcv::matOrEmpty(arg_image)));
     for (auto *input : {arg_non_edge, arg_gradient_direction, arg_gradient_magnitude, arg_image})
@@ -381,18 +385,22 @@ lcv_status lcv_photo_segmentation_IntelligentScissorsMB_getContour(lcv_photo_seg
 
 lcv_status lcv_photo_inpaint(const lcv_mat *arg_src, const lcv_mat *arg_inpaintMask, lcv_mat *arg_dst, double arg_inpaintRadius, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
+    auto packed_inpaintMask = lcv::packShortRows(arg_inpaintMask);
     cv::inpaint(lcv::mat(arg_src), lcv::mat(arg_inpaintMask), arg_dst->m, arg_inpaintRadius, arg_flags);
   });
 }
 
 lcv_status lcv_photo_fastNlMeansDenoising(const lcv_mat *arg_src, lcv_mat *arg_dst, float arg_h, int32_t arg_templateWindowSize, int32_t arg_searchWindowSize) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::fastNlMeansDenoising(lcv::mat(arg_src), arg_dst->m, arg_h, arg_templateWindowSize, arg_searchWindowSize);
   });
 }
 
 lcv_status lcv_photo_fastNlMeansDenoising_2(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_array arg_h, int32_t arg_templateWindowSize, int32_t arg_searchWindowSize, int32_t arg_normType) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     auto value_h = lcv::in<std::vector<float>>(arg_h);
     cv::fastNlMeansDenoising(lcv::mat(arg_src), arg_dst->m, value_h, arg_templateWindowSize, arg_searchWindowSize, arg_normType);
   });
@@ -400,6 +408,7 @@ lcv_status lcv_photo_fastNlMeansDenoising_2(const lcv_mat *arg_src, lcv_mat *arg
 
 lcv_status lcv_photo_fastNlMeansDenoisingColored(const lcv_mat *arg_src, lcv_mat *arg_dst, float arg_h, float arg_hColor, int32_t arg_templateWindowSize, int32_t arg_searchWindowSize) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::fastNlMeansDenoisingColored(lcv::mat(arg_src), arg_dst->m, arg_h, arg_hColor, arg_templateWindowSize, arg_searchWindowSize);
   });
 }
@@ -407,6 +416,7 @@ lcv_status lcv_photo_fastNlMeansDenoisingColored(const lcv_mat *arg_src, lcv_mat
 lcv_status lcv_photo_fastNlMeansDenoisingMulti(lcv_array arg_srcImgs, lcv_mat *arg_dst, int32_t arg_imgToDenoiseIndex, int32_t arg_temporalWindowSize, float arg_h, int32_t arg_templateWindowSize, int32_t arg_searchWindowSize) noexcept {
   return lcv::guard([&] {
     auto value_srcImgs = lcv::in<std::vector<cv::Mat>>(arg_srcImgs);
+    lcv::packShortRows(value_srcImgs);
     cv::fastNlMeansDenoisingMulti(value_srcImgs, arg_dst->m, arg_imgToDenoiseIndex, arg_temporalWindowSize, arg_h, arg_templateWindowSize, arg_searchWindowSize);
   });
 }
@@ -414,6 +424,7 @@ lcv_status lcv_photo_fastNlMeansDenoisingMulti(lcv_array arg_srcImgs, lcv_mat *a
 lcv_status lcv_photo_fastNlMeansDenoisingMulti_2(lcv_array arg_srcImgs, lcv_mat *arg_dst, int32_t arg_imgToDenoiseIndex, int32_t arg_temporalWindowSize, lcv_array arg_h, int32_t arg_templateWindowSize, int32_t arg_searchWindowSize, int32_t arg_normType) noexcept {
   return lcv::guard([&] {
     auto value_srcImgs = lcv::in<std::vector<cv::Mat>>(arg_srcImgs);
+    lcv::packShortRows(value_srcImgs);
     auto value_h = lcv::in<std::vector<float>>(arg_h);
     cv::fastNlMeansDenoisingMulti(value_srcImgs, arg_dst->m, arg_imgToDenoiseIndex, arg_temporalWindowSize, value_h, arg_templateWindowSize, arg_searchWindowSize, arg_normType);
   });
@@ -422,6 +433,7 @@ lcv_status lcv_photo_fastNlMeansDenoisingMulti_2(lcv_array arg_srcImgs, lcv_mat 
 lcv_status lcv_photo_fastNlMeansDenoisingColoredMulti(lcv_array arg_srcImgs, lcv_mat *arg_dst, int32_t arg_imgToDenoiseIndex, int32_t arg_temporalWindowSize, float arg_h, float arg_hColor, int32_t arg_templateWindowSize, int32_t arg_searchWindowSize) noexcept {
   return lcv::guard([&] {
     auto value_srcImgs = lcv::in<std::vector<cv::Mat>>(arg_srcImgs);
+    lcv::packShortRows(value_srcImgs);
     cv::fastNlMeansDenoisingColoredMulti(value_srcImgs, arg_dst->m, arg_imgToDenoiseIndex, arg_temporalWindowSize, arg_h, arg_hColor, arg_templateWindowSize, arg_searchWindowSize);
   });
 }
@@ -429,12 +441,14 @@ lcv_status lcv_photo_fastNlMeansDenoisingColoredMulti(lcv_array arg_srcImgs, lcv
 lcv_status lcv_photo_denoise_TVL1(lcv_array arg_observations, lcv_mat *arg_result, double arg_lambda, int32_t arg_niters) noexcept {
   return lcv::guard([&] {
     auto value_observations = lcv::in<std::vector<cv::Mat>>(arg_observations);
+    lcv::packShortRows(value_observations);
     cv::denoise_TVL1(value_observations, arg_result->m, arg_lambda, arg_niters);
   });
 }
 
 lcv_status lcv_photo_Tonemap_process(lcv_core_Algorithm *instance, const lcv_mat *arg_src, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     lcv::ref<cv::Tonemap>(instance).process(lcv::mat(arg_src), arg_dst->m);
   });
 }
@@ -594,7 +608,10 @@ lcv_status lcv_photo_createTonemapMantiuk(float arg_gamma, float arg_scale, floa
 lcv_status lcv_photo_AlignExposures_process(lcv_core_Algorithm *instance, lcv_array arg_src, lcv_array *arg_dst, const lcv_mat *arg_times, const lcv_mat *arg_response) noexcept {
   return lcv::guard([&] {
     auto value_src = lcv::in<std::vector<cv::Mat>>(arg_src);
+    lcv::packShortRows(value_src);
     std::vector<cv::Mat> value_dst{};
+    auto packed_times = lcv::packShortRows(arg_times);
+    auto packed_response = lcv::packShortRows(arg_response);
     lcv::ref<cv::AlignExposures>(instance).process(value_src, value_dst, lcv::mat(arg_times), lcv::mat(arg_response));
     lcv::Results results;
     auto out_arg_dst = lcv::take(results, std::move(value_dst));
@@ -606,6 +623,7 @@ lcv_status lcv_photo_AlignExposures_process(lcv_core_Algorithm *instance, lcv_ar
 lcv_status lcv_photo_AlignMTB_process_2(lcv_core_Algorithm *instance, lcv_array arg_src, lcv_array *arg_dst) noexcept {
   return lcv::guard([&] {
     auto value_src = lcv::in<std::vector<cv::Mat>>(arg_src);
+    lcv::packShortRows(value_src);
     std::vector<cv::Mat> value_dst{};
     lcv::ref<cv::AlignMTB>(instance).process(value_src, value_dst);
     lcv::Results results;
@@ -617,6 +635,8 @@ lcv_status lcv_photo_AlignMTB_process_2(lcv_core_Algorithm *instance, lcv_array 
 
 lcv_status lcv_photo_AlignMTB_calculateShift(lcv_core_Algorithm *instance, const lcv_mat *arg_img0, const lcv_mat *arg_img1, lcv_core_Point *result) noexcept {
   return lcv::guard([&] {
+    auto packed_img0 = lcv::packShortRows(arg_img0);
+    auto packed_img1 = lcv::packShortRows(arg_img1);
     auto returned = lcv::ref<cv::AlignMTB>(instance).calculateShift(lcv::mat(arg_img0), lcv::mat(arg_img1));
     lcv::Results results;
     auto out_result = lcv::out<cv::Point>(results, returned);
@@ -627,6 +647,7 @@ lcv_status lcv_photo_AlignMTB_calculateShift(lcv_core_Algorithm *instance, const
 
 lcv_status lcv_photo_AlignMTB_shiftMat(lcv_core_Algorithm *instance, const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_core_Point arg_shift) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     auto value_shift = lcv::in<cv::Point>(arg_shift);
     lcv::ref<cv::AlignMTB>(instance).shiftMat(lcv::mat(arg_src), arg_dst->m, value_shift);
   });
@@ -634,6 +655,7 @@ lcv_status lcv_photo_AlignMTB_shiftMat(lcv_core_Algorithm *instance, const lcv_m
 
 lcv_status lcv_photo_AlignMTB_computeBitmaps(lcv_core_Algorithm *instance, const lcv_mat *arg_img, lcv_mat *arg_tb, lcv_mat *arg_eb) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
     lcv::ref<cv::AlignMTB>(instance).computeBitmaps(lcv::mat(arg_img), arg_tb->m, arg_eb->m);
   });
 }
@@ -695,6 +717,7 @@ lcv_status lcv_photo_CalibrateCRF_process(lcv_core_Algorithm *instance, lcv_arra
     auto value_src = lcv::in<std::vector<cv::Mat>>(arg_src);
     for (auto &image : value_src)
       if (!image.isContinuous()) image = image.clone();
+    auto packed_times = lcv::packShortRows(arg_times);
     CV_Assert(!value_src.empty() && lcv::mat(arg_times).type() == CV_32F);
     CV_Assert(!dynamic_cast<cv::CalibrateRobertson *>(instance->object.get()) || value_src.front().type() == CV_8UC3);
     lcv::ref<cv::CalibrateCRF>(instance).process(value_src, arg_dst->m, lcv::mat(arg_times));

@@ -14,6 +14,8 @@
 
 lcv_status lcv_video_VariationalRefinement_calcUV(lcv_core_Algorithm *instance, const lcv_mat *arg_I0, const lcv_mat *arg_I1, lcv_mat *arg_flow_u, lcv_mat *arg_flow_v) noexcept {
   return lcv::guard([&] {
+    auto packed_I0 = lcv::packShortRows(arg_I0);
+    auto packed_I1 = lcv::packShortRows(arg_I1);
     lcv::ref<cv::VariationalRefinement>(instance).calcUV(lcv::mat(arg_I0), lcv::mat(arg_I1), arg_flow_u->m, arg_flow_v->m);
   });
 }
@@ -398,6 +400,7 @@ lcv_status lcv_video_SparsePyrLKOpticalFlow_create(lcv_core_Size arg_winSize, in
 
 lcv_status lcv_video_Tracker_init(lcv_video_Tracker *instance, const lcv_mat *arg_image, lcv_core_Rect arg_boundingBox) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     auto value_boundingBox = lcv::in<cv::Rect>(arg_boundingBox);
     instance->initialized = instance->hasScore = false;
     CV_Assert(!value_boundingBox.empty() && value_boundingBox.x >= 0 && value_boundingBox.y >= 0);
@@ -410,6 +413,7 @@ lcv_status lcv_video_Tracker_init(lcv_video_Tracker *instance, const lcv_mat *ar
 
 lcv_status lcv_video_Tracker_update(lcv_video_Tracker *instance, const lcv_mat *arg_image, lcv_core_Rect *arg_boundingBox, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     cv::Rect value_boundingBox{};
     CV_Assert(instance->initialized);
     CV_Assert(!lcv::mat(arg_image).empty());

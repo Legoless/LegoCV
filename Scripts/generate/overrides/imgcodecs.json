@@ -21,11 +21,8 @@
   },
   "// imread": "The dst overload validates an existing allocation. The generated into overload of the returning function replaces it.",
   "modes": {"cv.imread": {"dst": "IO"}},
-  "// mat_layouts": "The PAM writer copies all pixels in one operation. Metadata and encoded input bytes must also be continuous. Animated WebP needs a single row.",
+  "// mat_layouts": "The PAM writer copies all pixels in one operation. Metadata must also be continuous. Animated WebP needs a single row.",
   "mat_layouts": {
-    "cv.imdecode": {"buf": "contiguous"},
-    "cv.imdecodeWithMetadata": {"buf": "contiguous"},
-    "cv.imdecodemulti": {"buf": "contiguous"},
     "cv.imdecodeanimation": {"buf": "byte_row"},
     "cv.imencode": {"img": "contiguous"},
     "cv.imencodeWithMetadata": {"img": "contiguous", "metadata": "contiguous"},

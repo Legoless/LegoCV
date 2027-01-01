@@ -554,6 +554,8 @@ lcv_status lcv_core_ocl_Device_getDefault(lcv_core_ocl_Device **result) noexcept
 
 lcv_status lcv_core_solveLP(const lcv_mat *arg_Func, const lcv_mat *arg_Constr, lcv_mat *arg_z, double arg_constr_eps, int32_t *result) noexcept {
   return lcv::guard([&] {
+    auto packed_Func = lcv::packShortRows(arg_Func);
+    auto packed_Constr = lcv::packShortRows(arg_Constr);
     auto returned = cv::solveLP(lcv::mat(arg_Func), lcv::mat(arg_Constr), arg_z->m, arg_constr_eps);
     auto out_result = returned;
     *result = out_result;
@@ -562,6 +564,8 @@ lcv_status lcv_core_solveLP(const lcv_mat *arg_Func, const lcv_mat *arg_Constr, 
 
 lcv_status lcv_core_solveLP_2(const lcv_mat *arg_Func, const lcv_mat *arg_Constr, lcv_mat *arg_z, int32_t *result) noexcept {
   return lcv::guard([&] {
+    auto packed_Func = lcv::packShortRows(arg_Func);
+    auto packed_Constr = lcv::packShortRows(arg_Constr);
     auto returned = cv::solveLP(lcv::mat(arg_Func), lcv::mat(arg_Constr), arg_z->m);
     auto out_result = returned;
     *result = out_result;
@@ -570,6 +574,7 @@ lcv_status lcv_core_solveLP_2(const lcv_mat *arg_Func, const lcv_mat *arg_Constr
 
 lcv_status lcv_core_linearAssignment(const lcv_mat *arg_cost, lcv_array *arg_assignment, double arg_costThreshold, double *result) noexcept {
   return lcv::guard([&] {
+    auto packed_cost = lcv::packShortRows(arg_cost);
     std::vector<int> value_assignment{};
     auto returned = cv::linearAssignment(lcv::mat(arg_cost), value_assignment, arg_costThreshold);
     lcv::Results results;

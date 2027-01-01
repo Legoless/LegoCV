@@ -61,7 +61,9 @@ static_assert(static_cast<int64_t>(cv::fisheye::CALIB_FIX_FOCAL_LENGTH) == 16);
 lcv_status lcv_calib_initCameraMatrix2D(lcv_array arg_objectPoints, lcv_array arg_imagePoints, lcv_core_Size arg_imageSize, double arg_aspectRatio, lcv_mat *result) noexcept {
   return lcv::guard([&] {
     auto value_objectPoints = lcv::in<std::vector<cv::Mat>>(arg_objectPoints);
+    lcv::packShortRows(value_objectPoints);
     auto value_imagePoints = lcv::in<std::vector<cv::Mat>>(arg_imagePoints);
+    lcv::packShortRows(value_imagePoints);
     auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
     lcv::assign(result, cv::initCameraMatrix2D(value_objectPoints, value_imagePoints, value_imageSize, arg_aspectRatio));
   });
@@ -71,7 +73,9 @@ lcv_status lcv_calib_calibrateCamera(lcv_array arg_objectPoints, lcv_array arg_i
   return lcv::guard([&] {
     using namespace cv;
     auto value_objectPoints = lcv::in<std::vector<cv::Mat>>(arg_objectPoints);
+    lcv::packShortRows(value_objectPoints);
     auto value_imagePoints = lcv::in<std::vector<cv::Mat>>(arg_imagePoints);
+    lcv::packShortRows(value_imagePoints);
     auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
     std::vector<cv::Mat> value_rvecs{};
     std::vector<cv::Mat> value_tvecs{};
@@ -92,7 +96,9 @@ lcv_status lcv_calib_calibrateCamera_2(lcv_array arg_objectPoints, lcv_array arg
   return lcv::guard([&] {
     using namespace cv;
     auto value_objectPoints = lcv::in<std::vector<cv::Mat>>(arg_objectPoints);
+    lcv::packShortRows(value_objectPoints);
     auto value_imagePoints = lcv::in<std::vector<cv::Mat>>(arg_imagePoints);
+    lcv::packShortRows(value_imagePoints);
     auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
     std::vector<cv::Mat> value_rvecs{};
     std::vector<cv::Mat> value_tvecs{};
@@ -113,7 +119,9 @@ lcv_status lcv_calib_calibrateCameraRO(lcv_array arg_objectPoints, lcv_array arg
   return lcv::guard([&] {
     using namespace cv;
     auto value_objectPoints = lcv::in<std::vector<cv::Mat>>(arg_objectPoints);
+    lcv::packShortRows(value_objectPoints);
     auto value_imagePoints = lcv::in<std::vector<cv::Mat>>(arg_imagePoints);
+    lcv::packShortRows(value_imagePoints);
     auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
     std::vector<cv::Mat> value_rvecs{};
     std::vector<cv::Mat> value_tvecs{};
@@ -134,7 +142,9 @@ lcv_status lcv_calib_calibrateCameraRO_2(lcv_array arg_objectPoints, lcv_array a
   return lcv::guard([&] {
     using namespace cv;
     auto value_objectPoints = lcv::in<std::vector<cv::Mat>>(arg_objectPoints);
+    lcv::packShortRows(value_objectPoints);
     auto value_imagePoints = lcv::in<std::vector<cv::Mat>>(arg_imagePoints);
+    lcv::packShortRows(value_imagePoints);
     auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
     std::vector<cv::Mat> value_rvecs{};
     std::vector<cv::Mat> value_tvecs{};
@@ -154,8 +164,11 @@ lcv_status lcv_calib_calibrateCameraRO_2(lcv_array arg_objectPoints, lcv_array a
 lcv_status lcv_calib_stereoCalibrate(lcv_array arg_objectPoints, lcv_array arg_imagePoints1, lcv_array arg_imagePoints2, lcv_mat *arg_cameraMatrix1, lcv_mat *arg_distCoeffs1, lcv_mat *arg_cameraMatrix2, lcv_mat *arg_distCoeffs2, lcv_core_Size arg_imageSize, lcv_mat *arg_R, lcv_mat *arg_T, lcv_mat *arg_E, lcv_mat *arg_F, lcv_array *arg_rvecs, lcv_array *arg_tvecs, lcv_mat *arg_perViewErrors, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, double *result) noexcept {
   return lcv::guard([&] {
     auto value_objectPoints = lcv::in<std::vector<cv::Mat>>(arg_objectPoints);
+    lcv::packShortRows(value_objectPoints);
     auto value_imagePoints1 = lcv::in<std::vector<cv::Mat>>(arg_imagePoints1);
+    lcv::packShortRows(value_imagePoints1);
     auto value_imagePoints2 = lcv::in<std::vector<cv::Mat>>(arg_imagePoints2);
+    lcv::packShortRows(value_imagePoints2);
     auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
     std::vector<cv::Mat> value_rvecs{};
     std::vector<cv::Mat> value_tvecs{};
@@ -175,8 +188,11 @@ lcv_status lcv_calib_stereoCalibrate(lcv_array arg_objectPoints, lcv_array arg_i
 lcv_status lcv_calib_stereoCalibrate_2(lcv_array arg_objectPoints, lcv_array arg_imagePoints1, lcv_array arg_imagePoints2, lcv_mat *arg_cameraMatrix1, lcv_mat *arg_distCoeffs1, lcv_mat *arg_cameraMatrix2, lcv_mat *arg_distCoeffs2, lcv_core_Size arg_imageSize, lcv_mat *arg_R, lcv_mat *arg_T, lcv_mat *arg_E, lcv_mat *arg_F, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, double *result) noexcept {
   return lcv::guard([&] {
     auto value_objectPoints = lcv::in<std::vector<cv::Mat>>(arg_objectPoints);
+    lcv::packShortRows(value_objectPoints);
     auto value_imagePoints1 = lcv::in<std::vector<cv::Mat>>(arg_imagePoints1);
+    lcv::packShortRows(value_imagePoints1);
     auto value_imagePoints2 = lcv::in<std::vector<cv::Mat>>(arg_imagePoints2);
+    lcv::packShortRows(value_imagePoints2);
     auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     auto returned = cv::stereoCalibrate(value_objectPoints, value_imagePoints1, value_imagePoints2, arg_cameraMatrix1->m, arg_distCoeffs1->m, arg_cameraMatrix2->m, arg_distCoeffs2->m, value_imageSize, arg_R->m, arg_T->m, arg_E->m, arg_F->m, arg_flags, value_criteria);
@@ -188,8 +204,11 @@ lcv_status lcv_calib_stereoCalibrate_2(lcv_array arg_objectPoints, lcv_array arg
 lcv_status lcv_calib_stereoCalibrate_3(lcv_array arg_objectPoints, lcv_array arg_imagePoints1, lcv_array arg_imagePoints2, lcv_mat *arg_cameraMatrix1, lcv_mat *arg_distCoeffs1, lcv_mat *arg_cameraMatrix2, lcv_mat *arg_distCoeffs2, lcv_core_Size arg_imageSize, lcv_mat *arg_R, lcv_mat *arg_T, lcv_mat *arg_E, lcv_mat *arg_F, lcv_mat *arg_perViewErrors, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, double *result) noexcept {
   return lcv::guard([&] {
     auto value_objectPoints = lcv::in<std::vector<cv::Mat>>(arg_objectPoints);
+    lcv::packShortRows(value_objectPoints);
     auto value_imagePoints1 = lcv::in<std::vector<cv::Mat>>(arg_imagePoints1);
+    lcv::packShortRows(value_imagePoints1);
     auto value_imagePoints2 = lcv::in<std::vector<cv::Mat>>(arg_imagePoints2);
+    lcv::packShortRows(value_imagePoints2);
     auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     auto returned = cv::stereoCalibrate(value_objectPoints, value_imagePoints1, value_imagePoints2, arg_cameraMatrix1->m, arg_distCoeffs1->m, arg_cameraMatrix2->m, arg_distCoeffs2->m, value_imageSize, arg_R->m, arg_T->m, arg_E->m, arg_F->m, arg_perViewErrors->m, arg_flags, value_criteria);
@@ -201,9 +220,17 @@ lcv_status lcv_calib_stereoCalibrate_3(lcv_array arg_objectPoints, lcv_array arg
 lcv_status lcv_calib_registerCameras(lcv_array arg_objectPoints1, lcv_array arg_objectPoints2, lcv_array arg_imagePoints1, lcv_array arg_imagePoints2, const lcv_mat *arg_cameraMatrix1, const lcv_mat *arg_distCoeffs1, int32_t arg_cameraModel1, const lcv_mat *arg_cameraMatrix2, const lcv_mat *arg_distCoeffs2, int32_t arg_cameraModel2, lcv_mat *arg_R, lcv_mat *arg_T, lcv_mat *arg_E, lcv_mat *arg_F, lcv_array *arg_rvecs, lcv_array *arg_tvecs, lcv_mat *arg_perViewErrors, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, double *result) noexcept {
   return lcv::guard([&] {
     auto value_objectPoints1 = lcv::in<std::vector<cv::Mat>>(arg_objectPoints1);
+    lcv::packShortRows(value_objectPoints1);
     auto value_objectPoints2 = lcv::in<std::vector<cv::Mat>>(arg_objectPoints2);
+    lcv::packShortRows(value_objectPoints2);
     auto value_imagePoints1 = lcv::in<std::vector<cv::Mat>>(arg_imagePoints1);
+    lcv::packShortRows(value_imagePoints1);
     auto value_imagePoints2 = lcv::in<std::vector<cv::Mat>>(arg_imagePoints2);
+    lcv::packShortRows(value_imagePoints2);
+    auto packed_cameraMatrix1 = lcv::packShortRows(arg_cameraMatrix1);
+    auto packed_distCoeffs1 = lcv::packShortRows(arg_distCoeffs1);
+    auto packed_cameraMatrix2 = lcv::packShortRows(arg_cameraMatrix2);
+    auto packed_distCoeffs2 = lcv::packShortRows(arg_distCoeffs2);
     std::vector<cv::Mat> value_rvecs{};
     std::vector<cv::Mat> value_tvecs{};
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
@@ -222,9 +249,17 @@ lcv_status lcv_calib_registerCameras(lcv_array arg_objectPoints1, lcv_array arg_
 lcv_status lcv_calib_registerCameras_2(lcv_array arg_objectPoints1, lcv_array arg_objectPoints2, lcv_array arg_imagePoints1, lcv_array arg_imagePoints2, const lcv_mat *arg_cameraMatrix1, const lcv_mat *arg_distCoeffs1, int32_t arg_cameraModel1, const lcv_mat *arg_cameraMatrix2, const lcv_mat *arg_distCoeffs2, int32_t arg_cameraModel2, lcv_mat *arg_R, lcv_mat *arg_T, lcv_mat *arg_E, lcv_mat *arg_F, lcv_mat *arg_perViewErrors, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, double *result) noexcept {
   return lcv::guard([&] {
     auto value_objectPoints1 = lcv::in<std::vector<cv::Mat>>(arg_objectPoints1);
+    lcv::packShortRows(value_objectPoints1);
     auto value_objectPoints2 = lcv::in<std::vector<cv::Mat>>(arg_objectPoints2);
+    lcv::packShortRows(value_objectPoints2);
     auto value_imagePoints1 = lcv::in<std::vector<cv::Mat>>(arg_imagePoints1);
+    lcv::packShortRows(value_imagePoints1);
     auto value_imagePoints2 = lcv::in<std::vector<cv::Mat>>(arg_imagePoints2);
+    lcv::packShortRows(value_imagePoints2);
+    auto packed_cameraMatrix1 = lcv::packShortRows(arg_cameraMatrix1);
+    auto packed_distCoeffs1 = lcv::packShortRows(arg_distCoeffs1);
+    auto packed_cameraMatrix2 = lcv::packShortRows(arg_cameraMatrix2);
+    auto packed_distCoeffs2 = lcv::packShortRows(arg_distCoeffs2);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     auto returned = cv::registerCameras(value_objectPoints1, value_objectPoints2, value_imagePoints1, value_imagePoints2, lcv::mat(arg_cameraMatrix1), lcv::mat(arg_distCoeffs1), lcv::in<cv::CameraModel>(arg_cameraModel1), lcv::mat(arg_cameraMatrix2), lcv::mat(arg_distCoeffs2), lcv::in<cv::CameraModel>(arg_cameraModel2), arg_R->m, arg_T->m, arg_E->m, arg_F->m, arg_perViewErrors->m, arg_flags, value_criteria);
     auto out_result = returned;
@@ -236,14 +271,21 @@ lcv_status lcv_calib_calibrateMultiview(lcv_array arg_objPoints, lcv_array arg_i
   return lcv::guard([&] {
     using namespace cv;
     auto value_objPoints = lcv::in<std::vector<cv::Mat>>(arg_objPoints);
+    lcv::packShortRows(value_objPoints);
     auto value_imagePoints = lcv::in<std::vector<std::vector<cv::Mat>>>(arg_imagePoints);
+    for (auto &element0 : value_imagePoints) {
+      lcv::packShortRows(element0);
+    }
     auto value_imageSize = lcv::in<std::vector<cv::Size>>(arg_imageSize);
+    auto packed_detectionMask = lcv::packShortRows(arg_detectionMask);
+    auto packed_models = lcv::packShortRows(arg_models);
     auto value_Ks = lcv::copies(*arg_Ks);
     auto value_distortions = lcv::copies(*arg_distortions);
     auto value_Rs = lcv::copies(*arg_Rs);
     auto value_Ts = lcv::copies(*arg_Ts);
     std::vector<cv::Mat> value_rvecs0{};
     std::vector<cv::Mat> value_tvecs0{};
+    auto packed_flagsForIntrinsics = lcv::packShortRows(arg_flagsForIntrinsics);
     auto value_criteria = (arg_criteria ? lcv::in<cv::TermCriteria>(*arg_criteria) : TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON));
     CV_Assert(std::all_of(value_imagePoints.begin(), value_imagePoints.end(), [&](const auto &camera) { return camera.size() == value_objPoints.size(); }));
     auto returned = cv::calibrateMultiview(value_objPoints, value_imagePoints, value_imageSize, lcv::mat(arg_detectionMask), lcv::mat(arg_models), value_Ks, value_distortions, value_Rs, value_Ts, arg_initializationPairs->m, value_rvecs0, value_tvecs0, arg_perFrameErrors->m, lcv::matOrEmpty(arg_flagsForIntrinsics), arg_flags, value_criteria);
@@ -270,12 +312,19 @@ lcv_status lcv_calib_calibrateMultiview_2(lcv_array arg_objPoints, lcv_array arg
   return lcv::guard([&] {
     using namespace cv;
     auto value_objPoints = lcv::in<std::vector<cv::Mat>>(arg_objPoints);
+    lcv::packShortRows(value_objPoints);
     auto value_imagePoints = lcv::in<std::vector<std::vector<cv::Mat>>>(arg_imagePoints);
+    for (auto &element0 : value_imagePoints) {
+      lcv::packShortRows(element0);
+    }
     auto value_imageSize = lcv::in<std::vector<cv::Size>>(arg_imageSize);
+    auto packed_detectionMask = lcv::packShortRows(arg_detectionMask);
+    auto packed_models = lcv::packShortRows(arg_models);
     auto value_Ks = lcv::copies(*arg_Ks);
     auto value_distortions = lcv::copies(*arg_distortions);
     auto value_Rs = lcv::copies(*arg_Rs);
     auto value_Ts = lcv::copies(*arg_Ts);
+    auto packed_flagsForIntrinsics = lcv::packShortRows(arg_flagsForIntrinsics);
     auto value_criteria = (arg_criteria ? lcv::in<cv::TermCriteria>(*arg_criteria) : TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON));
     CV_Assert(std::all_of(value_imagePoints.begin(), value_imagePoints.end(), [&](const auto &camera) { return camera.size() == value_objPoints.size(); }));
     auto returned = cv::calibrateMultiview(value_objPoints, value_imagePoints, value_imageSize, lcv::mat(arg_detectionMask), lcv::mat(arg_models), value_Ks, value_distortions, value_Rs, value_Ts, lcv::matOrEmpty(arg_flagsForIntrinsics), arg_flags, value_criteria);
@@ -297,9 +346,13 @@ lcv_status lcv_calib_calibrateMultiview_2(lcv_array arg_objPoints, lcv_array arg
 lcv_status lcv_calib_calibrateHandEye(lcv_array arg_R_gripper2base, lcv_array arg_t_gripper2base, lcv_array arg_R_target2cam, lcv_array arg_t_target2cam, lcv_mat *arg_R_cam2gripper, lcv_mat *arg_t_cam2gripper, int32_t arg_method) noexcept {
   return lcv::guard([&] {
     auto value_R_gripper2base = lcv::in<std::vector<cv::Mat>>(arg_R_gripper2base);
+    lcv::packShortRows(value_R_gripper2base);
     auto value_t_gripper2base = lcv::in<std::vector<cv::Mat>>(arg_t_gripper2base);
+    lcv::packShortRows(value_t_gripper2base);
     auto value_R_target2cam = lcv::in<std::vector<cv::Mat>>(arg_R_target2cam);
+    lcv::packShortRows(value_R_target2cam);
     auto value_t_target2cam = lcv::in<std::vector<cv::Mat>>(arg_t_target2cam);
+    lcv::packShortRows(value_t_target2cam);
     cv::calibrateHandEye(value_R_gripper2base, value_t_gripper2base, value_R_target2cam, value_t_target2cam, arg_R_cam2gripper->m, arg_t_cam2gripper->m, lcv::in<cv::HandEyeCalibrationMethod>(arg_method));
   });
 }
@@ -307,9 +360,13 @@ lcv_status lcv_calib_calibrateHandEye(lcv_array arg_R_gripper2base, lcv_array ar
 lcv_status lcv_calib_calibrateRobotWorldHandEye(lcv_array arg_R_world2cam, lcv_array arg_t_world2cam, lcv_array arg_R_base2gripper, lcv_array arg_t_base2gripper, lcv_mat *arg_R_base2world, lcv_mat *arg_t_base2world, lcv_mat *arg_R_gripper2cam, lcv_mat *arg_t_gripper2cam, int32_t arg_method) noexcept {
   return lcv::guard([&] {
     auto value_R_world2cam = lcv::in<std::vector<cv::Mat>>(arg_R_world2cam);
+    lcv::packShortRows(value_R_world2cam);
     auto value_t_world2cam = lcv::in<std::vector<cv::Mat>>(arg_t_world2cam);
+    lcv::packShortRows(value_t_world2cam);
     auto value_R_base2gripper = lcv::in<std::vector<cv::Mat>>(arg_R_base2gripper);
+    lcv::packShortRows(value_R_base2gripper);
     auto value_t_base2gripper = lcv::in<std::vector<cv::Mat>>(arg_t_base2gripper);
+    lcv::packShortRows(value_t_base2gripper);
     cv::calibrateRobotWorldHandEye(value_R_world2cam, value_t_world2cam, value_R_base2gripper, value_t_base2gripper, arg_R_base2world->m, arg_t_base2world->m, arg_R_gripper2cam->m, arg_t_gripper2cam->m, lcv::in<cv::RobotWorldHandEyeCalibrationMethod>(arg_method));
   });
 }
@@ -319,7 +376,9 @@ lcv_status lcv_calib_fisheye_calibrate(lcv_array arg_objectPoints, lcv_array arg
     using namespace cv;
     using namespace cv::fisheye;
     auto value_objectPoints = lcv::in<std::vector<cv::Mat>>(arg_objectPoints);
+    lcv::packShortRows(value_objectPoints);
     auto value_imagePoints = lcv::in<std::vector<cv::Mat>>(arg_imagePoints);
+    lcv::packShortRows(value_imagePoints);
     auto value_image_size = lcv::in<cv::Size>(arg_image_size);
     std::vector<cv::Mat> value_rvecs{};
     std::vector<cv::Mat> value_tvecs{};
@@ -341,8 +400,11 @@ lcv_status lcv_calib_fisheye_stereoCalibrate(lcv_array arg_objectPoints, lcv_arr
     using namespace cv;
     using namespace cv::fisheye;
     auto value_objectPoints = lcv::in<std::vector<cv::Mat>>(arg_objectPoints);
+    lcv::packShortRows(value_objectPoints);
     auto value_imagePoints1 = lcv::in<std::vector<cv::Mat>>(arg_imagePoints1);
+    lcv::packShortRows(value_imagePoints1);
     auto value_imagePoints2 = lcv::in<std::vector<cv::Mat>>(arg_imagePoints2);
+    lcv::packShortRows(value_imagePoints2);
     auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
     std::vector<cv::Mat> value_rvecs{};
     std::vector<cv::Mat> value_tvecs{};
@@ -365,8 +427,11 @@ lcv_status lcv_calib_fisheye_stereoCalibrate_2(lcv_array arg_objectPoints, lcv_a
     using namespace cv;
     using namespace cv::fisheye;
     auto value_objectPoints = lcv::in<std::vector<cv::Mat>>(arg_objectPoints);
+    lcv::packShortRows(value_objectPoints);
     auto value_imagePoints1 = lcv::in<std::vector<cv::Mat>>(arg_imagePoints1);
+    lcv::packShortRows(value_imagePoints1);
     auto value_imagePoints2 = lcv::in<std::vector<cv::Mat>>(arg_imagePoints2);
+    lcv::packShortRows(value_imagePoints2);
     auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
     auto value_criteria = (arg_criteria ? lcv::in<cv::TermCriteria>(*arg_criteria) : TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON));
     CV_Assert(value_objectPoints.size() == value_imagePoints1.size() && value_imagePoints1.size() == value_imagePoints2.size());

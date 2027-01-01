@@ -21,6 +21,8 @@
 
 lcv_status lcv_objdetect_aruco_drawDetectedCornersCharuco(lcv_mat *arg_image, const lcv_mat *arg_charucoCorners, const lcv_mat *arg_charucoIds, lcv_core_Scalar arg_cornerColor) noexcept {
   return lcv::guard([&] {
+    auto packed_charucoCorners = lcv::packShortRows(arg_charucoCorners);
+    auto packed_charucoIds = lcv::packShortRows(arg_charucoIds);
     auto value_cornerColor = lcv::in<cv::Scalar>(arg_cornerColor);
     CV_Assert(lcv::ids(arg_charucoIds));
     cv::aruco::drawDetectedCornersCharuco(arg_image->m, lcv::mat(arg_charucoCorners), lcv::matOrEmpty(arg_charucoIds), value_cornerColor);
@@ -30,6 +32,8 @@ lcv_status lcv_objdetect_aruco_drawDetectedCornersCharuco(lcv_mat *arg_image, co
 lcv_status lcv_objdetect_aruco_drawDetectedDiamonds(lcv_mat *arg_image, lcv_array arg_diamondCorners, const lcv_mat *arg_diamondIds, lcv_core_Scalar arg_borderColor) noexcept {
   return lcv::guard([&] {
     auto value_diamondCorners = lcv::in<std::vector<cv::Mat>>(arg_diamondCorners);
+    lcv::packShortRows(value_diamondCorners);
+    auto packed_diamondIds = lcv::packShortRows(arg_diamondIds);
     auto value_borderColor = lcv::in<cv::Scalar>(arg_borderColor);
     CV_Assert(lcv::ids(arg_diamondIds, CV_32SC4));
     cv::aruco::drawDetectedDiamonds(arg_image->m, value_diamondCorners, lcv::matOrEmpty(arg_diamondIds), value_borderColor);
@@ -97,6 +101,7 @@ lcv_status lcv_objdetect_FaceDetectorYN_getTopK(lcv_objdetect_FaceDetectorYN *in
 
 lcv_status lcv_objdetect_FaceDetectorYN_detect(lcv_objdetect_FaceDetectorYN *instance, const lcv_mat *arg_image, lcv_mat *arg_faces, int32_t *result) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     auto returned = lcv::ref<cv::FaceDetectorYN>(instance).detect(lcv::mat(arg_image), arg_faces->m);
     auto out_result = returned;
     *result = out_result;
@@ -129,12 +134,15 @@ lcv_status lcv_objdetect_FaceDetectorYN_create_2(lcv_array arg_framework, lcv_ar
 
 lcv_status lcv_objdetect_FaceRecognizerSF_alignCrop(lcv_objdetect_FaceRecognizerSF *instance, const lcv_mat *arg_src_img, const lcv_mat *arg_face_box, lcv_mat *arg_aligned_img) noexcept {
   return lcv::guard([&] {
+    auto packed_src_img = lcv::packShortRows(arg_src_img);
+    auto packed_face_box = lcv::packShortRows(arg_face_box);
     lcv::ref<cv::FaceRecognizerSF>(instance).alignCrop(lcv::mat(arg_src_img), lcv::mat(arg_face_box), arg_aligned_img->m);
   });
 }
 
 lcv_status lcv_objdetect_FaceRecognizerSF_feature(lcv_objdetect_FaceRecognizerSF *instance, const lcv_mat *arg_aligned_img, lcv_mat *arg_face_feature) noexcept {
   return lcv::guard([&] {
+    auto packed_aligned_img = lcv::packShortRows(arg_aligned_img);
     lcv::ref<cv::FaceRecognizerSF>(instance).feature(lcv::mat(arg_aligned_img), arg_face_feature->m);
   });
 }
@@ -171,6 +179,7 @@ lcv_status lcv_objdetect_FaceRecognizerSF_create_2(lcv_array arg_framework, lcv_
 
 lcv_status lcv_objdetect_GraphicalCodeDetector_detect(lcv_objdetect_GraphicalCodeDetector *instance, const lcv_mat *arg_img, lcv_mat *arg_points, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
     auto returned = lcv::ref<cv::GraphicalCodeDetector>(instance).detect(lcv::mat(arg_img), arg_points->m);
     auto out_result = returned;
     *result = out_result;
@@ -179,6 +188,8 @@ lcv_status lcv_objdetect_GraphicalCodeDetector_detect(lcv_objdetect_GraphicalCod
 
 lcv_status lcv_objdetect_GraphicalCodeDetector_decode(lcv_objdetect_GraphicalCodeDetector *instance, const lcv_mat *arg_img, const lcv_mat *arg_points, lcv_mat *arg_straight_code, lcv_array *result) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
+    auto packed_points = lcv::packShortRows(arg_points);
     auto returned = lcv::ref<cv::GraphicalCodeDetector>(instance).decode(lcv::mat(arg_img), lcv::mat(arg_points), arg_straight_code->m);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
@@ -189,6 +200,7 @@ lcv_status lcv_objdetect_GraphicalCodeDetector_decode(lcv_objdetect_GraphicalCod
 
 lcv_status lcv_objdetect_GraphicalCodeDetector_detectAndDecode(lcv_objdetect_GraphicalCodeDetector *instance, const lcv_mat *arg_img, lcv_mat *arg_points, lcv_mat *arg_straight_code, lcv_array *result) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
     auto returned = lcv::ref<cv::GraphicalCodeDetector>(instance).detectAndDecode(lcv::mat(arg_img), arg_points->m, arg_straight_code->m);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
@@ -199,6 +211,7 @@ lcv_status lcv_objdetect_GraphicalCodeDetector_detectAndDecode(lcv_objdetect_Gra
 
 lcv_status lcv_objdetect_GraphicalCodeDetector_detectMulti(lcv_objdetect_GraphicalCodeDetector *instance, const lcv_mat *arg_img, lcv_mat *arg_points, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
     auto returned = lcv::ref<cv::GraphicalCodeDetector>(instance).detectMulti(lcv::mat(arg_img), arg_points->m);
     auto out_result = returned;
     *result = out_result;
@@ -207,6 +220,8 @@ lcv_status lcv_objdetect_GraphicalCodeDetector_detectMulti(lcv_objdetect_Graphic
 
 lcv_status lcv_objdetect_GraphicalCodeDetector_decodeMulti(lcv_objdetect_GraphicalCodeDetector *instance, const lcv_mat *arg_img, const lcv_mat *arg_points, lcv_array *arg_decoded_info, lcv_array *arg_straight_code, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
+    auto packed_points = lcv::packShortRows(arg_points);
     std::vector<std::string> value_decoded_info{};
     std::vector<cv::Mat> value_straight_code{};
     auto returned = lcv::ref<cv::GraphicalCodeDetector>(instance).decodeMulti(lcv::mat(arg_img), lcv::mat(arg_points), value_decoded_info, value_straight_code);
@@ -223,6 +238,7 @@ lcv_status lcv_objdetect_GraphicalCodeDetector_decodeMulti(lcv_objdetect_Graphic
 
 lcv_status lcv_objdetect_GraphicalCodeDetector_detectAndDecodeMulti(lcv_objdetect_GraphicalCodeDetector *instance, const lcv_mat *arg_img, lcv_array *arg_decoded_info, lcv_mat *arg_points, lcv_array *arg_straight_code, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
     std::vector<std::string> value_decoded_info{};
     std::vector<cv::Mat> value_straight_code{};
     auto returned = lcv::ref<cv::GraphicalCodeDetector>(instance).detectAndDecodeMulti(lcv::mat(arg_img), value_decoded_info, arg_points->m, value_straight_code);
@@ -239,6 +255,7 @@ lcv_status lcv_objdetect_GraphicalCodeDetector_detectAndDecodeMulti(lcv_objdetec
 
 lcv_status lcv_objdetect_GraphicalCodeDetector_detectAndDecode_2(lcv_objdetect_GraphicalCodeDetector *instance, const lcv_mat *arg_img, lcv_mat *arg_points, lcv_mat *arg_straight_code, lcv_array *result) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
     auto returned = lcv::ref<cv::GraphicalCodeDetector>(instance).detectAndDecode(lcv::mat(arg_img), arg_points->m, arg_straight_code->m);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
@@ -249,6 +266,8 @@ lcv_status lcv_objdetect_GraphicalCodeDetector_detectAndDecode_2(lcv_objdetect_G
 
 lcv_status lcv_objdetect_GraphicalCodeDetector_decode_2(lcv_objdetect_GraphicalCodeDetector *instance, const lcv_mat *arg_img, const lcv_mat *arg_points, lcv_mat *arg_straight_code, lcv_array *result) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
+    auto packed_points = lcv::packShortRows(arg_points);
     auto returned = lcv::ref<cv::GraphicalCodeDetector>(instance).decode(lcv::mat(arg_img), lcv::mat(arg_points), arg_straight_code->m);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
@@ -259,6 +278,8 @@ lcv_status lcv_objdetect_GraphicalCodeDetector_decode_2(lcv_objdetect_GraphicalC
 
 lcv_status lcv_objdetect_GraphicalCodeDetector_decodeMulti_2(lcv_objdetect_GraphicalCodeDetector *instance, const lcv_mat *arg_img, const lcv_mat *arg_points, lcv_array *arg_decoded_info, lcv_array *arg_straight_code, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
+    auto packed_points = lcv::packShortRows(arg_points);
     std::vector<std::string> value_decoded_info{};
     std::vector<cv::Mat> value_straight_code{};
     auto returned = lcv::ref<cv::GraphicalCodeDetector>(instance).decodeMulti(lcv::mat(arg_img), lcv::mat(arg_points), value_decoded_info, value_straight_code);
@@ -275,6 +296,7 @@ lcv_status lcv_objdetect_GraphicalCodeDetector_decodeMulti_2(lcv_objdetect_Graph
 
 lcv_status lcv_objdetect_GraphicalCodeDetector_detectAndDecodeMulti_2(lcv_objdetect_GraphicalCodeDetector *instance, const lcv_mat *arg_img, lcv_array *arg_decoded_info, lcv_mat *arg_points, lcv_array *arg_straight_code, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
     std::vector<std::string> value_decoded_info{};
     std::vector<cv::Mat> value_straight_code{};
     auto returned = lcv::ref<cv::GraphicalCodeDetector>(instance).detectAndDecodeMulti(lcv::mat(arg_img), value_decoded_info, arg_points->m, value_straight_code);
@@ -409,6 +431,7 @@ lcv_status lcv_objdetect_mcc_DetectorParametersMCC_new(lcv_objdetect_mcc_Detecto
 
 lcv_status lcv_objdetect_mcc_CCheckerDetector_process(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_array arg_regionsOfInterest, int32_t arg_nc, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     auto value_regionsOfInterest = lcv::in<std::vector<cv::Rect>>(arg_regionsOfInterest);
     auto returned = lcv::ref<cv::mcc::CCheckerDetector>(instance).process(lcv::mat(arg_image), value_regionsOfInterest, arg_nc);
     auto out_result = returned;
@@ -418,6 +441,7 @@ lcv_status lcv_objdetect_mcc_CCheckerDetector_process(lcv_core_Algorithm *instan
 
 lcv_status lcv_objdetect_mcc_CCheckerDetector_process_2(lcv_core_Algorithm *instance, const lcv_mat *arg_image, int32_t arg_nc, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     auto returned = lcv::ref<cv::mcc::CCheckerDetector>(instance).process(lcv::mat(arg_image), arg_nc);
     auto out_result = returned;
     *result = out_result;
@@ -596,6 +620,8 @@ lcv_status lcv_objdetect_QRCodeDetector_setUseAlignmentMarkers(lcv_objdetect_Gra
 
 lcv_status lcv_objdetect_QRCodeDetector_decodeCurved(lcv_objdetect_GraphicalCodeDetector *instance, const lcv_mat *arg_img, const lcv_mat *arg_points, lcv_mat *arg_straight_qrcode, lcv_array *result) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
+    auto packed_points = lcv::packShortRows(arg_points);
     auto returned = lcv::ref<cv::QRCodeDetector>(instance).decodeCurved(lcv::mat(arg_img), lcv::mat(arg_points), arg_straight_qrcode->m);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
@@ -606,6 +632,7 @@ lcv_status lcv_objdetect_QRCodeDetector_decodeCurved(lcv_objdetect_GraphicalCode
 
 lcv_status lcv_objdetect_QRCodeDetector_detectAndDecodeCurved(lcv_objdetect_GraphicalCodeDetector *instance, const lcv_mat *arg_img, lcv_mat *arg_points, lcv_mat *arg_straight_qrcode, lcv_array *result) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
     auto returned = lcv::ref<cv::QRCodeDetector>(instance).detectAndDecodeCurved(lcv::mat(arg_img), arg_points->m, arg_straight_qrcode->m);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
@@ -691,6 +718,7 @@ lcv_status lcv_objdetect_QRCodeDetectorAruco_setArucoParameters(lcv_objdetect_Gr
 
 lcv_status lcv_objdetect_findChessboardCorners(const lcv_mat *arg_image, lcv_core_Size arg_patternSize, lcv_mat *arg_corners, int32_t arg_flags, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
     auto returned = cv::findChessboardCorners(lcv::mat(arg_image), value_patternSize, arg_corners->m, arg_flags);
     auto out_result = returned;
@@ -700,6 +728,7 @@ lcv_status lcv_objdetect_findChessboardCorners(const lcv_mat *arg_image, lcv_cor
 
 lcv_status lcv_objdetect_checkChessboard(const lcv_mat *arg_img, lcv_core_Size arg_size, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
     auto value_size = lcv::in<cv::Size>(arg_size);
     auto returned = cv::checkChessboard(lcv::mat(arg_img), value_size);
     auto out_result = returned;
@@ -709,6 +738,7 @@ lcv_status lcv_objdetect_checkChessboard(const lcv_mat *arg_img, lcv_core_Size a
 
 lcv_status lcv_objdetect_findChessboardCornersSB(const lcv_mat *arg_image, lcv_core_Size arg_patternSize, lcv_mat *arg_corners, int32_t arg_flags, lcv_mat *arg_meta, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
     auto returned = cv::findChessboardCornersSB(lcv::mat(arg_image), value_patternSize, arg_corners->m, arg_flags, arg_meta->m);
     auto out_result = returned;
@@ -718,6 +748,7 @@ lcv_status lcv_objdetect_findChessboardCornersSB(const lcv_mat *arg_image, lcv_c
 
 lcv_status lcv_objdetect_findChessboardCornersSB_2(const lcv_mat *arg_image, lcv_core_Size arg_patternSize, lcv_mat *arg_corners, int32_t arg_flags, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
     auto returned = cv::findChessboardCornersSB(lcv::mat(arg_image), value_patternSize, arg_corners->m, arg_flags);
     auto out_result = returned;
@@ -727,7 +758,9 @@ lcv_status lcv_objdetect_findChessboardCornersSB_2(const lcv_mat *arg_image, lcv
 
 lcv_status lcv_objdetect_estimateChessboardSharpness(const lcv_mat *arg_image, lcv_core_Size arg_patternSize, const lcv_mat *arg_corners, float arg_rise_distance, bool arg_vertical, lcv_mat *arg_sharpness, lcv_core_Scalar *result) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
+    auto packed_corners = lcv::packShortRows(arg_corners);
     auto returned = cv::estimateChessboardSharpness(lcv::mat(arg_image), value_patternSize, lcv::mat(arg_corners), arg_rise_distance, arg_vertical, arg_sharpness->m);
     lcv::Results results;
     auto out_result = lcv::out<cv::Scalar>(results, returned);

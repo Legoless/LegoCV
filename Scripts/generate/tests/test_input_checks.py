@@ -62,6 +62,29 @@ class InputChecksTests(unittest.TestCase):
             self.assertNotIn("InputChecks", contents, path)
             self.assertNotIn("audit.", contents, path)
 
+    def test_short_rows_are_packed_only_for_borrowed_inputs(self):
+        body = self.checked("imgproc_accumulate")
+        for arg in ("src", "mask"):
+            self.assertIn(f"lcv::packShortRows(arg_{arg})", body)
+        self.assertNotIn("packShortRows(arg_dst)", body)
+        self.assertNotIn("packShortRows", self.checked("core_randn"))
+        self.assertNotIn("packShortRows", self.checked("imgproc_LineSegmentDetector_detect"))
+        self.assertNotIn("packShortRows(arg_mask)", self.checked("photo_seamlessClone"))
+        for suffix in ("Image", "Images", "ImageWithParams", "ImagesWithParams"):
+            self.assertNotIn("packShortRows", self.checked("dnn_dnn_blobFrom" + suffix))
+        bounds = self.checked("core_inRange_2")
+        self.assertLess(bounds.index("packShortRows(arg_lowerb)"), bounds.index("lcv::boundFits("))
+        self.assertNotIn("packShortRows(arg_lowerb)", self.checked("core_inRange"))
+
+    def test_short_rows_inside_arrays_and_values(self):
+        self.assertIn("packShortRows(value_mv)", self.checked("core_merge"))
+        nested = self.checked("calib_calibrateMultiview")
+        self.assertIn("for (auto &element0 : value_imagePoints)", nested)
+        self.assertIn("packShortRows(element0)", nested)
+        self.assertIn("packShortRows(value_animation.still_image)", self.checked("imgcodecs_imencodeanimation"))
+        self.assertNotIn("packShortRows(value_dictionary", self.checked("objdetect_aruco_GridBoard_new"))
+        self.assertNotIn("packShortRows(value_dictionary", self.checked("objdetect_aruco_ArucoDetector_new"))
+
     def test_only_matrix_variants_are_packed(self):
         choices = model.Overrides(HERE / "overrides")
         choices.mat_layouts.update({"cv.inRange": {"lowerb": "contiguous", "upperb": "contiguous"},

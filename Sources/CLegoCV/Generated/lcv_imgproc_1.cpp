@@ -455,6 +455,7 @@ void lcv_imgproc_FontFace_free(lcv_imgproc_FontFace *instance) noexcept { delete
 
 lcv_status lcv_imgproc_HoughLinesWithAccumulator(const lcv_mat *arg_image, lcv_array *arg_lines, double arg_rho, double arg_theta, int32_t arg_threshold, double arg_srn, double arg_stn, double arg_min_theta, double arg_max_theta, bool arg_use_edgeval) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     std::vector<cv::Vec3f> value_lines{};
     CV_Assert((arg_srn == 0 && arg_stn == 0) || (arg_srn >= 0 && arg_stn >= 0 && arg_rho <= std::hypot(lcv::mat(arg_image).cols, lcv::mat(arg_image).rows)));
     cv::HoughLines(lcv::mat(arg_image), value_lines, arg_rho, arg_theta, arg_threshold, arg_srn, arg_stn, arg_min_theta, arg_max_theta, arg_use_edgeval);
@@ -467,6 +468,7 @@ lcv_status lcv_imgproc_HoughLinesWithAccumulator(const lcv_mat *arg_image, lcv_a
 
 lcv_status lcv_imgproc_HoughCirclesWithAccumulator(const lcv_mat *arg_image, lcv_array *arg_circles, int32_t arg_method, double arg_dp, double arg_minDist, double arg_param1, double arg_param2, int32_t arg_minRadius, int32_t arg_maxRadius) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     std::vector<cv::Vec4f> value_circles{};
     cv::HoughCircles(lcv::mat(arg_image), value_circles, arg_method, arg_dp, arg_minDist, arg_param1, arg_param2, arg_minRadius, arg_maxRadius);
     lcv::Results results;
@@ -478,6 +480,7 @@ lcv_status lcv_imgproc_HoughCirclesWithAccumulator(const lcv_mat *arg_image, lcv
 
 lcv_status lcv_imgproc_GeneralizedHough_setTemplate(lcv_core_Algorithm *instance, const lcv_mat *arg_templ, lcv_core_Point arg_templCenter) noexcept {
   return lcv::guard([&] {
+    auto packed_templ = lcv::packShortRows(arg_templ);
     auto value_templCenter = lcv::in<cv::Point>(arg_templCenter);
     lcv::ref<cv::GeneralizedHough>(instance).setTemplate(lcv::mat(arg_templ), value_templCenter);
   });
@@ -485,6 +488,9 @@ lcv_status lcv_imgproc_GeneralizedHough_setTemplate(lcv_core_Algorithm *instance
 
 lcv_status lcv_imgproc_GeneralizedHough_setTemplate_2(lcv_core_Algorithm *instance, const lcv_mat *arg_edges, const lcv_mat *arg_dx, const lcv_mat *arg_dy, lcv_core_Point arg_templCenter) noexcept {
   return lcv::guard([&] {
+    auto packed_edges = lcv::packShortRows(arg_edges);
+    auto packed_dx = lcv::packShortRows(arg_dx);
+    auto packed_dy = lcv::packShortRows(arg_dy);
     auto value_templCenter = lcv::in<cv::Point>(arg_templCenter);
     lcv::ref<cv::GeneralizedHough>(instance).setTemplate(lcv::mat(arg_edges), lcv::mat(arg_dx), lcv::mat(arg_dy), value_templCenter);
   });
@@ -492,12 +498,16 @@ lcv_status lcv_imgproc_GeneralizedHough_setTemplate_2(lcv_core_Algorithm *instan
 
 lcv_status lcv_imgproc_GeneralizedHough_detect(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_mat *arg_positions, lcv_mat *arg_votes) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     lcv::ref<cv::GeneralizedHough>(instance).detect(lcv::mat(arg_image), arg_positions->m, arg_votes->m);
   });
 }
 
 lcv_status lcv_imgproc_GeneralizedHough_detect_2(lcv_core_Algorithm *instance, const lcv_mat *arg_edges, const lcv_mat *arg_dx, const lcv_mat *arg_dy, lcv_mat *arg_positions, lcv_mat *arg_votes) noexcept {
   return lcv::guard([&] {
+    auto packed_edges = lcv::packShortRows(arg_edges);
+    auto packed_dx = lcv::packShortRows(arg_dx);
+    auto packed_dy = lcv::packShortRows(arg_dy);
     lcv::ref<cv::GeneralizedHough>(instance).detect(lcv::mat(arg_edges), lcv::mat(arg_dx), lcv::mat(arg_dy), arg_positions->m, arg_votes->m);
   });
 }
@@ -770,6 +780,7 @@ lcv_status lcv_imgproc_GeneralizedHoughGuil_getPosThresh(lcv_core_Algorithm *ins
 
 lcv_status lcv_imgproc_CLAHE_apply(lcv_core_Algorithm *instance, const lcv_mat *arg_src, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     CV_Assert(!lcv::ref<cv::CLAHE>(instance).getTilesGridSize().empty());
     CV_Assert(lcv::ref<cv::CLAHE>(instance).getBitShift() >= 0 && lcv::ref<cv::CLAHE>(instance).getBitShift() <= (lcv::mat(arg_src).depth() == CV_8U ? 8 : 16));
     lcv::ref<cv::CLAHE>(instance).apply(lcv::mat(arg_src), arg_dst->m);
@@ -904,12 +915,14 @@ lcv_status lcv_imgproc_getStructuringElement(int32_t arg_shape, lcv_core_Size ar
 
 lcv_status lcv_imgproc_medianBlur(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_ksize) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::medianBlur(lcv::mat(arg_src), arg_dst->m, arg_ksize);
   });
 }
 
 lcv_status lcv_imgproc_GaussianBlur(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_core_Size arg_ksize, double arg_sigmaX, double arg_sigmaY, int32_t arg_borderType, int32_t arg_hint) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     auto value_ksize = lcv::in<cv::Size>(arg_ksize);
     cv::GaussianBlur(lcv::mat(arg_src), arg_dst->m, value_ksize, arg_sigmaX, arg_sigmaY, arg_borderType, lcv::in<cv::AlgorithmHint>(arg_hint));
   });
@@ -917,12 +930,14 @@ lcv_status lcv_imgproc_GaussianBlur(const lcv_mat *arg_src, lcv_mat *arg_dst, lc
 
 lcv_status lcv_imgproc_bilateralFilter(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_d, double arg_sigmaColor, double arg_sigmaSpace, int32_t arg_borderType) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::bilateralFilter(lcv::mat(arg_src), arg_dst->m, arg_d, arg_sigmaColor, arg_sigmaSpace, arg_borderType);
   });
 }
 
 lcv_status lcv_imgproc_boxFilter(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_ddepth, lcv_core_Size arg_ksize, lcv_core_Point arg_anchor, bool arg_normalize, int32_t arg_borderType) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     auto value_ksize = lcv::in<cv::Size>(arg_ksize);
     auto value_anchor = lcv::in<cv::Point>(arg_anchor);
     CV_Assert(arg_anchor.x < arg_ksize.width && arg_anchor.y < arg_ksize.height);
@@ -932,6 +947,7 @@ lcv_status lcv_imgproc_boxFilter(const lcv_mat *arg_src, lcv_mat *arg_dst, int32
 
 lcv_status lcv_imgproc_sqrBoxFilter(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_ddepth, lcv_core_Size arg_ksize, lcv_core_Point arg_anchor, bool arg_normalize, int32_t arg_borderType) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     auto value_ksize = lcv::in<cv::Size>(arg_ksize);
     auto value_anchor = lcv::in<cv::Point>(arg_anchor);
     CV_Assert(arg_anchor.x < arg_ksize.width && arg_anchor.y < arg_ksize.height);
@@ -941,6 +957,7 @@ lcv_status lcv_imgproc_sqrBoxFilter(const lcv_mat *arg_src, lcv_mat *arg_dst, in
 
 lcv_status lcv_imgproc_blur(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_core_Size arg_ksize, lcv_core_Point arg_anchor, int32_t arg_borderType) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     auto value_ksize = lcv::in<cv::Size>(arg_ksize);
     auto value_anchor = lcv::in<cv::Point>(arg_anchor);
     CV_Assert(arg_anchor.x < arg_ksize.width && arg_anchor.y < arg_ksize.height);
@@ -950,6 +967,7 @@ lcv_status lcv_imgproc_blur(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_core_S
 
 lcv_status lcv_imgproc_stackBlur(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_core_Size arg_ksize) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     auto value_ksize = lcv::in<cv::Size>(arg_ksize);
     cv::stackBlur(lcv::mat(arg_src), arg_dst->m, value_ksize);
   });
@@ -957,6 +975,8 @@ lcv_status lcv_imgproc_stackBlur(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_c
 
 lcv_status lcv_imgproc_filter2D(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_ddepth, const lcv_mat *arg_kernel, lcv_core_Point arg_anchor, double arg_delta, int32_t arg_borderType) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
+    auto packed_kernel = lcv::packShortRows(arg_kernel);
     auto value_anchor = lcv::in<cv::Point>(arg_anchor);
     cv::filter2D(lcv::mat(arg_src), arg_dst->m, lcv::depth(arg_ddepth), lcv::mat(arg_kernel), value_anchor, arg_delta, arg_borderType);
   });
@@ -964,6 +984,8 @@ lcv_status lcv_imgproc_filter2D(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_
 
 lcv_status lcv_imgproc_filter2D_2(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv_mat *arg_kernel, lcv_imgproc_Filter2DParams arg_params) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
+    auto packed_kernel = lcv::packShortRows(arg_kernel);
     auto value_params = lcv::in<cv::Filter2DParams>(arg_params);
     cv::filter2D(lcv::mat(arg_src), arg_dst->m, lcv::mat(arg_kernel), value_params);
   });
@@ -971,6 +993,9 @@ lcv_status lcv_imgproc_filter2D_2(const lcv_mat *arg_src, lcv_mat *arg_dst, cons
 
 lcv_status lcv_imgproc_sepFilter2D(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_ddepth, const lcv_mat *arg_kernelX, const lcv_mat *arg_kernelY, lcv_core_Point arg_anchor, double arg_delta, int32_t arg_borderType) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
+    auto packed_kernelX = lcv::packShortRows(arg_kernelX);
+    auto packed_kernelY = lcv::packShortRows(arg_kernelY);
     auto value_anchor = lcv::in<cv::Point>(arg_anchor);
     cv::sepFilter2D(lcv::mat(arg_src), arg_dst->m, lcv::depth(arg_ddepth), lcv::mat(arg_kernelX), lcv::mat(arg_kernelY), value_anchor, arg_delta, arg_borderType);
   });
@@ -978,12 +1003,14 @@ lcv_status lcv_imgproc_sepFilter2D(const lcv_mat *arg_src, lcv_mat *arg_dst, int
 
 lcv_status lcv_imgproc_Sobel(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_ddepth, int32_t arg_dx, int32_t arg_dy, int32_t arg_ksize, double arg_scale, double arg_delta, int32_t arg_borderType) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::Sobel(lcv::mat(arg_src), arg_dst->m, lcv::depth(arg_ddepth), arg_dx, arg_dy, arg_ksize, arg_scale, arg_delta, arg_borderType);
   });
 }
 
 lcv_status lcv_imgproc_spatialGradient(const lcv_mat *arg_src, lcv_mat *arg_dx, lcv_mat *arg_dy, int32_t arg_ksize, int32_t arg_borderType) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     CV_Assert(lcv::mat(arg_src).cols != 1);
     cv::spatialGradient(lcv::mat(arg_src), arg_dx->m, arg_dy->m, arg_ksize, arg_borderType);
   });
@@ -991,12 +1018,14 @@ lcv_status lcv_imgproc_spatialGradient(const lcv_mat *arg_src, lcv_mat *arg_dx, 
 
 lcv_status lcv_imgproc_Scharr(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_ddepth, int32_t arg_dx, int32_t arg_dy, double arg_scale, double arg_delta, int32_t arg_borderType) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::Scharr(lcv::mat(arg_src), arg_dst->m, lcv::depth(arg_ddepth), arg_dx, arg_dy, arg_scale, arg_delta, arg_borderType);
   });
 }
 
 lcv_status lcv_imgproc_Laplacian(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_ddepth, int32_t arg_ksize, double arg_scale, double arg_delta, int32_t arg_borderType) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     CV_Assert((arg_ksize != 1 && arg_ksize != 3) || std::max(lcv::depth(arg_ddepth), lcv::mat(arg_src).depth()) <= CV_64F);
     cv::Laplacian(lcv::mat(arg_src), arg_dst->m, lcv::depth(arg_ddepth), arg_ksize, arg_scale, arg_delta, arg_borderType);
   });
@@ -1004,36 +1033,43 @@ lcv_status lcv_imgproc_Laplacian(const lcv_mat *arg_src, lcv_mat *arg_dst, int32
 
 lcv_status lcv_imgproc_Canny(const lcv_mat *arg_image, lcv_mat *arg_edges, double arg_threshold1, double arg_threshold2, int32_t arg_apertureSize, bool arg_L2gradient) noexcept {
   return lcv::guard([&] {
+    auto packed_image = lcv::packShortRows(arg_image);
     cv::Canny(lcv::mat(arg_image), arg_edges->m, arg_threshold1, arg_threshold2, arg_apertureSize, arg_L2gradient);
   });
 }
 
 lcv_status lcv_imgproc_Canny_2(const lcv_mat *arg_dx, const lcv_mat *arg_dy, lcv_mat *arg_edges, double arg_threshold1, double arg_threshold2, bool arg_L2gradient) noexcept {
   return lcv::guard([&] {
+    auto packed_dx = lcv::packShortRows(arg_dx);
+    auto packed_dy = lcv::packShortRows(arg_dy);
     cv::Canny(lcv::mat(arg_dx), lcv::mat(arg_dy), arg_edges->m, arg_threshold1, arg_threshold2, arg_L2gradient);
   });
 }
 
 lcv_status lcv_imgproc_cornerMinEigenVal(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_blockSize, int32_t arg_ksize, int32_t arg_borderType) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::cornerMinEigenVal(lcv::mat(arg_src), arg_dst->m, arg_blockSize, arg_ksize, arg_borderType);
   });
 }
 
 lcv_status lcv_imgproc_cornerHarris(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_blockSize, int32_t arg_ksize, double arg_k, int32_t arg_borderType) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::cornerHarris(lcv::mat(arg_src), arg_dst->m, arg_blockSize, arg_ksize, arg_k, arg_borderType);
   });
 }
 
 lcv_status lcv_imgproc_cornerEigenValsAndVecs(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_blockSize, int32_t arg_ksize, int32_t arg_borderType) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::cornerEigenValsAndVecs(lcv::mat(arg_src), arg_dst->m, arg_blockSize, arg_ksize, arg_borderType);
   });
 }
 
 lcv_status lcv_imgproc_preCornerDetect(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_ksize, int32_t arg_borderType) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::preCornerDetect(lcv::mat(arg_src), arg_dst->m, arg_ksize, arg_borderType);
   });
 }

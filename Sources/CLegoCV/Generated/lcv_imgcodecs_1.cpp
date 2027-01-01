@@ -276,6 +276,8 @@ lcv_status lcv_imgcodecs_imdecodeanimation_2(lcv_array arg_buf, lcv_imgcodecs_An
 lcv_status lcv_imgcodecs_imwriteanimation(lcv_array arg_filename, lcv_imgcodecs_Animation arg_animation, lcv_array arg_params, bool *result) noexcept {
   return lcv::guard([&] {
     auto value_animation = lcv::in<cv::Animation>(arg_animation);
+    lcv::packShortRows(value_animation.frames);
+    lcv::packShortRows(value_animation.still_image);
     auto value_params = lcv::in<std::vector<int>>(arg_params);
     lcv::prepareFrames(value_animation.frames);
     auto returned = cv::imwriteanimation(lcv::in<std::string>(arg_filename), value_animation, value_params);
@@ -287,6 +289,8 @@ lcv_status lcv_imgcodecs_imwriteanimation(lcv_array arg_filename, lcv_imgcodecs_
 lcv_status lcv_imgcodecs_imencodeanimation(lcv_array arg_ext, lcv_imgcodecs_Animation arg_animation, lcv_array *arg_buf, lcv_array arg_params, bool *result) noexcept {
   return lcv::guard([&] {
     auto value_animation = lcv::in<cv::Animation>(arg_animation);
+    lcv::packShortRows(value_animation.frames);
+    lcv::packShortRows(value_animation.still_image);
     std::vector<uchar> value_buf{};
     auto value_params = lcv::in<std::vector<int>>(arg_params);
     lcv::prepareFrames(value_animation.frames);
@@ -350,9 +354,8 @@ lcv_status lcv_imgcodecs_imwritemulti(lcv_array arg_filename, lcv_array arg_img,
 
 lcv_status lcv_imgcodecs_imdecode(const lcv_mat *arg_buf, int32_t arg_flags, lcv_mat *result) noexcept {
   return lcv::guard([&] {
-    auto value_buf = lcv::mat(arg_buf);
-    if (!value_buf.isContinuous()) value_buf = value_buf.clone();
-    lcv::assign(result, cv::imdecode(value_buf, arg_flags));
+    auto packed_buf = lcv::packShortRows(arg_buf);
+    lcv::assign(result, cv::imdecode(lcv::mat(arg_buf), arg_flags));
   });
 }
 
@@ -365,11 +368,10 @@ lcv_status lcv_imgcodecs_imdecode_2(lcv_array arg_buf, int32_t arg_flags, lcv_ma
 
 lcv_status lcv_imgcodecs_imdecodeWithMetadata(const lcv_mat *arg_buf, lcv_array *arg_metadataTypes, lcv_array *arg_metadata, int32_t arg_flags, lcv_mat *result) noexcept {
   return lcv::guard([&] {
-    auto value_buf = lcv::mat(arg_buf);
-    if (!value_buf.isContinuous()) value_buf = value_buf.clone();
+    auto packed_buf = lcv::packShortRows(arg_buf);
     std::vector<int> value_metadataTypes{};
     std::vector<cv::Mat> value_metadata{};
-    lcv::assign(result, cv::imdecodeWithMetadata(value_buf, value_metadataTypes, value_metadata, arg_flags));
+    lcv::assign(result, cv::imdecodeWithMetadata(lcv::mat(arg_buf), value_metadataTypes, value_metadata, arg_flags));
     lcv::Results results;
     auto out_arg_metadataTypes = lcv::out<std::vector<int>>(results, value_metadataTypes);
     auto out_arg_metadata = lcv::take(results, std::move(value_metadata));
@@ -396,11 +398,10 @@ lcv_status lcv_imgcodecs_imdecodeWithMetadata_2(lcv_array arg_buf, lcv_array *ar
 
 lcv_status lcv_imgcodecs_imdecodemulti(const lcv_mat *arg_buf, int32_t arg_flags, lcv_array *arg_mats, lcv_core_Range arg_range, bool *result) noexcept {
   return lcv::guard([&] {
-    auto value_buf = lcv::mat(arg_buf);
-    if (!value_buf.isContinuous()) value_buf = value_buf.clone();
+    auto packed_buf = lcv::packShortRows(arg_buf);
     std::vector<cv::Mat> value_mats{};
     auto value_range = lcv::in<cv::Range>(arg_range);
-    auto returned = cv::imdecodemulti(value_buf, arg_flags, value_mats, value_range);
+    auto returned = cv::imdecodemulti(lcv::mat(arg_buf), arg_flags, value_mats, value_range);
     lcv::Results results;
     auto out_arg_mats = lcv::take(results, std::move(value_mats));
     auto out_result = returned;

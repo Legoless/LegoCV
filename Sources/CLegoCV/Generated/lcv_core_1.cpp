@@ -363,6 +363,7 @@ lcv_status lcv_core_ipp_setUseIPP_NotExact(bool arg_flag) noexcept {
 
 lcv_status lcv_core_utils_dumpInputArray(const lcv_mat *arg_argument, lcv_array *result) noexcept {
   return lcv::guard([&] {
+    auto packed_argument = lcv::packShortRows(arg_argument);
     auto returned = cv::utils::dumpInputArray(lcv::mat(arg_argument));
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
@@ -374,6 +375,7 @@ lcv_status lcv_core_utils_dumpInputArray(const lcv_mat *arg_argument, lcv_array 
 lcv_status lcv_core_utils_dumpInputArrayOfArrays(lcv_array arg_argument, lcv_array *result) noexcept {
   return lcv::guard([&] {
     auto value_argument = lcv::in<std::vector<cv::Mat>>(arg_argument);
+    lcv::packShortRows(value_argument);
     auto returned = cv::utils::dumpInputArrayOfArrays(value_argument);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
@@ -663,6 +665,7 @@ lcv_status lcv_core_utils_testRaiseGeneralException(void) noexcept {
 
 lcv_status lcv_core_utils_testAsyncArray(const lcv_mat *arg_argument, lcv_core_AsyncArray **result) noexcept {
   return lcv::guard([&] {
+    auto packed_argument = lcv::packShortRows(arg_argument);
     auto returned = cv::utils::testAsyncArray(lcv::mat(arg_argument));
     lcv::Results results;
     auto out_result = results.keep(lcv::newObject(cv::makePtr<cv::AsyncArray>(std::move(returned))));
@@ -694,6 +697,7 @@ lcv_status lcv_core_utils_dumpVec2i(lcv_core_Vec2i arg_value, lcv_array *result)
 
 lcv_status lcv_core_utils_copyMatAndDumpNamedArguments(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_core_utils_FunctionParams arg_params, lcv_array *result) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     auto value_params = lcv::in<cv::utils::FunctionParams>(arg_params);
     auto returned = cv::utils::copyMatAndDumpNamedArguments(lcv::mat(arg_src), arg_dst->m, value_params);
     lcv::Results results;

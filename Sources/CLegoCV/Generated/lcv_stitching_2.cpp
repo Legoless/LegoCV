@@ -152,6 +152,8 @@ lcv_status lcv_stitching_detail_Timelapser_initialize(lcv_stitching_detail_Timel
 
 lcv_status lcv_stitching_detail_Timelapser_process(lcv_stitching_detail_Timelapser *instance, const lcv_mat *arg_img, const lcv_mat *arg_mask, lcv_core_Point arg_tl) noexcept {
   return lcv::guard([&] {
+    auto packed_img = lcv::packShortRows(arg_img);
+    auto packed_mask = lcv::packShortRows(arg_mask);
     auto value_tl = lcv::in<cv::Point>(arg_tl);
     lcv::ref<cv::detail::Timelapser>(instance).process(lcv::mat(arg_img), lcv::mat(arg_mask), value_tl);
   });
@@ -295,6 +297,8 @@ lcv_status lcv_stitching_PyRotationWarper_new_2(lcv_stitching_PyRotationWarper *
 lcv_status lcv_stitching_PyRotationWarper_warpPoint(lcv_stitching_PyRotationWarper *instance, lcv_core_Point2f arg_pt, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_core_Point2f *result) noexcept {
   return lcv::guard([&] {
     auto value_pt = lcv::in<cv::Point2f>(arg_pt);
+    auto packed_K = lcv::packShortRows(arg_K);
+    auto packed_R = lcv::packShortRows(arg_R);
     auto returned = lcv::ref<cv::PyRotationWarper>(instance).warpPoint(value_pt, lcv::mat(arg_K), lcv::mat(arg_R));
     lcv::Results results;
     auto out_result = lcv::out<cv::Point2f>(results, returned);
@@ -306,6 +310,8 @@ lcv_status lcv_stitching_PyRotationWarper_warpPoint(lcv_stitching_PyRotationWarp
 lcv_status lcv_stitching_PyRotationWarper_warpPointBackward(lcv_stitching_PyRotationWarper *instance, lcv_core_Point2f arg_pt, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_core_Point2f *result) noexcept {
   return lcv::guard([&] {
     auto value_pt = lcv::in<cv::Point2f>(arg_pt);
+    auto packed_K = lcv::packShortRows(arg_K);
+    auto packed_R = lcv::packShortRows(arg_R);
     auto returned = lcv::ref<cv::PyRotationWarper>(instance).warpPointBackward(value_pt, lcv::mat(arg_K), lcv::mat(arg_R));
     lcv::Results results;
     auto out_result = lcv::out<cv::Point2f>(results, returned);
@@ -317,6 +323,8 @@ lcv_status lcv_stitching_PyRotationWarper_warpPointBackward(lcv_stitching_PyRota
 lcv_status lcv_stitching_PyRotationWarper_buildMaps(lcv_stitching_PyRotationWarper *instance, lcv_core_Size arg_src_size, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_mat *arg_xmap, lcv_mat *arg_ymap, lcv_core_Rect *result) noexcept {
   return lcv::guard([&] {
     auto value_src_size = lcv::in<cv::Size>(arg_src_size);
+    auto packed_K = lcv::packShortRows(arg_K);
+    auto packed_R = lcv::packShortRows(arg_R);
     auto returned = lcv::ref<cv::PyRotationWarper>(instance).buildMaps(value_src_size, lcv::mat(arg_K), lcv::mat(arg_R), arg_xmap->m, arg_ymap->m);
     lcv::Results results;
     auto out_result = lcv::out<cv::Rect>(results, returned);
@@ -327,6 +335,9 @@ lcv_status lcv_stitching_PyRotationWarper_buildMaps(lcv_stitching_PyRotationWarp
 
 lcv_status lcv_stitching_PyRotationWarper_warp(lcv_stitching_PyRotationWarper *instance, const lcv_mat *arg_src, const lcv_mat *arg_K, const lcv_mat *arg_R, int32_t arg_interp_mode, int32_t arg_border_mode, lcv_mat *arg_dst, lcv_core_Point *result) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
+    auto packed_K = lcv::packShortRows(arg_K);
+    auto packed_R = lcv::packShortRows(arg_R);
     auto returned = lcv::ref<cv::PyRotationWarper>(instance).warp(lcv::mat(arg_src), lcv::mat(arg_K), lcv::mat(arg_R), arg_interp_mode, arg_border_mode, arg_dst->m);
     lcv::Results results;
     auto out_result = lcv::out<cv::Point>(results, returned);
@@ -337,6 +348,9 @@ lcv_status lcv_stitching_PyRotationWarper_warp(lcv_stitching_PyRotationWarper *i
 
 lcv_status lcv_stitching_PyRotationWarper_warpBackward(lcv_stitching_PyRotationWarper *instance, const lcv_mat *arg_src, const lcv_mat *arg_K, const lcv_mat *arg_R, int32_t arg_interp_mode, int32_t arg_border_mode, lcv_core_Size arg_dst_size, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
+    auto packed_K = lcv::packShortRows(arg_K);
+    auto packed_R = lcv::packShortRows(arg_R);
     auto value_dst_size = lcv::in<cv::Size>(arg_dst_size);
     lcv::ref<cv::PyRotationWarper>(instance).warpBackward(lcv::mat(arg_src), lcv::mat(arg_K), lcv::mat(arg_R), arg_interp_mode, arg_border_mode, value_dst_size, arg_dst->m);
   });
@@ -345,6 +359,8 @@ lcv_status lcv_stitching_PyRotationWarper_warpBackward(lcv_stitching_PyRotationW
 lcv_status lcv_stitching_PyRotationWarper_warpRoi(lcv_stitching_PyRotationWarper *instance, lcv_core_Size arg_src_size, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_core_Rect *result) noexcept {
   return lcv::guard([&] {
     auto value_src_size = lcv::in<cv::Size>(arg_src_size);
+    auto packed_K = lcv::packShortRows(arg_K);
+    auto packed_R = lcv::packShortRows(arg_R);
     auto returned = lcv::ref<cv::PyRotationWarper>(instance).warpRoi(value_src_size, lcv::mat(arg_K), lcv::mat(arg_R));
     lcv::Results results;
     auto out_result = lcv::out<cv::Rect>(results, returned);
@@ -594,6 +610,8 @@ lcv_status lcv_stitching_detail_MatchesInfo_new(lcv_stitching_detail_MatchesInfo
 
 lcv_status lcv_stitching_detail_SphericalProjector_new(float arg_scale, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_stitching_detail_ProjectorBase **result) noexcept {
   return lcv::guard([&] {
+    auto packed_K = lcv::packShortRows(arg_K);
+    auto packed_R = lcv::packShortRows(arg_R);
     CV_Assert(arg_scale > 0);
     auto projector = cv::makePtr<cv::detail::SphericalProjector>();
     projector->scale = arg_scale;

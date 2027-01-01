@@ -188,8 +188,14 @@ pointer from `estimateAffine3D` fixes the scale at one and changes the translati
   false. OpenCV can assign uninitialized temporary pose vectors over a zeroed buffer.
 - `required` removes invalid defaults. `defaults` can replace a C++ default that depends
   on another argument, as with the settings for a hash volume.
-- `mat_layouts` uses `contiguous` for matrix inputs that need packed rows. Only a strided
-  view needs a copy. `triples` also views a column of three-channel points as a row
+- The runtime packs borrowed, non-continuous matrices with at most 16 numbers
+  per row, counting channels in the last dimension. This covers point lists,
+  vectors and coefficients, including those in arrays and structs. Packed
+  matrices and wider images pass through. The rule leaves retained and
+  writable arguments alone. `mat_layouts` can specify `preserve` when OpenCV
+  uses a different algorithm for packed pixels.
+- `mat_layouts` uses `contiguous` for inputs that need packed rows even when wide.
+  Only a strided view needs a copy. `triples` also views a column of three-channel points as a row
   before OpenCV transposes it. `byte_row` does the same for an encoded byte column.
   Checks can use the packed matrix as `value_name`. A `contiguous` vector packs each
   matrix individually. Scalar and byte-array variants pass through unchanged.

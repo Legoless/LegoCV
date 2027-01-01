@@ -30,54 +30,67 @@
 
 lcv_status lcv_core_sqrt(const lcv_mat *arg_src, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::sqrt(lcv::mat(arg_src), arg_dst->m);
   });
 }
 
 lcv_status lcv_core_pow(const lcv_mat *arg_src, double arg_power, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::pow(lcv::mat(arg_src), arg_power, arg_dst->m);
   });
 }
 
 lcv_status lcv_core_exp(const lcv_mat *arg_src, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::exp(lcv::mat(arg_src), arg_dst->m);
   });
 }
 
 lcv_status lcv_core_log(const lcv_mat *arg_src, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::log(lcv::mat(arg_src), arg_dst->m);
   });
 }
 
 lcv_status lcv_core_polarToCart(const lcv_mat *arg_magnitude, const lcv_mat *arg_angle, lcv_mat *arg_x, lcv_mat *arg_y, bool arg_angleInDegrees) noexcept {
   return lcv::guard([&] {
+    auto packed_magnitude = lcv::packShortRows(arg_magnitude);
+    auto packed_angle = lcv::packShortRows(arg_angle);
     cv::polarToCart(lcv::mat(arg_magnitude), lcv::mat(arg_angle), arg_x->m, arg_y->m, arg_angleInDegrees);
   });
 }
 
 lcv_status lcv_core_cartToPolar(const lcv_mat *arg_x, const lcv_mat *arg_y, lcv_mat *arg_magnitude, lcv_mat *arg_angle, bool arg_angleInDegrees) noexcept {
   return lcv::guard([&] {
+    auto packed_x = lcv::packShortRows(arg_x);
+    auto packed_y = lcv::packShortRows(arg_y);
     cv::cartToPolar(lcv::mat(arg_x), lcv::mat(arg_y), arg_magnitude->m, arg_angle->m, arg_angleInDegrees);
   });
 }
 
 lcv_status lcv_core_phase(const lcv_mat *arg_x, const lcv_mat *arg_y, lcv_mat *arg_angle, bool arg_angleInDegrees) noexcept {
   return lcv::guard([&] {
+    auto packed_x = lcv::packShortRows(arg_x);
+    auto packed_y = lcv::packShortRows(arg_y);
     cv::phase(lcv::mat(arg_x), lcv::mat(arg_y), arg_angle->m, arg_angleInDegrees);
   });
 }
 
 lcv_status lcv_core_magnitude(const lcv_mat *arg_x, const lcv_mat *arg_y, lcv_mat *arg_magnitude) noexcept {
   return lcv::guard([&] {
+    auto packed_x = lcv::packShortRows(arg_x);
+    auto packed_y = lcv::packShortRows(arg_y);
     cv::magnitude(lcv::mat(arg_x), lcv::mat(arg_y), arg_magnitude->m);
   });
 }
 
 lcv_status lcv_core_checkRange(const lcv_mat *arg_a, bool arg_quiet, lcv_core_Point *arg_pos, double arg_minVal, double arg_maxVal, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_a = lcv::packShortRows(arg_a);
     cv::Point value_pos{};
     auto returned = cv::checkRange(lcv::mat(arg_a), arg_quiet, &value_pos, arg_minVal, arg_maxVal);
     lcv::Results results;
@@ -97,12 +110,16 @@ lcv_status lcv_core_patchNaNs(lcv_mat *arg_a, double arg_val) noexcept {
 
 lcv_status lcv_core_finiteMask(const lcv_mat *arg_src, lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::finiteMask(lcv::mat(arg_src), arg_mask->m);
   });
 }
 
 lcv_status lcv_core_gemm(const lcv_mat *arg_src1, const lcv_mat *arg_src2, double arg_alpha, const lcv_mat *arg_src3, double arg_beta, lcv_mat *arg_dst, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
+    auto packed_src1 = lcv::packShortRows(arg_src1);
+    auto packed_src2 = lcv::packShortRows(arg_src2);
+    auto packed_src3 = lcv::packShortRows(arg_src3);
     CV_Assert(arg_beta == 0 || lcv::matOrEmpty(arg_src3).dims == 0 || !lcv::matOrEmpty(arg_src3).empty());
     cv::gemm(lcv::mat(arg_src1), lcv::mat(arg_src2), arg_alpha, lcv::mat(arg_src3), arg_beta, arg_dst->m, arg_flags);
   });
@@ -110,18 +127,22 @@ lcv_status lcv_core_gemm(const lcv_mat *arg_src1, const lcv_mat *arg_src2, doubl
 
 lcv_status lcv_core_mulTransposed(const lcv_mat *arg_src, lcv_mat *arg_dst, bool arg_aTa, const lcv_mat *arg_delta, double arg_scale, int32_t arg_dtype) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
+    auto packed_delta = lcv::packShortRows(arg_delta);
     cv::mulTransposed(lcv::mat(arg_src), arg_dst->m, arg_aTa, lcv::matOrEmpty(arg_delta), arg_scale, lcv::depth(arg_dtype));
   });
 }
 
 lcv_status lcv_core_transpose(const lcv_mat *arg_src, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::transpose(lcv::mat(arg_src), arg_dst->m);
   });
 }
 
 lcv_status lcv_core_transpose_2(const lcv_mat *arg_src, lcv_array arg_order, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     auto value_order = lcv::in<std::vector<int>>(arg_order);
     cv::transpose(lcv::mat(arg_src), value_order, arg_dst->m);
   });
@@ -129,6 +150,7 @@ lcv_status lcv_core_transpose_2(const lcv_mat *arg_src, lcv_array arg_order, lcv
 
 lcv_status lcv_core_transposeND(const lcv_mat *arg_src, lcv_array arg_order, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     auto value_order = lcv::in<std::vector<int>>(arg_order);
     cv::transpose(lcv::mat(arg_src), value_order, arg_dst->m);
   });
@@ -136,6 +158,8 @@ lcv_status lcv_core_transposeND(const lcv_mat *arg_src, lcv_array arg_order, lcv
 
 lcv_status lcv_core_transform(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv_mat *arg_m) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
+    auto packed_m = lcv::packShortRows(arg_m);
     CV_Assert(lcv::mat(arg_m).rows <= CV_CN_MAX);
     cv::transform(lcv::mat(arg_src), arg_dst->m, lcv::mat(arg_m));
   });
@@ -143,6 +167,8 @@ lcv_status lcv_core_transform(const lcv_mat *arg_src, lcv_mat *arg_dst, const lc
 
 lcv_status lcv_core_perspectiveTransform(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv_mat *arg_m) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
+    auto packed_m = lcv::packShortRows(arg_m);
     CV_Assert(lcv::mat(arg_m).rows > 1 && lcv::mat(arg_m).rows <= CV_CN_MAX + 1);
     cv::perspectiveTransform(lcv::mat(arg_src), arg_dst->m, lcv::mat(arg_m));
   });
@@ -163,6 +189,7 @@ lcv_status lcv_core_setIdentity(lcv_mat *arg_mtx, lcv_core_Scalar arg_s) noexcep
 
 lcv_status lcv_core_determinant(const lcv_mat *arg_mtx, double *result) noexcept {
   return lcv::guard([&] {
+    auto packed_mtx = lcv::packShortRows(arg_mtx);
     auto returned = cv::determinant(lcv::mat(arg_mtx));
     auto out_result = returned;
     *result = out_result;
@@ -171,6 +198,7 @@ lcv_status lcv_core_determinant(const lcv_mat *arg_mtx, double *result) noexcept
 
 lcv_status lcv_core_trace(const lcv_mat *arg_mtx, lcv_core_Scalar *result) noexcept {
   return lcv::guard([&] {
+    auto packed_mtx = lcv::packShortRows(arg_mtx);
     auto returned = cv::trace(lcv::mat(arg_mtx));
     lcv::Results results;
     auto out_result = lcv::out<cv::Scalar>(results, returned);
@@ -181,6 +209,7 @@ lcv_status lcv_core_trace(const lcv_mat *arg_mtx, lcv_core_Scalar *result) noexc
 
 lcv_status lcv_core_invert(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_flags, double *result) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     CV_Assert(lcv::mat(arg_src).dims <= 2);
     auto returned = cv::invert(lcv::mat(arg_src), arg_dst->m, arg_flags);
     auto out_result = returned;
@@ -190,6 +219,8 @@ lcv_status lcv_core_invert(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg
 
 lcv_status lcv_core_solve(const lcv_mat *arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst, int32_t arg_flags, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_src1 = lcv::packShortRows(arg_src1);
+    auto packed_src2 = lcv::packShortRows(arg_src2);
     CV_Assert(!lcv::mat(arg_src2).empty() && lcv::mat(arg_src2).rows == lcv::mat(arg_src1).rows);
     CV_Assert(arg_flags != cv::DECOMP_EIG || lcv::mat(arg_src1).rows == lcv::mat(arg_src1).cols);
     auto returned = cv::solve(lcv::mat(arg_src1), lcv::mat(arg_src2), arg_dst->m, arg_flags);
@@ -200,18 +231,21 @@ lcv_status lcv_core_solve(const lcv_mat *arg_src1, const lcv_mat *arg_src2, lcv_
 
 lcv_status lcv_core_sort(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::sort(lcv::mat(arg_src), arg_dst->m, arg_flags);
   });
 }
 
 lcv_status lcv_core_sortIdx(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::sortIdx(lcv::mat(arg_src), arg_dst->m, arg_flags);
   });
 }
 
 lcv_status lcv_core_solveCubic(const lcv_mat *arg_coeffs, lcv_mat *arg_roots, int32_t *result) noexcept {
   return lcv::guard([&] {
+    auto packed_coeffs = lcv::packShortRows(arg_coeffs);
     auto returned = cv::solveCubic(lcv::mat(arg_coeffs), arg_roots->m);
     auto out_result = returned;
     *result = out_result;
@@ -220,6 +254,7 @@ lcv_status lcv_core_solveCubic(const lcv_mat *arg_coeffs, lcv_mat *arg_roots, in
 
 lcv_status lcv_core_solvePoly(const lcv_mat *arg_coeffs, lcv_mat *arg_roots, int32_t arg_maxIters, double *result) noexcept {
   return lcv::guard([&] {
+    auto packed_coeffs = lcv::packShortRows(arg_coeffs);
     auto returned = cv::solvePoly(lcv::mat(arg_coeffs), arg_roots->m, arg_maxIters);
     auto out_result = returned;
     *result = out_result;
@@ -228,6 +263,7 @@ lcv_status lcv_core_solvePoly(const lcv_mat *arg_coeffs, lcv_mat *arg_roots, int
 
 lcv_status lcv_core_eigen(const lcv_mat *arg_src, lcv_mat *arg_eigenvalues, lcv_mat *arg_eigenvectors, bool *result) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     CV_Assert(lcv::mat(arg_src).dims <= 2);
     auto returned = cv::eigen(lcv::mat(arg_src), arg_eigenvalues->m, arg_eigenvectors->m);
     auto out_result = returned;
@@ -237,6 +273,7 @@ lcv_status lcv_core_eigen(const lcv_mat *arg_src, lcv_mat *arg_eigenvalues, lcv_
 
 lcv_status lcv_core_eigenNonSymmetric(const lcv_mat *arg_src, lcv_mat *arg_eigenvalues, lcv_mat *arg_eigenvectors) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     CV_Assert(lcv::mat(arg_src).dims <= 2);
     cv::eigenNonSymmetric(lcv::mat(arg_src), arg_eigenvalues->m, arg_eigenvectors->m);
   });
@@ -244,48 +281,60 @@ lcv_status lcv_core_eigenNonSymmetric(const lcv_mat *arg_src, lcv_mat *arg_eigen
 
 lcv_status lcv_core_calcCovarMatrix(const lcv_mat *arg_samples, lcv_mat *arg_covar, lcv_mat *arg_mean, int32_t arg_flags, int32_t arg_ctype) noexcept {
   return lcv::guard([&] {
+    auto packed_samples = lcv::packShortRows(arg_samples);
     cv::calcCovarMatrix(lcv::mat(arg_samples), arg_covar->m, arg_mean->m, arg_flags, lcv::depth(arg_ctype));
   });
 }
 
 lcv_status lcv_core_PCACompute(const lcv_mat *arg_data, lcv_mat *arg_mean, lcv_mat *arg_eigenvectors, int32_t arg_maxComponents) noexcept {
   return lcv::guard([&] {
+    auto packed_data = lcv::packShortRows(arg_data);
     cv::PCACompute(lcv::mat(arg_data), arg_mean->m, arg_eigenvectors->m, arg_maxComponents);
   });
 }
 
 lcv_status lcv_core_PCACompute_2(const lcv_mat *arg_data, lcv_mat *arg_mean, lcv_mat *arg_eigenvectors, lcv_mat *arg_eigenvalues, int32_t arg_maxComponents) noexcept {
   return lcv::guard([&] {
+    auto packed_data = lcv::packShortRows(arg_data);
     cv::PCACompute(lcv::mat(arg_data), arg_mean->m, arg_eigenvectors->m, arg_eigenvalues->m, arg_maxComponents);
   });
 }
 
 lcv_status lcv_core_PCACompute_3(const lcv_mat *arg_data, lcv_mat *arg_mean, lcv_mat *arg_eigenvectors, double arg_retainedVariance) noexcept {
   return lcv::guard([&] {
+    auto packed_data = lcv::packShortRows(arg_data);
     cv::PCACompute(lcv::mat(arg_data), arg_mean->m, arg_eigenvectors->m, arg_retainedVariance);
   });
 }
 
 lcv_status lcv_core_PCACompute_4(const lcv_mat *arg_data, lcv_mat *arg_mean, lcv_mat *arg_eigenvectors, lcv_mat *arg_eigenvalues, double arg_retainedVariance) noexcept {
   return lcv::guard([&] {
+    auto packed_data = lcv::packShortRows(arg_data);
     cv::PCACompute(lcv::mat(arg_data), arg_mean->m, arg_eigenvectors->m, arg_eigenvalues->m, arg_retainedVariance);
   });
 }
 
 lcv_status lcv_core_PCAProject(const lcv_mat *arg_data, const lcv_mat *arg_mean, const lcv_mat *arg_eigenvectors, lcv_mat *arg_result) noexcept {
   return lcv::guard([&] {
+    auto packed_data = lcv::packShortRows(arg_data);
+    auto packed_mean = lcv::packShortRows(arg_mean);
+    auto packed_eigenvectors = lcv::packShortRows(arg_eigenvectors);
     cv::PCAProject(lcv::mat(arg_data), lcv::mat(arg_mean), lcv::mat(arg_eigenvectors), arg_result->m);
   });
 }
 
 lcv_status lcv_core_PCABackProject(const lcv_mat *arg_data, const lcv_mat *arg_mean, const lcv_mat *arg_eigenvectors, lcv_mat *arg_result) noexcept {
   return lcv::guard([&] {
+    auto packed_data = lcv::packShortRows(arg_data);
+    auto packed_mean = lcv::packShortRows(arg_mean);
+    auto packed_eigenvectors = lcv::packShortRows(arg_eigenvectors);
     cv::PCABackProject(lcv::mat(arg_data), lcv::mat(arg_mean), lcv::mat(arg_eigenvectors), arg_result->m);
   });
 }
 
 lcv_status lcv_core_SVDecomp(const lcv_mat *arg_src, lcv_mat *arg_w, lcv_mat *arg_u, lcv_mat *arg_vt, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     CV_Assert(!lcv::mat(arg_src).empty() || !(arg_flags & cv::SVD::FULL_UV));
     cv::SVDecomp(lcv::mat(arg_src), arg_w->m, arg_u->m, arg_vt->m, arg_flags);
   });
@@ -293,12 +342,19 @@ lcv_status lcv_core_SVDecomp(const lcv_mat *arg_src, lcv_mat *arg_w, lcv_mat *ar
 
 lcv_status lcv_core_SVBackSubst(const lcv_mat *arg_w, const lcv_mat *arg_u, const lcv_mat *arg_vt, const lcv_mat *arg_rhs, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
+    auto packed_w = lcv::packShortRows(arg_w);
+    auto packed_u = lcv::packShortRows(arg_u);
+    auto packed_vt = lcv::packShortRows(arg_vt);
+    auto packed_rhs = lcv::packShortRows(arg_rhs);
     cv::SVBackSubst(lcv::mat(arg_w), lcv::mat(arg_u), lcv::mat(arg_vt), lcv::mat(arg_rhs), arg_dst->m);
   });
 }
 
 lcv_status lcv_core_Mahalanobis(const lcv_mat *arg_v1, const lcv_mat *arg_v2, const lcv_mat *arg_icovar, double *result) noexcept {
   return lcv::guard([&] {
+    auto packed_v1 = lcv::packShortRows(arg_v1);
+    auto packed_v2 = lcv::packShortRows(arg_v2);
+    auto packed_icovar = lcv::packShortRows(arg_icovar);
     auto returned = cv::Mahalanobis(lcv::mat(arg_v1), lcv::mat(arg_v2), lcv::mat(arg_icovar));
     auto out_result = returned;
     *result = out_result;
@@ -307,18 +363,21 @@ lcv_status lcv_core_Mahalanobis(const lcv_mat *arg_v1, const lcv_mat *arg_v2, co
 
 lcv_status lcv_core_dft(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_flags, int32_t arg_nonzeroRows) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::dft(lcv::mat(arg_src), arg_dst->m, arg_flags, arg_nonzeroRows);
   });
 }
 
 lcv_status lcv_core_idft(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_flags, int32_t arg_nonzeroRows) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     cv::idft(lcv::mat(arg_src), arg_dst->m, arg_flags, arg_nonzeroRows);
   });
 }
 
 lcv_status lcv_core_dct(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     CV_Assert(lcv::mat(arg_src).dims <= 2);
     cv::dct(lcv::mat(arg_src), arg_dst->m, arg_flags);
   });
@@ -326,6 +385,7 @@ lcv_status lcv_core_dct(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_fl
 
 lcv_status lcv_core_idct(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
+    auto packed_src = lcv::packShortRows(arg_src);
     CV_Assert(lcv::mat(arg_src).dims <= 2);
     cv::idct(lcv::mat(arg_src), arg_dst->m, arg_flags);
   });
@@ -333,12 +393,16 @@ lcv_status lcv_core_idct(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_f
 
 lcv_status lcv_core_mulSpectrums(const lcv_mat *arg_a, const lcv_mat *arg_b, lcv_mat *arg_c, int32_t arg_flags, bool arg_conjB) noexcept {
   return lcv::guard([&] {
+    auto packed_a = lcv::packShortRows(arg_a);
+    auto packed_b = lcv::packShortRows(arg_b);
     cv::mulSpectrums(lcv::mat(arg_a), lcv::mat(arg_b), arg_c->m, arg_flags, arg_conjB);
   });
 }
 
 lcv_status lcv_core_divSpectrums(const lcv_mat *arg_a, const lcv_mat *arg_b, lcv_mat *arg_c, int32_t arg_flags, bool arg_conjB) noexcept {
   return lcv::guard([&] {
+    auto packed_a = lcv::packShortRows(arg_a);
+    auto packed_b = lcv::packShortRows(arg_b);
     cv::divSpectrums(lcv::mat(arg_a), lcv::mat(arg_b), arg_c->m, arg_flags, arg_conjB);
   });
 }
@@ -368,6 +432,8 @@ lcv_status lcv_core_randu(lcv_mat *arg_dst, lcv_core_Scalar arg_low, lcv_core_Sc
 
 lcv_status lcv_core_randu_2(lcv_mat *arg_dst, const lcv_mat *arg_low, const lcv_mat *arg_high) noexcept {
   return lcv::guard([&] {
+    auto packed_low = lcv::packShortRows(arg_low);
+    auto packed_high = lcv::packShortRows(arg_high);
     CV_Assert(lcv::rangeFits(lcv::mat(arg_dst), arg_low, arg_high));
     cv::randu(arg_dst->m, lcv::mat(arg_low), lcv::mat(arg_high));
   });
@@ -383,6 +449,8 @@ lcv_status lcv_core_randn(lcv_mat *arg_dst, lcv_core_Scalar arg_mean, lcv_core_S
 
 lcv_status lcv_core_randn_2(lcv_mat *arg_dst, const lcv_mat *arg_mean, const lcv_mat *arg_stddev) noexcept {
   return lcv::guard([&] {
+    auto packed_mean = lcv::packShortRows(arg_mean);
+    auto packed_stddev = lcv::packShortRows(arg_stddev);
     cv::randn(arg_dst->m, lcv::mat(arg_mean), lcv::mat(arg_stddev));
   });
 }
@@ -396,6 +464,7 @@ lcv_status lcv_core_randShuffle(lcv_mat *arg_dst, double arg_iterFactor) noexcep
 
 lcv_status lcv_core_kmeans(const lcv_mat *arg_data, int32_t arg_K, lcv_mat *arg_bestLabels, lcv_core_TermCriteria arg_criteria, int32_t arg_attempts, int32_t arg_flags, lcv_mat *arg_centers, double *result) noexcept {
   return lcv::guard([&] {
+    auto packed_data = lcv::packShortRows(arg_data);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     auto returned = cv::kmeans(lcv::mat(arg_data), arg_K, arg_bestLabels->m, value_criteria, arg_attempts, arg_flags, arg_centers->m);
     auto out_result = returned;

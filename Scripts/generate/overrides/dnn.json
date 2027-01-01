@@ -26,8 +26,12 @@
     "cv.dnn.Net.getFLOPS": {"netInputTypes": "vector_MatType"},
     "cv.dnn.Net.getMemoryConsumption": {"netInputTypes": "vector_MatType"}
   },
-  "// mat_layouts": "imagesFromBlob builds channel planes with a packed row stride.",
+  "// mat_layouts": "imagesFromBlob builds channel planes with a packed row stride. Image-to-blob conversion selects a depth-dependent fast path for packed inputs, so preserve the original strides.",
   "mat_layouts": {
+    "cv.dnn.blobFromImage": {"image": "preserve"},
+    "cv.dnn.blobFromImages": {"images": "preserve"},
+    "cv.dnn.blobFromImageWithParams": {"image": "preserve"},
+    "cv.dnn.blobFromImagesWithParams": {"images": "preserve"},
     "cv.dnn.imagesFromBlob": {"blob_": "contiguous"}
   },
   "mat_inputs": {
