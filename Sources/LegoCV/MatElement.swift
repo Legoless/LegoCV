@@ -57,28 +57,39 @@ extension Mat {
   }
 }
 
-/// A Swift type that matches one of OpenCV's element types. LegoCV conforms every type that can
-/// be used; don't add conformances.
+/// A channel type supported by ``Mat``. Only LegoCV can supply the mapping for a type.
 public protocol MatElement: BitwiseCopyable, Sendable {
-  static var depth: Mat.Depth { get }
+  /// The OpenCV type that can safely be read as `Self`.
+  static var matElementType: MatElementType<Self> { get }
 }
 
-extension UInt8: MatElement { public static var depth: Mat.Depth { .uint8 } }
-extension Int8: MatElement { public static var depth: Mat.Depth { .int8 } }
-extension UInt16: MatElement { public static var depth: Mat.Depth { .uint16 } }
-extension Int16: MatElement { public static var depth: Mat.Depth { .int16 } }
-extension UInt32: MatElement { public static var depth: Mat.Depth { .uint32 } }
-extension Int32: MatElement { public static var depth: Mat.Depth { .int32 } }
-extension UInt64: MatElement { public static var depth: Mat.Depth { .uint64 } }
-extension Int64: MatElement { public static var depth: Mat.Depth { .int64 } }
-extension BFloat16: MatElement { public static var depth: Mat.Depth { .bfloat16 } }
-extension Float: MatElement { public static var depth: Mat.Depth { .float32 } }
-extension Double: MatElement { public static var depth: Mat.Depth { .float64 } }
-extension Bool: MatElement { public static var depth: Mat.Depth { .bool } }
+/// A mapping between a Swift type and an OpenCV depth. The initializer is private to this file
+/// and the type parameter prevents a client from using another type's mapping.
+public struct MatElementType<Element: MatElement>: Sendable {
+  fileprivate let depth: Mat.Depth
+}
+
+extension MatElement {
+  /// The OpenCV depth of this channel type.
+  public static var depth: Mat.Depth { matElementType.depth }
+}
+
+extension UInt8: MatElement { public static var matElementType: MatElementType<Self> { .init(depth: .uint8) } }
+extension Int8: MatElement { public static var matElementType: MatElementType<Self> { .init(depth: .int8) } }
+extension UInt16: MatElement { public static var matElementType: MatElementType<Self> { .init(depth: .uint16) } }
+extension Int16: MatElement { public static var matElementType: MatElementType<Self> { .init(depth: .int16) } }
+extension UInt32: MatElement { public static var matElementType: MatElementType<Self> { .init(depth: .uint32) } }
+extension Int32: MatElement { public static var matElementType: MatElementType<Self> { .init(depth: .int32) } }
+extension UInt64: MatElement { public static var matElementType: MatElementType<Self> { .init(depth: .uint64) } }
+extension Int64: MatElement { public static var matElementType: MatElementType<Self> { .init(depth: .int64) } }
+extension BFloat16: MatElement { public static var matElementType: MatElementType<Self> { .init(depth: .bfloat16) } }
+extension Float: MatElement { public static var matElementType: MatElementType<Self> { .init(depth: .float32) } }
+extension Double: MatElement { public static var matElementType: MatElementType<Self> { .init(depth: .float64) } }
+extension Bool: MatElement { public static var matElementType: MatElementType<Self> { .init(depth: .bool) } }
 
 // Swift has no Float16 on Intel Macs.
 #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
-extension Float16: MatElement { public static var depth: Mat.Depth { .float16 } }
+extension Float16: MatElement { public static var matElementType: MatElementType<Self> { .init(depth: .float16) } }
 #endif
 
 /// A 16-bit float with the range of `Float` and 8 bits of precision, like `cv::bfloat`.

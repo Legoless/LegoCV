@@ -46,12 +46,12 @@ extension Mat {
     _ indices: [Int], as type: E.Type = E.self, _ body: (Span<E>) throws -> R
   ) throws -> R {
     defer { withExtendedLifetime(storage) {} }
-    let row = try unsafe elements(inRow: indices, of: type)
+    let bytes = try unsafe rowBytes(at: indices, as: type)
     if E.self == Bool.self {
-      let values = unsafe UnsafeRawBufferPointer(row).map { $0 != 0 } as! [E]
+      let values = unsafe bytes.map { $0 != 0 } as! [E]
       return try values.withUnsafeBufferPointer { buffer in try unsafe body(buffer.span) }
     }
-    return try unsafe body(UnsafeBufferPointer(row).span)
+    return try unsafe body(UnsafeRawBufferPointer(bytes).assumingMemoryBound(to: E.self).span)
   }
 
   /// Calls `body` with a row of an image that it can change.
@@ -67,9 +67,9 @@ extension Mat {
   ) throws -> R {
     try makeExclusive()
     defer { withExtendedLifetime(storage) {} }
-    let row = try unsafe elements(inRow: indices, of: type)
-    if E.self == Bool.self { unsafe makeValidBools(UnsafeMutableRawBufferPointer(row)) }
-    var span = unsafe row.mutableSpan
+    let bytes = try unsafe rowBytes(at: indices, as: type)
+    if E.self == Bool.self { unsafe makeValidBools(bytes) }
+    var span = unsafe bytes.assumingMemoryBound(to: E.self).mutableSpan
     return try body(&span)
   }
 
@@ -130,17 +130,18 @@ extension Mat {
 
   // MARK: Helpers
 
+  /// Keep the row untyped until any nonzero byte has been normalized for Swift Bool.
   /// The caller keeps `storage` alive while it uses the result.
   @unsafe
-  private func elements<E: MatElement>(
-    inRow indices: [Int], of type: E.Type
-  ) throws(CVError) -> UnsafeMutableBufferPointer<E> {
+  private func rowBytes<E: MatElement>(
+    at indices: [Int], as type: E.Type
+  ) throws(CVError) -> UnsafeMutableRawBufferPointer {
     var address: UnsafeMutableRawPointer?
     var count = 0
     try unsafe check(
       lcv_mat_row(
         storage.handle, indices, indices.count, E.depth.cValue, MemoryLayout<E>.stride, &address, &count))
-    return unsafe UnsafeMutableBufferPointer(start: address?.assumingMemoryBound(to: E.self), count: count)
+    return unsafe UnsafeMutableRawBufferPointer(start: address, count: count * MemoryLayout<E>.stride)
   }
 }
 
