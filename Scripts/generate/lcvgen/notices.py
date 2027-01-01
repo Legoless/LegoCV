@@ -5,6 +5,8 @@ from collections import defaultdict
 
 
 def _notice(text):
+    # Keep the copyright holder and year. Do not copy upstream contact addresses.
+    text = re.sub(r"[ \t]+<[\w.+-]+@[\w.-]+\.\w+>", "", text)
     if text.startswith("/*M"):
         return text.partition("M*/")[0].rstrip() + "M*/"
     return "\n".join(line.rstrip() for line in text.split("\n\n", 1)[0].splitlines()
@@ -32,7 +34,7 @@ class Notices:
     def preamble(self, module):
         paths = [p for p in self.headers if module is None or self.modules[p] == module]
         lines = [f"// Declarations and documentation adapted for LegoCV from OpenCV {self.version}.",
-                 "// See Scripts/generate/OpenCV-NOTICES.txt for the license and complete original notices."]
+                 "// See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices."]
         lines.extend("// " + path for path in paths)
         notices = sorted({line.strip() for p in paths for line in self.headers[p].splitlines()
                           if re.match(r"//\s*Copyright\b", line, re.I)})

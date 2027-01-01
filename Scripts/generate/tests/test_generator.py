@@ -2,6 +2,7 @@
 
 from collections import Counter
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -53,6 +54,17 @@ class GeneratorTests(unittest.TestCase):
         self.assertTrue(all(i.state == "excluded" and "highgui" in i.reason for i in viz))
         self.assertTrue(any(i.name == "cv.Octree" and i.state == "available" for i in items))
         self.assertNotIn("viz3d.hpp", cpp.bridge(self.all, "ptcloud"))
+
+    def test_no_local_paths_or_personal_contact_details_in_all_module_output(self):
+        for path, data in generate.generate(self.all, self.pin, self.src).items():
+            self.assertNotIn(str(source.ROOT), data, path)
+            self.assertIsNone(re.search(r"[\w.+-]+@[\w.-]+\.\w+", data), path)
+
+    def test_compilation_checks_the_pinned_release(self):
+        major, minor, revision = self.pin.version.split(".")
+        header = cpp.bridge(self.api, "core")
+        for field, value in (("MAJOR", major), ("MINOR", minor), ("REVISION", revision)):
+            self.assertIn(f"CV_VERSION_{field} == {value}", header)
 
     def test_header_constants_and_approved_defaults(self):
         self.assertEqual(self.api.enums["cv.ColorConversionCodes"].by_constant["COLOR_BGR2GRAY"], "bgr2gray")

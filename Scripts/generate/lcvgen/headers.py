@@ -104,8 +104,10 @@ class Headers:
             for key, value in re.findall(r"^#define[ \t]+(CV_\w+)[ \t]+(-?\d+)\b", text, re.M):
                 self.macros[key] = int(value)
         major, minor, patch = pin.version.split(".")[:3]
+        revision = int(re.match(r"\d+", patch).group())
+        self.version = int(major), int(minor), revision
         definitions = dict(_DEFINITIONS, CV_VERSION_MAJOR=int(major), CV_VERSION_MINOR=int(minor),
-                           CV_VERSION_PATCH=int(re.match(r"\d+", patch).group()),
+                           CV_VERSION_PATCH=revision, CV_VERSION_REVISION=revision,
                            OPENCV_ABI_COMPATIBILITY=int(major) * 100)
         definitions.update({k: v for k, v in self.macros.items() if k.startswith("CV_LOG_LEVEL_")})
         definitions.update({f"HAVE_{m.upper()}": 1 for m in modules})

@@ -145,6 +145,11 @@ def bridge(model, module):
                 require(field.type)
     lines += [f'#include "lcv_{name}.hpp"' for name in sorted(used - {module})]
     lines += [""] + [f"#include <{h}>" for h in _includes(model, module)] + [""]
+    if module == "core":
+        major, minor, revision = model.headers.version
+        lines += [f"static_assert(CV_VERSION_MAJOR == {major} && CV_VERSION_MINOR == {minor} && "
+                  f"CV_VERSION_REVISION == {revision},",
+                  '              "Rebuild OpenCV and regenerate LegoCV from the same pin");', ""]
     classes = [c for c in model.classes.values() if c.source.module == module]
     for cls in classes:
         if cls.base:

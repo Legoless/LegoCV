@@ -69,6 +69,16 @@ import Testing
     #expect(throws: CVError.self) { try CV.convertMaps(x, y, dstmap1type: MatType(.int16, channels: 0)) }
   }
 
+  @Test func vectorAndScalarDestinationsTakeTheResultShape() throws {
+    let x = try Mat(rows: 2, cols: 2, elements: [Float(0), 0.5, 1.25, 2])
+    let y = try Mat(rows: 2, cols: 2, elements: [Float(0), 1, 2.5, 3])
+    var vector = try Mat(shape: [4], depth: .int16, channels: 2)
+    var scalar = try Mat(shape: [], depth: .float64)
+    try CV.convertMaps(x, y, dstmap1type: MatType(.int16, channels: 2), into: &vector, dstmap2: &scalar)
+    try expect(vector, matches: "Generated/map1")
+    try expect(scalar, matches: "Generated/map2")
+  }
+
   @Test func histogramsAndScalarResults() throws {
     let input = try fixture("Generated/input")
     let binary = try CV.threshold(input, thresh: 45, maxval: 255, type: .binary)

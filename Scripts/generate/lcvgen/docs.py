@@ -11,6 +11,8 @@ def _lines(doc):
     """The comment without its leading asterisks."""
     lines = []
     for line in doc.expandtabs(4).splitlines():
+        if re.match(r"^\s*\*?\s*Authors?:", line, re.I):
+            continue
         lines.append(re.sub(r"^\s*\*(?!\*)\s?", "", line).rstrip())
     return lines
 
