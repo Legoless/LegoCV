@@ -153,11 +153,11 @@ extension Mat {
   public func orb(maxFeatures: Int = 500) throws(CVError) -> (keyPoints: [KeyPoint], descriptors: Mat) {
     let maxFeatures = try Int32(checking: maxFeatures)
     var points: UnsafeMutablePointer<lcv_keypoint>?
+    defer { unsafe lcv_free(points) }
     var count = 0
     let descriptors = try withHandle { image throws(CVError) in
       try Mat.output { dst throws(CVError) in try check(unsafe lcv_orb(image, maxFeatures, &points, &count, dst)) }
     }
-    defer { unsafe lcv_free(points) }
     return (unsafe UnsafeBufferPointer(start: points, count: count).map(KeyPoint.init), descriptors)
   }
 }
