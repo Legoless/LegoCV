@@ -191,6 +191,69 @@ import Testing
     try expect(fresh.nidx, matches: "Generated/fresh/indices")
   }
 
+  /// A network keeps its parameters. Later writes to the matrix in Swift must not reach it.
+  @Test func networkParametersAreCopied() throws {
+    let network = try CV.dnn.readNetFromONNX(fixture("Generated/network").elements())
+    let input = try Mat(rows: 1, cols: 3, elements: [Float(1), 2, 3])
+    for set in [{ try network.setParam(0, numParam: 0, blob: $0) }, { try network.setParam("gemm", numParam: 0, blob: $0) }]
+      as [(Mat) throws -> Void] {
+      var weights = try Mat(rows: 3, cols: 2, elements: [Float(1), 0, 0, 1, 1, 1])
+      try set(weights)
+      try weights.withUnsafeMutableBytes { bytes, _ in _ = unsafe bytes.initializeMemory(as: UInt8.self, repeating: 0) }
+      try network.setInput(input)
+      #expect(try network.forward().elements() == [14, 25] as [Float])
+    }
+  }
+
+  /// Objects that keep the matrices of a struct. Later writes in Swift must not reach them.
+  @Test func objectsKeepTheirOwnCopyOfAStruct() throws {
+    func erase(_ matrix: inout Mat) throws {
+      try matrix.withUnsafeMutableBytes { bytes, _ in _ = unsafe bytes.initializeMemory(as: UInt8.self, repeating: 0) }
+    }
+    let original = try CV.aruco.getPredefinedDictionary(.dict4x4_50)
+    let expected = try original.bytesList.elements(as: UInt8.self)
+    let detector = try CV.aruco.ArucoDetector()
+    let size = Size(width: 3, height: 4)
+    let corners = try Mat(rows: 4, cols: 1, channels: 3, elements: [Float(0), 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0])
+    let ids = try Mat(rows: 1, cols: 1, elements: [Int32(0)])
+    let makers: [(CV.aruco.Dictionary) throws -> CV.aruco.Dictionary] = [
+      { try CV.aruco.ArucoDetector(dictionary: $0).getDictionary() },
+      { try CV.aruco.ArucoDetector(dictionaries: [$0]).getDictionaries()[0] },
+      { try CV.aruco.Board(objPoints: [corners], dictionary: $0, ids: ids).getDictionary() },
+      { try CV.aruco.GridBoard(size: size, markerLength: 1, markerSeparation: 0.5, dictionary: $0).getDictionary() },
+      { try CV.aruco.CharucoBoard(size: size, squareLength: 1, markerLength: 0.5, dictionary: $0).getDictionary() },
+    ]
+    for make in makers { #expect(try make(original).bytesList.elements() == expected) }
+
+    var dictionary = original
+    dictionary.bytesList = try original.bytesList.copy()
+    try detector.setDictionary(dictionary)
+    try erase(&dictionary.bytesList)
+    #expect(try detector.getDictionary().bytesList.elements() == expected)
+    dictionary.bytesList = try original.bytesList.copy()
+    try detector.setDictionaries([dictionary])
+    try erase(&dictionary.bytesList)
+    #expect(try detector.getDictionaries()[0].bytesList.elements() == expected)
+
+    let board = try CV.aruco.CharucoBoard(size: size, squareLength: 1, markerLength: 0.5, dictionary: original)
+    let charuco = try CV.aruco.CharucoDetector(board: board)
+    var parameters = try CV.aruco.CharucoParameters()
+    parameters.cameraMatrix = try Mat(rows: 1, cols: 3, elements: [1.0, 2, 3])
+    try charuco.setCharucoParameters(parameters)
+    try erase(&parameters.cameraMatrix)
+    #expect(try charuco.getCharucoParameters().cameraMatrix.elements() == [1.0, 2, 3])
+
+    let checker = try CV.mcc.CChecker.create()
+    for (set, get) in [(checker.setChartsRGB, { try checker.getChartsRGB(getStats: true) }),
+                       (checker.setChartsYCbCr, { try checker.getChartsYCbCr() })]
+      as [((Mat) throws -> Void, () throws -> Mat)] {
+      var charts = try Mat(rows: 1, cols: 3, elements: [1.0, 2, 3])
+      try set(charts)
+      try erase(&charts)
+      #expect(try get().elements() == [1.0, 2, 3])
+    }
+  }
+
   /// OpenCV creates these results and then returns without filling them.
   @Test func partlyWrittenResultsAreZero() throws {
     for _ in 0..<8 {

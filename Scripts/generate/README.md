@@ -81,6 +81,10 @@ When using an OpenCV archive built with AddressSanitizer, enable the same libc++
 annotations for the bridge. On Apple Swift 6.4.4, add `-Xcc -U__SANITIZER_DISABLE_CONTAINER_OVERFLOW__`
 to `swift test --sanitize address` if the native library uses those annotations.
 
+`tests/test_plain.py` reads OpenCV's headers a second time with the small reader in `tests/plain.py`, which
+shares no code with the generator, and compares them with the generated files: the order, direction and number
+type of arguments, defaults, struct fields and what happens to matrices that an object keeps.
+
 The all-module test regenerates and builds an isolated, temporary package under `local/`.
 To inspect a smaller set without replacing the committed bindings, use the following
 command. The generator brings in the distance enum that imgproc needs from geometry.
@@ -122,6 +126,13 @@ mask or behind a transparent border, or that adds to what is there. Two tables l
 A name can include the argument names to pick one overload. A test lists the other functions with a
 mask, border or accumulate flag, whose implementation writes every element. Outputs that OpenCV leaves
 untouched as a whole when it finds nothing need no entry. They are empty then.
+
+## Calls that would end the process
+
+OpenCV reads some indices, lists and empty objects without checking them. `checks` lists C++ conditions that
+OpenCV assumes, and a false one throws an error before the call. A check keyed by the full argument list takes
+precedence over the function-wide checks. `arg_name` is the C argument, `value_name` a converted list or struct
+and `instance->object` the object.
 
 ## Updating OpenCV
 
