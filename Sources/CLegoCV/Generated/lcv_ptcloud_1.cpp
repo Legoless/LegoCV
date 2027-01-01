@@ -175,9 +175,7 @@ lcv_status lcv_ptcloud_registerDepth(const lcv_mat *arg_unregisteredCameraMatrix
 lcv_status lcv_ptcloud_depthTo3dSparse(const lcv_mat *arg_depth, const lcv_mat *arg_in_K, const lcv_mat *arg_in_points, lcv_mat *arg_points3d) noexcept {
   return lcv::guard([&] {
     CV_Assert(lcv::mat(arg_in_K).size() == cv::Size(3, 3) && lcv::mat(arg_depth).channels() == 1);
-    CV_Assert(lcv::mat(arg_in_points).channels() == 2 && !lcv::mat(arg_in_points).empty());
-    CV_Assert(cv::checkRange(lcv::mat(arg_in_points).reshape(1, (int)lcv::mat(arg_in_points).total()).col(0), true, nullptr, 0, lcv::mat(arg_depth).cols));
-    CV_Assert(cv::checkRange(lcv::mat(arg_in_points).reshape(1, (int)lcv::mat(arg_in_points).total()).col(1), true, nullptr, 0, lcv::mat(arg_depth).rows));
+    CV_Assert(lcv::sparseCoordinatesFit(lcv::mat(arg_in_points), lcv::mat(arg_depth)));
     cv::depthTo3dSparse(lcv::mat(arg_depth), lcv::mat(arg_in_K), lcv::mat(arg_in_points), arg_points3d->m);
   });
 }

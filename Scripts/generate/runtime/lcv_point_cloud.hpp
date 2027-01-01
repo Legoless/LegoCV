@@ -1,4 +1,4 @@
-// OpenCV 5.1's OBJ and PLY writers only log some failures, including failed opens.
+// Preconditions and file handling for the point cloud module.
 #ifndef LCV_POINT_CLOUD_HPP
 #define LCV_POINT_CLOUD_HPP
 
@@ -8,6 +8,17 @@
 #include <filesystem>
 
 namespace lcv {
+
+/// OpenCV converts the coordinates to Float before indexing the depth image.
+/// A Mat iterator follows the row stride, including for a view into a wider matrix.
+inline bool sparseCoordinatesFit(const cv::Mat &points, const cv::Mat &depth) {
+  if (points.empty() || points.dims != 2 || points.channels() != 2) return false;
+  const cv::Mat_<cv::Vec2f> pixels = points;
+  for (const auto &pixel : pixels) {
+    if (!(pixel[0] >= 0 && pixel[0] < depth.cols && pixel[1] >= 0 && pixel[1] < depth.rows)) return false;
+  }
+  return true;
+}
 
 inline bool pointAttributesFit(const cv::Mat &vertices, const cv::Mat &normals, const cv::Mat &colors,
                                const cv::Mat &texture = {}) {

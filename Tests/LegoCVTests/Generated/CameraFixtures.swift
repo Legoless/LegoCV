@@ -1,6 +1,15 @@
 import LegoCV
 import Testing
 
+/// A view with the input's pixels and an extra element between successive rows.
+func paddedCameraRows(_ source: Mat) throws -> Mat {
+  let wider = try CV.copyMakeBorder(source, top: 0, bottom: 0, left: 0, right: 1,
+                                    borderType: .constant, value: Scalar(-1))
+  let view = try wider.region(rows: 0..<source.rows, cols: 0..<source.cols)
+  try #require(view.bytesPerRow > source.bytesPerRow)
+  return view
+}
+
 /// The C++ program stacks equal-shaped matrices along an extra leading dimension.
 func expectViews(
   _ matrices: [Mat], matches name: String, _ tolerance: Double,

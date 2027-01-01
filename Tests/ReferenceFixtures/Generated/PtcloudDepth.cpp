@@ -38,6 +38,8 @@ static void depthMaps(const CameraFixtures &out) {
   cv::depthTo3dSparse(depth, k, pixels, sparse);
   out.write("samples", pixels);
   out.write("sparse", sparse);
+  cv::depthTo3dSparse(depth, k, pixels.reshape(2, 2), sparse);
+  out.write("sparseGrid", sparse);
   cv::warpFrame(scaled, image, mask, motion, k, warpedDepth, warpedImage, warpedMask);
   out.write("warpedDepth", warpedDepth);
   out.write("warpedImage", warpedImage);

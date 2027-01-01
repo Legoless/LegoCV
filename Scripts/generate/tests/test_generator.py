@@ -217,7 +217,7 @@ class GeneratorTests(unittest.TestCase):
             ("ptcloud", "cv.Octree.KNNSearch", "arg_K > 0"),
             ("ptcloud", "cv.Octree.isPointInBound", "!lcv::ref<cv::Octree>(instance).empty()"),
             ("ptcloud", "cv.OdometryFrame.getPyramidAt", "arg_pyrType >= 0"),
-            ("ptcloud", "cv.depthTo3dSparse", "cv::checkRange("),
+            ("ptcloud", "cv.depthTo3dSparse", "lcv::sparseCoordinatesFit("),
             ("ptcloud", "cv.depthTo3d", "lcv::matOrEmpty(arg_mask).size()"),
             ("ptcloud", "cv.RgbdNormals.apply", "getRows()"),
             ("ptcloud", "cv.findPlanes", "arg_block_size > 0"),
