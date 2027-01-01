@@ -28,6 +28,7 @@ class Argument:
     default: str       # C++ expression, "" when there is none
     mode: str          # "I", "O" or "IO"
     operand: bool = False   # "/AOS": an array or a scalar in the arithmetic functions
+    writable: bool = False  # a non-const reference, which can be an output that OpenCV did not mark
 
 
 @dataclass
@@ -98,6 +99,12 @@ def _complete(parser_class):
     It does the same with the two getters of CharucoBoard that are marked CV_PROP."""
 
     class Parser(parser_class):
+        def parse_arg(self, arg_str, argno):
+            type_, name, modifiers, argno = super().parse_arg(arg_str, argno)
+            if "/Ref" in modifiers and not re.match(r"\s*(?:CV_\w+\s+)*const\b|\s*InputArray", arg_str):
+                modifiers.append("/Writable")
+            return type_, name, modifiers, argno
+
         def parse_func_decl(self, decl_str, mat="Mat", docstring=""):
             declared, _, default = decl_str.partition("=")
             if "CV_PROP" not in declared:
@@ -173,7 +180,8 @@ class Headers:
             arguments = []
             for type_, argument, default, modifiers in declaration[3]:
                 mode = "IO" if "/IO" in modifiers else "O" if "/O" in modifiers else "I"
-                arguments.append(Argument(type_, argument, default, mode, "/AOS" in modifiers))
+                arguments.append(Argument(type_, argument, default, mode, "/AOS" in modifiers,
+                                          "/Writable" in modifiers))
             self.functions.append(Function(
                 module, header, name, alias, declaration[1] or "", arguments, doc,
                 "/S" in flags, "/C" in flags, "/V" in flags,

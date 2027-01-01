@@ -181,6 +181,23 @@ class GeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "DescriptorMatcher.add.*descriptors"):
             model.Model(self.parsed, overrides, self.pin.modules)
 
+    def test_an_unreviewed_reference_stops_generation(self):
+        for table, name, argument in (("modes", "cv.AffineFeature.getViewParams", "tilts"),
+                                      ("inputs", "cv.mcc.CCheckerDetector.draw", "checkers")):
+            overrides = model.Overrides(HERE / "overrides")
+            del getattr(overrides, table)[name]
+            with self.subTest(name), self.assertRaisesRegex(SystemExit, f"{name} takes {argument} as a non-const"):
+                model.Model(self.parsed, overrides, self.pin.modules)
+
+    def test_non_const_references_are_found_by_their_spelling(self):
+        writable = {(f.name, a.name) for f in self.parsed.functions for a in f.arguments if a.writable}
+        self.assertIn(("cv.detail.overlapRoi", "roi"), writable)
+        calls = {c.source.name: c for c in self.all.calls["stitching"]}
+        for name, results in (("mapForward", ["u", "v"]), ("mapBackward", ["x", "y"])):
+            self.assertEqual([p.name for p in calls["cv.detail.SphericalProjector." + name].outputs], results)
+        for name in ("cv.GaussianBlur", "cv.drawMatches"):
+            self.assertFalse([a for f, a in writable if f == name])
+
     def test_ownership_decisions_match_the_exact_input_lists(self):
         decisions = {}
         for calls in self.all.calls.values():

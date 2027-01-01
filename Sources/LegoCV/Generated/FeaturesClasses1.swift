@@ -244,13 +244,14 @@ internal import CLegoCV
   }
 
   /// C++: `cv::AffineFeature::getViewParams`
-  public func getViewParams(_ tilts: [Float], rolls: [Float]) throws(CVError) {
+  public func getViewParams() throws(CVError) -> (tilts: [Float], rolls: [Float]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_tilts = try unsafe _arena.lower(tilts)
-    let _arg_rolls = try unsafe _arena.lower(rolls)
-    try unsafe check(lcv_features_AffineFeature_getViewParams(_instance, _arg_tilts, _arg_rolls))
+    var _arg_tilts = unsafe lcv_array()
+    var _arg_rolls = unsafe lcv_array()
+    try unsafe check(lcv_features_AffineFeature_getViewParams(_instance, &_arg_tilts, &_arg_rolls))
+    return (tilts: try unsafe [Float].lift(_arg_tilts), rolls: try unsafe [Float].lift(_arg_rolls))
   }
 }
 

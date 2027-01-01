@@ -178,11 +178,17 @@ lcv_status lcv_features_AffineFeature_setViewParams(lcv_core_Algorithm *instance
   });
 }
 
-lcv_status lcv_features_AffineFeature_getViewParams(lcv_core_Algorithm *instance, lcv_array arg_tilts, lcv_array arg_rolls) noexcept {
+lcv_status lcv_features_AffineFeature_getViewParams(lcv_core_Algorithm *instance, lcv_array *arg_tilts, lcv_array *arg_rolls) noexcept {
   return lcv::guard([&] {
-    auto value_tilts = lcv::in<std::vector<float>>(arg_tilts);
-    auto value_rolls = lcv::in<std::vector<float>>(arg_rolls);
+    std::vector<float> value_tilts{};
+    std::vector<float> value_rolls{};
     lcv::ref<cv::AffineFeature>(instance).getViewParams(value_tilts, value_rolls);
+    lcv::Results results;
+    auto out_arg_tilts = lcv::out<std::vector<float>>(results, value_tilts);
+    auto out_arg_rolls = lcv::out<std::vector<float>>(results, value_rolls);
+    results.commit();
+    *arg_tilts = out_arg_tilts;
+    *arg_rolls = out_arg_rolls;
   });
 }
 

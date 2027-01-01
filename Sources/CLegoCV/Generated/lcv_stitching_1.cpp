@@ -59,9 +59,21 @@ void lcv_stitching_PyRotationWarper_free(lcv_stitching_PyRotationWarper *instanc
 void lcv_stitching_WarperCreator_free(lcv_stitching_WarperCreator *instance) noexcept { delete instance; }
 void lcv_stitching_Stitcher_free(lcv_stitching_Stitcher *instance) noexcept { delete instance; }
 
-lcv_status lcv_stitching_detail_focalsFromHomography(const lcv_mat *arg_H, double arg_f0, double arg_f1, bool arg_f0_ok, bool arg_f1_ok) noexcept {
+lcv_status lcv_stitching_detail_focalsFromHomography(const lcv_mat *arg_H, double *arg_f0, double *arg_f1, bool *arg_f0_ok, bool *arg_f1_ok) noexcept {
   return lcv::guard([&] {
-    cv::detail::focalsFromHomography(lcv::mat(arg_H), arg_f0, arg_f1, arg_f0_ok, arg_f1_ok);
+    double value_f0{};
+    double value_f1{};
+    bool value_f0_ok{};
+    bool value_f1_ok{};
+    cv::detail::focalsFromHomography(lcv::mat(arg_H), value_f0, value_f1, value_f0_ok, value_f1_ok);
+    auto out_arg_f0 = value_f0;
+    auto out_arg_f1 = value_f1;
+    auto out_arg_f0_ok = value_f0_ok;
+    auto out_arg_f1_ok = value_f1_ok;
+    *arg_f0 = out_arg_f0;
+    *arg_f1 = out_arg_f1;
+    *arg_f0_ok = out_arg_f0_ok;
+    *arg_f1_ok = out_arg_f1_ok;
   });
 }
 
@@ -711,15 +723,19 @@ lcv_status lcv_stitching_detail_Timelapser_process(lcv_stitching_detail_Timelaps
   });
 }
 
-lcv_status lcv_stitching_detail_overlapRoi(lcv_core_Point arg_tl1, lcv_core_Point arg_tl2, lcv_core_Size arg_sz1, lcv_core_Size arg_sz2, lcv_core_Rect arg_roi, bool *result) noexcept {
+lcv_status lcv_stitching_detail_overlapRoi(lcv_core_Point arg_tl1, lcv_core_Point arg_tl2, lcv_core_Size arg_sz1, lcv_core_Size arg_sz2, lcv_core_Rect *arg_roi, bool *result) noexcept {
   return lcv::guard([&] {
     auto value_tl1 = lcv::in<cv::Point>(arg_tl1);
     auto value_tl2 = lcv::in<cv::Point>(arg_tl2);
     auto value_sz1 = lcv::in<cv::Size>(arg_sz1);
     auto value_sz2 = lcv::in<cv::Size>(arg_sz2);
-    auto value_roi = lcv::in<cv::Rect>(arg_roi);
+    cv::Rect value_roi{};
     auto returned = cv::detail::overlapRoi(value_tl1, value_tl2, value_sz1, value_sz2, value_roi);
+    lcv::Results results;
+    auto out_arg_roi = lcv::out<cv::Rect>(results, value_roi);
     auto out_result = returned;
+    results.commit();
+    *arg_roi = out_arg_roi;
     *result = out_result;
   });
 }

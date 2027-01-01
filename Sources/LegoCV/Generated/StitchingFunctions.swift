@@ -30,19 +30,17 @@ extension CV.detail {
   ///
   /// - Parameters:
   ///   - H: Homography.
-  ///   - f0: Estimated focal length along X axis.
-  ///   - f1: Estimated focal length along Y axis.
-  ///   - f0_ok: True, if f0 was estimated successfully, false otherwise.
-  ///   - f1_ok: True, if f1 was estimated successfully, false otherwise.
+  /// - Returns: `f0`: Estimated focal length along X axis. `f1`: Estimated focal length along Y axis. `f0_ok`: True, if f0 was estimated successfully, false otherwise. `f1_ok`: True, if f1 was estimated successfully, false otherwise.
   public static func focalsFromHomography(
-    _ H: Mat,
-    f0: Double,
-    f1: Double,
-    f0_ok: Bool,
-    f1_ok: Bool
-  ) throws(CVError) {
-    try H.withHandle { _arg_H throws(CVError) in
-      try unsafe check(lcv_stitching_detail_focalsFromHomography(_arg_H, f0, f1, f0_ok, f1_ok))
+    _ H: Mat
+  ) throws(CVError) -> (f0: Double, f1: Double, f0_ok: Bool, f1_ok: Bool) {
+    var _arg_f0 = Double()
+    var _arg_f1 = Double()
+    var _arg_f0_ok = Bool()
+    var _arg_f1_ok = Bool()
+    return try H.withHandle { _arg_H throws(CVError) in
+      try unsafe check(lcv_stitching_detail_focalsFromHomography(_arg_H, &_arg_f0, &_arg_f1, &_arg_f0_ok, &_arg_f1_ok))
+      return (f0: _arg_f0, f1: _arg_f1, f0_ok: _arg_f0_ok, f1_ok: _arg_f1_ok)
     }
   }
 }
@@ -131,15 +129,20 @@ extension CV.detail {
 
 extension CV.detail {
   /// C++: `cv::detail::overlapRoi`
-  public static func overlapRoi(_ tl1: Point, _ tl2: Point, sz1: Size, sz2: Size, roi: Rect) throws(CVError) -> Bool {
+  public static func overlapRoi(
+    _ tl1: Point,
+    _ tl2: Point,
+    sz1: Size,
+    sz2: Size
+  ) throws(CVError) -> (result: Bool, roi: Rect) {
     let _arg_tl1 = try tl1.c
     let _arg_tl2 = try tl2.c
     let _arg_sz1 = try sz1.c
     let _arg_sz2 = try sz2.c
-    let _arg_roi = try roi.c
+    var _arg_roi = lcv_core_Rect()
     var _result = Bool()
-    try unsafe check(lcv_stitching_detail_overlapRoi(_arg_tl1, _arg_tl2, _arg_sz1, _arg_sz2, _arg_roi, &_result))
-    return _result
+    try unsafe check(lcv_stitching_detail_overlapRoi(_arg_tl1, _arg_tl2, _arg_sz1, _arg_sz2, &_arg_roi, &_result))
+    return (result: _result, roi: Rect.lift(_arg_roi))
   }
 }
 

@@ -103,7 +103,8 @@ class Overrides:
     """The decisions that the headers cannot answer. README.md describes the keys."""
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
-               "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs")
+               "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
+               "inputs")
     _LISTS = ("memberwise", "keeps_alive", "internal")
 
     def __init__(self, folder):
@@ -471,6 +472,7 @@ class Model:
     def _param(self, function, argument, scope, docs, variant):
         name = naming.argument(argument.name)
         mode = self.overrides.get("modes", function.name, {}).get(name, argument.mode)
+        unreviewed = argument.writable and mode == "I" and name not in self.overrides.get("inputs", function.name, [])
         if name in self.overrides.get("omit", function.name, []):
             if not argument.default:
                 raise SystemExit(f"error: {function.name} omits {name}, which has no default")
@@ -495,6 +497,9 @@ class Model:
                 self.notes.append((function.module, f"`{function.name}` has no argument `{name}`: {error}"))
                 return Param(name, None, "I", fixed=argument.default)
             raise
+        if unreviewed and type_.kind != "object":    # Swift passes the same object, so it sees every change
+            raise SystemExit(f"error: {function.name} takes {name} as a non-const reference. Read the implementation "
+                             f"and list it in overrides/{function.module}.json, in modes or, if it is only read, inputs")
         param = Param(name, type_, mode, pointer=pointer)
         if argument.default and mode != "O":
             self._set_default(param, argument.default.strip())

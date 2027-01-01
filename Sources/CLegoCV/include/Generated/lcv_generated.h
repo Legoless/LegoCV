@@ -1437,7 +1437,7 @@ lcv_status lcv_features_Feature2D_read(lcv_core_Algorithm *instance, lcv_array a
 lcv_status lcv_features_Feature2D_write_2(lcv_core_Algorithm *instance, lcv_core_FileStorage *arg_fs, lcv_array arg_name) LCV_NOEXCEPT;
 lcv_status lcv_features_AffineFeature_create(lcv_core_Algorithm *arg_backend, int32_t arg_maxTilt, int32_t arg_minTilt, float arg_tiltStep, float arg_rotateStepBase, lcv_core_Algorithm **result) LCV_NOEXCEPT;
 lcv_status lcv_features_AffineFeature_setViewParams(lcv_core_Algorithm *instance, lcv_array arg_tilts, lcv_array arg_rolls) LCV_NOEXCEPT;
-lcv_status lcv_features_AffineFeature_getViewParams(lcv_core_Algorithm *instance, lcv_array arg_tilts, lcv_array arg_rolls) LCV_NOEXCEPT;
+lcv_status lcv_features_AffineFeature_getViewParams(lcv_core_Algorithm *instance, lcv_array *arg_tilts, lcv_array *arg_rolls) LCV_NOEXCEPT;
 lcv_status lcv_features_SIFT_create(int32_t arg_nfeatures, int32_t arg_nOctaveLayers, double arg_contrastThreshold, double arg_edgeThreshold, double arg_sigma, bool arg_enable_precise_upscale, lcv_core_Algorithm **result) LCV_NOEXCEPT;
 lcv_status lcv_features_SIFT_create_2(int32_t arg_nfeatures, int32_t arg_nOctaveLayers, double arg_contrastThreshold, double arg_edgeThreshold, double arg_sigma, int32_t arg_descriptorType, bool arg_enable_precise_upscale, lcv_core_Algorithm **result) LCV_NOEXCEPT;
 lcv_status lcv_features_SIFT_setNFeatures(lcv_core_Algorithm *instance, int32_t arg_maxFeatures) LCV_NOEXCEPT;
@@ -2512,7 +2512,7 @@ lcv_status lcv_video_KalmanFilter_errorCovPost_set(lcv_video_KalmanFilter *insta
 
 // MARK: stitching
 
-lcv_status lcv_stitching_detail_focalsFromHomography(const lcv_mat *arg_H, double arg_f0, double arg_f1, bool arg_f0_ok, bool arg_f1_ok) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_focalsFromHomography(const lcv_mat *arg_H, double *arg_f0, double *arg_f1, bool *arg_f0_ok, bool *arg_f1_ok) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_calibrateRotatingCamera(lcv_array arg_Hs, lcv_mat *arg_K, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_Blender_createDefault(int32_t arg_type, bool arg_try_gpu, lcv_stitching_detail_Blender **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_Blender_prepare(lcv_stitching_detail_Blender *instance, lcv_array arg_corners, lcv_array arg_sizes) LCV_NOEXCEPT;
@@ -2590,14 +2590,14 @@ lcv_status lcv_stitching_detail_GraphCutSeamFinder_new(lcv_array arg_cost_type, 
 lcv_status lcv_stitching_detail_Timelapser_createDefault(int32_t arg_type, lcv_stitching_detail_Timelapser **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_Timelapser_initialize(lcv_stitching_detail_Timelapser *instance, lcv_array arg_corners, lcv_array arg_sizes) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_Timelapser_process(lcv_stitching_detail_Timelapser *instance, const lcv_mat *arg_img, const lcv_mat *arg_mask, lcv_core_Point arg_tl) LCV_NOEXCEPT;
-lcv_status lcv_stitching_detail_overlapRoi(lcv_core_Point arg_tl1, lcv_core_Point arg_tl2, lcv_core_Size arg_sz1, lcv_core_Size arg_sz2, lcv_core_Rect arg_roi, bool *result) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_overlapRoi(lcv_core_Point arg_tl1, lcv_core_Point arg_tl2, lcv_core_Size arg_sz1, lcv_core_Size arg_sz2, lcv_core_Rect *arg_roi, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_resultRoi(lcv_array arg_corners, lcv_array arg_sizes, lcv_core_Rect *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_resultRoiIntersection(lcv_array arg_corners, lcv_array arg_sizes, lcv_core_Rect *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_resultTl(lcv_array arg_corners, lcv_core_Point *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_selectRandomSubset(int32_t arg_count, int32_t arg_size, lcv_array *arg_subset) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_stitchingLogLevel(int32_t *result) LCV_NOEXCEPT;
-lcv_status lcv_stitching_detail_SphericalProjector_mapForward(lcv_stitching_detail_ProjectorBase *instance, float arg_x, float arg_y, float arg_u, float arg_v) LCV_NOEXCEPT;
-lcv_status lcv_stitching_detail_SphericalProjector_mapBackward(lcv_stitching_detail_ProjectorBase *instance, float arg_u, float arg_v, float arg_x, float arg_y) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_SphericalProjector_mapForward(lcv_stitching_detail_ProjectorBase *instance, float arg_x, float arg_y, float *arg_u, float *arg_v) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_SphericalProjector_mapBackward(lcv_stitching_detail_ProjectorBase *instance, float arg_u, float arg_v, float *arg_x, float *arg_y) LCV_NOEXCEPT;
 lcv_status lcv_stitching_PyRotationWarper_new(lcv_array arg_type, float arg_scale, lcv_stitching_PyRotationWarper **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_PyRotationWarper_new_2(lcv_stitching_PyRotationWarper **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_PyRotationWarper_warpPoint(lcv_stitching_PyRotationWarper *instance, lcv_core_Point2f arg_pt, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_core_Point2f *result) LCV_NOEXCEPT;

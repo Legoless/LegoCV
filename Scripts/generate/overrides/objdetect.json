@@ -9,6 +9,10 @@
     "cv.findCirclesGrid": {"flags": "CirclesGridFlags"},
     "cv.aruco.getPredefinedDictionary": {"dict": "aruco_PredefinedDictionaryType"}
   },
+  "inputs": {
+    "cv.aruco.CharucoDetector.setCharucoParameters": ["charucoParameters"],
+    "cv.mcc.CCheckerDetector.draw": ["checkers"]
+  },
   "mat_inputs": {
     "cv.FaceDetectorYN.detect(Mat image, Mat faces)": {"image": "borrow"},
     "cv.FaceRecognizerSF.alignCrop(Mat src_img, Mat face_box, Mat aligned_img)": {"face_box": "borrow", "src_img": "borrow"},

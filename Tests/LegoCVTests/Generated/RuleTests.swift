@@ -24,4 +24,19 @@ import Testing
     #expect(throws: CVError.self) { try DISK.create("") }
     #expect(throws: CVError.self) { try XFeat.create([UInt8]()) }
   }
+
+  @Test func outputsThatTheHeadersDoNotMark() throws {
+    let views = try AffineFeature.create(ORB.create(), maxTilt: 2, minTilt: 0).getViewParams()
+    try expectNumbers((views.tilts + views.rolls).map(Double.init), "affineViews")
+
+    for (sign, name) in [(1.0, "focals"), (-1.0, "focalsMirrored")] {
+      let homography = try Mat(rows: 3, cols: 3, elements: [0.9, -0.1 * sign, 20, 0.2, 1.1, -35, 1e-4, 2e-4, 1])
+      let focals = try CV.detail.focalsFromHomography(homography)
+      try expectNumbers([focals.f0, focals.f1, focals.f0_ok ? 1 : 0, focals.f1_ok ? 1 : 0], name)
+    }
+
+    let (overlap, roi) = try CV.detail.overlapRoi(Point(x: 3, y: 4), Point(x: 10, y: -2),
+                                                  sz1: Size(width: 20, height: 30), sz2: Size(width: 40, height: 25))
+    try expectNumbers([overlap ? 1 : 0] + [roi.x, roi.y, roi.width, roi.height].map(Double.init), "overlapRoi")
+  }
 }

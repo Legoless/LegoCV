@@ -247,19 +247,25 @@ extension CV.detail {
   @safe public final class SphericalProjector: CV.detail.ProjectorBase {
 
     /// C++: `cv::detail::SphericalProjector::mapForward`
-    public func mapForward(_ x: Float, y: Float, u: Float, v: Float) throws(CVError) {
+    public func mapForward(_ x: Float, y: Float) throws(CVError) -> (u: Float, v: Float) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try unsafe check(lcv_stitching_detail_SphericalProjector_mapForward(_instance, x, y, u, v))
+      var _arg_u = Float()
+      var _arg_v = Float()
+      try unsafe check(lcv_stitching_detail_SphericalProjector_mapForward(_instance, x, y, &_arg_u, &_arg_v))
+      return (u: _arg_u, v: _arg_v)
     }
 
     /// C++: `cv::detail::SphericalProjector::mapBackward`
-    public func mapBackward(_ u: Float, v: Float, x: Float, y: Float) throws(CVError) {
+    public func mapBackward(_ u: Float, v: Float) throws(CVError) -> (x: Float, y: Float) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try unsafe check(lcv_stitching_detail_SphericalProjector_mapBackward(_instance, u, v, x, y))
+      var _arg_x = Float()
+      var _arg_y = Float()
+      try unsafe check(lcv_stitching_detail_SphericalProjector_mapBackward(_instance, u, v, &_arg_x, &_arg_y))
+      return (x: _arg_x, y: _arg_y)
     }
   }
 }

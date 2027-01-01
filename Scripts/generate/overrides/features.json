@@ -2,6 +2,7 @@
   "unnamed": {
     "THRESHOLD": "Property"
   },
+  "modes": {"cv.AffineFeature.getViewParams": {"tilts": "O", "rolls": "O"}},
   "mat_inputs": {
     "cv.ANNIndex.addItems(Mat features)": {"features": "borrow"},
     "cv.ANNIndex.knnSearch(Mat query, Mat indices, Mat dists, int knn, int search_k)": {"query": "borrow"},
