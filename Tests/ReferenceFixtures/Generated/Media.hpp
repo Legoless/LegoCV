@@ -23,12 +23,14 @@ class MediaDirectory {
 
 void imgcodecs(Fixtures &f);
 void photo(Fixtures &f);
+void photoHDR(Fixtures &f);
 void stitching(Fixtures &f);
 void videoio(Fixtures &f);
 
 inline void media(Fixtures &f) {
   imgcodecs(f);
   photo(f);
+  photoHDR(f);
   stitching(f);
   videoio(f);
 }
