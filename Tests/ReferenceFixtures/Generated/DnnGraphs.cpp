@@ -3,6 +3,7 @@
 #include "../DnnTFLite.hpp"
 
 #include <algorithm>
+#include <cstring>
 #include <numeric>
 #include <opencv2/dnn/utils/inference_engine.hpp>
 
@@ -179,6 +180,55 @@ void cache(Fixtures &f) {
   f.write("dnn/cacheExplicit", net.forward());
 }
 
+void inputViews(Fixtures &f) {
+  using namespace network;
+  // A digit at the start of an actual tensor name does not make it an index.
+  Bytes graph = message(2, "half") + message(11, tensor("2x", {2, 3}, 10));
+  graph += node("Relu", {"2x"}, "y") + message(12, tensor("y", {2, 3}, 10));
+  const auto bytes = model(graph);
+  f.write("dnn/half.onnx", Mat(bytes, true));
+  auto net = readNetFromONNX(bytes);
+  const Mat values = Mat_<float>({2, 5}, {99, 0.5f, 0.75f, 1, 77, 88, 1.75f, 2, 2.25f, 66});
+  Mat parent;
+  values.convertTo(parent, CV_16F);
+  f.write("dnn/halfInput", parent);
+  const auto half = parent(Rect(1, 0, 3, 2)).clone();
+  net.setInput(half, "2x");
+  const auto result = net.forward();
+  f.write("dnn/halfResult", result);
+  // OpenCV also accepts the FP16 bit patterns in a packed UInt16 matrix.
+  net.setInput(Mat(2, 3, CV_16U, half.data), "0");
+  const auto fromBits = net.forward();
+  CV_Assert(fromBits.type() == result.type() && fromBits.shape() == result.shape());
+  CV_Assert(std::memcmp(fromBits.data, result.data, result.total() * result.elemSize()) == 0);
+}
+
+void rejectedModels(Fixtures &f, const MediaDirectory &directory) {
+  using namespace network;
+  const auto graph = message(2, "invalid") + message(11, tensor("x", {2, 3})) + message(12, tensor("y", {2, 3}));
+  auto rejected = [&](const String &name, const Bytes &op) {
+    const auto bytes = model(graph + op);
+    const auto file = dnnFile(f, directory, name, bytes);
+    // 5.1.0 logs the import failure and hands an empty network to the caller.
+    CV_Assert(readNetFromONNX(file).empty() && readNetFromONNX(file, ENGINE_OPENCV, true).empty());
+    CV_Assert(readNetFromONNX(bytes).empty() && readNet(file).empty() && readNet("onnx", bytes).empty());
+  };
+  rejected("unknown.onnx", node("UnknownOperation", {"x"}, "y"));
+  rejected("missingInput.onnx", node("Add", {"x", "absent"}, "y"));
+
+  auto invalidLite = [&](const String &name, const std::vector<uchar> &bytes) {
+    const auto file = dnnFile(f, directory, name + ".tflite", bytes);
+    numbers(f, "dnn/" + name, {
+        dnnError([&] { readNetFromTFLite(file); }),
+        dnnError([&] { readNetFromTFLite(bytes); }),
+        dnnError([&] { readNet(file); }),
+        dnnError([&] { readNet("tflite", bytes); }),
+    });
+  };
+  invalidLite("unsupportedLite", {std::begin(unsupportedLite), std::end(unsupportedLite)});
+  invalidLite("missingLite", {std::begin(missingLite), std::end(missingLite)});
+}
+
 void errors(Fixtures &f, const MediaDirectory &directory, const Mat &input) {
   const std::vector<uchar> damaged{8, 8, 7, 9, 10, 1, 1};
   const auto missing = directory.file("missing.onnx");
@@ -229,6 +279,8 @@ void dnnGraphs(Fixtures &f) {
   formats(f, directory, a);
   attention(f);
   cache(f);
+  inputViews(f);
+  rejectedModels(f, directory);
   errors(f, directory, a);
 }
 

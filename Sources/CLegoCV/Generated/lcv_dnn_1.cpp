@@ -250,6 +250,8 @@ lcv_status lcv_dnn_dnn_Net_new(lcv_dnn_dnn_Net **result) noexcept {
 lcv_status lcv_dnn_dnn_Net_readFromModelOptimizer(lcv_array arg_xml, lcv_array arg_bin, lcv_dnn_dnn_Net **result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::dnn::Net::readFromModelOptimizer(lcv::in<std::string>(arg_xml), lcv::in<std::string>(arg_bin));
+    if (returned.empty())
+      lcv::fail(cv::Error::StsUnsupportedFormat, "OpenCV could not import the network. Check for unsupported operations or missing inputs.", "readFromModelOptimizer");
     lcv::Results results;
     auto out_result = results.keep(lcv::newObject(cv::makePtr<cv::dnn::Net>(std::move(returned))));
     results.commit();
@@ -262,6 +264,8 @@ lcv_status lcv_dnn_dnn_Net_readFromModelOptimizer_2(lcv_array arg_bufferModelCon
     auto value_bufferModelConfig = lcv::in<std::vector<uchar>>(arg_bufferModelConfig);
     auto value_bufferWeights = lcv::in<std::vector<uchar>>(arg_bufferWeights);
     auto returned = cv::dnn::Net::readFromModelOptimizer(value_bufferModelConfig, value_bufferWeights);
+    if (returned.empty())
+      lcv::fail(cv::Error::StsUnsupportedFormat, "OpenCV could not import the network. Check for unsupported operations or missing inputs.", "readFromModelOptimizer");
     lcv::Results results;
     auto out_result = results.keep(lcv::newObject(cv::makePtr<cv::dnn::Net>(std::move(returned))));
     results.commit();
@@ -301,6 +305,7 @@ lcv_status lcv_dnn_dnn_Net_dumpToPbtxt(lcv_dnn_dnn_Net *instance, lcv_array arg_
 
 lcv_status lcv_dnn_dnn_Net_addLayer(lcv_dnn_dnn_Net *instance, lcv_array arg_name, lcv_array arg_type, int32_t arg_dtype, lcv_dnn_dnn_LayerParams *arg_params, int32_t *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(!instance->object->getMainGraph());
     auto returned = lcv::ref<cv::dnn::Net>(instance).addLayer(lcv::in<std::string>(arg_name), lcv::in<std::string>(arg_type), lcv::depth(arg_dtype), lcv::ref<cv::dnn::LayerParams>(arg_params));
     auto out_result = returned;
     *result = out_result;
@@ -309,6 +314,7 @@ lcv_status lcv_dnn_dnn_Net_addLayer(lcv_dnn_dnn_Net *instance, lcv_array arg_nam
 
 lcv_status lcv_dnn_dnn_Net_addLayerToPrev(lcv_dnn_dnn_Net *instance, lcv_array arg_name, lcv_array arg_type, int32_t arg_dtype, lcv_dnn_dnn_LayerParams *arg_params, int32_t *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(!instance->object->getMainGraph());
     auto returned = lcv::ref<cv::dnn::Net>(instance).addLayerToPrev(lcv::in<std::string>(arg_name), lcv::in<std::string>(arg_type), lcv::depth(arg_dtype), lcv::ref<cv::dnn::LayerParams>(arg_params));
     auto out_result = returned;
     *result = out_result;
@@ -355,6 +361,7 @@ lcv_status lcv_dnn_dnn_Net_getLayer_2(lcv_dnn_dnn_Net *instance, lcv_array arg_l
 
 lcv_status lcv_dnn_dnn_Net_getLayer_3(lcv_dnn_dnn_Net *instance, lcv_dnn_dnn_DictValue *arg_layerId, lcv_dnn_dnn_LayerInfo **result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(!instance->object->getMainGraph());
     auto returned = lcv::ref<cv::dnn::Net>(instance).getLayer(lcv::ref<cv::dnn::DictValue>(arg_layerId));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::dnn::Layer>>(results, returned);
@@ -505,8 +512,10 @@ lcv_status lcv_dnn_dnn_Net_getModelFormat(lcv_dnn_dnn_Net *instance, int32_t *re
 
 lcv_status lcv_dnn_dnn_Net_setInput(lcv_dnn_dnn_Net *instance, const lcv_mat *arg_blob, lcv_array arg_name, double arg_scalefactor, lcv_core_Scalar arg_mean) noexcept {
   return lcv::guard([&] {
+    auto value_blob = lcv::mat(arg_blob);
+    if (!value_blob.isContinuous()) value_blob = value_blob.clone();
     auto value_mean = lcv::in<cv::Scalar>(arg_mean);
-    lcv::ref<cv::dnn::Net>(instance).setInput(lcv::mat(arg_blob), lcv::in<std::string>(arg_name), arg_scalefactor, value_mean);
+    lcv::ref<cv::dnn::Net>(instance).setInput(value_blob, lcv::dnnInputName(*instance->object, lcv::in<std::string>(arg_name)), arg_scalefactor, value_mean);
   });
 }
 
@@ -706,6 +715,8 @@ lcv_status lcv_dnn_dnn_Net_printPerfProfile(lcv_dnn_dnn_Net *instance) noexcept 
 lcv_status lcv_dnn_dnn_readNetFromTFLite(lcv_array arg_model, int32_t arg_engine, lcv_dnn_dnn_Net **result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::dnn::readNetFromTFLite(lcv::in<std::string>(arg_model), arg_engine);
+    if (returned.empty())
+      lcv::fail(cv::Error::StsUnsupportedFormat, "OpenCV could not import the network. Check for unsupported operations or missing inputs.", "readNetFromTFLite");
     lcv::Results results;
     auto out_result = results.keep(lcv::newObject(cv::makePtr<cv::dnn::Net>(std::move(returned))));
     results.commit();
@@ -717,6 +728,8 @@ lcv_status lcv_dnn_dnn_readNetFromTFLite_2(lcv_array arg_bufferModel, int32_t ar
   return lcv::guard([&] {
     auto value_bufferModel = lcv::in<std::vector<uchar>>(arg_bufferModel);
     auto returned = cv::dnn::readNetFromTFLite(value_bufferModel, arg_engine);
+    if (returned.empty())
+      lcv::fail(cv::Error::StsUnsupportedFormat, "OpenCV could not import the network. Check for unsupported operations or missing inputs.", "readNetFromTFLite");
     lcv::Results results;
     auto out_result = results.keep(lcv::newObject(cv::makePtr<cv::dnn::Net>(std::move(returned))));
     results.commit();
@@ -727,6 +740,8 @@ lcv_status lcv_dnn_dnn_readNetFromTFLite_2(lcv_array arg_bufferModel, int32_t ar
 lcv_status lcv_dnn_dnn_readNet(lcv_array arg_model, lcv_array arg_config, lcv_array arg_framework, int32_t arg_engine, lcv_dnn_dnn_Net **result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::dnn::readNet(lcv::in<std::string>(arg_model), lcv::in<std::string>(arg_config), lcv::in<std::string>(arg_framework), arg_engine);
+    if (returned.empty())
+      lcv::fail(cv::Error::StsUnsupportedFormat, "OpenCV could not import the network. Check for unsupported operations or missing inputs.", "readNet");
     lcv::Results results;
     auto out_result = results.keep(lcv::newObject(cv::makePtr<cv::dnn::Net>(std::move(returned))));
     results.commit();
@@ -739,6 +754,8 @@ lcv_status lcv_dnn_dnn_readNet_2(lcv_array arg_framework, lcv_array arg_bufferMo
     auto value_bufferModel = lcv::in<std::vector<uchar>>(arg_bufferModel);
     auto value_bufferConfig = lcv::in<std::vector<uchar>>(arg_bufferConfig);
     auto returned = cv::dnn::readNet(lcv::in<std::string>(arg_framework), value_bufferModel, value_bufferConfig, arg_engine);
+    if (returned.empty())
+      lcv::fail(cv::Error::StsUnsupportedFormat, "OpenCV could not import the network. Check for unsupported operations or missing inputs.", "readNet");
     lcv::Results results;
     auto out_result = results.keep(lcv::newObject(cv::makePtr<cv::dnn::Net>(std::move(returned))));
     results.commit();
@@ -749,6 +766,8 @@ lcv_status lcv_dnn_dnn_readNet_2(lcv_array arg_framework, lcv_array arg_bufferMo
 lcv_status lcv_dnn_dnn_readNetFromModelOptimizer(lcv_array arg_xml, lcv_array arg_bin, lcv_dnn_dnn_Net **result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::dnn::readNetFromModelOptimizer(lcv::in<std::string>(arg_xml), lcv::in<std::string>(arg_bin));
+    if (returned.empty())
+      lcv::fail(cv::Error::StsUnsupportedFormat, "OpenCV could not import the network. Check for unsupported operations or missing inputs.", "readNetFromModelOptimizer");
     lcv::Results results;
     auto out_result = results.keep(lcv::newObject(cv::makePtr<cv::dnn::Net>(std::move(returned))));
     results.commit();
@@ -761,6 +780,8 @@ lcv_status lcv_dnn_dnn_readNetFromModelOptimizer_2(lcv_array arg_bufferModelConf
     auto value_bufferModelConfig = lcv::in<std::vector<uchar>>(arg_bufferModelConfig);
     auto value_bufferWeights = lcv::in<std::vector<uchar>>(arg_bufferWeights);
     auto returned = cv::dnn::readNetFromModelOptimizer(value_bufferModelConfig, value_bufferWeights);
+    if (returned.empty())
+      lcv::fail(cv::Error::StsUnsupportedFormat, "OpenCV could not import the network. Check for unsupported operations or missing inputs.", "readNetFromModelOptimizer");
     lcv::Results results;
     auto out_result = results.keep(lcv::newObject(cv::makePtr<cv::dnn::Net>(std::move(returned))));
     results.commit();
@@ -771,6 +792,8 @@ lcv_status lcv_dnn_dnn_readNetFromModelOptimizer_2(lcv_array arg_bufferModelConf
 lcv_status lcv_dnn_dnn_readNetFromONNX(lcv_array arg_onnxFile, int32_t arg_engine, lcv_dnn_dnn_Net **result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::dnn::readNetFromONNX(lcv::in<std::string>(arg_onnxFile), arg_engine);
+    if (returned.empty())
+      lcv::fail(cv::Error::StsUnsupportedFormat, "OpenCV could not import the network. Check for unsupported operations or missing inputs.", "readNetFromONNX");
     lcv::Results results;
     auto out_result = results.keep(lcv::newObject(cv::makePtr<cv::dnn::Net>(std::move(returned))));
     results.commit();
@@ -781,6 +804,8 @@ lcv_status lcv_dnn_dnn_readNetFromONNX(lcv_array arg_onnxFile, int32_t arg_engin
 lcv_status lcv_dnn_dnn_readNetFromONNX_2(lcv_array arg_onnxFile, int32_t arg_engine, bool arg_mapExternalData, lcv_dnn_dnn_Net **result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::dnn::readNetFromONNX(lcv::in<std::string>(arg_onnxFile), arg_engine, arg_mapExternalData);
+    if (returned.empty())
+      lcv::fail(cv::Error::StsUnsupportedFormat, "OpenCV could not import the network. Check for unsupported operations or missing inputs.", "readNetFromONNX");
     lcv::Results results;
     auto out_result = results.keep(lcv::newObject(cv::makePtr<cv::dnn::Net>(std::move(returned))));
     results.commit();
@@ -792,6 +817,8 @@ lcv_status lcv_dnn_dnn_readNetFromONNX_3(lcv_array arg_buffer, int32_t arg_engin
   return lcv::guard([&] {
     auto value_buffer = lcv::in<std::vector<uchar>>(arg_buffer);
     auto returned = cv::dnn::readNetFromONNX(value_buffer, arg_engine);
+    if (returned.empty())
+      lcv::fail(cv::Error::StsUnsupportedFormat, "OpenCV could not import the network. Check for unsupported operations or missing inputs.", "readNetFromONNX");
     lcv::Results results;
     auto out_result = results.keep(lcv::newObject(cv::makePtr<cv::dnn::Net>(std::move(returned))));
     results.commit();

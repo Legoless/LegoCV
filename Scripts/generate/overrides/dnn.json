@@ -20,6 +20,9 @@
     "cv.dnn.Net.getPerfProfile": {"timems": "timeMs"}
   },
   "checks": {
+    "cv.dnn.Net.addLayer": ["!instance->object->getMainGraph()"],
+    "cv.dnn.Net.addLayerToPrev": ["!instance->object->getMainGraph()"],
+    "cv.dnn.Net.getLayer(LayerId layerId)": ["!instance->object->getMainGraph()"],
     "cv.dnn.Net.getMemoryConsumption": ["!instance->object->empty()", "!value_netInputShapes.empty()"],
     "cv.dnn.Net.getFLOPS": ["!instance->object->empty()", "!value_netInputShapes.empty() || instance->object->getMainGraph()"],
     "cv.dnn.Net.getLayerShapes": ["!instance->object->empty()", "!value_netInputShapes.empty() || instance->object->getMainGraph()"],
@@ -46,6 +49,10 @@
     "cv.dnn.Net.getLayerShapes": {"netInputTypes": "vector_MatType"},
     "cv.dnn.Net.getFLOPS": {"netInputTypes": "vector_MatType"},
     "cv.dnn.Net.getMemoryConsumption": {"netInputTypes": "vector_MatType"}
+  },
+  "// mat_layouts": "OpenCV reads UInt16 patterns for FP16 and BF16 inputs without their row strides.",
+  "mat_layouts": {
+    "cv.dnn.Net.setInput": {"blob": "contiguous"}
   },
   "mat_inputs": {
     "cv.dnn.ClassificationModel.classify(Mat frame, int classId, float conf)": {"frame": "borrow"},

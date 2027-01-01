@@ -146,9 +146,9 @@ untouched as a whole when it finds nothing need no entry. They are empty then.
 ## Calls that would end the process
 
 OpenCV reads some indices, lists and empty objects without checking them. `checks` lists C++ conditions that
-OpenCV assumes, and a false one throws an error before the call. A check keyed by the full argument list takes
-precedence over the function-wide checks. `arg_name` is the C argument, `value_name` a converted list or struct
-and `instance->object` the object. Helpers that several checks share are in `lcv_runtime.hpp`.
+OpenCV assumes, and a false one throws an error before the call. Typed signatures distinguish overloads
+with the same argument names. They take precedence over the argument list alone, then the function-wide
+checks. `arg_name` is the C argument, `value_name` a converted list or struct and `instance->object` the object. Helpers that several checks share are in `lcv_runtime.hpp`.
 
 The checks cover empty and mismatched matrices, codes that OpenCV doesn't expect and calls in the wrong order.
 They don't cover sizes, distances or iteration counts near the limits of `int`, infinities, or nested text
@@ -170,6 +170,11 @@ pointer from `estimateAffine3D` fixes the scale at one and changes the translati
   false. OpenCV can assign uninitialized temporary pose vectors over a zeroed buffer.
 - `required` removes invalid defaults. `defaults` can replace a C++ default that depends
   on another argument, as with the settings for a hash volume.
+- `mat_layouts` uses `contiguous` for matrix inputs that need packed rows. Only a strided
+  view needs a copy. `triples` also views a column of three-channel points as a row
+  before OpenCV transposes it. `byte_row` does the same for an encoded byte column.
+  Checks can use the packed matrix as `value_name`. A `contiguous` vector packs each
+  matrix individually. Scalar and byte-array variants pass through unchanged.
 - `default_constructors` exposes reviewed public default constructors that lack
   `CV_WRAP` for both classes and value types. Value types retain their Swift
   memberwise initializer. The spherical projector has a separate initializer

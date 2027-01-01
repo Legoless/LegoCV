@@ -21,7 +21,13 @@ Both importers use OpenCV's graph engine. In 5.1.0, `.auto` chooses `.opencv`.
 These builds have no ONNX Runtime. Requesting `.ort` for ONNX falls back to OpenCV.
 Keep external weight files present and unchanged for the lifetime of a network loaded
 with `mapExternalData: true`. The external-data test uses six floats from a nonzero
-offset in a separate file.
+offset in a separate file. The test target also checks OpenCV's mapping counter
+because mapped and copied weights produce identical predictions.
+
+OpenCV can return an empty `Net` after encountering an unknown ONNX operation or a
+missing input. All Swift network readers throw `OpenCVError` on an empty result.
+The [import tests](LegoCVTests/Generated/DnnImportTests.swift) check those failures
+and the native TFLite errors for unsupported operations and missing tensors.
 
 OpenCV 5.1 removed the Caffe, TensorFlow and Darknet importers. OpenVINO Model
 Optimizer requires a backend that these builds lack. The four XML/weights overloads
@@ -32,9 +38,14 @@ The graph engine also rejects `forwardAsync`.
 
 ## Inputs and outputs
 
-Call `setInput(_:name:)` for each input. A name is required when the graph has several
-inputs. The test supplies them in reverse order to two subtractions. A split produces
-two tensors with different widths.
+Call `setInput(_:name:)` for each input. Supply a tensor name or a zero-based decimal
+index when the graph has several inputs. An exact input name takes priority, even
+when it starts with digits. Unknown names, partial indices and out-of-range indices
+throw before changing the input. Strided tensors are packed on entry so OpenCV
+reads UInt16 bit patterns for half-precision inputs with the right row stride.
+
+The test supplies the two inputs in reverse order to two subtractions. A split
+produces two tensors with different widths.
 
 | Swift call | Result |
 |---|---|
@@ -71,7 +82,9 @@ Image parameters and matrices are value types that can cross isolation boundarie
 There is no classic importer switch in 5.1.0. A network assembled with
 `addLayer`, `connect` and `addLayerToPrev` uses the classic implementation.
 `LayerParams.set` accepts integer, floating-point and string `DictValue` parameters.
-Use `setBlobs` for weights.
+Use `setBlobs` for weights. On an imported graph, `addLayer`, `addLayerToPrev` and
+the deprecated `getLayer` overload taking a `DictValue` throw `OpenCVError`. These
+calls address a separate classic layer table. Use integer layer IDs for graph inspection.
 
 ```swift
 import LegoCV
@@ -89,8 +102,7 @@ print(try output.elements(as: Float.self))
 
 The [layer tests](LegoCVTests/Generated/DnnLayerTests.swift) also verify an output alias,
 parameter changes, layer metadata, graph dumps and memory and operation counts.
-Prefer an integer layer ID. The deprecated `DictValue` overload addresses the classic
-layer table. A missing layer, missing model, damaged bytes, forwarding without input
+A missing layer, missing model, damaged bytes, forwarding without input
 and querying costs on an empty network all have error tests.
 
 ## Images and models
@@ -102,8 +114,8 @@ and querying costs on an empty network all have error tests.
   path reads packed three-channel Int32 pixels as Float bits. For Float output the
   bridge converts those inputs numerically before a packed read or resize, keeping
   every image in a batch at the same depth. Use `NMSBoxes` for `Rect2d`,
-  `NMSBoxesRotated` for `RotatedRect`,
-  `NMSBoxesBatched` for class-aware suppression and `softNMSBoxes` for score decay.
+  `NMSBoxesRotated` for `RotatedRect`, `NMSBoxesBatched` for class-aware suppression
+  and `softNMSBoxes` for score decay.
 - [Model tests](LegoCVTests/Generated/DnnModelTests.swift) check preprocessing and output
   selection, classification with and without softmax, keypoint thresholds, per-pixel
   segmentation and the labels, scores and boxes returned by DetectionOutput.

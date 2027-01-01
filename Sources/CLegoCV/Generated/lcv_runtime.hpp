@@ -8,6 +8,7 @@
 #include "../include/Generated/lcv_runtime.h"
 
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <cstring>
 #include <fstream>
@@ -60,6 +61,21 @@ inline std::vector<int> types(const lcv_array &value) {
 }
 
 // MARK: Preconditions
+
+/// OpenCV parses a numeric prefix as an input index and silently ignores
+/// out-of-range indices. Resolve exact names before accepting a decimal index.
+template <class Net> std::string dnnInputName(const Net &net, std::string name) {
+  const auto graph = net.getMainGraph();
+  if (!graph || name.empty()) return name;
+  const auto &inputs = graph->inputs();
+  for (const auto &input : inputs)
+    if (net.argName(input) == name) return name;
+  size_t index = 0;
+  const auto end = name.data() + name.size();
+  const auto parsed = std::from_chars(name.data(), end, index);
+  if (parsed.ec == std::errc{} && parsed.ptr == end && index < inputs.size()) return name;
+  fail(cv::Error::StsObjectNotFound, "Unknown network input '" + name + "'", "Net.setInput");
+}
 
 /// Whether every element is an index below `count`.
 inline bool indices(const cv::Mat &values, size_t count) {

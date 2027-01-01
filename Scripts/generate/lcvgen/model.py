@@ -31,6 +31,7 @@ class Param:
     ownership: str = ""       # borrow, retain, clone or inout for an object's matrix input
     fixed: str = None         # C++ expression for an argument that Swift does not have
     unwritten: str = ""       # an output that OpenCV can fill only in part: "updates" or "zeroed"
+    layout: str = ""          # packed matrix rows, optionally viewed as one row
     swift_name: str = ""      # spelling for unnamed parameters and irregular names in Swift only
 
     @property
@@ -127,7 +128,7 @@ class Overrides:
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
                "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "parameter_names",
-               "initial_guesses", "required", "defaults")
+               "initial_guesses", "required", "defaults", "mat_layouts")
     _LISTS = ("memberwise", "keeps_alive", "internal", "readonly", "default_constructors", "requires_filesystem",
               "label_first")
 
@@ -181,7 +182,7 @@ class Overrides:
                 if (table, key) not in self.used and not key.startswith("//"):
                     unused.append(f"{table}: {key}")
         for table in ("arguments", "modes", "omit", "inputs", "updates", "zeroed", "variants", "parameter_names",
-                      "required", "defaults"):
+                      "required", "defaults", "mat_layouts"):
             for key, given in getattr(self, table).items():
                 names = {n for item in (given if table == "variants" else [given]) for n in item}
                 unused += [f"{table}: {key}: {n}" for n in sorted(names - arguments.get(key, names))
@@ -609,6 +610,14 @@ class Model:
                              f"and list it in overrides/{function.module}.json, in modes or, if it is only read, inputs")
         param = Param(name, type_, mode, pointer=pointer)
         param.swift_name = self.overrides.get("parameter_names", function.name, {}).get(name, "")
+        layouts = self.overrides.get("mat_layouts", function.name, {})
+        if name in layouts:
+            allowed = {"Mat": ("contiguous", "triples", "byte_row"), "vector_Mat": ("contiguous",)}
+            if mode != "I" or layouts[name] not in allowed.get(argument.type, ()):
+                raise SystemExit(f"error: invalid input matrix layout for {function.name}, {name}")
+            # A Mat overload may also have a Scalar or byte-vector variant.
+            if type_.is_mat or type_.is_mat_list:
+                param.layout = layouts[name]
         for table in ("updates", "zeroed"):
             if name in self.overrides.get(table, _signature(function), self.overrides.get(table, function.name, [])):
                 if mode != "O" or not type_.is_mat:
@@ -805,7 +814,9 @@ class Model:
             call = Call(function, owner, name, "", params, variant=len(result))
             call.requires_filesystem = self.overrides.listed("requires_filesystem", function.name)
             call.internal = self.overrides.listed("internal", function.name)
-            call.checks = self.overrides.get("checks", _signature(function)) or self.overrides.get("checks", function.name, ())
+            call.checks = (self.overrides.get("checks", _signature(function, typed=True))
+                           or self.overrides.get("checks", _signature(function))
+                           or self.overrides.get("checks", function.name, ()))
             call.constructor = function.is_constructor
             if not call.constructor and function.returns not in ("", "void"):
                 given = self.overrides.get("returns", function.name)

@@ -13,7 +13,7 @@ func dnnFile(_ directory: URL, _ name: String) throws -> String {
   return file.path
 }
 
-private func dnnError<T>(
+func dnnError<T>(
   _ operation: () throws -> T, sourceLocation: SourceLocation = #_sourceLocation
 ) throws -> Double {
   let error = try #require(throws: OpenCVError.self, sourceLocation: sourceLocation, performing: operation)

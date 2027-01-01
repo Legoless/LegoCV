@@ -278,6 +278,19 @@ def _argument(p, declared, before, outputs):
         value = f"lcv::matOrEmpty({name})"
     else:
         value = _input(t, name)
+    if p.layout:
+        before.append(f"auto {local} = {value};")
+        if t.is_mat_list:
+            before.append(f"for (auto &image : {local})")
+            before.append("  if (!image.isContinuous()) image = image.clone();")
+        else:
+            before.append(f"if (!{local}.isContinuous()) {local} = {local}.clone();")
+        if p.layout == "triples":
+            before.append(f"if ({local}.cols == 1 && {local}.channels() == 3) {local} = {local}.reshape(3, 1);")
+        if p.layout == "byte_row":
+            before.append(f"if ({local}.rows > 1 && {local}.cols == 1 && {local}.type() == CV_8U)")
+            before.append(f"  {local} = {local}.reshape(1, 1);")
+        return local
     if t.kind in ("value", "list"):
         # Some setters receive a non-const reference even though it is an input.
         before.append(f"auto {local} = {value};")
@@ -378,6 +391,8 @@ def function(call):
         # OpenCV asserts that nidx.needed() == (K > 0), even for a fresh empty Mat.
         before.append("if (arg_K <= 0) arg_nidx->m.release();")
         args[4] = "(arg_K > 0 ? cv::_OutputArray(arg_nidx->m) : cv::_OutputArray())"
+    if source.name == "cv.dnn.Net.setInput":
+        args[1] = f"lcv::dnnInputName(*instance->object, {args[1]})"
     if source.name == "cv.dnn.Layer.finalize":
         # Without the explicit array view C++ picks a deprecated vector overload.
         args[0] = f"cv::_InputArray({args[0]})"
@@ -405,6 +420,12 @@ def function(call):
             outputs.append(("result", _output(call.result, "returned"), False))
     body = before
     body.append(expression + ";")
+    if call.result and call.result.cpp == "cv::dnn::Net":
+        # The ONNX importer can log a failure and return an empty Net.
+        # Reject it before allocating a Swift handle. Net() remains valid.
+        body += ["if (returned.empty())",
+                 '  lcv::fail(cv::Error::StsUnsupportedFormat, "OpenCV could not import the network. '
+                 'Check for unsupported operations or missing inputs.", "' + source.simple_name + '");']
     if call.empty_on_failure:
         body.append("if (!returned) {")
         body.extend(f"  arg_{p.name}->m.release();" for p in call.empty_on_failure)
