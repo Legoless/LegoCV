@@ -12,6 +12,7 @@ void bindingImages(Fixtures &f);
 void storage(Fixtures &f);
 void pointVectors(Fixtures &f);
 void outputFlags(Fixtures &f);
+void arithmetic(Fixtures &f);
 void conversions(Fixtures &f);
 void stereo(Fixtures &f);
 void geometry2D(Fixtures &f);
