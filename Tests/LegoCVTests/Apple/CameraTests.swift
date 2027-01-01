@@ -16,7 +16,23 @@ struct CameraCase: Sendable {
   let lumaRGB, chromaRGB: [UInt8]
 
   func buffer() throws -> CVPixelBuffer {
-    let buffer = try testBuffer(format, width: 4, height: 4)
+    // Independent allocations and unequal strides catch using either plane's address or
+    // padding to locate the other one.
+    var addresses: [UnsafeMutableRawPointer?] = [
+      .allocate(byteCount: 64, alignment: 16), .allocate(byteCount: 64, alignment: 16),
+    ]
+    var widths = [4, 2], heights = [4, 2], strides = [16, 32]
+    var result: CVPixelBuffer?
+    let status = CVPixelBufferCreateWithPlanarBytes(
+      nil, 4, 4, format, nil, 0, 2, &addresses, &widths, &heights, &strides,
+      { _, _, _, count, planes in
+        for i in 0..<count { planes?[i]?.deallocate() }
+      }, nil, nil, &result)
+    if status != kCVReturnSuccess { for address in addresses { address?.deallocate() } }
+    try #require(status == kCVReturnSuccess)
+    let buffer = try #require(result)
+    try #require(CVPixelBufferGetBytesPerRowOfPlane(buffer, 0) == 16)
+    try #require(CVPixelBufferGetBytesPerRowOfPlane(buffer, 1) == 32)
     let matrix = bt709 ? kCVImageBufferYCbCrMatrix_ITU_R_709_2 : kCVImageBufferYCbCrMatrix_ITU_R_601_4
     CVBufferSetAttachment(buffer, kCVImageBufferYCbCrMatrixKey, matrix, .shouldPropagate)
     try setTestPixels(buffer, plane: 0, bytes: [
@@ -76,8 +92,8 @@ private let cameraCases = [
 
   @Test(arguments: [full, video])
   func newBuffersUse709(format: OSType) throws {
-    let mat = try Mat(rows: 2, cols: 2, channels: 4, elements: Array(repeating: [0, 0, 255, 128] as [UInt8], count: 4)
-      .flatMap { $0 })
+    let red: [UInt8] = [0, 0, 255, 128]
+    let mat = try Mat(rows: 2, cols: 2, channels: 4, elements: red + red + red + red)
     let output = try mat.pixelBuffer(pixelFormat: format)
     #expect(CVPixelBufferGetPixelFormatType(output) == format)
     let matrix = try #require(CVBufferCopyAttachment(output, kCVImageBufferYCbCrMatrixKey, nil))

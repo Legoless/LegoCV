@@ -46,11 +46,13 @@ struct CameraPlanes {
     }
   }
 
-  mutating func write(bgra: Mat) throws(CVError) {
+  mutating func write(_ image: Mat, layout: PixelLayout) throws(CVError) {
+    try unsafe image.checkDestination(y, channels: 1)
+    try unsafe image.checkDestination(cbcr, channels: 2)
     var info = vImage_ARGBToYpCbCr()
     try unsafe checkImage(vImageConvert_ARGBToYpCbCr_GenerateConversion(
       &matrix, &range, &info, kvImageARGB8888, kvImage420Yp8_CbCr8, 0))
-    try unsafe bgra.withImageBuffer { src throws(CVError) in
+    try unsafe image.pixels(from: layout, to: .bgra).withImageBuffer { src throws(CVError) in
       try unsafe checkImage(vImageConvert_ARGB8888To420Yp8_CbCr8(&src, &y, &cbcr, &info, [3, 2, 1, 0], 0))
     }
   }

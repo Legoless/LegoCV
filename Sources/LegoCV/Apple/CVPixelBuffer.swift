@@ -4,8 +4,8 @@ import CoreVideo
 
 extension Mat {
   /// Copies gray, BGRA, RGBA or bi-planar 8-bit 4:2:0 pixels. Defaults to gray for one component
-  /// and BGRA for colour. Packed pixels keep their colour values and use straight alpha unless
-  /// tagged as premultiplied. 4:2:0 needs a BT.601 or BT.709 matrix attachment.
+  /// and BGRA for colour. Packed RGB values keep their colour space. Alpha is straight on
+  /// output, including when the source is tagged premultiplied. 4:2:0 needs BT.601 or BT.709.
   public init(copying buffer: CVPixelBuffer, layout: PixelLayout? = nil) throws(CVError) {
     let format = try BufferFormat(CVPixelBufferGetPixelFormatType(buffer))
     switch format {
@@ -13,7 +13,8 @@ extension Mat {
       let target = layout ?? (source == .gray ? .gray : .bgra)
       let wrapped = try unsafe Mat(wrapping: buffer)
       if source != .gray, try premultiplied(buffer) {
-        let straight = try unsafe Mat(width: wrapped.cols, height: wrapped.rows, layout: source) { dst throws(CVError) in
+        let straight = try unsafe Mat(width: wrapped.cols, height: wrapped.rows, layout: source) {
+          dst throws(CVError) in
           try unsafe wrapped.withImageBuffer { src throws(CVError) in
             try unsafe checkImage(vImageUnpremultiplyData_RGBA8888(&src, &dst, 0))
           }
@@ -33,7 +34,8 @@ extension Mat {
 
   /// Borrows packed pixels in their native order (gray, BGRA or RGBA), including the original
   /// alpha encoding. Never modify the buffer while any matrix shares it. A write to the matrix
-  /// makes a copy. Use ``wrappingPlanes(of:)`` for a bi-planar buffer.
+  /// makes a copy. Use ``wrappingPlanes(of:)`` for a bi-planar buffer. For 32RGBA, pass `.rgba`
+  /// when exporting. Copy instead to normalize premultiplied alpha.
   @unsafe
   public init(wrapping buffer: CVPixelBuffer) throws(CVError) {
     guard case .packed(let layout) = try BufferFormat(CVPixelBufferGetPixelFormatType(buffer)) else {
@@ -66,7 +68,8 @@ extension Mat {
     }
     switch format {
     case .biPlanar:
-      CVBufferSetAttachment(output, kCVImageBufferYCbCrMatrixKey, kCVImageBufferYCbCrMatrix_ITU_R_709_2, .shouldPropagate)
+      CVBufferSetAttachment(
+        output, kCVImageBufferYCbCrMatrixKey, kCVImageBufferYCbCrMatrix_ITU_R_709_2, .shouldPropagate)
     case .packed(.gray): break
     case .packed:
       CVBufferSetAttachment(
@@ -76,8 +79,8 @@ extension Mat {
     return output
   }
 
-  /// Writes to an exclusively held buffer of the same size, leaving row padding alone. Uses its
-  /// alpha mode (straight if absent), or its 4:2:0 range and BT.601 or BT.709 matrix attachment.
+  /// Writes to a separate, exclusively held buffer of the same size, leaving row padding alone.
+  /// Uses its alpha mode (straight if absent), or its 4:2:0 range and BT.601 or BT.709 matrix.
   public func write(to buffer: CVPixelBuffer, layout: PixelLayout? = nil) throws(CVError) {
     let source = try imageLayout(layout)
     guard cols == CVPixelBufferGetWidth(buffer), rows == CVPixelBufferGetHeight(buffer) else {
@@ -90,13 +93,27 @@ extension Mat {
     switch format {
     case .packed(let target):
       let dst = try unsafe lockedPixels(buffer, channels: target.channels)
+      try unsafe checkDestination(dst, channels: target.channels)
       let multiply = target == .gray ? false : try premultiplied(buffer)
       try unsafe pixels(from: source, to: target).copyPixels(to: dst, premultiply: multiply)
       if target != .gray { CVBufferRemoveAttachment(buffer, kCVImageBufferAlphaChannelIsOpaque) }
     case .biPlanar:
       var planes = try unsafe CameraPlanes(locked: buffer)
-      try unsafe planes.write(bgra: pixels(from: source, to: .bgra))
+      try unsafe planes.write(self, layout: source)
     }
+  }
+
+  // A read-only lock doesn't prevent a second write lock. Check the original source before
+  // reordering channels or making any temporary copies, including for non-contiguous planes.
+  @unsafe
+  func checkDestination(_ dst: vImage_Buffer, channels: Int) throws(CVError) {
+    let start = unsafe UInt(bitPattern: dst.data)
+    let count = unsafe (Int(dst.height) - 1) * dst.rowBytes + Int(dst.width) * channels
+    let overlaps = unsafe withUnsafeBytes { bytes in
+      let source = UInt(bitPattern: bytes.baseAddress)
+      return source <= start ? start - source < bytes.count : source - start < count
+    }
+    if overlaps { throw imageError("Cannot write into a pixel buffer that the source matrix wraps") }
   }
 }
 

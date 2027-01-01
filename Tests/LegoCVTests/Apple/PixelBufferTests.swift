@@ -1,6 +1,7 @@
 #if canImport(CoreVideo)
 import CoreVideo
 import Foundation
+import IOSurface
 import LegoCV
 import Testing
 
@@ -94,15 +95,33 @@ func testPixels(
     let output = try region.pixelBuffer()
     #expect(CVPixelBufferGetPixelFormatType(output) == kCVPixelFormatType_32BGRA)
     #expect(try testPixels(output, active: 4) == [5, 6, 7, 8, 13, 14, 15, 16])
-    let pool = try testBuffer(kCVPixelFormatType_32BGRA, width: 1, height: 2)
-    try setTestPixels(pool, bytes: Array(repeating: 0, count: 8))
-    try region.write(to: pool, layout: .rgba)
-    #expect(try testPixels(pool, active: 4, checkPadding: true) == [7, 6, 5, 8, 15, 14, 13, 16])
-    try region.write(to: pool)
-    #expect(try testPixels(pool, active: 4, checkPadding: true) == [5, 6, 7, 8, 13, 14, 15, 16])
+    let attributes: [CFString: Any] = [
+      kCVPixelBufferPixelFormatTypeKey: kCVPixelFormatType_32BGRA, kCVPixelBufferWidthKey: 1,
+      kCVPixelBufferHeightKey: 2, kCVPixelBufferBytesPerRowAlignmentKey: 64,
+      kCVPixelBufferIOSurfacePropertiesKey: [:] as [String: Any],
+    ]
+    var pool: CVPixelBufferPool?
+    try #require(CVPixelBufferPoolCreate(nil, nil, attributes as CFDictionary, &pool) == kCVReturnSuccess)
+    let source = try #require(pool)
+    var destination: CVPixelBuffer?
+    try #require(CVPixelBufferPoolCreatePixelBuffer(nil, source, &destination) == kCVReturnSuccess)
+    let buffer = try #require(destination)
+    let surface = try #require(CVPixelBufferGetIOSurface(buffer)).takeUnretainedValue()
+    try setTestPixels(buffer, bytes: Array(repeating: 0, count: 8))
+    try region.write(to: buffer, layout: .rgba)
+    #expect(try testPixels(buffer, active: 4, checkPadding: true) == [7, 6, 5, 8, 15, 14, 13, 16])
+    try region.write(to: buffer)
+    #expect(try testPixels(buffer, active: 4, checkPadding: true) == [5, 6, 7, 8, 13, 14, 15, 16])
+    // Taking a write lock advances the surface seed. Borrowing and detaching must only read.
+    let seed = IOSurfaceGetSeed(surface)
+    var wrapped = try Mat(wrapping: buffer)
+    try wrapped.setElement(UInt8(100), at: [1, 0])
+    #expect(IOSurfaceGetSeed(surface) == seed)
+    #expect(try testPixels(buffer, active: 4, checkPadding: true) == [5, 6, 7, 8, 13, 14, 15, 16])
     let rgb = try Mat(rows: 2, cols: 1, channels: 3, elements: [1, 2, 3, 4, 5, 6] as [UInt8])
-    try rgb.write(to: pool, layout: .rgb)
-    #expect(try testPixels(pool, active: 4, checkPadding: true) == [3, 2, 1, 255, 6, 5, 4, 255])
+    try rgb.write(to: buffer, layout: .rgb)
+    #expect(IOSurfaceGetSeed(surface) != seed)
+    #expect(try testPixels(buffer, active: 4, checkPadding: true) == [3, 2, 1, 255, 6, 5, 4, 255])
   }
 
   @Test func oneComponent() throws {
@@ -182,6 +201,22 @@ func testPixels(
     try view.withUnsafeMutableBytes { bytes, _ in bytes[0] = 77 }
     #expect(original == nil)
     #expect(try view.elements(as: UInt8.self) == [77, 6, 7, 8])
+  }
+
+  @Test func cannotWriteBackIntoBorrowedPixels() throws {
+    let buffer = try testBuffer(kCVPixelFormatType_32BGRA, width: 1, height: 1)
+    try setTestPixels(buffer, bytes: [1, 2, 3, 4])
+    let view = try Mat(wrapping: buffer)
+    #expect(throws: CVError.self) { try view.write(to: buffer, layout: .rgba) }
+    #expect(try view.elements(as: UInt8.self) == [1, 2, 3, 4])
+    let camera = try testBuffer(kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange, width: 2, height: 2)
+    CVBufferSetAttachment(camera, kCVImageBufferYCbCrMatrixKey, kCVImageBufferYCbCrMatrix_ITU_R_709_2, .shouldPropagate)
+    try setTestPixels(camera, plane: 0, bytes: [16, 16, 235, 235])
+    try setTestPixels(camera, plane: 1, bytes: [10, 20])
+    let planes = try Mat.wrappingPlanes(of: camera)
+    #expect(throws: CVError.self) { try planes.luma.write(to: camera) }
+    #expect(try planes.luma.elements(as: UInt8.self) == [16, 16, 235, 235])
+    #expect(try planes.chroma.elements(as: UInt8.self) == [10, 20])
   }
 
   @Test func errorsLeaveBuffersAlone() throws {
