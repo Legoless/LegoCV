@@ -33,10 +33,6 @@
     "cv.PyRotationWarper.setScale": {"arg1": "scale"}
   },
   "value_initializers": ["cv.detail.CameraParams", "cv.detail.ImageFeatures", "cv.detail.MatchesInfo"],
-  "field_defaults": {
-    "cv.detail.CameraParams": {"focal": "1", "aspect": "1"},
-    "cv.detail.MatchesInfo": {"src_img_idx": "-1", "dst_img_idx": "-1"}
-  },
   "variants": {
     "cv.detail.DpSeamFinder.DpSeamFinder": [{}, {"costFunc": "DpSeamFinder_CostFunction"}],
     "cv.detail.DpSeamFinder.setCostFunction": [{}, {"val": "DpSeamFinder_CostFunction"}],
@@ -114,6 +110,21 @@
     "cv.detail.SeamFinder.NO": "Kind",
     "cv.detail.Timelapser.AS_IS": "Kind"
   },
+  "inputs": {
+    "cv.detail.ExposureCompensator.setMatGains": ["arg1"],
+    "cv.detail.NoExposureCompensator.setMatGains": ["umv"],
+    "cv.detail.GainCompensator.setMatGains": ["umv"],
+    "cv.detail.ChannelsCompensator.setMatGains": ["umv"],
+    "cv.detail.BlocksCompensator.setMatGains": ["umv"],
+    "cv.detail.BlocksGainCompensator.setMatGains": ["umv"],
+    "cv.detail.matchesGraphAsString": ["paths", "pairwise_matches"]
+  },
+  "field_defaults": {
+    "cv.detail.ImageFeatures": {"img_idx": "0"},
+    "cv.detail.CameraParams": {"focal": "1", "aspect": "1", "ppx": "0", "ppy": "0"},
+    "cv.detail.MatchesInfo": {"src_img_idx": "-1", "dst_img_idx": "-1", "num_inliers": "0", "confidence": "0"}
+  },
+  "updates": {"cv.PyRotationWarper.warp": ["dst"], "cv.PyRotationWarper.warpBackward": ["dst"]},
   "// homography": "OpenCV reads nine consecutive doubles without observing the distance between rows of a submatrix.",
   "mat_inputs": {
     "cv.detail.focalsFromHomography(Mat H, double f0, double f1, bool f0_ok, bool f1_ok)": {"H": "clone"},
@@ -139,7 +150,7 @@
     "cv.detail.Blender.feed(Mat img, Mat mask, Point tl)": {"img": "borrow", "mask": "borrow"},
     "cv.detail.BundleAdjusterBase.setRefinementMask(Mat mask)": {"mask": "borrow"},
     "cv.detail.ExposureCompensator.apply(int index, Point corner, Mat image, Mat mask)": {"image": "inout", "mask": "borrow"},
-    "cv.detail.ExposureCompensator.setMatGains(vector_Mat arg1)": {"gains": "borrow"},
+    "cv.detail.ExposureCompensator.setMatGains(vector_Mat arg1)": {"arg1": "borrow"},
     "cv.detail.Timelapser.process(Mat img, Mat mask, Point tl)": {"img": "borrow", "mask": "borrow"}
   },
   "modes": {

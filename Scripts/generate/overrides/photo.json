@@ -26,9 +26,9 @@
   },
   "arguments": {
     "cv.ccm.ColorCorrectionModel.ColorCorrectionModel": {"constColor": "ccm_ColorCheckerType"},
-    "cv.correctChromaticAberration": {"bayer_pattern": "ColorConversionCodes"},
     "cv.inpaint": {"flags": "InpaintMethod"},
-    "cv.edgePreservingFilter": {"flags": "EdgePreservingFilter"}
+    "cv.edgePreservingFilter": {"flags": "EdgePreservingFilter"},
+    "cv.correctChromaticAberration": {"bayer_pattern": "ColorConversionCodes"}
   },
   "unnamed": {
     "INPAINT_NS": "InpaintMethod",

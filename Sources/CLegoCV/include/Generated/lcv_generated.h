@@ -388,8 +388,8 @@ typedef struct lcv_core_utils_FunctionParams {
 } lcv_core_utils_FunctionParams;
 
 typedef struct lcv_core_utils_nested_OriginalClassName_Params {
-  int32_t int_value;
-  float float_value;
+  int32_t intValue;
+  float floatValue;
 } lcv_core_utils_nested_OriginalClassName_Params;
 
 typedef struct lcv_core_RotatedRect {
@@ -404,7 +404,7 @@ typedef struct lcv_core_KeyPoint {
   float angle;
   float response;
   int32_t octave;
-  int32_t class_id;
+  int32_t classId;
 } lcv_core_KeyPoint;
 
 typedef struct lcv_core_DMatch {
@@ -503,8 +503,8 @@ typedef struct lcv_geometry_UsacParams {
   int32_t sampler;
   int32_t score;
   double threshold;
-  int32_t final_polisher;
-  int32_t final_polisher_iterations;
+  int32_t finalPolisher;
+  int32_t finalPolisherIterations;
 } lcv_geometry_UsacParams;
 
 typedef struct lcv_geometry_MSTEdge {
@@ -514,17 +514,18 @@ typedef struct lcv_geometry_MSTEdge {
 } lcv_geometry_MSTEdge;
 
 typedef struct lcv_imgcodecs_Animation {
-  int32_t loop_count;
+  int32_t loopCount;
   lcv_core_Scalar bgcolor;
   lcv_array durations;
   lcv_array frames;
-  lcv_mat *still_image;
+  lcv_mat *stillImage;
 } lcv_imgcodecs_Animation;
 
 typedef struct lcv_imgproc_Filter2DParams {
   int32_t anchorX;
   int32_t anchorY;
   int32_t borderType;
+  lcv_core_Scalar borderValue;
   int32_t ddepth;
   double scale;
   double shift;
@@ -599,7 +600,7 @@ typedef struct lcv_objdetect_mcc_DetectorParametersMCC {
   double minContourSolidity;
   double findCandidatesApproxPolyDPEpsMultiplier;
   int32_t borderWidth;
-  float B0factor;
+  float b0factor;
   float maxError;
   int32_t minContourPointsAllowed;
   int32_t minContourLengthAllowed;
@@ -611,9 +612,9 @@ typedef struct lcv_objdetect_mcc_DetectorParametersMCC {
 
 typedef struct lcv_objdetect_QRCodeEncoder_Params {
   int32_t version;
-  int32_t correction_level;
+  int32_t correctionLevel;
   int32_t mode;
-  int32_t structure_number;
+  int32_t structureNumber;
 } lcv_objdetect_QRCodeEncoder_Params;
 
 typedef struct lcv_objdetect_QRCodeDetectorAruco_Params {
@@ -683,18 +684,18 @@ typedef struct lcv_stitching_detail_CameraParams {
 } lcv_stitching_detail_CameraParams;
 
 typedef struct lcv_stitching_detail_ImageFeatures {
-  int32_t img_idx;
-  lcv_core_Size img_size;
+  int32_t imgIdx;
+  lcv_core_Size imgSize;
   lcv_array keypoints;
   lcv_mat *descriptors;
 } lcv_stitching_detail_ImageFeatures;
 
 typedef struct lcv_stitching_detail_MatchesInfo {
-  int32_t src_img_idx;
-  int32_t dst_img_idx;
+  int32_t srcImgIdx;
+  int32_t dstImgIdx;
   lcv_array matches;
-  lcv_array inliers_mask;
-  int32_t num_inliers;
+  lcv_array inliersMask;
+  int32_t numInliers;
   lcv_mat *H;
   double confidence;
 } lcv_stitching_detail_MatchesInfo;
@@ -720,8 +721,8 @@ typedef struct lcv_video_TrackerMIL_Params {
 
 typedef struct lcv_video_TrackerDaSiamRPN_Params {
   lcv_array model;
-  lcv_array kernel_cls1;
-  lcv_array kernel_r1;
+  lcv_array kernelCls1;
+  lcv_array kernelR1;
   int32_t backend;
   int32_t target;
 } lcv_video_TrackerDaSiamRPN_Params;
@@ -739,12 +740,12 @@ typedef struct lcv_video_TrackerVit_Params {
   int32_t target;
   lcv_core_Scalar meanvalue;
   lcv_core_Scalar stdvalue;
-  float tracking_score_threshold;
+  float trackingScoreThreshold;
 } lcv_video_TrackerVit_Params;
 
 typedef struct lcv_videoio_VideoDeviceInfo {
-  int32_t cam_idx;
-  lcv_array cam_name;
+  int32_t camIdx;
+  lcv_array camName;
   int32_t backend;
 } lcv_videoio_VideoDeviceInfo;
 
@@ -1441,7 +1442,7 @@ lcv_status lcv_features_Feature2D_read(lcv_core_Algorithm *instance, lcv_array a
 lcv_status lcv_features_Feature2D_write_2(lcv_core_Algorithm *instance, lcv_core_FileStorage *arg_fs, lcv_array arg_name) LCV_NOEXCEPT;
 lcv_status lcv_features_AffineFeature_create(lcv_core_Algorithm *arg_backend, int32_t arg_maxTilt, int32_t arg_minTilt, float arg_tiltStep, float arg_rotateStepBase, lcv_core_Algorithm **result) LCV_NOEXCEPT;
 lcv_status lcv_features_AffineFeature_setViewParams(lcv_core_Algorithm *instance, lcv_array arg_tilts, lcv_array arg_rolls) LCV_NOEXCEPT;
-lcv_status lcv_features_AffineFeature_getViewParams(lcv_core_Algorithm *instance, lcv_array arg_tilts, lcv_array arg_rolls) LCV_NOEXCEPT;
+lcv_status lcv_features_AffineFeature_getViewParams(lcv_core_Algorithm *instance, lcv_array *arg_tilts, lcv_array *arg_rolls) LCV_NOEXCEPT;
 lcv_status lcv_features_SIFT_create(int32_t arg_nfeatures, int32_t arg_nOctaveLayers, double arg_contrastThreshold, double arg_edgeThreshold, double arg_sigma, bool arg_enable_precise_upscale, lcv_core_Algorithm **result) LCV_NOEXCEPT;
 lcv_status lcv_features_SIFT_create_2(int32_t arg_nfeatures, int32_t arg_nOctaveLayers, double arg_contrastThreshold, double arg_edgeThreshold, double arg_sigma, int32_t arg_descriptorType, bool arg_enable_precise_upscale, lcv_core_Algorithm **result) LCV_NOEXCEPT;
 lcv_status lcv_features_SIFT_setNFeatures(lcv_core_Algorithm *instance, int32_t arg_maxFeatures) LCV_NOEXCEPT;
@@ -1518,6 +1519,22 @@ lcv_status lcv_features_GFTTDetector_setHarrisDetector(lcv_core_Algorithm *insta
 lcv_status lcv_features_GFTTDetector_getHarrisDetector(lcv_core_Algorithm *instance, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_features_GFTTDetector_setK(lcv_core_Algorithm *instance, double arg_k) LCV_NOEXCEPT;
 lcv_status lcv_features_GFTTDetector_getK(lcv_core_Algorithm *instance, double *result) LCV_NOEXCEPT;
+lcv_status lcv_features_DISK_create(lcv_array arg_modelPath, int32_t arg_maxKeypoints, float arg_scoreThreshold, lcv_core_Size arg_imageSize, int32_t arg_backendId, int32_t arg_targetId, lcv_core_Algorithm **result) LCV_NOEXCEPT;
+lcv_status lcv_features_DISK_create_2(lcv_array arg_bufferModel, int32_t arg_maxKeypoints, float arg_scoreThreshold, lcv_core_Size arg_imageSize, int32_t arg_backendId, int32_t arg_targetId, lcv_core_Algorithm **result) LCV_NOEXCEPT;
+lcv_status lcv_features_DISK_setMaxKeypoints(lcv_core_Algorithm *instance, int32_t arg_maxKeypoints) LCV_NOEXCEPT;
+lcv_status lcv_features_DISK_getMaxKeypoints(lcv_core_Algorithm *instance, int32_t *result) LCV_NOEXCEPT;
+lcv_status lcv_features_DISK_setScoreThreshold(lcv_core_Algorithm *instance, float arg_threshold) LCV_NOEXCEPT;
+lcv_status lcv_features_DISK_getScoreThreshold(lcv_core_Algorithm *instance, float *result) LCV_NOEXCEPT;
+lcv_status lcv_features_DISK_setImageSize(lcv_core_Algorithm *instance, lcv_core_Size arg_size) LCV_NOEXCEPT;
+lcv_status lcv_features_DISK_getImageSize(lcv_core_Algorithm *instance, lcv_core_Size *result) LCV_NOEXCEPT;
+lcv_status lcv_features_XFeat_create(lcv_array arg_modelPath, int32_t arg_maxKeypoints, float arg_scoreThreshold, lcv_core_Size arg_inputSize, int32_t arg_backendId, int32_t arg_targetId, lcv_core_Algorithm **result) LCV_NOEXCEPT;
+lcv_status lcv_features_XFeat_create_2(lcv_array arg_bufferModel, int32_t arg_maxKeypoints, float arg_scoreThreshold, lcv_core_Size arg_inputSize, int32_t arg_backendId, int32_t arg_targetId, lcv_core_Algorithm **result) LCV_NOEXCEPT;
+lcv_status lcv_features_XFeat_setMaxKeypoints(lcv_core_Algorithm *instance, int32_t arg_maxKeypoints) LCV_NOEXCEPT;
+lcv_status lcv_features_XFeat_getMaxKeypoints(lcv_core_Algorithm *instance, int32_t *result) LCV_NOEXCEPT;
+lcv_status lcv_features_XFeat_setScoreThreshold(lcv_core_Algorithm *instance, float arg_threshold) LCV_NOEXCEPT;
+lcv_status lcv_features_XFeat_getScoreThreshold(lcv_core_Algorithm *instance, float *result) LCV_NOEXCEPT;
+lcv_status lcv_features_XFeat_setInputSize(lcv_core_Algorithm *instance, lcv_core_Size arg_inputSize) LCV_NOEXCEPT;
+lcv_status lcv_features_XFeat_getInputSize(lcv_core_Algorithm *instance, lcv_core_Size *result) LCV_NOEXCEPT;
 lcv_status lcv_features_SimpleBlobDetector_Params_new(lcv_features_SimpleBlobDetector_Params *result) LCV_NOEXCEPT;
 lcv_status lcv_features_SimpleBlobDetector_create(const lcv_features_SimpleBlobDetector_Params *arg_parameters, lcv_core_Algorithm **result) LCV_NOEXCEPT;
 lcv_status lcv_features_SimpleBlobDetector_setParams(lcv_core_Algorithm *instance, lcv_features_SimpleBlobDetector_Params arg_params) LCV_NOEXCEPT;
@@ -1544,7 +1561,10 @@ lcv_status lcv_features_DescriptorMatcher_create_2(int32_t arg_matcherType, lcv_
 lcv_status lcv_features_DescriptorMatcher_write_2(lcv_core_Algorithm *instance, lcv_core_FileStorage *arg_fs, lcv_array arg_name) LCV_NOEXCEPT;
 lcv_status lcv_features_BFMatcher_new(int32_t arg_normType, bool arg_crossCheck, lcv_core_Algorithm **result) LCV_NOEXCEPT;
 lcv_status lcv_features_BFMatcher_create(int32_t arg_normType, bool arg_crossCheck, lcv_core_Algorithm **result) LCV_NOEXCEPT;
+lcv_status lcv_features_FlannBasedMatcher_new(lcv_core_Algorithm **result) LCV_NOEXCEPT;
+lcv_status lcv_features_FlannBasedMatcher_create(lcv_core_Algorithm **result) LCV_NOEXCEPT;
 lcv_status lcv_features_LightGlueMatcher_create(lcv_array arg_modelPath, float arg_scoreThreshold, int32_t arg_backend, int32_t arg_target, int32_t arg_type, lcv_core_Algorithm **result) LCV_NOEXCEPT;
+lcv_status lcv_features_LightGlueMatcher_create_2(lcv_array arg_modelData, float arg_scoreThreshold, int32_t arg_backend, int32_t arg_target, int32_t arg_type, lcv_core_Algorithm **result) LCV_NOEXCEPT;
 lcv_status lcv_features_LightGlueMatcher_setPairInfo(lcv_core_Algorithm *instance, const lcv_mat *arg_queryKpts, const lcv_mat *arg_trainKpts, lcv_core_Size arg_queryImageSize, lcv_core_Size arg_trainImageSize) LCV_NOEXCEPT;
 lcv_status lcv_features_LightGlueMatcher_clearPairInfo(lcv_core_Algorithm *instance) LCV_NOEXCEPT;
 lcv_status lcv_features_LightGlueMatcher_setKeypointNormalization(lcv_core_Algorithm *instance, int32_t arg_normalization) LCV_NOEXCEPT;
@@ -1678,7 +1698,7 @@ lcv_status lcv_dnn_dnn_DictValue_getRealValue(lcv_dnn_dnn_DictValue *instance, i
 lcv_status lcv_dnn_dnn_DictValue_getStringValue(lcv_dnn_dnn_DictValue *instance, int32_t arg_idx, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_getAvailableTargets(int32_t arg_be, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_LayerInfo_outputNameToIndex(lcv_dnn_dnn_LayerInfo *instance, lcv_array arg_outputName, int32_t *result) LCV_NOEXCEPT;
-lcv_status lcv_dnn_dnn_Layer_finalize(lcv_dnn_dnn_LayerInfo *instance, lcv_array arg_inputs, lcv_array *arg_outputs) LCV_NOEXCEPT;
+lcv_status lcv_dnn_dnn_Layer_finalize(lcv_dnn_dnn_LayerInfo *instance, lcv_array arg_inputs, lcv_array arg_outputs) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_new(lcv_dnn_dnn_Net **result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_readFromModelOptimizer(lcv_array arg_xml, lcv_array arg_bin, lcv_dnn_dnn_Net **result) LCV_NOEXCEPT;
 lcv_status lcv_dnn_dnn_Net_readFromModelOptimizer_2(lcv_array arg_bufferModelConfig, lcv_array arg_bufferWeights, lcv_dnn_dnn_Net **result) LCV_NOEXCEPT;
@@ -1844,6 +1864,8 @@ lcv_status lcv_objdetect_aruco_CharucoBoard_getChessboardSize(lcv_objdetect_aruc
 lcv_status lcv_objdetect_aruco_CharucoBoard_getSquareLength(lcv_objdetect_aruco_Board *instance, float *result) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_aruco_CharucoBoard_getMarkerLength(lcv_objdetect_aruco_Board *instance, float *result) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_aruco_CharucoBoard_getChessboardCorners(lcv_objdetect_aruco_Board *instance, lcv_array *result) LCV_NOEXCEPT;
+lcv_status lcv_objdetect_aruco_CharucoBoard_getNearestMarkerIdx(lcv_objdetect_aruco_Board *instance, lcv_array *result) LCV_NOEXCEPT;
+lcv_status lcv_objdetect_aruco_CharucoBoard_getNearestMarkerCorners(lcv_objdetect_aruco_Board *instance, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_aruco_CharucoBoard_checkCharucoCornersCollinear(lcv_objdetect_aruco_Board *instance, const lcv_mat *arg_charucoIds, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_aruco_DetectorParameters_new(lcv_objdetect_aruco_DetectorParameters *result) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_aruco_DetectorParameters_readDetectorParameters(lcv_objdetect_aruco_DetectorParameters *instance, lcv_core_FileNode *arg_fn, bool *result) LCV_NOEXCEPT;
@@ -1952,10 +1974,13 @@ lcv_status lcv_objdetect_mcc_CCheckerDetector_process_2(lcv_core_Algorithm *inst
 lcv_status lcv_objdetect_mcc_CCheckerDetector_getBestColorChecker(lcv_core_Algorithm *instance, lcv_core_Algorithm **result) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_mcc_CCheckerDetector_getListColorChecker(lcv_core_Algorithm *instance, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_mcc_CCheckerDetector_create(lcv_core_Algorithm **result) LCV_NOEXCEPT;
+lcv_status lcv_objdetect_mcc_CCheckerDetector_create_2(lcv_dnn_dnn_Net *arg_net, lcv_core_Algorithm **result) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_mcc_CCheckerDetector_draw(lcv_core_Algorithm *instance, lcv_array arg_checkers, lcv_mat *arg_img, const lcv_core_Scalar *arg_color, int32_t arg_thickness) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_mcc_CCheckerDetector_getRefColors(lcv_core_Algorithm *instance, lcv_mat *result) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_mcc_CCheckerDetector_setDetectionParams(lcv_core_Algorithm *instance, lcv_objdetect_mcc_DetectorParametersMCC arg_params) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_mcc_CCheckerDetector_setColorChartType(lcv_core_Algorithm *instance, int32_t arg_chartType) LCV_NOEXCEPT;
+lcv_status lcv_objdetect_mcc_CCheckerDetector_setUseDnnModel(lcv_core_Algorithm *instance, bool arg_useDnn) LCV_NOEXCEPT;
+lcv_status lcv_objdetect_mcc_CCheckerDetector_getUseDnnModel(lcv_core_Algorithm *instance, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_mcc_CCheckerDetector_getDetectionParams(lcv_core_Algorithm *instance, lcv_objdetect_mcc_DetectorParametersMCC *result) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_mcc_CCheckerDetector_getColorChartType(lcv_core_Algorithm *instance, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_QRCodeEncoder_Params_new(lcv_objdetect_QRCodeEncoder_Params *result) LCV_NOEXCEPT;
@@ -2235,14 +2260,14 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_getSrcLinearRGB(lcv_photo_ccm_Colo
 lcv_status lcv_photo_ccm_ColorCorrectionModel_getRefLinearRGB(lcv_photo_ccm_ColorCorrectionModel *instance, lcv_mat *result) LCV_NOEXCEPT;
 lcv_status lcv_photo_ccm_ColorCorrectionModel_getMask(lcv_photo_ccm_ColorCorrectionModel *instance, lcv_mat *result) LCV_NOEXCEPT;
 lcv_status lcv_photo_ccm_ColorCorrectionModel_getWeights(lcv_photo_ccm_ColorCorrectionModel *instance, lcv_mat *result) LCV_NOEXCEPT;
-lcv_status lcv_photo_ccm_ColorCorrectionModel_correctImage(lcv_photo_ccm_ColorCorrectionModel *instance, const lcv_mat *arg_src, lcv_mat *arg_dst, bool arg_isLinear) LCV_NOEXCEPT;
+lcv_status lcv_photo_ccm_ColorCorrectionModel_correctImage(lcv_photo_ccm_ColorCorrectionModel *instance, const lcv_mat *arg_src, lcv_mat *arg_dst, bool arg_islinear) LCV_NOEXCEPT;
 lcv_status lcv_photo_ccm_ColorCorrectionModel_write(lcv_photo_ccm_ColorCorrectionModel *instance, lcv_core_FileStorage *arg_fs) LCV_NOEXCEPT;
 lcv_status lcv_photo_ccm_ColorCorrectionModel_read(lcv_photo_ccm_ColorCorrectionModel *instance, lcv_core_FileNode *arg_node) LCV_NOEXCEPT;
 lcv_status lcv_photo_segmentation_IntelligentScissorsMB_new(lcv_photo_segmentation_IntelligentScissorsMB **result) LCV_NOEXCEPT;
 lcv_status lcv_photo_segmentation_IntelligentScissorsMB_setWeights(lcv_photo_segmentation_IntelligentScissorsMB *instance, float arg_weight_non_edge, float arg_weight_gradient_direction, float arg_weight_gradient_magnitude) LCV_NOEXCEPT;
 lcv_status lcv_photo_segmentation_IntelligentScissorsMB_setGradientMagnitudeMaxLimit(lcv_photo_segmentation_IntelligentScissorsMB *instance, float arg_gradient_magnitude_threshold_max) LCV_NOEXCEPT;
 lcv_status lcv_photo_segmentation_IntelligentScissorsMB_setEdgeFeatureZeroCrossingParameters(lcv_photo_segmentation_IntelligentScissorsMB *instance, float arg_gradient_magnitude_min_value) LCV_NOEXCEPT;
-lcv_status lcv_photo_segmentation_IntelligentScissorsMB_setEdgeFeatureCannyParameters(lcv_photo_segmentation_IntelligentScissorsMB *instance, double arg_threshold1, double arg_threshold2, int32_t arg_apertureSize, bool arg_l2Gradient) LCV_NOEXCEPT;
+lcv_status lcv_photo_segmentation_IntelligentScissorsMB_setEdgeFeatureCannyParameters(lcv_photo_segmentation_IntelligentScissorsMB *instance, double arg_threshold1, double arg_threshold2, int32_t arg_apertureSize, bool arg_L2gradient) LCV_NOEXCEPT;
 lcv_status lcv_photo_segmentation_IntelligentScissorsMB_applyImage(lcv_photo_segmentation_IntelligentScissorsMB *instance, const lcv_mat *arg_image) LCV_NOEXCEPT;
 lcv_status lcv_photo_segmentation_IntelligentScissorsMB_applyImageFeatures(lcv_photo_segmentation_IntelligentScissorsMB *instance, const lcv_mat *arg_non_edge, const lcv_mat *arg_gradient_direction, const lcv_mat *arg_gradient_magnitude, const lcv_mat *arg_image) LCV_NOEXCEPT;
 lcv_status lcv_photo_segmentation_IntelligentScissorsMB_buildMap(lcv_photo_segmentation_IntelligentScissorsMB *instance, lcv_core_Point arg_sourcePt) LCV_NOEXCEPT;
@@ -2254,7 +2279,7 @@ lcv_status lcv_photo_fastNlMeansDenoisingColored(const lcv_mat *arg_src, lcv_mat
 lcv_status lcv_photo_fastNlMeansDenoisingMulti(lcv_array arg_srcImgs, lcv_mat *arg_dst, int32_t arg_imgToDenoiseIndex, int32_t arg_temporalWindowSize, float arg_h, int32_t arg_templateWindowSize, int32_t arg_searchWindowSize) LCV_NOEXCEPT;
 lcv_status lcv_photo_fastNlMeansDenoisingMulti_2(lcv_array arg_srcImgs, lcv_mat *arg_dst, int32_t arg_imgToDenoiseIndex, int32_t arg_temporalWindowSize, lcv_array arg_h, int32_t arg_templateWindowSize, int32_t arg_searchWindowSize, int32_t arg_normType) LCV_NOEXCEPT;
 lcv_status lcv_photo_fastNlMeansDenoisingColoredMulti(lcv_array arg_srcImgs, lcv_mat *arg_dst, int32_t arg_imgToDenoiseIndex, int32_t arg_temporalWindowSize, float arg_h, float arg_hColor, int32_t arg_templateWindowSize, int32_t arg_searchWindowSize) LCV_NOEXCEPT;
-lcv_status lcv_photo_denoise_TVL1(lcv_array arg_observations, lcv_mat *arg_result, double arg_lambda, int32_t arg_iterations) LCV_NOEXCEPT;
+lcv_status lcv_photo_denoise_TVL1(lcv_array arg_observations, lcv_mat *arg_result, double arg_lambda, int32_t arg_niters) LCV_NOEXCEPT;
 lcv_status lcv_photo_Tonemap_process(lcv_core_Algorithm *instance, const lcv_mat *arg_src, lcv_mat *arg_dst) LCV_NOEXCEPT;
 lcv_status lcv_photo_Tonemap_getGamma(lcv_core_Algorithm *instance, float *result) LCV_NOEXCEPT;
 lcv_status lcv_photo_Tonemap_setGamma(lcv_core_Algorithm *instance, float arg_gamma) LCV_NOEXCEPT;
@@ -2307,7 +2332,7 @@ lcv_status lcv_photo_MergeDebevec_process_2(lcv_core_Algorithm *instance, lcv_ar
 lcv_status lcv_photo_createMergeDebevec(lcv_core_Algorithm **result) LCV_NOEXCEPT;
 lcv_status lcv_photo_MergeMertens_process_2(lcv_core_Algorithm *instance, lcv_array arg_src, lcv_mat *arg_dst) LCV_NOEXCEPT;
 lcv_status lcv_photo_MergeMertens_getContrastWeight(lcv_core_Algorithm *instance, float *result) LCV_NOEXCEPT;
-lcv_status lcv_photo_MergeMertens_setContrastWeight(lcv_core_Algorithm *instance, float arg_contrastWeight) LCV_NOEXCEPT;
+lcv_status lcv_photo_MergeMertens_setContrastWeight(lcv_core_Algorithm *instance, float arg_contrast_weiht) LCV_NOEXCEPT;
 lcv_status lcv_photo_MergeMertens_getSaturationWeight(lcv_core_Algorithm *instance, float *result) LCV_NOEXCEPT;
 lcv_status lcv_photo_MergeMertens_setSaturationWeight(lcv_core_Algorithm *instance, float arg_saturation_weight) LCV_NOEXCEPT;
 lcv_status lcv_photo_MergeMertens_getExposureWeight(lcv_core_Algorithm *instance, float *result) LCV_NOEXCEPT;
@@ -2376,7 +2401,7 @@ lcv_status lcv_video_CamShift(const lcv_mat *arg_probImage, lcv_core_Rect *arg_w
 lcv_status lcv_video_meanShift(const lcv_mat *arg_probImage, lcv_core_Rect *arg_window, lcv_core_TermCriteria arg_criteria, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_video_buildOpticalFlowPyramid(const lcv_mat *arg_img, lcv_array *arg_pyramid, lcv_core_Size arg_winSize, int32_t arg_maxLevel, bool arg_withDerivatives, int32_t arg_pyrBorder, int32_t arg_derivBorder, bool arg_tryReuseInputImage, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_video_calcOpticalFlowPyrLK(const lcv_mat *arg_prevImg, const lcv_mat *arg_nextImg, const lcv_mat *arg_prevPts, lcv_mat *arg_nextPts, lcv_mat *arg_status, lcv_mat *arg_err, lcv_core_Size arg_winSize, int32_t arg_maxLevel, lcv_core_TermCriteria arg_criteria, int32_t arg_flags, double arg_minEigThreshold) LCV_NOEXCEPT;
-lcv_status lcv_video_calcOpticalFlowFarneback(const lcv_mat *arg_prev, const lcv_mat *arg_next, lcv_mat *arg_flow, double arg_pyr_scale, int32_t arg_levels, int32_t arg_winSize, int32_t arg_iterations, int32_t arg_poly_n, double arg_poly_sigma, int32_t arg_flags) LCV_NOEXCEPT;
+lcv_status lcv_video_calcOpticalFlowFarneback(const lcv_mat *arg_prev, const lcv_mat *arg_next, lcv_mat *arg_flow, double arg_pyr_scale, int32_t arg_levels, int32_t arg_winsize, int32_t arg_iterations, int32_t arg_poly_n, double arg_poly_sigma, int32_t arg_flags) LCV_NOEXCEPT;
 lcv_status lcv_video_computeECC(const lcv_mat *arg_templateImage, const lcv_mat *arg_inputImage, const lcv_mat *arg_inputMask, double *result) LCV_NOEXCEPT;
 lcv_status lcv_video_findTransformECC(const lcv_mat *arg_templateImage, const lcv_mat *arg_inputImage, lcv_mat *arg_warpMatrix, int32_t arg_motionType, lcv_core_TermCriteria arg_criteria, const lcv_mat *arg_inputMask, int32_t arg_gaussFiltSize, double *result) LCV_NOEXCEPT;
 lcv_status lcv_video_findTransformECC_2(const lcv_mat *arg_templateImage, const lcv_mat *arg_inputImage, lcv_mat *arg_warpMatrix, int32_t arg_motionType, lcv_core_TermCriteria arg_criteria, const lcv_mat *arg_inputMask, double *result) LCV_NOEXCEPT;
@@ -2468,10 +2493,13 @@ lcv_status lcv_video_TrackerMIL_Params_new(lcv_video_TrackerMIL_Params *result) 
 lcv_status lcv_video_TrackerMIL_create(const lcv_video_TrackerMIL_Params *arg_parameters, lcv_video_Tracker **result) LCV_NOEXCEPT;
 lcv_status lcv_video_TrackerDaSiamRPN_Params_new(lcv_video_TrackerDaSiamRPN_Params *result) LCV_NOEXCEPT;
 lcv_status lcv_video_TrackerDaSiamRPN_create(const lcv_video_TrackerDaSiamRPN_Params *arg_parameters, lcv_video_Tracker **result) LCV_NOEXCEPT;
+lcv_status lcv_video_TrackerDaSiamRPN_create_2(lcv_dnn_dnn_Net *arg_siam_rpn, lcv_dnn_dnn_Net *arg_kernel_cls1, lcv_dnn_dnn_Net *arg_kernel_r1, lcv_video_Tracker **result) LCV_NOEXCEPT;
 lcv_status lcv_video_TrackerNano_Params_new(lcv_video_TrackerNano_Params *result) LCV_NOEXCEPT;
 lcv_status lcv_video_TrackerNano_create(const lcv_video_TrackerNano_Params *arg_parameters, lcv_video_Tracker **result) LCV_NOEXCEPT;
+lcv_status lcv_video_TrackerNano_create_2(lcv_dnn_dnn_Net *arg_backbone, lcv_dnn_dnn_Net *arg_neckhead, lcv_video_Tracker **result) LCV_NOEXCEPT;
 lcv_status lcv_video_TrackerVit_Params_new(lcv_video_TrackerVit_Params *result) LCV_NOEXCEPT;
 lcv_status lcv_video_TrackerVit_create(const lcv_video_TrackerVit_Params *arg_parameters, lcv_video_Tracker **result) LCV_NOEXCEPT;
+lcv_status lcv_video_TrackerVit_create_2(lcv_dnn_dnn_Net *arg_model, lcv_core_Scalar arg_meanvalue, lcv_core_Scalar arg_stdvalue, float arg_tracking_score_threshold, lcv_video_Tracker **result) LCV_NOEXCEPT;
 lcv_status lcv_video_KalmanFilter_statePre_get(lcv_video_KalmanFilter *instance, lcv_mat *result) LCV_NOEXCEPT;
 lcv_status lcv_video_KalmanFilter_statePre_set(lcv_video_KalmanFilter *instance, const lcv_mat *arg_value) LCV_NOEXCEPT;
 lcv_status lcv_video_KalmanFilter_statePost_get(lcv_video_KalmanFilter *instance, lcv_mat *result) LCV_NOEXCEPT;
@@ -2506,7 +2534,7 @@ lcv_status lcv_stitching_detail_FeatherBlender_new(float arg_sharpness, lcv_stit
 lcv_status lcv_stitching_detail_FeatherBlender_sharpness(lcv_stitching_detail_Blender *instance, float *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_FeatherBlender_setSharpness(lcv_stitching_detail_Blender *instance, float arg_val) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_FeatherBlender_createWeightMaps(lcv_stitching_detail_Blender *instance, lcv_array arg_masks, lcv_array arg_corners, lcv_array *arg_weight_maps, lcv_core_Rect *result) LCV_NOEXCEPT;
-lcv_status lcv_stitching_detail_MultiBandBlender_new(bool arg_try_gpu, int32_t arg_num_bands, int32_t arg_weight_type, lcv_stitching_detail_Blender **result) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_MultiBandBlender_new(int32_t arg_try_gpu, int32_t arg_num_bands, int32_t arg_weight_type, lcv_stitching_detail_Blender **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_MultiBandBlender_numBands(lcv_stitching_detail_Blender *instance, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_MultiBandBlender_setNumBands(lcv_stitching_detail_Blender *instance, int32_t arg_val) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_normalizeUsingWeightMap(const lcv_mat *arg_weight, lcv_mat *arg_src) LCV_NOEXCEPT;
@@ -2518,7 +2546,7 @@ lcv_status lcv_stitching_detail_ExposureCompensator_createDefault(int32_t arg_ty
 lcv_status lcv_stitching_detail_ExposureCompensator_feed(lcv_stitching_detail_ExposureCompensator *instance, lcv_array arg_corners, lcv_array arg_images, lcv_array arg_masks) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_ExposureCompensator_apply(lcv_stitching_detail_ExposureCompensator *instance, int32_t arg_index, lcv_core_Point arg_corner, lcv_mat *arg_image, const lcv_mat *arg_mask) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_ExposureCompensator_getMatGains(lcv_stitching_detail_ExposureCompensator *instance, lcv_array *arg_arg1) LCV_NOEXCEPT;
-lcv_status lcv_stitching_detail_ExposureCompensator_setMatGains(lcv_stitching_detail_ExposureCompensator *instance, lcv_array arg_gains) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_ExposureCompensator_setMatGains(lcv_stitching_detail_ExposureCompensator *instance, lcv_array arg_arg1) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_ExposureCompensator_setUpdateGain(lcv_stitching_detail_ExposureCompensator *instance, bool arg_b) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_ExposureCompensator_getUpdateGain(lcv_stitching_detail_ExposureCompensator *instance, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_GainCompensator_new(lcv_stitching_detail_ExposureCompensator **result) LCV_NOEXCEPT;
@@ -2607,7 +2635,7 @@ lcv_status lcv_stitching_PyRotationWarper_warp(lcv_stitching_PyRotationWarper *i
 lcv_status lcv_stitching_PyRotationWarper_warpBackward(lcv_stitching_PyRotationWarper *instance, const lcv_mat *arg_src, const lcv_mat *arg_K, const lcv_mat *arg_R, int32_t arg_interp_mode, int32_t arg_border_mode, lcv_core_Size arg_dst_size, lcv_mat *arg_dst) LCV_NOEXCEPT;
 lcv_status lcv_stitching_PyRotationWarper_warpRoi(lcv_stitching_PyRotationWarper *instance, lcv_core_Size arg_src_size, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_core_Rect *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_PyRotationWarper_getScale(lcv_stitching_PyRotationWarper *instance, float *result) LCV_NOEXCEPT;
-lcv_status lcv_stitching_PyRotationWarper_setScale(lcv_stitching_PyRotationWarper *instance, float arg_scale) LCV_NOEXCEPT;
+lcv_status lcv_stitching_PyRotationWarper_setScale(lcv_stitching_PyRotationWarper *instance, float arg_arg1) LCV_NOEXCEPT;
 lcv_status lcv_stitching_Stitcher_create(int32_t arg_mode, lcv_stitching_Stitcher **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_Stitcher_registrationResol(lcv_stitching_Stitcher *instance, double *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_Stitcher_setRegistrationResol(lcv_stitching_Stitcher *instance, double arg_resol_mpx) LCV_NOEXCEPT;

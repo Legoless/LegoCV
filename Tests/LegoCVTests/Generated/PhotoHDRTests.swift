@@ -31,7 +31,7 @@ import Testing
     try expect(reinhard.process(hdr), matches: "photo/reinhard", floating)
     try expect(mantiuk.process(hdr), matches: "photo/mantiuk", floating)
     try expect(hdr, matches: "photo/hdr")
-    #expect(throws: CVError.self) { try linear.process(fixture("photo/input")) }
+    #expect(throws: OpenCVError.self) { try linear.process(fixture("photo/input")) }
   }
 
   @Test func alignmentReturnsAllFramesAndBothBitmaps() throws {
@@ -63,7 +63,7 @@ import Testing
       try expect(timed[i], matches: "photo/aligned\(i)")
     }
     #expect(address(output[1]) != address(src))
-    #expect(throws: CVError.self) { try align.calculateShift(gray, img1: src) }
+    #expect(throws: OpenCVError.self) { try align.calculateShift(gray, img1: src) }
   }
 
   @Test func calibrationResponseAndRadiance() throws {
@@ -72,7 +72,7 @@ import Testing
     let times = try fixture("photo/times")
     let debevec = try CV.createCalibrateDebevec(samples: 24, lambda: 7, random: true)
     let robertson = try CV.createCalibrateRobertson()
-    let mertens = try CV.createMergeMertens(contrast_weight: 1.2, saturation_weight: 0.8, exposure_weight: 0.25)
+    let mertens = try CV.createMergeMertens(contrastWeight: 1.2, saturationWeight: 0.8, exposureWeight: 0.25)
     func settings() throws -> [Double] {
       try [Double(debevec.getSamples()), Double(debevec.getLambda()), debevec.getRandom() ? 1 : 0,
            Double(robertson.getMaxIter()), Double(robertson.getThreshold()), Double(mertens.getContrastWeight()),
@@ -109,8 +109,8 @@ import Testing
     try expect(irradiance.process(frames, times: times, response: response), matches: "photo/linearCurveMerge", floating)
     try expect(mertens.process([frames[0], frames[2]]), matches: "photo/fusion", floating)
 
-    #expect(throws: CVError.self) { try robertson.process(gray, times: times) }
-    #expect(throws: CVError.self) { try debevec.process(gray, times: frames[0]) }
-    #expect(throws: CVError.self) { try logarithmic.process([frames[0]], times: times) }
+    #expect(throws: OpenCVError.self) { try robertson.process(gray, times: times) }
+    #expect(throws: OpenCVError.self) { try debevec.process(gray, times: frames[0]) }
+    #expect(throws: OpenCVError.self) { try logarithmic.process([frames[0]], times: times) }
   }
 }

@@ -16,7 +16,7 @@ extension CV.videoio_registry {
   ///
   /// - Parameters:
   ///   - api: backend ID (`VideoCaptureAPIs`)
-  public static func getBackendName(_ api: VideoCaptureAPIs) throws(CVError) -> String {
+  public static func getBackendName(_ api: VideoCaptureAPIs) throws(OpenCVError) -> String {
     let _arg_api = try api.c
     var _result = unsafe lcv_array()
     try unsafe check(lcv_videoio_videoio_registry_getBackendName(_arg_api, &_result))
@@ -28,7 +28,7 @@ extension CV.videoio_registry {
   /// Returns list of all available backends
   ///
   /// C++: `cv::videoio_registry::getBackends`
-  public static func getBackends() throws(CVError) -> [VideoCaptureAPIs] {
+  public static func getBackends() throws(OpenCVError) -> [VideoCaptureAPIs] {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_videoio_videoio_registry_getBackends(&_result))
     return try unsafe [VideoCaptureAPIs].lift(_result)
@@ -39,7 +39,7 @@ extension CV.videoio_registry {
   /// Returns list of available backends which works via `cv::VideoCapture(int index)`
   ///
   /// C++: `cv::videoio_registry::getCameraBackends`
-  public static func getCameraBackends() throws(CVError) -> [VideoCaptureAPIs] {
+  public static func getCameraBackends() throws(OpenCVError) -> [VideoCaptureAPIs] {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_videoio_videoio_registry_getCameraBackends(&_result))
     return try unsafe [VideoCaptureAPIs].lift(_result)
@@ -50,7 +50,7 @@ extension CV.videoio_registry {
   /// Returns list of available backends which works via `cv::VideoCapture(filename)`
   ///
   /// C++: `cv::videoio_registry::getStreamBackends`
-  public static func getStreamBackends() throws(CVError) -> [VideoCaptureAPIs] {
+  public static func getStreamBackends() throws(OpenCVError) -> [VideoCaptureAPIs] {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_videoio_videoio_registry_getStreamBackends(&_result))
     return try unsafe [VideoCaptureAPIs].lift(_result)
@@ -61,7 +61,7 @@ extension CV.videoio_registry {
   /// Returns list of available backends which works via `cv::VideoCapture(buffer)`
   ///
   /// C++: `cv::videoio_registry::getStreamBufferedBackends`
-  public static func getStreamBufferedBackends() throws(CVError) -> [VideoCaptureAPIs] {
+  public static func getStreamBufferedBackends() throws(OpenCVError) -> [VideoCaptureAPIs] {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_videoio_videoio_registry_getStreamBufferedBackends(&_result))
     return try unsafe [VideoCaptureAPIs].lift(_result)
@@ -72,7 +72,7 @@ extension CV.videoio_registry {
   /// Returns list of available backends which works via `cv::VideoWriter()`
   ///
   /// C++: `cv::videoio_registry::getWriterBackends`
-  public static func getWriterBackends() throws(CVError) -> [VideoCaptureAPIs] {
+  public static func getWriterBackends() throws(OpenCVError) -> [VideoCaptureAPIs] {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_videoio_videoio_registry_getWriterBackends(&_result))
     return try unsafe [VideoCaptureAPIs].lift(_result)
@@ -83,7 +83,7 @@ extension CV.videoio_registry {
   /// Returns true if backend is available
   ///
   /// C++: `cv::videoio_registry::hasBackend`
-  public static func hasBackend(_ api: VideoCaptureAPIs) throws(CVError) -> Bool {
+  public static func hasBackend(_ api: VideoCaptureAPIs) throws(OpenCVError) -> Bool {
     let _arg_api = try api.c
     var _result = Bool()
     try unsafe check(lcv_videoio_videoio_registry_hasBackend(_arg_api, &_result))
@@ -95,7 +95,7 @@ extension CV.videoio_registry {
   /// Returns true if backend is built in (false if backend is used as plugin)
   ///
   /// C++: `cv::videoio_registry::isBackendBuiltIn`
-  public static func isBackendBuiltIn(_ api: VideoCaptureAPIs) throws(CVError) -> Bool {
+  public static func isBackendBuiltIn(_ api: VideoCaptureAPIs) throws(OpenCVError) -> Bool {
     let _arg_api = try api.c
     var _result = Bool()
     try unsafe check(lcv_videoio_videoio_registry_isBackendBuiltIn(_arg_api, &_result))
@@ -109,13 +109,13 @@ extension CV.videoio_registry {
   /// C++: `cv::videoio_registry::getCameraBackendPluginVersion`
   public static func getCameraBackendPluginVersion(
     _ api: VideoCaptureAPIs
-  ) throws(CVError) -> (result: String, version_ABI: Int, version_API: Int) {
+  ) throws(OpenCVError) -> (result: String, versionABI: Int, versionAPI: Int) {
     let _arg_api = try api.c
-    var _arg_version_ABI = Int32()
-    var _arg_version_API = Int32()
+    var _arg_versionABI = Int32()
+    var _arg_versionAPI = Int32()
     var _result = unsafe lcv_array()
-    try unsafe check(lcv_videoio_videoio_registry_getCameraBackendPluginVersion(_arg_api, &_arg_version_ABI, &_arg_version_API, &_result))
-    return (result: try unsafe String.lift(_result), version_ABI: Int(_arg_version_ABI), version_API: Int(_arg_version_API))
+    try unsafe check(lcv_videoio_videoio_registry_getCameraBackendPluginVersion(_arg_api, &_arg_versionABI, &_arg_versionAPI, &_result))
+    return (result: try unsafe String.lift(_result), versionABI: Int(_arg_versionABI), versionAPI: Int(_arg_versionAPI))
   }
 }
 
@@ -125,13 +125,13 @@ extension CV.videoio_registry {
   /// C++: `cv::videoio_registry::getStreamBackendPluginVersion`
   public static func getStreamBackendPluginVersion(
     _ api: VideoCaptureAPIs
-  ) throws(CVError) -> (result: String, version_ABI: Int, version_API: Int) {
+  ) throws(OpenCVError) -> (result: String, versionABI: Int, versionAPI: Int) {
     let _arg_api = try api.c
-    var _arg_version_ABI = Int32()
-    var _arg_version_API = Int32()
+    var _arg_versionABI = Int32()
+    var _arg_versionAPI = Int32()
     var _result = unsafe lcv_array()
-    try unsafe check(lcv_videoio_videoio_registry_getStreamBackendPluginVersion(_arg_api, &_arg_version_ABI, &_arg_version_API, &_result))
-    return (result: try unsafe String.lift(_result), version_ABI: Int(_arg_version_ABI), version_API: Int(_arg_version_API))
+    try unsafe check(lcv_videoio_videoio_registry_getStreamBackendPluginVersion(_arg_api, &_arg_versionABI, &_arg_versionAPI, &_result))
+    return (result: try unsafe String.lift(_result), versionABI: Int(_arg_versionABI), versionAPI: Int(_arg_versionAPI))
   }
 }
 
@@ -141,13 +141,13 @@ extension CV.videoio_registry {
   /// C++: `cv::videoio_registry::getStreamBufferedBackendPluginVersion`
   public static func getStreamBufferedBackendPluginVersion(
     _ api: VideoCaptureAPIs
-  ) throws(CVError) -> (result: String, version_ABI: Int, version_API: Int) {
+  ) throws(OpenCVError) -> (result: String, versionABI: Int, versionAPI: Int) {
     let _arg_api = try api.c
-    var _arg_version_ABI = Int32()
-    var _arg_version_API = Int32()
+    var _arg_versionABI = Int32()
+    var _arg_versionAPI = Int32()
     var _result = unsafe lcv_array()
-    try unsafe check(lcv_videoio_videoio_registry_getStreamBufferedBackendPluginVersion(_arg_api, &_arg_version_ABI, &_arg_version_API, &_result))
-    return (result: try unsafe String.lift(_result), version_ABI: Int(_arg_version_ABI), version_API: Int(_arg_version_API))
+    try unsafe check(lcv_videoio_videoio_registry_getStreamBufferedBackendPluginVersion(_arg_api, &_arg_versionABI, &_arg_versionAPI, &_result))
+    return (result: try unsafe String.lift(_result), versionABI: Int(_arg_versionABI), versionAPI: Int(_arg_versionAPI))
   }
 }
 
@@ -157,13 +157,13 @@ extension CV.videoio_registry {
   /// C++: `cv::videoio_registry::getWriterBackendPluginVersion`
   public static func getWriterBackendPluginVersion(
     _ api: VideoCaptureAPIs
-  ) throws(CVError) -> (result: String, version_ABI: Int, version_API: Int) {
+  ) throws(OpenCVError) -> (result: String, versionABI: Int, versionAPI: Int) {
     let _arg_api = try api.c
-    var _arg_version_ABI = Int32()
-    var _arg_version_API = Int32()
+    var _arg_versionABI = Int32()
+    var _arg_versionAPI = Int32()
     var _result = unsafe lcv_array()
-    try unsafe check(lcv_videoio_videoio_registry_getWriterBackendPluginVersion(_arg_api, &_arg_version_ABI, &_arg_version_API, &_result))
-    return (result: try unsafe String.lift(_result), version_ABI: Int(_arg_version_ABI), version_API: Int(_arg_version_API))
+    try unsafe check(lcv_videoio_videoio_registry_getWriterBackendPluginVersion(_arg_api, &_arg_versionABI, &_arg_versionAPI, &_result))
+    return (result: try unsafe String.lift(_result), versionABI: Int(_arg_versionABI), versionAPI: Int(_arg_versionAPI))
   }
 }
 
@@ -182,7 +182,9 @@ extension CV.videoio_registry {
   ///
   /// - Parameters:
   ///   - apiPreference: backend to query (`VideoCaptureAPIs`), or `CAP_ANY` for all camera backends
-  public static func enumerateDevices(apiPreference: VideoCaptureAPIs = .any) throws(CVError) -> [VideoDeviceInfo] {
+  public static func enumerateDevices(
+    apiPreference: VideoCaptureAPIs = .any
+  ) throws(OpenCVError) -> [VideoDeviceInfo] {
     let _arg_apiPreference = try apiPreference.c
     var _result = unsafe lcv_array()
     try unsafe check(lcv_videoio_videoio_registry_enumerateDevices(_arg_apiPreference, &_result))

@@ -175,4 +175,5 @@ void bindings(Fixtures &f) {
   generated::bindingImages(f);
   generated::conversions(f);
   generated::modules(f);
+  generated::rules(f);
 }

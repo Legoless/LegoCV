@@ -12,10 +12,11 @@
 #include "lcv_runtime.hpp"
 #include "../include/Generated/lcv_generated.h"
 #include "lcv_core.hpp"
+#include "lcv_dnn.hpp"
 
 #include <opencv2/features.hpp>
 
-struct lcv_features_ANNIndex : lcv::Counted {
+struct lcv_features_ANNIndex : lcv::Counted, lcv::SearchDimension {
   cv::Ptr<cv::ANNIndex> object;
 };
 
@@ -28,10 +29,13 @@ template <> struct Handle<cv::ORB> { using type = lcv_core_Algorithm; };
 template <> struct Handle<cv::MSER> { using type = lcv_core_Algorithm; };
 template <> struct Handle<cv::FastFeatureDetector> { using type = lcv_core_Algorithm; };
 template <> struct Handle<cv::GFTTDetector> { using type = lcv_core_Algorithm; };
+template <> struct Handle<cv::DISK> { using type = lcv_core_Algorithm; };
+template <> struct Handle<cv::XFeat> { using type = lcv_core_Algorithm; };
 template <> struct Handle<cv::SimpleBlobDetector> { using type = lcv_core_Algorithm; };
 template <> struct Handle<cv::ALIKED> { using type = lcv_core_Algorithm; };
 template <> struct Handle<cv::DescriptorMatcher> { using type = lcv_core_Algorithm; };
 template <> struct Handle<cv::BFMatcher> { using type = lcv_core_Algorithm; };
+template <> struct Handle<cv::FlannBasedMatcher> { using type = lcv_core_Algorithm; };
 template <> struct Handle<cv::LightGlueMatcher> { using type = lcv_core_Algorithm; };
 template <> struct Handle<cv::ANNIndex> { using type = lcv_features_ANNIndex; };
 

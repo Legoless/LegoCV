@@ -287,10 +287,10 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_getWeights(lcv_photo_ccm_ColorCorr
   });
 }
 
-lcv_status lcv_photo_ccm_ColorCorrectionModel_correctImage(lcv_photo_ccm_ColorCorrectionModel *instance, const lcv_mat *arg_src, lcv_mat *arg_dst, bool arg_isLinear) noexcept {
+lcv_status lcv_photo_ccm_ColorCorrectionModel_correctImage(lcv_photo_ccm_ColorCorrectionModel *instance, const lcv_mat *arg_src, lcv_mat *arg_dst, bool arg_islinear) noexcept {
   return lcv::guard([&] {
     std::lock_guard<std::mutex> lock(lcv::colorSpaces);
-    lcv::ref<cv::ccm::ColorCorrectionModel>(instance).correctImage(lcv::mat(arg_src), arg_dst->m, arg_isLinear);
+    lcv::ref<cv::ccm::ColorCorrectionModel>(instance).correctImage(lcv::mat(arg_src), arg_dst->m, arg_islinear);
   });
 }
 
@@ -337,9 +337,9 @@ lcv_status lcv_photo_segmentation_IntelligentScissorsMB_setEdgeFeatureZeroCrossi
   });
 }
 
-lcv_status lcv_photo_segmentation_IntelligentScissorsMB_setEdgeFeatureCannyParameters(lcv_photo_segmentation_IntelligentScissorsMB *instance, double arg_threshold1, double arg_threshold2, int32_t arg_apertureSize, bool arg_l2Gradient) noexcept {
+lcv_status lcv_photo_segmentation_IntelligentScissorsMB_setEdgeFeatureCannyParameters(lcv_photo_segmentation_IntelligentScissorsMB *instance, double arg_threshold1, double arg_threshold2, int32_t arg_apertureSize, bool arg_L2gradient) noexcept {
   return lcv::guard([&] {
-    lcv::returnsItself<cv::segmentation::IntelligentScissorsMB>(lcv::ref<cv::segmentation::IntelligentScissorsMB>(instance).setEdgeFeatureCannyParameters(arg_threshold1, arg_threshold2, arg_apertureSize, arg_l2Gradient));
+    lcv::returnsItself<cv::segmentation::IntelligentScissorsMB>(lcv::ref<cv::segmentation::IntelligentScissorsMB>(instance).setEdgeFeatureCannyParameters(arg_threshold1, arg_threshold2, arg_apertureSize, arg_L2gradient));
   });
 }
 
@@ -426,10 +426,10 @@ lcv_status lcv_photo_fastNlMeansDenoisingColoredMulti(lcv_array arg_srcImgs, lcv
   });
 }
 
-lcv_status lcv_photo_denoise_TVL1(lcv_array arg_observations, lcv_mat *arg_result, double arg_lambda, int32_t arg_iterations) noexcept {
+lcv_status lcv_photo_denoise_TVL1(lcv_array arg_observations, lcv_mat *arg_result, double arg_lambda, int32_t arg_niters) noexcept {
   return lcv::guard([&] {
     auto value_observations = lcv::in<std::vector<cv::Mat>>(arg_observations);
-    cv::denoise_TVL1(value_observations, arg_result->m, arg_lambda, arg_iterations);
+    cv::denoise_TVL1(value_observations, arg_result->m, arg_lambda, arg_niters);
   });
 }
 

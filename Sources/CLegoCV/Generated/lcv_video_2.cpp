@@ -478,6 +478,16 @@ lcv_status lcv_video_TrackerDaSiamRPN_create(const lcv_video_TrackerDaSiamRPN_Pa
   });
 }
 
+lcv_status lcv_video_TrackerDaSiamRPN_create_2(lcv_dnn_dnn_Net *arg_siam_rpn, lcv_dnn_dnn_Net *arg_kernel_cls1, lcv_dnn_dnn_Net *arg_kernel_r1, lcv_video_Tracker **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::TrackerDaSiamRPN::create(lcv::ref<cv::dnn::Net>(arg_siam_rpn), lcv::ref<cv::dnn::Net>(arg_kernel_cls1), lcv::ref<cv::dnn::Net>(arg_kernel_r1));
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::TrackerDaSiamRPN>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_video_TrackerNano_Params_new(lcv_video_TrackerNano_Params *result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::TrackerNano::Params();
@@ -500,6 +510,16 @@ lcv_status lcv_video_TrackerNano_create(const lcv_video_TrackerNano_Params *arg_
   });
 }
 
+lcv_status lcv_video_TrackerNano_create_2(lcv_dnn_dnn_Net *arg_backbone, lcv_dnn_dnn_Net *arg_neckhead, lcv_video_Tracker **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::TrackerNano::create(lcv::ref<cv::dnn::Net>(arg_backbone), lcv::ref<cv::dnn::Net>(arg_neckhead));
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::TrackerNano>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_video_TrackerVit_Params_new(lcv_video_TrackerVit_Params *result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::TrackerVit::Params();
@@ -515,6 +535,18 @@ lcv_status lcv_video_TrackerVit_create(const lcv_video_TrackerVit_Params *arg_pa
     using namespace cv;
     auto value_parameters = (arg_parameters ? lcv::in<cv::TrackerVit::Params>(*arg_parameters) : TrackerVit::Params());
     auto returned = cv::TrackerVit::create(value_parameters);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::TrackerVit>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_video_TrackerVit_create_2(lcv_dnn_dnn_Net *arg_model, lcv_core_Scalar arg_meanvalue, lcv_core_Scalar arg_stdvalue, float arg_tracking_score_threshold, lcv_video_Tracker **result) noexcept {
+  return lcv::guard([&] {
+    auto value_meanvalue = lcv::in<cv::Scalar>(arg_meanvalue);
+    auto value_stdvalue = lcv::in<cv::Scalar>(arg_stdvalue);
+    auto returned = cv::TrackerVit::create(lcv::ref<cv::dnn::Net>(arg_model), value_meanvalue, value_stdvalue, arg_tracking_score_threshold);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::TrackerVit>>(results, returned);
     results.commit();
@@ -603,23 +635,5 @@ lcv_status lcv_video_KalmanFilter_measurementNoiseCov_get(lcv_video_KalmanFilter
 lcv_status lcv_video_KalmanFilter_measurementNoiseCov_set(lcv_video_KalmanFilter *instance, const lcv_mat *arg_value) noexcept {
   return lcv::guard([&] {
     lcv::ref<cv::KalmanFilter>(instance).measurementNoiseCov = lcv::mat(arg_value);
-  });
-}
-
-lcv_status lcv_video_KalmanFilter_errorCovPre_get(lcv_video_KalmanFilter *instance, lcv_mat *result) noexcept {
-  return lcv::guard([&] {
-    lcv::assign(result, lcv::ref<cv::KalmanFilter>(instance).errorCovPre);
-  });
-}
-
-lcv_status lcv_video_KalmanFilter_errorCovPre_set(lcv_video_KalmanFilter *instance, const lcv_mat *arg_value) noexcept {
-  return lcv::guard([&] {
-    lcv::ref<cv::KalmanFilter>(instance).errorCovPre = lcv::mat(arg_value);
-  });
-}
-
-lcv_status lcv_video_KalmanFilter_gain_get(lcv_video_KalmanFilter *instance, lcv_mat *result) noexcept {
-  return lcv::guard([&] {
-    lcv::assign(result, lcv::ref<cv::KalmanFilter>(instance).gain);
   });
 }

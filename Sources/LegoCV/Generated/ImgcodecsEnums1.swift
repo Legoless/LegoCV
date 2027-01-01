@@ -67,7 +67,7 @@ public struct ImreadModes: OpenCVOptions, Bridged {
 /// Imwrite flags
 ///
 /// C++: `cv::ImwriteFlags`
-public enum ImwriteFlags: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImwriteFlags: OpenCVEnum, Bridged {
   /// For JPEG, it can be a quality from 0 to 100 (the higher is the better). Default value is 95.
   /// `IMWRITE_JPEG_QUALITY`
   case jpegQuality
@@ -300,7 +300,7 @@ public enum ImwriteFlags: OpenCVEnum, Bridged {
 }
 
 /// C++: `cv::ImwriteJPEGSamplingFactorParams`
-public enum ImwriteJPEGSamplingFactorParams: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImwriteJPEGSamplingFactorParams: OpenCVEnum, Bridged {
   /// 4x1,1x1,1x1
   /// `IMWRITE_JPEG_SAMPLING_FACTOR_411`
   case factor411
@@ -343,7 +343,7 @@ public enum ImwriteJPEGSamplingFactorParams: OpenCVEnum, Bridged {
 }
 
 /// C++: `cv::ImwriteTiffCompressionFlags`
-public enum ImwriteTiffCompressionFlags: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImwriteTiffCompressionFlags: OpenCVEnum, Bridged {
   /// dump mode
   /// `IMWRITE_TIFF_COMPRESSION_NONE`
   case none
@@ -522,7 +522,7 @@ public enum ImwriteTiffCompressionFlags: OpenCVEnum, Bridged {
 }
 
 /// C++: `cv::ImwriteTiffPredictorFlags`
-public enum ImwriteTiffPredictorFlags: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImwriteTiffPredictorFlags: OpenCVEnum, Bridged {
   /// no prediction scheme used
   /// `IMWRITE_TIFF_PREDICTOR_NONE`
   case none
@@ -555,7 +555,7 @@ public enum ImwriteTiffPredictorFlags: OpenCVEnum, Bridged {
 }
 
 /// C++: `cv::ImwriteTiffResolutionUnitFlags`
-public enum ImwriteTiffResolutionUnitFlags: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImwriteTiffResolutionUnitFlags: OpenCVEnum, Bridged {
   /// no absolute unit of measurement.
   /// `IMWRITE_TIFF_RESOLUTION_UNIT_NONE`
   case none
@@ -588,7 +588,7 @@ public enum ImwriteTiffResolutionUnitFlags: OpenCVEnum, Bridged {
 }
 
 /// C++: `cv::ImwriteEXRTypeFlags`
-public enum ImwriteEXRTypeFlags: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImwriteEXRTypeFlags: OpenCVEnum, Bridged {
   /// store as HALF (FP16)
   /// `IMWRITE_EXR_TYPE_HALF`
   case half
@@ -616,7 +616,7 @@ public enum ImwriteEXRTypeFlags: OpenCVEnum, Bridged {
 }
 
 /// C++: `cv::ImwriteEXRCompressionFlags`
-public enum ImwriteEXRCompressionFlags: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImwriteEXRCompressionFlags: OpenCVEnum, Bridged {
   /// no compression
   /// `IMWRITE_EXR_COMPRESSION_NO`
   case none
@@ -691,7 +691,7 @@ public enum ImwriteEXRCompressionFlags: OpenCVEnum, Bridged {
 /// -   IMWRITE_PNG_STRATEGY_FIXED prevents the use of dynamic Huffman codes, allowing for a simpler decoder for special applications.
 ///
 /// C++: `cv::ImwritePNGFlags`
-public enum ImwritePNGFlags: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImwritePNGFlags: OpenCVEnum, Bridged {
   /// Use this value for normal data.
   /// `IMWRITE_PNG_STRATEGY_DEFAULT`
   case `default`
@@ -736,7 +736,7 @@ public enum ImwritePNGFlags: OpenCVEnum, Bridged {
 /// Imwrite PNG specific values for IMWRITE_PNG_FILTER parameter key
 ///
 /// C++: `cv::ImwritePNGFilterFlags`
-public enum ImwritePNGFilterFlags: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImwritePNGFilterFlags: OpenCVEnum, Bridged {
   /// Applies no filter to the PNG image (useful when you want to save the raw pixel data without any compression filter).
   /// `IMWRITE_PNG_FILTER_NONE`
   case filterNone
@@ -791,7 +791,7 @@ public enum ImwritePNGFilterFlags: OpenCVEnum, Bridged {
 /// Imwrite PAM specific tupletype flags used to define the 'TUPLETYPE' field of a PAM file.
 ///
 /// C++: `cv::ImwritePAMFlags`
-public enum ImwritePAMFlags: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImwritePAMFlags: OpenCVEnum, Bridged {
   /// `IMWRITE_PAM_FORMAT_NULL`
   case null
   /// `IMWRITE_PAM_FORMAT_BLACKANDWHITE`
@@ -835,7 +835,7 @@ public enum ImwritePAMFlags: OpenCVEnum, Bridged {
 /// Imwrite WEBP specific values for IMWRITE_WEBP_LOSSLESS_MODE parameter key.
 ///
 /// C++: `cv::ImwriteWEBPLosslessMode`
-public enum ImwriteWEBPLosslessMode: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImwriteWEBPLosslessMode: OpenCVEnum, Bridged {
   /// Lossy compression mode. Uses IMWRITE_WEBP_QUALITY to control compression. (Default)
   /// `IMWRITE_WEBP_LOSSLESS_OFF`
   case off
@@ -870,7 +870,7 @@ public enum ImwriteWEBPLosslessMode: OpenCVEnum, Bridged {
 /// Imwrite HDR specific values for IMWRITE_HDR_COMPRESSION parameter key
 ///
 /// C++: `cv::ImwriteHDRCompressionFlags`
-public enum ImwriteHDRCompressionFlags: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImwriteHDRCompressionFlags: OpenCVEnum, Bridged {
   /// `IMWRITE_HDR_COMPRESSION_NONE`
   case none
   /// `IMWRITE_HDR_COMPRESSION_RLE`

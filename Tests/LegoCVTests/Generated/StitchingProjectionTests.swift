@@ -16,7 +16,7 @@ import Testing
     try CV.setRNGSeed(917)
     values += try CV.detail.selectRandomSubset(4, size: 17)
     try expectNumbers(values.map(Double.init), "stitching/regions")
-    #expect(throws: CVError.self) { try CV.detail.resultRoi(corners, images: [images[0]]) }
+    #expect(throws: OpenCVError.self) { try CV.detail.resultRoi(corners, images: [images[0]]) }
   }
 
   @Test func cameraIntrinsicsAndRotationCorrection() throws {
@@ -28,7 +28,7 @@ import Testing
     // Double-precision SVD, Cholesky and focal-length formulas round at the last few bits.
     try expect(calibrated.K, matches: "stitching/calibrated", Tolerance(maximum: 1e-12, share: 1))
     let focals = try CV.detail.focalsFromHomography(fixture("stitching/homography"))
-    try expectNumbers([focals.f0, focals.f1, focals.f0_ok ? 1 : 0, focals.f1_ok ? 1 : 0],
+    try expectNumbers([focals.f0, focals.f1, focals.f0Ok ? 1 : 0, focals.f1Ok ? 1 : 0],
                       "stitching/focals", tolerance: 1e-12)
     var rotations = try (0..<3).map { try fixture("stitching/roll\($0)") }
     let prior = rotations
@@ -39,8 +39,8 @@ import Testing
       // Wave correction normalizes Float eigenvectors.
       try expect(rotations[i], matches: "stitching/wave\(i)", Tolerance(maximum: 2e-7, share: 1))
     }
-    #expect(throws: CVError.self) { try CV.detail.focalsFromHomography(rotations[0]) }
-    #expect(throws: CVError.self) { try CV.detail.calibrateRotatingCamera([]) }
+    #expect(throws: OpenCVError.self) { try CV.detail.focalsFromHomography(rotations[0]) }
+    #expect(throws: OpenCVError.self) { try CV.detail.calibrateRotatingCamera([]) }
   }
 
   @Test func focalEstimationIgnoresPaddingBetweenRows() throws {
@@ -50,7 +50,7 @@ import Testing
     #expect(view.bytesPerRow > 3 * MemoryLayout<Double>.stride)
     let result = try CV.detail.focalsFromHomography(view)
     // The two estimates divide and take square roots in double precision.
-    try expectNumbers([result.f0, result.f1, result.f0_ok ? 1 : 0, result.f1_ok ? 1 : 0],
+    try expectNumbers([result.f0, result.f1, result.f0Ok ? 1 : 0, result.f1Ok ? 1 : 0],
                       "stitching/focals", tolerance: 1e-12)
   }
 
@@ -74,9 +74,9 @@ import Testing
     let size = Size(width: image.cols, height: image.rows)
     let maps = try warper.buildMaps(size, K: k, R: r)
     let roi = try warper.warpRoi(size, K: k, R: r)
-    let warped = try warper.warp(image, K: k, R: r, interp_mode: .linear, border_mode: .replicate)
-    let back = try warper.warpBackward(warped.dst, K: k, R: r, interp_mode: .nearest,
-                                      border_mode: .reflect, dst_size: size)
+    let warped = try warper.warp(image, K: k, R: r, interpMode: .linear, borderMode: .replicate)
+    let back = try warper.warpBackward(warped.dst, K: k, R: r, interpMode: .nearest,
+                                      borderMode: .reflect, dstSize: size)
     let bounds = [maps.result.x, maps.result.y, maps.result.width, maps.result.height,
                   roi.x, roi.y, roi.width, roi.height, warped.result.x, warped.result.y]
     try expectNumbers(bounds.map(Double.init), "stitching/warpBounds")
@@ -87,9 +87,26 @@ import Testing
     try expect(warped.dst, matches: "stitching/warped")
     try expect(back, matches: "stitching/back")
     expectError(code: Code.assertion, containing: "requires a type and scale") { _ = try PyRotationWarper() }
-    #expect(throws: CVError.self) { try PyRotationWarper(type: "unknown", scale: 1) }
-    #expect(throws: CVError.self) { try PyRotationWarper(type: "plane", scale: 0) }
-    #expect(throws: CVError.self) { try CV.detail.SphericalProjector(scale: 1, K: image, R: r) }
-    #expect(throws: CVError.self) { try warper.warpPoint(p, K: k, R: image) }
+    #expect(throws: OpenCVError.self) { try PyRotationWarper(type: "unknown", scale: 1) }
+    #expect(throws: OpenCVError.self) { try PyRotationWarper(type: "plane", scale: 0) }
+    #expect(throws: OpenCVError.self) { try CV.detail.SphericalProjector(scale: 1, K: image, R: r) }
+    #expect(throws: OpenCVError.self) { try warper.warpPoint(p, K: k, R: image) }
+  }
+
+  @Test func transparentBordersKeepTheCallersPixels() throws {
+    let image = try fixture("Generated/patch")
+    let k = try fixture("stitching/K"), r = try fixture("stitching/R")
+    let warper = try PyRotationWarper(type: "plane", scale: 7)
+    let former = try fixture("stitching/forwardBase")
+    let other = try fixture("stitching/backwardBase")
+    var forward = former, backward = other
+    let corner = try warper.warp(image, K: k, R: r, interpMode: .nearest, borderMode: .transparent, into: &forward)
+    try expectNumbers([Double(corner.x), Double(corner.y)], "stitching/transparentCorner")
+    try expect(forward, matches: "stitching/transparentForward")
+    try warper.warpBackward(forward, K: k, R: r, interpMode: .nearest, borderMode: .transparent,
+                            dstSize: Size(width: image.cols, height: image.rows), into: &backward)
+    try expect(backward, matches: "stitching/transparentBackward")
+    try expect(former, matches: "stitching/forwardBase")
+    try expect(other, matches: "stitching/backwardBase")
   }
 }

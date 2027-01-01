@@ -28,6 +28,115 @@
 internal import CLegoCV
 
 extension CV {
+  /// Performs a forward or inverse discrete Cosine transform of 1D or 2D array.
+  ///
+  /// The function cv::dct performs a forward or inverse discrete Cosine transform (DCT) of a 1D or 2D
+  /// floating-point array:
+  /// -   Forward Cosine transform of a 1D vector of N elements:
+  /// ```tex
+  /// Y = C^{(N)}  \cdot X
+  /// ```
+  ///
+  ///   where
+  /// ```tex
+  /// C^{(N)}_{jk}= \sqrt{\alpha_j/N} \cos \left ( \frac{\pi(2k+1)j}{2N} \right )
+  /// ```
+  ///
+  ///   and
+  ///   `\alpha_0=1`, `\alpha_j=2` for *j \> 0*.
+  /// -   Inverse Cosine transform of a 1D vector of N elements:
+  /// ```tex
+  /// X =  \left (C^{(N)} \right )^{-1}  \cdot Y =  \left (C^{(N)} \right )^T  \cdot Y
+  /// ```
+  ///
+  ///   (since `C^{(N)}` is an orthogonal matrix, `C^{(N)} \cdot \left(C^{(N)}\right)^T = I` )
+  /// -   Forward 2D Cosine transform of M x N matrix:
+  /// ```tex
+  /// Y = C^{(N)}  \cdot X  \cdot \left (C^{(N)} \right )^T
+  /// ```
+  ///
+  /// -   Inverse 2D Cosine transform of M x N matrix:
+  /// ```tex
+  /// X =  \left (C^{(N)} \right )^T  \cdot X  \cdot C^{(N)}
+  /// ```
+  ///
+  /// The function chooses the mode of operation by looking at the flags and size of the input array:
+  /// -   If (flags & `DCT_INVERSE`) == 0, the function does a forward 1D or 2D transform. Otherwise, it
+  ///   is an inverse 1D or 2D transform.
+  /// -   If (flags & `DCT_ROWS`) != 0, the function performs a 1D transform of each row.
+  /// -   If the array is a single column or a single row, the function performs a 1D transform.
+  /// -   If none of the above is true, the function performs a 2D transform.
+  ///
+  /// Note: Currently dct supports even-size arrays (2, 4, 6 ...). For data analysis and approximation, you
+  /// can pad the array when necessary.
+  /// Also, the function performance depends very much, and not monotonically, on the array size (see
+  /// getOptimalDFTSize ). In the current implementation DCT of a vector of size N is calculated via DFT
+  /// of a vector of size N/2 . Thus, the optimal DCT size N1 \>= N can be calculated as:
+  /// ```cpp
+  /// size_t getOptimalDCTSize(size_t N) { return 2*getOptimalDFTSize((N+1)/2); }
+  /// N1 = getOptimalDCTSize(N);
+  /// ```
+  ///
+  /// See also: dft, getOptimalDFTSize, idct
+  ///
+  /// C++: `cv::dct`
+  ///
+  /// - Parameters:
+  ///   - src: input floating-point array.
+  ///   - flags: transformation flags as a combination of cv::DftFlags (DCT_*)
+  /// - Returns: output array of the same size and type as src .
+  public static func dct(_ src: Mat, flags: DftFlags = []) throws(OpenCVError) -> Mat {
+    var _out_dst = Mat()
+    try Self.dct(src, flags: flags, into: &_out_dst)
+    return _out_dst
+  }
+
+  /// Performs a forward or inverse discrete Cosine transform of 1D or 2D array.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::dct`
+  public static func dct(_ src: Mat, flags: DftFlags = [], into dst: inout Mat) throws(OpenCVError) {
+    let _arg_flags = try flags.c
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try unsafe check(lcv_core_dct(_arg_src, _arg_dst, _arg_flags))
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Calculates the inverse Discrete Cosine Transform of a 1D or 2D array.
+  ///
+  /// idct(src, dst, flags) is equivalent to dct(src, dst, flags | DCT_INVERSE).
+  ///
+  /// See also: dct, dft, idft, getOptimalDFTSize
+  ///
+  /// C++: `cv::idct`
+  ///
+  /// - Parameters:
+  ///   - src: input floating-point single-channel array.
+  ///   - flags: operation flags.
+  /// - Returns: output array of the same size and type as src.
+  public static func idct(_ src: Mat, flags: DftFlags = []) throws(OpenCVError) -> Mat {
+    var _out_dst = Mat()
+    try Self.idct(src, flags: flags, into: &_out_dst)
+    return _out_dst
+  }
+
+  /// Calculates the inverse Discrete Cosine Transform of a 1D or 2D array.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::idct`
+  public static func idct(_ src: Mat, flags: DftFlags = [], into dst: inout Mat) throws(OpenCVError) {
+    let _arg_flags = try flags.c
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try unsafe check(lcv_core_idct(_arg_src, _arg_dst, _arg_flags))
+      }
+    }
+  }
+}
+
+extension CV {
   /// Performs the per-element multiplication of two Fourier spectrums.
   ///
   /// The function cv::mulSpectrums performs the per-element multiplication of the two CCS-packed or complex
@@ -46,7 +155,7 @@ extension CV {
   ///   - flags: operation flags; currently, the only supported flag is cv::DFT_ROWS, which indicates that each row of src1 and src2 is an independent 1D Fourier spectrum. If you do not want to use this flag, then simply add a `0` as value.
   ///   - conjB: optional flag that conjugates the second input array before the multiplication (true) or not (false).
   /// - Returns: output array of the same size and type as src1 .
-  public static func mulSpectrums(_ a: Mat, b: Mat, flags: DftFlags, conjB: Bool = false) throws(CVError) -> Mat {
+  public static func mulSpectrums(_ a: Mat, b: Mat, flags: DftFlags, conjB: Bool = false) throws(OpenCVError) -> Mat {
     var _out_c = Mat()
     try Self.mulSpectrums(a, b: b, flags: flags, conjB: conjB, into: &_out_c)
     return _out_c
@@ -61,11 +170,11 @@ extension CV {
     flags: DftFlags,
     conjB: Bool = false,
     into c: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_flags = try flags.c
-    try a.withHandle { _arg_a throws(CVError) in
-      try b.withHandle { _arg_b throws(CVError) in
-        try c.withOutputHandle { _arg_c throws(CVError) in
+    try a.withHandle { _arg_a throws(OpenCVError) in
+      try b.withHandle { _arg_b throws(OpenCVError) in
+        try c.withOutputHandle { _arg_c throws(OpenCVError) in
           try unsafe check(lcv_core_mulSpectrums(_arg_a, _arg_b, _arg_c, _arg_flags, conjB))
         }
       }
@@ -87,7 +196,7 @@ extension CV {
   ///   - flags: operation flags; currently, the only supported flag is cv::DFT_ROWS, which indicates that each row of src1 and src2 is an independent 1D Fourier spectrum. If you do not want to use this flag, then simply add a `0` as value.
   ///   - conjB: optional flag that conjugates the second input array before the multiplication (true) or not (false).
   /// - Returns: output array of the same size and type as src1 .
-  public static func divSpectrums(_ a: Mat, b: Mat, flags: DftFlags, conjB: Bool = false) throws(CVError) -> Mat {
+  public static func divSpectrums(_ a: Mat, b: Mat, flags: DftFlags, conjB: Bool = false) throws(OpenCVError) -> Mat {
     var _out_c = Mat()
     try Self.divSpectrums(a, b: b, flags: flags, conjB: conjB, into: &_out_c)
     return _out_c
@@ -102,11 +211,11 @@ extension CV {
     flags: DftFlags,
     conjB: Bool = false,
     into c: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_flags = try flags.c
-    try a.withHandle { _arg_a throws(CVError) in
-      try b.withHandle { _arg_b throws(CVError) in
-        try c.withOutputHandle { _arg_c throws(CVError) in
+    try a.withHandle { _arg_a throws(OpenCVError) in
+      try b.withHandle { _arg_b throws(OpenCVError) in
+        try c.withOutputHandle { _arg_c throws(OpenCVError) in
           try unsafe check(lcv_core_divSpectrums(_arg_a, _arg_b, _arg_c, _arg_flags, conjB))
         }
       }
@@ -140,7 +249,7 @@ extension CV {
   ///
   /// - Parameters:
   ///   - vecsize: vector size.
-  public static func getOptimalDFTSize(_ vecsize: Int) throws(CVError) -> Int {
+  public static func getOptimalDFTSize(_ vecsize: Int) throws(OpenCVError) -> Int {
     let _arg_vecsize = try vecsize.c
     var _result = Int32()
     try unsafe check(lcv_core_getOptimalDFTSize(_arg_vecsize, &_result))
@@ -159,7 +268,7 @@ extension CV {
   ///
   /// - Parameters:
   ///   - seed: new state for default random number generator
-  public static func setRNGSeed(_ seed: Int) throws(CVError) {
+  public static func setRNGSeed(_ seed: Int) throws(OpenCVError) {
     let _arg_seed = try seed.c
     try check(lcv_core_setRNGSeed(_arg_seed))
   }
@@ -182,10 +291,10 @@ extension CV {
   ///   - dst: output array of random numbers; the array must be pre-allocated.
   ///   - low: inclusive lower boundary of the generated random numbers.
   ///   - high: exclusive upper boundary of the generated random numbers.
-  public static func randu(_ dst: inout Mat, low: Scalar, high: Scalar) throws(CVError) {
+  public static func randu(_ dst: inout Mat, low: Scalar, high: Scalar) throws(OpenCVError) {
     let _arg_low = try low.c
     let _arg_high = try high.c
-    try dst.withMutableHandle { _arg_dst throws(CVError) in
+    try dst.withMutableHandle { _arg_dst throws(OpenCVError) in
       try unsafe check(lcv_core_randu(_arg_dst, _arg_low, _arg_high))
     }
   }
@@ -194,10 +303,10 @@ extension CV {
 extension CV {
   /// Generates a single uniformly-distributed random number or an array of random numbers.
   /// C++: `cv::randu`
-  public static func randu(_ dst: inout Mat, low: Mat, high: Mat) throws(CVError) {
-    try low.withHandle { _arg_low throws(CVError) in
-      try high.withHandle { _arg_high throws(CVError) in
-        try dst.withMutableHandle { _arg_dst throws(CVError) in
+  public static func randu(_ dst: inout Mat, low: Mat, high: Mat) throws(OpenCVError) {
+    try low.withHandle { _arg_low throws(OpenCVError) in
+      try high.withHandle { _arg_high throws(OpenCVError) in
+        try dst.withMutableHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_randu_2(_arg_dst, _arg_low, _arg_high))
         }
       }
@@ -220,10 +329,10 @@ extension CV {
   ///   - dst: output array of random numbers; the array must be pre-allocated and have 1 to 4 channels.
   ///   - mean: mean value (expectation) of the generated random numbers.
   ///   - stddev: standard deviation of the generated random numbers; it can be either a vector (in which case a diagonal standard deviation matrix is assumed) or a square matrix.
-  public static func randn(_ dst: inout Mat, mean: Scalar, stddev: Scalar) throws(CVError) {
+  public static func randn(_ dst: inout Mat, mean: Scalar, stddev: Scalar) throws(OpenCVError) {
     let _arg_mean = try mean.c
     let _arg_stddev = try stddev.c
-    try dst.withMutableHandle { _arg_dst throws(CVError) in
+    try dst.withMutableHandle { _arg_dst throws(OpenCVError) in
       try unsafe check(lcv_core_randn(_arg_dst, _arg_mean, _arg_stddev))
     }
   }
@@ -232,10 +341,10 @@ extension CV {
 extension CV {
   /// Fills the array with normally distributed random numbers.
   /// C++: `cv::randn`
-  public static func randn(_ dst: inout Mat, mean: Mat, stddev: Mat) throws(CVError) {
-    try mean.withHandle { _arg_mean throws(CVError) in
-      try stddev.withHandle { _arg_stddev throws(CVError) in
-        try dst.withMutableHandle { _arg_dst throws(CVError) in
+  public static func randn(_ dst: inout Mat, mean: Mat, stddev: Mat) throws(OpenCVError) {
+    try mean.withHandle { _arg_mean throws(OpenCVError) in
+      try stddev.withHandle { _arg_stddev throws(OpenCVError) in
+        try dst.withMutableHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_randn_2(_arg_dst, _arg_mean, _arg_stddev))
         }
       }
@@ -256,8 +365,8 @@ extension CV {
   /// - Parameters:
   ///   - dst: input/output numerical 1D array.
   ///   - iterFactor: scale factor that determines the number of random swap operations (see the details below).
-  public static func randShuffle(_ dst: inout Mat, iterFactor: Double = 1.0) throws(CVError) {
-    try dst.withMutableHandle { _arg_dst throws(CVError) in
+  public static func randShuffle(_ dst: inout Mat, iterFactor: Double = 1.0) throws(OpenCVError) {
+    try dst.withMutableHandle { _arg_dst throws(OpenCVError) in
       try unsafe check(lcv_core_randShuffle(_arg_dst, iterFactor))
     }
   }
@@ -291,7 +400,7 @@ extension CV {
     criteria: TermCriteria,
     attempts: Int,
     flags: KmeansFlags
-  ) throws(CVError) -> (result: Double, centers: Mat) {
+  ) throws(OpenCVError) -> (result: Double, centers: Mat) {
     var _out_centers = Mat()
     let _other = try Self.kmeans(data, K: K, bestLabels: &bestLabels, criteria: criteria, attempts: attempts, flags: flags, into: &_out_centers)
     return (result: _other, centers: _out_centers)
@@ -308,15 +417,15 @@ extension CV {
     attempts: Int,
     flags: KmeansFlags,
     into centers: inout Mat
-  ) throws(CVError) -> Double {
+  ) throws(OpenCVError) -> Double {
     let _arg_K = try K.c
     let _arg_criteria = try criteria.c
     let _arg_attempts = try attempts.c
     let _arg_flags = try flags.c
     var _result = Double()
-    return try data.withHandle { _arg_data throws(CVError) in
-      return try bestLabels.withMutableHandle { _arg_bestLabels throws(CVError) in
-        return try centers.withOutputHandle { _arg_centers throws(CVError) in
+    return try data.withHandle { _arg_data throws(OpenCVError) in
+      return try bestLabels.withMutableHandle { _arg_bestLabels throws(OpenCVError) in
+        return try centers.withOutputHandle { _arg_centers throws(OpenCVError) in
           try unsafe check(lcv_core_kmeans(_arg_data, _arg_K, _arg_bestLabels, _arg_criteria, _arg_attempts, _arg_flags, _arg_centers, &_result))
           return _result
         }
@@ -329,7 +438,7 @@ extension CV.ipp {
   /// proxy for hal::Cholesky
   ///
   /// C++: `cv::ipp::useIPP`
-  public static func useIPP() throws(CVError) -> Bool {
+  public static func useIPP() throws(OpenCVError) -> Bool {
     var _result = Bool()
     try unsafe check(lcv_core_ipp_useIPP(&_result))
     return _result
@@ -338,14 +447,14 @@ extension CV.ipp {
 
 extension CV.ipp {
   /// C++: `cv::ipp::setUseIPP`
-  public static func setUseIPP(_ flag: Bool) throws(CVError) {
+  public static func setUseIPP(_ flag: Bool) throws(OpenCVError) {
     try check(lcv_core_ipp_setUseIPP(flag))
   }
 }
 
 extension CV.ipp {
   /// C++: `cv::ipp::getIppVersion`
-  public static func getIppVersion() throws(CVError) -> String {
+  public static func getIppVersion() throws(OpenCVError) -> String {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_ipp_getIppVersion(&_result))
     return try unsafe String.lift(_result)
@@ -354,7 +463,7 @@ extension CV.ipp {
 
 extension CV.ipp {
   /// C++: `cv::ipp::useIPP_NotExact`
-  public static func useIPP_NotExact() throws(CVError) -> Bool {
+  public static func useIPP_NotExact() throws(OpenCVError) -> Bool {
     var _result = Bool()
     try unsafe check(lcv_core_ipp_useIPP_NotExact(&_result))
     return _result
@@ -363,16 +472,16 @@ extension CV.ipp {
 
 extension CV.ipp {
   /// C++: `cv::ipp::setUseIPP_NotExact`
-  public static func setUseIPP_NotExact(_ flag: Bool) throws(CVError) {
+  public static func setUseIPP_NotExact(_ flag: Bool) throws(OpenCVError) {
     try check(lcv_core_ipp_setUseIPP_NotExact(flag))
   }
 }
 
 extension CV.utils {
   /// C++: `cv::utils::dumpInputArray`
-  static func dumpInputArray(_ argument: Mat) throws(CVError) -> String {
+  static func dumpInputArray(_ argument: Mat) throws(OpenCVError) -> String {
     var _result = unsafe lcv_array()
-    return try argument.withHandle { _arg_argument throws(CVError) in
+    return try argument.withHandle { _arg_argument throws(OpenCVError) in
       try unsafe check(lcv_core_utils_dumpInputArray(_arg_argument, &_result))
       return try unsafe String.lift(_result)
     }
@@ -381,9 +490,9 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpInputArrayOfArrays`
-  static func dumpInputArrayOfArrays(_ argument: [Mat]) throws(CVError) -> String {
+  static func dumpInputArrayOfArrays(_ argument: [Mat]) throws(OpenCVError) -> String {
     var _result = unsafe lcv_array()
-    return try argument.withHandles { _arg_argument_items, _arg_argument_count throws(CVError) in
+    return try argument.withHandles { _arg_argument_items, _arg_argument_count throws(OpenCVError) in
       let _arg_argument = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_argument_items), count: _arg_argument_count)
       try unsafe check(lcv_core_utils_dumpInputArrayOfArrays(_arg_argument, &_result))
       return try unsafe String.lift(_result)
@@ -393,9 +502,9 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpInputOutputArray`
-  static func dumpInputOutputArray(_ argument: inout Mat) throws(CVError) -> String {
+  static func dumpInputOutputArray(_ argument: inout Mat) throws(OpenCVError) -> String {
     var _result = unsafe lcv_array()
-    return try argument.withMutableHandle { _arg_argument throws(CVError) in
+    return try argument.withMutableHandle { _arg_argument throws(OpenCVError) in
       try unsafe check(lcv_core_utils_dumpInputOutputArray(_arg_argument, &_result))
       return try unsafe String.lift(_result)
     }
@@ -404,7 +513,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpInputOutputArrayOfArrays`
-  static func dumpInputOutputArrayOfArrays(_ argument: inout [Mat]) throws(CVError) -> String {
+  static func dumpInputOutputArrayOfArrays(_ argument: inout [Mat]) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     var _arg_argument = try unsafe _arena.lower(argument)
@@ -417,7 +526,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpBool`
-  static func dumpBool(_ argument: Bool) throws(CVError) -> String {
+  static func dumpBool(_ argument: Bool) throws(OpenCVError) -> String {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_utils_dumpBool(argument, &_result))
     return try unsafe String.lift(_result)
@@ -426,7 +535,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpInt`
-  static func dumpInt(_ argument: Int) throws(CVError) -> String {
+  static func dumpInt(_ argument: Int) throws(OpenCVError) -> String {
     let _arg_argument = try argument.c
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_utils_dumpInt(_arg_argument, &_result))
@@ -436,7 +545,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpInt64`
-  static func dumpInt64(_ argument: Int64) throws(CVError) -> String {
+  static func dumpInt64(_ argument: Int64) throws(OpenCVError) -> String {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_utils_dumpInt64(argument, &_result))
     return try unsafe String.lift(_result)
@@ -445,7 +554,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpSizeT`
-  static func dumpSizeT(_ argument: Int) throws(CVError) -> String {
+  static func dumpSizeT(_ argument: Int) throws(OpenCVError) -> String {
     let _arg_argument = try argument.size
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_utils_dumpSizeT(_arg_argument, &_result))
@@ -455,7 +564,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpFloat`
-  static func dumpFloat(_ argument: Float) throws(CVError) -> String {
+  static func dumpFloat(_ argument: Float) throws(OpenCVError) -> String {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_utils_dumpFloat(argument, &_result))
     return try unsafe String.lift(_result)
@@ -464,7 +573,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpDouble`
-  static func dumpDouble(_ argument: Double) throws(CVError) -> String {
+  static func dumpDouble(_ argument: Double) throws(OpenCVError) -> String {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_utils_dumpDouble(argument, &_result))
     return try unsafe String.lift(_result)
@@ -473,7 +582,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpCString`
-  static func dumpCString(_ argument: String) throws(CVError) -> String {
+  static func dumpCString(_ argument: String) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_argument = try unsafe _arena.lower(argument)
@@ -485,7 +594,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpString`
-  static func dumpString(_ argument: String) throws(CVError) -> String {
+  static func dumpString(_ argument: String) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_argument = try unsafe _arena.lower(argument)
@@ -497,7 +606,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpRect`
-  static func dumpRect(_ argument: Rect) throws(CVError) -> String {
+  static func dumpRect(_ argument: Rect) throws(OpenCVError) -> String {
     let _arg_argument = try argument.c
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_utils_dumpRect(_arg_argument, &_result))
@@ -507,7 +616,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpTermCriteria`
-  static func dumpTermCriteria(_ argument: TermCriteria) throws(CVError) -> String {
+  static func dumpTermCriteria(_ argument: TermCriteria) throws(OpenCVError) -> String {
     let _arg_argument = try argument.c
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_utils_dumpTermCriteria(_arg_argument, &_result))
@@ -517,7 +626,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpRotatedRect`
-  static func dumpRotatedRect(_ argument: RotatedRect) throws(CVError) -> String {
+  static func dumpRotatedRect(_ argument: RotatedRect) throws(OpenCVError) -> String {
     let _arg_argument = try argument.c
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_utils_dumpRotatedRect(_arg_argument, &_result))
@@ -527,7 +636,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpRange`
-  static func dumpRange(_ argument: CV.Range) throws(CVError) -> String {
+  static func dumpRange(_ argument: CV.Range) throws(OpenCVError) -> String {
     let _arg_argument = try argument.c
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_utils_dumpRange(_arg_argument, &_result))
@@ -537,7 +646,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpVectorOfInt`
-  static func dumpVectorOfInt(_ vec: [Int]) throws(CVError) -> String {
+  static func dumpVectorOfInt(_ vec: [Int]) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_vec = try unsafe _arena.lower(vec)
@@ -549,7 +658,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpVectorOfDouble`
-  static func dumpVectorOfDouble(_ vec: [Double]) throws(CVError) -> String {
+  static func dumpVectorOfDouble(_ vec: [Double]) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_vec = try unsafe _arena.lower(vec)
@@ -561,7 +670,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpVectorOfRect`
-  static func dumpVectorOfRect(_ vec: [Rect]) throws(CVError) -> String {
+  static func dumpVectorOfRect(_ vec: [Rect]) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_vec = try unsafe _arena.lower(vec)
@@ -573,7 +682,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::testOverloadResolution`
-  static func testOverloadResolution(_ value: Int, point: Point = Point(x: 42, y: 24)) throws(CVError) -> String {
+  static func testOverloadResolution(_ value: Int, point: Point = Point(x: 42, y: 24)) throws(OpenCVError) -> String {
     let _arg_value = try value.c
     let _arg_point = try point.c
     var _result = unsafe lcv_array()
@@ -584,7 +693,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::testOverloadResolution`
-  static func testOverloadResolution(_ rect: Rect) throws(CVError) -> String {
+  static func testOverloadResolution(_ rect: Rect) throws(OpenCVError) -> String {
     let _arg_rect = try rect.c
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_utils_testOverloadResolution_2(_arg_rect, &_result))
@@ -594,7 +703,13 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::testRotatedRect`
-  static func testRotatedRect(_ x: Float, y: Float, w: Float, h: Float, angle: Float) throws(CVError) -> RotatedRect {
+  static func testRotatedRect(
+    _ x: Float,
+    y: Float,
+    w: Float,
+    h: Float,
+    angle: Float
+  ) throws(OpenCVError) -> RotatedRect {
     var _result = lcv_core_RotatedRect()
     try unsafe check(lcv_core_utils_testRotatedRect(x, y, w, h, angle, &_result))
     return RotatedRect.lift(_result)
@@ -609,7 +724,7 @@ extension CV.utils {
     w: Float,
     h: Float,
     angle: Float
-  ) throws(CVError) -> [RotatedRect] {
+  ) throws(OpenCVError) -> [RotatedRect] {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_utils_testRotatedRectVector(x, y, w, h, angle, &_result))
     return try unsafe [RotatedRect].lift(_result)
@@ -618,7 +733,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::testOverwriteNativeMethod`
-  static func testOverwriteNativeMethod(_ argument: Int) throws(CVError) -> Int {
+  static func testOverwriteNativeMethod(_ argument: Int) throws(OpenCVError) -> Int {
     let _arg_argument = try argument.c
     var _result = Int32()
     try unsafe check(lcv_core_utils_testOverwriteNativeMethod(_arg_argument, &_result))
@@ -629,22 +744,22 @@ extension CV.utils {
 extension CV.utils {
   /// C++: `cv::utils::testReservedKeywordConversion`
   static func testReservedKeywordConversion(
-    _ positional_argument: Int,
+    _ positionalArgument: Int,
     lambda: Int = 2,
     from: Int = 3
-  ) throws(CVError) -> String {
-    let _arg_positional_argument = try positional_argument.c
+  ) throws(OpenCVError) -> String {
+    let _arg_positionalArgument = try positionalArgument.c
     let _arg_lambda = try lambda.c
     let _arg_from = try from.c
     var _result = unsafe lcv_array()
-    try unsafe check(lcv_core_utils_testReservedKeywordConversion(_arg_positional_argument, _arg_lambda, _arg_from, &_result))
+    try unsafe check(lcv_core_utils_testReservedKeywordConversion(_arg_positionalArgument, _arg_lambda, _arg_from, &_result))
     return try unsafe String.lift(_result)
   }
 }
 
 extension CV.utils {
   /// C++: `cv::utils::generateVectorOfRect`
-  static func generateVectorOfRect(_ len: Int) throws(CVError) -> [Rect] {
+  static func generateVectorOfRect(_ len: Int) throws(OpenCVError) -> [Rect] {
     let _arg_len = try len.size
     var _arg_vec = unsafe lcv_array()
     try unsafe check(lcv_core_utils_generateVectorOfRect(_arg_len, &_arg_vec))
@@ -654,7 +769,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::generateVectorOfInt`
-  static func generateVectorOfInt(_ len: Int) throws(CVError) -> [Int] {
+  static func generateVectorOfInt(_ len: Int) throws(OpenCVError) -> [Int] {
     let _arg_len = try len.size
     var _arg_vec = unsafe lcv_array()
     try unsafe check(lcv_core_utils_generateVectorOfInt(_arg_len, &_arg_vec))
@@ -664,7 +779,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::generateVectorOfMat`
-  static func generateVectorOfMat(_ len: Int, rows: Int, cols: Int, dtype: Mat.Depth) throws(CVError) -> [Mat] {
+  static func generateVectorOfMat(_ len: Int, rows: Int, cols: Int, dtype: Mat.Depth) throws(OpenCVError) -> [Mat] {
     let _arg_len = try len.size
     let _arg_rows = try rows.c
     let _arg_cols = try cols.c
@@ -677,16 +792,16 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::testRaiseGeneralException`
-  static func testRaiseGeneralException() throws(CVError) {
+  static func testRaiseGeneralException() throws(OpenCVError) {
     try check(lcv_core_utils_testRaiseGeneralException())
   }
 }
 
 extension CV.utils {
   /// C++: `cv::utils::testAsyncArray`
-  static func testAsyncArray(_ argument: Mat) throws(CVError) -> AsyncArray {
+  static func testAsyncArray(_ argument: Mat) throws(OpenCVError) -> AsyncArray {
     var _result = unsafe OpaquePointer?.none
-    return try argument.withArgumentHandle("utils.testAsyncArray", keeping: .no) { _arg_argument throws(CVError) in
+    return try argument.withArgumentHandle("utils.testAsyncArray", keeping: .no) { _arg_argument throws(OpenCVError) in
       try unsafe check(lcv_core_utils_testAsyncArray(_arg_argument, &_result))
       return unsafe AsyncArray.lift(_result)
     }
@@ -695,7 +810,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::testAsyncException`
-  static func testAsyncException() throws(CVError) -> AsyncArray {
+  static func testAsyncException() throws(OpenCVError) -> AsyncArray {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_core_utils_testAsyncException(&_result))
     return unsafe AsyncArray.lift(_result)
@@ -704,7 +819,7 @@ extension CV.utils {
 
 extension CV.utils {
   /// C++: `cv::utils::dumpVec2i`
-  static func dumpVec2i(value: Vec2i = Vec2i(42, 24)) throws(CVError) -> String {
+  static func dumpVec2i(value: Vec2i = Vec2i(42, 24)) throws(OpenCVError) -> String {
     let _arg_value = try value.c
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_utils_dumpVec2i(_arg_value, &_result))
@@ -717,7 +832,7 @@ extension CV.utils {
   static func copyMatAndDumpNamedArguments(
     _ src: Mat,
     params: CV.utils.FunctionParams = CV.utils.FunctionParams()
-  ) throws(CVError) -> (result: String, dst: Mat) {
+  ) throws(OpenCVError) -> (result: String, dst: Mat) {
     var _out_dst = Mat()
     let _other = try Self.copyMatAndDumpNamedArguments(src, params: params, into: &_out_dst)
     return (result: _other, dst: _out_dst)
@@ -729,11 +844,11 @@ extension CV.utils {
     _ src: Mat,
     params: CV.utils.FunctionParams = CV.utils.FunctionParams(),
     into dst: inout Mat
-  ) throws(CVError) -> String {
+  ) throws(OpenCVError) -> String {
     let _arg_params = try params.c
     var _result = unsafe lcv_array()
-    return try src.withHandle { _arg_src throws(CVError) in
-      return try dst.withOutputHandle { _arg_dst throws(CVError) in
+    return try src.withHandle { _arg_src throws(OpenCVError) in
+      return try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_utils_copyMatAndDumpNamedArguments(_arg_src, _arg_dst, _arg_params, &_result))
         return try unsafe String.lift(_result)
       }
@@ -743,7 +858,7 @@ extension CV.utils {
 
 extension CV.utils.nested {
   /// C++: `cv::utils::nested::testEchoBooleanFunction`
-  static func testEchoBooleanFunction(_ flag: Bool) throws(CVError) -> Bool {
+  static func testEchoBooleanFunction(_ flag: Bool) throws(OpenCVError) -> Bool {
     var _result = Bool()
     try unsafe check(lcv_core_utils_nested_testEchoBooleanFunction(flag, &_result))
     return _result
@@ -752,7 +867,7 @@ extension CV.utils.nested {
 
 extension CV.utils.fs {
   /// C++: `cv::utils::fs::getCacheDirectoryForDownloads`
-  public static func getCacheDirectoryForDownloads() throws(CVError) -> String {
+  public static func getCacheDirectoryForDownloads() throws(OpenCVError) -> String {
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_utils_fs_getCacheDirectoryForDownloads(&_result))
     return try unsafe String.lift(_result)
@@ -761,7 +876,7 @@ extension CV.utils.fs {
 
 extension MatShape {
   /// C++: `cv::MatShape::empty`
-  public func empty() throws(CVError) -> Bool {
+  public func empty() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = try _arena.lower(self)
@@ -773,7 +888,7 @@ extension MatShape {
 
 extension MatShape {
   /// C++: `cv::MatShape::isScalar`
-  public func isScalar() throws(CVError) -> Bool {
+  public func isScalar() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = try _arena.lower(self)
@@ -785,7 +900,7 @@ extension MatShape {
 
 extension MatShape {
   /// C++: `cv::MatShape::clear`
-  public mutating func clear() throws(CVError) {
+  public mutating func clear() throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     var _instance = try _arena.lower(self)
@@ -796,7 +911,7 @@ extension MatShape {
 
 extension MatShape {
   /// C++: `cv::MatShape::erase`
-  public mutating func erase(_ index: Int) throws(CVError) {
+  public mutating func erase(_ index: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     var _instance = try _arena.lower(self)
@@ -808,7 +923,7 @@ extension MatShape {
 
 extension MatShape {
   /// C++: `cv::MatShape::channels`
-  public func channels() throws(CVError) -> Int {
+  public func channels() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = try _arena.lower(self)
@@ -820,7 +935,7 @@ extension MatShape {
 
 extension MatShape {
   /// C++: `cv::MatShape::hasSymbols`
-  public func hasSymbols() throws(CVError) -> Bool {
+  public func hasSymbols() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = try _arena.lower(self)
@@ -832,7 +947,7 @@ extension MatShape {
 
 extension MatShape {
   /// C++: `cv::MatShape::expand`
-  public func expand(_ another: MatShape) throws(CVError) -> MatShape {
+  public func expand(_ another: MatShape) throws(OpenCVError) -> MatShape {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = try _arena.lower(self)
@@ -845,7 +960,7 @@ extension MatShape {
 
 extension MatShape {
   /// C++: `cv::MatShape::squeeze`
-  public func squeeze(axes: [Int] = []) throws(CVError) -> MatShape {
+  public func squeeze(axes: [Int] = []) throws(OpenCVError) -> MatShape {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = try _arena.lower(self)
@@ -858,7 +973,7 @@ extension MatShape {
 
 extension MatShape {
   /// C++: `cv::MatShape::unsqueeze`
-  public func unsqueeze(_ axes: [Int]) throws(CVError) -> MatShape {
+  public func unsqueeze(_ axes: [Int]) throws(OpenCVError) -> MatShape {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = try _arena.lower(self)
@@ -866,132 +981,5 @@ extension MatShape {
     var _result = lcv_core_MatShape()
     try unsafe check(lcv_core_MatShape_unsqueeze(_instance, _arg_axes, &_result))
     return MatShape.lift(_result)
-  }
-}
-
-extension MatShape {
-  /// C++: `cv::MatShape::flatten`
-  public func flatten(startAxis: Int = 0, endAxis: Int = -1) throws(CVError) -> MatShape {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = try _arena.lower(self)
-    let _arg_startAxis = try startAxis.c
-    let _arg_endAxis = try endAxis.c
-    var _result = lcv_core_MatShape()
-    try unsafe check(lcv_core_MatShape_flatten(_instance, _arg_startAxis, _arg_endAxis, &_result))
-    return MatShape.lift(_result)
-  }
-}
-
-extension MatShape {
-  /// C++: `cv::MatShape::reshape`
-  public func reshape(_ newShape: MatShape, allowZero: Bool = false) throws(CVError) -> MatShape {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = try _arena.lower(self)
-    let _arg_newShape = try _arena.lower(newShape)
-    var _result = lcv_core_MatShape()
-    try unsafe check(lcv_core_MatShape_reshape(_instance, _arg_newShape, allowZero, &_result))
-    return MatShape.lift(_result)
-  }
-}
-
-extension MatShape {
-  /// C++: `cv::MatShape::toLayout`
-  public func toLayout(_ newLayout: DataLayout, C0: Int = 0) throws(CVError) -> MatShape {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = try _arena.lower(self)
-    let _arg_newLayout = try newLayout.c
-    let _arg_C0 = try C0.c
-    var _result = lcv_core_MatShape()
-    try unsafe check(lcv_core_MatShape_toLayout(_instance, _arg_newLayout, _arg_C0, &_result))
-    return MatShape.lift(_result)
-  }
-}
-
-extension CV.ocl {
-  /// C++: `cv::ocl::haveOpenCL`
-  public static func haveOpenCL() throws(CVError) -> Bool {
-    var _result = Bool()
-    try unsafe check(lcv_core_ocl_haveOpenCL(&_result))
-    return _result
-  }
-}
-
-extension CV.ocl {
-  /// C++: `cv::ocl::useOpenCL`
-  public static func useOpenCL() throws(CVError) -> Bool {
-    var _result = Bool()
-    try unsafe check(lcv_core_ocl_useOpenCL(&_result))
-    return _result
-  }
-}
-
-extension CV.ocl {
-  /// C++: `cv::ocl::haveAmdBlas`
-  public static func haveAmdBlas() throws(CVError) -> Bool {
-    var _result = Bool()
-    try unsafe check(lcv_core_ocl_haveAmdBlas(&_result))
-    return _result
-  }
-}
-
-extension CV.ocl {
-  /// C++: `cv::ocl::haveAmdFft`
-  public static func haveAmdFft() throws(CVError) -> Bool {
-    var _result = Bool()
-    try unsafe check(lcv_core_ocl_haveAmdFft(&_result))
-    return _result
-  }
-}
-
-extension CV.ocl {
-  /// C++: `cv::ocl::setUseOpenCL`
-  public static func setUseOpenCL(_ flag: Bool) throws(CVError) {
-    try check(lcv_core_ocl_setUseOpenCL(flag))
-  }
-}
-
-extension CV.ocl {
-  /// C++: `cv::ocl::finish`
-  public static func finish() throws(CVError) {
-    try check(lcv_core_ocl_finish())
-  }
-}
-
-extension CV.parallel {
-  /// Change OpenCV parallel_for backend
-  ///
-  /// Note: This call is not thread-safe. Consider calling this function from the `main()` before any other OpenCV processing functions (and without any other created threads).
-  ///
-  /// C++: `cv::parallel::setParallelForBackend`
-  public static func setParallelForBackend(
-    _ backendName: String,
-    propagateNumThreads: Bool = true
-  ) throws(CVError) -> Bool {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_backendName = try unsafe _arena.lower(backendName)
-    var _result = Bool()
-    try unsafe check(lcv_core_parallel_setParallelForBackend(_arg_backendName, propagateNumThreads, &_result))
-    return _result
-  }
-}
-
-extension RotatedRect {
-  /// returns 4 vertices of the rotated rectangle
-  ///
-  /// Note: _Bottom_, _Top_, _Left_ and _Right_ sides refer to the original rectangle (angle is 0),
-  ///   so after 180 degree rotation _bottomLeft_ point will be located at the top right corner of the
-  ///   rectangle.
-  ///
-  /// C++: `cv::RotatedRect::points`
-  /// - Returns: The points array for storing rectangle vertices. The order is _bottomLeft_, _topLeft_, topRight, bottomRight.
-  public func points() throws(CVError) -> [Point2f] {
-    let _instance = try self.c
-    var _arg_pts = unsafe lcv_array()
-    try unsafe check(lcv_core_RotatedRect_points(_instance, &_arg_pts))
-    return try unsafe [Point2f].lift(_arg_pts)
   }
 }

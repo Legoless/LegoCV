@@ -178,7 +178,7 @@ extension CV.utils {
 }
 
 extension CV.utils {
-  public enum nested {}
+  enum nested {}
 }
 
 extension CV {

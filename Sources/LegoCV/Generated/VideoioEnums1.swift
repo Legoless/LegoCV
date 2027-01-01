@@ -23,7 +23,7 @@ internal import CLegoCV
 /// https://learn.microsoft.com/en-us/windows/win32/medfound/mf-readwrite-enable-hardware-transforms
 ///
 /// C++: `cv::VideoCaptureAPIs`
-public enum VideoCaptureAPIs: OpenCVEnum, Bridged {
+@nonexhaustive public enum VideoCaptureAPIs: OpenCVEnum, Bridged {
   /// Auto detect == 0
   /// `CAP_ANY`
   case any
@@ -186,7 +186,7 @@ public enum VideoCaptureAPIs: OpenCVEnum, Bridged {
 /// See also: videoio_flags_others, VideoCapture::get(), VideoCapture::set()
 ///
 /// C++: `cv::VideoCaptureProperties`
-public enum VideoCaptureProperties: OpenCVEnum, Bridged {
+@nonexhaustive public enum VideoCaptureProperties: OpenCVEnum, Bridged {
   /// Returned by VideoCapture::get if the requested property is unknown or unsupported
   /// `CAP_PROP_UNKNOWN`
   case unknown
@@ -563,7 +563,7 @@ public enum VideoCaptureProperties: OpenCVEnum, Bridged {
 /// See also: VideoWriter::get(), VideoWriter::set()
 ///
 /// C++: `cv::VideoWriterProperties`
-public enum VideoWriterProperties: OpenCVEnum, Bridged {
+@nonexhaustive public enum VideoWriterProperties: OpenCVEnum, Bridged {
   /// Returned by VideoWriter::get if the requested property is unknown or unsupported
   /// `VIDEOWRITER_PROP_UNKNOWN`
   case unknown
@@ -687,7 +687,7 @@ public enum VideoWriterProperties: OpenCVEnum, Bridged {
 /// preset system used by libx264 and libx265.
 ///
 /// C++: `cv::VideoWriterPresets`
-public enum VideoWriterPresets: OpenCVEnum, Bridged {
+@nonexhaustive public enum VideoWriterPresets: OpenCVEnum, Bridged {
   /// Fastest encoding, lowest compression efficiency.
   /// `VIDEOWRITER_PRESET_ULTRAFAST`
   case ultrafast
@@ -754,7 +754,7 @@ public enum VideoWriterPresets: OpenCVEnum, Bridged {
 /// Note: In case of FFmpeg backend, it translated to enum AVHWDeviceType (https://github.com/FFmpeg/FFmpeg/blob/master/libavutil/hwcontext.h)
 ///
 /// C++: `cv::VideoAccelerationType`
-public enum VideoAccelerationType: OpenCVEnum, Bridged {
+@nonexhaustive public enum VideoAccelerationType: OpenCVEnum, Bridged {
   /// Do not require any specific H/W acceleration, prefer software processing.
   /// Reading of this value means that special H/W accelerated handling is not added or not detected by OpenCV.
   /// `VIDEO_ACCELERATION_NONE`
@@ -803,7 +803,7 @@ public enum VideoAccelerationType: OpenCVEnum, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum DC1394Mode: OpenCVEnum, Bridged {
+@nonexhaustive public enum DC1394Mode: OpenCVEnum, Bridged {
   /// `CAP_PROP_DC1394_OFF`
   case off
   /// `CAP_PROP_DC1394_MODE_MANUAL`
@@ -812,8 +812,6 @@ public enum DC1394Mode: OpenCVEnum, Bridged {
   case modeAuto
   /// `CAP_PROP_DC1394_MODE_ONE_PUSH_AUTO`
   case modeOnePushAuto
-  /// `CAP_PROP_DC1394_MAX`
-  case max
   /// A raw value not named by these headers.
   case other(Int)
 
@@ -823,7 +821,6 @@ public enum DC1394Mode: OpenCVEnum, Bridged {
     case -3: self = .modeManual
     case -2: self = .modeAuto
     case -1: self = .modeOnePushAuto
-    case 31: self = .max
     default: self = .other(rawValue)
     }
   }
@@ -834,7 +831,6 @@ public enum DC1394Mode: OpenCVEnum, Bridged {
     case .modeManual: -3
     case .modeAuto: -2
     case .modeOnePushAuto: -1
-    case .max: 31
     case .other(let value): value
     }
   }

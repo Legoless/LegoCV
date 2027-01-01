@@ -42,10 +42,10 @@ extension CV.dnn {
     /// Value used in padding mode for padding.
     public var borderValue: Scalar
     /// Interpolation mode for resize. INTER_LINEAR by default
-    public var interpolation: Int
+    public var interpolation: InterpolationFlags
 
     /// C++: `cv::dnn::Image2BlobParams::Image2BlobParams`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = lcv_dnn_dnn_Image2BlobParams()
       try unsafe check(lcv_dnn_dnn_Image2BlobParams_new(&_result))
       self = CV.dnn.Image2BlobParams.lift(_result)
@@ -62,7 +62,7 @@ extension CV.dnn {
       mode: CV.dnn.ImagePaddingMode = .null,
       borderValue: Scalar? = nil,
       interpolation: InterpolationFlags = .linear
-    ) throws(CVError) {
+    ) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_scalefactor = try scalefactor.c
@@ -81,10 +81,10 @@ extension CV.dnn {
 }
 
 extension CV.dnn.Image2BlobParams: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_dnn_dnn_Image2BlobParams { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_dnn_dnn_Image2BlobParams { try c }
 
   var c: lcv_dnn_dnn_Image2BlobParams {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_dnn_dnn_Image2BlobParams()
       value.scalefactor = try scalefactor.c
       value.size = try size.c
@@ -110,6 +110,6 @@ extension CV.dnn.Image2BlobParams: Bridged {
     self.datalayout = DataLayout(rawValue: Int(value.datalayout))
     self.paddingmode = CV.dnn.ImagePaddingMode(rawValue: Int(value.paddingmode))
     self.borderValue = Scalar.lift(value.borderValue)
-    self.interpolation = Int(value.interpolation)
+    self.interpolation = InterpolationFlags(rawValue: Int(value.interpolation))
   }
 }

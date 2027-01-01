@@ -74,6 +74,9 @@ void videoTracking(Fixtures &f) {
   for (float threshold : {0.25f, 0.98f}) {
     vit.tracking_score_threshold = threshold;
     const auto result = predict(TrackerVit::create(vit), 1);
+    const auto loaded = TrackerVit::create(dnn::readNetFromONNX(network::tracking()), vit.meanvalue,
+                                            vit.stdvalue, threshold);
+    CV_Assert(predict(loaded, 1) == result);
     predictions.insert(predictions.end(), result.begin(), result.end());
   }
   numbers(f, "video/predictions", predictions);

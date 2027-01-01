@@ -32,7 +32,7 @@ extension CV {
     _ src: Mat,
     ksize: Int = 3,
     borderType: BorderTypes = .default
-  ) throws(CVError) -> (dx: Mat, dy: Mat) {
+  ) throws(OpenCVError) -> (dx: Mat, dy: Mat) {
     var _out_dx = Mat()
     var _out_dy = Mat()
     try Self.spatialGradient(src, ksize: ksize, borderType: borderType, into: &_out_dx, dy: &_out_dy)
@@ -48,12 +48,12 @@ extension CV {
     borderType: BorderTypes = .default,
     into dx: inout Mat,
     dy: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_ksize = try ksize.c
     let _arg_borderType = try borderType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dx.withOutputHandle { _arg_dx throws(CVError) in
-        try dy.withOutputHandle { _arg_dy throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dx.withOutputHandle { _arg_dx throws(OpenCVError) in
+        try dy.withOutputHandle { _arg_dy throws(OpenCVError) in
           try unsafe check(lcv_imgproc_spatialGradient(_arg_src, _arg_dx, _arg_dy, _arg_ksize, _arg_borderType))
         }
       }
@@ -98,7 +98,7 @@ extension CV {
     scale: Double = 1,
     delta: Double = 0,
     borderType: BorderTypes = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.Scharr(src, ddepth: ddepth, dx: dx, dy: dy, scale: scale, delta: delta, borderType: borderType, into: &_out_dst)
     return _out_dst
@@ -116,13 +116,13 @@ extension CV {
     delta: Double = 0,
     borderType: BorderTypes = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_ddepth = ddepth.c
     let _arg_dx = try dx.c
     let _arg_dy = try dy.c
     let _arg_borderType = try borderType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_Scharr(_arg_src, _arg_dst, _arg_ddepth, _arg_dx, _arg_dy, scale, delta, _arg_borderType))
       }
     }
@@ -165,7 +165,7 @@ extension CV {
     scale: Double = 1,
     delta: Double = 0,
     borderType: BorderTypes = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.Laplacian(src, ddepth: ddepth, ksize: ksize, scale: scale, delta: delta, borderType: borderType, into: &_out_dst)
     return _out_dst
@@ -182,12 +182,12 @@ extension CV {
     delta: Double = 0,
     borderType: BorderTypes = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_ddepth = ddepth.c
     let _arg_ksize = try ksize.c
     let _arg_borderType = try borderType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_Laplacian(_arg_src, _arg_dst, _arg_ddepth, _arg_ksize, scale, delta, _arg_borderType))
       }
     }
@@ -209,17 +209,17 @@ extension CV {
   ///   - threshold1: first threshold for the hysteresis procedure.
   ///   - threshold2: second threshold for the hysteresis procedure.
   ///   - apertureSize: aperture size for the Sobel operator.
-  ///   - L2gradient: a flag, indicating whether a more accurate `L_2` norm `=\sqrt{(dI/dx)^2 + (dI/dy)^2}` should be used to calculate the image gradient magnitude ( L2gradient=true ), or whether the default `L_1` norm `=|dI/dx|+|dI/dy|` is enough ( L2gradient=false ). For efficiency, when L2gradient=true the implementation compares the squared gradient magnitude `(dI/dx)^2 + (dI/dy)^2` against the squared thresholds instead of computing the square root; the resulting edge map is the same as if the `L_2` norm were computed directly.
+  ///   - l2gradient: a flag, indicating whether a more accurate `L_2` norm `=\sqrt{(dI/dx)^2 + (dI/dy)^2}` should be used to calculate the image gradient magnitude ( L2gradient=true ), or whether the default `L_1` norm `=|dI/dx|+|dI/dy|` is enough ( L2gradient=false ). For efficiency, when L2gradient=true the implementation compares the squared gradient magnitude `(dI/dx)^2 + (dI/dy)^2` against the squared thresholds instead of computing the square root; the resulting edge map is the same as if the `L_2` norm were computed directly.
   /// - Returns: output edge map; single channels 8-bit image, which has the same size as image .
   public static func Canny(
     _ image: Mat,
     threshold1: Double,
     threshold2: Double,
     apertureSize: Int = 3,
-    L2gradient: Bool = false
-  ) throws(CVError) -> Mat {
+    l2gradient: Bool = false
+  ) throws(OpenCVError) -> Mat {
     var _out_edges = Mat()
-    try Self.Canny(image, threshold1: threshold1, threshold2: threshold2, apertureSize: apertureSize, L2gradient: L2gradient, into: &_out_edges)
+    try Self.Canny(image, threshold1: threshold1, threshold2: threshold2, apertureSize: apertureSize, l2gradient: l2gradient, into: &_out_edges)
     return _out_edges
   }
 
@@ -231,13 +231,13 @@ extension CV {
     threshold1: Double,
     threshold2: Double,
     apertureSize: Int = 3,
-    L2gradient: Bool = false,
+    l2gradient: Bool = false,
     into edges: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_apertureSize = try apertureSize.c
-    try image.withHandle { _arg_image throws(CVError) in
-      try edges.withOutputHandle { _arg_edges throws(CVError) in
-        try unsafe check(lcv_imgproc_Canny(_arg_image, _arg_edges, threshold1, threshold2, _arg_apertureSize, L2gradient))
+    try image.withHandle { _arg_image throws(OpenCVError) in
+      try edges.withOutputHandle { _arg_edges throws(OpenCVError) in
+        try unsafe check(lcv_imgproc_Canny(_arg_image, _arg_edges, threshold1, threshold2, _arg_apertureSize, l2gradient))
       }
     }
   }
@@ -253,17 +253,17 @@ extension CV {
   ///   - dy: 16-bit y derivative of input image (same type as dx).
   ///   - threshold1: first threshold for the hysteresis procedure.
   ///   - threshold2: second threshold for the hysteresis procedure.
-  ///   - L2gradient: a flag, indicating whether a more accurate `L_2` norm `=\sqrt{(dI/dx)^2 + (dI/dy)^2}` should be used to calculate the image gradient magnitude ( L2gradient=true ), or whether the default `L_1` norm `=|dI/dx|+|dI/dy|` is enough ( L2gradient=false ). For efficiency, when L2gradient=true the implementation compares the squared gradient magnitude `(dI/dx)^2 + (dI/dy)^2` against the squared thresholds instead of computing the square root; the resulting edge map is the same as if the `L_2` norm were computed directly.
+  ///   - l2gradient: a flag, indicating whether a more accurate `L_2` norm `=\sqrt{(dI/dx)^2 + (dI/dy)^2}` should be used to calculate the image gradient magnitude ( L2gradient=true ), or whether the default `L_1` norm `=|dI/dx|+|dI/dy|` is enough ( L2gradient=false ). For efficiency, when L2gradient=true the implementation compares the squared gradient magnitude `(dI/dx)^2 + (dI/dy)^2` against the squared thresholds instead of computing the square root; the resulting edge map is the same as if the `L_2` norm were computed directly.
   /// - Returns: output edge map; single channels 8-bit image, which has the same size as image .
   public static func Canny(
     _ dx: Mat,
     dy: Mat,
     threshold1: Double,
     threshold2: Double,
-    L2gradient: Bool = false
-  ) throws(CVError) -> Mat {
+    l2gradient: Bool = false
+  ) throws(OpenCVError) -> Mat {
     var _out_edges = Mat()
-    try Self.Canny(dx, dy: dy, threshold1: threshold1, threshold2: threshold2, L2gradient: L2gradient, into: &_out_edges)
+    try Self.Canny(dx, dy: dy, threshold1: threshold1, threshold2: threshold2, l2gradient: l2gradient, into: &_out_edges)
     return _out_edges
   }
 
@@ -275,13 +275,13 @@ extension CV {
     dy: Mat,
     threshold1: Double,
     threshold2: Double,
-    L2gradient: Bool = false,
+    l2gradient: Bool = false,
     into edges: inout Mat
-  ) throws(CVError) {
-    try dx.withHandle { _arg_dx throws(CVError) in
-      try dy.withHandle { _arg_dy throws(CVError) in
-        try edges.withOutputHandle { _arg_edges throws(CVError) in
-          try unsafe check(lcv_imgproc_Canny_2(_arg_dx, _arg_dy, _arg_edges, threshold1, threshold2, L2gradient))
+  ) throws(OpenCVError) {
+    try dx.withHandle { _arg_dx throws(OpenCVError) in
+      try dy.withHandle { _arg_dy throws(OpenCVError) in
+        try edges.withOutputHandle { _arg_edges throws(OpenCVError) in
+          try unsafe check(lcv_imgproc_Canny_2(_arg_dx, _arg_dy, _arg_edges, threshold1, threshold2, l2gradient))
         }
       }
     }
@@ -308,7 +308,7 @@ extension CV {
     blockSize: Int,
     ksize: Int = 3,
     borderType: BorderTypes = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.cornerMinEigenVal(src, blockSize: blockSize, ksize: ksize, borderType: borderType, into: &_out_dst)
     return _out_dst
@@ -323,12 +323,12 @@ extension CV {
     ksize: Int = 3,
     borderType: BorderTypes = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_blockSize = try blockSize.c
     let _arg_ksize = try ksize.c
     let _arg_borderType = try borderType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_cornerMinEigenVal(_arg_src, _arg_dst, _arg_blockSize, _arg_ksize, _arg_borderType))
       }
     }
@@ -364,7 +364,7 @@ extension CV {
     ksize: Int,
     k: Double,
     borderType: BorderTypes = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.cornerHarris(src, blockSize: blockSize, ksize: ksize, k: k, borderType: borderType, into: &_out_dst)
     return _out_dst
@@ -380,12 +380,12 @@ extension CV {
     k: Double,
     borderType: BorderTypes = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_blockSize = try blockSize.c
     let _arg_ksize = try ksize.c
     let _arg_borderType = try borderType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_cornerHarris(_arg_src, _arg_dst, _arg_blockSize, _arg_ksize, k, _arg_borderType))
       }
     }
@@ -428,7 +428,7 @@ extension CV {
     blockSize: Int,
     ksize: Int,
     borderType: BorderTypes = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.cornerEigenValsAndVecs(src, blockSize: blockSize, ksize: ksize, borderType: borderType, into: &_out_dst)
     return _out_dst
@@ -443,12 +443,12 @@ extension CV {
     ksize: Int,
     borderType: BorderTypes = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_blockSize = try blockSize.c
     let _arg_ksize = try ksize.c
     let _arg_borderType = try borderType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_cornerEigenValsAndVecs(_arg_src, _arg_dst, _arg_blockSize, _arg_ksize, _arg_borderType))
       }
     }
@@ -487,7 +487,7 @@ extension CV {
     _ src: Mat,
     ksize: Int,
     borderType: BorderTypes = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.preCornerDetect(src, ksize: ksize, borderType: borderType, into: &_out_dst)
     return _out_dst
@@ -501,11 +501,11 @@ extension CV {
     ksize: Int,
     borderType: BorderTypes = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_ksize = try ksize.c
     let _arg_borderType = try borderType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_preCornerDetect(_arg_src, _arg_dst, _arg_ksize, _arg_borderType))
       }
     }
@@ -558,14 +558,14 @@ extension CV {
     winSize: Size,
     zeroZone: Size,
     criteria: TermCriteria
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     var _arg_corners = try unsafe _arena.lower(corners)
     let _arg_winSize = try winSize.c
     let _arg_zeroZone = try zeroZone.c
     let _arg_criteria = try criteria.c
-    try image.withHandle { _arg_image throws(CVError) in
+    try image.withHandle { _arg_image throws(OpenCVError) in
       try unsafe check(lcv_imgproc_cornerSubPix(_arg_image, &_arg_corners, _arg_winSize, _arg_zeroZone, _arg_criteria))
       corners = try unsafe [Point2f].lift(_arg_corners)
     }
@@ -588,9 +588,9 @@ extension CV {
   ///   - threshold: %Accumulator threshold parameter. Only those lines are returned that get enough votes ( `>\texttt{threshold}` ).
   ///   - srn: For the multi-scale Hough transform, it is a divisor for the distance resolution rho. The coarse accumulator distance resolution is rho and the accurate accumulator resolution is rho/srn. If both srn=0 and stn=0, the classical Hough transform is used. Otherwise, both these parameters should be positive.
   ///   - stn: For the multi-scale Hough transform, it is a divisor for the distance resolution theta.
-  ///   - min_theta: For standard and multi-scale Hough transform, minimum angle to check for lines. Must fall between 0 and max_theta.
-  ///   - max_theta: For standard and multi-scale Hough transform, an upper bound for the angle. Must fall between min_theta and CV_PI. The actual maximum angle in the accumulator may be slightly less than max_theta, depending on the parameters min_theta and theta.
-  ///   - use_edgeval: True if you want to use weighted Hough transform.
+  ///   - minTheta: For standard and multi-scale Hough transform, minimum angle to check for lines. Must fall between 0 and max_theta.
+  ///   - maxTheta: For standard and multi-scale Hough transform, an upper bound for the angle. Must fall between min_theta and CV_PI. The actual maximum angle in the accumulator may be slightly less than max_theta, depending on the parameters min_theta and theta.
+  ///   - useEdgeval: True if you want to use weighted Hough transform.
   /// - Returns: Output vector of lines. Each line is represented by a 2 or 3 element vector `(\rho, \theta)` or `(\rho, \theta, \textrm{votes})`, where `\rho` is the distance from the coordinate origin `(0,0)` (top-left corner of the image), `\theta` is the line rotation angle in radians ( `0 \sim \textrm{vertical line}, \pi/2 \sim \textrm{horizontal line}` ), and `\textrm{votes}` is the value of accumulator.
   public static func HoughLines(
     _ image: Mat,
@@ -599,14 +599,14 @@ extension CV {
     threshold: Int,
     srn: Double = 0,
     stn: Double = 0,
-    min_theta: Double = 0,
-    max_theta: Double = Double.pi,
-    use_edgeval: Bool = false
-  ) throws(CVError) -> [Vec2f] {
+    minTheta: Double = 0,
+    maxTheta: Double = Double.pi,
+    useEdgeval: Bool = false
+  ) throws(OpenCVError) -> [Vec2f] {
     var _arg_lines = unsafe lcv_array()
     let _arg_threshold = try threshold.c
-    return try image.withHandle { _arg_image throws(CVError) in
-      try unsafe check(lcv_imgproc_HoughLines(_arg_image, &_arg_lines, rho, theta, _arg_threshold, srn, stn, min_theta, max_theta, use_edgeval))
+    return try image.withHandle { _arg_image throws(OpenCVError) in
+      try unsafe check(lcv_imgproc_HoughLines(_arg_image, &_arg_lines, rho, theta, _arg_threshold, srn, stn, minTheta, maxTheta, useEdgeval))
       return try unsafe [Vec2f].lift(_arg_lines)
     }
   }
@@ -642,10 +642,10 @@ extension CV {
     threshold: Int,
     minLineLength: Double = 0,
     maxLineGap: Double = 0
-  ) throws(CVError) -> [Vec4i] {
+  ) throws(OpenCVError) -> [Vec4i] {
     var _arg_lines = unsafe lcv_array()
     let _arg_threshold = try threshold.c
-    return try image.withHandle { _arg_image throws(CVError) in
+    return try image.withHandle { _arg_image throws(OpenCVError) in
       try unsafe check(lcv_imgproc_HoughLinesP(_arg_image, &_arg_lines, rho, theta, _arg_threshold, minLineLength, maxLineGap))
       return try unsafe [Vec4i].lift(_arg_lines)
     }
@@ -661,33 +661,33 @@ extension CV {
   ///
   /// - Parameters:
   ///   - point: Input vector of points. Each vector must be encoded as a Point vector `(x,y)`. Type must be CV_32FC2 or CV_32SC2.
-  ///   - lines_max: Max count of Hough lines.
+  ///   - linesMax: Max count of Hough lines.
   ///   - threshold: %Accumulator threshold parameter. Only those lines are returned that get enough votes ( `>\texttt{threshold}` ).
-  ///   - min_rho: Minimum value for `\rho` for the accumulator (Note: `\rho` can be negative. The absolute value `|\rho|` is the distance of a line to the origin.).
-  ///   - max_rho: Maximum value for `\rho` for the accumulator.
-  ///   - rho_step: Distance resolution of the accumulator.
-  ///   - min_theta: Minimum angle value of the accumulator in radians.
-  ///   - max_theta: Upper bound for the angle value of the accumulator in radians. The actual maximum angle may be slightly less than max_theta, depending on the parameters min_theta and theta_step.
-  ///   - theta_step: Angle resolution of the accumulator in radians.
+  ///   - minRho: Minimum value for `\rho` for the accumulator (Note: `\rho` can be negative. The absolute value `|\rho|` is the distance of a line to the origin.).
+  ///   - maxRho: Maximum value for `\rho` for the accumulator.
+  ///   - rhoStep: Distance resolution of the accumulator.
+  ///   - minTheta: Minimum angle value of the accumulator in radians.
+  ///   - maxTheta: Upper bound for the angle value of the accumulator in radians. The actual maximum angle may be slightly less than max_theta, depending on the parameters min_theta and theta_step.
+  ///   - thetaStep: Angle resolution of the accumulator in radians.
   /// - Returns: Output vector of found lines. Each vector is encoded as a vector<Vec3d> `(votes, rho, theta)`. The larger the value of 'votes', the higher the reliability of the Hough line.
   public static func HoughLinesPointSet(
     _ point: [Point2f],
-    lines_max: Int,
+    linesMax: Int,
     threshold: Int,
-    min_rho: Double,
-    max_rho: Double,
-    rho_step: Double,
-    min_theta: Double,
-    max_theta: Double,
-    theta_step: Double
-  ) throws(CVError) -> [Vec3d] {
+    minRho: Double,
+    maxRho: Double,
+    rhoStep: Double,
+    minTheta: Double,
+    maxTheta: Double,
+    thetaStep: Double
+  ) throws(OpenCVError) -> [Vec3d] {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_point = try unsafe _arena.lower(point)
     var _arg_lines = unsafe lcv_array()
-    let _arg_lines_max = try lines_max.c
+    let _arg_linesMax = try linesMax.c
     let _arg_threshold = try threshold.c
-    try unsafe check(lcv_imgproc_HoughLinesPointSet(_arg_point, &_arg_lines, _arg_lines_max, _arg_threshold, min_rho, max_rho, rho_step, min_theta, max_theta, theta_step))
+    try unsafe check(lcv_imgproc_HoughLinesPointSet(_arg_point, &_arg_lines, _arg_linesMax, _arg_threshold, minRho, maxRho, rhoStep, minTheta, maxTheta, thetaStep))
     return try unsafe [Vec3d].lift(_arg_lines)
   }
 }
@@ -730,12 +730,12 @@ extension CV {
     param2: Double = 100,
     minRadius: Int = 0,
     maxRadius: Int = 0
-  ) throws(CVError) -> [Vec3f] {
+  ) throws(OpenCVError) -> [Vec3f] {
     var _arg_circles = unsafe lcv_array()
     let _arg_method = try method.c
     let _arg_minRadius = try minRadius.c
     let _arg_maxRadius = try maxRadius.c
-    return try image.withHandle { _arg_image throws(CVError) in
+    return try image.withHandle { _arg_image throws(OpenCVError) in
       try unsafe check(lcv_imgproc_HoughCircles(_arg_image, &_arg_circles, _arg_method, dp, minDist, param1, param2, _arg_minRadius, _arg_maxRadius))
       return try unsafe [Vec3f].lift(_arg_circles)
     }
@@ -774,7 +774,7 @@ extension CV {
     iterations: Int = 1,
     borderType: BorderTypes = .constant,
     borderValue: Scalar? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.erode(src, kernel: kernel, anchor: anchor, iterations: iterations, borderType: borderType, borderValue: borderValue, into: &_out_dst)
     return _out_dst
@@ -791,16 +791,16 @@ extension CV {
     borderType: BorderTypes = .constant,
     borderValue: Scalar? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_anchor = try anchor.c
     let _arg_iterations = try iterations.c
     let _arg_borderType = try borderType.c
     let _arg_borderValue = try unsafe _arena.lower(optional: borderValue)
-    try src.withHandle { _arg_src throws(CVError) in
-      try kernel.withHandle { _arg_kernel throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try kernel.withHandle { _arg_kernel throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_erode(_arg_src, _arg_dst, _arg_kernel, _arg_anchor, _arg_iterations, _arg_borderType, _arg_borderValue))
         }
       }
@@ -839,7 +839,7 @@ extension CV {
     iterations: Int = 1,
     borderType: BorderTypes = .constant,
     borderValue: Scalar? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.dilate(src, kernel: kernel, anchor: anchor, iterations: iterations, borderType: borderType, borderValue: borderValue, into: &_out_dst)
     return _out_dst
@@ -856,16 +856,16 @@ extension CV {
     borderType: BorderTypes = .constant,
     borderValue: Scalar? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_anchor = try anchor.c
     let _arg_iterations = try iterations.c
     let _arg_borderType = try borderType.c
     let _arg_borderValue = try unsafe _arena.lower(optional: borderValue)
-    try src.withHandle { _arg_src throws(CVError) in
-      try kernel.withHandle { _arg_kernel throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try kernel.withHandle { _arg_kernel throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_dilate(_arg_src, _arg_dst, _arg_kernel, _arg_anchor, _arg_iterations, _arg_borderType, _arg_borderValue))
         }
       }

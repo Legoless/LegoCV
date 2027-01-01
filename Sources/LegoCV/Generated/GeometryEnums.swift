@@ -13,7 +13,7 @@ internal import CLegoCV
 /// types of intersection between rectangles
 ///
 /// C++: `cv::RectanglesIntersectTypes`
-public enum RectanglesIntersectTypes: OpenCVEnum, Bridged {
+@nonexhaustive public enum RectanglesIntersectTypes: OpenCVEnum, Bridged {
   /// No intersection
   /// `INTERSECT_NONE`
   case none
@@ -50,7 +50,7 @@ public enum RectanglesIntersectTypes: OpenCVEnum, Bridged {
 /// See also: distanceTransform, fitLine
 ///
 /// C++: `cv::DistanceTypes`
-public enum DistanceTypes: OpenCVEnum, Bridged {
+@nonexhaustive public enum DistanceTypes: OpenCVEnum, Bridged {
   /// User defined distance
   /// `DIST_USER`
   case user
@@ -109,7 +109,7 @@ public enum DistanceTypes: OpenCVEnum, Bridged {
 
 extension Subdiv2D {
   /// OpenCV constants in `cv::Subdiv2D`.
-  public enum PointLocation: OpenCVEnum, Bridged {
+  @nonexhaustive public enum PointLocation: OpenCVEnum, Bridged {
     /// `PTLOC_ERROR`
     case error
     /// `PTLOC_OUTSIDE_RECT`
@@ -149,7 +149,7 @@ extension Subdiv2D {
 
 extension Subdiv2D {
   /// OpenCV constants in `cv::Subdiv2D`.
-  public enum EdgeType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum EdgeType: OpenCVEnum, Bridged {
     /// `NEXT_AROUND_ORG`
     case nextAroundOrg
     /// `NEXT_AROUND_DST`
@@ -200,7 +200,7 @@ extension Subdiv2D {
 }
 
 /// OpenCV constants in `cv`.
-public enum RobustEstimationMethod: OpenCVEnum, Bridged {
+@nonexhaustive public enum RobustEstimationMethod: OpenCVEnum, Bridged {
   /// `LMEDS`
   case lmeds
   /// `RANSAC`
@@ -258,7 +258,7 @@ public enum RobustEstimationMethod: OpenCVEnum, Bridged {
 }
 
 /// C++: `cv::SolvePnPMethod`
-public enum SolvePnPMethod: OpenCVEnum, Bridged {
+@nonexhaustive public enum SolvePnPMethod: OpenCVEnum, Bridged {
   /// Pose refinement using non-linear Levenberg-Marquardt minimization scheme (Madsen04) (Eade13) \n
   /// Initial solution for non-planar "objectPoints" needs at least 6 points and uses the DLT algorithm. \n
   /// Initial solution for planar "objectPoints" needs at least 4 points and uses pose from homography decomposition.
@@ -290,8 +290,6 @@ public enum SolvePnPMethod: OpenCVEnum, Bridged {
   /// Used for count
   /// `SOLVEPNP_SQPNP`
   case sqpnp
-  /// `SOLVEPNP_MAX_COUNT`
-  case maxCount
   /// A raw value not named by these headers.
   case other(Int)
 
@@ -304,7 +302,6 @@ public enum SolvePnPMethod: OpenCVEnum, Bridged {
     case 4: self = .ippe
     case 5: self = .ippeSquare
     case 6: self = .sqpnp
-    case 7: self = .maxCount
     default: self = .other(rawValue)
     }
   }
@@ -318,14 +315,13 @@ public enum SolvePnPMethod: OpenCVEnum, Bridged {
     case .ippe: 4
     case .ippeSquare: 5
     case .sqpnp: 6
-    case .maxCount: 7
     case .other(let value): value
     }
   }
 }
 
 /// OpenCV constants in `cv`.
-public enum FundamentalMatMethod: OpenCVEnum, Bridged {
+@nonexhaustive public enum FundamentalMatMethod: OpenCVEnum, Bridged {
   /// `FM_7POINT`
   case fm7point
   /// `FM_8POINT`
@@ -359,7 +355,7 @@ public enum FundamentalMatMethod: OpenCVEnum, Bridged {
 }
 
 /// C++: `cv::SamplingMethod`
-public enum SamplingMethod: OpenCVEnum, Bridged {
+@nonexhaustive public enum SamplingMethod: OpenCVEnum, Bridged {
   /// `SAMPLING_UNIFORM`
   case uniform
   /// `SAMPLING_PROGRESSIVE_NAPSAC`
@@ -393,7 +389,7 @@ public enum SamplingMethod: OpenCVEnum, Bridged {
 }
 
 /// C++: `cv::LocalOptimMethod`
-public enum LocalOptimMethod: OpenCVEnum, Bridged {
+@nonexhaustive public enum LocalOptimMethod: OpenCVEnum, Bridged {
   /// `LOCAL_OPTIM_NULL`
   case null
   /// `LOCAL_OPTIM_INNER_LO`
@@ -431,7 +427,7 @@ public enum LocalOptimMethod: OpenCVEnum, Bridged {
 }
 
 /// C++: `cv::ScoreMethod`
-public enum ScoreMethod: OpenCVEnum, Bridged {
+@nonexhaustive public enum ScoreMethod: OpenCVEnum, Bridged {
   /// `SCORE_METHOD_RANSAC`
   case ransac
   /// `SCORE_METHOD_MSAC`
@@ -465,7 +461,7 @@ public enum ScoreMethod: OpenCVEnum, Bridged {
 }
 
 /// C++: `cv::NeighborSearchMethod`
-public enum NeighborSearchMethod: OpenCVEnum, Bridged {
+@nonexhaustive public enum NeighborSearchMethod: OpenCVEnum, Bridged {
   /// `NEIGH_FLANN_KNN`
   case flannKnn
   /// `NEIGH_GRID`
@@ -495,7 +491,7 @@ public enum NeighborSearchMethod: OpenCVEnum, Bridged {
 }
 
 /// C++: `cv::PolishingMethod`
-public enum PolishingMethod: OpenCVEnum, Bridged {
+@nonexhaustive public enum PolishingMethod: OpenCVEnum, Bridged {
   /// `NONE_POLISHER`
   case nonePolisher
   /// `LSQ_POLISHER`
@@ -535,7 +531,7 @@ public enum PolishingMethod: OpenCVEnum, Bridged {
 /// Note: only dense matrix is now supported
 ///
 /// C++: `cv::MatrixType`
-public enum MatrixType: OpenCVEnum, Bridged {
+@nonexhaustive public enum MatrixType: OpenCVEnum, Bridged {
   /// `AUTO`
   case auto
   /// `DENSE`
@@ -571,7 +567,7 @@ public enum MatrixType: OpenCVEnum, Bridged {
 /// Note: only linear variables are now supported
 ///
 /// C++: `cv::VariableType`
-public enum VariableType: OpenCVEnum, Bridged {
+@nonexhaustive public enum VariableType: OpenCVEnum, Bridged {
   /// `LINEAR`
   case linear
   /// `SO3`
@@ -605,7 +601,7 @@ public enum VariableType: OpenCVEnum, Bridged {
 /// More algorithms may be added in the future.
 ///
 /// C++: `cv::MSTAlgorithm`
-public enum MSTAlgorithm: OpenCVEnum, Bridged {
+@nonexhaustive public enum MSTAlgorithm: OpenCVEnum, Bridged {
   /// `MST_PRIM`
   case prim
   /// `MST_KRUSKAL`
@@ -633,7 +629,7 @@ public enum MSTAlgorithm: OpenCVEnum, Bridged {
 /// type of the robust estimation algorithm
 ///
 /// C++: `cv::SacMethod`
-public enum SacMethod: OpenCVEnum, Bridged {
+@nonexhaustive public enum SacMethod: OpenCVEnum, Bridged {
   /// The RANSAC algorithm described in (fischler1981random).
   /// `SAC_METHOD_RANSAC`
   case methodRansac
@@ -656,7 +652,7 @@ public enum SacMethod: OpenCVEnum, Bridged {
 }
 
 /// C++: `cv::SacModelType`
-public enum SacModelType: OpenCVEnum, Bridged {
+@nonexhaustive public enum SacModelType: OpenCVEnum, Bridged {
   /// The 3D PLANE model coefficients in list **[a, b, c, d]**,
   /// corresponding to the coefficients of equation
   /// `ax + by + cz + d = 0`.

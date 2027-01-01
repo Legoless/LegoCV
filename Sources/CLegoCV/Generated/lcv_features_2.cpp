@@ -101,6 +101,142 @@ lcv_status lcv_features_GFTTDetector_getK(lcv_core_Algorithm *instance, double *
   });
 }
 
+lcv_status lcv_features_DISK_create(lcv_array arg_modelPath, int32_t arg_maxKeypoints, float arg_scoreThreshold, lcv_core_Size arg_imageSize, int32_t arg_backendId, int32_t arg_targetId, lcv_core_Algorithm **result) noexcept {
+  return lcv::guard([&] {
+    auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
+    auto returned = cv::DISK::create(lcv::in<std::string>(arg_modelPath), arg_maxKeypoints, arg_scoreThreshold, value_imageSize, arg_backendId, arg_targetId);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::DISK>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_features_DISK_create_2(lcv_array arg_bufferModel, int32_t arg_maxKeypoints, float arg_scoreThreshold, lcv_core_Size arg_imageSize, int32_t arg_backendId, int32_t arg_targetId, lcv_core_Algorithm **result) noexcept {
+  return lcv::guard([&] {
+    auto value_bufferModel = lcv::in<std::vector<uchar>>(arg_bufferModel);
+    auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
+    auto returned = cv::DISK::create(value_bufferModel, arg_maxKeypoints, arg_scoreThreshold, value_imageSize, arg_backendId, arg_targetId);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::DISK>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_features_DISK_setMaxKeypoints(lcv_core_Algorithm *instance, int32_t arg_maxKeypoints) noexcept {
+  return lcv::guard([&] {
+    lcv::ref<cv::DISK>(instance).setMaxKeypoints(arg_maxKeypoints);
+  });
+}
+
+lcv_status lcv_features_DISK_getMaxKeypoints(lcv_core_Algorithm *instance, int32_t *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::DISK>(instance).getMaxKeypoints();
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_features_DISK_setScoreThreshold(lcv_core_Algorithm *instance, float arg_threshold) noexcept {
+  return lcv::guard([&] {
+    lcv::ref<cv::DISK>(instance).setScoreThreshold(arg_threshold);
+  });
+}
+
+lcv_status lcv_features_DISK_getScoreThreshold(lcv_core_Algorithm *instance, float *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::DISK>(instance).getScoreThreshold();
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_features_DISK_setImageSize(lcv_core_Algorithm *instance, lcv_core_Size arg_size) noexcept {
+  return lcv::guard([&] {
+    auto value_size = lcv::in<cv::Size>(arg_size);
+    lcv::ref<cv::DISK>(instance).setImageSize(value_size);
+  });
+}
+
+lcv_status lcv_features_DISK_getImageSize(lcv_core_Algorithm *instance, lcv_core_Size *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::DISK>(instance).getImageSize();
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Size>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_features_XFeat_create(lcv_array arg_modelPath, int32_t arg_maxKeypoints, float arg_scoreThreshold, lcv_core_Size arg_inputSize, int32_t arg_backendId, int32_t arg_targetId, lcv_core_Algorithm **result) noexcept {
+  return lcv::guard([&] {
+    auto value_inputSize = lcv::in<cv::Size>(arg_inputSize);
+    auto returned = cv::XFeat::create(lcv::in<std::string>(arg_modelPath), arg_maxKeypoints, arg_scoreThreshold, value_inputSize, arg_backendId, arg_targetId);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::XFeat>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_features_XFeat_create_2(lcv_array arg_bufferModel, int32_t arg_maxKeypoints, float arg_scoreThreshold, lcv_core_Size arg_inputSize, int32_t arg_backendId, int32_t arg_targetId, lcv_core_Algorithm **result) noexcept {
+  return lcv::guard([&] {
+    auto value_bufferModel = lcv::in<std::vector<uchar>>(arg_bufferModel);
+    auto value_inputSize = lcv::in<cv::Size>(arg_inputSize);
+    auto returned = cv::XFeat::create(value_bufferModel, arg_maxKeypoints, arg_scoreThreshold, value_inputSize, arg_backendId, arg_targetId);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::XFeat>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_features_XFeat_setMaxKeypoints(lcv_core_Algorithm *instance, int32_t arg_maxKeypoints) noexcept {
+  return lcv::guard([&] {
+    lcv::ref<cv::XFeat>(instance).setMaxKeypoints(arg_maxKeypoints);
+  });
+}
+
+lcv_status lcv_features_XFeat_getMaxKeypoints(lcv_core_Algorithm *instance, int32_t *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::XFeat>(instance).getMaxKeypoints();
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_features_XFeat_setScoreThreshold(lcv_core_Algorithm *instance, float arg_threshold) noexcept {
+  return lcv::guard([&] {
+    lcv::ref<cv::XFeat>(instance).setScoreThreshold(arg_threshold);
+  });
+}
+
+lcv_status lcv_features_XFeat_getScoreThreshold(lcv_core_Algorithm *instance, float *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::XFeat>(instance).getScoreThreshold();
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_features_XFeat_setInputSize(lcv_core_Algorithm *instance, lcv_core_Size arg_inputSize) noexcept {
+  return lcv::guard([&] {
+    auto value_inputSize = lcv::in<cv::Size>(arg_inputSize);
+    lcv::ref<cv::XFeat>(instance).setInputSize(value_inputSize);
+  });
+}
+
+lcv_status lcv_features_XFeat_getInputSize(lcv_core_Algorithm *instance, lcv_core_Size *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::XFeat>(instance).getInputSize();
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Size>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_features_SimpleBlobDetector_Params_new(lcv_features_SimpleBlobDetector_Params *result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::SimpleBlobDetector::Params();
@@ -350,9 +486,41 @@ lcv_status lcv_features_BFMatcher_create(int32_t arg_normType, bool arg_crossChe
   });
 }
 
+lcv_status lcv_features_FlannBasedMatcher_new(lcv_core_Algorithm **result) noexcept {
+  return lcv::guard([&] {
+    using namespace cv;
+    auto returned = cv::makePtr<cv::FlannBasedMatcher>(makePtr<flann::KDTreeIndexParams>(), makePtr<flann::SearchParams>());
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::FlannBasedMatcher>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_features_FlannBasedMatcher_create(lcv_core_Algorithm **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::FlannBasedMatcher::create();
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::FlannBasedMatcher>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_features_LightGlueMatcher_create(lcv_array arg_modelPath, float arg_scoreThreshold, int32_t arg_backend, int32_t arg_target, int32_t arg_type, lcv_core_Algorithm **result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::LightGlueMatcher::create(lcv::in<std::string>(arg_modelPath), arg_scoreThreshold, arg_backend, arg_target, arg_type);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::LightGlueMatcher>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_features_LightGlueMatcher_create_2(lcv_array arg_modelData, float arg_scoreThreshold, int32_t arg_backend, int32_t arg_target, int32_t arg_type, lcv_core_Algorithm **result) noexcept {
+  return lcv::guard([&] {
+    auto value_modelData = lcv::in<std::vector<uchar>>(arg_modelData);
+    auto returned = cv::LightGlueMatcher::create(value_modelData, arg_scoreThreshold, arg_backend, arg_target, arg_type);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::LightGlueMatcher>>(results, returned);
     results.commit();
@@ -406,6 +574,7 @@ lcv_status lcv_features_drawMatches(const lcv_mat *arg_img1, lcv_array arg_keypo
     auto value_matchColor = (arg_matchColor ? lcv::in<cv::Scalar>(*arg_matchColor) : Scalar::all(-1));
     auto value_singlePointColor = (arg_singlePointColor ? lcv::in<cv::Scalar>(*arg_singlePointColor) : Scalar::all(-1));
     auto value_matchesMask = lcv::in<std::vector<char>>(arg_matchesMask);
+    CV_Assert(lcv::matchesFit(value_matches1to2, value_matchesMask, value_keypoints1.size(), value_keypoints2.size()));
     cv::drawMatches(lcv::mat(arg_img1), value_keypoints1, lcv::mat(arg_img2), value_keypoints2, value_matches1to2, arg_outImg->m, value_matchColor, value_singlePointColor, value_matchesMask, lcv::in<cv::DrawMatchesFlags>(arg_flags));
   });
 }
@@ -432,6 +601,7 @@ lcv_status lcv_features_drawMatches_3(const lcv_mat *arg_img1, lcv_array arg_key
     auto value_matchColor = (arg_matchColor ? lcv::in<cv::Scalar>(*arg_matchColor) : Scalar::all(-1));
     auto value_singlePointColor = (arg_singlePointColor ? lcv::in<cv::Scalar>(*arg_singlePointColor) : Scalar::all(-1));
     auto value_matchesMask = lcv::in<std::vector<std::vector<char>>>(arg_matchesMask);
+    CV_Assert(lcv::matchesFit(value_matches1to2, value_matchesMask, value_keypoints1.size(), value_keypoints2.size()));
     cv::drawMatches(lcv::mat(arg_img1), value_keypoints1, lcv::mat(arg_img2), value_keypoints2, value_matches1to2, arg_outImg->m, value_matchColor, value_singlePointColor, value_matchesMask, lcv::in<cv::DrawMatchesFlags>(arg_flags));
   });
 }
@@ -450,6 +620,7 @@ lcv_status lcv_features_ANNIndex_build(lcv_features_ANNIndex *instance, int32_t 
 
 lcv_status lcv_features_ANNIndex_knnSearch(lcv_features_ANNIndex *instance, const lcv_mat *arg_query, lcv_mat *arg_indices, lcv_mat *arg_dists, int32_t arg_knn, int32_t arg_search_k) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_query).cols == instance->dimension);
     lcv::ref<cv::ANNIndex>(instance).knnSearch(lcv::mat(arg_query), arg_indices->m, arg_dists->m, arg_knn, arg_search_k);
   });
 }
@@ -484,6 +655,8 @@ lcv_status lcv_features_ANNIndex_getItemNumber(lcv_features_ANNIndex *instance, 
 
 lcv_status lcv_features_ANNIndex_setOnDiskBuild(lcv_features_ANNIndex *instance, lcv_array arg_filename, bool *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(instance->object->getItemNumber() == 0);
+    CV_Assert(lcv::writable(lcv::in<std::string>(arg_filename)));
     auto returned = lcv::ref<cv::ANNIndex>(instance).setOnDiskBuild(lcv::in<std::string>(arg_filename));
     auto out_result = returned;
     *result = out_result;
@@ -501,6 +674,7 @@ lcv_status lcv_features_ANNIndex_create(int32_t arg_dim, int32_t arg_distType, l
     auto returned = cv::ANNIndex::create(arg_dim, lcv::in<cv::ANNIndex::Distance>(arg_distType));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::ANNIndex>>(results, returned);
+    out_result->dimension = arg_dim;
     results.commit();
     *result = out_result;
   });

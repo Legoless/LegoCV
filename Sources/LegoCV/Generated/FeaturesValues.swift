@@ -38,7 +38,7 @@ extension SimpleBlobDetector {
     public var collectContours: Bool
 
     /// C++: `cv::SimpleBlobDetector::Params::Params`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = lcv_features_SimpleBlobDetector_Params()
       try unsafe check(lcv_features_SimpleBlobDetector_Params_new(&_result))
       self = SimpleBlobDetector.Params.lift(_result)
@@ -47,10 +47,10 @@ extension SimpleBlobDetector {
 }
 
 extension SimpleBlobDetector.Params: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_features_SimpleBlobDetector_Params { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_features_SimpleBlobDetector_Params { try c }
 
   var c: lcv_features_SimpleBlobDetector_Params {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_features_SimpleBlobDetector_Params()
       value.thresholdStep = thresholdStep
       value.minThreshold = minThreshold
@@ -107,12 +107,12 @@ extension ALIKED {
   public struct Params: Sendable, Hashable {
     public var inputSize: Size
     public var normalizeDescriptors: Bool
-    public var engine: Int
-    public var backend: Int
-    public var target: Int
+    public var engine: CV.dnn.EngineType
+    public var backend: CV.dnn.Backend
+    public var target: CV.dnn.Target
 
     /// C++: `cv::ALIKED::Params::Params`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = lcv_features_ALIKED_Params()
       try unsafe check(lcv_features_ALIKED_Params_new(&_result))
       self = ALIKED.Params.lift(_result)
@@ -121,10 +121,10 @@ extension ALIKED {
 }
 
 extension ALIKED.Params: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_features_ALIKED_Params { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_features_ALIKED_Params { try c }
 
   var c: lcv_features_ALIKED_Params {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_features_ALIKED_Params()
       value.inputSize = try inputSize.c
       value.normalizeDescriptors = normalizeDescriptors
@@ -140,8 +140,8 @@ extension ALIKED.Params: Bridged {
   private init(lifting value: lcv_features_ALIKED_Params) {
     self.inputSize = Size.lift(value.inputSize)
     self.normalizeDescriptors = value.normalizeDescriptors
-    self.engine = Int(value.engine)
-    self.backend = Int(value.backend)
-    self.target = Int(value.target)
+    self.engine = CV.dnn.EngineType(rawValue: Int(value.engine))
+    self.backend = CV.dnn.Backend(rawValue: Int(value.backend))
+    self.target = CV.dnn.Target(rawValue: Int(value.target))
   }
 }

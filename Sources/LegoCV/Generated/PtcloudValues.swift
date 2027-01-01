@@ -74,7 +74,7 @@ extension CV.slam {
     public var localMapRadius: Double
 
     /// C++: `cv::slam::OdometryParams::OdometryParams`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = lcv_ptcloud_slam_OdometryParams()
       try unsafe check(lcv_ptcloud_slam_OdometryParams_new(&_result))
       self = CV.slam.OdometryParams.lift(_result)
@@ -83,10 +83,10 @@ extension CV.slam {
 }
 
 extension CV.slam.OdometryParams: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_ptcloud_slam_OdometryParams { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_ptcloud_slam_OdometryParams { try c }
 
   var c: lcv_ptcloud_slam_OdometryParams {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_ptcloud_slam_OdometryParams()
       value.minInitInliers = try minInitInliers.c
       value.minInitParallaxDeg = minInitParallaxDeg

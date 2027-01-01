@@ -19,7 +19,7 @@ internal import CLegoCV
   ///   - left: Left 8-bit single-channel image.
   ///   - right: Right image of the same size and the same type as the left one.
   /// - Returns: Output disparity map. It has the same size as the input images. Some algorithms, like StereoBM or StereoSGBM compute 16-bit fixed-point disparity map (where each disparity value has 4 fractional bits), whereas other algorithms output 32-bit floating-point disparity map.
-  public func compute(_ left: Mat, right: Mat) throws(CVError) -> Mat {
+  public func compute(_ left: Mat, right: Mat) throws(OpenCVError) -> Mat {
     var _out_disparity = Mat()
     try self.compute(left, right: right, into: &_out_disparity)
     return _out_disparity
@@ -28,13 +28,13 @@ internal import CLegoCV
   /// Computes disparity map for the specified stereo pair
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::StereoMatcher::compute`
-  public func compute(_ left: Mat, right: Mat, into disparity: inout Mat) throws(CVError) {
+  public func compute(_ left: Mat, right: Mat, into disparity: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try left.withArgumentHandle("StereoMatcher.compute", keeping: .no) { _arg_left throws(CVError) in
-      try right.withArgumentHandle("StereoMatcher.compute", keeping: .no) { _arg_right throws(CVError) in
-        try disparity.withOutputHandle { _arg_disparity throws(CVError) in
+    try left.withArgumentHandle("StereoMatcher.compute", keeping: .no) { _arg_left throws(OpenCVError) in
+      try right.withArgumentHandle("StereoMatcher.compute", keeping: .no) { _arg_right throws(OpenCVError) in
+        try disparity.withOutputHandle { _arg_disparity throws(OpenCVError) in
           try unsafe check(lcv_stereo_StereoMatcher_compute(_instance, _arg_left, _arg_right, _arg_disparity))
         }
       }
@@ -42,7 +42,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoMatcher::getMinDisparity`
-  public func getMinDisparity() throws(CVError) -> Int {
+  public func getMinDisparity() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -52,7 +52,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoMatcher::setMinDisparity`
-  public func setMinDisparity(_ minDisparity: Int) throws(CVError) {
+  public func setMinDisparity(_ minDisparity: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -61,7 +61,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoMatcher::getNumDisparities`
-  public func getNumDisparities() throws(CVError) -> Int {
+  public func getNumDisparities() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -71,7 +71,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoMatcher::setNumDisparities`
-  public func setNumDisparities(_ numDisparities: Int) throws(CVError) {
+  public func setNumDisparities(_ numDisparities: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -80,7 +80,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoMatcher::getBlockSize`
-  public func getBlockSize() throws(CVError) -> Int {
+  public func getBlockSize() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -90,7 +90,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoMatcher::setBlockSize`
-  public func setBlockSize(_ blockSize: Int) throws(CVError) {
+  public func setBlockSize(_ blockSize: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -99,7 +99,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoMatcher::getSpeckleWindowSize`
-  public func getSpeckleWindowSize() throws(CVError) -> Int {
+  public func getSpeckleWindowSize() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -109,7 +109,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoMatcher::setSpeckleWindowSize`
-  public func setSpeckleWindowSize(_ speckleWindowSize: Int) throws(CVError) {
+  public func setSpeckleWindowSize(_ speckleWindowSize: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -118,7 +118,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoMatcher::getSpeckleRange`
-  public func getSpeckleRange() throws(CVError) -> Int {
+  public func getSpeckleRange() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -128,7 +128,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoMatcher::setSpeckleRange`
-  public func setSpeckleRange(_ speckleRange: Int) throws(CVError) {
+  public func setSpeckleRange(_ speckleRange: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -137,7 +137,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoMatcher::getDisp12MaxDiff`
-  public func getDisp12MaxDiff() throws(CVError) -> Int {
+  public func getDisp12MaxDiff() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -147,7 +147,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoMatcher::setDisp12MaxDiff`
-  public func setDisp12MaxDiff(_ disp12MaxDiff: Int) throws(CVError) {
+  public func setDisp12MaxDiff(_ disp12MaxDiff: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -163,7 +163,7 @@ internal import CLegoCV
 @safe public final class StereoBM: StereoMatcher {
 
   /// C++: `cv::StereoBM::getPreFilterType`
-  public func getPreFilterType() throws(CVError) -> StereoBM.PreFilterType {
+  public func getPreFilterType() throws(OpenCVError) -> StereoBM.PreFilterType {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -173,7 +173,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoBM::setPreFilterType`
-  public func setPreFilterType(_ preFilterType: StereoBM.PreFilterType) throws(CVError) {
+  public func setPreFilterType(_ preFilterType: StereoBM.PreFilterType) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -182,7 +182,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoBM::getPreFilterSize`
-  public func getPreFilterSize() throws(CVError) -> Int {
+  public func getPreFilterSize() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -192,7 +192,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoBM::setPreFilterSize`
-  public func setPreFilterSize(_ preFilterSize: Int) throws(CVError) {
+  public func setPreFilterSize(_ preFilterSize: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -201,7 +201,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoBM::getPreFilterCap`
-  public func getPreFilterCap() throws(CVError) -> Int {
+  public func getPreFilterCap() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -211,7 +211,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoBM::setPreFilterCap`
-  public func setPreFilterCap(_ preFilterCap: Int) throws(CVError) {
+  public func setPreFilterCap(_ preFilterCap: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -220,7 +220,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoBM::getTextureThreshold`
-  public func getTextureThreshold() throws(CVError) -> Int {
+  public func getTextureThreshold() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -230,7 +230,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoBM::setTextureThreshold`
-  public func setTextureThreshold(_ textureThreshold: Int) throws(CVError) {
+  public func setTextureThreshold(_ textureThreshold: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -239,7 +239,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoBM::getUniquenessRatio`
-  public func getUniquenessRatio() throws(CVError) -> Int {
+  public func getUniquenessRatio() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -249,7 +249,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoBM::setUniquenessRatio`
-  public func setUniquenessRatio(_ uniquenessRatio: Int) throws(CVError) {
+  public func setUniquenessRatio(_ uniquenessRatio: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -258,7 +258,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoBM::getSmallerBlockSize`
-  public func getSmallerBlockSize() throws(CVError) -> Int {
+  public func getSmallerBlockSize() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -268,7 +268,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoBM::setSmallerBlockSize`
-  public func setSmallerBlockSize(_ blockSize: Int) throws(CVError) {
+  public func setSmallerBlockSize(_ blockSize: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -277,7 +277,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoBM::getROI1`
-  public func getROI1() throws(CVError) -> Rect {
+  public func getROI1() throws(OpenCVError) -> Rect {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -287,7 +287,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoBM::setROI1`
-  public func setROI1(_ roi1: Rect) throws(CVError) {
+  public func setROI1(_ roi1: Rect) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -296,7 +296,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoBM::getROI2`
-  public func getROI2() throws(CVError) -> Rect {
+  public func getROI2() throws(OpenCVError) -> Rect {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -306,7 +306,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoBM::setROI2`
-  public func setROI2(_ roi2: Rect) throws(CVError) {
+  public func setROI2(_ roi2: Rect) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -324,7 +324,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - numDisparities: the disparity search range. For each pixel algorithm will find the best disparity from 0 (default minimum disparity) to numDisparities. The search range can then be shifted by changing the minimum disparity.
   ///   - blockSize: the linear size of the blocks compared by the algorithm. The size should be odd (as the block is centered at the current pixel). Larger block size implies smoother, though less accurate disparity map. Smaller block size gives more detailed disparity map, but there is higher chance for algorithm to find a wrong correspondence.
-  public static func create(numDisparities: Int = 0, blockSize: Int = 21) throws(CVError) -> StereoBM {
+  public static func create(numDisparities: Int = 0, blockSize: Int = 21) throws(OpenCVError) -> StereoBM {
     let _arg_numDisparities = try numDisparities.c
     let _arg_blockSize = try blockSize.c
     var _result = unsafe OpaquePointer?.none
@@ -355,7 +355,7 @@ internal import CLegoCV
 @safe public final class StereoSGBM: StereoMatcher {
 
   /// C++: `cv::StereoSGBM::getPreFilterCap`
-  public func getPreFilterCap() throws(CVError) -> Int {
+  public func getPreFilterCap() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -365,7 +365,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoSGBM::setPreFilterCap`
-  public func setPreFilterCap(_ preFilterCap: Int) throws(CVError) {
+  public func setPreFilterCap(_ preFilterCap: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -374,7 +374,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoSGBM::getUniquenessRatio`
-  public func getUniquenessRatio() throws(CVError) -> Int {
+  public func getUniquenessRatio() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -384,7 +384,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoSGBM::setUniquenessRatio`
-  public func setUniquenessRatio(_ uniquenessRatio: Int) throws(CVError) {
+  public func setUniquenessRatio(_ uniquenessRatio: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -393,7 +393,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoSGBM::getP1`
-  public func getP1() throws(CVError) -> Int {
+  public func getP1() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -403,7 +403,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoSGBM::setP1`
-  public func setP1(_ P1: Int) throws(CVError) {
+  public func setP1(_ P1: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -412,7 +412,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoSGBM::getP2`
-  public func getP2() throws(CVError) -> Int {
+  public func getP2() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -422,7 +422,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoSGBM::setP2`
-  public func setP2(_ P2: Int) throws(CVError) {
+  public func setP2(_ P2: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -431,7 +431,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoSGBM::getMode`
-  public func getMode() throws(CVError) -> StereoSGBM.Mode {
+  public func getMode() throws(OpenCVError) -> StereoSGBM.Mode {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -441,7 +441,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoSGBM::setMode`
-  public func setMode(_ mode: StereoSGBM.Mode) throws(CVError) {
+  public func setMode(_ mode: StereoSGBM.Mode) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -481,7 +481,7 @@ internal import CLegoCV
     speckleWindowSize: Int = 0,
     speckleRange: Int = 0,
     mode: StereoSGBM.Mode = .sgbm
-  ) throws(CVError) -> StereoSGBM {
+  ) throws(OpenCVError) -> StereoSGBM {
     let _arg_minDisparity = try minDisparity.c
     let _arg_numDisparities = try numDisparities.c
     let _arg_blockSize = try blockSize.c

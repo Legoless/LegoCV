@@ -23,7 +23,7 @@ public struct ECCParameters: Sendable, Hashable {
   public var interpolation: InterpolationFlags
 
   /// C++: `cv::ECCParameters::ECCParameters`
-  public init() throws(CVError) {
+  public init() throws(OpenCVError) {
     var _result = unsafe lcv_video_ECCParameters()
     try unsafe check(lcv_video_ECCParameters_new(&_result))
     self = try unsafe ECCParameters.lift(_result)
@@ -31,7 +31,7 @@ public struct ECCParameters: Sendable, Hashable {
 }
 
 extension ECCParameters: @unsafe Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_video_ECCParameters {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_video_ECCParameters {
     var value = unsafe lcv_video_ECCParameters()
     unsafe value.motionType = try motionType.c
     unsafe value.criteria = try criteria.c
@@ -42,9 +42,9 @@ extension ECCParameters: @unsafe Bridged {
     return unsafe value
   }
 
-  static func lift(_ value: lcv_video_ECCParameters) throws(CVError) -> Self { try unsafe Self(lifting: value) }
+  static func lift(_ value: lcv_video_ECCParameters) throws(OpenCVError) -> Self { try unsafe Self(lifting: value) }
 
-  private init(lifting value: lcv_video_ECCParameters) throws(CVError) {
+  private init(lifting value: lcv_video_ECCParameters) throws(OpenCVError) {
     self.motionType = unsafe MotionType(rawValue: Int(value.motionType))
     self.criteria = unsafe TermCriteria.lift(value.criteria)
     self.itersPerLevel = try unsafe [Int].lift(value.itersPerLevel)
@@ -73,7 +73,7 @@ extension TrackerMIL {
     public var featureSetNumFeatures: Int
 
     /// C++: `cv::TrackerMIL::Params::Params`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = lcv_video_TrackerMIL_Params()
       try unsafe check(lcv_video_TrackerMIL_Params_new(&_result))
       self = TrackerMIL.Params.lift(_result)
@@ -82,10 +82,10 @@ extension TrackerMIL {
 }
 
 extension TrackerMIL.Params: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_video_TrackerMIL_Params { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_video_TrackerMIL_Params { try c }
 
   var c: lcv_video_TrackerMIL_Params {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_video_TrackerMIL_Params()
       value.samplerInitInRadius = samplerInitInRadius
       value.samplerInitMaxNegNum = try samplerInitMaxNegNum.c
@@ -115,13 +115,13 @@ extension TrackerDaSiamRPN {
   /// C++: `cv::TrackerDaSiamRPN::Params`
   public struct Params: Sendable, Hashable {
     public var model: String
-    public var kernel_cls1: String
-    public var kernel_r1: String
+    public var kernelCls1: String
+    public var kernelR1: String
     public var backend: CV.dnn.Backend
     public var target: CV.dnn.Target
 
     /// C++: `cv::TrackerDaSiamRPN::Params::Params`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = unsafe lcv_video_TrackerDaSiamRPN_Params()
       try unsafe check(lcv_video_TrackerDaSiamRPN_Params_new(&_result))
       self = try unsafe TrackerDaSiamRPN.Params.lift(_result)
@@ -130,22 +130,22 @@ extension TrackerDaSiamRPN {
 }
 
 extension TrackerDaSiamRPN.Params: @unsafe Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_video_TrackerDaSiamRPN_Params {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_video_TrackerDaSiamRPN_Params {
     var value = unsafe lcv_video_TrackerDaSiamRPN_Params()
     unsafe value.model = try unsafe arena.lower(model)
-    unsafe value.kernel_cls1 = try unsafe arena.lower(kernel_cls1)
-    unsafe value.kernel_r1 = try unsafe arena.lower(kernel_r1)
+    unsafe value.kernelCls1 = try unsafe arena.lower(kernelCls1)
+    unsafe value.kernelR1 = try unsafe arena.lower(kernelR1)
     unsafe value.backend = try backend.c
     unsafe value.target = try target.c
     return unsafe value
   }
 
-  static func lift(_ value: lcv_video_TrackerDaSiamRPN_Params) throws(CVError) -> Self { try unsafe Self(lifting: value) }
+  static func lift(_ value: lcv_video_TrackerDaSiamRPN_Params) throws(OpenCVError) -> Self { try unsafe Self(lifting: value) }
 
-  private init(lifting value: lcv_video_TrackerDaSiamRPN_Params) throws(CVError) {
+  private init(lifting value: lcv_video_TrackerDaSiamRPN_Params) throws(OpenCVError) {
     self.model = try unsafe String.lift(value.model)
-    self.kernel_cls1 = try unsafe String.lift(value.kernel_cls1)
-    self.kernel_r1 = try unsafe String.lift(value.kernel_r1)
+    self.kernelCls1 = try unsafe String.lift(value.kernelCls1)
+    self.kernelR1 = try unsafe String.lift(value.kernelR1)
     self.backend = unsafe CV.dnn.Backend(rawValue: Int(value.backend))
     self.target = unsafe CV.dnn.Target(rawValue: Int(value.target))
   }
@@ -160,7 +160,7 @@ extension TrackerNano {
     public var target: CV.dnn.Target
 
     /// C++: `cv::TrackerNano::Params::Params`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = unsafe lcv_video_TrackerNano_Params()
       try unsafe check(lcv_video_TrackerNano_Params_new(&_result))
       self = try unsafe TrackerNano.Params.lift(_result)
@@ -169,7 +169,7 @@ extension TrackerNano {
 }
 
 extension TrackerNano.Params: @unsafe Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_video_TrackerNano_Params {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_video_TrackerNano_Params {
     var value = unsafe lcv_video_TrackerNano_Params()
     unsafe value.backbone = try unsafe arena.lower(backbone)
     unsafe value.neckhead = try unsafe arena.lower(neckhead)
@@ -178,9 +178,9 @@ extension TrackerNano.Params: @unsafe Bridged {
     return unsafe value
   }
 
-  static func lift(_ value: lcv_video_TrackerNano_Params) throws(CVError) -> Self { try unsafe Self(lifting: value) }
+  static func lift(_ value: lcv_video_TrackerNano_Params) throws(OpenCVError) -> Self { try unsafe Self(lifting: value) }
 
-  private init(lifting value: lcv_video_TrackerNano_Params) throws(CVError) {
+  private init(lifting value: lcv_video_TrackerNano_Params) throws(OpenCVError) {
     self.backbone = try unsafe String.lift(value.backbone)
     self.neckhead = try unsafe String.lift(value.neckhead)
     self.backend = unsafe CV.dnn.Backend(rawValue: Int(value.backend))
@@ -196,10 +196,10 @@ extension TrackerVit {
     public var target: CV.dnn.Target
     public var meanvalue: Scalar
     public var stdvalue: Scalar
-    public var tracking_score_threshold: Float
+    public var trackingScoreThreshold: Float
 
     /// C++: `cv::TrackerVit::Params::Params`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = unsafe lcv_video_TrackerVit_Params()
       try unsafe check(lcv_video_TrackerVit_Params_new(&_result))
       self = try unsafe TrackerVit.Params.lift(_result)
@@ -208,25 +208,25 @@ extension TrackerVit {
 }
 
 extension TrackerVit.Params: @unsafe Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_video_TrackerVit_Params {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_video_TrackerVit_Params {
     var value = unsafe lcv_video_TrackerVit_Params()
     unsafe value.net = try unsafe arena.lower(net)
     unsafe value.backend = try backend.c
     unsafe value.target = try target.c
     unsafe value.meanvalue = try meanvalue.c
     unsafe value.stdvalue = try stdvalue.c
-    unsafe value.tracking_score_threshold = tracking_score_threshold
+    unsafe value.trackingScoreThreshold = trackingScoreThreshold
     return unsafe value
   }
 
-  static func lift(_ value: lcv_video_TrackerVit_Params) throws(CVError) -> Self { try unsafe Self(lifting: value) }
+  static func lift(_ value: lcv_video_TrackerVit_Params) throws(OpenCVError) -> Self { try unsafe Self(lifting: value) }
 
-  private init(lifting value: lcv_video_TrackerVit_Params) throws(CVError) {
+  private init(lifting value: lcv_video_TrackerVit_Params) throws(OpenCVError) {
     self.net = try unsafe String.lift(value.net)
     self.backend = unsafe CV.dnn.Backend(rawValue: Int(value.backend))
     self.target = unsafe CV.dnn.Target(rawValue: Int(value.target))
     self.meanvalue = unsafe Scalar.lift(value.meanvalue)
     self.stdvalue = unsafe Scalar.lift(value.stdvalue)
-    self.tracking_score_threshold = unsafe value.tracking_score_threshold
+    self.trackingScoreThreshold = unsafe value.trackingScoreThreshold
   }
 }

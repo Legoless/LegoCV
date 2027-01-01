@@ -16,15 +16,15 @@ import Testing
     try expect(camera.t, matches: "stitching/zero")
     try expect(camera.K(), matches: "stitching/identity")
     var values = [camera.focal, camera.aspect, camera.ppx, camera.ppy]
-    values += [image.img_idx, image.img_size.width, image.img_size.height, image.keypoints.count,
+    values += [image.imgIdx, image.imgSize.width, image.imgSize.height, image.keypoints.count,
                image.descriptors.isEmpty ? 1 : 0].map(Double.init)
-    values += [pair.src_img_idx, pair.dst_img_idx, pair.matches.count, pair.inliers_mask.count,
-               pair.num_inliers, pair.H.isEmpty ? 1 : 0].map(Double.init)
+    values += [pair.srcImgIdx, pair.dstImgIdx, pair.matches.count, pair.inliersMask.count,
+               pair.numInliers, pair.H.isEmpty ? 1 : 0].map(Double.init)
     try expectNumbers(values + [pair.confidence], "stitching/valueDefaults")
     let explicit = Camera(R: camera.R, t: camera.t)
     #expect(explicit.focal == camera.focal && explicit.aspect == camera.aspect)
-    let empty = Pair(matches: [], inliers_mask: [], H: Mat())
-    #expect(empty.src_img_idx == pair.src_img_idx && empty.dst_img_idx == pair.dst_img_idx)
+    let empty = Pair(matches: [], inliersMask: [], H: Mat())
+    #expect(empty.srcImgIdx == pair.srcImgIdx && empty.dstImgIdx == pair.dstImgIdx)
   }
 
   private func verifyFeatures(_ image: Features, _ name: String) throws {
@@ -34,12 +34,12 @@ import Testing
     let order = keys.indices.sorted {
       (keys[$0].pt.y, keys[$0].pt.x) < (keys[$1].pt.y, keys[$1].pt.x)
     }
-    var fields = [image.img_idx, image.img_size.width, image.img_size.height].map(Double.init)
+    var fields = [image.imgIdx, image.imgSize.width, image.imgSize.height].map(Double.init)
     var rows = [Mat]()
     for i in order {
       let key = keys[i]
       fields += [key.pt.x, key.pt.y, key.size, key.angle, key.response].map(Double.init)
-      fields += [Double(key.octave), Double(key.class_id)]
+      fields += [Double(key.octave), Double(key.classId)]
       rows.append(try image.descriptors.region(rows: i..<(i + 1), cols: 0..<image.descriptors.cols))
     }
     // ORB orientation uses Float atan2. Keep the corresponding descriptor bytes exact.
@@ -59,7 +59,7 @@ import Testing
     try #require(pair.count == 2)
     try verifyFeatures(pair[0], "left")
     try verifyFeatures(pair[1], "right")
-    #expect(throws: CVError.self) { try Detail.computeImageFeatures(ORB.create(), images: views, masks: [image]) }
+    #expect(throws: OpenCVError.self) { try Detail.computeImageFeatures(ORB.create(), images: views, masks: [image]) }
   }
 
   private func grid(_ index: Int, dx: Float, dy: Float) throws -> Features {
@@ -67,10 +67,10 @@ import Testing
     var descriptors = try Mat(rows: 12, cols: 12, depth: .float32)
     for i in 0..<12 {
       let x = Float(12 + 15 * (i % 4)) + dx, y = Float(9 + 14 * (i / 4)) + dy
-      keys.append(try KeyPoint(x: x, y: y, size: 3, angle: -1, response: 0.5, octave: 1, class_id: i))
+      keys.append(try KeyPoint(x: x, y: y, size: 3, angle: -1, response: 0.5, octave: 1, classId: i))
       try descriptors.setElement(Float(i + 1), at: [i, i])
     }
-    return Features(img_idx: index, img_size: Size(width: 80, height: 60), keypoints: keys, descriptors: descriptors)
+    return Features(imgIdx: index, imgSize: Size(width: 80, height: 60), keypoints: keys, descriptors: descriptors)
   }
 
   private func matrix(_ m: Mat) throws -> [Double] {
@@ -88,8 +88,8 @@ import Testing
       let matches = try pair.getMatches()
       let flags = try pair.getInliers()
       #expect(matches == pair.matches)
-      #expect(flags == pair.inliers_mask)
-      fields += [pair.src_img_idx, pair.dst_img_idx, pair.num_inliers].map(Double.init)
+      #expect(flags == pair.inliersMask)
+      fields += [pair.srcImgIdx, pair.dstImgIdx, pair.numInliers].map(Double.init)
       fields += [pair.confidence, Double(matches.count), Double(flags.count)]
       for m in matches {
         fields += [Double(m.queryIdx), Double(m.trainIdx), Double(m.imgIdx), Double(m.distance)]
@@ -104,18 +104,18 @@ import Testing
   @Test func pairwiseMatchingAndConnectedComponent() throws {
     let a = try grid(0, dx: 0, dy: 0), b = try grid(2, dx: -5, dy: 2)
     var images = try [a, grid(1, dx: 2, dy: 5), b]
-    let ordinary = try Detail.BestOf2NearestMatcher(match_conf: 0.4, num_matches_thresh1: 5, num_matches_thresh2: 7)
+    let ordinary = try Detail.BestOf2NearestMatcher(matchConf: 0.4, numMatchesThresh1: 5, numMatchesThresh2: 7)
     let factory = try Detail.BestOf2NearestMatcher.create()
-    let range = try Detail.BestOf2NearestRangeMatcher(range_width: 1)
-    let affine = try Detail.AffineBestOf2NearestMatcher(full_affine: true)
+    let range = try Detail.BestOf2NearestRangeMatcher(rangeWidth: 1)
+    let affine = try Detail.AffineBestOf2NearestMatcher(fullAffine: true)
     try withMediaDirectory { directory throws in
       let file = directory.appendingPathComponent("unit.onnx")
       try Data(fixture("stitching/network").elements(as: UInt8.self)).write(to: file)
       let neural = try Detail.LightGlueFeaturesMatcher(lgMatcher: LightGlueMatcher.create(file.path))
       let matchers: [Detail.FeaturesMatcher] = [ordinary, factory, range, affine, neural]
       try expectNumbers(matchers.map { try $0.isThreadSafe() ? 1 : 0 }, "stitching/matcherThreads")
-      let blank = Features(img_idx: 9, img_size: Size(), keypoints: [], descriptors: Mat())
-      let empty = Pair(matches: [], inliers_mask: [], H: Mat())
+      let blank = Features(imgIdx: 9, imgSize: Size(), keypoints: [], descriptors: Mat())
+      let empty = Pair(matches: [], inliersMask: [], H: Mat())
       try CV.setRNGSeed(731)
       try verifyMatches([ordinary.apply(a, b), affine.apply(a, b), neural.apply(a, blank), empty], "matched")
 
@@ -136,10 +136,10 @@ import Testing
     let saved = pairs
     try verifyMatches(pairs, "pairs")
     let graph = try Detail.matchesGraphAsString(["left.png", "outlier.png", "right.png"],
-                                                pairwise_matches: pairs, conf_threshold: 0.5)
+                                                pairwiseMatches: pairs, confThreshold: 0.5)
     #expect(try graph == referenceString("stitching/graph"))
     try verifyMatches(range.apply(images), "range")
-    let indices = try Detail.leaveBiggestComponent(&images, pairwise_matches: &pairs, conf_threshold: 0.5)
+    let indices = try Detail.leaveBiggestComponent(&images, pairwiseMatches: &pairs, confThreshold: 0.5)
     try expectNumbers(indices.map(Double.init), "stitching/indices")
     try #require(images.count == 2)
     try verifyFeatures(images[0], "grid0")
@@ -150,17 +150,17 @@ import Testing
     try verifyEstimators(images, pairs)
     try ordinary.collectGarbage()
     let invalid = try Mat(rows: 1, cols: 2)
-    #expect(throws: CVError.self) { try factory.apply(images, mask: invalid) }
+    #expect(throws: OpenCVError.self) { try factory.apply(images, mask: invalid) }
     var incomplete = a
     incomplete.keypoints.removeLast()
-    #expect(throws: CVError.self) { try factory.apply(incomplete, b) }
-    #expect(throws: CVError.self) { try factory.apply([a, incomplete]) }
+    #expect(throws: OpenCVError.self) { try factory.apply(incomplete, b) }
+    #expect(throws: OpenCVError.self) { try factory.apply([a, incomplete]) }
   }
 
   private func verifyEstimators(_ features: [Features], _ pairs: [Pair]) throws {
     func estimate(_ estimator: Detail.Estimator, _ name: String, _ input: [Camera], tolerance: Double) throws {
       var cameras = input
-      let ok = try estimator.apply(features, pairwise_matches: pairs, cameras: &cameras)
+      let ok = try estimator.apply(features, pairwiseMatches: pairs, cameras: &cameras)
       var fields: [Double] = [ok ? 1 : 0, Double(cameras.count)]
       for camera in cameras {
         fields += [camera.focal, camera.aspect, camera.ppx, camera.ppy]
@@ -175,9 +175,9 @@ import Testing
       let t = try Mat(rows: 3, cols: 1, depth: .float64)
       return [Camera](repeating: Camera(focal: 80, ppx: 40, ppy: 30, R: r, t: t), count: 2)
     }
-    let homography = try Detail.HomographyBasedEstimator(is_focals_estimated: true)
+    let homography = try Detail.HomographyBasedEstimator(isFocalsEstimated: true)
     var missing: [Camera] = []
-    #expect(throws: CVError.self) { try homography.apply(features, pairwise_matches: pairs, cameras: &missing) }
+    #expect(throws: OpenCVError.self) { try homography.apply(features, pairwiseMatches: pairs, cameras: &missing) }
     // The initial transforms are computed by matrix inversion in Double.
     try estimate(homography, "homographyCameras", initial(.float64), tolerance: 1e-12)
     try estimate(Detail.AffineBasedEstimator(), "affineCameras", [], tolerance: 1e-12)
@@ -203,21 +203,21 @@ import Testing
       #expect(try adjuster.termCriteria() == stop)
       try estimate(adjuster, name, cameras, tolerance: tolerance)
     }
-    #expect(throws: CVError.self) { try adjusters[0].0.setRefinementMask(cameras[0].R) }
+    #expect(throws: OpenCVError.self) { try adjusters[0].0.setRefinementMask(cameras[0].R) }
     let adjuster = try Detail.BundleAdjusterAffine()
     try adjuster.setConfThresh(0.5)
     func reject(_ invalid: [Pair]) {
       var input = cameras
-      #expect(throws: CVError.self) { try adjuster.apply(features, pairwise_matches: invalid, cameras: &input) }
+      #expect(throws: OpenCVError.self) { try adjuster.apply(features, pairwiseMatches: invalid, cameras: &input) }
     }
     var invalid = pairs
-    invalid[1].inliers_mask.removeLast()
+    invalid[1].inliersMask.removeLast()
     reject(invalid)
     invalid = pairs
     invalid[1].matches[0].trainIdx = -1
     reject(invalid)
     invalid = pairs
-    invalid[1].num_inliers -= 1
+    invalid[1].numInliers -= 1
     reject(invalid)
   }
 

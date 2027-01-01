@@ -34,7 +34,7 @@ extension CV.detail {
     public var t: Mat
 
     /// C++: `cv::detail::CameraParams::CameraParams`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = unsafe lcv_stitching_detail_CameraParams()
       try unsafe check(lcv_stitching_detail_CameraParams_new(&_result))
       self = try unsafe CV.detail.CameraParams.lift(_result)
@@ -52,7 +52,7 @@ extension CV.detail {
 }
 
 extension CV.detail.CameraParams: @unsafe Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_stitching_detail_CameraParams {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_stitching_detail_CameraParams {
     var value = unsafe lcv_stitching_detail_CameraParams()
     unsafe value.focal = focal
     unsafe value.aspect = aspect
@@ -63,9 +63,9 @@ extension CV.detail.CameraParams: @unsafe Bridged {
     return unsafe value
   }
 
-  static func lift(_ value: lcv_stitching_detail_CameraParams) throws(CVError) -> Self { try unsafe Self(lifting: value) }
+  static func lift(_ value: lcv_stitching_detail_CameraParams) throws(OpenCVError) -> Self { try unsafe Self(lifting: value) }
 
-  private init(lifting value: lcv_stitching_detail_CameraParams) throws(CVError) {
+  private init(lifting value: lcv_stitching_detail_CameraParams) throws(OpenCVError) {
     self.focal = unsafe value.focal
     self.aspect = unsafe value.aspect
     self.ppx = unsafe value.ppx
@@ -80,21 +80,21 @@ extension CV.detail {
   ///
   /// C++: `cv::detail::ImageFeatures`
   public struct ImageFeatures: Sendable {
-    public var img_idx: Int
-    public var img_size: Size
+    public var imgIdx: Int
+    public var imgSize: Size
     public var keypoints: [KeyPoint]
     public var descriptors: Mat
 
     /// C++: `cv::detail::ImageFeatures::ImageFeatures`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = unsafe lcv_stitching_detail_ImageFeatures()
       try unsafe check(lcv_stitching_detail_ImageFeatures_new(&_result))
       self = try unsafe CV.detail.ImageFeatures.lift(_result)
     }
 
-    public init(img_idx: Int = 0, img_size: Size, keypoints: [KeyPoint], descriptors: Mat) {
-      self.img_idx = img_idx
-      self.img_size = img_size
+    public init(imgIdx: Int = 0, imgSize: Size, keypoints: [KeyPoint], descriptors: Mat) {
+      self.imgIdx = imgIdx
+      self.imgSize = imgSize
       self.keypoints = keypoints
       self.descriptors = descriptors
     }
@@ -102,20 +102,20 @@ extension CV.detail {
 }
 
 extension CV.detail.ImageFeatures: @unsafe Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_stitching_detail_ImageFeatures {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_stitching_detail_ImageFeatures {
     var value = unsafe lcv_stitching_detail_ImageFeatures()
-    unsafe value.img_idx = try img_idx.c
-    unsafe value.img_size = try img_size.c
+    unsafe value.imgIdx = try imgIdx.c
+    unsafe value.imgSize = try imgSize.c
     unsafe value.keypoints = try unsafe arena.lower(keypoints)
     unsafe value.descriptors = unsafe descriptors.lower(&arena)
     return unsafe value
   }
 
-  static func lift(_ value: lcv_stitching_detail_ImageFeatures) throws(CVError) -> Self { try unsafe Self(lifting: value) }
+  static func lift(_ value: lcv_stitching_detail_ImageFeatures) throws(OpenCVError) -> Self { try unsafe Self(lifting: value) }
 
-  private init(lifting value: lcv_stitching_detail_ImageFeatures) throws(CVError) {
-    self.img_idx = unsafe Int(value.img_idx)
-    self.img_size = unsafe Size.lift(value.img_size)
+  private init(lifting value: lcv_stitching_detail_ImageFeatures) throws(OpenCVError) {
+    self.imgIdx = unsafe Int(value.imgIdx)
+    self.imgSize = unsafe Size.lift(value.imgSize)
     self.keypoints = try unsafe [KeyPoint].lift(value.keypoints)
     self.descriptors = try unsafe Mat.lift(value.descriptors)
   }
@@ -131,32 +131,32 @@ extension CV.detail {
   ///
   /// C++: `cv::detail::MatchesInfo`
   public struct MatchesInfo: Sendable {
-    public var src_img_idx: Int
+    public var srcImgIdx: Int
     /// Images indices (optional)
-    public var dst_img_idx: Int
+    public var dstImgIdx: Int
     public var matches: [DMatch]
     /// Geometrically consistent matches mask
-    public var inliers_mask: [UInt8]
+    public var inliersMask: [UInt8]
     /// Number of geometrically consistent matches
-    public var num_inliers: Int
+    public var numInliers: Int
     /// Estimated transformation
     public var H: Mat
     /// Confidence two images are from the same panorama
     public var confidence: Double
 
     /// C++: `cv::detail::MatchesInfo::MatchesInfo`
-    public init() throws(CVError) {
+    public init() throws(OpenCVError) {
       var _result = unsafe lcv_stitching_detail_MatchesInfo()
       try unsafe check(lcv_stitching_detail_MatchesInfo_new(&_result))
       self = try unsafe CV.detail.MatchesInfo.lift(_result)
     }
 
-    public init(src_img_idx: Int = -1, dst_img_idx: Int = -1, matches: [DMatch], inliers_mask: [UInt8], num_inliers: Int = 0, H: Mat, confidence: Double = 0) {
-      self.src_img_idx = src_img_idx
-      self.dst_img_idx = dst_img_idx
+    public init(srcImgIdx: Int = -1, dstImgIdx: Int = -1, matches: [DMatch], inliersMask: [UInt8], numInliers: Int = 0, H: Mat, confidence: Double = 0) {
+      self.srcImgIdx = srcImgIdx
+      self.dstImgIdx = dstImgIdx
       self.matches = matches
-      self.inliers_mask = inliers_mask
-      self.num_inliers = num_inliers
+      self.inliersMask = inliersMask
+      self.numInliers = numInliers
       self.H = H
       self.confidence = confidence
     }
@@ -164,26 +164,26 @@ extension CV.detail {
 }
 
 extension CV.detail.MatchesInfo: @unsafe Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_stitching_detail_MatchesInfo {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_stitching_detail_MatchesInfo {
     var value = unsafe lcv_stitching_detail_MatchesInfo()
-    unsafe value.src_img_idx = try src_img_idx.c
-    unsafe value.dst_img_idx = try dst_img_idx.c
+    unsafe value.srcImgIdx = try srcImgIdx.c
+    unsafe value.dstImgIdx = try dstImgIdx.c
     unsafe value.matches = try unsafe arena.lower(matches)
-    unsafe value.inliers_mask = try unsafe arena.lower(inliers_mask)
-    unsafe value.num_inliers = try num_inliers.c
+    unsafe value.inliersMask = try unsafe arena.lower(inliersMask)
+    unsafe value.numInliers = try numInliers.c
     unsafe value.H = unsafe H.lower(&arena)
     unsafe value.confidence = confidence
     return unsafe value
   }
 
-  static func lift(_ value: lcv_stitching_detail_MatchesInfo) throws(CVError) -> Self { try unsafe Self(lifting: value) }
+  static func lift(_ value: lcv_stitching_detail_MatchesInfo) throws(OpenCVError) -> Self { try unsafe Self(lifting: value) }
 
-  private init(lifting value: lcv_stitching_detail_MatchesInfo) throws(CVError) {
-    self.src_img_idx = unsafe Int(value.src_img_idx)
-    self.dst_img_idx = unsafe Int(value.dst_img_idx)
+  private init(lifting value: lcv_stitching_detail_MatchesInfo) throws(OpenCVError) {
+    self.srcImgIdx = unsafe Int(value.srcImgIdx)
+    self.dstImgIdx = unsafe Int(value.dstImgIdx)
     self.matches = try unsafe [DMatch].lift(value.matches)
-    self.inliers_mask = try unsafe [UInt8].lift(value.inliers_mask)
-    self.num_inliers = unsafe Int(value.num_inliers)
+    self.inliersMask = try unsafe [UInt8].lift(value.inliersMask)
+    self.numInliers = unsafe Int(value.numInliers)
     self.H = try unsafe Mat.lift(value.H)
     self.confidence = unsafe value.confidence
   }

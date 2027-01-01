@@ -58,9 +58,9 @@ reject high-contrast blocks differently on arm64 and x86_64.
 For an unavailable backend, capture and writer constructors return closed objects.
 `open`, `read`, `grab`, `retrieve` and `write` return false. A failed read returns an empty
 matrix. Unsupported properties return -1. Asking a closed object for its backend name
-throws `CVError`, as does a failed capture open with exception mode enabled.
+throws `OpenCVError`, as does a failed capture open with exception mode enabled.
 `VideoCapture.waitAny` requires open streams from one V4L2 backend. Closed streams,
-mixed backends and ordinary video files throw `CVError`.
+mixed backends and ordinary video files throw `OpenCVError`.
 
 The four untested Swift calls would open a physical camera and require device access
 and permission. No test requests either.

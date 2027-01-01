@@ -30,17 +30,17 @@ extension CV.detail {
   ///
   /// - Parameters:
   ///   - H: Homography.
-  /// - Returns: `f0`: Estimated focal length along X axis. `f1`: Estimated focal length along Y axis. `f0_ok`: True, if f0 was estimated successfully, false otherwise. `f1_ok`: True, if f1 was estimated successfully, false otherwise.
+  /// - Returns: `f0`: Estimated focal length along X axis. `f1`: Estimated focal length along Y axis. `f0Ok`: True, if f0 was estimated successfully, false otherwise. `f1Ok`: True, if f1 was estimated successfully, false otherwise.
   public static func focalsFromHomography(
     _ H: Mat
-  ) throws(CVError) -> (f0: Double, f1: Double, f0_ok: Bool, f1_ok: Bool) {
+  ) throws(OpenCVError) -> (f0: Double, f1: Double, f0Ok: Bool, f1Ok: Bool) {
     var _arg_f0 = Double()
     var _arg_f1 = Double()
-    var _arg_f0_ok = Bool()
-    var _arg_f1_ok = Bool()
-    return try H.withArgumentHandle("detail.focalsFromHomography", keeping: .writing) { _arg_H throws(CVError) in
-      try unsafe check(lcv_stitching_detail_focalsFromHomography(_arg_H, &_arg_f0, &_arg_f1, &_arg_f0_ok, &_arg_f1_ok))
-      return (f0: _arg_f0, f1: _arg_f1, f0_ok: _arg_f0_ok, f1_ok: _arg_f1_ok)
+    var _arg_f0Ok = Bool()
+    var _arg_f1Ok = Bool()
+    return try H.withArgumentHandle("detail.focalsFromHomography", keeping: .writing) { _arg_H throws(OpenCVError) in
+      try unsafe check(lcv_stitching_detail_focalsFromHomography(_arg_H, &_arg_f0, &_arg_f1, &_arg_f0Ok, &_arg_f1Ok))
+      return (f0: _arg_f0, f1: _arg_f1, f0Ok: _arg_f0Ok, f1Ok: _arg_f1Ok)
     }
   }
 }
@@ -49,21 +49,21 @@ extension CV.detail {
   /// Estimates focal lengths for each given camera.
   ///
   /// C++: `cv::detail::calibrateRotatingCamera`
-  public static func calibrateRotatingCamera(_ Hs: [Mat]) throws(CVError) -> (result: Bool, K: Mat) {
+  public static func calibrateRotatingCamera(_ hs: [Mat]) throws(OpenCVError) -> (result: Bool, K: Mat) {
     var _out_K = Mat()
-    let _other = try Self.calibrateRotatingCamera(Hs, into: &_out_K)
+    let _other = try Self.calibrateRotatingCamera(hs, into: &_out_K)
     return (result: _other, K: _out_K)
   }
 
   /// Estimates focal lengths for each given camera.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::detail::calibrateRotatingCamera`
-  public static func calibrateRotatingCamera(_ Hs: [Mat], into K: inout Mat) throws(CVError) -> Bool {
+  public static func calibrateRotatingCamera(_ hs: [Mat], into K: inout Mat) throws(OpenCVError) -> Bool {
     var _result = Bool()
-    return try Hs.withHandles { _arg_Hs_items, _arg_Hs_count throws(CVError) in
-      let _arg_Hs = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_Hs_items), count: _arg_Hs_count)
-      return try K.withOutputHandle { _arg_K throws(CVError) in
-        try unsafe check(lcv_stitching_detail_calibrateRotatingCamera(_arg_Hs, _arg_K, &_result))
+    return try hs.withHandles { _arg_hs_items, _arg_hs_count throws(OpenCVError) in
+      let _arg_hs = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_hs_items), count: _arg_hs_count)
+      return try K.withOutputHandle { _arg_K throws(OpenCVError) in
+        try unsafe check(lcv_stitching_detail_calibrateRotatingCamera(_arg_hs, _arg_K, &_result))
         return _result
       }
     }
@@ -72,9 +72,9 @@ extension CV.detail {
 
 extension CV.detail {
   /// C++: `cv::detail::normalizeUsingWeightMap`
-  public static func normalizeUsingWeightMap(_ weight: Mat, src: inout Mat) throws(CVError) {
-    try weight.withHandle { _arg_weight throws(CVError) in
-      try src.withMutableHandle { _arg_src throws(CVError) in
+  public static func normalizeUsingWeightMap(_ weight: Mat, src: inout Mat) throws(OpenCVError) {
+    try weight.withHandle { _arg_weight throws(OpenCVError) in
+      try src.withMutableHandle { _arg_src throws(OpenCVError) in
         try unsafe check(lcv_stitching_detail_normalizeUsingWeightMap(_arg_weight, _arg_src))
       }
     }
@@ -83,7 +83,7 @@ extension CV.detail {
 
 extension CV.detail {
   /// C++: `cv::detail::createWeightMap`
-  public static func createWeightMap(_ mask: Mat, sharpness: Float) throws(CVError) -> Mat {
+  public static func createWeightMap(_ mask: Mat, sharpness: Float) throws(OpenCVError) -> Mat {
     var _out_weight = Mat()
     try Self.createWeightMap(mask, sharpness: sharpness, into: &_out_weight)
     return _out_weight
@@ -91,9 +91,9 @@ extension CV.detail {
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::detail::createWeightMap`
-  public static func createWeightMap(_ mask: Mat, sharpness: Float, into weight: inout Mat) throws(CVError) {
-    try mask.withHandle { _arg_mask throws(CVError) in
-      try weight.withOutputHandle { _arg_weight throws(CVError) in
+  public static func createWeightMap(_ mask: Mat, sharpness: Float, into weight: inout Mat) throws(OpenCVError) {
+    try mask.withHandle { _arg_mask throws(OpenCVError) in
+      try weight.withOutputHandle { _arg_weight throws(OpenCVError) in
         try unsafe check(lcv_stitching_detail_createWeightMap(_arg_mask, sharpness, _arg_weight))
       }
     }
@@ -102,11 +102,11 @@ extension CV.detail {
 
 extension CV.detail {
   /// C++: `cv::detail::createLaplacePyr`
-  public static func createLaplacePyr(_ img: Mat, num_levels: Int) throws(CVError) -> [Mat] {
-    let _arg_num_levels = try num_levels.c
+  public static func createLaplacePyr(_ img: Mat, numLevels: Int) throws(OpenCVError) -> [Mat] {
+    let _arg_numLevels = try numLevels.c
     var _arg_pyr = unsafe lcv_array()
-    return try img.withArgumentHandle("detail.createLaplacePyr", keeping: .writing) { _arg_img throws(CVError) in
-      try unsafe check(lcv_stitching_detail_createLaplacePyr(_arg_img, _arg_num_levels, &_arg_pyr))
+    return try img.withArgumentHandle("detail.createLaplacePyr", keeping: .writing) { _arg_img throws(OpenCVError) in
+      try unsafe check(lcv_stitching_detail_createLaplacePyr(_arg_img, _arg_numLevels, &_arg_pyr))
       return try unsafe Mat.liftArray(_arg_pyr)
     }
   }
@@ -114,7 +114,7 @@ extension CV.detail {
 
 extension CV.detail {
   /// C++: `cv::detail::restoreImageFromLaplacePyr`
-  public static func restoreImageFromLaplacePyr(_ pyr: inout [Mat]) throws(CVError) {
+  public static func restoreImageFromLaplacePyr(_ pyr: inout [Mat]) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     var _arg_pyr = try unsafe _arena.lower(pyr)
@@ -129,14 +129,14 @@ extension CV.detail {
     _ featuresFinder: Feature2D,
     images: [Mat],
     masks: [Mat] = []
-  ) throws(CVError) -> [CV.detail.ImageFeatures] {
+  ) throws(OpenCVError) -> [CV.detail.ImageFeatures] {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_featuresFinder = unsafe featuresFinder.lower(&_arena)
     var _arg_features = unsafe lcv_array()
-    return try images.withHandles { _arg_images_items, _arg_images_count throws(CVError) in
+    return try images.withHandles { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      return try masks.withHandles { _arg_masks_items, _arg_masks_count throws(CVError) in
+      return try masks.withHandles { _arg_masks_items, _arg_masks_count throws(OpenCVError) in
         let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
         try unsafe check(lcv_stitching_detail_computeImageFeatures(_arg_featuresFinder, _arg_images, &_arg_features, _arg_masks))
         return try unsafe [CV.detail.ImageFeatures].lift(_arg_features)
@@ -151,13 +151,13 @@ extension CV.detail {
     _ featuresFinder: Feature2D,
     image: Mat,
     mask: Mat? = nil
-  ) throws(CVError) -> CV.detail.ImageFeatures {
+  ) throws(OpenCVError) -> CV.detail.ImageFeatures {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_featuresFinder = unsafe featuresFinder.lower(&_arena)
     var _arg_features = unsafe lcv_stitching_detail_ImageFeatures()
-    return try image.withHandle { _arg_image throws(CVError) in
-      return try mask.withHandle { _arg_mask throws(CVError) in
+    return try image.withHandle { _arg_image throws(OpenCVError) in
+      return try mask.withHandle { _arg_mask throws(OpenCVError) in
         try unsafe check(lcv_stitching_detail_computeImageFeatures_2(_arg_featuresFinder, _arg_image, &_arg_features, _arg_mask))
         return try unsafe CV.detail.ImageFeatures.lift(_arg_features)
       }
@@ -173,7 +173,7 @@ extension CV.detail {
   /// - Parameters:
   ///   - rmats: Camera rotation matrices.
   ///   - kind: Correction kind, see detail::WaveCorrectKind.
-  public static func waveCorrect(_ rmats: inout [Mat], kind: CV.detail.WaveCorrectKind) throws(CVError) {
+  public static func waveCorrect(_ rmats: inout [Mat], kind: CV.detail.WaveCorrectKind) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     var _arg_rmats = try unsafe _arena.lower(rmats)
@@ -187,15 +187,15 @@ extension CV.detail {
   /// C++: `cv::detail::matchesGraphAsString`
   public static func matchesGraphAsString(
     _ paths: [String],
-    pairwise_matches: [CV.detail.MatchesInfo],
-    conf_threshold: Float
-  ) throws(CVError) -> String {
+    pairwiseMatches: [CV.detail.MatchesInfo],
+    confThreshold: Float
+  ) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_paths = try unsafe _arena.lower(paths)
-    let _arg_pairwise_matches = try unsafe _arena.lower(pairwise_matches)
+    let _arg_pairwiseMatches = try unsafe _arena.lower(pairwiseMatches)
     var _result = unsafe lcv_array()
-    try unsafe check(lcv_stitching_detail_matchesGraphAsString(_arg_paths, _arg_pairwise_matches, conf_threshold, &_result))
+    try unsafe check(lcv_stitching_detail_matchesGraphAsString(_arg_paths, _arg_pairwiseMatches, confThreshold, &_result))
     return try unsafe String.lift(_result)
   }
 }
@@ -204,17 +204,17 @@ extension CV.detail {
   /// C++: `cv::detail::leaveBiggestComponent`
   public static func leaveBiggestComponent(
     _ features: inout [CV.detail.ImageFeatures],
-    pairwise_matches: inout [CV.detail.MatchesInfo],
-    conf_threshold: Float
-  ) throws(CVError) -> [Int] {
+    pairwiseMatches: inout [CV.detail.MatchesInfo],
+    confThreshold: Float
+  ) throws(OpenCVError) -> [Int] {
     var _arena = Arena()
     defer { _arena.end() }
     var _arg_features = try unsafe _arena.lower(features)
-    var _arg_pairwise_matches = try unsafe _arena.lower(pairwise_matches)
+    var _arg_pairwiseMatches = try unsafe _arena.lower(pairwiseMatches)
     var _result = unsafe lcv_array()
-    try unsafe check(lcv_stitching_detail_leaveBiggestComponent(&_arg_features, &_arg_pairwise_matches, conf_threshold, &_result))
+    try unsafe check(lcv_stitching_detail_leaveBiggestComponent(&_arg_features, &_arg_pairwiseMatches, confThreshold, &_result))
     features = try unsafe [CV.detail.ImageFeatures].lift(_arg_features)
-    pairwise_matches = try unsafe [CV.detail.MatchesInfo].lift(_arg_pairwise_matches)
+    pairwiseMatches = try unsafe [CV.detail.MatchesInfo].lift(_arg_pairwiseMatches)
     return try unsafe [Int].lift(_result)
   }
 }
@@ -226,7 +226,7 @@ extension CV.detail {
     _ tl2: Point,
     sz1: Size,
     sz2: Size
-  ) throws(CVError) -> (result: Bool, roi: Rect) {
+  ) throws(OpenCVError) -> (result: Bool, roi: Rect) {
     let _arg_tl1 = try tl1.c
     let _arg_tl2 = try tl2.c
     let _arg_sz1 = try sz1.c
@@ -240,12 +240,12 @@ extension CV.detail {
 
 extension CV.detail {
   /// C++: `cv::detail::resultRoi`
-  public static func resultRoi(_ corners: [Point], images: [Mat]) throws(CVError) -> Rect {
+  public static func resultRoi(_ corners: [Point], images: [Mat]) throws(OpenCVError) -> Rect {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_corners = try unsafe _arena.lower(corners)
     var _result = lcv_core_Rect()
-    return try images.withHandles { _arg_images_items, _arg_images_count throws(CVError) in
+    return try images.withHandles { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
       try unsafe check(lcv_stitching_detail_resultRoi(_arg_corners, _arg_images, &_result))
       return Rect.lift(_result)
@@ -255,7 +255,7 @@ extension CV.detail {
 
 extension CV.detail {
   /// C++: `cv::detail::resultRoi`
-  public static func resultRoi(_ corners: [Point], sizes: [Size]) throws(CVError) -> Rect {
+  public static func resultRoi(_ corners: [Point], sizes: [Size]) throws(OpenCVError) -> Rect {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_corners = try unsafe _arena.lower(corners)
@@ -268,7 +268,7 @@ extension CV.detail {
 
 extension CV.detail {
   /// C++: `cv::detail::resultRoiIntersection`
-  public static func resultRoiIntersection(_ corners: [Point], sizes: [Size]) throws(CVError) -> Rect {
+  public static func resultRoiIntersection(_ corners: [Point], sizes: [Size]) throws(OpenCVError) -> Rect {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_corners = try unsafe _arena.lower(corners)
@@ -281,7 +281,7 @@ extension CV.detail {
 
 extension CV.detail {
   /// C++: `cv::detail::resultTl`
-  public static func resultTl(_ corners: [Point]) throws(CVError) -> Point {
+  public static func resultTl(_ corners: [Point]) throws(OpenCVError) -> Point {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_corners = try unsafe _arena.lower(corners)
@@ -293,7 +293,7 @@ extension CV.detail {
 
 extension CV.detail {
   /// C++: `cv::detail::selectRandomSubset`
-  public static func selectRandomSubset(_ count: Int, size: Int) throws(CVError) -> [Int] {
+  public static func selectRandomSubset(_ count: Int, size: Int) throws(OpenCVError) -> [Int] {
     let _arg_count = try count.c
     let _arg_size = try size.c
     var _arg_subset = unsafe lcv_array()
@@ -304,7 +304,7 @@ extension CV.detail {
 
 extension CV.detail {
   /// C++: `cv::detail::stitchingLogLevel`
-  public static func stitchingLogLevel() throws(CVError) -> Int {
+  public static func stitchingLogLevel() throws(OpenCVError) -> Int {
     var _result = Int32()
     try unsafe check(lcv_stitching_detail_stitchingLogLevel(&_result))
     return Int(_result)
@@ -313,7 +313,7 @@ extension CV.detail {
 
 extension CV.detail.CameraParams {
   /// C++: `cv::detail::CameraParams::K`
-  public func K() throws(CVError) -> Mat {
+  public func K() throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try self.K(into: &_out_result)
     return _out_result
@@ -321,11 +321,11 @@ extension CV.detail.CameraParams {
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::detail::CameraParams::K`
-  public func K(into result: inout Mat) throws(CVError) {
+  public func K(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = try unsafe _arena.lower(self)
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_stitching_detail_CameraParams_K(_instance, _result))
     }
   }
@@ -333,7 +333,7 @@ extension CV.detail.CameraParams {
 
 extension CV.detail.ImageFeatures {
   /// C++: `cv::detail::ImageFeatures::getKeypoints`
-  public func getKeypoints() throws(CVError) -> [KeyPoint] {
+  public func getKeypoints() throws(OpenCVError) -> [KeyPoint] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = try unsafe _arena.lower(self)
@@ -345,7 +345,7 @@ extension CV.detail.ImageFeatures {
 
 extension CV.detail.MatchesInfo {
   /// C++: `cv::detail::MatchesInfo::getMatches`
-  public func getMatches() throws(CVError) -> [DMatch] {
+  public func getMatches() throws(OpenCVError) -> [DMatch] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = try unsafe _arena.lower(self)
@@ -357,7 +357,7 @@ extension CV.detail.MatchesInfo {
 
 extension CV.detail.MatchesInfo {
   /// C++: `cv::detail::MatchesInfo::getInliers`
-  public func getInliers() throws(CVError) -> [UInt8] {
+  public func getInliers() throws(OpenCVError) -> [UInt8] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = try unsafe _arena.lower(self)

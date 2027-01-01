@@ -14,7 +14,7 @@ extension CV.ccm {
   /// Enum of the possible types of ccm.
   ///
   /// C++: `cv::ccm::CcmType`
-  public enum CcmType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum CcmType: OpenCVEnum, Bridged {
     /// Uses a `3\times3` matrix to linearly transform RGB values without offsets.
     /// `CCM_LINEAR`
     case linear
@@ -46,7 +46,7 @@ extension CV.ccm {
   /// Enum of the possible types of initial method.
   ///
   /// C++: `cv::ccm::InitialMethodType`
-  public enum InitialMethodType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum InitialMethodType: OpenCVEnum, Bridged {
     /// The white balance method. The initial value is:\n
     /// `INITIAL_METHOD_WHITE_BALANCE`
     case whiteBalance
@@ -81,7 +81,7 @@ extension CV.ccm {
   /// Macbeth and Vinyl ColorChecker with 2deg D50
   ///
   /// C++: `cv::ccm::ColorCheckerType`
-  public enum ColorCheckerType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum ColorCheckerType: OpenCVEnum, Bridged {
     /// Macbeth ColorChecker
     /// `COLORCHECKER_MACBETH`
     case macbeth
@@ -116,7 +116,7 @@ extension CV.ccm {
 
 extension CV.ccm {
   /// C++: `cv::ccm::ColorSpace`
-  public enum ColorSpace: OpenCVEnum, Bridged {
+  @nonexhaustive public enum ColorSpace: OpenCVEnum, Bridged {
     /// https://en.wikipedia.org/wiki/SRGB , RGB color space
     /// `COLOR_SPACE_SRGB`
     case srgb
@@ -338,7 +338,7 @@ extension CV.ccm {
   /// Linearization transformation type
   ///
   /// C++: `cv::ccm::LinearizationType`
-  public enum LinearizationType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum LinearizationType: OpenCVEnum, Bridged {
     /// no change is made
     /// `LINEARIZATION_IDENTITY`
     case identity
@@ -392,7 +392,7 @@ extension CV.ccm {
   /// See https://en.wikipedia.org/wiki/Color_difference for details
   ///
   /// C++: `cv::ccm::DistanceType`
-  public enum DistanceType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum DistanceType: OpenCVEnum, Bridged {
     /// The 1976 formula is the first formula that related a measured color difference to a known set of CIELAB coordinates.
     /// `DISTANCE_CIE76`
     case cie76
@@ -448,7 +448,7 @@ extension CV.ccm {
 }
 
 /// OpenCV constants in `cv`.
-public enum InpaintMethod: OpenCVEnum, Bridged {
+@nonexhaustive public enum InpaintMethod: OpenCVEnum, Bridged {
   /// `INPAINT_NS`
   case ns
   /// `INPAINT_TELEA`
@@ -474,7 +474,7 @@ public enum InpaintMethod: OpenCVEnum, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum LDR: OpenCVEnum, Bridged {
+@nonexhaustive public enum LDR: OpenCVEnum, Bridged {
   /// `LDR_SIZE`
   case size
   /// A raw value not named by these headers.
@@ -498,7 +498,7 @@ public enum LDR: OpenCVEnum, Bridged {
 /// Flags for the seamlessClone algorithm
 ///
 /// C++: `cv::SeamlessCloneFlags`
-public enum SeamlessCloneFlags: OpenCVEnum, Bridged {
+@nonexhaustive public enum SeamlessCloneFlags: OpenCVEnum, Bridged {
   /// Normal seamless cloning.
   /// This method is ideal for inserting objects with complex outlines into a new background.
   /// It preserves the original appearance and lighting of the inserted object, ensuring a natural blend.
@@ -563,7 +563,7 @@ public enum SeamlessCloneFlags: OpenCVEnum, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum EdgePreservingFilter: OpenCVEnum, Bridged {
+@nonexhaustive public enum EdgePreservingFilter: OpenCVEnum, Bridged {
   /// `RECURS_FILTER`
   case recursive
   /// `NORMCONV_FILTER`

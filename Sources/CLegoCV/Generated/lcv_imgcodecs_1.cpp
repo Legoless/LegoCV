@@ -161,7 +161,6 @@ static_assert(static_cast<int64_t>(cv::IMAGE_METADATA_EXIF) == 0);
 static_assert(static_cast<int64_t>(cv::IMAGE_METADATA_XMP) == 1);
 static_assert(static_cast<int64_t>(cv::IMAGE_METADATA_ICCP) == 2);
 static_assert(static_cast<int64_t>(cv::IMAGE_METADATA_CICP) == 3);
-static_assert(static_cast<int64_t>(cv::IMAGE_METADATA_MAX) == 3);
 
 
 lcv_status lcv_imgcodecs_Animation_new(int32_t arg_loopCount, lcv_core_Scalar arg_bgColor, lcv_imgcodecs_Animation *result) noexcept {

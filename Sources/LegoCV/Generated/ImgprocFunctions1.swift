@@ -24,14 +24,14 @@ extension CV {
     threshold: Int,
     srn: Double = 0,
     stn: Double = 0,
-    min_theta: Double = 0,
-    max_theta: Double = Double.pi,
-    use_edgeval: Bool = false
-  ) throws(CVError) -> [Vec3f] {
+    minTheta: Double = 0,
+    maxTheta: Double = Double.pi,
+    useEdgeval: Bool = false
+  ) throws(OpenCVError) -> [Vec3f] {
     var _arg_lines = unsafe lcv_array()
     let _arg_threshold = try threshold.c
-    return try image.withHandle { _arg_image throws(CVError) in
-      try unsafe check(lcv_imgproc_HoughLinesWithAccumulator(_arg_image, &_arg_lines, rho, theta, _arg_threshold, srn, stn, min_theta, max_theta, use_edgeval))
+    return try image.withHandle { _arg_image throws(OpenCVError) in
+      try unsafe check(lcv_imgproc_HoughLinesWithAccumulator(_arg_image, &_arg_lines, rho, theta, _arg_threshold, srn, stn, minTheta, maxTheta, useEdgeval))
       return try unsafe [Vec3f].lift(_arg_lines)
     }
   }
@@ -54,12 +54,12 @@ extension CV {
     param2: Double = 100,
     minRadius: Int = 0,
     maxRadius: Int = 0
-  ) throws(CVError) -> [Vec4f] {
+  ) throws(OpenCVError) -> [Vec4f] {
     var _arg_circles = unsafe lcv_array()
     let _arg_method = try method.c
     let _arg_minRadius = try minRadius.c
     let _arg_maxRadius = try maxRadius.c
-    return try image.withHandle { _arg_image throws(CVError) in
+    return try image.withHandle { _arg_image throws(OpenCVError) in
       try unsafe check(lcv_imgproc_HoughCirclesWithAccumulator(_arg_image, &_arg_circles, _arg_method, dp, minDist, param1, param2, _arg_minRadius, _arg_maxRadius))
       return try unsafe [Vec4f].lift(_arg_circles)
     }
@@ -77,26 +77,26 @@ extension CV {
   /// - Parameters:
   ///   - refine: The way found lines will be refined, see `LineSegmentDetectorModes`
   ///   - scale: The scale of the image that will be used to find the lines. Range (0..1].
-  ///   - sigma_scale: Sigma for Gaussian filter. It is computed as sigma = sigma_scale/scale.
+  ///   - sigmaScale: Sigma for Gaussian filter. It is computed as sigma = sigma_scale/scale.
   ///   - quant: Bound to the quantization error on the gradient norm.
-  ///   - ang_th: Gradient angle tolerance in degrees.
-  ///   - log_eps: Detection threshold: -log10(NFA) \> log_eps. Used only when advance refinement is chosen.
-  ///   - density_th: Minimal density of aligned region points in the enclosing rectangle.
-  ///   - n_bins: Number of bins in pseudo-ordering of gradient modulus.
+  ///   - angTh: Gradient angle tolerance in degrees.
+  ///   - logEps: Detection threshold: -log10(NFA) \> log_eps. Used only when advance refinement is chosen.
+  ///   - densityTh: Minimal density of aligned region points in the enclosing rectangle.
+  ///   - nBins: Number of bins in pseudo-ordering of gradient modulus.
   public static func createLineSegmentDetector(
     refine: LineSegmentDetectorModes = .std,
     scale: Double = 0.8,
-    sigma_scale: Double = 0.6,
+    sigmaScale: Double = 0.6,
     quant: Double = 2.0,
-    ang_th: Double = 22.5,
-    log_eps: Double = 0,
-    density_th: Double = 0.7,
-    n_bins: Int = 1024
-  ) throws(CVError) -> LineSegmentDetector {
+    angTh: Double = 22.5,
+    logEps: Double = 0,
+    densityTh: Double = 0.7,
+    nBins: Int = 1024
+  ) throws(OpenCVError) -> LineSegmentDetector {
     let _arg_refine = try refine.c
-    let _arg_n_bins = try n_bins.c
+    let _arg_nBins = try nBins.c
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_imgproc_createLineSegmentDetector(_arg_refine, scale, sigma_scale, quant, ang_th, log_eps, density_th, _arg_n_bins, &_result))
+    try unsafe check(lcv_imgproc_createLineSegmentDetector(_arg_refine, scale, sigmaScale, quant, angTh, logEps, densityTh, _arg_nBins, &_result))
     return unsafe LineSegmentDetector.lift(_result)
   }
 }
@@ -129,7 +129,7 @@ extension CV {
     _ ksize: Int,
     sigma: Double,
     ktype: Mat.Depth = .float64
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.getGaussianKernel(ksize, sigma: sigma, ktype: ktype, into: &_out_result)
     return _out_result
@@ -143,10 +143,10 @@ extension CV {
     sigma: Double,
     ktype: Mat.Depth = .float64,
     into result: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_ksize = try ksize.c
     let _arg_ktype = ktype.c
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_imgproc_getGaussianKernel(_arg_ksize, sigma, _arg_ktype, _result))
     }
   }
@@ -174,7 +174,7 @@ extension CV {
     ksize: Int,
     normalize: Bool = false,
     ktype: Mat.Depth = .float32
-  ) throws(CVError) -> (kx: Mat, ky: Mat) {
+  ) throws(OpenCVError) -> (kx: Mat, ky: Mat) {
     var _out_kx = Mat()
     var _out_ky = Mat()
     try Self.getDerivKernels(dx, dy: dy, ksize: ksize, normalize: normalize, ktype: ktype, into: &_out_kx, ky: &_out_ky)
@@ -192,13 +192,13 @@ extension CV {
     ktype: Mat.Depth = .float32,
     into kx: inout Mat,
     ky: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_dx = try dx.c
     let _arg_dy = try dy.c
     let _arg_ksize = try ksize.c
     let _arg_ktype = ktype.c
-    try kx.withOutputHandle { _arg_kx throws(CVError) in
-      try ky.withOutputHandle { _arg_ky throws(CVError) in
+    try kx.withOutputHandle { _arg_kx throws(OpenCVError) in
+      try ky.withOutputHandle { _arg_ky throws(OpenCVError) in
         try unsafe check(lcv_imgproc_getDerivKernels(_arg_kx, _arg_ky, _arg_dx, _arg_dy, _arg_ksize, normalize, _arg_ktype))
       }
     }
@@ -229,7 +229,7 @@ extension CV {
     gamma: Double,
     psi: Double = Double.pi * 0.5,
     ktype: Mat.Depth = .float64
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.getGaborKernel(ksize, sigma: sigma, theta: theta, lambd: lambd, gamma: gamma, psi: psi, ktype: ktype, into: &_out_result)
     return _out_result
@@ -247,10 +247,10 @@ extension CV {
     psi: Double = Double.pi * 0.5,
     ktype: Mat.Depth = .float64,
     into result: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_ksize = try ksize.c
     let _arg_ktype = ktype.c
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_imgproc_getGaborKernel(_arg_ksize, sigma, theta, lambd, gamma, psi, _arg_ktype, _result))
     }
   }
@@ -273,7 +273,7 @@ extension CV {
     _ shape: MorphShapes,
     ksize: Size,
     anchor: Point = Point(x: -1, y: -1)
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.getStructuringElement(shape, ksize: ksize, anchor: anchor, into: &_out_result)
     return _out_result
@@ -287,11 +287,11 @@ extension CV {
     ksize: Size,
     anchor: Point = Point(x: -1, y: -1),
     into result: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_shape = try shape.c
     let _arg_ksize = try ksize.c
     let _arg_anchor = try anchor.c
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_imgproc_getStructuringElement(_arg_shape, _arg_ksize, _arg_anchor, _result))
     }
   }
@@ -313,7 +313,7 @@ extension CV {
   ///   - src: input 1-, 3-, or 4-channel image; when ksize is 3 or 5, the image depth should be CV_8U, CV_16U, or CV_32F, for larger aperture sizes, it can only be CV_8U.
   ///   - ksize: aperture linear size; it must be odd and greater than 1, for example: 3, 5, 7 ...
   /// - Returns: destination array of the same size and type as src.
-  public static func medianBlur(_ src: Mat, ksize: Int) throws(CVError) -> Mat {
+  public static func medianBlur(_ src: Mat, ksize: Int) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.medianBlur(src, ksize: ksize, into: &_out_dst)
     return _out_dst
@@ -322,10 +322,10 @@ extension CV {
   /// Blurs an image using the median filter.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::medianBlur`
-  public static func medianBlur(_ src: Mat, ksize: Int, into dst: inout Mat) throws(CVError) {
+  public static func medianBlur(_ src: Mat, ksize: Int, into dst: inout Mat) throws(OpenCVError) {
     let _arg_ksize = try ksize.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_medianBlur(_arg_src, _arg_dst, _arg_ksize))
       }
     }
@@ -357,7 +357,7 @@ extension CV {
     sigmaY: Double = 0,
     borderType: BorderTypes = .default,
     hint: AlgorithmHint = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.GaussianBlur(src, ksize: ksize, sigmaX: sigmaX, sigmaY: sigmaY, borderType: borderType, hint: hint, into: &_out_dst)
     return _out_dst
@@ -374,12 +374,12 @@ extension CV {
     borderType: BorderTypes = .default,
     hint: AlgorithmHint = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_ksize = try ksize.c
     let _arg_borderType = try borderType.c
     let _arg_hint = try hint.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_GaussianBlur(_arg_src, _arg_dst, _arg_ksize, sigmaX, sigmaY, _arg_borderType, _arg_hint))
       }
     }
@@ -418,7 +418,7 @@ extension CV {
     sigmaColor: Double,
     sigmaSpace: Double,
     borderType: BorderTypes = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.bilateralFilter(src, d: d, sigmaColor: sigmaColor, sigmaSpace: sigmaSpace, borderType: borderType, into: &_out_dst)
     return _out_dst
@@ -434,11 +434,11 @@ extension CV {
     sigmaSpace: Double,
     borderType: BorderTypes = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_d = try d.c
     let _arg_borderType = try borderType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_bilateralFilter(_arg_src, _arg_dst, _arg_d, sigmaColor, sigmaSpace, _arg_borderType))
       }
     }
@@ -483,7 +483,7 @@ extension CV {
     anchor: Point = Point(x: -1, y: -1),
     normalize: Bool = true,
     borderType: BorderTypes = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.boxFilter(src, ddepth: ddepth, ksize: ksize, anchor: anchor, normalize: normalize, borderType: borderType, into: &_out_dst)
     return _out_dst
@@ -500,13 +500,13 @@ extension CV {
     normalize: Bool = true,
     borderType: BorderTypes = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_ddepth = ddepth.c
     let _arg_ksize = try ksize.c
     let _arg_anchor = try anchor.c
     let _arg_borderType = try borderType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_boxFilter(_arg_src, _arg_dst, _arg_ddepth, _arg_ksize, _arg_anchor, normalize, _arg_borderType))
       }
     }
@@ -541,7 +541,7 @@ extension CV {
     anchor: Point = Point(x: -1, y: -1),
     normalize: Bool = true,
     borderType: BorderTypes = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.sqrBoxFilter(src, ddepth: ddepth, ksize: ksize, anchor: anchor, normalize: normalize, borderType: borderType, into: &_out_dst)
     return _out_dst
@@ -558,13 +558,13 @@ extension CV {
     normalize: Bool = true,
     borderType: BorderTypes = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_ddepth = ddepth.c
     let _arg_ksize = try ksize.c
     let _arg_anchor = try anchor.c
     let _arg_borderType = try borderType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_sqrBoxFilter(_arg_src, _arg_dst, _arg_ddepth, _arg_ksize, _arg_anchor, normalize, _arg_borderType))
       }
     }
@@ -598,7 +598,7 @@ extension CV {
     ksize: Size,
     anchor: Point = Point(x: -1, y: -1),
     borderType: BorderTypes = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.blur(src, ksize: ksize, anchor: anchor, borderType: borderType, into: &_out_dst)
     return _out_dst
@@ -613,12 +613,12 @@ extension CV {
     anchor: Point = Point(x: -1, y: -1),
     borderType: BorderTypes = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_ksize = try ksize.c
     let _arg_anchor = try anchor.c
     let _arg_borderType = try borderType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_blur(_arg_src, _arg_dst, _arg_ksize, _arg_anchor, _arg_borderType))
       }
     }
@@ -641,7 +641,7 @@ extension CV {
   ///   - src: input image. The number of channels can be arbitrary, but the depth should be one of CV_8U, CV_16U, CV_16S or CV_32F.
   ///   - ksize: stack-blurring kernel size. The ksize.width and ksize.height can differ but they both must be positive and odd.
   /// - Returns: output image of the same size and type as src.
-  public static func stackBlur(_ src: Mat, ksize: Size) throws(CVError) -> Mat {
+  public static func stackBlur(_ src: Mat, ksize: Size) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.stackBlur(src, ksize: ksize, into: &_out_dst)
     return _out_dst
@@ -650,10 +650,10 @@ extension CV {
   /// Blurs an image using the stackBlur.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::stackBlur`
-  public static func stackBlur(_ src: Mat, ksize: Size, into dst: inout Mat) throws(CVError) {
+  public static func stackBlur(_ src: Mat, ksize: Size, into dst: inout Mat) throws(OpenCVError) {
     let _arg_ksize = try ksize.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_stackBlur(_arg_src, _arg_dst, _arg_ksize))
       }
     }
@@ -699,7 +699,7 @@ extension CV {
     anchor: Point = Point(x: -1, y: -1),
     delta: Double = 0,
     borderType: BorderTypes = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.filter2D(src, ddepth: ddepth, kernel: kernel, anchor: anchor, delta: delta, borderType: borderType, into: &_out_dst)
     return _out_dst
@@ -716,13 +716,13 @@ extension CV {
     delta: Double = 0,
     borderType: BorderTypes = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_ddepth = ddepth.c
     let _arg_anchor = try anchor.c
     let _arg_borderType = try borderType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try kernel.withHandle { _arg_kernel throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try kernel.withHandle { _arg_kernel throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_filter2D(_arg_src, _arg_dst, _arg_ddepth, _arg_kernel, _arg_anchor, delta, _arg_borderType))
         }
       }
@@ -736,7 +736,7 @@ extension CV {
     _ src: Mat,
     kernel: Mat,
     params: Filter2DParams = Filter2DParams()
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.filter2D(src, kernel: kernel, params: params, into: &_out_dst)
     return _out_dst
@@ -749,11 +749,11 @@ extension CV {
     kernel: Mat,
     params: Filter2DParams = Filter2DParams(),
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_params = try params.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try kernel.withHandle { _arg_kernel throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try kernel.withHandle { _arg_kernel throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_filter2D_2(_arg_src, _arg_dst, _arg_kernel, _arg_params))
         }
       }
@@ -789,7 +789,7 @@ extension CV {
     anchor: Point = Point(x: -1, y: -1),
     delta: Double = 0,
     borderType: BorderTypes = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.sepFilter2D(src, ddepth: ddepth, kernelX: kernelX, kernelY: kernelY, anchor: anchor, delta: delta, borderType: borderType, into: &_out_dst)
     return _out_dst
@@ -807,14 +807,14 @@ extension CV {
     delta: Double = 0,
     borderType: BorderTypes = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_ddepth = ddepth.c
     let _arg_anchor = try anchor.c
     let _arg_borderType = try borderType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try kernelX.withHandle { _arg_kernelX throws(CVError) in
-        try kernelY.withHandle { _arg_kernelY throws(CVError) in
-          try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try kernelX.withHandle { _arg_kernelX throws(OpenCVError) in
+        try kernelY.withHandle { _arg_kernelY throws(OpenCVError) in
+          try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_imgproc_sepFilter2D(_arg_src, _arg_dst, _arg_ddepth, _arg_kernelX, _arg_kernelY, _arg_anchor, delta, _arg_borderType))
           }
         }
@@ -884,7 +884,7 @@ extension CV {
     scale: Double = 1,
     delta: Double = 0,
     borderType: BorderTypes = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.Sobel(src, ddepth: ddepth, dx: dx, dy: dy, ksize: ksize, scale: scale, delta: delta, borderType: borderType, into: &_out_dst)
     return _out_dst
@@ -903,14 +903,14 @@ extension CV {
     delta: Double = 0,
     borderType: BorderTypes = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_ddepth = ddepth.c
     let _arg_dx = try dx.c
     let _arg_dy = try dy.c
     let _arg_ksize = try ksize.c
     let _arg_borderType = try borderType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_Sobel(_arg_src, _arg_dst, _arg_ddepth, _arg_dx, _arg_dy, _arg_ksize, scale, delta, _arg_borderType))
       }
     }

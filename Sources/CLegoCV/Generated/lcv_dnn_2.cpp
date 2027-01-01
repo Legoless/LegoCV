@@ -355,6 +355,7 @@ lcv_status lcv_dnn_dnn_TextRecognitionModel_getDecodeType(lcv_dnn_dnn_Model *ins
 
 lcv_status lcv_dnn_dnn_TextRecognitionModel_setDecodeOptsCTCPrefixBeamSearch(lcv_dnn_dnn_Model *instance, int32_t arg_beamSize, int32_t arg_vocPruneSize) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_vocPruneSize <= 0 || size_t(arg_vocPruneSize) <= lcv::ref<cv::dnn::TextRecognitionModel>(instance).getVocabulary().size() + 1);
     lcv::returnsItself<cv::dnn::TextRecognitionModel>(lcv::ref<cv::dnn::TextRecognitionModel>(instance).setDecodeOptsCTCPrefixBeamSearch(arg_beamSize, arg_vocPruneSize));
   });
 }

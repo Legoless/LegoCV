@@ -50,7 +50,7 @@ import Testing
       let foreground = try model.apply(changed, knownForegroundMask: known, learningRate: 0.5)
       try expect(foreground, matches: "video/\(name)Foreground")
       try expect(model.getBackgroundImage(), matches: "video/\(name)Background")
-      #expect(throws: CVError.self) { try model.apply(input, knownForegroundMask: changed) }
+      #expect(throws: OpenCVError.self) { try model.apply(input, knownForegroundMask: changed) }
     }
     try run(mog, "mog")
     try run(knn, "knn")
@@ -94,8 +94,8 @@ import Testing
     try expect(filter.getStatePost(), matches: "video/correction")
     try expect(filter.getErrorCovPost(), matches: "video/correctedError")
     try expect(filter.getGain(), matches: "video/gain")
-    #expect(throws: CVError.self) { try filter.correct(fixture("video/post")) }
-    #expect(throws: CVError.self) { try KalmanFilter(dynamParams: 2, measureParams: 1, type: .uint8) }
+    #expect(throws: OpenCVError.self) { try filter.correct(fixture("video/post")) }
+    #expect(throws: OpenCVError.self) { try KalmanFilter(dynamParams: 2, measureParams: 1, type: .uint8) }
   }
 
   @Test func searchWindowsAreUpdatedAlongsideTheReturnValues() throws {
@@ -109,7 +109,7 @@ import Testing
     let rotated = [box.center.x, box.center.y, box.size.width, box.size.height, box.angle]
     try expectNumbers(windows.map(Double.init) + rotated.map(Double.init), "video/windows")
     var empty = Rect()
-    #expect(throws: CVError.self) { try CV.meanShift(probability, window: &empty, criteria: criteria) }
-    #expect(throws: CVError.self) { try CV.CamShift(fixture("input/scene"), window: &second, criteria: criteria) }
+    #expect(throws: OpenCVError.self) { try CV.meanShift(probability, window: &empty, criteria: criteria) }
+    #expect(throws: OpenCVError.self) { try CV.CamShift(fixture("input/scene"), window: &second, criteria: criteria) }
   }
 }

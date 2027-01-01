@@ -30,24 +30,24 @@ internal import CLegoCV
   static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
   /// C++: `cv::OdometrySettings::OdometrySettings`
-  public convenience init() throws(CVError) {
+  public convenience init() throws(OpenCVError) {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_ptcloud_OdometrySettings_new(&_result))
     unsafe self.init(adopting: _result!)
   }
 
   /// C++: `cv::OdometrySettings::setCameraMatrix`
-  public func setCameraMatrix(_ val: Mat) throws(CVError) {
+  public func setCameraMatrix(_ val: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withArgumentHandle("OdometrySettings.setCameraMatrix", keeping: .no) { _arg_val throws(CVError) in
+    try val.withArgumentHandle("OdometrySettings.setCameraMatrix", keeping: .no) { _arg_val throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_OdometrySettings_setCameraMatrix(_instance, _arg_val))
     }
   }
 
   /// C++: `cv::OdometrySettings::getCameraMatrix`
-  public func getCameraMatrix() throws(CVError) -> Mat {
+  public func getCameraMatrix() throws(OpenCVError) -> Mat {
     var _out_val = Mat()
     try self.getCameraMatrix(into: &_out_val)
     return _out_val
@@ -55,27 +55,27 @@ internal import CLegoCV
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::OdometrySettings::getCameraMatrix`
-  public func getCameraMatrix(into val: inout Mat) throws(CVError) {
+  public func getCameraMatrix(into val: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withOutputHandle { _arg_val throws(CVError) in
+    try val.withOutputHandle { _arg_val throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_OdometrySettings_getCameraMatrix(_instance, _arg_val))
     }
   }
 
   /// C++: `cv::OdometrySettings::setIterCounts`
-  public func setIterCounts(_ val: Mat) throws(CVError) {
+  public func setIterCounts(_ val: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withArgumentHandle("OdometrySettings.setIterCounts", keeping: .no) { _arg_val throws(CVError) in
+    try val.withArgumentHandle("OdometrySettings.setIterCounts", keeping: .no) { _arg_val throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_OdometrySettings_setIterCounts(_instance, _arg_val))
     }
   }
 
   /// C++: `cv::OdometrySettings::getIterCounts`
-  public func getIterCounts() throws(CVError) -> Mat {
+  public func getIterCounts() throws(OpenCVError) -> Mat {
     var _out_val = Mat()
     try self.getIterCounts(into: &_out_val)
     return _out_val
@@ -83,17 +83,17 @@ internal import CLegoCV
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::OdometrySettings::getIterCounts`
-  public func getIterCounts(into val: inout Mat) throws(CVError) {
+  public func getIterCounts(into val: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withOutputHandle { _arg_val throws(CVError) in
+    try val.withOutputHandle { _arg_val throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_OdometrySettings_getIterCounts(_instance, _arg_val))
     }
   }
 
   /// C++: `cv::OdometrySettings::setMinDepth`
-  public func setMinDepth(_ val: Float) throws(CVError) {
+  public func setMinDepth(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -101,7 +101,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::getMinDepth`
-  public func getMinDepth() throws(CVError) -> Float {
+  public func getMinDepth() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -111,7 +111,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::setMaxDepth`
-  public func setMaxDepth(_ val: Float) throws(CVError) {
+  public func setMaxDepth(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -119,7 +119,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::getMaxDepth`
-  public func getMaxDepth() throws(CVError) -> Float {
+  public func getMaxDepth() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -129,7 +129,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::setMaxDepthDiff`
-  public func setMaxDepthDiff(_ val: Float) throws(CVError) {
+  public func setMaxDepthDiff(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -137,7 +137,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::getMaxDepthDiff`
-  public func getMaxDepthDiff() throws(CVError) -> Float {
+  public func getMaxDepthDiff() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -147,7 +147,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::setMaxPointsPart`
-  public func setMaxPointsPart(_ val: Float) throws(CVError) {
+  public func setMaxPointsPart(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -155,7 +155,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::getMaxPointsPart`
-  public func getMaxPointsPart() throws(CVError) -> Float {
+  public func getMaxPointsPart() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -165,7 +165,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::setSobelSize`
-  public func setSobelSize(_ val: Int) throws(CVError) {
+  public func setSobelSize(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -174,7 +174,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::getSobelSize`
-  public func getSobelSize() throws(CVError) -> Int {
+  public func getSobelSize() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -184,7 +184,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::setSobelScale`
-  public func setSobelScale(_ val: Double) throws(CVError) {
+  public func setSobelScale(_ val: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -192,7 +192,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::getSobelScale`
-  public func getSobelScale() throws(CVError) -> Double {
+  public func getSobelScale() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -202,7 +202,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::setNormalWinSize`
-  public func setNormalWinSize(_ val: Int) throws(CVError) {
+  public func setNormalWinSize(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -211,7 +211,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::getNormalWinSize`
-  public func getNormalWinSize() throws(CVError) -> Int {
+  public func getNormalWinSize() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -221,7 +221,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::setNormalDiffThreshold`
-  public func setNormalDiffThreshold(_ val: Float) throws(CVError) {
+  public func setNormalDiffThreshold(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -229,7 +229,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::getNormalDiffThreshold`
-  public func getNormalDiffThreshold() throws(CVError) -> Float {
+  public func getNormalDiffThreshold() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -239,7 +239,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::setNormalMethod`
-  public func setNormalMethod(_ nm: RgbdNormals.RgbdNormalsMethod) throws(CVError) {
+  public func setNormalMethod(_ nm: RgbdNormals.RgbdNormalsMethod) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -248,7 +248,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::getNormalMethod`
-  public func getNormalMethod() throws(CVError) -> RgbdNormals.RgbdNormalsMethod {
+  public func getNormalMethod() throws(OpenCVError) -> RgbdNormals.RgbdNormalsMethod {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -258,7 +258,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::setAngleThreshold`
-  public func setAngleThreshold(_ val: Float) throws(CVError) {
+  public func setAngleThreshold(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -266,7 +266,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::getAngleThreshold`
-  public func getAngleThreshold() throws(CVError) -> Float {
+  public func getAngleThreshold() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -276,7 +276,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::setMaxTranslation`
-  public func setMaxTranslation(_ val: Float) throws(CVError) {
+  public func setMaxTranslation(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -284,7 +284,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::getMaxTranslation`
-  public func getMaxTranslation() throws(CVError) -> Float {
+  public func getMaxTranslation() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -294,7 +294,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::setMaxRotation`
-  public func setMaxRotation(_ val: Float) throws(CVError) {
+  public func setMaxRotation(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -302,7 +302,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::getMaxRotation`
-  public func getMaxRotation() throws(CVError) -> Float {
+  public func getMaxRotation() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -312,7 +312,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::setMinGradientMagnitude`
-  public func setMinGradientMagnitude(_ val: Float) throws(CVError) {
+  public func setMinGradientMagnitude(_ val: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -320,7 +320,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::getMinGradientMagnitude`
-  public func getMinGradientMagnitude() throws(CVError) -> Float {
+  public func getMinGradientMagnitude() throws(OpenCVError) -> Float {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -330,17 +330,17 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::setMinGradientMagnitudes`
-  public func setMinGradientMagnitudes(_ val: Mat) throws(CVError) {
+  public func setMinGradientMagnitudes(_ val: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withArgumentHandle("OdometrySettings.setMinGradientMagnitudes", keeping: .no) { _arg_val throws(CVError) in
+    try val.withArgumentHandle("OdometrySettings.setMinGradientMagnitudes", keeping: .no) { _arg_val throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_OdometrySettings_setMinGradientMagnitudes(_instance, _arg_val))
     }
   }
 
   /// C++: `cv::OdometrySettings::getMinGradientMagnitudes`
-  public func getMinGradientMagnitudes() throws(CVError) -> Mat {
+  public func getMinGradientMagnitudes() throws(OpenCVError) -> Mat {
     var _out_val = Mat()
     try self.getMinGradientMagnitudes(into: &_out_val)
     return _out_val
@@ -348,11 +348,11 @@ internal import CLegoCV
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::OdometrySettings::getMinGradientMagnitudes`
-  public func getMinGradientMagnitudes(into val: inout Mat) throws(CVError) {
+  public func getMinGradientMagnitudes(into val: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withOutputHandle { _arg_val throws(CVError) in
+    try val.withOutputHandle { _arg_val throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_OdometrySettings_getMinGradientMagnitudes(_instance, _arg_val))
     }
   }
@@ -387,15 +387,15 @@ extension CV.slam {
       cameraMatrix: Mat,
       distCoeffs: Mat? = nil,
       params: CV.slam.OdometryParams? = nil
-    ) throws(CVError) -> CV.slam.VisualOdometry {
+    ) throws(OpenCVError) -> CV.slam.VisualOdometry {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_detector = unsafe detector.lower(&_arena)
       let _arg_matcher = unsafe matcher.lower(&_arena)
       let _arg_params = try unsafe _arena.lower(optional: params)
       var _result = unsafe OpaquePointer?.none
-      return try cameraMatrix.withArgumentHandle("slam.VisualOdometry.create", keeping: .no) { _arg_cameraMatrix throws(CVError) in
-        return try distCoeffs.withArgumentHandle("slam.VisualOdometry.create", keeping: .no) { _arg_distCoeffs throws(CVError) in
+      return try cameraMatrix.withArgumentHandle("slam.VisualOdometry.create", keeping: .no) { _arg_cameraMatrix throws(OpenCVError) in
+        return try distCoeffs.withArgumentHandle("slam.VisualOdometry.create", keeping: .no) { _arg_distCoeffs throws(OpenCVError) in
           try unsafe check(lcv_ptcloud_slam_VisualOdometry_create(_arg_detector, _arg_matcher, _arg_cameraMatrix, _arg_distCoeffs, _arg_params, &_result))
           return unsafe CV.slam.VisualOdometry.lift(_result)
         }
@@ -405,12 +405,12 @@ extension CV.slam {
     /// Feed one image. Returns true if a pose was emitted.
     ///
     /// C++: `cv::slam::VisualOdometry::processFrame`
-    public func processFrame(_ image: Mat) throws(CVError) -> Bool {
+    public func processFrame(_ image: Mat) throws(OpenCVError) -> Bool {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       var _result = Bool()
-      return try image.withArgumentHandle("slam.VisualOdometry.processFrame", keeping: .no) { _arg_image throws(CVError) in
+      return try image.withArgumentHandle("slam.VisualOdometry.processFrame", keeping: .no) { _arg_image throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_slam_VisualOdometry_processFrame(_instance, _arg_image, &_result))
         return _result
       }
@@ -419,7 +419,7 @@ extension CV.slam {
     /// Reset to NOT_INITIALIZED, clearing map and trajectory.
     ///
     /// C++: `cv::slam::VisualOdometry::reset`
-    public func reset() throws(CVError) {
+    public func reset() throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -427,7 +427,7 @@ extension CV.slam {
     }
 
     /// C++: `cv::slam::VisualOdometry::getState`
-    public func getState() throws(CVError) -> CV.slam.OdometryState {
+    public func getState() throws(OpenCVError) -> CV.slam.OdometryState {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -437,7 +437,7 @@ extension CV.slam {
     }
 
     /// C++: `cv::slam::VisualOdometry::getLastPose`
-    public func getLastPose() throws(CVError) -> Matx44d {
+    public func getLastPose() throws(OpenCVError) -> Matx44d {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -447,7 +447,7 @@ extension CV.slam {
     }
 
     /// C++: `cv::slam::VisualOdometry::getNumKeyframes`
-    public func getNumKeyframes() throws(CVError) -> Int {
+    public func getNumKeyframes() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -457,7 +457,7 @@ extension CV.slam {
     }
 
     /// C++: `cv::slam::VisualOdometry::getNumMapPoints`
-    public func getNumMapPoints() throws(CVError) -> Int {
+    public func getNumMapPoints() throws(OpenCVError) -> Int {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -467,7 +467,7 @@ extension CV.slam {
     }
 
     /// C++: `cv::slam::VisualOdometry::getTrajectory`
-    public func getTrajectory() throws(CVError) -> [Matx44d] {
+    public func getTrajectory() throws(OpenCVError) -> [Matx44d] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -477,7 +477,7 @@ extension CV.slam {
     }
 
     /// C++: `cv::slam::VisualOdometry::getParams`
-    public func getParams() throws(CVError) -> CV.slam.OdometryParams {
+    public func getParams() throws(OpenCVError) -> CV.slam.OdometryParams {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -487,7 +487,7 @@ extension CV.slam {
     }
 
     /// C++: `cv::slam::VisualOdometry::setParams`
-    public func setParams(_ params: CV.slam.OdometryParams) throws(CVError) {
+    public func setParams(_ params: CV.slam.OdometryParams) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)

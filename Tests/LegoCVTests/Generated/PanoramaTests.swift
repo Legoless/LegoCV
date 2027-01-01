@@ -41,8 +41,8 @@ import Testing
     try expectMediaEnums([failed.result, Stitcher.Status.ok, Stitcher.Mode.scans], "stitching/status")
     #expect(failed.result == .needMoreImages)
     #expect(failed.pano.isEmpty)
-    #expect(throws: CVError.self) { try stitcher.composePanorama() }
-    #expect(throws: CVError.self) { try Stitcher.create(mode: .other(99)) }
+    #expect(throws: OpenCVError.self) { try stitcher.composePanorama() }
+    #expect(throws: OpenCVError.self) { try Stitcher.create(mode: .other(99)) }
   }
 
   @Test(arguments: [Stitcher.Mode.panorama, .scans])
@@ -71,7 +71,7 @@ import Testing
     let first = try stitcher.composePanorama()
     try #require(first.result == .ok)
     try expect(first.pano, matches: name)
-    #expect(throws: CVError.self) { try stitcher.composePanorama() }
+    #expect(throws: OpenCVError.self) { try stitcher.composePanorama() }
     let replacement = try stitcher.composePanorama(images)
     try #require(replacement.result == .ok)
     try expect(replacement.pano, matches: name)

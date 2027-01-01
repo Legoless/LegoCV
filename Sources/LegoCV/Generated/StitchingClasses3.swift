@@ -52,7 +52,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - mode: Scenario for stitcher operation. This is usually determined by source of images to stitch and their transformation. Default parameters will be chosen for operation in given scenario.
   /// - Returns: Stitcher class instance.
-  public static func create(mode: Stitcher.Mode = .panorama) throws(CVError) -> Stitcher {
+  public static func create(mode: Stitcher.Mode = .panorama) throws(OpenCVError) -> Stitcher {
     let _arg_mode = try mode.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_stitching_Stitcher_create(_arg_mode, &_result))
@@ -60,7 +60,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::Stitcher::registrationResol`
-  public func registrationResol() throws(CVError) -> Double {
+  public func registrationResol() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -70,15 +70,15 @@ internal import CLegoCV
   }
 
   /// C++: `cv::Stitcher::setRegistrationResol`
-  public func setRegistrationResol(_ resol_mpx: Double) throws(CVError) {
+  public func setRegistrationResol(_ resolMpx: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_stitching_Stitcher_setRegistrationResol(_instance, resol_mpx))
+    try unsafe check(lcv_stitching_Stitcher_setRegistrationResol(_instance, resolMpx))
   }
 
   /// C++: `cv::Stitcher::seamEstimationResol`
-  public func seamEstimationResol() throws(CVError) -> Double {
+  public func seamEstimationResol() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -88,15 +88,15 @@ internal import CLegoCV
   }
 
   /// C++: `cv::Stitcher::setSeamEstimationResol`
-  public func setSeamEstimationResol(_ resol_mpx: Double) throws(CVError) {
+  public func setSeamEstimationResol(_ resolMpx: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_stitching_Stitcher_setSeamEstimationResol(_instance, resol_mpx))
+    try unsafe check(lcv_stitching_Stitcher_setSeamEstimationResol(_instance, resolMpx))
   }
 
   /// C++: `cv::Stitcher::compositingResol`
-  public func compositingResol() throws(CVError) -> Double {
+  public func compositingResol() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -106,15 +106,15 @@ internal import CLegoCV
   }
 
   /// C++: `cv::Stitcher::setCompositingResol`
-  public func setCompositingResol(_ resol_mpx: Double) throws(CVError) {
+  public func setCompositingResol(_ resolMpx: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_stitching_Stitcher_setCompositingResol(_instance, resol_mpx))
+    try unsafe check(lcv_stitching_Stitcher_setCompositingResol(_instance, resolMpx))
   }
 
   /// C++: `cv::Stitcher::panoConfidenceThresh`
-  public func panoConfidenceThresh() throws(CVError) -> Double {
+  public func panoConfidenceThresh() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -124,15 +124,15 @@ internal import CLegoCV
   }
 
   /// C++: `cv::Stitcher::setPanoConfidenceThresh`
-  public func setPanoConfidenceThresh(_ conf_thresh: Double) throws(CVError) {
+  public func setPanoConfidenceThresh(_ confThresh: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_stitching_Stitcher_setPanoConfidenceThresh(_instance, conf_thresh))
+    try unsafe check(lcv_stitching_Stitcher_setPanoConfidenceThresh(_instance, confThresh))
   }
 
   /// C++: `cv::Stitcher::waveCorrection`
-  public func waveCorrection() throws(CVError) -> Bool {
+  public func waveCorrection() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -142,7 +142,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::Stitcher::setWaveCorrection`
-  public func setWaveCorrection(_ flag: Bool) throws(CVError) {
+  public func setWaveCorrection(_ flag: Bool) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -150,7 +150,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::Stitcher::interpolationFlags`
-  public func interpolationFlags() throws(CVError) -> InterpolationFlags {
+  public func interpolationFlags() throws(OpenCVError) -> InterpolationFlags {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -160,12 +160,12 @@ internal import CLegoCV
   }
 
   /// C++: `cv::Stitcher::setInterpolationFlags`
-  public func setInterpolationFlags(_ interp_flags: InterpolationFlags) throws(CVError) {
+  public func setInterpolationFlags(_ interpFlags: InterpolationFlags) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_interp_flags = try interp_flags.c
-    try unsafe check(lcv_stitching_Stitcher_setInterpolationFlags(_instance, _arg_interp_flags))
+    let _arg_interpFlags = try interpFlags.c
+    try unsafe check(lcv_stitching_Stitcher_setInterpolationFlags(_instance, _arg_interpFlags))
   }
 
   /// These functions try to match the given images and to estimate rotations of each camera.
@@ -179,14 +179,14 @@ internal import CLegoCV
   ///   - images: Input images.
   ///   - masks: Masks for each input image specifying where to look for keypoints (optional).
   /// - Returns: Status code.
-  public func estimateTransform(_ images: [Mat], masks: [Mat] = []) throws(CVError) -> Stitcher.Status {
+  public func estimateTransform(_ images: [Mat], masks: [Mat] = []) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
-    return try images.withArgumentHandles("Stitcher.estimateTransform", keeping: .writing) { _arg_images_items, _arg_images_count throws(CVError) in
+    return try images.withArgumentHandles("Stitcher.estimateTransform", keeping: .writing) { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      return try masks.withArgumentHandles("Stitcher.estimateTransform", keeping: .writing) { _arg_masks_items, _arg_masks_count throws(CVError) in
+      return try masks.withArgumentHandles("Stitcher.estimateTransform", keeping: .writing) { _arg_masks_items, _arg_masks_count throws(OpenCVError) in
         let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
         try unsafe check(lcv_stitching_Stitcher_estimateTransform(_instance, _arg_images, _arg_masks, &_result))
         return Stitcher.Status(rawValue: Int(_result))
@@ -195,7 +195,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::Stitcher::composePanorama`
-  public func composePanorama() throws(CVError) -> (result: Stitcher.Status, pano: Mat) {
+  public func composePanorama() throws(OpenCVError) -> (result: Stitcher.Status, pano: Mat) {
     var _out_pano = Mat()
     let _other = try self.composePanorama(into: &_out_pano)
     return (result: _other, pano: _out_pano)
@@ -203,12 +203,12 @@ internal import CLegoCV
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Stitcher::composePanorama`
-  public func composePanorama(into pano: inout Mat) throws(CVError) -> Stitcher.Status {
+  public func composePanorama(into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
-    return try pano.withOutputHandle { _arg_pano throws(CVError) in
+    return try pano.withOutputHandle { _arg_pano throws(OpenCVError) in
       try unsafe check(lcv_stitching_Stitcher_composePanorama(_instance, _arg_pano, &_result))
       return Stitcher.Status(rawValue: Int(_result))
     }
@@ -226,7 +226,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - images: Input images.
   /// - Returns: `result`: Status code. `pano`: Final pano.
-  public func composePanorama(_ images: [Mat]) throws(CVError) -> (result: Stitcher.Status, pano: Mat) {
+  public func composePanorama(_ images: [Mat]) throws(OpenCVError) -> (result: Stitcher.Status, pano: Mat) {
     var _out_pano = Mat()
     let _other = try self.composePanorama(images, into: &_out_pano)
     return (result: _other, pano: _out_pano)
@@ -237,14 +237,14 @@ internal import CLegoCV
   ///   before.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Stitcher::composePanorama`
-  public func composePanorama(_ images: [Mat], into pano: inout Mat) throws(CVError) -> Stitcher.Status {
+  public func composePanorama(_ images: [Mat], into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
-    return try images.withArgumentHandles("Stitcher.composePanorama", keeping: .writing) { _arg_images_items, _arg_images_count throws(CVError) in
+    return try images.withArgumentHandles("Stitcher.composePanorama", keeping: .writing) { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      return try pano.withOutputHandle { _arg_pano throws(CVError) in
+      return try pano.withOutputHandle { _arg_pano throws(OpenCVError) in
         try unsafe check(lcv_stitching_Stitcher_composePanorama_2(_instance, _arg_images, _arg_pano, &_result))
         return Stitcher.Status(rawValue: Int(_result))
       }
@@ -252,7 +252,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::Stitcher::stitch`
-  public func stitch(_ images: [Mat]) throws(CVError) -> (result: Stitcher.Status, pano: Mat) {
+  public func stitch(_ images: [Mat]) throws(OpenCVError) -> (result: Stitcher.Status, pano: Mat) {
     var _out_pano = Mat()
     let _other = try self.stitch(images, into: &_out_pano)
     return (result: _other, pano: _out_pano)
@@ -260,14 +260,14 @@ internal import CLegoCV
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Stitcher::stitch`
-  public func stitch(_ images: [Mat], into pano: inout Mat) throws(CVError) -> Stitcher.Status {
+  public func stitch(_ images: [Mat], into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
-    return try images.withArgumentHandles("Stitcher.stitch", keeping: .writing) { _arg_images_items, _arg_images_count throws(CVError) in
+    return try images.withArgumentHandles("Stitcher.stitch", keeping: .writing) { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      return try pano.withOutputHandle { _arg_pano throws(CVError) in
+      return try pano.withOutputHandle { _arg_pano throws(OpenCVError) in
         try unsafe check(lcv_stitching_Stitcher_stitch(_instance, _arg_images, _arg_pano, &_result))
         return Stitcher.Status(rawValue: Int(_result))
       }
@@ -282,7 +282,7 @@ internal import CLegoCV
   ///   - images: Input images.
   ///   - masks: Masks for each input image specifying where to look for keypoints (optional).
   /// - Returns: `result`: Status code. `pano`: Final pano.
-  public func stitch(_ images: [Mat], masks: [Mat]) throws(CVError) -> (result: Stitcher.Status, pano: Mat) {
+  public func stitch(_ images: [Mat], masks: [Mat]) throws(OpenCVError) -> (result: Stitcher.Status, pano: Mat) {
     var _out_pano = Mat()
     let _other = try self.stitch(images, masks: masks, into: &_out_pano)
     return (result: _other, pano: _out_pano)
@@ -291,16 +291,16 @@ internal import CLegoCV
   /// These functions try to stitch the given images.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Stitcher::stitch`
-  public func stitch(_ images: [Mat], masks: [Mat], into pano: inout Mat) throws(CVError) -> Stitcher.Status {
+  public func stitch(_ images: [Mat], masks: [Mat], into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
-    return try images.withArgumentHandles("Stitcher.stitch", keeping: .writing) { _arg_images_items, _arg_images_count throws(CVError) in
+    return try images.withArgumentHandles("Stitcher.stitch", keeping: .writing) { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      return try masks.withArgumentHandles("Stitcher.stitch", keeping: .writing) { _arg_masks_items, _arg_masks_count throws(CVError) in
+      return try masks.withArgumentHandles("Stitcher.stitch", keeping: .writing) { _arg_masks_items, _arg_masks_count throws(OpenCVError) in
         let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
-        return try pano.withOutputHandle { _arg_pano throws(CVError) in
+        return try pano.withOutputHandle { _arg_pano throws(OpenCVError) in
           try unsafe check(lcv_stitching_Stitcher_stitch_2(_instance, _arg_images, _arg_masks, _arg_pano, &_result))
           return Stitcher.Status(rawValue: Int(_result))
         }
@@ -311,7 +311,7 @@ internal import CLegoCV
   /// Returns indices of input images used in panorama stitching
   ///
   /// C++: `cv::Stitcher::component`
-  public func component() throws(CVError) -> [Int] {
+  public func component() throws(OpenCVError) -> [Int] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -323,7 +323,7 @@ internal import CLegoCV
   /// Returns estimated camera parameters for all stitched images
   ///
   /// C++: `cv::Stitcher::cameras`
-  public func cameras() throws(CVError) -> [CV.detail.CameraParams] {
+  public func cameras() throws(OpenCVError) -> [CV.detail.CameraParams] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -333,7 +333,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::Stitcher::workScale`
-  public func workScale() throws(CVError) -> Double {
+  public func workScale() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)

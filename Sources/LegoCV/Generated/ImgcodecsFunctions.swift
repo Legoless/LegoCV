@@ -61,7 +61,7 @@ extension CV {
   /// - Parameters:
   ///   - filename: Name of the file to be loaded.
   ///   - flags: Flag that can take values of cv::ImreadModes, default with cv::IMREAD_COLOR_BGR.
-  public static func imread(_ filename: String, flags: ImreadModes = .colorBgr) throws(CVError) -> Mat {
+  public static func imread(_ filename: String, flags: ImreadModes = .colorBgr) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.imread(filename, flags: flags, into: &_out_result)
     return _out_result
@@ -74,12 +74,12 @@ extension CV {
     _ filename: String,
     flags: ImreadModes = .colorBgr,
     into result: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
     let _arg_flags = try flags.c
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_imgcodecs_imread(_arg_filename, _arg_flags, _result))
     }
   }
@@ -99,12 +99,12 @@ extension CV {
   ///   - filename: Name of file to be loaded.
   ///   - dst: object in which the image will be loaded.
   ///   - flags: Flag that can take values of cv::ImreadModes, default with cv::IMREAD_COLOR_BGR.
-  public static func imread(_ filename: String, dst: inout Mat, flags: ImreadModes = .colorBgr) throws(CVError) {
+  public static func imread(_ filename: String, dst: inout Mat, flags: ImreadModes = .colorBgr) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
     let _arg_flags = try flags.c
-    try dst.withMutableHandle { _arg_dst throws(CVError) in
+    try dst.withMutableHandle { _arg_dst throws(OpenCVError) in
       try unsafe check(lcv_imgcodecs_imread_2(_arg_filename, _arg_dst, _arg_flags))
     }
   }
@@ -128,7 +128,7 @@ extension CV {
   public static func imreadWithMetadata(
     _ filename: String,
     flags: ImreadModes
-  ) throws(CVError) -> (result: Mat, metadataTypes: [ImageMetadataType], metadata: [Mat]) {
+  ) throws(OpenCVError) -> (result: Mat, metadataTypes: [ImageMetadataType], metadata: [Mat]) {
     var _out_result = Mat()
     let _other = try Self.imreadWithMetadata(filename, flags: flags, into: &_out_result)
     return (result: _out_result, metadataTypes: _other.metadataTypes, metadata: _other.metadata)
@@ -141,14 +141,14 @@ extension CV {
     _ filename: String,
     flags: ImreadModes,
     into result: inout Mat
-  ) throws(CVError) -> (metadataTypes: [ImageMetadataType], metadata: [Mat]) {
+  ) throws(OpenCVError) -> (metadataTypes: [ImageMetadataType], metadata: [Mat]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
     var _arg_metadataTypes = unsafe lcv_array()
     var _arg_metadata = unsafe lcv_array()
     let _arg_flags = try flags.c
-    return try result.withOutputHandle { _result throws(CVError) in
+    return try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_imgcodecs_imreadWithMetadata(_arg_filename, &_arg_metadataTypes, &_arg_metadata, _arg_flags, _result))
       return (metadataTypes: try unsafe [ImageMetadataType].lift(_arg_metadataTypes), metadata: try unsafe Mat.liftArray(_arg_metadata))
     }
@@ -173,7 +173,7 @@ extension CV {
   public static func imreadmulti(
     _ filename: String,
     flags: ImreadModes = .colorBgr
-  ) throws(CVError) -> (result: Bool, mats: [Mat]) {
+  ) throws(OpenCVError) -> (result: Bool, mats: [Mat]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
@@ -205,7 +205,7 @@ extension CV {
     start: Int,
     count: Int,
     flags: ImreadModes = .anyColor
-  ) throws(CVError) -> (result: Bool, mats: [Mat]) {
+  ) throws(OpenCVError) -> (result: Bool, mats: [Mat]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
@@ -235,7 +235,7 @@ extension CV {
     _ filename: String,
     start: Int = 0,
     count: Int? = nil
-  ) throws(CVError) -> (result: Bool, animation: CV.Animation) {
+  ) throws(OpenCVError) -> (result: Bool, animation: CV.Animation) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
@@ -264,14 +264,14 @@ extension CV {
     _ buf: Mat,
     start: Int = 0,
     count: Int? = nil
-  ) throws(CVError) -> (result: Bool, animation: CV.Animation) {
+  ) throws(OpenCVError) -> (result: Bool, animation: CV.Animation) {
     var _arena = Arena()
     defer { _arena.end() }
     var _arg_animation = unsafe lcv_imgcodecs_Animation()
     let _arg_start = try start.c
     let _arg_count = try unsafe _arena.lower(optional: count)
     var _result = Bool()
-    return try buf.withHandle { _arg_buf throws(CVError) in
+    return try buf.withHandle { _arg_buf throws(OpenCVError) in
       try unsafe check(lcv_imgcodecs_imdecodeanimation(_arg_buf, &_arg_animation, _arg_start, _arg_count, &_result))
       return (result: _result, animation: try unsafe CV.Animation.lift(_arg_animation))
     }
@@ -285,7 +285,7 @@ extension CV {
     _ buf: [UInt8],
     start: Int = 0,
     count: Int? = nil
-  ) throws(CVError) -> (result: Bool, animation: CV.Animation) {
+  ) throws(OpenCVError) -> (result: Bool, animation: CV.Animation) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_buf = try unsafe _arena.lower(buf)
@@ -315,7 +315,7 @@ extension CV {
     _ filename: String,
     animation: CV.Animation,
     params: [Int] = []
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
@@ -345,7 +345,7 @@ extension CV {
     _ ext: String,
     animation: CV.Animation,
     params: [Int] = []
-  ) throws(CVError) -> (result: Bool, buf: [UInt8]) {
+  ) throws(OpenCVError) -> (result: Bool, buf: [UInt8]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_ext = try unsafe _arena.lower(ext)
@@ -373,7 +373,7 @@ extension CV {
   /// - Parameters:
   ///   - filename: Name of file to be loaded.
   ///   - flags: Flag that can take values of cv::ImreadModes, default with cv::IMREAD_COLOR_BGR.
-  public static func imcount(_ filename: String, flags: ImreadModes = .colorBgr) throws(CVError) -> Int {
+  public static func imcount(_ filename: String, flags: ImreadModes = .colorBgr) throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
@@ -451,13 +451,13 @@ extension CV {
   ///   - img: (Mat or vector of Mat) Image or Images to be saved.
   ///   - params: Format-specific parameters encoded as pairs (paramId_1, paramValue_1, paramId_2, paramValue_2, ... .) see cv::ImwriteFlags
   /// - Returns: true if the image is successfully written to the specified file; false otherwise.
-  public static func imwrite(_ filename: String, img: Mat, params: [Int] = []) throws(CVError) -> Bool {
+  public static func imwrite(_ filename: String, img: Mat, params: [Int] = []) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
     let _arg_params = try unsafe _arena.lower(params)
     var _result = Bool()
-    return try img.withHandle { _arg_img throws(CVError) in
+    return try img.withHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_imgcodecs_imwrite(_arg_filename, _arg_img, _arg_params, &_result))
       return _result
     }
@@ -483,15 +483,15 @@ extension CV {
     metadataTypes: [ImageMetadataType],
     metadata: [Mat],
     params: [Int] = []
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
     let _arg_metadataTypes = try unsafe _arena.lower(metadataTypes)
     let _arg_params = try unsafe _arena.lower(params)
     var _result = Bool()
-    return try img.withHandle { _arg_img throws(CVError) in
-      return try metadata.withHandles { _arg_metadata_items, _arg_metadata_count throws(CVError) in
+    return try img.withHandle { _arg_img throws(OpenCVError) in
+      return try metadata.withHandles { _arg_metadata_items, _arg_metadata_count throws(OpenCVError) in
         let _arg_metadata = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_metadata_items), count: _arg_metadata_count)
         try unsafe check(lcv_imgcodecs_imwriteWithMetadata(_arg_filename, _arg_img, _arg_metadataTypes, _arg_metadata, _arg_params, &_result))
         return _result
@@ -502,13 +502,13 @@ extension CV {
 
 extension CV {
   /// C++: `cv::imwritemulti`
-  public static func imwritemulti(_ filename: String, img: [Mat], params: [Int] = []) throws(CVError) -> Bool {
+  public static func imwritemulti(_ filename: String, img: [Mat], params: [Int] = []) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
     let _arg_params = try unsafe _arena.lower(params)
     var _result = Bool()
-    return try img.withHandles { _arg_img_items, _arg_img_count throws(CVError) in
+    return try img.withHandles { _arg_img_items, _arg_img_count throws(OpenCVError) in
       let _arg_img = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_img_items), count: _arg_img_count)
       try unsafe check(lcv_imgcodecs_imwritemulti(_arg_filename, _arg_img, _arg_params, &_result))
       return _result
@@ -531,7 +531,7 @@ extension CV {
   /// - Parameters:
   ///   - buf: Input array or vector of bytes.
   ///   - flags: Flag that can take values of cv::ImreadModes.
-  public static func imdecode(_ buf: Mat, flags: ImreadModes) throws(CVError) -> Mat {
+  public static func imdecode(_ buf: Mat, flags: ImreadModes) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.imdecode(buf, flags: flags, into: &_out_result)
     return _out_result
@@ -540,10 +540,10 @@ extension CV {
   /// Reads an image from a buffer in memory.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::imdecode`
-  public static func imdecode(_ buf: Mat, flags: ImreadModes, into result: inout Mat) throws(CVError) {
+  public static func imdecode(_ buf: Mat, flags: ImreadModes, into result: inout Mat) throws(OpenCVError) {
     let _arg_flags = try flags.c
-    try buf.withHandle { _arg_buf throws(CVError) in
-      try result.withOutputHandle { _result throws(CVError) in
+    try buf.withHandle { _arg_buf throws(OpenCVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_imgcodecs_imdecode(_arg_buf, _arg_flags, _result))
       }
     }
@@ -553,7 +553,7 @@ extension CV {
 extension CV {
   /// Reads an image from a buffer in memory.
   /// C++: `cv::imdecode`
-  public static func imdecode(_ buf: [UInt8], flags: ImreadModes) throws(CVError) -> Mat {
+  public static func imdecode(_ buf: [UInt8], flags: ImreadModes) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.imdecode(buf, flags: flags, into: &_out_result)
     return _out_result
@@ -562,12 +562,12 @@ extension CV {
   /// Reads an image from a buffer in memory.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::imdecode`
-  public static func imdecode(_ buf: [UInt8], flags: ImreadModes, into result: inout Mat) throws(CVError) {
+  public static func imdecode(_ buf: [UInt8], flags: ImreadModes, into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_buf = try unsafe _arena.lower(buf)
     let _arg_flags = try flags.c
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_imgcodecs_imdecode_2(_arg_buf, _arg_flags, _result))
     }
   }
@@ -592,7 +592,7 @@ extension CV {
   public static func imdecodeWithMetadata(
     _ buf: Mat,
     flags: ImreadModes
-  ) throws(CVError) -> (result: Mat, metadataTypes: [ImageMetadataType], metadata: [Mat]) {
+  ) throws(OpenCVError) -> (result: Mat, metadataTypes: [ImageMetadataType], metadata: [Mat]) {
     var _out_result = Mat()
     let _other = try Self.imdecodeWithMetadata(buf, flags: flags, into: &_out_result)
     return (result: _out_result, metadataTypes: _other.metadataTypes, metadata: _other.metadata)
@@ -605,12 +605,12 @@ extension CV {
     _ buf: Mat,
     flags: ImreadModes,
     into result: inout Mat
-  ) throws(CVError) -> (metadataTypes: [ImageMetadataType], metadata: [Mat]) {
+  ) throws(OpenCVError) -> (metadataTypes: [ImageMetadataType], metadata: [Mat]) {
     var _arg_metadataTypes = unsafe lcv_array()
     var _arg_metadata = unsafe lcv_array()
     let _arg_flags = try flags.c
-    return try buf.withHandle { _arg_buf throws(CVError) in
-      return try result.withOutputHandle { _result throws(CVError) in
+    return try buf.withHandle { _arg_buf throws(OpenCVError) in
+      return try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_imgcodecs_imdecodeWithMetadata(_arg_buf, &_arg_metadataTypes, &_arg_metadata, _arg_flags, _result))
         return (metadataTypes: try unsafe [ImageMetadataType].lift(_arg_metadataTypes), metadata: try unsafe Mat.liftArray(_arg_metadata))
       }
@@ -624,7 +624,7 @@ extension CV {
   public static func imdecodeWithMetadata(
     _ buf: [UInt8],
     flags: ImreadModes
-  ) throws(CVError) -> (result: Mat, metadataTypes: [ImageMetadataType], metadata: [Mat]) {
+  ) throws(OpenCVError) -> (result: Mat, metadataTypes: [ImageMetadataType], metadata: [Mat]) {
     var _out_result = Mat()
     let _other = try Self.imdecodeWithMetadata(buf, flags: flags, into: &_out_result)
     return (result: _out_result, metadataTypes: _other.metadataTypes, metadata: _other.metadata)
@@ -637,14 +637,14 @@ extension CV {
     _ buf: [UInt8],
     flags: ImreadModes,
     into result: inout Mat
-  ) throws(CVError) -> (metadataTypes: [ImageMetadataType], metadata: [Mat]) {
+  ) throws(OpenCVError) -> (metadataTypes: [ImageMetadataType], metadata: [Mat]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_buf = try unsafe _arena.lower(buf)
     var _arg_metadataTypes = unsafe lcv_array()
     var _arg_metadata = unsafe lcv_array()
     let _arg_flags = try flags.c
-    return try result.withOutputHandle { _result throws(CVError) in
+    return try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_imgcodecs_imdecodeWithMetadata_2(_arg_buf, &_arg_metadataTypes, &_arg_metadata, _arg_flags, _result))
       return (metadataTypes: try unsafe [ImageMetadataType].lift(_arg_metadataTypes), metadata: try unsafe Mat.liftArray(_arg_metadata))
     }
@@ -672,12 +672,12 @@ extension CV {
     _ buf: Mat,
     flags: ImreadModes,
     range: CV.Range = CV.Range.all
-  ) throws(CVError) -> (result: Bool, mats: [Mat]) {
+  ) throws(OpenCVError) -> (result: Bool, mats: [Mat]) {
     let _arg_flags = try flags.c
     var _arg_mats = unsafe lcv_array()
     let _arg_range = try range.c
     var _result = Bool()
-    return try buf.withHandle { _arg_buf throws(CVError) in
+    return try buf.withHandle { _arg_buf throws(OpenCVError) in
       try unsafe check(lcv_imgcodecs_imdecodemulti(_arg_buf, _arg_flags, &_arg_mats, _arg_range, &_result))
       return (result: _result, mats: try unsafe Mat.liftArray(_arg_mats))
     }
@@ -691,7 +691,7 @@ extension CV {
     _ buf: [UInt8],
     flags: ImreadModes,
     range: CV.Range = CV.Range.all
-  ) throws(CVError) -> (result: Bool, mats: [Mat]) {
+  ) throws(OpenCVError) -> (result: Bool, mats: [Mat]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_buf = try unsafe _arena.lower(buf)
@@ -721,14 +721,14 @@ extension CV {
     _ ext: String,
     img: Mat,
     params: [Int] = []
-  ) throws(CVError) -> (result: Bool, buf: [UInt8]) {
+  ) throws(OpenCVError) -> (result: Bool, buf: [UInt8]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_ext = try unsafe _arena.lower(ext)
     var _arg_buf = unsafe lcv_array()
     let _arg_params = try unsafe _arena.lower(params)
     var _result = Bool()
-    return try img.withHandle { _arg_img throws(CVError) in
+    return try img.withHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_imgcodecs_imencode(_arg_ext, _arg_img, &_arg_buf, _arg_params, &_result))
       return (result: _result, buf: try unsafe [UInt8].lift(_arg_buf))
     }
@@ -756,7 +756,7 @@ extension CV {
     metadataTypes: [ImageMetadataType],
     metadata: [Mat],
     params: [Int] = []
-  ) throws(CVError) -> (result: Bool, buf: [UInt8]) {
+  ) throws(OpenCVError) -> (result: Bool, buf: [UInt8]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_ext = try unsafe _arena.lower(ext)
@@ -764,8 +764,8 @@ extension CV {
     var _arg_buf = unsafe lcv_array()
     let _arg_params = try unsafe _arena.lower(params)
     var _result = Bool()
-    return try img.withHandle { _arg_img throws(CVError) in
-      return try metadata.withHandles { _arg_metadata_items, _arg_metadata_count throws(CVError) in
+    return try img.withHandle { _arg_img throws(OpenCVError) in
+      return try metadata.withHandles { _arg_metadata_items, _arg_metadata_count throws(OpenCVError) in
         let _arg_metadata = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_metadata_items), count: _arg_metadata_count)
         try unsafe check(lcv_imgcodecs_imencodeWithMetadata(_arg_ext, _arg_img, _arg_metadataTypes, _arg_metadata, &_arg_buf, _arg_params, &_result))
         return (result: _result, buf: try unsafe [UInt8].lift(_arg_buf))
@@ -791,14 +791,14 @@ extension CV {
     _ ext: String,
     imgs: [Mat],
     params: [Int] = []
-  ) throws(CVError) -> (result: Bool, buf: [UInt8]) {
+  ) throws(OpenCVError) -> (result: Bool, buf: [UInt8]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_ext = try unsafe _arena.lower(ext)
     var _arg_buf = unsafe lcv_array()
     let _arg_params = try unsafe _arena.lower(params)
     var _result = Bool()
-    return try imgs.withHandles { _arg_imgs_items, _arg_imgs_count throws(CVError) in
+    return try imgs.withHandles { _arg_imgs_items, _arg_imgs_count throws(OpenCVError) in
       let _arg_imgs = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imgs_items), count: _arg_imgs_count)
       try unsafe check(lcv_imgcodecs_imencodemulti(_arg_ext, _arg_imgs, &_arg_buf, _arg_params, &_result))
       return (result: _result, buf: try unsafe [UInt8].lift(_arg_buf))
@@ -823,7 +823,7 @@ extension CV {
   /// - Parameters:
   ///   - filename: The name of the file to be checked.
   /// - Returns: true if an image reader for the specified file is available and the file can be opened, false otherwise.
-  public static func haveImageReader(_ filename: String) throws(CVError) -> Bool {
+  public static func haveImageReader(_ filename: String) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
@@ -849,7 +849,7 @@ extension CV {
   /// - Parameters:
   ///   - filename: The name of the file or the file extension (e.g., ".jpg", ".png"). It is recommended to provide the file extension rather than the full file name.
   /// - Returns: true if an image writer for the specified extension is available, false otherwise.
-  public static func haveImageWriter(_ filename: String) throws(CVError) -> Bool {
+  public static func haveImageWriter(_ filename: String) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)

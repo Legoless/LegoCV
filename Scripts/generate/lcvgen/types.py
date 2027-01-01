@@ -40,6 +40,8 @@ class Type:
         if self.kind == "floatref":
             return value
         if self.kind == "number":
+            if self.swift == "Bool" and self.cpp == "int":
+                return f"Int32({value} ? 1 : 0)"
             return {"int32_t": f"{value}.c", "size_t": f"{value}.size",
                     "int64_t": value}.get(self.c, value)
         if self.kind in ("enum", "depth", "mattype"):
@@ -53,6 +55,8 @@ class Type:
     def lift(self, value):
         """Swift expression for the Swift value of an owned C value, and whether it can throw."""
         if self.kind == "number":
+            if self.swift == "Bool" and self.cpp == "int":
+                return f"{value} != 0", False
             return (value if self.swift_c == self.swift else f"{self.swift}({value})"), False
         if self.kind == "enum":
             return f"{self.swift}(rawValue: Int({value}))", False

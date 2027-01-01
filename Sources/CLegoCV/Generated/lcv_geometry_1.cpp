@@ -52,7 +52,6 @@ static_assert(static_cast<int64_t>(cv::SOLVEPNP_AP3P) == 3);
 static_assert(static_cast<int64_t>(cv::SOLVEPNP_IPPE) == 4);
 static_assert(static_cast<int64_t>(cv::SOLVEPNP_IPPE_SQUARE) == 5);
 static_assert(static_cast<int64_t>(cv::SOLVEPNP_SQPNP) == 6);
-static_assert(static_cast<int64_t>(cv::SOLVEPNP_MAX_COUNT) == 7);
 static_assert(static_cast<int64_t>(cv::FM_7POINT) == 1);
 static_assert(static_cast<int64_t>(cv::FM_8POINT) == 2);
 static_assert(static_cast<int64_t>(cv::FM_LMEDS) == 4);
@@ -220,6 +219,7 @@ lcv_status lcv_geometry_Subdiv2D_getVoronoiFacetList(lcv_geometry_Subdiv2D *inst
     auto value_idx = lcv::in<std::vector<int>>(arg_idx);
     std::vector<std::vector<cv::Point2f>> value_facetList{};
     std::vector<cv::Point2f> value_facetCenters{};
+    CV_Assert(std::all_of(value_idx.begin(), value_idx.end(), [&](int i) { return lcv::Subdivision<cv::Subdiv2D>::vertex(*instance->object, i); }));
     lcv::ref<cv::Subdiv2D>(instance).getVoronoiFacetList(value_idx, value_facetList, value_facetCenters);
     lcv::Results results;
     auto out_arg_facetList = lcv::out<std::vector<std::vector<cv::Point2f>>>(results, value_facetList);
@@ -233,6 +233,7 @@ lcv_status lcv_geometry_Subdiv2D_getVoronoiFacetList(lcv_geometry_Subdiv2D *inst
 lcv_status lcv_geometry_Subdiv2D_getVertex(lcv_geometry_Subdiv2D *instance, int32_t arg_vertex, int32_t *arg_firstEdge, lcv_core_Point2f *result) noexcept {
   return lcv::guard([&] {
     int value_firstEdge{};
+    CV_Assert(lcv::Subdivision<cv::Subdiv2D>::vertex(*instance->object, arg_vertex));
     auto returned = lcv::ref<cv::Subdiv2D>(instance).getVertex(arg_vertex, &value_firstEdge);
     lcv::Results results;
     auto out_arg_firstEdge = value_firstEdge;
@@ -245,6 +246,7 @@ lcv_status lcv_geometry_Subdiv2D_getVertex(lcv_geometry_Subdiv2D *instance, int3
 
 lcv_status lcv_geometry_Subdiv2D_getEdge(lcv_geometry_Subdiv2D *instance, int32_t arg_edge, int32_t arg_nextEdgeType, int32_t *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::Subdivision<cv::Subdiv2D>::edge(*instance->object, arg_edge));
     auto returned = lcv::ref<cv::Subdiv2D>(instance).getEdge(arg_edge, arg_nextEdgeType);
     auto out_result = returned;
     *result = out_result;
@@ -253,6 +255,7 @@ lcv_status lcv_geometry_Subdiv2D_getEdge(lcv_geometry_Subdiv2D *instance, int32_
 
 lcv_status lcv_geometry_Subdiv2D_nextEdge(lcv_geometry_Subdiv2D *instance, int32_t arg_edge, int32_t *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::Subdivision<cv::Subdiv2D>::edge(*instance->object, arg_edge));
     auto returned = lcv::ref<cv::Subdiv2D>(instance).nextEdge(arg_edge);
     auto out_result = returned;
     *result = out_result;
@@ -278,6 +281,7 @@ lcv_status lcv_geometry_Subdiv2D_symEdge(lcv_geometry_Subdiv2D *instance, int32_
 lcv_status lcv_geometry_Subdiv2D_edgeOrg(lcv_geometry_Subdiv2D *instance, int32_t arg_edge, lcv_core_Point2f *arg_orgpt, int32_t *result) noexcept {
   return lcv::guard([&] {
     cv::Point2f value_orgpt{};
+    CV_Assert(lcv::Subdivision<cv::Subdiv2D>::edge(*instance->object, arg_edge));
     auto returned = lcv::ref<cv::Subdiv2D>(instance).edgeOrg(arg_edge, &value_orgpt);
     lcv::Results results;
     auto out_arg_orgpt = lcv::out<cv::Point2f>(results, value_orgpt);
@@ -291,6 +295,7 @@ lcv_status lcv_geometry_Subdiv2D_edgeOrg(lcv_geometry_Subdiv2D *instance, int32_
 lcv_status lcv_geometry_Subdiv2D_edgeDst(lcv_geometry_Subdiv2D *instance, int32_t arg_edge, lcv_core_Point2f *arg_dstpt, int32_t *result) noexcept {
   return lcv::guard([&] {
     cv::Point2f value_dstpt{};
+    CV_Assert(lcv::Subdivision<cv::Subdiv2D>::edge(*instance->object, arg_edge));
     auto returned = lcv::ref<cv::Subdiv2D>(instance).edgeDst(arg_edge, &value_dstpt);
     lcv::Results results;
     auto out_arg_dstpt = lcv::out<cv::Point2f>(results, value_dstpt);

@@ -13,7 +13,7 @@ internal import CLegoCV
 
 extension CV.detail.TrackerSamplerCSC {
   /// C++: `cv::detail::TrackerSamplerCSC::MODE`
-  public enum Mode: OpenCVEnum, Bridged {
+  @nonexhaustive public enum Mode: OpenCVEnum, Bridged {
     /// mode for init positive samples
     /// `MODE_INIT_POS`
     case initialPositive
@@ -70,7 +70,7 @@ public struct OpticalFlowFlags: OpenCVOptions, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum MotionType: OpenCVEnum, Bridged {
+@nonexhaustive public enum MotionType: OpenCVEnum, Bridged {
   /// `MOTION_TRANSLATION`
   case translation
   /// `MOTION_EUCLIDEAN`
@@ -105,7 +105,7 @@ public enum MotionType: OpenCVEnum, Bridged {
 
 extension DISOpticalFlow {
   /// OpenCV constants in `cv::DISOpticalFlow`.
-  public enum Preset: OpenCVEnum, Bridged {
+  @nonexhaustive public enum Preset: OpenCVEnum, Bridged {
     /// `PRESET_ULTRAFAST`
     case ultraFast
     /// `PRESET_FAST`

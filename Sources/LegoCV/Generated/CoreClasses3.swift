@@ -48,14 +48,14 @@ internal import CLegoCV
   ///   call FileStorage::open.
   ///
   /// C++: `cv::FileStorage::FileStorage`
-  public convenience init() throws(CVError) {
+  public convenience init() throws(OpenCVError) {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_core_FileStorage_new(&_result))
     unsafe self.init(adopting: _result!)
   }
 
   /// C++: `cv::FileStorage::FileStorage`
-  public convenience init(filename: String, flags: FileStorage.Mode, encoding: String = "") throws(CVError) {
+  public convenience init(filename: String, flags: FileStorage.Mode, encoding: String = "") throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
@@ -77,7 +77,7 @@ internal import CLegoCV
   ///   - filename: Name of the file to open or the text string to read the data from. Extension of the file (.xml, .yml/.yaml or .json) determines its format (XML, YAML or JSON respectively). Also you can append .gz to work with compressed files, for example myHugeMatrix.xml.gz. You can also specify a compression level from 0 to 9 by appending it to the extension (e.g. ".gz0" for no compression, ".gz9" for high compression). The last digit will be truncated internally to write/read. (e.g. If "a.xml.gz9" is specified, "a.xml.gz" is used for the actual file name.) If both FileStorage::WRITE and FileStorage::MEMORY flags are specified, source is used just to specify the output file format (e.g. mydata.xml, .yml etc.). A file name can also contain parameters. You can use this format, "*?base64" (e.g. "file.json?base64" (case sensitive)), as an alternative to FileStorage::BASE64 flag.
   ///   - flags: Mode of operation. One of FileStorage::Mode
   ///   - encoding: Encoding of the file. Note that UTF-16 XML encoding is not supported currently and you should use 8-bit encoding instead of it.
-  public func `open`(_ filename: String, flags: FileStorage.Mode, encoding: String = "") throws(CVError) -> Bool {
+  public func `open`(_ filename: String, flags: FileStorage.Mode, encoding: String = "") throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -93,7 +93,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::FileStorage::isOpened`
   /// - Returns: true if the object is associated with the current file and false otherwise. It is a good practice to call this method after you tried to open a file.
-  public func isOpened() throws(CVError) -> Bool {
+  public func isOpened() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -107,7 +107,7 @@ internal import CLegoCV
   ///   Call this method after all I/O operations with the storage are finished.
   ///
   /// C++: `cv::FileStorage::release`
-  public func release() throws(CVError) {
+  public func release() throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -120,7 +120,7 @@ internal import CLegoCV
   ///   opened for writing data and FileStorage::WRITE was specified
   ///
   /// C++: `cv::FileStorage::releaseAndGetString`
-  public func releaseAndGetString() throws(CVError) -> String {
+  public func releaseAndGetString() throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -133,7 +133,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::FileStorage::getFirstTopLevelNode`
   /// - Returns: The first element of the top-level mapping.
-  public func getFirstTopLevelNode() throws(CVError) -> FileNode {
+  public func getFirstTopLevelNode() throws(OpenCVError) -> FileNode {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -149,7 +149,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - streamidx: Zero-based index of the stream. In most cases there is only one stream in the file. However, YAML supports multiple streams and so there can be several.
   /// - Returns: The top-level mapping.
-  public func root(streamidx: Int = 0) throws(CVError) -> FileNode {
+  public func root(streamidx: Int = 0) throws(OpenCVError) -> FileNode {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -160,7 +160,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileStorage::operator[]`
-  public func getNode(_ nodename: String) throws(CVError) -> FileNode {
+  public func getNode(_ nodename: String) throws(OpenCVError) -> FileNode {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -177,7 +177,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - name: Name of the written object. When writing to sequences (a.k.a. "arrays"), pass an empty string.
   ///   - val: Value of the written object.
-  public func write(_ name: String, val: Int) throws(CVError) {
+  public func write(_ name: String, val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -187,7 +187,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileStorage::write`
-  public func write(_ name: String, val: Bool) throws(CVError) {
+  public func write(_ name: String, val: Bool) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -196,7 +196,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileStorage::write`
-  public func write(_ name: String, val: Int64) throws(CVError) {
+  public func write(_ name: String, val: Int64) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -205,7 +205,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileStorage::write`
-  public func write(_ name: String, val: Double) throws(CVError) {
+  public func write(_ name: String, val: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -214,7 +214,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileStorage::write`
-  public func write(_ name: String, val: String) throws(CVError) {
+  public func write(_ name: String, val: String) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -224,18 +224,18 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileStorage::write`
-  public func write(_ name: String, val: Mat) throws(CVError) {
+  public func write(_ name: String, val: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_name = try unsafe _arena.lower(name)
-    try val.withArgumentHandle("FileStorage.write", keeping: .no) { _arg_val throws(CVError) in
+    try val.withArgumentHandle("FileStorage.write", keeping: .no) { _arg_val throws(OpenCVError) in
       try unsafe check(lcv_core_FileStorage_write_6(_instance, _arg_name, _arg_val))
     }
   }
 
   /// C++: `cv::FileStorage::write`
-  public func write(_ name: String, val: [String]) throws(CVError) {
+  public func write(_ name: String, val: [String]) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -253,7 +253,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - comment: The written comment, single-line or multi-line
   ///   - append: If true, the function tries to put the comment at the end of current line. Else if the comment is multi-line, or if it does not fit at the end of the current line, the comment starts a new line.
-  public func writeComment(_ comment: String, append: Bool = false) throws(CVError) {
+  public func writeComment(_ comment: String, append: Bool = false) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -269,7 +269,7 @@ internal import CLegoCV
   ///   - name: name of the structure. When writing to sequences (a.k.a. "arrays"), pass an empty string.
   ///   - flags: type of the structure (FileNode::MAP or FileNode::SEQ (both with optional FileNode::FLOW)).
   ///   - typeName: optional name of the type you store. The effect of setting this depends on the storage format. I.e. if the format has a specification for storing type information, this parameter is used.
-  public func startWriteStruct(_ name: String, flags: FileNode.Kind, typeName: String = "") throws(CVError) {
+  public func startWriteStruct(_ name: String, flags: FileNode.Kind, typeName: String = "") throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -282,7 +282,7 @@ internal import CLegoCV
   /// Finishes writing nested structure (should pair startWriteStruct())
   ///
   /// C++: `cv::FileStorage::endWriteStruct`
-  public func endWriteStruct() throws(CVError) {
+  public func endWriteStruct() throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -293,7 +293,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::FileStorage::getFormat`
   /// - Returns: The current format, see FileStorage::Mode
-  public func getFormat() throws(CVError) -> FileStorage.Mode {
+  public func getFormat() throws(OpenCVError) -> FileStorage.Mode {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -333,7 +333,7 @@ internal import CLegoCV
   ///   from the another file node.
   ///
   /// C++: `cv::FileNode::FileNode`
-  public convenience init() throws(CVError) {
+  public convenience init() throws(OpenCVError) {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_core_FileNode_new(&_result))
     unsafe self.init(adopting: _result!)
@@ -343,7 +343,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - nodename: Name of an element in the mapping node.
-  public func getNode(_ nodename: String) throws(CVError) -> FileNode {
+  public func getNode(_ nodename: String) throws(OpenCVError) -> FileNode {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -357,7 +357,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - i: Index of an element in the sequence node.
-  public func at(_ i: Int) throws(CVError) -> FileNode {
+  public func at(_ i: Int) throws(OpenCVError) -> FileNode {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -371,7 +371,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::FileNode::keys`
   /// - Returns: Keys of a mapping node.
-  public func keys() throws(CVError) -> [String] {
+  public func keys() throws(OpenCVError) -> [String] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -384,7 +384,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::FileNode::type`
   /// - Returns: Type of the node. See FileNode::Type
-  public func type() throws(CVError) -> FileNode.Kind {
+  public func type() throws(OpenCVError) -> FileNode.Kind {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -394,7 +394,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileNode::empty`
-  public func empty() throws(CVError) -> Bool {
+  public func empty() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -404,7 +404,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileNode::isNone`
-  public func isNone() throws(CVError) -> Bool {
+  public func isNone() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -414,7 +414,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileNode::isSeq`
-  public func isSeq() throws(CVError) -> Bool {
+  public func isSeq() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -424,7 +424,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileNode::isMap`
-  public func isMap() throws(CVError) -> Bool {
+  public func isMap() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -434,7 +434,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileNode::isInt`
-  public func isInt() throws(CVError) -> Bool {
+  public func isInt() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -444,7 +444,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileNode::isReal`
-  public func isReal() throws(CVError) -> Bool {
+  public func isReal() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -454,7 +454,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileNode::isString`
-  public func isString() throws(CVError) -> Bool {
+  public func isString() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -464,7 +464,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileNode::isNamed`
-  public func isNamed() throws(CVError) -> Bool {
+  public func isNamed() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -474,7 +474,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileNode::name`
-  public func name() throws(CVError) -> String {
+  public func name() throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -484,7 +484,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileNode::size`
-  public func size() throws(CVError) -> Int {
+  public func size() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -494,7 +494,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileNode::rawSize`
-  public func rawSize() throws(CVError) -> Int {
+  public func rawSize() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -507,7 +507,7 @@ internal import CLegoCV
   ///   Sets the type (int, real or string) and value of the previously created node.
   ///
   /// C++: `cv::FileNode::real`
-  public func real() throws(CVError) -> Double {
+  public func real() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -517,7 +517,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileNode::string`
-  public func string() throws(CVError) -> String {
+  public func string() throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -527,7 +527,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FileNode::mat`
-  public func mat() throws(CVError) -> Mat {
+  public func mat() throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try self.mat(into: &_out_result)
     return _out_result
@@ -535,11 +535,11 @@ internal import CLegoCV
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::FileNode::mat`
-  public func mat(into result: inout Mat) throws(CVError) {
+  public func mat(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try result.withOutputHandle { _result throws(CVError) in
+    try result.withOutputHandle { _result throws(OpenCVError) in
       try unsafe check(lcv_core_FileNode_mat(_instance, _result))
     }
   }
@@ -567,14 +567,14 @@ internal import CLegoCV
   static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
   /// C++: `cv::TickMeter::TickMeter`
-  public convenience init() throws(CVError) {
+  public convenience init() throws(OpenCVError) {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_core_TickMeter_new(&_result))
     unsafe self.init(adopting: _result!)
   }
 
   /// C++: `cv::TickMeter::start`
-  public func start() throws(CVError) {
+  public func start() throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -582,7 +582,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::TickMeter::stop`
-  public func stop() throws(CVError) {
+  public func stop() throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -590,7 +590,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::TickMeter::getTimeTicks`
-  public func getTimeTicks() throws(CVError) -> Int64 {
+  public func getTimeTicks() throws(OpenCVError) -> Int64 {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -600,7 +600,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::TickMeter::getTimeMicro`
-  public func getTimeMicro() throws(CVError) -> Double {
+  public func getTimeMicro() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -610,7 +610,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::TickMeter::getTimeMilli`
-  public func getTimeMilli() throws(CVError) -> Double {
+  public func getTimeMilli() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -620,7 +620,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::TickMeter::getTimeSec`
-  public func getTimeSec() throws(CVError) -> Double {
+  public func getTimeSec() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -630,7 +630,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::TickMeter::getLastTimeTicks`
-  public func getLastTimeTicks() throws(CVError) -> Int64 {
+  public func getLastTimeTicks() throws(OpenCVError) -> Int64 {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -640,7 +640,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::TickMeter::getLastTimeMicro`
-  public func getLastTimeMicro() throws(CVError) -> Double {
+  public func getLastTimeMicro() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -650,7 +650,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::TickMeter::getLastTimeMilli`
-  public func getLastTimeMilli() throws(CVError) -> Double {
+  public func getLastTimeMilli() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -660,7 +660,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::TickMeter::getLastTimeSec`
-  public func getLastTimeSec() throws(CVError) -> Double {
+  public func getLastTimeSec() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -670,7 +670,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::TickMeter::getCounter`
-  public func getCounter() throws(CVError) -> Int64 {
+  public func getCounter() throws(OpenCVError) -> Int64 {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -680,7 +680,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::TickMeter::getFPS`
-  public func getFPS() throws(CVError) -> Double {
+  public func getFPS() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -690,7 +690,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::TickMeter::getAvgTimeSec`
-  public func getAvgTimeSec() throws(CVError) -> Double {
+  public func getAvgTimeSec() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -700,7 +700,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::TickMeter::getAvgTimeMilli`
-  public func getAvgTimeMilli() throws(CVError) -> Double {
+  public func getAvgTimeMilli() throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -710,7 +710,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::TickMeter::reset`
-  public func reset() throws(CVError) {
+  public func reset() throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -743,7 +743,7 @@ internal import CLegoCV
   /// Clears the algorithm state
   ///
   /// C++: `cv::Algorithm::clear`
-  public func clear() throws(CVError) {
+  public func clear() throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -753,7 +753,7 @@ internal import CLegoCV
   /// Stores algorithm parameters in a file storage
   ///
   /// C++: `cv::Algorithm::write`
-  public func write(_ fs: FileStorage) throws(CVError) {
+  public func write(_ fs: FileStorage) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -762,7 +762,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::Algorithm::write`
-  public func write(_ fs: FileStorage, name: String) throws(CVError) {
+  public func write(_ fs: FileStorage, name: String) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -774,7 +774,7 @@ internal import CLegoCV
   /// Reads algorithm parameters from a file storage
   ///
   /// C++: `cv::Algorithm::read`
-  public func read(_ fn: FileNode) throws(CVError) {
+  public func read(_ fn: FileNode) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -785,7 +785,7 @@ internal import CLegoCV
   /// Returns true if the Algorithm is empty (e.g. in the very beginning or after unsuccessful read
   ///
   /// C++: `cv::Algorithm::empty`
-  public func empty() throws(CVError) -> Bool {
+  public func empty() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -798,7 +798,7 @@ internal import CLegoCV
   /// In order to make this method work, the derived class must implement Algorithm::write(FileStorage& fs).
   ///
   /// C++: `cv::Algorithm::save`
-  public func save(_ filename: String) throws(CVError) {
+  public func save(_ filename: String) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -810,7 +810,7 @@ internal import CLegoCV
   /// This string is used as top level xml/yml node tag when the object is saved to a file or string.
   ///
   /// C++: `cv::Algorithm::getDefaultName`
-  public func getDefaultName() throws(CVError) -> String {
+  public func getDefaultName() throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)

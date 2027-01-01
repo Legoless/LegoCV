@@ -51,7 +51,7 @@ extension CV {
     _ src: Mat,
     sdepth: Mat.Depth? = nil,
     sqdepth: Mat.Depth? = nil
-  ) throws(CVError) -> (sum: Mat, sqsum: Mat, tilted: Mat) {
+  ) throws(OpenCVError) -> (sum: Mat, sqsum: Mat, tilted: Mat) {
     var _out_sum = Mat()
     var _out_sqsum = Mat()
     var _out_tilted = Mat()
@@ -69,13 +69,13 @@ extension CV {
     into sum: inout Mat,
     sqsum: inout Mat,
     tilted: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_sdepth = sdepth.c
     let _arg_sqdepth = sqdepth.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try sum.withOutputHandle { _arg_sum throws(CVError) in
-        try sqsum.withOutputHandle { _arg_sqsum throws(CVError) in
-          try tilted.withOutputHandle { _arg_tilted throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try sum.withOutputHandle { _arg_sum throws(OpenCVError) in
+        try sqsum.withOutputHandle { _arg_sqsum throws(OpenCVError) in
+          try tilted.withOutputHandle { _arg_tilted throws(OpenCVError) in
             try unsafe check(lcv_imgproc_integral(_arg_src, _arg_sum, _arg_sqsum, _arg_tilted, _arg_sdepth, _arg_sqdepth))
           }
         }
@@ -86,7 +86,7 @@ extension CV {
 
 extension CV {
   /// C++: `cv::integral`
-  public static func integral(_ src: Mat, sdepth: Mat.Depth? = nil) throws(CVError) -> Mat {
+  public static func integral(_ src: Mat, sdepth: Mat.Depth? = nil) throws(OpenCVError) -> Mat {
     var _out_sum = Mat()
     try Self.integral(src, sdepth: sdepth, into: &_out_sum)
     return _out_sum
@@ -94,10 +94,10 @@ extension CV {
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::integral`
-  public static func integral(_ src: Mat, sdepth: Mat.Depth? = nil, into sum: inout Mat) throws(CVError) {
+  public static func integral(_ src: Mat, sdepth: Mat.Depth? = nil, into sum: inout Mat) throws(OpenCVError) {
     let _arg_sdepth = sdepth.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try sum.withOutputHandle { _arg_sum throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try sum.withOutputHandle { _arg_sum throws(OpenCVError) in
         try unsafe check(lcv_imgproc_integral_2(_arg_src, _arg_sum, _arg_sdepth))
       }
     }
@@ -110,7 +110,7 @@ extension CV {
     _ src: Mat,
     sdepth: Mat.Depth? = nil,
     sqdepth: Mat.Depth? = nil
-  ) throws(CVError) -> (sum: Mat, sqsum: Mat) {
+  ) throws(OpenCVError) -> (sum: Mat, sqsum: Mat) {
     var _out_sum = Mat()
     var _out_sqsum = Mat()
     try Self.integral2(src, sdepth: sdepth, sqdepth: sqdepth, into: &_out_sum, sqsum: &_out_sqsum)
@@ -125,12 +125,12 @@ extension CV {
     sqdepth: Mat.Depth? = nil,
     into sum: inout Mat,
     sqsum: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_sdepth = sdepth.c
     let _arg_sqdepth = sqdepth.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try sum.withOutputHandle { _arg_sum throws(CVError) in
-        try sqsum.withOutputHandle { _arg_sqsum throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try sum.withOutputHandle { _arg_sum throws(OpenCVError) in
+        try sqsum.withOutputHandle { _arg_sqsum throws(OpenCVError) in
           try unsafe check(lcv_imgproc_integral_3(_arg_src, _arg_sum, _arg_sqsum, _arg_sdepth, _arg_sqdepth))
         }
       }
@@ -160,10 +160,10 @@ extension CV {
   ///   - src: Input image of type CV_8UC(n), CV_16UC(n), CV_32FC(n) or CV_64FC(n), where n is a positive integer.
   ///   - dst: %Accumulator image with the same number of channels as input image, and a depth of CV_32F or CV_64F.
   ///   - mask: Optional operation mask.
-  public static func accumulate(_ src: Mat, dst: inout Mat, mask: Mat? = nil) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try dst.withMutableHandle { _arg_dst throws(CVError) in
+  public static func accumulate(_ src: Mat, dst: inout Mat, mask: Mat? = nil) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try dst.withMutableHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_accumulate(_arg_src, _arg_dst, _arg_mask))
         }
       }
@@ -191,10 +191,10 @@ extension CV {
   ///   - src: Input image as 1- or 3-channel, 8-bit or 32-bit floating point.
   ///   - dst: %Accumulator image with the same number of channels as input image, 32-bit or 64-bit floating-point.
   ///   - mask: Optional operation mask.
-  public static func accumulateSquare(_ src: Mat, dst: inout Mat, mask: Mat? = nil) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try dst.withMutableHandle { _arg_dst throws(CVError) in
+  public static func accumulateSquare(_ src: Mat, dst: inout Mat, mask: Mat? = nil) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try dst.withMutableHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_accumulateSquare(_arg_src, _arg_dst, _arg_mask))
         }
       }
@@ -222,11 +222,16 @@ extension CV {
   ///   - src2: Second input image of the same type and the same size as src1 .
   ///   - dst: %Accumulator image with the same number of channels as input images, 32-bit or 64-bit floating-point.
   ///   - mask: Optional operation mask.
-  public static func accumulateProduct(_ src1: Mat, _ src2: Mat, dst: inout Mat, mask: Mat? = nil) throws(CVError) {
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try src2.withHandle { _arg_src2 throws(CVError) in
-        try mask.withHandle { _arg_mask throws(CVError) in
-          try dst.withMutableHandle { _arg_dst throws(CVError) in
+  public static func accumulateProduct(
+    _ src1: Mat,
+    _ src2: Mat,
+    dst: inout Mat,
+    mask: Mat? = nil
+  ) throws(OpenCVError) {
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try mask.withHandle { _arg_mask throws(OpenCVError) in
+          try dst.withMutableHandle { _arg_dst throws(OpenCVError) in
             try unsafe check(lcv_imgproc_accumulateProduct(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
           }
         }
@@ -257,10 +262,15 @@ extension CV {
   ///   - dst: %Accumulator image with the same number of channels as input image, 32-bit or 64-bit floating-point.
   ///   - alpha: Weight of the input image.
   ///   - mask: Optional operation mask.
-  public static func accumulateWeighted(_ src: Mat, dst: inout Mat, alpha: Double, mask: Mat? = nil) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try dst.withMutableHandle { _arg_dst throws(CVError) in
+  public static func accumulateWeighted(
+    _ src: Mat,
+    dst: inout Mat,
+    alpha: Double,
+    mask: Mat? = nil
+  ) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try dst.withMutableHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_accumulateWeighted(_arg_src, _arg_dst, alpha, _arg_mask))
         }
       }
@@ -321,12 +331,12 @@ extension CV {
     _ src1: Mat,
     _ src2: Mat,
     window: Mat? = nil
-  ) throws(CVError) -> (result: Point2d, response: Double) {
+  ) throws(OpenCVError) -> (result: Point2d, response: Double) {
     var _arg_response = Double()
     var _result = lcv_core_Point2d()
-    return try src1.withHandle { _arg_src1 throws(CVError) in
-      return try src2.withHandle { _arg_src2 throws(CVError) in
-        return try window.withHandle { _arg_window throws(CVError) in
+    return try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      return try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        return try window.withHandle { _arg_window throws(OpenCVError) in
           try unsafe check(lcv_imgproc_phaseCorrelate(_arg_src1, _arg_src2, _arg_window, &_arg_response, &_result))
           return (result: Point2d.lift(_result), response: _arg_response)
         }
@@ -348,21 +358,21 @@ extension CV {
   /// - Parameters:
   ///   - src1: Source floating point array (CV_32FC1 or CV_64FC1)
   ///   - src2: Source floating point array (CV_32FC1 or CV_64FC1)
-  ///   - L2size: The size of the correlation neighborhood used by the iterative shift refinement algorithm.
+  ///   - l2size: The size of the correlation neighborhood used by the iterative shift refinement algorithm.
   ///   - maxIters: The maximum number of iterations the iterative refinement algorithm will run.
   /// - Returns: detected sub-pixel shift between the two arrays.
   public static func phaseCorrelateIterative(
     _ src1: Mat,
     _ src2: Mat,
-    L2size: Int = 7,
+    l2size: Int = 7,
     maxIters: Int = 10
-  ) throws(CVError) -> Point2d {
-    let _arg_L2size = try L2size.c
+  ) throws(OpenCVError) -> Point2d {
+    let _arg_l2size = try l2size.c
     let _arg_maxIters = try maxIters.c
     var _result = lcv_core_Point2d()
-    return try src1.withHandle { _arg_src1 throws(CVError) in
-      return try src2.withHandle { _arg_src2 throws(CVError) in
-        try unsafe check(lcv_imgproc_phaseCorrelateIterative(_arg_src1, _arg_src2, _arg_L2size, _arg_maxIters, &_result))
+    return try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      return try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try unsafe check(lcv_imgproc_phaseCorrelateIterative(_arg_src1, _arg_src2, _arg_l2size, _arg_maxIters, &_result))
         return Point2d.lift(_result)
       }
     }
@@ -388,7 +398,7 @@ extension CV {
   ///   - winSize: The window size specifications (both width and height must be > 1)
   ///   - type: Created array type
   /// - Returns: Destination array to place Hann coefficients in
-  public static func createHanningWindow(_ winSize: Size, type: Mat.Depth) throws(CVError) -> Mat {
+  public static func createHanningWindow(_ winSize: Size, type: Mat.Depth) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.createHanningWindow(winSize, type: type, into: &_out_dst)
     return _out_dst
@@ -397,10 +407,10 @@ extension CV {
   /// This function computes a Hanning window coefficients in two dimensions.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::createHanningWindow`
-  public static func createHanningWindow(_ winSize: Size, type: Mat.Depth, into dst: inout Mat) throws(CVError) {
+  public static func createHanningWindow(_ winSize: Size, type: Mat.Depth, into dst: inout Mat) throws(OpenCVError) {
     let _arg_winSize = try winSize.c
     let _arg_type = type.c
-    try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
       try unsafe check(lcv_imgproc_createHanningWindow(_arg_dst, _arg_winSize, _arg_type))
     }
   }
@@ -437,7 +447,7 @@ extension CV {
     thresh: Double,
     maxval: Double,
     type: ThresholdTypes
-  ) throws(CVError) -> (result: Double, dst: Mat) {
+  ) throws(OpenCVError) -> (result: Double, dst: Mat) {
     var _out_dst = Mat()
     let _other = try Self.threshold(src, thresh: thresh, maxval: maxval, type: type, into: &_out_dst)
     return (result: _other, dst: _out_dst)
@@ -452,11 +462,11 @@ extension CV {
     maxval: Double,
     type: ThresholdTypes,
     into dst: inout Mat
-  ) throws(CVError) -> Double {
+  ) throws(OpenCVError) -> Double {
     let _arg_type = try type.c
     var _result = Double()
-    return try src.withHandle { _arg_src throws(CVError) in
-      return try dst.withOutputHandle { _arg_dst throws(CVError) in
+    return try src.withHandle { _arg_src throws(OpenCVError) in
+      return try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_threshold(_arg_src, _arg_dst, thresh, maxval, _arg_type, &_result))
         return _result
       }
@@ -490,12 +500,12 @@ extension CV {
     thresh: Double,
     maxval: Double,
     type: ThresholdTypes
-  ) throws(CVError) -> Double {
+  ) throws(OpenCVError) -> Double {
     let _arg_type = try type.c
     var _result = Double()
-    return try src.withHandle { _arg_src throws(CVError) in
-      return try mask.withHandle { _arg_mask throws(CVError) in
-        return try dst.withMutableHandle { _arg_dst throws(CVError) in
+    return try src.withHandle { _arg_src throws(OpenCVError) in
+      return try mask.withHandle { _arg_mask throws(OpenCVError) in
+        return try dst.withMutableHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_thresholdWithMask(_arg_src, _arg_dst, _arg_mask, thresh, maxval, _arg_type, &_result))
           return _result
         }
@@ -541,7 +551,7 @@ extension CV {
     thresholdType: ThresholdTypes,
     blockSize: Int,
     C: Double
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.adaptiveThreshold(src, maxValue: maxValue, adaptiveMethod: adaptiveMethod, thresholdType: thresholdType, blockSize: blockSize, C: C, into: &_out_dst)
     return _out_dst
@@ -558,12 +568,12 @@ extension CV {
     blockSize: Int,
     C: Double,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_adaptiveMethod = try adaptiveMethod.c
     let _arg_thresholdType = try thresholdType.c
     let _arg_blockSize = try blockSize.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_adaptiveThreshold(_arg_src, _arg_dst, maxValue, _arg_adaptiveMethod, _arg_thresholdType, _arg_blockSize, C))
       }
     }
@@ -600,7 +610,7 @@ extension CV {
     _ src: Mat,
     dstsize: Size = Size(),
     borderType: BorderTypes = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.pyrDown(src, dstsize: dstsize, borderType: borderType, into: &_out_dst)
     return _out_dst
@@ -614,11 +624,11 @@ extension CV {
     dstsize: Size = Size(),
     borderType: BorderTypes = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_dstsize = try dstsize.c
     let _arg_borderType = try borderType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_pyrDown(_arg_src, _arg_dst, _arg_dstsize, _arg_borderType))
       }
     }
@@ -651,7 +661,7 @@ extension CV {
     _ src: Mat,
     dstsize: Size = Size(),
     borderType: BorderTypes = .default
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.pyrUp(src, dstsize: dstsize, borderType: borderType, into: &_out_dst)
     return _out_dst
@@ -665,11 +675,11 @@ extension CV {
     dstsize: Size = Size(),
     borderType: BorderTypes = .default,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_dstsize = try dstsize.c
     let _arg_borderType = try borderType.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_pyrUp(_arg_src, _arg_dst, _arg_dstsize, _arg_borderType))
       }
     }
@@ -683,6 +693,7 @@ extension CV {
   /// (histSize.size() element pairs). The first and second elements of each pair specify the lower and
   /// upper boundaries.
   ///
+  /// Elements of `hist` that OpenCV does not write, for example outside a mask, are 0.
   /// C++: `cv::calcHist`
   public static func calcHist(
     _ images: [Mat],
@@ -691,7 +702,7 @@ extension CV {
     histSize: [Int],
     ranges: [Float],
     accumulate: Bool = false
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_hist = Mat()
     try Self.calcHist(images, channels: channels, mask: mask, histSize: histSize, ranges: ranges, accumulate: accumulate, into: &_out_hist)
     return _out_hist
@@ -699,6 +710,7 @@ extension CV {
 
   /// this variant supports only uniform histograms.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `hist` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::calcHist`
   public static func calcHist(
     _ images: [Mat],
@@ -708,16 +720,16 @@ extension CV {
     ranges: [Float],
     accumulate: Bool = false,
     into hist: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_channels = try unsafe _arena.lower(channels)
     let _arg_histSize = try unsafe _arena.lower(histSize)
     let _arg_ranges = try unsafe _arena.lower(ranges)
-    try images.withHandles { _arg_images_items, _arg_images_count throws(CVError) in
+    try images.withHandles { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try hist.withOutputHandle { _arg_hist throws(CVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try hist.withUpdatedHandle { _arg_hist throws(OpenCVError) in
           try unsafe check(lcv_imgproc_calcHist(_arg_images, _arg_channels, _arg_mask, _arg_hist, _arg_histSize, _arg_ranges, accumulate))
         }
       }
@@ -733,7 +745,7 @@ extension CV {
     hist: Mat,
     ranges: [Float],
     scale: Double
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.calcBackProject(images, channels: channels, hist: hist, ranges: ranges, scale: scale, into: &_out_dst)
     return _out_dst
@@ -748,15 +760,15 @@ extension CV {
     ranges: [Float],
     scale: Double,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_channels = try unsafe _arena.lower(channels)
     let _arg_ranges = try unsafe _arena.lower(ranges)
-    try images.withHandles { _arg_images_items, _arg_images_count throws(CVError) in
+    try images.withHandles { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
-      try hist.withHandle { _arg_hist throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+      try hist.withHandle { _arg_hist throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_calcBackProject(_arg_images, _arg_channels, _arg_hist, _arg_dst, _arg_ranges, scale))
         }
       }
@@ -782,11 +794,11 @@ extension CV {
   ///   - H1: First compared histogram.
   ///   - H2: Second compared histogram of the same size as H1 .
   ///   - method: Comparison method, see `HistCompMethods`
-  public static func compareHist(_ H1: Mat, _ H2: Mat, method: HistCompMethods) throws(CVError) -> Double {
+  public static func compareHist(_ H1: Mat, _ H2: Mat, method: HistCompMethods) throws(OpenCVError) -> Double {
     let _arg_method = try method.c
     var _result = Double()
-    return try H1.withHandle { _arg_H1 throws(CVError) in
-      return try H2.withHandle { _arg_H2 throws(CVError) in
+    return try H1.withHandle { _arg_H1 throws(OpenCVError) in
+      return try H2.withHandle { _arg_H2 throws(OpenCVError) in
         try unsafe check(lcv_imgproc_compareHist(_arg_H1, _arg_H2, _arg_method, &_result))
         return _result
       }
@@ -815,7 +827,7 @@ extension CV {
   /// - Parameters:
   ///   - src: Source 8-bit single channel image.
   /// - Returns: Destination image of the same size and type as src .
-  public static func equalizeHist(_ src: Mat) throws(CVError) -> Mat {
+  public static func equalizeHist(_ src: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.equalizeHist(src, into: &_out_dst)
     return _out_dst
@@ -824,9 +836,9 @@ extension CV {
   /// Equalizes the histogram of a grayscale image.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::equalizeHist`
-  public static func equalizeHist(_ src: Mat, into dst: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func equalizeHist(_ src: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_equalizeHist(_arg_src, _arg_dst))
       }
     }
@@ -844,7 +856,7 @@ extension CV {
   public static func createCLAHE(
     clipLimit: Double = 40.0,
     tileGridSize: Size = Size(width: 8, height: 8)
-  ) throws(CVError) -> CLAHE {
+  ) throws(OpenCVError) -> CLAHE {
     let _arg_tileGridSize = try tileGridSize.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_imgproc_createCLAHE(clipLimit, _arg_tileGridSize, &_result))

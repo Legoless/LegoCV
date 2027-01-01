@@ -22,6 +22,7 @@
 #include "lcv_runtime.hpp"
 #include "../include/Generated/lcv_generated.h"
 #include "lcv_core.hpp"
+#include "lcv_dnn.hpp"
 #include "lcv_features.hpp"
 
 #include <opencv2/objdetect.hpp>
@@ -225,7 +226,7 @@ template <> struct Bridge<cv::mcc::DetectorParametersMCC> {
     result.minContourSolidity = value.minContourSolidity;
     result.findCandidatesApproxPolyDPEpsMultiplier = value.findCandidatesApproxPolyDPEpsMultiplier;
     result.borderWidth = value.borderWidth;
-    result.B0factor = value.B0factor;
+    result.B0factor = value.b0factor;
     result.maxError = value.maxError;
     result.minContourPointsAllowed = value.minContourPointsAllowed;
     result.minContourLengthAllowed = value.minContourLengthAllowed;
@@ -247,7 +248,7 @@ template <> struct Bridge<cv::mcc::DetectorParametersMCC> {
     result.minContourSolidity = value.minContourSolidity;
     result.findCandidatesApproxPolyDPEpsMultiplier = value.findCandidatesApproxPolyDPEpsMultiplier;
     result.borderWidth = value.borderWidth;
-    result.B0factor = value.B0factor;
+    result.b0factor = value.B0factor;
     result.maxError = value.maxError;
     result.minContourPointsAllowed = value.minContourPointsAllowed;
     result.minContourLengthAllowed = value.minContourLengthAllowed;
@@ -264,17 +265,17 @@ template <> struct Bridge<cv::QRCodeEncoder::Params> {
   static cv::QRCodeEncoder::Params in(const C &value) {
     cv::QRCodeEncoder::Params result{};
     result.version = value.version;
-    result.correction_level = lcv::in<cv::QRCodeEncoder::CorrectionLevel>(value.correction_level);
+    result.correction_level = lcv::in<cv::QRCodeEncoder::CorrectionLevel>(value.correctionLevel);
     result.mode = lcv::in<cv::QRCodeEncoder::EncodeMode>(value.mode);
-    result.structure_number = value.structure_number;
+    result.structure_number = value.structureNumber;
     return result;
   }
   static C out(Results &results, const cv::QRCodeEncoder::Params &value) {
     C result{};
     result.version = value.version;
-    result.correction_level = lcv::out<cv::QRCodeEncoder::CorrectionLevel>(results, value.correction_level);
+    result.correctionLevel = lcv::out<cv::QRCodeEncoder::CorrectionLevel>(results, value.correction_level);
     result.mode = lcv::out<cv::QRCodeEncoder::EncodeMode>(results, value.mode);
-    result.structure_number = value.structure_number;
+    result.structureNumber = value.structure_number;
     return result;
   }
 };

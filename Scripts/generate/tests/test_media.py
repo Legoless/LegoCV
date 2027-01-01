@@ -98,7 +98,7 @@ class MediaTests(unittest.TestCase):
         checker = self.call("photo", "cv.ccm.ColorCorrectionModel.ColorCorrectionModel", "src", "constColor")
         self.assertIn("constColor: CV.ccm.ColorCheckerType", swift.functions(checker))
         correct = self.call("photo", "cv.correctChromaticAberration")
-        self.assertIn("bayer_pattern: ColorConversionCodes? = nil", swift.functions(correct))
+        self.assertIn("bayerPattern: ColorConversionCodes? = nil", swift.functions(correct))
 
     def test_tracker_requires_successful_initialization_before_update(self):
         initialize = self.call("video", "cv.Tracker.init")
@@ -114,6 +114,10 @@ class MediaTests(unittest.TestCase):
             self.assertEqual(fields["target"], "CV.dnn.Target")
 
     def test_projector_construction_and_typed_stitching_arguments(self):
+        bands = self.call("stitching", "cv.detail.MultiBandBlender.MultiBandBlender")
+        self.assertIn("tryGpu: Bool = false", swift.functions(bands))
+        self.assertIn("Int32(tryGpu ? 1 : 0)", swift.functions(bands))
+        self.assertIn("int32_t arg_try_gpu", cpp.function(bands))
         projector = self.call("stitching", "cv.detail.SphericalProjector.SphericalProjector")
         self.assertIn("init(scale: Float, K: Mat, R: Mat)", swift.functions(projector))
         self.assertIn("setCameraParams", cpp.function(projector))
@@ -126,13 +130,13 @@ class MediaTests(unittest.TestCase):
         self.assertIn("requires a type and scale", cpp.function(empty))
         for call in warper.functions:
             if call.name in ("warp", "warpBackward"):
-                self.assertIn("interp_mode: InterpolationFlags", swift.functions(call))
-                self.assertIn("border_mode: BorderTypes", swift.functions(call))
+                self.assertIn("interpMode: InterpolationFlags", swift.functions(call))
+                self.assertIn("borderMode: BorderTypes", swift.functions(call))
         for name in ("NoSeamFinder", "NoExposureCompensator"):
             methods = self.api.classes["cv.detail." + name].functions
             self.assertFalse(any(c.name in ("apply", "find") for c in methods))
         for name, defaults in (("CameraParams", ["focal: Double = 1", "aspect: Double = 1"]),
-                               ("MatchesInfo", ["src_img_idx: Int = -1", "dst_img_idx: Int = -1"])):
+                               ("MatchesInfo", ["srcImgIdx: Int = -1", "dstImgIdx: Int = -1"])):
             for expected in defaults:
                 self.assertIn(expected, swift.value(self.api.values["cv.detail." + name]))
 
@@ -185,6 +189,16 @@ class MediaTests(unittest.TestCase):
         self.assertEqual(mode.swift, "CV.detail.TrackerSamplerCSC.Mode")
         self.assertIn("flags: EdgePreservingFilter = .recursive",
                       swift.functions(self.call("photo", "cv.edgePreservingFilter")))
+
+    def test_bounds_are_not_codec_or_capture_options(self):
+        for name, marker, value, spelling in (
+            ("ImageMetadataType", "IMAGE_METADATA_MAX", "IMAGE_METADATA_CICP", "cicp"),
+            ("DC1394Mode", "CAP_PROP_DC1394_MAX", "CAP_PROP_DC1394_OFF", "off"),
+            ("ImageSequenceProperty", "CAP_PROP_IMAGES_LAST", "CAP_PROP_IMAGES_BASE", "base"),
+        ):
+            cases = self.api.enums["cv." + name].by_constant
+            self.assertNotIn(marker, cases)
+            self.assertEqual(cases[value], spelling)
 
     def test_bad_color_spaces_are_rejected_before_native_conversion(self):
         for call in self.api.calls["photo"]:

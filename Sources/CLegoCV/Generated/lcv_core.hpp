@@ -660,14 +660,14 @@ template <> struct Bridge<cv::utils::nested::OriginalClassName::Params> {
   using C = lcv_core_utils_nested_OriginalClassName_Params;
   static cv::utils::nested::OriginalClassName::Params in(const C &value) {
     cv::utils::nested::OriginalClassName::Params result{};
-    result.int_value = value.int_value;
-    result.float_value = value.float_value;
+    result.int_value = value.intValue;
+    result.float_value = value.floatValue;
     return result;
   }
   static C out(Results &, const cv::utils::nested::OriginalClassName::Params &value) {
     C result{};
-    result.int_value = value.int_value;
-    result.float_value = value.float_value;
+    result.intValue = value.int_value;
+    result.floatValue = value.float_value;
     return result;
   }
 };
@@ -699,7 +699,7 @@ template <> struct Bridge<cv::KeyPoint> {
     result.angle = value.angle;
     result.response = value.response;
     result.octave = value.octave;
-    result.class_id = value.class_id;
+    result.class_id = value.classId;
     return result;
   }
   static C out(Results &results, const cv::KeyPoint &value) {
@@ -709,7 +709,7 @@ template <> struct Bridge<cv::KeyPoint> {
     result.angle = value.angle;
     result.response = value.response;
     result.octave = value.octave;
-    result.class_id = value.class_id;
+    result.classId = value.class_id;
     return result;
   }
 };

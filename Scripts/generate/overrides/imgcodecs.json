@@ -1,4 +1,7 @@
 {
+  "exclude": {
+    "cv.ImageMetadataType.IMAGE_METADATA_MAX": "upper bound on metadata types. Use IMAGE_METADATA_CICP for the actual type"
+  },
   "constants": {
     "cv.ImreadModes.IMREAD_ANYCOLOR": "anyColor",
     "cv.ImreadModes.IMREAD_ANYDEPTH": "anyDepth",

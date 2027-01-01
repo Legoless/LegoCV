@@ -105,8 +105,8 @@ template <> struct Bridge<cv::TrackerDaSiamRPN::Params> {
   static cv::TrackerDaSiamRPN::Params in(const C &value) {
     cv::TrackerDaSiamRPN::Params result{};
     result.model = lcv::in<std::string>(value.model);
-    result.kernel_cls1 = lcv::in<std::string>(value.kernel_cls1);
-    result.kernel_r1 = lcv::in<std::string>(value.kernel_r1);
+    result.kernel_cls1 = lcv::in<std::string>(value.kernelCls1);
+    result.kernel_r1 = lcv::in<std::string>(value.kernelR1);
     result.backend = value.backend;
     result.target = value.target;
     return result;
@@ -114,8 +114,8 @@ template <> struct Bridge<cv::TrackerDaSiamRPN::Params> {
   static C out(Results &results, const cv::TrackerDaSiamRPN::Params &value) {
     C result{};
     result.model = lcv::out<std::string>(results, value.model);
-    result.kernel_cls1 = lcv::out<std::string>(results, value.kernel_cls1);
-    result.kernel_r1 = lcv::out<std::string>(results, value.kernel_r1);
+    result.kernelCls1 = lcv::out<std::string>(results, value.kernel_cls1);
+    result.kernelR1 = lcv::out<std::string>(results, value.kernel_r1);
     result.backend = value.backend;
     result.target = value.target;
     return result;
@@ -151,7 +151,7 @@ template <> struct Bridge<cv::TrackerVit::Params> {
     result.target = value.target;
     result.meanvalue = lcv::in<cv::Scalar>(value.meanvalue);
     result.stdvalue = lcv::in<cv::Scalar>(value.stdvalue);
-    result.tracking_score_threshold = value.tracking_score_threshold;
+    result.tracking_score_threshold = value.trackingScoreThreshold;
     return result;
   }
   static C out(Results &results, const cv::TrackerVit::Params &value) {
@@ -161,7 +161,7 @@ template <> struct Bridge<cv::TrackerVit::Params> {
     result.target = value.target;
     result.meanvalue = lcv::out<cv::Scalar>(results, value.meanvalue);
     result.stdvalue = lcv::out<cv::Scalar>(results, value.stdvalue);
-    result.tracking_score_threshold = value.tracking_score_threshold;
+    result.trackingScoreThreshold = value.tracking_score_threshold;
     return result;
   }
 };

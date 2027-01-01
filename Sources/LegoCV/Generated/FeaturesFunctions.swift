@@ -53,7 +53,7 @@ extension CV {
     blockSize: Int = 3,
     useHarrisDetector: Bool = false,
     k: Double = 0.04
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_corners = Mat()
     try Self.goodFeaturesToTrack(image, maxCorners: maxCorners, qualityLevel: qualityLevel, minDistance: minDistance, mask: mask, blockSize: blockSize, useHarrisDetector: useHarrisDetector, k: k, into: &_out_corners)
     return _out_corners
@@ -72,12 +72,12 @@ extension CV {
     useHarrisDetector: Bool = false,
     k: Double = 0.04,
     into corners: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_maxCorners = try maxCorners.c
     let _arg_blockSize = try blockSize.c
-    try image.withHandle { _arg_image throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try corners.withOutputHandle { _arg_corners throws(CVError) in
+    try image.withHandle { _arg_image throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try corners.withOutputHandle { _arg_corners throws(OpenCVError) in
           try unsafe check(lcv_features_goodFeaturesToTrack(_arg_image, _arg_corners, _arg_maxCorners, qualityLevel, minDistance, _arg_mask, _arg_blockSize, useHarrisDetector, k))
         }
       }
@@ -97,7 +97,7 @@ extension CV {
     gradientSize: Int,
     useHarrisDetector: Bool = false,
     k: Double = 0.04
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_corners = Mat()
     try Self.goodFeaturesToTrack(image, maxCorners: maxCorners, qualityLevel: qualityLevel, minDistance: minDistance, mask: mask, blockSize: blockSize, gradientSize: gradientSize, useHarrisDetector: useHarrisDetector, k: k, into: &_out_corners)
     return _out_corners
@@ -116,13 +116,13 @@ extension CV {
     useHarrisDetector: Bool = false,
     k: Double = 0.04,
     into corners: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_maxCorners = try maxCorners.c
     let _arg_blockSize = try blockSize.c
     let _arg_gradientSize = try gradientSize.c
-    try image.withHandle { _arg_image throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try corners.withOutputHandle { _arg_corners throws(CVError) in
+    try image.withHandle { _arg_image throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try corners.withOutputHandle { _arg_corners throws(OpenCVError) in
           try unsafe check(lcv_features_goodFeaturesToTrack_2(_arg_image, _arg_corners, _arg_maxCorners, qualityLevel, minDistance, _arg_mask, _arg_blockSize, _arg_gradientSize, useHarrisDetector, k))
         }
       }
@@ -156,7 +156,7 @@ extension CV {
     gradientSize: Int = 3,
     useHarrisDetector: Bool = false,
     k: Double = 0.04
-  ) throws(CVError) -> (corners: Mat, cornersQuality: Mat) {
+  ) throws(OpenCVError) -> (corners: Mat, cornersQuality: Mat) {
     var _out_corners = Mat()
     var _out_cornersQuality = Mat()
     try Self.goodFeaturesToTrackWithQuality(image, maxCorners: maxCorners, qualityLevel: qualityLevel, minDistance: minDistance, mask: mask, blockSize: blockSize, gradientSize: gradientSize, useHarrisDetector: useHarrisDetector, k: k, into: &_out_corners, cornersQuality: &_out_cornersQuality)
@@ -178,14 +178,14 @@ extension CV {
     k: Double = 0.04,
     into corners: inout Mat,
     cornersQuality: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_maxCorners = try maxCorners.c
     let _arg_blockSize = try blockSize.c
     let _arg_gradientSize = try gradientSize.c
-    try image.withHandle { _arg_image throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try corners.withOutputHandle { _arg_corners throws(CVError) in
-          try cornersQuality.withOutputHandle { _arg_cornersQuality throws(CVError) in
+    try image.withHandle { _arg_image throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try corners.withOutputHandle { _arg_corners throws(OpenCVError) in
+          try cornersQuality.withOutputHandle { _arg_cornersQuality throws(OpenCVError) in
             try unsafe check(lcv_features_goodFeaturesToTrack_3(_arg_image, _arg_corners, _arg_maxCorners, qualityLevel, minDistance, _arg_mask, _arg_cornersQuality, _arg_blockSize, _arg_gradientSize, useHarrisDetector, k))
           }
         }
@@ -216,14 +216,14 @@ extension CV {
     outImage: inout Mat,
     color: Scalar? = nil,
     flags: DrawMatchesFlags = .default
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_keypoints = try unsafe _arena.lower(keypoints)
     let _arg_color = try unsafe _arena.lower(optional: color)
     let _arg_flags = try flags.c
-    try image.withHandle { _arg_image throws(CVError) in
-      try outImage.withMutableHandle { _arg_outImage throws(CVError) in
+    try image.withHandle { _arg_image throws(OpenCVError) in
+      try outImage.withMutableHandle { _arg_outImage throws(OpenCVError) in
         try unsafe check(lcv_features_drawKeypoints(_arg_image, _arg_keypoints, _arg_outImage, _arg_color, _arg_flags))
       }
     }
@@ -260,7 +260,7 @@ extension CV {
     singlePointColor: Scalar? = nil,
     matchesMask: [UInt8] = [],
     flags: DrawMatchesFlags = .default
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_keypoints1 = try unsafe _arena.lower(keypoints1)
@@ -270,9 +270,9 @@ extension CV {
     let _arg_singlePointColor = try unsafe _arena.lower(optional: singlePointColor)
     let _arg_matchesMask = try unsafe _arena.lower(matchesMask)
     let _arg_flags = try flags.c
-    try img1.withHandle { _arg_img1 throws(CVError) in
-      try img2.withHandle { _arg_img2 throws(CVError) in
-        try outImg.withMutableHandle { _arg_outImg throws(CVError) in
+    try img1.withHandle { _arg_img1 throws(OpenCVError) in
+      try img2.withHandle { _arg_img2 throws(OpenCVError) in
+        try outImg.withMutableHandle { _arg_outImg throws(OpenCVError) in
           try unsafe check(lcv_features_drawMatches(_arg_img1, _arg_keypoints1, _arg_img2, _arg_keypoints2, _arg_matches1to2, _arg_outImg, _arg_matchColor, _arg_singlePointColor, _arg_matchesMask, _arg_flags))
         }
       }
@@ -294,7 +294,7 @@ extension CV {
     singlePointColor: Scalar? = nil,
     matchesMask: [UInt8] = [],
     flags: DrawMatchesFlags = .default
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_keypoints1 = try unsafe _arena.lower(keypoints1)
@@ -305,9 +305,9 @@ extension CV {
     let _arg_singlePointColor = try unsafe _arena.lower(optional: singlePointColor)
     let _arg_matchesMask = try unsafe _arena.lower(matchesMask)
     let _arg_flags = try flags.c
-    try img1.withHandle { _arg_img1 throws(CVError) in
-      try img2.withHandle { _arg_img2 throws(CVError) in
-        try outImg.withMutableHandle { _arg_outImg throws(CVError) in
+    try img1.withHandle { _arg_img1 throws(OpenCVError) in
+      try img2.withHandle { _arg_img2 throws(OpenCVError) in
+        try outImg.withMutableHandle { _arg_outImg throws(OpenCVError) in
           try unsafe check(lcv_features_drawMatches_2(_arg_img1, _arg_keypoints1, _arg_img2, _arg_keypoints2, _arg_matches1to2, _arg_outImg, _arg_matchesThickness, _arg_matchColor, _arg_singlePointColor, _arg_matchesMask, _arg_flags))
         }
       }
@@ -328,7 +328,7 @@ extension CV {
     singlePointColor: Scalar? = nil,
     matchesMask: [[UInt8]] = [],
     flags: DrawMatchesFlags = .default
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_keypoints1 = try unsafe _arena.lower(keypoints1)
@@ -338,9 +338,9 @@ extension CV {
     let _arg_singlePointColor = try unsafe _arena.lower(optional: singlePointColor)
     let _arg_matchesMask = try unsafe _arena.lower(matchesMask)
     let _arg_flags = try flags.c
-    try img1.withHandle { _arg_img1 throws(CVError) in
-      try img2.withHandle { _arg_img2 throws(CVError) in
-        try outImg.withMutableHandle { _arg_outImg throws(CVError) in
+    try img1.withHandle { _arg_img1 throws(OpenCVError) in
+      try img2.withHandle { _arg_img2 throws(OpenCVError) in
+        try outImg.withMutableHandle { _arg_outImg throws(OpenCVError) in
           try unsafe check(lcv_features_drawMatches_3(_arg_img1, _arg_keypoints1, _arg_img2, _arg_keypoints2, _arg_matches1to2, _arg_outImg, _arg_matchColor, _arg_singlePointColor, _arg_matchesMask, _arg_flags))
         }
       }

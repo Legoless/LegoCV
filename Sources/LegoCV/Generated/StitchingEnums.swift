@@ -21,7 +21,7 @@ internal import CLegoCV
 
 extension CV.detail.Blender {
   /// OpenCV constants in `cv::detail::Blender`.
-  public enum Kind: OpenCVEnum, Bridged {
+  @nonexhaustive public enum Kind: OpenCVEnum, Bridged {
     /// `NO`
     case none
     /// `FEATHER`
@@ -53,7 +53,7 @@ extension CV.detail.Blender {
 
 extension CV.detail.ExposureCompensator {
   /// OpenCV constants in `cv::detail::ExposureCompensator`.
-  public enum Kind: OpenCVEnum, Bridged {
+  @nonexhaustive public enum Kind: OpenCVEnum, Bridged {
     /// `NO`
     case none
     /// `GAIN`
@@ -93,7 +93,7 @@ extension CV.detail.ExposureCompensator {
 
 extension CV.detail {
   /// C++: `cv::detail::WaveCorrectKind`
-  public enum WaveCorrectKind: OpenCVEnum, Bridged {
+  @nonexhaustive public enum WaveCorrectKind: OpenCVEnum, Bridged {
     /// `WAVE_CORRECT_HORIZ`
     case horizontal
     /// `WAVE_CORRECT_VERT`
@@ -125,7 +125,7 @@ extension CV.detail {
 
 extension CV.detail.SeamFinder {
   /// OpenCV constants in `cv::detail::SeamFinder`.
-  public enum Kind: OpenCVEnum, Bridged {
+  @nonexhaustive public enum Kind: OpenCVEnum, Bridged {
     /// `NO`
     case none
     /// `VORONOI_SEAM`
@@ -157,7 +157,7 @@ extension CV.detail.SeamFinder {
 
 extension CV.detail.DpSeamFinder {
   /// C++: `cv::detail::DpSeamFinder::CostFunction`
-  public enum CostFunction: OpenCVEnum, Bridged {
+  @nonexhaustive public enum CostFunction: OpenCVEnum, Bridged {
     /// `COLOR`
     case color
     /// `COLOR_GRAD`
@@ -185,7 +185,7 @@ extension CV.detail.DpSeamFinder {
 
 extension CV.detail.GraphCutSeamFinderBase {
   /// C++: `cv::detail::GraphCutSeamFinderBase::CostType`
-  public enum CostType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum CostType: OpenCVEnum, Bridged {
     /// `COST_COLOR`
     case color
     /// `COST_COLOR_GRAD`
@@ -213,7 +213,7 @@ extension CV.detail.GraphCutSeamFinderBase {
 
 extension CV.detail.Timelapser {
   /// OpenCV constants in `cv::detail::Timelapser`.
-  public enum Kind: OpenCVEnum, Bridged {
+  @nonexhaustive public enum Kind: OpenCVEnum, Bridged {
     /// `AS_IS`
     case asIs
     /// `CROP`
@@ -241,7 +241,7 @@ extension CV.detail.Timelapser {
 
 extension Stitcher {
   /// C++: `cv::Stitcher::Status`
-  public enum Status: OpenCVEnum, Bridged {
+  @nonexhaustive public enum Status: OpenCVEnum, Bridged {
     /// `OK`
     case ok
     /// `ERR_NEED_MORE_IMGS`
@@ -277,7 +277,7 @@ extension Stitcher {
 
 extension Stitcher {
   /// C++: `cv::Stitcher::Mode`
-  public enum Mode: OpenCVEnum, Bridged {
+  @nonexhaustive public enum Mode: OpenCVEnum, Bridged {
     /// Mode for creating photo panoramas. Expects images under perspective
     /// transformation and projects resulting pano to sphere.
     /// `PANORAMA`

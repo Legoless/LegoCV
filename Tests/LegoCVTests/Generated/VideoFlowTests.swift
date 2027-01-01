@@ -8,7 +8,7 @@ import Testing
     var params = try ECCParameters()
     params.nlevels = 0
     var warp = Mat()
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) {
       try CV.findTransformECCMultiScale(source, sample: source, warpMatrix: &warp, eccParams: params)
     }
   }
@@ -16,12 +16,12 @@ import Testing
   @Test func invalidFlowAndBackgroundSizesFailAtTheSetter() throws {
     // OpenCV uses these as divisors, strides or allocation sizes in its next update.
     let dis = try DISOpticalFlow.create()
-    #expect(throws: CVError.self) { try dis.setPatchStride(0) }
-    #expect(throws: CVError.self) { try dis.setPatchSize(0) }
-    #expect(throws: CVError.self) { try dis.setFinestScale(-1) }
-    #expect(throws: CVError.self) { try dis.setCoarsestScale(-2) }
-    #expect(throws: CVError.self) { try CV.createBackgroundSubtractorKNN().setNSamples(0) }
-    #expect(throws: CVError.self) { try CV.createBackgroundSubtractorMOG2().setNMixtures(0) }
+    #expect(throws: OpenCVError.self) { try dis.setPatchStride(0) }
+    #expect(throws: OpenCVError.self) { try dis.setPatchSize(0) }
+    #expect(throws: OpenCVError.self) { try dis.setFinestScale(-1) }
+    #expect(throws: OpenCVError.self) { try dis.setCoarsestScale(-2) }
+    #expect(throws: OpenCVError.self) { try CV.createBackgroundSubtractorKNN().setNSamples(0) }
+    #expect(throws: OpenCVError.self) { try CV.createBackgroundSubtractorMOG2().setNMixtures(0) }
   }
 
   @Test func sparseFlowPyramidStatusAndErrors() throws {
@@ -60,16 +60,16 @@ import Testing
     // The minimum eigenvalue is computed from summed single-precision gradients.
     try expect(refined.err, matches: "video/eigenvalues", Tolerance(maximum: 1e-7, share: 1))
     var missing = Mat()
-    #expect(throws: CVError.self) { try tracker.calc(a, nextImg: b, prevPts: points, nextPts: &missing) }
-    #expect(throws: CVError.self) { try CV.buildOpticalFlowPyramid(a, winSize: Size(), maxLevel: 1) }
+    #expect(throws: OpenCVError.self) { try tracker.calc(a, nextImg: b, prevPts: points, nextPts: &missing) }
+    #expect(throws: OpenCVError.self) { try CV.buildOpticalFlowPyramid(a, winSize: Size(), maxLevel: 1) }
   }
 
   @Test func farnebackWithInitialEstimatesAndGaussianWindow() throws {
     let a = try fixture("video/first"), b = try fixture("video/second")
     let initial = try fixture("video/initialFlow")
     var flow = initial
-    try CV.calcOpticalFlowFarneback(a, next: b, flow: &flow, pyr_scale: 0.65, levels: 2, winSize: 9,
-                                    iterations: 3, poly_n: 5, poly_sigma: 1.1, flags: .useInitialFlow)
+    try CV.calcOpticalFlowFarneback(a, next: b, flow: &flow, pyrScale: 0.65, levels: 2, winSize: 9,
+                                    iterations: 3, polyN: 5, polySigma: 1.1, flags: .useInitialFlow)
     // Polynomial expansion and repeated Float interpolation use different SIMD
     // reductions. The maximum measured difference was 2.7e-6 pixels.
     let floating = Tolerance(maximum: 4e-6, share: 1)
@@ -94,9 +94,9 @@ import Testing
     try fb.collectGarbage()
     try expect(flow, matches: "video/gaussianFlow", floating)
     var invalid = a
-    #expect(throws: CVError.self) {
-      try CV.calcOpticalFlowFarneback(a, next: b, flow: &invalid, pyr_scale: 0.5, levels: 2, winSize: 9,
-                                      iterations: 3, poly_n: 5, poly_sigma: 1.1, flags: .useInitialFlow)
+    #expect(throws: OpenCVError.self) {
+      try CV.calcOpticalFlowFarneback(a, next: b, flow: &invalid, pyrScale: 0.5, levels: 2, winSize: 9,
+                                      iterations: 3, polyN: 5, polySigma: 1.1, flags: .useInitialFlow)
     }
   }
 
@@ -121,7 +121,7 @@ import Testing
     try refine.calc(a, I1: b, flow: &flow)
     let parts = try CV.split(initial)
     var u = parts[0], v = parts[1]
-    try refine.calcUV(a, I1: b, flow_u: &u, flow_v: &v)
+    try refine.calcUV(a, I1: b, flowU: &u, flowV: &v)
     try refine.collectGarbage()
     // Single-precision successive over-relaxation rounds a few values by an ulp.
     let floating = Tolerance(maximum: 2e-7, share: 1)
@@ -130,7 +130,7 @@ import Testing
     try expect(v, matches: "video/vertical", floating)
     try expect(CV.merge(parts), matches: "video/initialFlow")
     var invalid = Mat()
-    #expect(throws: CVError.self) { try refine.calcUV(a, I1: b, flow_u: &u, flow_v: &invalid) }
+    #expect(throws: OpenCVError.self) { try refine.calcUV(a, I1: b, flowU: &u, flowV: &invalid) }
   }
 
   @Test func denseInverseSearch() throws {
@@ -163,7 +163,7 @@ import Testing
     try dis.collectGarbage()
     // Float gradients and refinement accumulate rounding at patch boundaries.
     try expect(flow, matches: "video/dis", Tolerance(maximum: 3e-6, share: 1))
-    #expect(throws: CVError.self) { try dis.calc(a, I1: fixture("photo/gray"), flow: &flow) }
+    #expect(throws: OpenCVError.self) { try dis.calc(a, I1: fixture("photo/gray"), flow: &flow) }
   }
 
   @Test func correlationAndAllWarpEstimates() throws {
@@ -205,8 +205,8 @@ import Testing
     try expectNumbers(scores, "video/correlation", tolerance: 2e-7)
     try expectMediaEnums([MotionType.euclidean, DISOpticalFlow.Preset.medium], "video/flowOptions")
     var invalid = a
-    #expect(throws: CVError.self) { try CV.findTransformECC(a, inputImage: b, warpMatrix: &invalid) }
-    #expect(throws: CVError.self) { try CV.computeECC(a, inputImage: seed) }
+    #expect(throws: OpenCVError.self) { try CV.findTransformECC(a, inputImage: b, warpMatrix: &invalid) }
+    #expect(throws: OpenCVError.self) { try CV.computeECC(a, inputImage: seed) }
   }
 
   @Test func opticalFlowFileAndTruncatedInput() throws {
@@ -223,5 +223,23 @@ import Testing
       try bytes.dropLast(4).write(to: file)
       #expect(try CV.readOpticalFlow(file.path).isEmpty)
     }
+  }
+
+  @Test func untrackedPointsHaveZeroResidualsOnReusedStorage() throws {
+    let image = try Mat(rows: 40, cols: 48, elements: [UInt8](repeating: 91, count: 40 * 48))
+    let points = try fixture("video/points")
+    var next = Mat(), status = Mat()
+    var errors = try fixture("video/error")
+    try #require(try errors.elements(as: Float.self).contains { $0 != 0 })
+    try CV.calcOpticalFlowPyrLK(image, nextImg: image, prevPts: points, nextPts: &next, into: &status, err: &errors)
+    try expect(next, matches: "video/lostLocations")
+    try expect(status, matches: "video/lostStatus")
+    try expect(errors, matches: "video/lostError")
+    let tracker = try SparsePyrLKOpticalFlow.create()
+    errors = try fixture("video/error")
+    try tracker.calc(image, nextImg: image, prevPts: points, nextPts: &next, into: &status, err: &errors)
+    try expect(next, matches: "video/lostLocations")
+    try expect(status, matches: "video/lostStatus")
+    try expect(errors, matches: "video/lostError")
   }
 }

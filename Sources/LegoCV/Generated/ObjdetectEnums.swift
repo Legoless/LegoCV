@@ -20,7 +20,7 @@ internal import CLegoCV
 
 extension CV.aruco {
   /// C++: `cv::aruco::CornerRefineMethod`
-  public enum CornerRefineMethod: OpenCVEnum, Bridged {
+  @nonexhaustive public enum CornerRefineMethod: OpenCVEnum, Bridged {
     /// Tag and corners detection based on the ArUco approach
     /// `CORNER_REFINE_NONE`
     case none
@@ -66,7 +66,7 @@ extension CV.aruco {
   /// distance
   ///
   /// C++: `cv::aruco::PredefinedDictionaryType`
-  public enum PredefinedDictionaryType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum PredefinedDictionaryType: OpenCVEnum, Bridged {
     /// 4x4 bits, minimum hamming distance between any two codes = 4, 50 codes
     /// `DICT_4X4_50`
     case dict4x4_50
@@ -198,7 +198,7 @@ extension FaceRecognizerSF {
   /// Definition of distance used for calculating the distance between two face features
   ///
   /// C++: `cv::FaceRecognizerSF::DisType`
-  public enum DisType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum DisType: OpenCVEnum, Bridged {
     /// `FR_COSINE`
     case cosine
     /// `FR_NORM_L2`
@@ -230,7 +230,7 @@ extension CV.mcc {
   /// enum to hold the type of the checker
   ///
   /// C++: `cv::mcc::ColorChart`
-  public enum ColorChart: OpenCVEnum, Bridged {
+  @nonexhaustive public enum ColorChart: OpenCVEnum, Bridged {
     /// Standard Macbeth Chart with 24 squares
     /// `MCC24`
     case mcc24
@@ -265,7 +265,7 @@ extension CV.mcc {
 
 extension QRCodeEncoder {
   /// C++: `cv::QRCodeEncoder::EncodeMode`
-  public enum EncodeMode: OpenCVEnum, Bridged {
+  @nonexhaustive public enum EncodeMode: OpenCVEnum, Bridged {
     /// `MODE_AUTO`
     case auto
     /// `MODE_NUMERIC`
@@ -313,7 +313,7 @@ extension QRCodeEncoder {
 
 extension QRCodeEncoder {
   /// C++: `cv::QRCodeEncoder::CorrectionLevel`
-  public enum CorrectionLevel: OpenCVEnum, Bridged {
+  @nonexhaustive public enum CorrectionLevel: OpenCVEnum, Bridged {
     /// `CORRECT_LEVEL_L`
     case l
     /// `CORRECT_LEVEL_M`
@@ -349,7 +349,7 @@ extension QRCodeEncoder {
 
 extension QRCodeEncoder {
   /// C++: `cv::QRCodeEncoder::ECIEncodings`
-  public enum ECIEncodings: OpenCVEnum, Bridged {
+  @nonexhaustive public enum ECIEncodings: OpenCVEnum, Bridged {
     /// `ECI_SHIFT_JIS`
     case shiftJis
     /// `ECI_UTF8`
@@ -415,7 +415,7 @@ public struct CirclesGridFlags: OpenCVOptions, Bridged {
 
 extension CirclesGridFinderParameters {
   /// C++: `cv::CirclesGridFinderParameters::GridType`
-  public enum GridType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum GridType: OpenCVEnum, Bridged {
     /// `SYMMETRIC_GRID`
     case symmetricGrid
     /// `ASYMMETRIC_GRID`

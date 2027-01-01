@@ -62,13 +62,13 @@ import Testing
       #expect(address(dst) != address(copy))
       try expect(copy, matches: "imgcodecs/png-rgb")
       try expect(dst, matches: "imgcodecs/png")
-      #expect(throws: CVError.self) { try CV.imread(path, dst: &dst, flags: .grayscale) }
+      #expect(throws: OpenCVError.self) { try CV.imread(path, dst: &dst, flags: .grayscale) }
       var small = try Mat(rows: 7, cols: 8, channels: 3)
-      #expect(throws: CVError.self) { try CV.imread(path, dst: &small) }
+      #expect(throws: OpenCVError.self) { try CV.imread(path, dst: &small) }
       // The convenience into: overload of the returning function can change shape and type.
       try CV.imread(path, flags: .grayscale, into: &small)
       try expect(small, matches: "imgcodecs/png-gray")
-      #expect(throws: CVError.self) { try CV.imread(path, flags: [.colorBgr, .colorRgb]) }
+      #expect(throws: OpenCVError.self) { try CV.imread(path, flags: [.colorBgr, .colorRgb]) }
     }
   }
 
@@ -94,7 +94,7 @@ import Testing
     try verify(CV.imdecodemulti(encoded.buf, flags: .unchanged), start: 0)
     try verify(CV.imdecodemulti(bytes, flags: .unchanged), start: 0)
     try verify(CV.imdecodemulti(bytes, flags: .unchanged, range: CV.Range(start: 1, end: 3)), start: 1)
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) {
       try CV.imdecodemulti(bytes, flags: .unchanged, range: CV.Range(start: 3, end: 2))
     }
     try withMediaDirectory { directory throws in
@@ -103,7 +103,7 @@ import Testing
       try expectNumbers([Double(CV.imcount(path))], "imgcodecs/count")
       try verify(CV.imreadmulti(path), start: 0)
       try verify(CV.imreadmulti(path, start: 1, count: 2), start: 1)
-      #expect(throws: CVError.self) { try CV.imreadmulti(path, start: -1, count: 2) }
+      #expect(throws: OpenCVError.self) { try CV.imreadmulti(path, start: -1, count: 2) }
     }
   }
 
@@ -141,16 +141,16 @@ import Testing
       let movie = try CV.imreadanimation(url.path)
       try #require(movie.result && movie.animation.frames.count == 3)
       let a = movie.animation
-      try expectNumbers([Double(a.loop_count), a.bgcolor.v0, a.bgcolor.v1, a.bgcolor.v2, a.bgcolor.v3],
+      try expectNumbers([Double(a.loopCount), a.bgcolor.v0, a.bgcolor.v1, a.bgcolor.v2, a.bgcolor.v3],
                         "imgcodecs/webpPageInfo")
-      #expect(a.still_image.isEmpty)
+      #expect(a.stillImage.isEmpty)
       #expect(movie.animation.durations == [1000, 1000, 1000])
       for i in pages.indices {
         try expect(movie.animation.frames[i], matches: "imgcodecs/webpPage\(i)")
       }
       let mixed = [images[0], pages[1]]
-      #expect(throws: CVError.self) { try CV.imwritemulti(url.path, img: mixed) }
-      #expect(throws: CVError.self) { try CV.imencodemulti(".webp", imgs: mixed) }
+      #expect(throws: OpenCVError.self) { try CV.imwritemulti(url.path, img: mixed) }
+      #expect(throws: OpenCVError.self) { try CV.imencodemulti(".webp", imgs: mixed) }
     }
   }
 
@@ -161,7 +161,7 @@ import Testing
     var input = try CV.Animation(loopCount: 3, bgColor: Scalar(10, 20, 30, 255))
     input.frames = try frames()
     input.durations = [40, 120, 70]
-    if format == "png" { input.still_image = input.frames[1] }
+    if format == "png" { input.stillImage = input.frames[1] }
     let encoded = try CV.imencodeanimation("." + format, animation: input, params: params)
     try #require(encoded.result)
     #expect(try encoded.buf == referenceBytes("animation-" + format + "-encoded"))
@@ -169,13 +169,13 @@ import Testing
     func verify(_ output: (result: Bool, animation: CV.Animation), start: Int) throws {
       let a = output.animation
       try #require(output.result && a.frames.count == 3 - start)
-      #expect([Double(a.loop_count), a.bgcolor.v0, a.bgcolor.v1, a.bgcolor.v2, a.bgcolor.v3] == Array(fields.prefix(5)))
+      #expect([Double(a.loopCount), a.bgcolor.v0, a.bgcolor.v1, a.bgcolor.v2, a.bgcolor.v3] == Array(fields.prefix(5)))
       #expect(a.durations == fields.dropFirst(5 + start).map(Int.init))
       for (i, frame) in a.frames.enumerated() { try expect(frame, matches: name + String(start + i)) }
       if format == "png" {
-        try expect(a.still_image, matches: name + "-still")
+        try expect(a.stillImage, matches: name + "-still")
       } else {
-        #expect(a.still_image.isEmpty)
+        #expect(a.stillImage.isEmpty)
       }
     }
     try verify(CV.imdecodeanimation(encoded.buf), start: 0)
@@ -197,11 +197,11 @@ import Testing
     try #require(encoded.result)
     #expect(try encoded.buf == referenceBytes("animation-webp-encoded"))
     animation.frames[1] = try Mat(rows: 7, cols: 8, channels: 4)
-    #expect(throws: CVError.self) { try CV.imencodeanimation(".png", animation: animation) }
+    #expect(throws: OpenCVError.self) { try CV.imencodeanimation(".png", animation: animation) }
     animation.frames[1] = try Mat(rows: 8, cols: 8, channels: 3)
     try withMediaDirectory { directory throws in
       let path = directory.appendingPathComponent("bad.webp").path
-      #expect(throws: CVError.self) { try CV.imwriteanimation(path, animation: animation) }
+      #expect(throws: OpenCVError.self) { try CV.imwriteanimation(path, animation: animation) }
       #expect(!FileManager.default.fileExists(atPath: path))
     }
   }
@@ -255,9 +255,9 @@ import Testing
       let path = directory.appendingPathComponent("metadata.png").path
       try #require(try CV.imwriteWithMetadata(path, img: patch, metadataTypes: types, metadata: chunks))
       try verify(CV.imreadWithMetadata(path, flags: .colorRgb))
-      #expect(throws: CVError.self) { try CV.imwriteWithMetadata(path, img: patch, metadataTypes: types, metadata: []) }
+      #expect(throws: OpenCVError.self) { try CV.imwriteWithMetadata(path, img: patch, metadataTypes: types, metadata: []) }
     }
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) {
       try CV.imencodeWithMetadata(".png", img: patch, metadataTypes: types, metadata: [chunks[0]])
     }
   }
@@ -270,22 +270,22 @@ import Testing
     #expect(!pages.result && pages.mats.isEmpty)
     let animation = try CV.imdecodeanimation(truncated)
     #expect(!animation.result && animation.animation.frames.isEmpty && animation.animation.durations.isEmpty)
-    #expect(throws: CVError.self) { try CV.imdecode(input, flags: .color) }
-    #expect(throws: CVError.self) { try CV.imencode(".unsupported", img: input) }
-    #expect(throws: CVError.self) { try CV.imencode(".jpg", img: input, params: [ImwriteFlags.jpegQuality.rawValue]) }
+    #expect(throws: OpenCVError.self) { try CV.imdecode(input, flags: .color) }
+    #expect(throws: OpenCVError.self) { try CV.imencode(".unsupported", img: input) }
+    #expect(throws: OpenCVError.self) { try CV.imencode(".jpg", img: input, params: [ImwriteFlags.jpegQuality.rawValue]) }
     let invalid = try Mat(rows: 4, cols: 6, channels: 2)
-    #expect(throws: CVError.self) { try CV.imencode(".png", img: invalid) }
+    #expect(throws: OpenCVError.self) { try CV.imencode(".png", img: invalid) }
     var empty = try CV.Animation(loopCount: -1)
-    #expect(empty.loop_count == 0)
+    #expect(empty.loopCount == 0)
     empty.frames = [input]
-    #expect(throws: CVError.self) { try CV.imencodeanimation(".gif", animation: empty) }
+    #expect(throws: OpenCVError.self) { try CV.imencodeanimation(".gif", animation: empty) }
     try withMediaDirectory { directory throws in
       let missing = directory.appendingPathComponent("absent.unknown").path
       #expect(try !CV.haveImageReader(missing))
       #expect(try !CV.haveImageWriter(missing))
       #expect(try CV.imread(missing).isEmpty)
       #expect(try CV.imcount(missing) == 0)
-      #expect(throws: CVError.self) { try CV.imwrite(missing, img: input) }
+      #expect(throws: OpenCVError.self) { try CV.imwrite(missing, img: input) }
     }
   }
 
@@ -335,7 +335,7 @@ import Testing
         try #require(decoded.result && decoded.animation.frames.count == 3)
         var invalid = decoded.animation
         invalid.durations.removeLast()
-        #expect(throws: CVError.self) { try CV.imencodeanimation(".png", animation: invalid) }
+        #expect(throws: OpenCVError.self) { try CV.imencodeanimation(".png", animation: invalid) }
       }
     }
   }

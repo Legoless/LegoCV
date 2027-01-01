@@ -12,37 +12,54 @@ final class Keeper {
   deinit { lcvt_keeper_free(handle) }
 
   var state: Mat {
-    get throws(CVError) { try Mat.make { lcvt_keeper_state(handle, &$0) } }
+    get throws(OpenCVError) { try Mat.make { lcvt_keeper_state(handle, &$0) } }
   }
-  func setState(_ value: Mat) throws(CVError) {
-    try value.withArgumentHandle("Keeper.state", keeping: .writing) { m throws(CVError) in
+  func setState(_ value: Mat) throws(OpenCVError) {
+    try value.withArgumentHandle("Keeper.state", keeping: .writing) { m throws(OpenCVError) in
       try check(lcvt_keeper_set_state(handle, m))
     }
   }
   /// A method that keeps its argument, declared in one of three ways.
-  func keep(_ value: Mat, keeping: Mat.Keeping) throws(CVError) {
-    try value.withArgumentHandle("Keeper.keep", keeping: keeping) { m throws(CVError) in
+  func keep(_ value: Mat, keeping: Mat.Keeping) throws(OpenCVError) {
+    try value.withArgumentHandle("Keeper.keep", keeping: keeping) { m throws(OpenCVError) in
       try check(lcvt_keeper_set_state(handle, m))
     }
   }
-  func sum(_ value: Mat) throws(CVError) -> Double {
+  func sum(_ value: Mat) throws(OpenCVError) -> Double {
     var result = 0.0
-    try value.withArgumentHandle("Keeper.sum") { m throws(CVError) in try check(lcvt_keeper_sum(handle, m, &result)) }
+    try value.withArgumentHandle("Keeper.sum") { m throws(OpenCVError) in
+      try check(lcvt_keeper_sum(handle, m, &result))
+    }
     return result
   }
-  func step() throws(CVError) -> Mat { try Mat.make { lcvt_keeper_step(handle, &$0) } }
-  func fill(into destination: inout Mat) throws(CVError) {
-    try destination.withOutputHandle { dst throws(CVError) in try check(lcvt_keeper_fill(handle, dst)) }
+  /// Methods that write to an argument they declare as an input.
+  func change(_ value: Mat) throws(OpenCVError) {
+    try value.withArgumentHandle("Keeper.change") { m throws(OpenCVError) in
+      var items: OpaquePointer? = m
+      try check(lcvt_keeper_change(handle, &items, 1))
+    }
   }
-  func update(_ value: inout Mat) throws(CVError) {
-    try value.withMutableHandle { m throws(CVError) in try check(lcvt_keeper_update(handle, m)) }
+  func changeAll(_ values: [Mat]) throws(OpenCVError) {
+    try values.withArgumentHandles("Keeper.changeAll") { items, count throws(OpenCVError) in
+      try check(lcvt_keeper_change(handle, items, count))
+    }
   }
-  func keepAll(_ values: [Mat], keeping: Mat.Keeping) throws(CVError) {
-    try values.withArgumentHandles("Keeper.keepAll", keeping: keeping) { items, count throws(CVError) in
+  func createState(rows: Int32, cols: Int32) throws(OpenCVError) {
+    try check(lcvt_keeper_create_state(handle, rows, cols))
+  }
+  func step() throws(OpenCVError) -> Mat { try Mat.make { lcvt_keeper_step(handle, &$0) } }
+  func fill(into destination: inout Mat) throws(OpenCVError) {
+    try destination.withOutputHandle { dst throws(OpenCVError) in try check(lcvt_keeper_fill(handle, dst)) }
+  }
+  func update(_ value: inout Mat) throws(OpenCVError) {
+    try value.withMutableHandle { m throws(OpenCVError) in try check(lcvt_keeper_update(handle, m)) }
+  }
+  func keepAll(_ values: [Mat], keeping: Mat.Keeping) throws(OpenCVError) {
+    try values.withArgumentHandles("Keeper.keepAll", keeping: keeping) { items, count throws(OpenCVError) in
       try check(lcvt_keeper_set_all(handle, items, count))
     }
   }
-  func all() throws(CVError) -> [Mat] { try Mat.makeArray { lcvt_keeper_all(handle, &$0, &$1) } }
+  func all() throws(OpenCVError) -> [Mat] { try Mat.makeArray { lcvt_keeper_all(handle, &$0, &$1) } }
 }
 
 /// Collects the functions that kept an argument they were not expected to keep.
@@ -68,6 +85,31 @@ final class KeptArguments: Sendable {
     let first = try keeper.step()
     _ = try keeper.step()
     #expect(try first.elements() == [1, 2, 3, 4] as [UInt8])
+  }
+
+  /// cv::Mat::create sets the shape before it allocates.
+  @Test func aFailedAllocationInsideAnObjectGivesAnEmptyMatrix() throws {
+    let keeper = Keeper()
+    expectAllocationFailure { try keeper.createState(rows: 50, cols: 50) }
+    let state = try keeper.state
+    try #require(state.shape == [] && state.isEmpty)
+    #expect(try state.copy().isEmpty)
+    var filled = try counting(rows: 2, cols: 2)
+    try keeper.fill(into: &filled)
+    try #require(filled.shape == [])
+    // A matrix without elements has no pixels either, but that is its real shape.
+    try keeper.createState(rows: 0, cols: 50)
+    #expect(try keeper.state.shape == [0, 50])
+  }
+
+  @Test func aMethodThatWritesToItsInputIsReported() throws {
+    let keeper = Keeper()
+    let value = try counting(rows: 4, cols: 4), region = try value.region(rows: 1..<3, cols: 1..<3)
+    let single = try KeptArguments.check { try keeper.change(region) }
+    #expect(single == ["Keeper.change (wrote to its input)"])
+    let several = try KeptArguments.check { try keeper.changeAll([value, region]) }
+    #expect(several == ["Keeper.changeAll (wrote to its input)"])
+    #expect(try value.elements() == (0..<16).map { UInt8($0) })
   }
 
   @Test func aSetterKeepsACopy() throws {
@@ -115,18 +157,30 @@ final class KeptArguments: Sendable {
     try keeper.setState(counting(rows: 2, cols: 2))
     var output = Mat()
     var changed = try counting(rows: 2, cols: 2)
-    do {
-      lcvt_fail_allocations(true)
-      defer { lcvt_fail_allocations(false) }
-      let fill = #expect(throws: CVError.self) { try keeper.fill(into: &output) }
-      #expect(fill?.code == Code.noMemory)
-      let update = #expect(throws: CVError.self) { try updater.update(&changed) }
-      #expect(update?.code == Code.noMemory)
-    }
+    expectAllocationFailure { try keeper.fill(into: &output) }
+    expectAllocationFailure { try updater.update(&changed) }
     _ = try keeper.step()
     _ = try updater.step()
     #expect(output.isEmpty)
     #expect(changed.isEmpty)
+  }
+
+  @Test func aFailedAllocationInsideNestedHandlesLeavesBothValid() throws {
+    let source = try counting(rows: 4, cols: 4, channels: 3)
+    var outer = try counting(rows: 2, cols: 2)
+    var inner = try counting(rows: 2, cols: 2)
+    expectAllocationFailure {
+      try source.withHandle { src throws(OpenCVError) in
+        try outer.withOutputHandle { _ throws(OpenCVError) in
+          try inner.withMutableHandle { dst throws(OpenCVError) in
+            try check(cvtColorToGray(src, dst))
+          }
+        }
+      }
+    }
+    try #require(outer.shape == [] && inner.shape == [])
+    #expect(try outer.copy().isEmpty && inner.copy().isEmpty)
+    #expect(throws: OpenCVError.self) { try inner.setElement(7 as UInt8, at: []) }
   }
 
   @Test func anArgumentKeptForWritingIsACopy() throws {
@@ -166,18 +220,60 @@ final class KeptArguments: Sendable {
     #expect(try KeptArguments.check { try keeper.keepAll([other, value], keeping: .writing) } == [])
   }
 
+  /// Replacing a retained header with another for the same pixels leaves the original count unchanged.
+  @Test func retainingAnAlreadyKeptArgumentIsReported() throws {
+    let keeper = Keeper()
+    let value = try counting(rows: 2, cols: 2)
+    try keeper.keep(value, keeping: .reading)
+    try keeper.keepAll([value, value], keeping: .reading)
+    let reports = try KeptArguments.check {
+      try keeper.keep(value, keeping: .no)
+      try keeper.keepAll([value, value], keeping: .no)
+    }
+    #expect(reports == ["Keeper.keep", "Keeper.keepAll"])
+  }
+
+  @Test func anOutputSharingAnInputIsNotReportedAsRetained() throws {
+    let keeper = Keeper()
+    let value = try counting(rows: 2, cols: 2)
+    var output = Mat()
+    let reports = try KeptArguments.check {
+      try value.withArgumentHandle("Keeper.echo") { input throws(OpenCVError) in
+        try output.withOutputHandle { dst throws(OpenCVError) in
+          try check(lcvt_keeper_set_state(keeper.handle, input))
+          try check(lcvt_keeper_fill(keeper.handle, dst))
+          try keeper.setState(Mat())  // Only the output still aliases the input.
+        }
+      }
+    }
+    #expect(reports.isEmpty)
+    #expect(try output.elements() == values)
+  }
+
+  @Test func borrowedArgumentsNeedNoCopiesOutsideCheckMode() throws {
+    let value = try counting(rows: 2, cols: 2)
+    try Mat.$keptArgumentHandler.withValue(nil) {
+      try value.withArgumentHandle("read") { input in
+        #expect(input == value.storage.handle)
+      }
+      try [value].withArgumentHandles("readAll") { inputs, count in
+        #expect(count == 1 && inputs?[0] == value.storage.handle)
+      }
+    }
+  }
+
   @Test func keptArgumentsAreReportedEvenOnFailure() throws {
     let keeper = Keeper()
     let value = try counting(rows: 2, cols: 2)
     let reports = KeptArguments.check {
-      #expect(throws: CVError.self) {
-        try value.withArgumentHandle("Keeper.keep") { m throws(CVError) in
+      #expect(throws: OpenCVError.self) {
+        try value.withArgumentHandle("Keeper.keep") { m throws(OpenCVError) in
           try check(lcvt_keeper_set_state(keeper.handle, m))
           try check(lcvt_throw(LCVT_CV_ERROR))
         }
       }
-      #expect(throws: CVError.self) {
-        try [value].withArgumentHandles("Keeper.keepAll") { items, count throws(CVError) in
+      #expect(throws: OpenCVError.self) {
+        try [value].withArgumentHandles("Keeper.keepAll") { items, count throws(OpenCVError) in
           try check(lcvt_keeper_set_all(keeper.handle, items, count))
           try check(lcvt_throw(LCVT_CV_ERROR))
         }
@@ -205,8 +301,8 @@ final class KeptArguments: Sendable {
     let keeper = Keeper()
     try keeper.setState(counting(rows: 2, cols: 2))
     var (first, second) = (try counting(rows: 2, cols: 2), Mat())
-    let result = try first.withOutputHandle { a throws(CVError) in
-      try second.withOutputHandle { b throws(CVError) in
+    let result = try first.withOutputHandle { a throws(OpenCVError) in
+      try second.withOutputHandle { b throws(OpenCVError) in
         try check(lcvt_keeper_fill(keeper.handle, a))
         try check(lcvt_keeper_fill(keeper.handle, b))
         return 7
@@ -219,11 +315,11 @@ final class KeptArguments: Sendable {
     // Compare the two live results instead.
     #expect(address(second) != address(first))
     // An error from the inner body leaves both valid.
-    #expect(throws: CVError.self) {
-      try first.withOutputHandle { a throws(CVError) in
-        try second.withOutputHandle { _ throws(CVError) in
+    #expect(throws: OpenCVError.self) {
+      try first.withOutputHandle { a throws(OpenCVError) in
+        try second.withOutputHandle { _ throws(OpenCVError) in
           try check(lcvt_keeper_fill(keeper.handle, a))
-          throw CVError(code: -1, name: "Test", message: "stop", function: "")
+          throw OpenCVError(code: -1, name: "Test", message: "stop", function: "")
         }
       }
     }
@@ -239,9 +335,9 @@ final class KeptArguments: Sendable {
     var first = try Mat(rows: 2, cols: 2)
     var second = try Mat(rows: 2, cols: 2)
     let (a, b) = (address(first), address(second))
-    try first.withOutputHandle { dst throws(CVError) in
-      try source.convert(.bgrToGray, into: &second)
-      try source.withHandle { src throws(CVError) in try check(lcv_cvt_color(src, dst, LCV_COLOR_BGR_TO_GRAY)) }
+    try first.withOutputHandle { dst throws(OpenCVError) in
+      try source.convert(.bgr2gray, into: &second)
+      try source.withHandle { src throws(OpenCVError) in try check(cvtColorToGray(src, dst)) }
     }
     #expect(address(first) == a)
     #expect(address(second) == b)
@@ -251,8 +347,8 @@ final class KeptArguments: Sendable {
   @Test func twoNewOutputsCanBeNested() throws {
     let keeper = Keeper()
     try keeper.setState(counting(rows: 2, cols: 2))
-    let (a, b): (Mat, Mat) = try Mat.output { first throws(CVError) in
-      try Mat.output { second throws(CVError) in
+    let (a, b): (Mat, Mat) = try Mat.output { first throws(OpenCVError) in
+      try Mat.output { second throws(OpenCVError) in
         try check(lcvt_keeper_fill(keeper.handle, first))
         try check(lcvt_keeper_fill(keeper.handle, second))
       }
@@ -268,7 +364,7 @@ final class KeptArguments: Sendable {
     let kalman = try #require(handle)
     defer { lcvt_kalman_free(kalman) }
     let start = try Mat(rows: 2, cols: 1, elements: [1, 2] as [Float])
-    try start.withArgumentHandle("KalmanFilter.statePost", keeping: .writing) { m throws(CVError) in
+    try start.withArgumentHandle("KalmanFilter.statePost", keeping: .writing) { m throws(OpenCVError) in
       try check(lcvt_kalman_set_state_post(kalman, m))
     }
     try body(kalman, start)
@@ -298,9 +394,11 @@ final class KeptArguments: Sendable {
   @Test func kalmanAllocationFailureIsAnError() {
     var handle: OpaquePointer?
     defer { lcvt_kalman_free(handle) }
-    lcvt_fail_allocations(true)
-    defer { lcvt_fail_allocations(false) }
-    let error = #expect(throws: CVError.self) { try check(lcvt_kalman_new(&handle)) }
-    #expect(error?.code == Code.noMemory && handle == nil)
+    expectAllocationFailure { try check(lcvt_kalman_new(&handle)) }
+    #expect(handle == nil)
   }
+}
+
+private func cvtColorToGray(_ src: OpaquePointer, _ dst: OpaquePointer) -> lcv_status {
+  lcv_imgproc_cvtColor(src, dst, Int32(ColorConversionCodes.bgr2gray.rawValue), 0, 0)
 }

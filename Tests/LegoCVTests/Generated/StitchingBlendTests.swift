@@ -19,7 +19,7 @@ import Testing
       try Mat(rows: image.rows, cols: image.cols, channels: 3, elements: image.elements(as: UInt8.self).map(Int16.init))
     }
     let feather = try Detail.FeatherBlender()
-    let bands = try Detail.MultiBandBlender(try_gpu: false, num_bands: 3, weight_type: .float32)
+    let bands = try Detail.MultiBandBlender(tryGpu: false, numBands: 3, weightType: .float32)
     let initial = try [Double(feather.sharpness()), Double(bands.numBands())]
     try feather.setSharpness(0.25)
     try bands.setNumBands(2)
@@ -28,8 +28,8 @@ import Testing
     let changed = try [Double(feather.sharpness()), Double(bands.numBands())]
     try expectNumbers(initial + changed + [bounds.x, bounds.y, bounds.width, bounds.height].map(Double.init),
                       "stitching/weights")
-    try #require(maps.weight_maps.count == 2)
-    for i in inputs.indices { try expect(maps.weight_maps[i], matches: "stitching/weights\(i)") }
+    try #require(maps.weightMaps.count == 2)
+    for i in inputs.indices { try expect(maps.weightMaps[i], matches: "stitching/weights\(i)") }
     let weight = try Detail.createWeightMap(masks[0], sharpness: 0.25)
     try expect(weight, matches: "stitching/weight")
     var normalized = try fixture("stitching/weighted")
@@ -47,14 +47,14 @@ import Testing
       for i in inputs.indices { try blender.feed(inputs[i], mask: masks[i], tl: corners[i]) }
       let output = try blender.blend()
       try expect(output.dst, matches: "stitching/" + name)
-      try expect(output.dst_mask, matches: "stitching/" + name + "Mask")
-      #expect(throws: CVError.self) { try blender.blend() }
+      try expect(output.dstMask, matches: "stitching/" + name + "Mask")
+      #expect(throws: OpenCVError.self) { try blender.blend() }
     }
     try blend(Detail.Blender.createDefault(.none), "simple", useBounds: false)
     try blend(feather, "feather", useBounds: true)
     try blend(bands, "bands", useBounds: false)
-    #expect(throws: CVError.self) { try Detail.MultiBandBlender(weight_type: .uint8) }
-    #expect(throws: CVError.self) { try feather.createWeightMaps(masks, corners: []) }
+    #expect(throws: OpenCVError.self) { try Detail.MultiBandBlender(weightType: .uint8) }
+    #expect(throws: OpenCVError.self) { try feather.createWeightMaps(masks, corners: []) }
   }
 
   @Test func seamFindersWriteEveryMaskAndPreserveSharedStorage() throws {
@@ -81,11 +81,11 @@ import Testing
     let color = try Detail.DpSeamFinder(costFunc: .colorGradient)
     try color.setCostFunction(.color)
     try verify("color", color.find)
-    let cut = try Detail.GraphCutSeamFinder(cost_type: "COST_COLOR", terminal_cost: 8000, bad_region_penalty: 550)
+    let cut = try Detail.GraphCutSeamFinder(costType: "COST_COLOR", terminalCost: 8000, badRegionPenalty: 550)
     try verify("cut", cut.find)
-    try verify("cutGradient", Detail.GraphCutSeamFinder(cost_type: .colorGradient).find)
-    #expect(throws: CVError.self) { try gradient.setCostFunction("invalid") }
-    #expect(throws: CVError.self) { try Detail.GraphCutSeamFinder(cost_type: "invalid") }
+    try verify("cutGradient", Detail.GraphCutSeamFinder(costType: .colorGradient).find)
+    #expect(throws: OpenCVError.self) { try gradient.setCostFunction("invalid") }
+    #expect(throws: OpenCVError.self) { try Detail.GraphCutSeamFinder(costType: "invalid") }
   }
 
   @Test func exposureGainsAndRestoredCompensators() throws {
@@ -97,10 +97,10 @@ import Testing
     try none.apply(0, corner: corners[0], image: &unchanged, mask: masks[0])
     try expect(unchanged, matches: "stitching/tile0")
 
-    let scalar = try Detail.GainCompensator(nr_feeds: 2)
+    let scalar = try Detail.GainCompensator(nrFeeds: 2)
     let channels = try Detail.ChannelsCompensator()
-    let blocks = try Detail.BlocksGainCompensator(bl_width: 7, bl_height: 6, nr_feeds: 2)
-    let multi = try Detail.BlocksChannelsCompensator(bl_width: 7, bl_height: 6)
+    let blocks = try Detail.BlocksGainCompensator(blWidth: 7, blHeight: 6, nrFeeds: 2)
+    let multi = try Detail.BlocksChannelsCompensator(blWidth: 7, blHeight: 6)
     func settings() throws -> [Double] {
       let size = try blocks.getBlockSize()
       return try [Double(scalar.getNrFeeds()), scalar.getSimilarityThreshold(), Double(channels.getNrFeeds()),
@@ -147,11 +147,11 @@ import Testing
     try apply(blocks, .gainBlocks, "blocks")
     try apply(multi, .channelsBlocks, "multi")
     try expectNumbers(settings(), "stitching/gains")
-    let extra = try Detail.BlocksGainCompensator(bl_width: 4, bl_height: 3).getBlockSize()
+    let extra = try Detail.BlocksGainCompensator(blWidth: 4, blHeight: 3).getBlockSize()
     let size = try multi.getBlockSize()
     let feeds = try Detail.GainCompensator().getNrFeeds()
     try expectNumbers([extra.width, extra.height, size.width, size.height, feeds].map(Double.init), "stitching/blockSizes")
-    #expect(throws: CVError.self) { try scalar.setMatGains(masks) }
+    #expect(throws: OpenCVError.self) { try scalar.setMatGains(masks) }
   }
 
   @Test func stitchingChoices() throws {

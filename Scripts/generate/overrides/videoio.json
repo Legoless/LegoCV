@@ -1,5 +1,6 @@
 {
   "constants": {
+    "cv.ImageSequenceProperty.CAP_PROP_IMAGES_BASE": "base",
     "cv.VideoCaptureAPIs.CAP_AVFOUNDATION": "avFoundation",
     "cv.VideoWriterProperties.VIDEOWRITER_PROP_FRAMEBYTES": "frameBytes",
     "cv.VideoWriterProperties.VIDEOWRITER_PROP_NSTRIPES": "numberOfStripes",
@@ -25,7 +26,8 @@
     "cv.GPhoto2Property": ["CAP_PROP_GPHOTO2_", "CAP_PROP_"]
   },
   "arguments": {
-    "cv.VideoCapture.VideoCapture": {"apiPreference": "VideoCaptureAPIs"},
+    "cv.VideoCapture.VideoCapture": {"index": "int", "apiPreference": "VideoCaptureAPIs"},
+    "cv.VideoDeviceInfo": {"cam_idx": "int"},
     "cv.VideoCapture.open": {"apiPreference": "VideoCaptureAPIs"},
     "cv.VideoWriter.VideoWriter": {"apiPreference": "VideoCaptureAPIs"},
     "cv.VideoWriter.open": {"apiPreference": "VideoCaptureAPIs"}
@@ -64,6 +66,8 @@
     "cv.VideoWriter.write(Mat image)": {"image": "borrow"}
   },
   "exclude": {
+    "cv.ImageSequenceProperty.CAP_PROP_IMAGES_LAST": "exclusive end of the image sequence property range",
+    "cv.DC1394Mode.CAP_PROP_DC1394_MAX": "upper bound on the DC1394 modes",
     "cv.IStreamReader": "a user callback with a writable char buffer. This needs a Swift callback adapter",
     "cv.VideoCapture.VideoCapture(source, apiPreference, params)": "requires the IStreamReader callback adapter",
     "cv.VideoCapture.open(source, apiPreference, params)": "requires the IStreamReader callback adapter",

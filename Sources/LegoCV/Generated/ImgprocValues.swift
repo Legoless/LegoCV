@@ -14,14 +14,16 @@ public struct Filter2DParams: Sendable, Hashable {
   public var anchorX: Int
   public var anchorY: Int
   public var borderType: BorderTypes
+  public var borderValue: Scalar
   public var ddepth: Mat.Depth?
   public var scale: Double
   public var shift: Double
 
-  public init(anchorX: Int = -1, anchorY: Int = -1, borderType: BorderTypes = .default, ddepth: Mat.Depth? = nil, scale: Double = 1.0, shift: Double = 0.0) {
+  public init(anchorX: Int = -1, anchorY: Int = -1, borderType: BorderTypes = .default, borderValue: Scalar = Scalar(), ddepth: Mat.Depth? = nil, scale: Double = 1.0, shift: Double = 0.0) {
     self.anchorX = anchorX
     self.anchorY = anchorY
     self.borderType = borderType
+    self.borderValue = borderValue
     self.ddepth = ddepth
     self.scale = scale
     self.shift = shift
@@ -29,14 +31,15 @@ public struct Filter2DParams: Sendable, Hashable {
 }
 
 extension Filter2DParams: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_imgproc_Filter2DParams { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_imgproc_Filter2DParams { try c }
 
   var c: lcv_imgproc_Filter2DParams {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_imgproc_Filter2DParams()
       value.anchorX = try anchorX.c
       value.anchorY = try anchorY.c
       value.borderType = try borderType.c
+      value.borderValue = try borderValue.c
       value.ddepth = ddepth.c
       value.scale = scale
       value.shift = shift
@@ -50,6 +53,7 @@ extension Filter2DParams: Bridged {
     self.anchorX = Int(value.anchorX)
     self.anchorY = Int(value.anchorY)
     self.borderType = BorderTypes(rawValue: Int(value.borderType))
+    self.borderValue = Scalar.lift(value.borderValue)
     self.ddepth = Mat.Depth?.lift(value.ddepth)
     self.scale = value.scale
     self.shift = value.shift

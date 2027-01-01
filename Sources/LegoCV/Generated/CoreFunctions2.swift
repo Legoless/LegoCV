@@ -35,7 +35,7 @@ extension CV {
     _ src2: Mat,
     mask: Mat? = nil,
     dtype: Mat.Depth? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.subtract(src1, src2, mask: mask, dtype: dtype, into: &_out_dst)
     return _out_dst
@@ -43,6 +43,7 @@ extension CV {
 
   /// Calculates the per-element difference between two arrays or array and a scalar.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::subtract`
   public static func subtract(
     _ src1: Scalar,
@@ -50,12 +51,12 @@ extension CV {
     mask: Mat? = nil,
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_src1 = try src1.c
     let _arg_dtype = dtype.c
-    try src2.withHandle { _arg_src2 throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src2.withHandle { _arg_src2 throws(OpenCVError) in
+      try mask.withHandle { _arg_mask throws(OpenCVError) in
+        try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_subtract_3(_arg_src1, _arg_src2, _arg_dst, _arg_mask, _arg_dtype))
         }
       }
@@ -100,7 +101,7 @@ extension CV {
     _ src2: Mat,
     scale: Double = 1,
     dtype: Mat.Depth? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.multiply(src1, src2, scale: scale, dtype: dtype, into: &_out_dst)
     return _out_dst
@@ -115,11 +116,11 @@ extension CV {
     scale: Double = 1,
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_dtype = dtype.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try src2.withHandle { _arg_src2 throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_multiply(_arg_src1, _arg_src2, _arg_dst, scale, _arg_dtype))
         }
       }
@@ -135,7 +136,7 @@ extension CV {
     _ src2: Scalar,
     scale: Double = 1,
     dtype: Mat.Depth? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.multiply(src1, src2, scale: scale, dtype: dtype, into: &_out_dst)
     return _out_dst
@@ -150,11 +151,11 @@ extension CV {
     scale: Double = 1,
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_src2 = try src2.c
     let _arg_dtype = dtype.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_multiply_2(_arg_src1, _arg_src2, _arg_dst, scale, _arg_dtype))
       }
     }
@@ -169,7 +170,7 @@ extension CV {
     _ src2: Mat,
     scale: Double = 1,
     dtype: Mat.Depth? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.multiply(src1, src2, scale: scale, dtype: dtype, into: &_out_dst)
     return _out_dst
@@ -184,11 +185,11 @@ extension CV {
     scale: Double = 1,
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_src1 = try src1.c
     let _arg_dtype = dtype.c
-    try src2.withHandle { _arg_src2 throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src2.withHandle { _arg_src2 throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_multiply_3(_arg_src1, _arg_src2, _arg_dst, scale, _arg_dtype))
       }
     }
@@ -238,7 +239,7 @@ extension CV {
     _ src2: Mat,
     scale: Double = 1,
     dtype: Mat.Depth? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.divide(src1, src2, scale: scale, dtype: dtype, into: &_out_dst)
     return _out_dst
@@ -253,11 +254,11 @@ extension CV {
     scale: Double = 1,
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_dtype = dtype.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try src2.withHandle { _arg_src2 throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_divide(_arg_src1, _arg_src2, _arg_dst, scale, _arg_dtype))
         }
       }
@@ -273,7 +274,7 @@ extension CV {
     _ src2: Scalar,
     scale: Double = 1,
     dtype: Mat.Depth? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.divide(src1, src2, scale: scale, dtype: dtype, into: &_out_dst)
     return _out_dst
@@ -288,11 +289,11 @@ extension CV {
     scale: Double = 1,
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_src2 = try src2.c
     let _arg_dtype = dtype.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_divide_2(_arg_src1, _arg_src2, _arg_dst, scale, _arg_dtype))
       }
     }
@@ -307,7 +308,7 @@ extension CV {
     _ src2: Mat,
     scale: Double = 1,
     dtype: Mat.Depth? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.divide(src1, src2, scale: scale, dtype: dtype, into: &_out_dst)
     return _out_dst
@@ -322,11 +323,11 @@ extension CV {
     scale: Double = 1,
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_src1 = try src1.c
     let _arg_dtype = dtype.c
-    try src2.withHandle { _arg_src2 throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src2.withHandle { _arg_src2 throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_divide_3(_arg_src1, _arg_src2, _arg_dst, scale, _arg_dtype))
       }
     }
@@ -335,7 +336,7 @@ extension CV {
 
 extension CV {
   /// C++: `cv::divide`
-  public static func divide(_ scale: Double, src2: Mat, dtype: Mat.Depth? = nil) throws(CVError) -> Mat {
+  public static func divide(_ scale: Double, src2: Mat, dtype: Mat.Depth? = nil) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.divide(scale, src2: src2, dtype: dtype, into: &_out_dst)
     return _out_dst
@@ -348,10 +349,10 @@ extension CV {
     src2: Mat,
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_dtype = dtype.c
-    try src2.withHandle { _arg_src2 throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src2.withHandle { _arg_src2 throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_divide_4(scale, _arg_src2, _arg_dst, _arg_dtype))
       }
     }
@@ -360,7 +361,7 @@ extension CV {
 
 extension CV {
   /// C++: `cv::divide`
-  public static func divide(_ scale: Double, src2: Scalar, dtype: Mat.Depth? = nil) throws(CVError) -> Mat {
+  public static func divide(_ scale: Double, src2: Scalar, dtype: Mat.Depth? = nil) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.divide(scale, src2: src2, dtype: dtype, into: &_out_dst)
     return _out_dst
@@ -373,10 +374,10 @@ extension CV {
     src2: Scalar,
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_src2 = try src2.c
     let _arg_dtype = dtype.c
-    try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
       try unsafe check(lcv_core_divide_5(scale, _arg_src2, _arg_dst, _arg_dtype))
     }
   }
@@ -408,7 +409,7 @@ extension CV {
   ///   - alpha: scale factor for the first array.
   ///   - src2: second input array of the same size and type as src1.
   /// - Returns: output array of the same size and type as src1.
-  public static func scaleAdd(_ src1: Mat, alpha: Double, src2: Mat) throws(CVError) -> Mat {
+  public static func scaleAdd(_ src1: Mat, alpha: Double, src2: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.scaleAdd(src1, alpha: alpha, src2: src2, into: &_out_dst)
     return _out_dst
@@ -417,10 +418,10 @@ extension CV {
   /// Calculates the sum of a scaled array and another array.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::scaleAdd`
-  public static func scaleAdd(_ src1: Mat, alpha: Double, src2: Mat, into dst: inout Mat) throws(CVError) {
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try src2.withHandle { _arg_src2 throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func scaleAdd(_ src1: Mat, alpha: Double, src2: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_scaleAdd(_arg_src1, alpha, _arg_src2, _arg_dst))
         }
       }
@@ -465,7 +466,7 @@ extension CV {
     beta: Double,
     gamma: Double,
     dtype: Mat.Depth? = nil
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.addWeighted(src1, alpha: alpha, src2: src2, beta: beta, gamma: gamma, dtype: dtype, into: &_out_dst)
     return _out_dst
@@ -482,11 +483,11 @@ extension CV {
     gamma: Double,
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_dtype = dtype.c
-    try src1.withHandle { _arg_src1 throws(CVError) in
-      try src2.withHandle { _arg_src2 throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+    try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_addWeighted(_arg_src1, alpha, _arg_src2, beta, gamma, _arg_dst, _arg_dtype))
         }
       }
@@ -527,7 +528,7 @@ extension CV {
   ///   - alpha: optional scale factor.
   ///   - beta: optional delta added to the scaled values.
   /// - Returns: output array.
-  public static func convertScaleAbs(_ src: Mat, alpha: Double = 1, beta: Double = 0) throws(CVError) -> Mat {
+  public static func convertScaleAbs(_ src: Mat, alpha: Double = 1, beta: Double = 0) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.convertScaleAbs(src, alpha: alpha, beta: beta, into: &_out_dst)
     return _out_dst
@@ -541,9 +542,9 @@ extension CV {
     alpha: Double = 1,
     beta: Double = 0,
     into dst: inout Mat
-  ) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withOutputHandle { _arg_dst throws(CVError) in
+  ) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_core_convertScaleAbs(_arg_src, _arg_dst, alpha, beta))
       }
     }
@@ -572,7 +573,7 @@ extension CV {
   ///   - src: input array of 8-bit or 16-bit integer elements.
   ///   - lut: look-up table of 256 elements (if src has depth CV_8U or CV_8S) or 65536 elements(if src has depth CV_16U or CV_16S); in case of multi-channel input array, the table should either have a single channel (in this case the same table is used for all channels) or the same number of channels as in the input array.
   /// - Returns: output array of the same size and number of channels as src, and the same depth as lut.
-  public static func LUT(_ src: Mat, lut: Mat) throws(CVError) -> Mat {
+  public static func LUT(_ src: Mat, lut: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.LUT(src, lut: lut, into: &_out_dst)
     return _out_dst
@@ -581,10 +582,10 @@ extension CV {
   /// Performs a look-up table transform of an array.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::LUT`
-  public static func LUT(_ src: Mat, lut: Mat, into dst: inout Mat) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try lut.withHandle { _arg_lut throws(CVError) in
-        try dst.withOutputHandle { _arg_dst throws(CVError) in
+  public static func LUT(_ src: Mat, lut: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try lut.withHandle { _arg_lut throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_core_LUT(_arg_src, _arg_lut, _arg_dst))
         }
       }
@@ -604,9 +605,9 @@ extension CV {
   ///
   /// - Parameters:
   ///   - src: input array that must have from 1 to 4 channels.
-  public static func sum(_ src: Mat) throws(CVError) -> Scalar {
+  public static func sum(_ src: Mat) throws(OpenCVError) -> Scalar {
     var _result = lcv_core_Scalar()
-    return try src.withHandle { _arg_src throws(CVError) in
+    return try src.withHandle { _arg_src throws(OpenCVError) in
       try unsafe check(lcv_core_sum(_arg_src, &_result))
       return Scalar.lift(_result)
     }
@@ -636,9 +637,9 @@ extension CV {
   ///
   /// - Parameters:
   ///   - src: single-channel array.
-  public static func hasNonZero(_ src: Mat) throws(CVError) -> Bool {
+  public static func hasNonZero(_ src: Mat) throws(OpenCVError) -> Bool {
     var _result = Bool()
-    return try src.withHandle { _arg_src throws(CVError) in
+    return try src.withHandle { _arg_src throws(OpenCVError) in
       try unsafe check(lcv_core_hasNonZero(_arg_src, &_result))
       return _result
     }
@@ -671,9 +672,9 @@ extension CV {
   ///
   /// - Parameters:
   ///   - src: single-channel array.
-  public static func countNonZero(_ src: Mat) throws(CVError) -> Int {
+  public static func countNonZero(_ src: Mat) throws(OpenCVError) -> Int {
     var _result = Int32()
-    return try src.withHandle { _arg_src throws(CVError) in
+    return try src.withHandle { _arg_src throws(OpenCVError) in
       try unsafe check(lcv_core_countNonZero(_arg_src, &_result))
       return Int(_result)
     }
@@ -723,9 +724,9 @@ extension CV {
   /// - Parameters:
   ///   - src: single-channel array
   /// - Returns: the output array, type of cv::Mat or std::vector<Point>, corresponding to non-zero indices in the input
-  public static func findNonZero(_ src: Mat) throws(CVError) -> [Point] {
+  public static func findNonZero(_ src: Mat) throws(OpenCVError) -> [Point] {
     var _arg_idx = unsafe lcv_array()
-    return try src.withHandle { _arg_src throws(CVError) in
+    return try src.withHandle { _arg_src throws(OpenCVError) in
       try unsafe check(lcv_core_findNonZero(_arg_src, &_arg_idx))
       return try unsafe [Point].lift(_arg_idx)
     }
@@ -750,10 +751,10 @@ extension CV {
   /// - Parameters:
   ///   - src: input array that should have from 1 to 4 channels so that the result can be stored in Scalar_ .
   ///   - mask: optional operation mask ot type CV_8U, CV_8S or CV_Bool.
-  public static func mean(_ src: Mat, mask: Mat? = nil) throws(CVError) -> Scalar {
+  public static func mean(_ src: Mat, mask: Mat? = nil) throws(OpenCVError) -> Scalar {
     var _result = lcv_core_Scalar()
-    return try src.withHandle { _arg_src throws(CVError) in
-      return try mask.withHandle { _arg_mask throws(CVError) in
+    return try src.withHandle { _arg_src throws(OpenCVError) in
+      return try mask.withHandle { _arg_mask throws(OpenCVError) in
         try unsafe check(lcv_core_mean(_arg_src, _arg_mask, &_result))
         return Scalar.lift(_result)
       }
@@ -788,11 +789,14 @@ extension CV {
   ///   - src: input array that should have from 1 to 4 channels so that the results can be stored in Scalar_ 's.
   ///   - mask: optional operation mask of type CV_8U, CV_8S or CV_Bool.
   /// - Returns: `mean`: output parameter: calculated mean value. `stddev`: output parameter: calculated standard deviation.
-  public static func meanStdDev(_ src: Mat, mask: Mat? = nil) throws(CVError) -> (mean: [Double], stddev: [Double]) {
+  public static func meanStdDev(
+    _ src: Mat,
+    mask: Mat? = nil
+  ) throws(OpenCVError) -> (mean: [Double], stddev: [Double]) {
     var _arg_mean = unsafe lcv_array()
     var _arg_stddev = unsafe lcv_array()
-    return try src.withHandle { _arg_src throws(CVError) in
-      return try mask.withHandle { _arg_mask throws(CVError) in
+    return try src.withHandle { _arg_src throws(OpenCVError) in
+      return try mask.withHandle { _arg_mask throws(OpenCVError) in
         try unsafe check(lcv_core_meanStdDev(_arg_src, &_arg_mean, &_arg_stddev, _arg_mask))
         return (mean: try unsafe [Double].lift(_arg_mean), stddev: try unsafe [Double].lift(_arg_stddev))
       }
@@ -840,11 +844,11 @@ extension CV {
   ///   - src1: first input array.
   ///   - normType: type of the norm (see `NormTypes`).
   ///   - mask: optional operation mask; it must have the same size as src1 and type CV_8UC1, CV_8SC1 or CV_BoolC1.
-  public static func norm(_ src1: Mat, normType: NormTypes = .l2, mask: Mat? = nil) throws(CVError) -> Double {
+  public static func norm(_ src1: Mat, normType: NormTypes = .l2, mask: Mat? = nil) throws(OpenCVError) -> Double {
     let _arg_normType = try normType.c
     var _result = Double()
-    return try src1.withHandle { _arg_src1 throws(CVError) in
-      return try mask.withHandle { _arg_mask throws(CVError) in
+    return try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      return try mask.withHandle { _arg_mask throws(OpenCVError) in
         try unsafe check(lcv_core_norm(_arg_src1, _arg_normType, _arg_mask, &_result))
         return _result
       }
@@ -871,12 +875,12 @@ extension CV {
     _ src2: Mat,
     normType: NormTypes = .l2,
     mask: Mat? = nil
-  ) throws(CVError) -> Double {
+  ) throws(OpenCVError) -> Double {
     let _arg_normType = try normType.c
     var _result = Double()
-    return try src1.withHandle { _arg_src1 throws(CVError) in
-      return try src2.withHandle { _arg_src2 throws(CVError) in
-        return try mask.withHandle { _arg_mask throws(CVError) in
+    return try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      return try src2.withHandle { _arg_src2 throws(OpenCVError) in
+        return try mask.withHandle { _arg_mask throws(OpenCVError) in
           try unsafe check(lcv_core_norm_2(_arg_src1, _arg_src2, _arg_normType, _arg_mask, &_result))
           return _result
         }
@@ -906,10 +910,10 @@ extension CV {
   ///   - src1: first input array.
   ///   - src2: second input array of the same size as src1.
   ///   - R: the maximum pixel value (255 by default)
-  public static func PSNR(_ src1: Mat, _ src2: Mat, R: Double = 255.0) throws(CVError) -> Double {
+  public static func PSNR(_ src1: Mat, _ src2: Mat, R: Double = 255.0) throws(OpenCVError) -> Double {
     var _result = Double()
-    return try src1.withHandle { _arg_src1 throws(CVError) in
-      return try src2.withHandle { _arg_src2 throws(CVError) in
+    return try src1.withHandle { _arg_src1 throws(OpenCVError) in
+      return try src2.withHandle { _arg_src2 throws(OpenCVError) in
         try unsafe check(lcv_core_PSNR(_arg_src1, _arg_src2, R, &_result))
         return _result
       }

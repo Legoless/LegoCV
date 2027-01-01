@@ -45,10 +45,10 @@ public struct Vec4d: Sendable, Hashable {
 }
 
 extension Vec4d: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Vec4d { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Vec4d { try c }
 
   var c: lcv_core_Vec4d {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Vec4d()
       value.v0 = v0
       value.v1 = v1
@@ -94,10 +94,10 @@ public struct Matx33f: Sendable, Hashable {
 }
 
 extension Matx33f: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Matx33f { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Matx33f { try c }
 
   var c: lcv_core_Matx33f {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Matx33f()
       value.v0 = v0
       value.v1 = v1
@@ -153,10 +153,10 @@ public struct Matx33d: Sendable, Hashable {
 }
 
 extension Matx33d: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Matx33d { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Matx33d { try c }
 
   var c: lcv_core_Matx33d {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Matx33d()
       value.v0 = v0
       value.v1 = v1
@@ -226,10 +226,10 @@ public struct Matx44d: Sendable, Hashable {
 }
 
 extension Matx44d: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Matx44d { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Matx44d { try c }
 
   var c: lcv_core_Matx44d {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Matx44d()
       value.v0 = v0
       value.v1 = v1
@@ -275,11 +275,11 @@ extension Matx44d: Bridged {
 
 extension CV.utils {
   /// C++: `cv::utils::FunctionParams`
-  public struct FunctionParams: Sendable, Hashable {
-    public var lambda: Int
-    public var sigma: Float
+  struct FunctionParams: Sendable, Hashable {
+    var lambda: Int
+    var sigma: Float
 
-    public init(lambda: Int = -1, sigma: Float = 0.0) {
+    init(lambda: Int = -1, sigma: Float = 0.0) {
       self.lambda = lambda
       self.sigma = sigma
     }
@@ -287,10 +287,10 @@ extension CV.utils {
 }
 
 extension CV.utils.FunctionParams: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_utils_FunctionParams { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_utils_FunctionParams { try c }
 
   var c: lcv_core_utils_FunctionParams {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_utils_FunctionParams()
       value.lambda = try lambda.c
       value.sigma = sigma
@@ -308,28 +308,28 @@ extension CV.utils.FunctionParams: Bridged {
 
 extension CV.utils.nested.OriginalClassName {
   /// C++: `cv::utils::nested::OriginalClassName::Params`
-  public struct Params: Sendable, Hashable {
-    public var int_value: Int
-    public var float_value: Float
+  struct Params: Sendable, Hashable {
+    var intValue: Int
+    var floatValue: Float
 
     /// C++: `cv::utils::nested::OriginalClassName::Params::Params`
-    init(int_param: Int = 123, float_param: Float = 3.5) throws(CVError) {
-      let _arg_int_param = try int_param.c
+    init(intParam: Int = 123, floatParam: Float = 3.5) throws(OpenCVError) {
+      let _arg_intParam = try intParam.c
       var _result = lcv_core_utils_nested_OriginalClassName_Params()
-      try unsafe check(lcv_core_utils_nested_OriginalClassName_Params_new(_arg_int_param, float_param, &_result))
+      try unsafe check(lcv_core_utils_nested_OriginalClassName_Params_new(_arg_intParam, floatParam, &_result))
       self = CV.utils.nested.OriginalClassName.Params.lift(_result)
     }
   }
 }
 
 extension CV.utils.nested.OriginalClassName.Params: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_utils_nested_OriginalClassName_Params { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_utils_nested_OriginalClassName_Params { try c }
 
   var c: lcv_core_utils_nested_OriginalClassName_Params {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_utils_nested_OriginalClassName_Params()
-      value.int_value = try int_value.c
-      value.float_value = float_value
+      value.intValue = try intValue.c
+      value.floatValue = floatValue
       return value
     }
   }
@@ -337,8 +337,8 @@ extension CV.utils.nested.OriginalClassName.Params: Bridged {
   static func lift(_ value: lcv_core_utils_nested_OriginalClassName_Params) -> Self { Self(lifting: value) }
 
   private init(lifting value: lcv_core_utils_nested_OriginalClassName_Params) {
-    self.int_value = Int(value.int_value)
-    self.float_value = value.float_value
+    self.intValue = Int(value.intValue)
+    self.floatValue = value.floatValue
   }
 }
 
@@ -361,7 +361,7 @@ public struct RotatedRect: Sendable, Hashable {
   public var angle: Float
 
   /// C++: `cv::RotatedRect::RotatedRect`
-  public init() throws(CVError) {
+  public init() throws(OpenCVError) {
     var _result = lcv_core_RotatedRect()
     try unsafe check(lcv_core_RotatedRect_new(&_result))
     self = RotatedRect.lift(_result)
@@ -375,7 +375,7 @@ public struct RotatedRect: Sendable, Hashable {
   ///   - center: The rectangle mass center.
   ///   - size: Width and height of the rectangle.
   ///   - angle: The rotation angle in a clockwise direction. When the angle is 0, 90, 180, 270 etc., the rectangle becomes an up-right rectangle.
-  public init(center: Point2f, size: Size2f, angle: Float) throws(CVError) {
+  public init(center: Point2f, size: Size2f, angle: Float) throws(OpenCVError) {
     let _arg_center = try center.c
     let _arg_size = try size.c
     var _result = lcv_core_RotatedRect()
@@ -387,7 +387,7 @@ public struct RotatedRect: Sendable, Hashable {
   ///   anticlockwise).
   ///
   /// C++: `cv::RotatedRect::RotatedRect`
-  public init(point1: Point2f, point2: Point2f, point3: Point2f) throws(CVError) {
+  public init(point1: Point2f, point2: Point2f, point3: Point2f) throws(OpenCVError) {
     let _arg_point1 = try point1.c
     let _arg_point2 = try point2.c
     let _arg_point3 = try point3.c
@@ -398,10 +398,10 @@ public struct RotatedRect: Sendable, Hashable {
 }
 
 extension RotatedRect: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_RotatedRect { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_RotatedRect { try c }
 
   var c: lcv_core_RotatedRect {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_RotatedRect()
       value.center = try center.c
       value.size = try size.c
@@ -419,37 +419,93 @@ extension RotatedRect: Bridged {
   }
 }
 
-extension KeyPoint {
-  /// OpenCV's point, using the same coordinates as x and y.
-  public var pt: Point2f {
-    get { Point2f(x: x, y: y) }
-    set { x = newValue.x; y = newValue.y }
+/// Data structure for salient point detectors.
+///
+/// The class instance stores a keypoint, i.e. a point feature found by one of many available keypoint
+/// detectors, such as Harris corner detector, `FAST`, %StarDetector, %SURF, %SIFT etc.
+///
+/// The keypoint is characterized by the 2D position, scale (proportional to the diameter of the
+/// neighborhood that needs to be taken into account), orientation and some other parameters. The
+/// keypoint neighborhood is then analyzed by another algorithm that builds a descriptor (usually
+/// represented as a feature vector). The keypoints representing the same object in different images
+/// can then be matched using %KDTree or another method.
+///
+/// C++: `cv::KeyPoint`
+public struct KeyPoint: Sendable, Hashable {
+  /// coordinates of the keypoints
+  public var pt: Point2f
+  /// diameter of the meaningful keypoint neighborhood
+  public var size: Float
+  /// computed orientation of the keypoint (-1 if not applicable);
+  /// it's in [0,360) degrees and measured relative to
+  /// image coordinate system, ie in clockwise.
+  public var angle: Float
+  /// the response by which the most strong keypoints have been selected. Can be used for the further sorting or subsampling
+  public var response: Float
+  /// octave (pyramid layer) from which the keypoint has been extracted
+  public var octave: Int
+  /// object class (if the keypoints need to be clustered by an object they belong to)
+  public var classId: Int
+
+  /// C++: `cv::KeyPoint::KeyPoint`
+  public init() throws(OpenCVError) {
+    var _result = lcv_core_KeyPoint()
+    try unsafe check(lcv_core_KeyPoint_new(&_result))
+    self = KeyPoint.lift(_result)
   }
-  public var class_id: Int {
-    get { classID }
-    set { classID = newValue }
+
+  /// C++: `cv::KeyPoint::KeyPoint`
+  ///
+  /// - Parameters:
+  ///   - x: x-coordinate of the keypoint
+  ///   - y: y-coordinate of the keypoint
+  ///   - size: keypoint diameter
+  ///   - angle: keypoint orientation
+  ///   - response: keypoint detector response on the keypoint (that is, strength of the keypoint)
+  ///   - octave: pyramid octave in which the keypoint has been detected
+  ///   - classId: object id
+  public init(
+    x: Float,
+    y: Float,
+    size: Float,
+    angle: Float = -1,
+    response: Float = 0,
+    octave: Int = 0,
+    classId: Int = -1
+  ) throws(OpenCVError) {
+    let _arg_octave = try octave.c
+    let _arg_classId = try classId.c
+    var _result = lcv_core_KeyPoint()
+    try unsafe check(lcv_core_KeyPoint_new_2(x, y, size, angle, response, _arg_octave, _arg_classId, &_result))
+    self = KeyPoint.lift(_result)
   }
 }
 
 extension KeyPoint: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_KeyPoint { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_KeyPoint { try c }
 
   var c: lcv_core_KeyPoint {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_KeyPoint()
       value.pt = try pt.c
       value.size = size
       value.angle = angle
       value.response = response
       value.octave = try octave.c
-      value.class_id = try class_id.c
+      value.classId = try classId.c
       return value
     }
   }
 
-  static func lift(_ value: lcv_core_KeyPoint) -> KeyPoint {
-    KeyPoint(lcv_keypoint(x: value.pt.x, y: value.pt.y, size: value.size, angle: value.angle,
-                          response: value.response, octave: value.octave, class_id: value.class_id))
+  static func lift(_ value: lcv_core_KeyPoint) -> Self { Self(lifting: value) }
+
+  private init(lifting value: lcv_core_KeyPoint) {
+    self.pt = Point2f.lift(value.pt)
+    self.size = value.size
+    self.angle = value.angle
+    self.response = value.response
+    self.octave = Int(value.octave)
+    self.classId = Int(value.classId)
   }
 }
 
@@ -469,14 +525,14 @@ public struct DMatch: Sendable, Hashable {
   public var distance: Float
 
   /// C++: `cv::DMatch::DMatch`
-  public init() throws(CVError) {
+  public init() throws(OpenCVError) {
     var _result = lcv_core_DMatch()
     try unsafe check(lcv_core_DMatch_new(&_result))
     self = DMatch.lift(_result)
   }
 
   /// C++: `cv::DMatch::DMatch`
-  public init(queryIdx: Int, trainIdx: Int, distance: Float) throws(CVError) {
+  public init(queryIdx: Int, trainIdx: Int, distance: Float) throws(OpenCVError) {
     let _arg_queryIdx = try queryIdx.c
     let _arg_trainIdx = try trainIdx.c
     var _result = lcv_core_DMatch()
@@ -485,7 +541,7 @@ public struct DMatch: Sendable, Hashable {
   }
 
   /// C++: `cv::DMatch::DMatch`
-  public init(queryIdx: Int, trainIdx: Int, imgIdx: Int, distance: Float) throws(CVError) {
+  public init(queryIdx: Int, trainIdx: Int, imgIdx: Int, distance: Float) throws(OpenCVError) {
     let _arg_queryIdx = try queryIdx.c
     let _arg_trainIdx = try trainIdx.c
     let _arg_imgIdx = try imgIdx.c
@@ -496,10 +552,10 @@ public struct DMatch: Sendable, Hashable {
 }
 
 extension DMatch: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_DMatch { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_DMatch { try c }
 
   var c: lcv_core_DMatch {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_DMatch()
       value.queryIdx = try queryIdx.c
       value.trainIdx = try trainIdx.c
@@ -639,10 +695,10 @@ public struct Moments: Sendable, Hashable {
 }
 
 extension Moments: Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_Moments { try c }
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_Moments { try c }
 
   var c: lcv_core_Moments {
-    get throws(CVError) {
+    get throws(OpenCVError) {
       var value = lcv_core_Moments()
       value.m00 = m00
       value.m10 = m10
@@ -727,7 +783,7 @@ public struct ReduceParams: Sendable, Hashable {
     axes: [Int] = [],
     keepdims: Bool = true,
     dtype: Mat.Depth? = nil
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_rtype = try rtype.c
@@ -740,7 +796,7 @@ public struct ReduceParams: Sendable, Hashable {
 }
 
 extension ReduceParams: @unsafe Bridged {
-  func lower(_ arena: inout Arena) throws(CVError) -> lcv_core_ReduceParams {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_core_ReduceParams {
     var value = unsafe lcv_core_ReduceParams()
     unsafe value.rtype = try rtype.c
     unsafe value.axes = try unsafe arena.lower(axes)
@@ -749,9 +805,9 @@ extension ReduceParams: @unsafe Bridged {
     return unsafe value
   }
 
-  static func lift(_ value: lcv_core_ReduceParams) throws(CVError) -> Self { try unsafe Self(lifting: value) }
+  static func lift(_ value: lcv_core_ReduceParams) throws(OpenCVError) -> Self { try unsafe Self(lifting: value) }
 
-  private init(lifting value: lcv_core_ReduceParams) throws(CVError) {
+  private init(lifting value: lcv_core_ReduceParams) throws(OpenCVError) {
     self.rtype = unsafe ReduceTypes(rawValue: Int(value.rtype))
     self.axes = try unsafe [Int].lift(value.axes)
     self.keepdims = unsafe value.keepdims

@@ -56,10 +56,10 @@ extension CV {
   ///   - imageSize: Images resolution array for each camera.
   ///   - detectionMask: Pattern detection mask. Each value defines if i-camera observes the calibration pattern in j-th frame. Expected size: NUM_CAMERAS x NUM_FRAMES. Expected type: CV_8U.
   ///   - models: indicates camera models for each camera: cv::CALIB_MODEL_PINHOLE or cv::CALIB_MODEL_PINHOLE. Current implementation does not support mix of different camera models. Expected type: CV_8U.
-  ///   - Ks: Estimated floating-point camera intrinsic matrix. Output size: NUM_CAMERAS x 3 x 3.
+  ///   - ks: Estimated floating-point camera intrinsic matrix. Output size: NUM_CAMERAS x 3 x 3.
   ///   - distortions: Distortion coefficients. Output size: NUM_CAMERAS x NUM_PARAMS.
-  ///   - Rs: Rotation vectors relative to camera 0, where Rs[0] = 0. Output size: NUM_CAMERAS x 3 x 3.
-  ///   - Ts: Estimated translation vectors relative to camera 0, where Ts[0] = 0. Output size: NUM_CAMERAS x 3 x 1.
+  ///   - rs: Rotation vectors relative to camera 0, where Rs[0] = 0. Output size: NUM_CAMERAS x 3 x 3.
+  ///   - ts: Estimated translation vectors relative to camera 0, where Ts[0] = 0. Output size: NUM_CAMERAS x 3 x 1.
   ///   - flagsForIntrinsics: Flags used for each camera intrinsics calibration. Use per-camera call and the `useIntrinsicsGuess` flag to get custom intrinsics calibration for each camera.
   ///   - flags: Common multiview calibration flags. cv::CALIB_USE_INTRINSIC_GUESS and cv::CALIB_USE_EXTRINSIC_GUESS are supported. See `CALIB_USE_INTRINSIC_GUESS` and other `CALIB_` constants. Expected shape: NUM_CAMERAS x 1. Supported data type: CV_32S.
   ///   - criteria: Termination criteria for the iterative optimization algorithm.
@@ -70,17 +70,17 @@ extension CV {
     imageSize: [Size],
     detectionMask: Mat,
     models: Mat,
-    Ks: inout [Mat],
+    ks: inout [Mat],
     distortions: inout [Mat],
-    Rs: inout [Mat],
-    Ts: inout [Mat],
+    rs: inout [Mat],
+    ts: inout [Mat],
     flagsForIntrinsics: Mat? = nil,
     flags: CalibrationFlags = [],
     criteria: TermCriteria? = nil
-  ) throws(CVError) -> (result: Double, initializationPairs: Mat, rvecs0: [Mat], tvecs0: [Mat], perFrameErrors: Mat) {
+  ) throws(OpenCVError) -> (result: Double, initializationPairs: Mat, rvecs0: [Mat], tvecs0: [Mat], perFrameErrors: Mat) {
     var _out_initializationPairs = Mat()
     var _out_perFrameErrors = Mat()
-    let _other = try Self.calibrateMultiviewExtended(objPoints, imagePoints: imagePoints, imageSize: imageSize, detectionMask: detectionMask, models: models, Ks: &Ks, distortions: &distortions, Rs: &Rs, Ts: &Ts, flagsForIntrinsics: flagsForIntrinsics, flags: flags, criteria: criteria, into: &_out_initializationPairs, perFrameErrors: &_out_perFrameErrors)
+    let _other = try Self.calibrateMultiviewExtended(objPoints, imagePoints: imagePoints, imageSize: imageSize, detectionMask: detectionMask, models: models, ks: &ks, distortions: &distortions, rs: &rs, ts: &ts, flagsForIntrinsics: flagsForIntrinsics, flags: flags, criteria: criteria, into: &_out_initializationPairs, perFrameErrors: &_out_perFrameErrors)
     return (result: _other.result, initializationPairs: _out_initializationPairs, rvecs0: _other.rvecs0, tvecs0: _other.tvecs0, perFrameErrors: _out_perFrameErrors)
   }
 
@@ -93,41 +93,41 @@ extension CV {
     imageSize: [Size],
     detectionMask: Mat,
     models: Mat,
-    Ks: inout [Mat],
+    ks: inout [Mat],
     distortions: inout [Mat],
-    Rs: inout [Mat],
-    Ts: inout [Mat],
+    rs: inout [Mat],
+    ts: inout [Mat],
     flagsForIntrinsics: Mat? = nil,
     flags: CalibrationFlags = [],
     criteria: TermCriteria? = nil,
     into initializationPairs: inout Mat,
     perFrameErrors: inout Mat
-  ) throws(CVError) -> (result: Double, rvecs0: [Mat], tvecs0: [Mat]) {
+  ) throws(OpenCVError) -> (result: Double, rvecs0: [Mat], tvecs0: [Mat]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_imagePoints = try unsafe _arena.lower(imagePoints)
     let _arg_imageSize = try unsafe _arena.lower(imageSize)
-    var _arg_Ks = try unsafe _arena.lower(Ks)
+    var _arg_ks = try unsafe _arena.lower(ks)
     var _arg_distortions = try unsafe _arena.lower(distortions)
-    var _arg_Rs = try unsafe _arena.lower(Rs)
-    var _arg_Ts = try unsafe _arena.lower(Ts)
+    var _arg_rs = try unsafe _arena.lower(rs)
+    var _arg_ts = try unsafe _arena.lower(ts)
     var _arg_rvecs0 = unsafe lcv_array()
     var _arg_tvecs0 = unsafe lcv_array()
     let _arg_flags = try flags.c
     let _arg_criteria = try unsafe _arena.lower(optional: criteria)
     var _result = Double()
-    return try objPoints.withHandles { _arg_objPoints_items, _arg_objPoints_count throws(CVError) in
+    return try objPoints.withHandles { _arg_objPoints_items, _arg_objPoints_count throws(OpenCVError) in
       let _arg_objPoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_objPoints_items), count: _arg_objPoints_count)
-      return try detectionMask.withHandle { _arg_detectionMask throws(CVError) in
-        return try models.withHandle { _arg_models throws(CVError) in
-          return try flagsForIntrinsics.withHandle { _arg_flagsForIntrinsics throws(CVError) in
-            return try initializationPairs.withOutputHandle { _arg_initializationPairs throws(CVError) in
-              return try perFrameErrors.withOutputHandle { _arg_perFrameErrors throws(CVError) in
-                try unsafe check(lcv_calib_calibrateMultiview(_arg_objPoints, _arg_imagePoints, _arg_imageSize, _arg_detectionMask, _arg_models, &_arg_Ks, &_arg_distortions, &_arg_Rs, &_arg_Ts, _arg_initializationPairs, &_arg_rvecs0, &_arg_tvecs0, _arg_perFrameErrors, _arg_flagsForIntrinsics, _arg_flags, _arg_criteria, &_result))
-                Ks = try unsafe Mat.liftArray(_arg_Ks)
+      return try detectionMask.withHandle { _arg_detectionMask throws(OpenCVError) in
+        return try models.withHandle { _arg_models throws(OpenCVError) in
+          return try flagsForIntrinsics.withHandle { _arg_flagsForIntrinsics throws(OpenCVError) in
+            return try initializationPairs.withOutputHandle { _arg_initializationPairs throws(OpenCVError) in
+              return try perFrameErrors.withOutputHandle { _arg_perFrameErrors throws(OpenCVError) in
+                try unsafe check(lcv_calib_calibrateMultiview(_arg_objPoints, _arg_imagePoints, _arg_imageSize, _arg_detectionMask, _arg_models, &_arg_ks, &_arg_distortions, &_arg_rs, &_arg_ts, _arg_initializationPairs, &_arg_rvecs0, &_arg_tvecs0, _arg_perFrameErrors, _arg_flagsForIntrinsics, _arg_flags, _arg_criteria, &_result))
+                ks = try unsafe Mat.liftArray(_arg_ks)
                 distortions = try unsafe Mat.liftArray(_arg_distortions)
-                Rs = try unsafe Mat.liftArray(_arg_Rs)
-                Ts = try unsafe Mat.liftArray(_arg_Ts)
+                rs = try unsafe Mat.liftArray(_arg_rs)
+                ts = try unsafe Mat.liftArray(_arg_ts)
                 return (result: _result, rvecs0: try unsafe Mat.liftArray(_arg_rvecs0), tvecs0: try unsafe Mat.liftArray(_arg_tvecs0))
               }
             }
@@ -146,35 +146,35 @@ extension CV {
     imageSize: [Size],
     detectionMask: Mat,
     models: Mat,
-    Ks: inout [Mat],
+    ks: inout [Mat],
     distortions: inout [Mat],
-    Rs: inout [Mat],
-    Ts: inout [Mat],
+    rs: inout [Mat],
+    ts: inout [Mat],
     flagsForIntrinsics: Mat? = nil,
     flags: CalibrationFlags = [],
     criteria: TermCriteria? = nil
-  ) throws(CVError) -> Double {
+  ) throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_imagePoints = try unsafe _arena.lower(imagePoints)
     let _arg_imageSize = try unsafe _arena.lower(imageSize)
-    var _arg_Ks = try unsafe _arena.lower(Ks)
+    var _arg_ks = try unsafe _arena.lower(ks)
     var _arg_distortions = try unsafe _arena.lower(distortions)
-    var _arg_Rs = try unsafe _arena.lower(Rs)
-    var _arg_Ts = try unsafe _arena.lower(Ts)
+    var _arg_rs = try unsafe _arena.lower(rs)
+    var _arg_ts = try unsafe _arena.lower(ts)
     let _arg_flags = try flags.c
     let _arg_criteria = try unsafe _arena.lower(optional: criteria)
     var _result = Double()
-    return try objPoints.withHandles { _arg_objPoints_items, _arg_objPoints_count throws(CVError) in
+    return try objPoints.withHandles { _arg_objPoints_items, _arg_objPoints_count throws(OpenCVError) in
       let _arg_objPoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_objPoints_items), count: _arg_objPoints_count)
-      return try detectionMask.withHandle { _arg_detectionMask throws(CVError) in
-        return try models.withHandle { _arg_models throws(CVError) in
-          return try flagsForIntrinsics.withHandle { _arg_flagsForIntrinsics throws(CVError) in
-            try unsafe check(lcv_calib_calibrateMultiview_2(_arg_objPoints, _arg_imagePoints, _arg_imageSize, _arg_detectionMask, _arg_models, &_arg_Ks, &_arg_distortions, &_arg_Rs, &_arg_Ts, _arg_flagsForIntrinsics, _arg_flags, _arg_criteria, &_result))
-            Ks = try unsafe Mat.liftArray(_arg_Ks)
+      return try detectionMask.withHandle { _arg_detectionMask throws(OpenCVError) in
+        return try models.withHandle { _arg_models throws(OpenCVError) in
+          return try flagsForIntrinsics.withHandle { _arg_flagsForIntrinsics throws(OpenCVError) in
+            try unsafe check(lcv_calib_calibrateMultiview_2(_arg_objPoints, _arg_imagePoints, _arg_imageSize, _arg_detectionMask, _arg_models, &_arg_ks, &_arg_distortions, &_arg_rs, &_arg_ts, _arg_flagsForIntrinsics, _arg_flags, _arg_criteria, &_result))
+            ks = try unsafe Mat.liftArray(_arg_ks)
             distortions = try unsafe Mat.liftArray(_arg_distortions)
-            Rs = try unsafe Mat.liftArray(_arg_Rs)
-            Ts = try unsafe Mat.liftArray(_arg_Ts)
+            rs = try unsafe Mat.liftArray(_arg_rs)
+            ts = try unsafe Mat.liftArray(_arg_ts)
             return _result
           }
         }
@@ -310,49 +310,49 @@ extension CV {
   /// C++: `cv::calibrateHandEye`
   ///
   /// - Parameters:
-  ///   - R_gripper2base: Rotation part extracted from the homogeneous matrix that transforms a point expressed in the gripper frame to the robot base frame (`_{}^{b}\textrm{T}_g`). This is a vector (`vector<Mat>`) that contains the rotation, `(3x3)` rotation matrices or `(3x1)` rotation vectors, for all the transformations from gripper frame to robot base frame.
-  ///   - t_gripper2base: Translation part extracted from the homogeneous matrix that transforms a point expressed in the gripper frame to the robot base frame (`_{}^{b}\textrm{T}_g`). This is a vector (`vector<Mat>`) that contains the `(3x1)` translation vectors for all the transformations from gripper frame to robot base frame.
-  ///   - R_target2cam: Rotation part extracted from the homogeneous matrix that transforms a point expressed in the target frame to the camera frame (`_{}^{c}\textrm{T}_t`). This is a vector (`vector<Mat>`) that contains the rotation, `(3x3)` rotation matrices or `(3x1)` rotation vectors, for all the transformations from calibration target frame to camera frame.
-  ///   - t_target2cam: Rotation part extracted from the homogeneous matrix that transforms a point expressed in the target frame to the camera frame (`_{}^{c}\textrm{T}_t`). This is a vector (`vector<Mat>`) that contains the `(3x1)` translation vectors for all the transformations from calibration target frame to camera frame.
+  ///   - rGripper2base: Rotation part extracted from the homogeneous matrix that transforms a point expressed in the gripper frame to the robot base frame (`_{}^{b}\textrm{T}_g`). This is a vector (`vector<Mat>`) that contains the rotation, `(3x3)` rotation matrices or `(3x1)` rotation vectors, for all the transformations from gripper frame to robot base frame.
+  ///   - tGripper2base: Translation part extracted from the homogeneous matrix that transforms a point expressed in the gripper frame to the robot base frame (`_{}^{b}\textrm{T}_g`). This is a vector (`vector<Mat>`) that contains the `(3x1)` translation vectors for all the transformations from gripper frame to robot base frame.
+  ///   - rTarget2cam: Rotation part extracted from the homogeneous matrix that transforms a point expressed in the target frame to the camera frame (`_{}^{c}\textrm{T}_t`). This is a vector (`vector<Mat>`) that contains the rotation, `(3x3)` rotation matrices or `(3x1)` rotation vectors, for all the transformations from calibration target frame to camera frame.
+  ///   - tTarget2cam: Rotation part extracted from the homogeneous matrix that transforms a point expressed in the target frame to the camera frame (`_{}^{c}\textrm{T}_t`). This is a vector (`vector<Mat>`) that contains the `(3x1)` translation vectors for all the transformations from calibration target frame to camera frame.
   ///   - method: One of the implemented Hand-Eye calibration method, see cv::HandEyeCalibrationMethod
-  /// - Returns: `R_cam2gripper`: Estimated `(3x3)` rotation part extracted from the homogeneous matrix that transforms a point expressed in the camera frame to the gripper frame (`_{}^{g}\textrm{T}_c`). `t_cam2gripper`: Estimated `(3x1)` translation part extracted from the homogeneous matrix that transforms a point expressed in the camera frame to the gripper frame (`_{}^{g}\textrm{T}_c`).
+  /// - Returns: `rCam2gripper`: Estimated `(3x3)` rotation part extracted from the homogeneous matrix that transforms a point expressed in the camera frame to the gripper frame (`_{}^{g}\textrm{T}_c`). `tCam2gripper`: Estimated `(3x1)` translation part extracted from the homogeneous matrix that transforms a point expressed in the camera frame to the gripper frame (`_{}^{g}\textrm{T}_c`).
   public static func calibrateHandEye(
-    _ R_gripper2base: [Mat],
-    t_gripper2base: [Mat],
-    R_target2cam: [Mat],
-    t_target2cam: [Mat],
+    _ rGripper2base: [Mat],
+    tGripper2base: [Mat],
+    rTarget2cam: [Mat],
+    tTarget2cam: [Mat],
     method: HandEyeCalibrationMethod = .tsai
-  ) throws(CVError) -> (R_cam2gripper: Mat, t_cam2gripper: Mat) {
-    var _out_R_cam2gripper = Mat()
-    var _out_t_cam2gripper = Mat()
-    try Self.calibrateHandEye(R_gripper2base, t_gripper2base: t_gripper2base, R_target2cam: R_target2cam, t_target2cam: t_target2cam, method: method, into: &_out_R_cam2gripper, t_cam2gripper: &_out_t_cam2gripper)
-    return (R_cam2gripper: _out_R_cam2gripper, t_cam2gripper: _out_t_cam2gripper)
+  ) throws(OpenCVError) -> (rCam2gripper: Mat, tCam2gripper: Mat) {
+    var _out_rCam2gripper = Mat()
+    var _out_tCam2gripper = Mat()
+    try Self.calibrateHandEye(rGripper2base, tGripper2base: tGripper2base, rTarget2cam: rTarget2cam, tTarget2cam: tTarget2cam, method: method, into: &_out_rCam2gripper, tCam2gripper: &_out_tCam2gripper)
+    return (rCam2gripper: _out_rCam2gripper, tCam2gripper: _out_tCam2gripper)
   }
 
   /// Computes Hand-Eye calibration: `_{}^{g}\textrm{T}_c`
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::calibrateHandEye`
   public static func calibrateHandEye(
-    _ R_gripper2base: [Mat],
-    t_gripper2base: [Mat],
-    R_target2cam: [Mat],
-    t_target2cam: [Mat],
+    _ rGripper2base: [Mat],
+    tGripper2base: [Mat],
+    rTarget2cam: [Mat],
+    tTarget2cam: [Mat],
     method: HandEyeCalibrationMethod = .tsai,
-    into R_cam2gripper: inout Mat,
-    t_cam2gripper: inout Mat
-  ) throws(CVError) {
+    into rCam2gripper: inout Mat,
+    tCam2gripper: inout Mat
+  ) throws(OpenCVError) {
     let _arg_method = try method.c
-    try R_gripper2base.withHandles { _arg_R_gripper2base_items, _arg_R_gripper2base_count throws(CVError) in
-      let _arg_R_gripper2base = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_R_gripper2base_items), count: _arg_R_gripper2base_count)
-      try t_gripper2base.withHandles { _arg_t_gripper2base_items, _arg_t_gripper2base_count throws(CVError) in
-        let _arg_t_gripper2base = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_t_gripper2base_items), count: _arg_t_gripper2base_count)
-        try R_target2cam.withHandles { _arg_R_target2cam_items, _arg_R_target2cam_count throws(CVError) in
-          let _arg_R_target2cam = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_R_target2cam_items), count: _arg_R_target2cam_count)
-          try t_target2cam.withHandles { _arg_t_target2cam_items, _arg_t_target2cam_count throws(CVError) in
-            let _arg_t_target2cam = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_t_target2cam_items), count: _arg_t_target2cam_count)
-            try R_cam2gripper.withOutputHandle { _arg_R_cam2gripper throws(CVError) in
-              try t_cam2gripper.withOutputHandle { _arg_t_cam2gripper throws(CVError) in
-                try unsafe check(lcv_calib_calibrateHandEye(_arg_R_gripper2base, _arg_t_gripper2base, _arg_R_target2cam, _arg_t_target2cam, _arg_R_cam2gripper, _arg_t_cam2gripper, _arg_method))
+    try rGripper2base.withHandles { _arg_rGripper2base_items, _arg_rGripper2base_count throws(OpenCVError) in
+      let _arg_rGripper2base = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_rGripper2base_items), count: _arg_rGripper2base_count)
+      try tGripper2base.withHandles { _arg_tGripper2base_items, _arg_tGripper2base_count throws(OpenCVError) in
+        let _arg_tGripper2base = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_tGripper2base_items), count: _arg_tGripper2base_count)
+        try rTarget2cam.withHandles { _arg_rTarget2cam_items, _arg_rTarget2cam_count throws(OpenCVError) in
+          let _arg_rTarget2cam = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_rTarget2cam_items), count: _arg_rTarget2cam_count)
+          try tTarget2cam.withHandles { _arg_tTarget2cam_items, _arg_tTarget2cam_count throws(OpenCVError) in
+            let _arg_tTarget2cam = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_tTarget2cam_items), count: _arg_tTarget2cam_count)
+            try rCam2gripper.withOutputHandle { _arg_rCam2gripper throws(OpenCVError) in
+              try tCam2gripper.withOutputHandle { _arg_tCam2gripper throws(OpenCVError) in
+                try unsafe check(lcv_calib_calibrateHandEye(_arg_rGripper2base, _arg_tGripper2base, _arg_rTarget2cam, _arg_tTarget2cam, _arg_rCam2gripper, _arg_tCam2gripper, _arg_method))
               }
             }
           }
@@ -477,55 +477,55 @@ extension CV {
   /// C++: `cv::calibrateRobotWorldHandEye`
   ///
   /// - Parameters:
-  ///   - R_world2cam: Rotation part extracted from the homogeneous matrix that transforms a point expressed in the world frame to the camera frame (`_{}^{c}\textrm{T}_w`). This is a vector (`vector<Mat>`) that contains the rotation, `(3x3)` rotation matrices or `(3x1)` rotation vectors, for all the transformations from world frame to the camera frame.
-  ///   - t_world2cam: Translation part extracted from the homogeneous matrix that transforms a point expressed in the world frame to the camera frame (`_{}^{c}\textrm{T}_w`). This is a vector (`vector<Mat>`) that contains the `(3x1)` translation vectors for all the transformations from world frame to the camera frame.
-  ///   - R_base2gripper: Rotation part extracted from the homogeneous matrix that transforms a point expressed in the robot base frame to the gripper frame (`_{}^{g}\textrm{T}_b`). This is a vector (`vector<Mat>`) that contains the rotation, `(3x3)` rotation matrices or `(3x1)` rotation vectors, for all the transformations from robot base frame to the gripper frame.
-  ///   - t_base2gripper: Rotation part extracted from the homogeneous matrix that transforms a point expressed in the robot base frame to the gripper frame (`_{}^{g}\textrm{T}_b`). This is a vector (`vector<Mat>`) that contains the `(3x1)` translation vectors for all the transformations from robot base frame to the gripper frame.
+  ///   - rWorld2cam: Rotation part extracted from the homogeneous matrix that transforms a point expressed in the world frame to the camera frame (`_{}^{c}\textrm{T}_w`). This is a vector (`vector<Mat>`) that contains the rotation, `(3x3)` rotation matrices or `(3x1)` rotation vectors, for all the transformations from world frame to the camera frame.
+  ///   - tWorld2cam: Translation part extracted from the homogeneous matrix that transforms a point expressed in the world frame to the camera frame (`_{}^{c}\textrm{T}_w`). This is a vector (`vector<Mat>`) that contains the `(3x1)` translation vectors for all the transformations from world frame to the camera frame.
+  ///   - rBase2gripper: Rotation part extracted from the homogeneous matrix that transforms a point expressed in the robot base frame to the gripper frame (`_{}^{g}\textrm{T}_b`). This is a vector (`vector<Mat>`) that contains the rotation, `(3x3)` rotation matrices or `(3x1)` rotation vectors, for all the transformations from robot base frame to the gripper frame.
+  ///   - tBase2gripper: Rotation part extracted from the homogeneous matrix that transforms a point expressed in the robot base frame to the gripper frame (`_{}^{g}\textrm{T}_b`). This is a vector (`vector<Mat>`) that contains the `(3x1)` translation vectors for all the transformations from robot base frame to the gripper frame.
   ///   - method: One of the implemented Robot-World/Hand-Eye calibration method, see cv::RobotWorldHandEyeCalibrationMethod
-  /// - Returns: `R_base2world`: Estimated `(3x3)` rotation part extracted from the homogeneous matrix that transforms a point expressed in the robot base frame to the world frame (`_{}^{w}\textrm{T}_b`). `t_base2world`: Estimated `(3x1)` translation part extracted from the homogeneous matrix that transforms a point expressed in the robot base frame to the world frame (`_{}^{w}\textrm{T}_b`). `R_gripper2cam`: Estimated `(3x3)` rotation part extracted from the homogeneous matrix that transforms a point expressed in the gripper frame to the camera frame (`_{}^{c}\textrm{T}_g`). `t_gripper2cam`: Estimated `(3x1)` translation part extracted from the homogeneous matrix that transforms a point expressed in the gripper frame to the camera frame (`_{}^{c}\textrm{T}_g`).
+  /// - Returns: `rBase2world`: Estimated `(3x3)` rotation part extracted from the homogeneous matrix that transforms a point expressed in the robot base frame to the world frame (`_{}^{w}\textrm{T}_b`). `tBase2world`: Estimated `(3x1)` translation part extracted from the homogeneous matrix that transforms a point expressed in the robot base frame to the world frame (`_{}^{w}\textrm{T}_b`). `rGripper2cam`: Estimated `(3x3)` rotation part extracted from the homogeneous matrix that transforms a point expressed in the gripper frame to the camera frame (`_{}^{c}\textrm{T}_g`). `tGripper2cam`: Estimated `(3x1)` translation part extracted from the homogeneous matrix that transforms a point expressed in the gripper frame to the camera frame (`_{}^{c}\textrm{T}_g`).
   public static func calibrateRobotWorldHandEye(
-    _ R_world2cam: [Mat],
-    t_world2cam: [Mat],
-    R_base2gripper: [Mat],
-    t_base2gripper: [Mat],
+    _ rWorld2cam: [Mat],
+    tWorld2cam: [Mat],
+    rBase2gripper: [Mat],
+    tBase2gripper: [Mat],
     method: RobotWorldHandEyeCalibrationMethod = .shah
-  ) throws(CVError) -> (R_base2world: Mat, t_base2world: Mat, R_gripper2cam: Mat, t_gripper2cam: Mat) {
-    var _out_R_base2world = Mat()
-    var _out_t_base2world = Mat()
-    var _out_R_gripper2cam = Mat()
-    var _out_t_gripper2cam = Mat()
-    try Self.calibrateRobotWorldHandEye(R_world2cam, t_world2cam: t_world2cam, R_base2gripper: R_base2gripper, t_base2gripper: t_base2gripper, method: method, into: &_out_R_base2world, t_base2world: &_out_t_base2world, R_gripper2cam: &_out_R_gripper2cam, t_gripper2cam: &_out_t_gripper2cam)
-    return (R_base2world: _out_R_base2world, t_base2world: _out_t_base2world, R_gripper2cam: _out_R_gripper2cam, t_gripper2cam: _out_t_gripper2cam)
+  ) throws(OpenCVError) -> (rBase2world: Mat, tBase2world: Mat, rGripper2cam: Mat, tGripper2cam: Mat) {
+    var _out_rBase2world = Mat()
+    var _out_tBase2world = Mat()
+    var _out_rGripper2cam = Mat()
+    var _out_tGripper2cam = Mat()
+    try Self.calibrateRobotWorldHandEye(rWorld2cam, tWorld2cam: tWorld2cam, rBase2gripper: rBase2gripper, tBase2gripper: tBase2gripper, method: method, into: &_out_rBase2world, tBase2world: &_out_tBase2world, rGripper2cam: &_out_rGripper2cam, tGripper2cam: &_out_tGripper2cam)
+    return (rBase2world: _out_rBase2world, tBase2world: _out_tBase2world, rGripper2cam: _out_rGripper2cam, tGripper2cam: _out_tGripper2cam)
   }
 
   /// Computes Robot-World/Hand-Eye calibration: `_{}^{w}\textrm{T}_b` and `_{}^{c}\textrm{T}_g`
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::calibrateRobotWorldHandEye`
   public static func calibrateRobotWorldHandEye(
-    _ R_world2cam: [Mat],
-    t_world2cam: [Mat],
-    R_base2gripper: [Mat],
-    t_base2gripper: [Mat],
+    _ rWorld2cam: [Mat],
+    tWorld2cam: [Mat],
+    rBase2gripper: [Mat],
+    tBase2gripper: [Mat],
     method: RobotWorldHandEyeCalibrationMethod = .shah,
-    into R_base2world: inout Mat,
-    t_base2world: inout Mat,
-    R_gripper2cam: inout Mat,
-    t_gripper2cam: inout Mat
-  ) throws(CVError) {
+    into rBase2world: inout Mat,
+    tBase2world: inout Mat,
+    rGripper2cam: inout Mat,
+    tGripper2cam: inout Mat
+  ) throws(OpenCVError) {
     let _arg_method = try method.c
-    try R_world2cam.withHandles { _arg_R_world2cam_items, _arg_R_world2cam_count throws(CVError) in
-      let _arg_R_world2cam = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_R_world2cam_items), count: _arg_R_world2cam_count)
-      try t_world2cam.withHandles { _arg_t_world2cam_items, _arg_t_world2cam_count throws(CVError) in
-        let _arg_t_world2cam = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_t_world2cam_items), count: _arg_t_world2cam_count)
-        try R_base2gripper.withHandles { _arg_R_base2gripper_items, _arg_R_base2gripper_count throws(CVError) in
-          let _arg_R_base2gripper = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_R_base2gripper_items), count: _arg_R_base2gripper_count)
-          try t_base2gripper.withHandles { _arg_t_base2gripper_items, _arg_t_base2gripper_count throws(CVError) in
-            let _arg_t_base2gripper = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_t_base2gripper_items), count: _arg_t_base2gripper_count)
-            try R_base2world.withOutputHandle { _arg_R_base2world throws(CVError) in
-              try t_base2world.withOutputHandle { _arg_t_base2world throws(CVError) in
-                try R_gripper2cam.withOutputHandle { _arg_R_gripper2cam throws(CVError) in
-                  try t_gripper2cam.withOutputHandle { _arg_t_gripper2cam throws(CVError) in
-                    try unsafe check(lcv_calib_calibrateRobotWorldHandEye(_arg_R_world2cam, _arg_t_world2cam, _arg_R_base2gripper, _arg_t_base2gripper, _arg_R_base2world, _arg_t_base2world, _arg_R_gripper2cam, _arg_t_gripper2cam, _arg_method))
+    try rWorld2cam.withHandles { _arg_rWorld2cam_items, _arg_rWorld2cam_count throws(OpenCVError) in
+      let _arg_rWorld2cam = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_rWorld2cam_items), count: _arg_rWorld2cam_count)
+      try tWorld2cam.withHandles { _arg_tWorld2cam_items, _arg_tWorld2cam_count throws(OpenCVError) in
+        let _arg_tWorld2cam = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_tWorld2cam_items), count: _arg_tWorld2cam_count)
+        try rBase2gripper.withHandles { _arg_rBase2gripper_items, _arg_rBase2gripper_count throws(OpenCVError) in
+          let _arg_rBase2gripper = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_rBase2gripper_items), count: _arg_rBase2gripper_count)
+          try tBase2gripper.withHandles { _arg_tBase2gripper_items, _arg_tBase2gripper_count throws(OpenCVError) in
+            let _arg_tBase2gripper = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_tBase2gripper_items), count: _arg_tBase2gripper_count)
+            try rBase2world.withOutputHandle { _arg_rBase2world throws(OpenCVError) in
+              try tBase2world.withOutputHandle { _arg_tBase2world throws(OpenCVError) in
+                try rGripper2cam.withOutputHandle { _arg_rGripper2cam throws(OpenCVError) in
+                  try tGripper2cam.withOutputHandle { _arg_tGripper2cam throws(OpenCVError) in
+                    try unsafe check(lcv_calib_calibrateRobotWorldHandEye(_arg_rWorld2cam, _arg_tWorld2cam, _arg_rBase2gripper, _arg_tBase2gripper, _arg_rBase2world, _arg_tBase2world, _arg_rGripper2cam, _arg_tGripper2cam, _arg_method))
                   }
                 }
               }
@@ -545,7 +545,7 @@ extension CV.fisheye {
   /// - Parameters:
   ///   - objectPoints: vector of vectors of calibration pattern points in the calibration pattern coordinate space.
   ///   - imagePoints: vector of vectors of the projections of calibration pattern points. imagePoints.size() and objectPoints.size() and imagePoints[i].size() must be equal to objectPoints[i].size() for each i.
-  ///   - image_size: Size of the image used only to initialize the camera intrinsic matrix.
+  ///   - imageSize: Size of the image used only to initialize the camera intrinsic matrix.
   ///   - K: Output 3x3 floating-point camera intrinsic matrix `\cameramatrix{A}` . If `cv::CALIB_USE_INTRINSIC_GUESS` is specified, fx, fy, cx, cy and the skew must be initialized before calling the function.
   ///   - D: Output vector of distortion coefficients `\distcoeffsfisheye`.
   ///   - flags: Different flags that may be zero or a combination of the following values: - `cv::CALIB_USE_INTRINSIC_GUESS` K and D contain valid initial values of fx, fy, cx, cy, skew and k1..k4 that are optimized further. Otherwise, (cx, cy) is initially set to the image center (imageSize is used), and `f_x = f_y = max(width,height)/2`. - `cv::CALIB_RECOMPUTE_EXTRINSIC` Extrinsic will be recomputed after each iteration of intrinsic optimization. - `cv::CALIB_CHECK_COND` The functions will check validity of condition number. - `cv::CALIB_FIX_SKEW` Skew coefficient (alpha) is set to zero and stay zero. - `cv::CALIB_FIX_K1`,..., `cv::CALIB_FIX_K4` Selected distortion coefficients are set to zeros and stay zero. - `cv::CALIB_FIX_PRINCIPAL_POINT` The principal point is not changed during the global optimization. It stays at the center or at a different location specified when `cv::CALIB_USE_INTRINSIC_GUESS` is set too. - `cv::CALIB_FIX_FOCAL_LENGTH` The focal length is not changed during the global optimization. It is the `max(width,height)/2` or the provided `f_x`, `f_y` when `cv::CALIB_USE_INTRINSIC_GUESS` is set too.
@@ -554,27 +554,27 @@ extension CV.fisheye {
   public static func calibrate(
     _ objectPoints: [Mat],
     imagePoints: [Mat],
-    image_size: Size,
+    imageSize: Size,
     K: inout Mat,
     D: inout Mat,
     flags: CV.fisheye.CalibrationFlags = [],
     criteria: TermCriteria? = nil
-  ) throws(CVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
+  ) throws(OpenCVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
     var _arena = Arena()
     defer { _arena.end() }
-    let _arg_image_size = try image_size.c
+    let _arg_imageSize = try imageSize.c
     var _arg_rvecs = unsafe lcv_array()
     var _arg_tvecs = unsafe lcv_array()
     let _arg_flags = try flags.c
     let _arg_criteria = try unsafe _arena.lower(optional: criteria)
     var _result = Double()
-    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(CVError) in
+    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(OpenCVError) in
       let _arg_objectPoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_objectPoints_items), count: _arg_objectPoints_count)
-      return try imagePoints.withHandles { _arg_imagePoints_items, _arg_imagePoints_count throws(CVError) in
+      return try imagePoints.withHandles { _arg_imagePoints_items, _arg_imagePoints_count throws(OpenCVError) in
         let _arg_imagePoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints_items), count: _arg_imagePoints_count)
-        return try K.withMutableHandle { _arg_K throws(CVError) in
-          return try D.withMutableHandle { _arg_D throws(CVError) in
-            try unsafe check(lcv_calib_fisheye_calibrate(_arg_objectPoints, _arg_imagePoints, _arg_image_size, _arg_K, _arg_D, &_arg_rvecs, &_arg_tvecs, _arg_flags, _arg_criteria, &_result))
+        return try K.withMutableHandle { _arg_K throws(OpenCVError) in
+          return try D.withMutableHandle { _arg_D throws(OpenCVError) in
+            try unsafe check(lcv_calib_fisheye_calibrate(_arg_objectPoints, _arg_imagePoints, _arg_imageSize, _arg_K, _arg_D, &_arg_rvecs, &_arg_tvecs, _arg_flags, _arg_criteria, &_result))
             return (result: _result, rvecs: try unsafe Mat.liftArray(_arg_rvecs), tvecs: try unsafe Mat.liftArray(_arg_tvecs))
           }
         }
@@ -611,7 +611,7 @@ extension CV.fisheye {
     imageSize: Size,
     flags: CV.fisheye.CalibrationFlags = .fixIntrinsic,
     criteria: TermCriteria? = nil
-  ) throws(CVError) -> (result: Double, R: Mat, T: Mat, rvecs: [Mat], tvecs: [Mat]) {
+  ) throws(OpenCVError) -> (result: Double, R: Mat, T: Mat, rvecs: [Mat], tvecs: [Mat]) {
     var _out_R = Mat()
     var _out_T = Mat()
     let _other = try Self.stereoCalibrate(objectPoints, imagePoints1: imagePoints1, imagePoints2: imagePoints2, K1: &K1, D1: &D1, K2: &K2, D2: &D2, imageSize: imageSize, flags: flags, criteria: criteria, into: &_out_R, T: &_out_T)
@@ -634,7 +634,7 @@ extension CV.fisheye {
     criteria: TermCriteria? = nil,
     into R: inout Mat,
     T: inout Mat
-  ) throws(CVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
+  ) throws(OpenCVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_imageSize = try imageSize.c
@@ -643,18 +643,18 @@ extension CV.fisheye {
     let _arg_flags = try flags.c
     let _arg_criteria = try unsafe _arena.lower(optional: criteria)
     var _result = Double()
-    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(CVError) in
+    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(OpenCVError) in
       let _arg_objectPoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_objectPoints_items), count: _arg_objectPoints_count)
-      return try imagePoints1.withHandles { _arg_imagePoints1_items, _arg_imagePoints1_count throws(CVError) in
+      return try imagePoints1.withHandles { _arg_imagePoints1_items, _arg_imagePoints1_count throws(OpenCVError) in
         let _arg_imagePoints1 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints1_items), count: _arg_imagePoints1_count)
-        return try imagePoints2.withHandles { _arg_imagePoints2_items, _arg_imagePoints2_count throws(CVError) in
+        return try imagePoints2.withHandles { _arg_imagePoints2_items, _arg_imagePoints2_count throws(OpenCVError) in
           let _arg_imagePoints2 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints2_items), count: _arg_imagePoints2_count)
-          return try K1.withMutableHandle { _arg_K1 throws(CVError) in
-            return try D1.withMutableHandle { _arg_D1 throws(CVError) in
-              return try K2.withMutableHandle { _arg_K2 throws(CVError) in
-                return try D2.withMutableHandle { _arg_D2 throws(CVError) in
-                  return try R.withOutputHandle { _arg_R throws(CVError) in
-                    return try T.withOutputHandle { _arg_T throws(CVError) in
+          return try K1.withMutableHandle { _arg_K1 throws(OpenCVError) in
+            return try D1.withMutableHandle { _arg_D1 throws(OpenCVError) in
+              return try K2.withMutableHandle { _arg_K2 throws(OpenCVError) in
+                return try D2.withMutableHandle { _arg_D2 throws(OpenCVError) in
+                  return try R.withOutputHandle { _arg_R throws(OpenCVError) in
+                    return try T.withOutputHandle { _arg_T throws(OpenCVError) in
                       try unsafe check(lcv_calib_fisheye_stereoCalibrate(_arg_objectPoints, _arg_imagePoints1, _arg_imagePoints2, _arg_K1, _arg_D1, _arg_K2, _arg_D2, _arg_imageSize, _arg_R, _arg_T, &_arg_rvecs, &_arg_tvecs, _arg_flags, _arg_criteria, &_result))
                       return (result: _result, rvecs: try unsafe Mat.liftArray(_arg_rvecs), tvecs: try unsafe Mat.liftArray(_arg_tvecs))
                     }

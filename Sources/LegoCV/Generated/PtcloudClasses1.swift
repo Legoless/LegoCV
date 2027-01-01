@@ -48,26 +48,26 @@ internal import CLegoCV
   ///   - cols: the number of cols of the depth image normals will be computed on
   ///   - depth: the depth of the normals (only CV_32F or CV_64F)
   ///   - K: the calibration matrix to use
-  ///   - window_size: the window size to compute the normals: can only be 1,3,5 or 7
-  ///   - diff_threshold: threshold in depth difference, used in LINEMOD algirithm
+  ///   - windowSize: the window size to compute the normals: can only be 1,3,5 or 7
+  ///   - diffThreshold: threshold in depth difference, used in LINEMOD algirithm
   ///   - method: one of the methods to use: RGBD_NORMALS_METHOD_SRI, RGBD_NORMALS_METHOD_FALS
   public static func create(
     rows: Int = 0,
     cols: Int = 0,
     depth: Int = 0,
     K: Mat? = nil,
-    window_size: Int = 5,
-    diff_threshold: Float = 50.0,
+    windowSize: Int = 5,
+    diffThreshold: Float = 50.0,
     method: RgbdNormals.RgbdNormalsMethod = .fals
-  ) throws(CVError) -> RgbdNormals {
+  ) throws(OpenCVError) -> RgbdNormals {
     let _arg_rows = try rows.c
     let _arg_cols = try cols.c
     let _arg_depth = try depth.c
-    let _arg_window_size = try window_size.c
+    let _arg_windowSize = try windowSize.c
     let _arg_method = try method.c
     var _result = unsafe OpaquePointer?.none
-    return try K.withArgumentHandle("RgbdNormals.create", keeping: .reading) { _arg_K throws(CVError) in
-      try unsafe check(lcv_ptcloud_RgbdNormals_create(_arg_rows, _arg_cols, _arg_depth, _arg_K, _arg_window_size, diff_threshold, _arg_method, &_result))
+    return try K.withArgumentHandle("RgbdNormals.create", keeping: .reading) { _arg_K throws(OpenCVError) in
+      try unsafe check(lcv_ptcloud_RgbdNormals_create(_arg_rows, _arg_cols, _arg_depth, _arg_K, _arg_windowSize, diffThreshold, _arg_method, &_result))
       return unsafe RgbdNormals.lift(_result)
     }
   }
@@ -79,7 +79,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - points: a rows x cols x 3 matrix of CV_32F/CV64F or a rows x cols x 1 CV_U16S
   /// - Returns: a rows x cols x 3 matrix
-  public func apply(_ points: Mat) throws(CVError) -> Mat {
+  public func apply(_ points: Mat) throws(OpenCVError) -> Mat {
     var _out_normals = Mat()
     try self.apply(points, into: &_out_normals)
     return _out_normals
@@ -88,12 +88,12 @@ internal import CLegoCV
   /// Given a set of 3d points in a depth image, compute the normals at each point.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::RgbdNormals::apply`
-  public func apply(_ points: Mat, into normals: inout Mat) throws(CVError) {
+  public func apply(_ points: Mat, into normals: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try points.withArgumentHandle("RgbdNormals.apply", keeping: .no) { _arg_points throws(CVError) in
-      try normals.withOutputHandle { _arg_normals throws(CVError) in
+    try points.withArgumentHandle("RgbdNormals.apply", keeping: .no) { _arg_points throws(OpenCVError) in
+      try normals.withOutputHandle { _arg_normals throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_RgbdNormals_apply(_instance, _arg_points, _arg_normals))
       }
     }
@@ -103,7 +103,7 @@ internal import CLegoCV
   /// If not called by user, called automatically at first calculation
   ///
   /// C++: `cv::RgbdNormals::cache`
-  public func cache() throws(CVError) {
+  public func cache() throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -111,7 +111,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::RgbdNormals::getRows`
-  public func getRows() throws(CVError) -> Int {
+  public func getRows() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -121,7 +121,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::RgbdNormals::setRows`
-  public func setRows(_ val: Int) throws(CVError) {
+  public func setRows(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -130,7 +130,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::RgbdNormals::getCols`
-  public func getCols() throws(CVError) -> Int {
+  public func getCols() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -140,7 +140,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::RgbdNormals::setCols`
-  public func setCols(_ val: Int) throws(CVError) {
+  public func setCols(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -149,7 +149,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::RgbdNormals::getWindowSize`
-  public func getWindowSize() throws(CVError) -> Int {
+  public func getWindowSize() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -159,7 +159,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::RgbdNormals::setWindowSize`
-  public func setWindowSize(_ val: Int) throws(CVError) {
+  public func setWindowSize(_ val: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -168,7 +168,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::RgbdNormals::getDepth`
-  public func getDepth() throws(CVError) -> Int {
+  public func getDepth() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -178,7 +178,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::RgbdNormals::getK`
-  public func getK() throws(CVError) -> Mat {
+  public func getK() throws(OpenCVError) -> Mat {
     var _out_val = Mat()
     try self.getK(into: &_out_val)
     return _out_val
@@ -186,27 +186,27 @@ internal import CLegoCV
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::RgbdNormals::getK`
-  public func getK(into val: inout Mat) throws(CVError) {
+  public func getK(into val: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withOutputHandle { _arg_val throws(CVError) in
+    try val.withOutputHandle { _arg_val throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_RgbdNormals_getK(_instance, _arg_val))
     }
   }
 
   /// C++: `cv::RgbdNormals::setK`
-  public func setK(_ val: Mat) throws(CVError) {
+  public func setK(_ val: Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withArgumentHandle("RgbdNormals.setK", keeping: .reading) { _arg_val throws(CVError) in
+    try val.withArgumentHandle("RgbdNormals.setK", keeping: .reading) { _arg_val throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_RgbdNormals_setK(_instance, _arg_val))
     }
   }
 
   /// C++: `cv::RgbdNormals::getMethod`
-  public func getMethod() throws(CVError) -> RgbdNormals.RgbdNormalsMethod {
+  public func getMethod() throws(OpenCVError) -> RgbdNormals.RgbdNormalsMethod {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -244,14 +244,14 @@ extension CV.detail {
   static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
   /// C++: `cv::Odometry::Odometry`
-  public convenience init() throws(CVError) {
+  public convenience init() throws(OpenCVError) {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_ptcloud_Odometry_new(&_result))
     unsafe self.init(adopting: _result!)
   }
 
   /// C++: `cv::Odometry::Odometry`
-  public convenience init(otype: OdometryType) throws(CVError) {
+  public convenience init(otype: OdometryType) throws(OpenCVError) {
     let _arg_otype = try otype.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_ptcloud_Odometry_new_2(_arg_otype, &_result))
@@ -263,7 +263,7 @@ extension CV.detail {
     otype: OdometryType,
     settings: OdometrySettings,
     algtype: OdometryAlgoType
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_otype = try otype.c
@@ -280,7 +280,7 @@ extension CV.detail {
   ///
   /// - Parameters:
   ///   - frame: odometry prepare this frame as src frame and dst frame simultaneously
-  public func prepareFrame(_ frame: OdometryFrame) throws(CVError) {
+  public func prepareFrame(_ frame: OdometryFrame) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -295,7 +295,7 @@ extension CV.detail {
   /// - Parameters:
   ///   - srcFrame: frame will be prepared as src frame ("original" image)
   ///   - dstFrame: frame will be prepared as dsr frame ("rotated" image)
-  public func prepareFrames(_ srcFrame: OdometryFrame, dstFrame: OdometryFrame) throws(CVError) {
+  public func prepareFrames(_ srcFrame: OdometryFrame, dstFrame: OdometryFrame) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -312,11 +312,14 @@ extension CV.detail {
   /// - Parameters:
   ///   - srcFrame: src frame ("original" image)
   ///   - dstFrame: dst frame ("rotated" image)
-  /// - Returns: `result`: true on success, false if failed to find the transformation. `Rt`: Rigid transformation, which will be calculated, in form: { R_11 R_12 R_13 t_1 R_21 R_22 R_23 t_2 R_31 R_32 R_33 t_3 0 0 0 1 }.
-  public func compute(_ srcFrame: OdometryFrame, dstFrame: OdometryFrame) throws(CVError) -> (result: Bool, Rt: Mat) {
-    var _out_Rt = Mat()
-    let _other = try self.compute(srcFrame, dstFrame: dstFrame, into: &_out_Rt)
-    return (result: _other, Rt: _out_Rt)
+  /// - Returns: `result`: true on success, false if failed to find the transformation. `rt`: Rigid transformation, which will be calculated, in form: { R_11 R_12 R_13 t_1 R_21 R_22 R_23 t_2 R_31 R_32 R_33 t_3 0 0 0 1 }.
+  public func compute(
+    _ srcFrame: OdometryFrame,
+    dstFrame: OdometryFrame
+  ) throws(OpenCVError) -> (result: Bool, rt: Mat) {
+    var _out_rt = Mat()
+    let _other = try self.compute(srcFrame, dstFrame: dstFrame, into: &_out_rt)
+    return (result: _other, rt: _out_rt)
   }
 
   /// Compute Rigid Transformation between two frames so that Rt * src = dst
@@ -326,16 +329,16 @@ extension CV.detail {
   public func compute(
     _ srcFrame: OdometryFrame,
     dstFrame: OdometryFrame,
-    into Rt: inout Mat
-  ) throws(CVError) -> Bool {
+    into rt: inout Mat
+  ) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_srcFrame = unsafe srcFrame.lower(&_arena)
     let _arg_dstFrame = unsafe dstFrame.lower(&_arena)
     var _result = Bool()
-    return try Rt.withOutputHandle { _arg_Rt throws(CVError) in
-      try unsafe check(lcv_ptcloud_Odometry_compute(_instance, _arg_srcFrame, _arg_dstFrame, _arg_Rt, &_result))
+    return try rt.withOutputHandle { _arg_rt throws(OpenCVError) in
+      try unsafe check(lcv_ptcloud_Odometry_compute(_instance, _arg_srcFrame, _arg_dstFrame, _arg_rt, &_result))
       return _result
     }
   }
@@ -347,25 +350,25 @@ extension CV.detail {
   /// - Parameters:
   ///   - srcDepth: source depth ("original" image)
   ///   - dstDepth: destination depth ("rotated" image)
-  /// - Returns: `result`: true on success, false if failed to find the transformation. `Rt`: Rigid transformation, which will be calculated, in form: { R_11 R_12 R_13 t_1 R_21 R_22 R_23 t_2 R_31 R_32 R_33 t_3 0 0 0 1 }.
-  public func compute(_ srcDepth: Mat, dstDepth: Mat) throws(CVError) -> (result: Bool, Rt: Mat) {
-    var _out_Rt = Mat()
-    let _other = try self.compute(srcDepth, dstDepth: dstDepth, into: &_out_Rt)
-    return (result: _other, Rt: _out_Rt)
+  /// - Returns: `result`: true on success, false if failed to find the transformation. `rt`: Rigid transformation, which will be calculated, in form: { R_11 R_12 R_13 t_1 R_21 R_22 R_23 t_2 R_31 R_32 R_33 t_3 0 0 0 1 }.
+  public func compute(_ srcDepth: Mat, dstDepth: Mat) throws(OpenCVError) -> (result: Bool, rt: Mat) {
+    var _out_rt = Mat()
+    let _other = try self.compute(srcDepth, dstDepth: dstDepth, into: &_out_rt)
+    return (result: _other, rt: _out_rt)
   }
 
   /// Compute Rigid Transformation between two frames so that Rt * src = dst
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Odometry::compute`
-  public func compute(_ srcDepth: Mat, dstDepth: Mat, into Rt: inout Mat) throws(CVError) -> Bool {
+  public func compute(_ srcDepth: Mat, dstDepth: Mat, into rt: inout Mat) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Bool()
-    return try srcDepth.withArgumentHandle("Odometry.compute", keeping: .no) { _arg_srcDepth throws(CVError) in
-      return try dstDepth.withArgumentHandle("Odometry.compute", keeping: .no) { _arg_dstDepth throws(CVError) in
-        return try Rt.withOutputHandle { _arg_Rt throws(CVError) in
-          try unsafe check(lcv_ptcloud_Odometry_compute_2(_instance, _arg_srcDepth, _arg_dstDepth, _arg_Rt, &_result))
+    return try srcDepth.withArgumentHandle("Odometry.compute", keeping: .no) { _arg_srcDepth throws(OpenCVError) in
+      return try dstDepth.withArgumentHandle("Odometry.compute", keeping: .no) { _arg_dstDepth throws(OpenCVError) in
+        return try rt.withOutputHandle { _arg_rt throws(OpenCVError) in
+          try unsafe check(lcv_ptcloud_Odometry_compute_2(_instance, _arg_srcDepth, _arg_dstDepth, _arg_rt, &_result))
           return _result
         }
       }
@@ -381,16 +384,16 @@ extension CV.detail {
   ///   - srcRGB: source RGB
   ///   - dstDepth: destination depth ("rotated" image)
   ///   - dstRGB: destination RGB
-  /// - Returns: `result`: true on success, false if failed to find the transformation. `Rt`: Rigid transformation, which will be calculated, in form: { R_11 R_12 R_13 t_1 R_21 R_22 R_23 t_2 R_31 R_32 R_33 t_3 0 0 0 1 }.
+  /// - Returns: `result`: true on success, false if failed to find the transformation. `rt`: Rigid transformation, which will be calculated, in form: { R_11 R_12 R_13 t_1 R_21 R_22 R_23 t_2 R_31 R_32 R_33 t_3 0 0 0 1 }.
   public func compute(
     _ srcDepth: Mat,
     srcRGB: Mat,
     dstDepth: Mat,
     dstRGB: Mat
-  ) throws(CVError) -> (result: Bool, Rt: Mat) {
-    var _out_Rt = Mat()
-    let _other = try self.compute(srcDepth, srcRGB: srcRGB, dstDepth: dstDepth, dstRGB: dstRGB, into: &_out_Rt)
-    return (result: _other, Rt: _out_Rt)
+  ) throws(OpenCVError) -> (result: Bool, rt: Mat) {
+    var _out_rt = Mat()
+    let _other = try self.compute(srcDepth, srcRGB: srcRGB, dstDepth: dstDepth, dstRGB: dstRGB, into: &_out_rt)
+    return (result: _other, rt: _out_rt)
   }
 
   /// Compute Rigid Transformation between two frames so that Rt * src = dst
@@ -401,18 +404,18 @@ extension CV.detail {
     srcRGB: Mat,
     dstDepth: Mat,
     dstRGB: Mat,
-    into Rt: inout Mat
-  ) throws(CVError) -> Bool {
+    into rt: inout Mat
+  ) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Bool()
-    return try srcDepth.withArgumentHandle("Odometry.compute", keeping: .no) { _arg_srcDepth throws(CVError) in
-      return try srcRGB.withArgumentHandle("Odometry.compute", keeping: .no) { _arg_srcRGB throws(CVError) in
-        return try dstDepth.withArgumentHandle("Odometry.compute", keeping: .no) { _arg_dstDepth throws(CVError) in
-          return try dstRGB.withArgumentHandle("Odometry.compute", keeping: .no) { _arg_dstRGB throws(CVError) in
-            return try Rt.withOutputHandle { _arg_Rt throws(CVError) in
-              try unsafe check(lcv_ptcloud_Odometry_compute_3(_instance, _arg_srcDepth, _arg_srcRGB, _arg_dstDepth, _arg_dstRGB, _arg_Rt, &_result))
+    return try srcDepth.withArgumentHandle("Odometry.compute", keeping: .no) { _arg_srcDepth throws(OpenCVError) in
+      return try srcRGB.withArgumentHandle("Odometry.compute", keeping: .no) { _arg_srcRGB throws(OpenCVError) in
+        return try dstDepth.withArgumentHandle("Odometry.compute", keeping: .no) { _arg_dstDepth throws(OpenCVError) in
+          return try dstRGB.withArgumentHandle("Odometry.compute", keeping: .no) { _arg_dstRGB throws(OpenCVError) in
+            return try rt.withOutputHandle { _arg_rt throws(OpenCVError) in
+              try unsafe check(lcv_ptcloud_Odometry_compute_3(_instance, _arg_srcDepth, _arg_srcRGB, _arg_dstDepth, _arg_dstRGB, _arg_rt, &_result))
               return _result
             }
           }
@@ -426,7 +429,7 @@ extension CV.detail {
   /// but not presented by a user. Re-generated each time the related settings change or a new frame arrives with the different size.
   ///
   /// C++: `cv::Odometry::getNormalsComputer`
-  public func getNormalsComputer() throws(CVError) -> RgbdNormals {
+  public func getNormalsComputer() throws(OpenCVError) -> RgbdNormals {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -468,12 +471,12 @@ extension CV.detail {
     image: Mat? = nil,
     mask: Mat? = nil,
     normals: Mat? = nil
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _result = unsafe OpaquePointer?.none
-    try depth.withArgumentHandle("OdometryFrame.OdometryFrame", keeping: .no) { _arg_depth throws(CVError) in
-      try image.withArgumentHandle("OdometryFrame.OdometryFrame", keeping: .no) { _arg_image throws(CVError) in
-        try mask.withArgumentHandle("OdometryFrame.OdometryFrame", keeping: .no) { _arg_mask throws(CVError) in
-          try normals.withArgumentHandle("OdometryFrame.OdometryFrame", keeping: .no) { _arg_normals throws(CVError) in
+    try depth.withArgumentHandle("OdometryFrame.OdometryFrame", keeping: .no) { _arg_depth throws(OpenCVError) in
+      try image.withArgumentHandle("OdometryFrame.OdometryFrame", keeping: .no) { _arg_image throws(OpenCVError) in
+        try mask.withArgumentHandle("OdometryFrame.OdometryFrame", keeping: .no) { _arg_mask throws(OpenCVError) in
+          try normals.withArgumentHandle("OdometryFrame.OdometryFrame", keeping: .no) { _arg_normals throws(OpenCVError) in
             try unsafe check(lcv_ptcloud_OdometryFrame_new(_arg_depth, _arg_image, _arg_mask, _arg_normals, &_result))
           }
         }
@@ -486,7 +489,7 @@ extension CV.detail {
   ///
   /// C++: `cv::OdometryFrame::getImage`
   /// - Returns: Output image
-  public func getImage() throws(CVError) -> Mat {
+  public func getImage() throws(OpenCVError) -> Mat {
     var _out_image = Mat()
     try self.getImage(into: &_out_image)
     return _out_image
@@ -495,11 +498,11 @@ extension CV.detail {
   /// Get the original user-provided BGR/Gray image
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::OdometryFrame::getImage`
-  public func getImage(into image: inout Mat) throws(CVError) {
+  public func getImage(into image: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try image.withOutputHandle { _arg_image throws(CVError) in
+    try image.withOutputHandle { _arg_image throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_OdometryFrame_getImage(_instance, _arg_image))
     }
   }
@@ -508,7 +511,7 @@ extension CV.detail {
   ///
   /// C++: `cv::OdometryFrame::getGrayImage`
   /// - Returns: Output image
-  public func getGrayImage() throws(CVError) -> Mat {
+  public func getGrayImage() throws(OpenCVError) -> Mat {
     var _out_image = Mat()
     try self.getGrayImage(into: &_out_image)
     return _out_image
@@ -517,11 +520,11 @@ extension CV.detail {
   /// Get the gray image generated from the user-provided BGR/Gray image
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::OdometryFrame::getGrayImage`
-  public func getGrayImage(into image: inout Mat) throws(CVError) {
+  public func getGrayImage(into image: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try image.withOutputHandle { _arg_image throws(CVError) in
+    try image.withOutputHandle { _arg_image throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_OdometryFrame_getGrayImage(_instance, _arg_image))
     }
   }
@@ -530,7 +533,7 @@ extension CV.detail {
   ///
   /// C++: `cv::OdometryFrame::getDepth`
   /// - Returns: Output image
-  public func getDepth() throws(CVError) -> Mat {
+  public func getDepth() throws(OpenCVError) -> Mat {
     var _out_depth = Mat()
     try self.getDepth(into: &_out_depth)
     return _out_depth
@@ -539,11 +542,11 @@ extension CV.detail {
   /// Get the original user-provided depth image
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::OdometryFrame::getDepth`
-  public func getDepth(into depth: inout Mat) throws(CVError) {
+  public func getDepth(into depth: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try depth.withOutputHandle { _arg_depth throws(CVError) in
+    try depth.withOutputHandle { _arg_depth throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_OdometryFrame_getDepth(_instance, _arg_depth))
     }
   }
@@ -552,7 +555,7 @@ extension CV.detail {
   ///
   /// C++: `cv::OdometryFrame::getProcessedDepth`
   /// - Returns: Output image
-  public func getProcessedDepth() throws(CVError) -> Mat {
+  public func getProcessedDepth() throws(OpenCVError) -> Mat {
     var _out_depth = Mat()
     try self.getProcessedDepth(into: &_out_depth)
     return _out_depth
@@ -561,11 +564,11 @@ extension CV.detail {
   /// Get the depth image generated from the user-provided one after conversion, rescale or filtering for ICP algorithm needs
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::OdometryFrame::getProcessedDepth`
-  public func getProcessedDepth(into depth: inout Mat) throws(CVError) {
+  public func getProcessedDepth(into depth: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try depth.withOutputHandle { _arg_depth throws(CVError) in
+    try depth.withOutputHandle { _arg_depth throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_OdometryFrame_getProcessedDepth(_instance, _arg_depth))
     }
   }
@@ -574,7 +577,7 @@ extension CV.detail {
   ///
   /// C++: `cv::OdometryFrame::getMask`
   /// - Returns: Output image
-  public func getMask() throws(CVError) -> Mat {
+  public func getMask() throws(OpenCVError) -> Mat {
     var _out_mask = Mat()
     try self.getMask(into: &_out_mask)
     return _out_mask
@@ -583,11 +586,11 @@ extension CV.detail {
   /// Get the valid pixels mask generated for the ICP calculations intersected with the user-provided mask
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::OdometryFrame::getMask`
-  public func getMask(into mask: inout Mat) throws(CVError) {
+  public func getMask(into mask: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try mask.withOutputHandle { _arg_mask throws(CVError) in
+    try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_OdometryFrame_getMask(_instance, _arg_mask))
     }
   }
@@ -596,7 +599,7 @@ extension CV.detail {
   ///
   /// C++: `cv::OdometryFrame::getNormals`
   /// - Returns: Output image
-  public func getNormals() throws(CVError) -> Mat {
+  public func getNormals() throws(OpenCVError) -> Mat {
     var _out_normals = Mat()
     try self.getNormals(into: &_out_normals)
     return _out_normals
@@ -605,11 +608,11 @@ extension CV.detail {
   /// Get the normals image either generated for the ICP calculations or user-provided
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::OdometryFrame::getNormals`
-  public func getNormals(into normals: inout Mat) throws(CVError) {
+  public func getNormals(into normals: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try normals.withOutputHandle { _arg_normals throws(CVError) in
+    try normals.withOutputHandle { _arg_normals throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_OdometryFrame_getNormals(_instance, _arg_normals))
     }
   }
@@ -618,7 +621,7 @@ extension CV.detail {
   /// or 0 if no pyramids were prepared yet
   ///
   /// C++: `cv::OdometryFrame::getPyramidLevels`
-  public func getPyramidLevels() throws(CVError) -> Int {
+  public func getPyramidLevels() throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -636,7 +639,7 @@ extension CV.detail {
   ///   - pyrType: Type of pyramid
   ///   - level: Level in the pyramid
   /// - Returns: Output image
-  public func getPyramidAt(_ pyrType: OdometryFramePyramidType, level: Int) throws(CVError) -> Mat {
+  public func getPyramidAt(_ pyrType: OdometryFramePyramidType, level: Int) throws(OpenCVError) -> Mat {
     var _out_img = Mat()
     try self.getPyramidAt(pyrType, level: level, into: &_out_img)
     return _out_img
@@ -646,13 +649,13 @@ extension CV.detail {
   /// the pyramid is empty or there's no such pyramid level
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::OdometryFrame::getPyramidAt`
-  public func getPyramidAt(_ pyrType: OdometryFramePyramidType, level: Int, into img: inout Mat) throws(CVError) {
+  public func getPyramidAt(_ pyrType: OdometryFramePyramidType, level: Int, into img: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_pyrType = try pyrType.c
     let _arg_level = try level.size
-    try img.withOutputHandle { _arg_img throws(CVError) in
+    try img.withOutputHandle { _arg_img throws(OpenCVError) in
       try unsafe check(lcv_ptcloud_OdometryFrame_getPyramidAt(_instance, _arg_img, _arg_pyrType, _arg_level))
     }
   }

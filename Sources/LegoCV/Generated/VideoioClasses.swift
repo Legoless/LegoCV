@@ -40,7 +40,7 @@ internal import CLegoCV
   /// Default constructor
   ///
   /// C++: `cv::VideoCapture::VideoCapture`
-  public convenience init() throws(CVError) {
+  public convenience init() throws(OpenCVError) {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_videoio_VideoCapture_new(&_result))
     unsafe self.init(adopting: _result!)
@@ -55,7 +55,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - filename: it can be: - name of video file (eg. `video.avi`) - or image sequence (eg. `img_%02d.jpg`, which will read samples like `img_00.jpg, img_01.jpg, img_02.jpg, ...`) - or URL of video stream (eg. `protocol://host:port/script_name?script_params|auth`) - or GStreamer pipeline string in gst-launch tool format in case if GStreamer is used as backend Note that each video stream or IP camera feed has its own URL scheme. Please refer to the documentation of source stream to know the right URL.
   ///   - apiPreference: preferred Capture API backends to use. Can be used to enforce a specific reader implementation if multiple are available: e.g. cv::CAP_FFMPEG or cv::CAP_IMAGES or cv::CAP_DSHOW.
-  public convenience init(filename: String, apiPreference: VideoCaptureAPIs = .any) throws(CVError) {
+  public convenience init(filename: String, apiPreference: VideoCaptureAPIs = .any) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
@@ -71,7 +71,7 @@ internal import CLegoCV
   ///   See cv::VideoCaptureProperties
   ///
   /// C++: `cv::VideoCapture::VideoCapture`
-  public convenience init(filename: String, apiPreference: VideoCaptureAPIs, params: [Int]) throws(CVError) {
+  public convenience init(filename: String, apiPreference: VideoCaptureAPIs, params: [Int]) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
@@ -91,7 +91,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - index: id of the video capturing device to open. To open default camera using default backend just pass 0. (to backward compatibility usage of camera_id + domain_offset (CAP_*) is valid when apiPreference is CAP_ANY)
   ///   - apiPreference: preferred Capture API backends to use. Can be used to enforce a specific reader implementation if multiple are available: e.g. cv::CAP_DSHOW or cv::CAP_MSMF or cv::CAP_V4L.
-  public convenience init(index: Int, apiPreference: VideoCaptureAPIs = .any) throws(CVError) {
+  public convenience init(index: Int, apiPreference: VideoCaptureAPIs = .any) throws(OpenCVError) {
     let _arg_index = try index.c
     let _arg_apiPreference = try apiPreference.c
     var _result = unsafe OpaquePointer?.none
@@ -105,7 +105,7 @@ internal import CLegoCV
   ///   See cv::VideoCaptureProperties
   ///
   /// C++: `cv::VideoCapture::VideoCapture`
-  public convenience init(index: Int, apiPreference: VideoCaptureAPIs, params: [Int]) throws(CVError) {
+  public convenience init(index: Int, apiPreference: VideoCaptureAPIs, params: [Int]) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_index = try index.c
@@ -124,7 +124,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::VideoCapture::open`
   /// - Returns: `true` if the file has been successfully opened
-  public func `open`(_ filename: String, apiPreference: VideoCaptureAPIs = .any) throws(CVError) -> Bool {
+  public func `open`(_ filename: String, apiPreference: VideoCaptureAPIs = .any) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -144,7 +144,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::VideoCapture::open`
   /// - Returns: `true` if the file has been successfully opened
-  public func `open`(_ filename: String, apiPreference: VideoCaptureAPIs, params: [Int]) throws(CVError) -> Bool {
+  public func `open`(_ filename: String, apiPreference: VideoCaptureAPIs, params: [Int]) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -164,7 +164,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::VideoCapture::open`
   /// - Returns: `true` if the camera has been successfully opened.
-  public func `open`(_ index: Int, apiPreference: VideoCaptureAPIs = .any) throws(CVError) -> Bool {
+  public func `open`(_ index: Int, apiPreference: VideoCaptureAPIs = .any) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -184,7 +184,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::VideoCapture::open`
   /// - Returns: `true` if the camera has been successfully opened.
-  public func `open`(_ index: Int, apiPreference: VideoCaptureAPIs, params: [Int]) throws(CVError) -> Bool {
+  public func `open`(_ index: Int, apiPreference: VideoCaptureAPIs, params: [Int]) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -202,7 +202,7 @@ internal import CLegoCV
   ///   true.
   ///
   /// C++: `cv::VideoCapture::isOpened`
-  public func isOpened() throws(CVError) -> Bool {
+  public func isOpened() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -219,7 +219,7 @@ internal import CLegoCV
   ///   The C function also deallocates memory and clears \*capture pointer.
   ///
   /// C++: `cv::VideoCapture::release`
-  public func release() throws(CVError) {
+  public func release() throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -245,7 +245,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::VideoCapture::grab`
   /// - Returns: `true` (non-zero) in the case of success.
-  public func grab() throws(CVError) -> Bool {
+  public func grab() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -269,7 +269,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - flag: it could be a frame index or a driver specific flag
   /// - Returns: `result`: `false` if no frames has been grabbed.
-  public func retrieve(flag: Int = 0) throws(CVError) -> (result: Bool, image: Mat) {
+  public func retrieve(flag: Int = 0) throws(OpenCVError) -> (result: Bool, image: Mat) {
     var _out_image = Mat()
     let _other = try self.retrieve(flag: flag, into: &_out_image)
     return (result: _other, image: _out_image)
@@ -278,13 +278,13 @@ internal import CLegoCV
   /// Decodes and returns the grabbed video frame.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::VideoCapture::retrieve`
-  public func retrieve(flag: Int = 0, into image: inout Mat) throws(CVError) -> Bool {
+  public func retrieve(flag: Int = 0, into image: inout Mat) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_flag = try flag.c
     var _result = Bool()
-    return try image.withOutputHandle { _arg_image throws(CVError) in
+    return try image.withOutputHandle { _arg_image throws(OpenCVError) in
       try unsafe check(lcv_videoio_VideoCapture_retrieve(_instance, _arg_image, _arg_flag, &_result))
       return _result
     }
@@ -301,7 +301,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::VideoCapture::read`
   /// - Returns: `result`: `false` if no frames has been grabbed.
-  public func read() throws(CVError) -> (result: Bool, image: Mat) {
+  public func read() throws(OpenCVError) -> (result: Bool, image: Mat) {
     var _out_image = Mat()
     let _other = try self.read(into: &_out_image)
     return (result: _other, image: _out_image)
@@ -310,12 +310,12 @@ internal import CLegoCV
   /// Grabs, decodes and returns the next video frame.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::VideoCapture::read`
-  public func read(into image: inout Mat) throws(CVError) -> Bool {
+  public func read(into image: inout Mat) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Bool()
-    return try image.withOutputHandle { _arg_image throws(CVError) in
+    return try image.withOutputHandle { _arg_image throws(OpenCVError) in
       try unsafe check(lcv_videoio_VideoCapture_read(_instance, _arg_image, &_result))
       return _result
     }
@@ -332,7 +332,7 @@ internal import CLegoCV
   ///   - propId: Property identifier from cv::VideoCaptureProperties (eg. cv::CAP_PROP_POS_MSEC, cv::CAP_PROP_POS_FRAMES, ...) or one from `videoio_flags_others`
   ///   - value: Value of the property.
   /// - Returns: `true` if the property is supported by backend used by the VideoCapture instance.
-  public func set(_ propId: VideoCaptureProperties, value: Double) throws(CVError) -> Bool {
+  public func set(_ propId: VideoCaptureProperties, value: Double) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -359,7 +359,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - propId: Property identifier from cv::VideoCaptureProperties (eg. cv::CAP_PROP_POS_MSEC, cv::CAP_PROP_POS_FRAMES, ...) or one from `videoio_flags_others`
   /// - Returns: Value for the specified property. Value cv::CAP_PROP_UNKNOWN is returned when querying a property that is not supported by the backend used by the VideoCapture instance.
-  public func get(_ propId: VideoCaptureProperties) throws(CVError) -> Double {
+  public func get(_ propId: VideoCaptureProperties) throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -374,7 +374,7 @@ internal import CLegoCV
   /// Note: Stream should be opened.
   ///
   /// C++: `cv::VideoCapture::getBackendName`
-  public func getBackendName() throws(CVError) -> String {
+  public func getBackendName() throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -388,7 +388,7 @@ internal import CLegoCV
   /// methods raise exceptions if not successful instead of returning an error code
   ///
   /// C++: `cv::VideoCapture::setExceptionMode`
-  public func setExceptionMode(_ enable: Bool) throws(CVError) {
+  public func setExceptionMode(_ enable: Bool) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -396,7 +396,7 @@ internal import CLegoCV
   }
 
   /// C++: `cv::VideoCapture::getExceptionMode`
-  public func getExceptionMode() throws(CVError) -> Bool {
+  public func getExceptionMode() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -423,7 +423,7 @@ internal import CLegoCV
   public static func waitAny(
     _ streams: [VideoCapture],
     timeoutNs: Int64 = 0
-  ) throws(CVError) -> (result: Bool, readyIndex: [Int]) {
+  ) throws(OpenCVError) -> (result: Bool, readyIndex: [Int]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_streams = try unsafe _arena.lower(streams)
@@ -458,7 +458,7 @@ internal import CLegoCV
   ///   -   On MacOSX AVFoundation is used.
   ///
   /// C++: `cv::VideoWriter::VideoWriter`
-  public convenience init() throws(CVError) {
+  public convenience init() throws(OpenCVError) {
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_videoio_VideoWriter_new(&_result))
     unsafe self.init(adopting: _result!)
@@ -489,7 +489,7 @@ internal import CLegoCV
     fps: Double,
     frameSize: Size,
     isColor: Bool = true
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
@@ -511,7 +511,7 @@ internal import CLegoCV
     fps: Double,
     frameSize: Size,
     isColor: Bool = true
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
@@ -533,7 +533,7 @@ internal import CLegoCV
     fps: Double,
     frameSize: Size,
     params: [Int]
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
@@ -553,7 +553,7 @@ internal import CLegoCV
     fps: Double,
     frameSize: Size,
     params: [Int]
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
@@ -581,7 +581,7 @@ internal import CLegoCV
     fps: Double,
     frameSize: Size,
     isColor: Bool = true
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -601,7 +601,7 @@ internal import CLegoCV
     fps: Double,
     frameSize: Size,
     isColor: Bool = true
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -621,7 +621,7 @@ internal import CLegoCV
     fps: Double,
     frameSize: Size,
     params: [Int]
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -642,7 +642,7 @@ internal import CLegoCV
     fps: Double,
     frameSize: Size,
     params: [Int]
-  ) throws(CVError) -> Bool {
+  ) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -659,7 +659,7 @@ internal import CLegoCV
   /// Returns true if video writer has been successfully initialized.
   ///
   /// C++: `cv::VideoWriter::isOpened`
-  public func isOpened() throws(CVError) -> Bool {
+  public func isOpened() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -674,7 +674,7 @@ internal import CLegoCV
   ///   destructor.
   ///
   /// C++: `cv::VideoWriter::release`
-  public func release() throws(CVError) {
+  public func release() throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -691,12 +691,12 @@ internal import CLegoCV
   /// - Parameters:
   ///   - image: The written frame. In general, color images are expected in BGR format.
   /// - Returns: `true` if the frame was written successfully by the underlying backend, `false` otherwise (for example, on network errors when streaming, encoder failures, or unsupported input frames). Backends that do not surface per-frame status from their native API report `true` on best-effort success.
-  public func write(_ image: Mat) throws(CVError) -> Bool {
+  public func write(_ image: Mat) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Bool()
-    return try image.withArgumentHandle("VideoWriter.write", keeping: .no) { _arg_image throws(CVError) in
+    return try image.withArgumentHandle("VideoWriter.write", keeping: .no) { _arg_image throws(OpenCVError) in
       try unsafe check(lcv_videoio_VideoWriter_write(_instance, _arg_image, &_result))
       return _result
     }
@@ -710,7 +710,7 @@ internal import CLegoCV
   ///   - propId: Property identifier from cv::VideoWriterProperties (eg. cv::VIDEOWRITER_PROP_QUALITY) or one of `videoio_flags_others`
   ///   - value: Value of the property.
   /// - Returns: `true` if the property is supported by the backend used by the VideoWriter instance.
-  public func set(_ propId: VideoWriterProperties, value: Double) throws(CVError) -> Bool {
+  public func set(_ propId: VideoWriterProperties, value: Double) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -727,7 +727,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - propId: Property identifier from cv::VideoWriterProperties (eg. cv::VIDEOWRITER_PROP_QUALITY) or one of `videoio_flags_others`
   /// - Returns: Value for the specified property. Value 0 is returned when querying a property that is not supported by the backend used by the VideoWriter instance.
-  public func get(_ propId: VideoWriterProperties) throws(CVError) -> Double {
+  public func get(_ propId: VideoWriterProperties) throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -744,7 +744,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::VideoWriter::fourcc`
   /// - Returns: a fourcc code
-  public static func fourcc(_ c1: UInt8, _ c2: UInt8, c3: UInt8, c4: UInt8) throws(CVError) -> Int {
+  public static func fourcc(_ c1: UInt8, _ c2: UInt8, c3: UInt8, c4: UInt8) throws(OpenCVError) -> Int {
     var _result = Int32()
     try unsafe check(lcv_videoio_VideoWriter_fourcc(c1, c2, c3, c4, &_result))
     return Int(_result)
@@ -755,7 +755,7 @@ internal import CLegoCV
   /// Note: Stream should be opened.
   ///
   /// C++: `cv::VideoWriter::getBackendName`
-  public func getBackendName() throws(CVError) -> String {
+  public func getBackendName() throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)

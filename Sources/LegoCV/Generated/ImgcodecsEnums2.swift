@@ -11,7 +11,7 @@ internal import CLegoCV
 /// Imwrite BMP specific values for IMWRITE_BMP_COMPRESSION parameter key.
 ///
 /// C++: `cv::ImwriteBMPCompressionFlags`
-public enum ImwriteBMPCompressionFlags: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImwriteBMPCompressionFlags: OpenCVEnum, Bridged {
   /// Use BI_RGB. OpenCV v4.12.0 or before supports to encode with this compression only.
   /// `IMWRITE_BMP_COMPRESSION_RGB`
   case rgb
@@ -41,7 +41,7 @@ public enum ImwriteBMPCompressionFlags: OpenCVEnum, Bridged {
 /// Imwrite GIF specific values for IMWRITE_GIF_QUALITY parameter key, if larger than 3, then its related to the size of the color table.
 ///
 /// C++: `cv::ImwriteGIFCompressionFlags`
-public enum ImwriteGIFCompressionFlags: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImwriteGIFCompressionFlags: OpenCVEnum, Bridged {
   /// `IMWRITE_GIF_FAST_NO_DITHER`
   case fastNoDither
   /// `IMWRITE_GIF_FAST_FLOYD_DITHER`
@@ -91,7 +91,7 @@ public enum ImwriteGIFCompressionFlags: OpenCVEnum, Bridged {
 }
 
 /// C++: `cv::ImageMetadataType`
-public enum ImageMetadataType: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImageMetadataType: OpenCVEnum, Bridged {
   /// `IMAGE_METADATA_UNKNOWN`
   case unknown
   /// `IMAGE_METADATA_EXIF`
@@ -102,8 +102,6 @@ public enum ImageMetadataType: OpenCVEnum, Bridged {
   case iccp
   /// `IMAGE_METADATA_CICP`
   case cicp
-  /// `IMAGE_METADATA_MAX`
-  public static var max: Self { .cicp }
   /// A raw value not named by these headers.
   case other(Int)
 

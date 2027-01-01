@@ -5,9 +5,9 @@ import Testing
 @Suite(.checksKeptArguments) struct VideoioTests {
   @Test func waitAnyRejectsUnopenedStreams() throws {
     // OpenCV asserts on an empty vector, but dereferences a closed backend without checking it.
-    #expect(throws: CVError.self) { try VideoCapture.waitAny([]) }
+    #expect(throws: OpenCVError.self) { try VideoCapture.waitAny([]) }
     let closed = try VideoCapture()
-    #expect(throws: CVError.self) { try VideoCapture.waitAny([closed], timeoutNs: 123_456) }
+    #expect(throws: OpenCVError.self) { try VideoCapture.waitAny([closed], timeoutNs: 123_456) }
     #expect(try !closed.isOpened())
   }
 
@@ -22,8 +22,8 @@ import Testing
           try #require(try stream.isOpened())
           // Both entries refer to one file backend. Releasing the temporary
           // copies during error handling must leave its read position intact.
-          #expect(throws: CVError.self) { try VideoCapture.waitAny([stream, stream]) }
-          #expect(throws: CVError.self) { try VideoCapture.waitAny([stream, VideoCapture()]) }
+          #expect(throws: OpenCVError.self) { try VideoCapture.waitAny([stream, stream]) }
+          #expect(throws: OpenCVError.self) { try VideoCapture.waitAny([stream, VideoCapture()]) }
           let firstFrame = try stream.read()
           try #require(firstFrame.result)
           try expect(firstFrame.image, matches: "videoio/png0")
@@ -44,7 +44,7 @@ import Testing
       _ = try operation()
       Issue.record("Expected a backend error")
       return 0
-    } catch let error as CVError {
+    } catch let error as OpenCVError {
       return Double(error.code)
     }
   }
@@ -91,7 +91,7 @@ import Testing
     let info = try VideoDeviceInfo()
     // A file-only backend never asks the OS for capture devices.
     let devices = try Registry.enumerateDevices(apiPreference: .images)
-    let values = [info.cam_idx, info.cam_name.utf8.count, info.backend.rawValue, devices.count]
+    let values = [info.camIdx, info.camName.utf8.count, info.backend.rawValue, devices.count]
     try expectNumbers(values.map(Double.init), "videoio/device")
   }
 
@@ -150,7 +150,7 @@ import Testing
       }
       values.append(try failure { try VideoCapture.waitAny([clip], timeoutNs: 123_456) })
       values.append(try failure { try VideoCapture.waitAny([clip, images]) })
-      #expect(throws: CVError.self) { try VideoCapture.waitAny([clip, VideoCapture()]) }
+      #expect(throws: OpenCVError.self) { try VideoCapture.waitAny([clip, VideoCapture()]) }
       for i in 0..<3 {
         let frame: (result: Bool, image: Mat)
         if i == 0 {
@@ -208,7 +208,7 @@ import Testing
       try #require(try writer.isOpened())
       let input = try Mat(rows: size.height, cols: size.width, channels: 3,
                           elements: [UInt16](repeating: 0x8080, count: size.width * size.height * 3))
-      #expect(throws: CVError.self) { try writer.write(input) }
+      #expect(throws: OpenCVError.self) { try writer.write(input) }
       try writer.release()
     }
   }
@@ -278,8 +278,8 @@ import Testing
       // The mobile AVFoundation writer finishes asynchronously. Use the synchronous
       // MJPEG path above for files and check narrowing before automatic dispatch.
       let invalidSize = Size(width: Int.max, height: 32)
-      #expect(throws: CVError.self) { try VideoWriter(filename: path, fourcc: code, fps: 12, frameSize: invalidSize) }
-      #expect(throws: CVError.self) { try writer.open(path, fourcc: code, fps: 12, frameSize: invalidSize) }
+      #expect(throws: OpenCVError.self) { try VideoWriter(filename: path, fourcc: code, fps: 12, frameSize: invalidSize) }
+      #expect(throws: OpenCVError.self) { try writer.open(path, fourcc: code, fps: 12, frameSize: invalidSize) }
       #endif
     }
   }

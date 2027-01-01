@@ -102,23 +102,23 @@ import Testing
     let source = try fixture("photo/samples"), colors = try fixture("photo/target")
     let mask = try fixture("photo/coloredMask")
     for space in [CV.ccm.ColorSpace.other(-1), .other(40), .other(1000)] {
-      #expect(throws: CVError.self) { try Model(src: source, colors: colors, refColorSpace: space) }
-      #expect(throws: CVError.self) {
+      #expect(throws: OpenCVError.self) { try Model(src: source, colors: colors, refColorSpace: space) }
+      #expect(throws: OpenCVError.self) {
         try Model(src: source, colors: colors, refColorSpace: space, coloredPatchesMask: mask)
       }
-      #expect(throws: CVError.self) { try Model().setColorSpace(space) }
+      #expect(throws: OpenCVError.self) { try Model().setColorSpace(space) }
     }
-    #expect(throws: CVError.self) { try Model().setColorSpace(.linearSrgb) }
+    #expect(throws: OpenCVError.self) { try Model().setColorSpace(.linearSrgb) }
   }
 
   @Test func emptyModelAndInvalidColorSamples() throws {
     let model = try Model()
     let file = try FileStorage(filename: "empty.yml", flags: [.write, .memory])
-    #expect(throws: CVError.self) { try model.write(file) }
-    #expect(throws: CVError.self) { try model.getLoss() }
-    #expect(throws: CVError.self) { try model.correctImage(fixture("photo/input")) }
+    #expect(throws: OpenCVError.self) { try model.write(file) }
+    #expect(throws: OpenCVError.self) { try model.getLoss() }
+    #expect(throws: OpenCVError.self) { try model.correctImage(fixture("photo/input")) }
     let invalid = try Model(src: fixture("photo/gray"), constColor: .macbeth)
-    #expect(throws: CVError.self) { try invalid.compute() }
+    #expect(throws: OpenCVError.self) { try invalid.compute() }
   }
 
   @Test func colorTablesAndWeightsUseDoublePrecision() throws {
@@ -127,17 +127,17 @@ import Testing
     let bytes = try Mat(rows: samples.rows, cols: 1, channels: 3)
     let small = try colors.region(rows: 0..<4, cols: 0..<1)
     for invalid in [bytes, small] {
-      #expect(throws: CVError.self) { try Model(src: samples, colors: invalid, refColorSpace: .linearSrgb) }
-      #expect(throws: CVError.self) {
+      #expect(throws: OpenCVError.self) { try Model(src: samples, colors: invalid, refColorSpace: .linearSrgb) }
+      #expect(throws: OpenCVError.self) {
         try Model(src: samples, colors: invalid, refColorSpace: .linearSrgb, coloredPatchesMask: mask)
       }
     }
-    #expect(throws: CVError.self) {
+    #expect(throws: OpenCVError.self) {
       try Model(src: samples, colors: colors, refColorSpace: .linearSrgb, coloredPatchesMask: weights)
     }
     let model = try Model(src: samples, colors: colors, refColorSpace: .linearSrgb)
-    #expect(throws: CVError.self) { try model.setWeightsList(mask) }
-    #expect(throws: CVError.self) { try model.setWeightsList(colors) }
+    #expect(throws: OpenCVError.self) { try model.setWeightsList(mask) }
+    #expect(throws: OpenCVError.self) { try model.setWeightsList(colors) }
     try model.setWeightsList(weights)
     try model.setWeightsList(Mat())
     #expect(try model.getWeights().isEmpty)

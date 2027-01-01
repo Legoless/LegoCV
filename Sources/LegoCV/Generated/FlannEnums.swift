@@ -10,7 +10,7 @@ internal import CLegoCV
 
 extension CV.flann {
   /// C++: `cv::flann::FlannIndexType`
-  public enum FlannIndexType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum FlannIndexType: OpenCVEnum, Bridged {
     /// `FLANN_INDEX_TYPE_8U`
     case type8u
     /// `FLANN_INDEX_TYPE_8S`
@@ -31,8 +31,6 @@ extension CV.flann {
     case bool
     /// `FLANN_INDEX_TYPE_ALGORITHM`
     case algorithm
-    /// `LAST_VALUE_FLANN_INDEX_TYPE`
-    public static var lastValueFlannIndexType: Self { .algorithm }
     /// A raw value not named by these headers.
     case other(Int)
 

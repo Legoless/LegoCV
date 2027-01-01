@@ -361,9 +361,9 @@ lcv_status lcv_stitching_PyRotationWarper_getScale(lcv_stitching_PyRotationWarpe
   });
 }
 
-lcv_status lcv_stitching_PyRotationWarper_setScale(lcv_stitching_PyRotationWarper *instance, float arg_scale) noexcept {
+lcv_status lcv_stitching_PyRotationWarper_setScale(lcv_stitching_PyRotationWarper *instance, float arg_arg1) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::PyRotationWarper>(instance).setScale(arg_scale);
+    lcv::ref<cv::PyRotationWarper>(instance).setScale(arg_arg1);
   });
 }
 

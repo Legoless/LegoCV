@@ -29,7 +29,7 @@ extension CV {
   /// - Parameters:
   ///   - E: The input essential matrix.
   /// - Returns: `R1`: One possible rotation matrix. `R2`: Another possible rotation matrix. `t`: One possible translation.
-  public static func decomposeEssentialMat(_ E: Mat) throws(CVError) -> (R1: Mat, R2: Mat, t: Mat) {
+  public static func decomposeEssentialMat(_ E: Mat) throws(OpenCVError) -> (R1: Mat, R2: Mat, t: Mat) {
     var _out_R1 = Mat()
     var _out_R2 = Mat()
     var _out_t = Mat()
@@ -45,11 +45,11 @@ extension CV {
     into R1: inout Mat,
     R2: inout Mat,
     t: inout Mat
-  ) throws(CVError) {
-    try E.withHandle { _arg_E throws(CVError) in
-      try R1.withOutputHandle { _arg_R1 throws(CVError) in
-        try R2.withOutputHandle { _arg_R2 throws(CVError) in
-          try t.withOutputHandle { _arg_t throws(CVError) in
+  ) throws(OpenCVError) {
+    try E.withHandle { _arg_E throws(OpenCVError) in
+      try R1.withOutputHandle { _arg_R1 throws(OpenCVError) in
+        try R2.withOutputHandle { _arg_R2 throws(OpenCVError) in
+          try t.withOutputHandle { _arg_t throws(OpenCVError) in
             try unsafe check(lcv_geometry_decomposeEssentialMat(_arg_E, _arg_R1, _arg_R2, _arg_t))
           }
         }
@@ -113,7 +113,7 @@ extension CV {
     method: RobustEstimationMethod = .ransac,
     prob: Double = 0.999,
     threshold: Double = 1.0
-  ) throws(CVError) -> (result: Int, E: Mat, R: Mat, t: Mat) {
+  ) throws(OpenCVError) -> (result: Int, E: Mat, R: Mat, t: Mat) {
     var _out_E = Mat()
     var _out_R = Mat()
     var _out_t = Mat()
@@ -138,18 +138,18 @@ extension CV {
     into E: inout Mat,
     R: inout Mat,
     t: inout Mat
-  ) throws(CVError) -> Int {
+  ) throws(OpenCVError) -> Int {
     let _arg_method = try method.c
     var _result = Int32()
-    return try points1.withHandle { _arg_points1 throws(CVError) in
-      return try points2.withHandle { _arg_points2 throws(CVError) in
-        return try cameraMatrix1.withHandle { _arg_cameraMatrix1 throws(CVError) in
-          return try distCoeffs1.withHandle { _arg_distCoeffs1 throws(CVError) in
-            return try cameraMatrix2.withHandle { _arg_cameraMatrix2 throws(CVError) in
-              return try distCoeffs2.withHandle { _arg_distCoeffs2 throws(CVError) in
-                return try E.withOutputHandle { _arg_E throws(CVError) in
-                  return try R.withOutputHandle { _arg_R throws(CVError) in
-                    return try t.withOutputHandle { _arg_t throws(CVError) in
+    return try points1.withHandle { _arg_points1 throws(OpenCVError) in
+      return try points2.withHandle { _arg_points2 throws(OpenCVError) in
+        return try cameraMatrix1.withHandle { _arg_cameraMatrix1 throws(OpenCVError) in
+          return try distCoeffs1.withHandle { _arg_distCoeffs1 throws(OpenCVError) in
+            return try cameraMatrix2.withHandle { _arg_cameraMatrix2 throws(OpenCVError) in
+              return try distCoeffs2.withHandle { _arg_distCoeffs2 throws(OpenCVError) in
+                return try E.withOutputHandle { _arg_E throws(OpenCVError) in
+                  return try R.withOutputHandle { _arg_R throws(OpenCVError) in
+                    return try t.withOutputHandle { _arg_t throws(OpenCVError) in
                       try unsafe check(lcv_geometry_recoverPose(_arg_points1, _arg_points2, _arg_cameraMatrix1, _arg_distCoeffs1, _arg_cameraMatrix2, _arg_distCoeffs2, _arg_E, _arg_R, _arg_t, _arg_method, prob, threshold, nil, &_result))
                       return Int(_result)
                     }
@@ -219,7 +219,7 @@ extension CV {
     prob: Double = 0.999,
     threshold: Double = 1.0,
     mask: inout Mat
-  ) throws(CVError) -> (result: Int, E: Mat, R: Mat, t: Mat) {
+  ) throws(OpenCVError) -> (result: Int, E: Mat, R: Mat, t: Mat) {
     var _out_E = Mat()
     var _out_R = Mat()
     var _out_t = Mat()
@@ -245,19 +245,19 @@ extension CV {
     into E: inout Mat,
     R: inout Mat,
     t: inout Mat
-  ) throws(CVError) -> Int {
+  ) throws(OpenCVError) -> Int {
     let _arg_method = try method.c
     var _result = Int32()
-    return try points1.withHandle { _arg_points1 throws(CVError) in
-      return try points2.withHandle { _arg_points2 throws(CVError) in
-        return try cameraMatrix1.withHandle { _arg_cameraMatrix1 throws(CVError) in
-          return try distCoeffs1.withHandle { _arg_distCoeffs1 throws(CVError) in
-            return try cameraMatrix2.withHandle { _arg_cameraMatrix2 throws(CVError) in
-              return try distCoeffs2.withHandle { _arg_distCoeffs2 throws(CVError) in
-                return try mask.withMutableHandle { _arg_mask throws(CVError) in
-                  return try E.withOutputHandle { _arg_E throws(CVError) in
-                    return try R.withOutputHandle { _arg_R throws(CVError) in
-                      return try t.withOutputHandle { _arg_t throws(CVError) in
+    return try points1.withHandle { _arg_points1 throws(OpenCVError) in
+      return try points2.withHandle { _arg_points2 throws(OpenCVError) in
+        return try cameraMatrix1.withHandle { _arg_cameraMatrix1 throws(OpenCVError) in
+          return try distCoeffs1.withHandle { _arg_distCoeffs1 throws(OpenCVError) in
+            return try cameraMatrix2.withHandle { _arg_cameraMatrix2 throws(OpenCVError) in
+              return try distCoeffs2.withHandle { _arg_distCoeffs2 throws(OpenCVError) in
+                return try mask.withMutableHandle { _arg_mask throws(OpenCVError) in
+                  return try E.withOutputHandle { _arg_E throws(OpenCVError) in
+                    return try R.withOutputHandle { _arg_R throws(OpenCVError) in
+                      return try t.withOutputHandle { _arg_t throws(OpenCVError) in
                         try unsafe check(lcv_geometry_recoverPose(_arg_points1, _arg_points2, _arg_cameraMatrix1, _arg_distCoeffs1, _arg_cameraMatrix2, _arg_distCoeffs2, _arg_E, _arg_R, _arg_t, _arg_method, prob, threshold, _arg_mask, &_result))
                         return Int(_result)
                       }
@@ -319,7 +319,7 @@ extension CV {
     points1: Mat,
     points2: Mat,
     cameraMatrix: Mat
-  ) throws(CVError) -> (result: Int, R: Mat, t: Mat) {
+  ) throws(OpenCVError) -> (result: Int, R: Mat, t: Mat) {
     var _out_R = Mat()
     var _out_t = Mat()
     let _other = try Self.recoverPose(E, points1: points1, points2: points2, cameraMatrix: cameraMatrix, into: &_out_R, t: &_out_t)
@@ -338,14 +338,14 @@ extension CV {
     cameraMatrix: Mat,
     into R: inout Mat,
     t: inout Mat
-  ) throws(CVError) -> Int {
+  ) throws(OpenCVError) -> Int {
     var _result = Int32()
-    return try E.withHandle { _arg_E throws(CVError) in
-      return try points1.withHandle { _arg_points1 throws(CVError) in
-        return try points2.withHandle { _arg_points2 throws(CVError) in
-          return try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
-            return try R.withOutputHandle { _arg_R throws(CVError) in
-              return try t.withOutputHandle { _arg_t throws(CVError) in
+    return try E.withHandle { _arg_E throws(OpenCVError) in
+      return try points1.withHandle { _arg_points1 throws(OpenCVError) in
+        return try points2.withHandle { _arg_points2 throws(OpenCVError) in
+          return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+            return try R.withOutputHandle { _arg_R throws(OpenCVError) in
+              return try t.withOutputHandle { _arg_t throws(OpenCVError) in
                 try unsafe check(lcv_geometry_recoverPose_2(_arg_E, _arg_points1, _arg_points2, _arg_cameraMatrix, _arg_R, _arg_t, nil, &_result))
                 return Int(_result)
               }
@@ -403,7 +403,7 @@ extension CV {
     points2: Mat,
     cameraMatrix: Mat,
     mask: inout Mat
-  ) throws(CVError) -> (result: Int, R: Mat, t: Mat) {
+  ) throws(OpenCVError) -> (result: Int, R: Mat, t: Mat) {
     var _out_R = Mat()
     var _out_t = Mat()
     let _other = try Self.recoverPose(E, points1: points1, points2: points2, cameraMatrix: cameraMatrix, mask: &mask, into: &_out_R, t: &_out_t)
@@ -423,15 +423,15 @@ extension CV {
     mask: inout Mat,
     into R: inout Mat,
     t: inout Mat
-  ) throws(CVError) -> Int {
+  ) throws(OpenCVError) -> Int {
     var _result = Int32()
-    return try E.withHandle { _arg_E throws(CVError) in
-      return try points1.withHandle { _arg_points1 throws(CVError) in
-        return try points2.withHandle { _arg_points2 throws(CVError) in
-          return try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
-            return try mask.withMutableHandle { _arg_mask throws(CVError) in
-              return try R.withOutputHandle { _arg_R throws(CVError) in
-                return try t.withOutputHandle { _arg_t throws(CVError) in
+    return try E.withHandle { _arg_E throws(OpenCVError) in
+      return try points1.withHandle { _arg_points1 throws(OpenCVError) in
+        return try points2.withHandle { _arg_points2 throws(OpenCVError) in
+          return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+            return try mask.withMutableHandle { _arg_mask throws(OpenCVError) in
+              return try R.withOutputHandle { _arg_R throws(OpenCVError) in
+                return try t.withOutputHandle { _arg_t throws(OpenCVError) in
                   try unsafe check(lcv_geometry_recoverPose_2(_arg_E, _arg_points1, _arg_points2, _arg_cameraMatrix, _arg_R, _arg_t, _arg_mask, &_result))
                   return Int(_result)
                 }
@@ -472,7 +472,7 @@ extension CV {
     points2: Mat,
     focal: Double = 1.0,
     pp: Point2d = Point2d(x: 0, y: 0)
-  ) throws(CVError) -> (result: Int, R: Mat, t: Mat) {
+  ) throws(OpenCVError) -> (result: Int, R: Mat, t: Mat) {
     var _out_R = Mat()
     var _out_t = Mat()
     let _other = try Self.recoverPose(E, points1: points1, points2: points2, focal: focal, pp: pp, into: &_out_R, t: &_out_t)
@@ -491,14 +491,14 @@ extension CV {
     pp: Point2d = Point2d(x: 0, y: 0),
     into R: inout Mat,
     t: inout Mat
-  ) throws(CVError) -> Int {
+  ) throws(OpenCVError) -> Int {
     let _arg_pp = try pp.c
     var _result = Int32()
-    return try E.withHandle { _arg_E throws(CVError) in
-      return try points1.withHandle { _arg_points1 throws(CVError) in
-        return try points2.withHandle { _arg_points2 throws(CVError) in
-          return try R.withOutputHandle { _arg_R throws(CVError) in
-            return try t.withOutputHandle { _arg_t throws(CVError) in
+    return try E.withHandle { _arg_E throws(OpenCVError) in
+      return try points1.withHandle { _arg_points1 throws(OpenCVError) in
+        return try points2.withHandle { _arg_points2 throws(OpenCVError) in
+          return try R.withOutputHandle { _arg_R throws(OpenCVError) in
+            return try t.withOutputHandle { _arg_t throws(OpenCVError) in
               try unsafe check(lcv_geometry_recoverPose_3(_arg_E, _arg_points1, _arg_points2, _arg_R, _arg_t, focal, _arg_pp, nil, &_result))
               return Int(_result)
             }
@@ -537,7 +537,7 @@ extension CV {
     focal: Double = 1.0,
     pp: Point2d = Point2d(x: 0, y: 0),
     mask: inout Mat
-  ) throws(CVError) -> (result: Int, R: Mat, t: Mat) {
+  ) throws(OpenCVError) -> (result: Int, R: Mat, t: Mat) {
     var _out_R = Mat()
     var _out_t = Mat()
     let _other = try Self.recoverPose(E, points1: points1, points2: points2, focal: focal, pp: pp, mask: &mask, into: &_out_R, t: &_out_t)
@@ -557,15 +557,15 @@ extension CV {
     mask: inout Mat,
     into R: inout Mat,
     t: inout Mat
-  ) throws(CVError) -> Int {
+  ) throws(OpenCVError) -> Int {
     let _arg_pp = try pp.c
     var _result = Int32()
-    return try E.withHandle { _arg_E throws(CVError) in
-      return try points1.withHandle { _arg_points1 throws(CVError) in
-        return try points2.withHandle { _arg_points2 throws(CVError) in
-          return try mask.withMutableHandle { _arg_mask throws(CVError) in
-            return try R.withOutputHandle { _arg_R throws(CVError) in
-              return try t.withOutputHandle { _arg_t throws(CVError) in
+    return try E.withHandle { _arg_E throws(OpenCVError) in
+      return try points1.withHandle { _arg_points1 throws(OpenCVError) in
+        return try points2.withHandle { _arg_points2 throws(OpenCVError) in
+          return try mask.withMutableHandle { _arg_mask throws(OpenCVError) in
+            return try R.withOutputHandle { _arg_R throws(OpenCVError) in
+              return try t.withOutputHandle { _arg_t throws(OpenCVError) in
                 try unsafe check(lcv_geometry_recoverPose_3(_arg_E, _arg_points1, _arg_points2, _arg_R, _arg_t, focal, _arg_pp, _arg_mask, &_result))
                 return Int(_result)
               }
@@ -596,7 +596,7 @@ extension CV {
     points2: Mat,
     cameraMatrix: Mat,
     distanceThresh: Double
-  ) throws(CVError) -> (result: Int, R: Mat, t: Mat, triangulatedPoints: Mat) {
+  ) throws(OpenCVError) -> (result: Int, R: Mat, t: Mat, triangulatedPoints: Mat) {
     var _out_R = Mat()
     var _out_t = Mat()
     var _out_triangulatedPoints = Mat()
@@ -617,15 +617,15 @@ extension CV {
     into R: inout Mat,
     t: inout Mat,
     triangulatedPoints: inout Mat
-  ) throws(CVError) -> Int {
+  ) throws(OpenCVError) -> Int {
     var _result = Int32()
-    return try E.withHandle { _arg_E throws(CVError) in
-      return try points1.withHandle { _arg_points1 throws(CVError) in
-        return try points2.withHandle { _arg_points2 throws(CVError) in
-          return try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
-            return try R.withOutputHandle { _arg_R throws(CVError) in
-              return try t.withOutputHandle { _arg_t throws(CVError) in
-                return try triangulatedPoints.withOutputHandle { _arg_triangulatedPoints throws(CVError) in
+    return try E.withHandle { _arg_E throws(OpenCVError) in
+      return try points1.withHandle { _arg_points1 throws(OpenCVError) in
+        return try points2.withHandle { _arg_points2 throws(OpenCVError) in
+          return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+            return try R.withOutputHandle { _arg_R throws(OpenCVError) in
+              return try t.withOutputHandle { _arg_t throws(OpenCVError) in
+                return try triangulatedPoints.withOutputHandle { _arg_triangulatedPoints throws(OpenCVError) in
                   try unsafe check(lcv_geometry_recoverPose_4(_arg_E, _arg_points1, _arg_points2, _arg_cameraMatrix, _arg_R, _arg_t, distanceThresh, nil, _arg_triangulatedPoints, &_result))
                   return Int(_result)
                 }
@@ -657,7 +657,7 @@ extension CV {
     cameraMatrix: Mat,
     distanceThresh: Double,
     mask: inout Mat
-  ) throws(CVError) -> (result: Int, R: Mat, t: Mat, triangulatedPoints: Mat) {
+  ) throws(OpenCVError) -> (result: Int, R: Mat, t: Mat, triangulatedPoints: Mat) {
     var _out_R = Mat()
     var _out_t = Mat()
     var _out_triangulatedPoints = Mat()
@@ -679,16 +679,16 @@ extension CV {
     into R: inout Mat,
     t: inout Mat,
     triangulatedPoints: inout Mat
-  ) throws(CVError) -> Int {
+  ) throws(OpenCVError) -> Int {
     var _result = Int32()
-    return try E.withHandle { _arg_E throws(CVError) in
-      return try points1.withHandle { _arg_points1 throws(CVError) in
-        return try points2.withHandle { _arg_points2 throws(CVError) in
-          return try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
-            return try mask.withMutableHandle { _arg_mask throws(CVError) in
-              return try R.withOutputHandle { _arg_R throws(CVError) in
-                return try t.withOutputHandle { _arg_t throws(CVError) in
-                  return try triangulatedPoints.withOutputHandle { _arg_triangulatedPoints throws(CVError) in
+    return try E.withHandle { _arg_E throws(OpenCVError) in
+      return try points1.withHandle { _arg_points1 throws(OpenCVError) in
+        return try points2.withHandle { _arg_points2 throws(OpenCVError) in
+          return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+            return try mask.withMutableHandle { _arg_mask throws(OpenCVError) in
+              return try R.withOutputHandle { _arg_R throws(OpenCVError) in
+                return try t.withOutputHandle { _arg_t throws(OpenCVError) in
+                  return try triangulatedPoints.withOutputHandle { _arg_triangulatedPoints throws(OpenCVError) in
                     try unsafe check(lcv_geometry_recoverPose_4(_arg_E, _arg_points1, _arg_points2, _arg_cameraMatrix, _arg_R, _arg_t, distanceThresh, _arg_mask, _arg_triangulatedPoints, &_result))
                     return Int(_result)
                   }
@@ -730,7 +730,7 @@ extension CV {
   ///   - whichImage: Index of the image (1 or 2) that contains the points .
   ///   - F: Fundamental matrix that can be estimated using `findFundamentalMat` or `stereoRectify` .
   /// - Returns: Output vector of the epipolar lines corresponding to the points in the other image. Each line `ax + by + c=0` is encoded by 3 numbers `(a, b, c)` .
-  public static func computeCorrespondEpilines(_ points: Mat, whichImage: Int, F: Mat) throws(CVError) -> Mat {
+  public static func computeCorrespondEpilines(_ points: Mat, whichImage: Int, F: Mat) throws(OpenCVError) -> Mat {
     var _out_lines = Mat()
     try Self.computeCorrespondEpilines(points, whichImage: whichImage, F: F, into: &_out_lines)
     return _out_lines
@@ -744,11 +744,11 @@ extension CV {
     whichImage: Int,
     F: Mat,
     into lines: inout Mat
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     let _arg_whichImage = try whichImage.c
-    try points.withHandle { _arg_points throws(CVError) in
-      try F.withHandle { _arg_F throws(CVError) in
-        try lines.withOutputHandle { _arg_lines throws(CVError) in
+    try points.withHandle { _arg_points throws(OpenCVError) in
+      try F.withHandle { _arg_F throws(OpenCVError) in
+        try lines.withOutputHandle { _arg_lines throws(OpenCVError) in
           try unsafe check(lcv_geometry_computeCorrespondEpilines(_arg_points, _arg_whichImage, _arg_F, _arg_lines))
         }
       }
@@ -783,7 +783,7 @@ extension CV {
     _ projMatr2: Mat,
     projPoints1: Mat,
     projPoints2: Mat
-  ) throws(CVError) -> Mat {
+  ) throws(OpenCVError) -> Mat {
     var _out_points4D = Mat()
     try Self.triangulatePoints(projMatr1, projMatr2, projPoints1: projPoints1, projPoints2: projPoints2, into: &_out_points4D)
     return _out_points4D
@@ -799,12 +799,12 @@ extension CV {
     projPoints1: Mat,
     projPoints2: Mat,
     into points4D: inout Mat
-  ) throws(CVError) {
-    try projMatr1.withHandle { _arg_projMatr1 throws(CVError) in
-      try projMatr2.withHandle { _arg_projMatr2 throws(CVError) in
-        try projPoints1.withHandle { _arg_projPoints1 throws(CVError) in
-          try projPoints2.withHandle { _arg_projPoints2 throws(CVError) in
-            try points4D.withOutputHandle { _arg_points4D throws(CVError) in
+  ) throws(OpenCVError) {
+    try projMatr1.withHandle { _arg_projMatr1 throws(OpenCVError) in
+      try projMatr2.withHandle { _arg_projMatr2 throws(OpenCVError) in
+        try projPoints1.withHandle { _arg_projPoints1 throws(OpenCVError) in
+          try projPoints2.withHandle { _arg_projPoints2 throws(OpenCVError) in
+            try points4D.withOutputHandle { _arg_points4D throws(OpenCVError) in
               try unsafe check(lcv_geometry_triangulatePoints(_arg_projMatr1, _arg_projMatr2, _arg_projPoints1, _arg_projPoints2, _arg_points4D))
             }
           }
@@ -835,7 +835,7 @@ extension CV {
     _ F: Mat,
     points1: Mat,
     points2: Mat
-  ) throws(CVError) -> (newPoints1: Mat, newPoints2: Mat) {
+  ) throws(OpenCVError) -> (newPoints1: Mat, newPoints2: Mat) {
     var _out_newPoints1 = Mat()
     var _out_newPoints2 = Mat()
     try Self.correctMatches(F, points1: points1, points2: points2, into: &_out_newPoints1, newPoints2: &_out_newPoints2)
@@ -851,12 +851,12 @@ extension CV {
     points2: Mat,
     into newPoints1: inout Mat,
     newPoints2: inout Mat
-  ) throws(CVError) {
-    try F.withHandle { _arg_F throws(CVError) in
-      try points1.withHandle { _arg_points1 throws(CVError) in
-        try points2.withHandle { _arg_points2 throws(CVError) in
-          try newPoints1.withOutputHandle { _arg_newPoints1 throws(CVError) in
-            try newPoints2.withOutputHandle { _arg_newPoints2 throws(CVError) in
+  ) throws(OpenCVError) {
+    try F.withHandle { _arg_F throws(OpenCVError) in
+      try points1.withHandle { _arg_points1 throws(OpenCVError) in
+        try points2.withHandle { _arg_points2 throws(OpenCVError) in
+          try newPoints1.withOutputHandle { _arg_newPoints1 throws(OpenCVError) in
+            try newPoints2.withOutputHandle { _arg_newPoints2 throws(OpenCVError) in
               try unsafe check(lcv_geometry_correctMatches(_arg_F, _arg_points1, _arg_points2, _arg_newPoints1, _arg_newPoints2))
             }
           }
@@ -888,11 +888,11 @@ extension CV {
   ///   - pt2: second homogeneous 2d point
   ///   - F: fundamental matrix
   /// - Returns: The computed Sampson distance.
-  public static func sampsonDistance(_ pt1: Mat, _ pt2: Mat, F: Mat) throws(CVError) -> Double {
+  public static func sampsonDistance(_ pt1: Mat, _ pt2: Mat, F: Mat) throws(OpenCVError) -> Double {
     var _result = Double()
-    return try pt1.withHandle { _arg_pt1 throws(CVError) in
-      return try pt2.withHandle { _arg_pt2 throws(CVError) in
-        return try F.withHandle { _arg_F throws(CVError) in
+    return try pt1.withHandle { _arg_pt1 throws(OpenCVError) in
+      return try pt2.withHandle { _arg_pt2 throws(OpenCVError) in
+        return try F.withHandle { _arg_F throws(OpenCVError) in
           try unsafe check(lcv_geometry_sampsonDistance(_arg_pt1, _arg_pt2, _arg_F, &_result))
           return _result
         }

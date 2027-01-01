@@ -171,7 +171,7 @@ lcv_status lcv_stitching_detail_FeatherBlender_createWeightMaps(lcv_stitching_de
   });
 }
 
-lcv_status lcv_stitching_detail_MultiBandBlender_new(bool arg_try_gpu, int32_t arg_num_bands, int32_t arg_weight_type, lcv_stitching_detail_Blender **result) noexcept {
+lcv_status lcv_stitching_detail_MultiBandBlender_new(int32_t arg_try_gpu, int32_t arg_num_bands, int32_t arg_weight_type, lcv_stitching_detail_Blender **result) noexcept {
   return lcv::guard([&] {
     CV_Assert(arg_num_bands >= 0);
     auto returned = cv::makePtr<cv::detail::MultiBandBlender>(arg_try_gpu, arg_num_bands, lcv::depth(arg_weight_type));
@@ -283,10 +283,10 @@ lcv_status lcv_stitching_detail_ExposureCompensator_getMatGains(lcv_stitching_de
   });
 }
 
-lcv_status lcv_stitching_detail_ExposureCompensator_setMatGains(lcv_stitching_detail_ExposureCompensator *instance, lcv_array arg_gains) noexcept {
+lcv_status lcv_stitching_detail_ExposureCompensator_setMatGains(lcv_stitching_detail_ExposureCompensator *instance, lcv_array arg_arg1) noexcept {
   return lcv::guard([&] {
-    auto value_gains = lcv::in<std::vector<cv::Mat>>(arg_gains);
-    lcv::ref<cv::detail::ExposureCompensator>(instance).setMatGains(value_gains);
+    auto value_arg1 = lcv::in<std::vector<cv::Mat>>(arg_arg1);
+    lcv::ref<cv::detail::ExposureCompensator>(instance).setMatGains(value_arg1);
   });
 }
 

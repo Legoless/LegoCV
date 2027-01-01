@@ -150,16 +150,16 @@ template <> struct Bridge<cv::detail::ImageFeatures> {
   using C = lcv_stitching_detail_ImageFeatures;
   static cv::detail::ImageFeatures in(const C &value) {
     cv::detail::ImageFeatures result{};
-    result.img_idx = value.img_idx;
-    result.img_size = lcv::in<cv::Size>(value.img_size);
+    result.img_idx = value.imgIdx;
+    result.img_size = lcv::in<cv::Size>(value.imgSize);
     result.keypoints = lcv::in<std::vector<cv::KeyPoint>>(value.keypoints);
     result.descriptors = lcv::Bridge<cv::UMat>::in(value.descriptors);
     return result;
   }
   static C out(Results &results, const cv::detail::ImageFeatures &value) {
     C result{};
-    result.img_idx = value.img_idx;
-    result.img_size = lcv::out<cv::Size>(results, value.img_size);
+    result.imgIdx = value.img_idx;
+    result.imgSize = lcv::out<cv::Size>(results, value.img_size);
     result.keypoints = lcv::out<std::vector<cv::KeyPoint>>(results, value.keypoints);
     result.descriptors = lcv::out<cv::UMat>(results, value.descriptors);
     return result;
@@ -170,22 +170,22 @@ template <> struct Bridge<cv::detail::MatchesInfo> {
   using C = lcv_stitching_detail_MatchesInfo;
   static cv::detail::MatchesInfo in(const C &value) {
     cv::detail::MatchesInfo result{};
-    result.src_img_idx = value.src_img_idx;
-    result.dst_img_idx = value.dst_img_idx;
+    result.src_img_idx = value.srcImgIdx;
+    result.dst_img_idx = value.dstImgIdx;
     result.matches = lcv::in<std::vector<cv::DMatch>>(value.matches);
-    result.inliers_mask = lcv::in<std::vector<uchar>>(value.inliers_mask);
-    result.num_inliers = value.num_inliers;
+    result.inliers_mask = lcv::in<std::vector<uchar>>(value.inliersMask);
+    result.num_inliers = value.numInliers;
     result.H = lcv::mat(value.H);
     result.confidence = value.confidence;
     return result;
   }
   static C out(Results &results, const cv::detail::MatchesInfo &value) {
     C result{};
-    result.src_img_idx = value.src_img_idx;
-    result.dst_img_idx = value.dst_img_idx;
+    result.srcImgIdx = value.src_img_idx;
+    result.dstImgIdx = value.dst_img_idx;
     result.matches = lcv::out<std::vector<cv::DMatch>>(results, value.matches);
-    result.inliers_mask = lcv::out<std::vector<uchar>>(results, value.inliers_mask);
-    result.num_inliers = value.num_inliers;
+    result.inliersMask = lcv::out<std::vector<uchar>>(results, value.inliers_mask);
+    result.numInliers = value.num_inliers;
     result.H = lcv::out<cv::Mat>(results, value.H);
     result.confidence = value.confidence;
     return result;
