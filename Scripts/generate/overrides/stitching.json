@@ -14,7 +14,6 @@
     "cv.Stitcher.Status.ERR_CAMERA_PARAMS_ADJUST_FAIL": "cameraAdjustmentFailed"
   },
   "exclude": {
-    "cv.PyRotationWarper.PyRotationWarper()": "leaves the native warper null. Construct it with a type and scale before mapping points",
     "cv.WarperCreator": "abstract factory without a wrapped constructor or methods. PyRotationWarper selects the concrete warper",
     "cv.detail.createLaplacePyrGpu": "requires CUDA, which is not enabled. Use createLaplacePyr",
     "cv.detail.restoreImageFromLaplacePyrGpu": "requires CUDA, which is not enabled. Use restoreImageFromLaplacePyr"
@@ -41,6 +40,7 @@
     "cv.detail.DpSeamFinder.setCostFunction": [{}, {"val": "DpSeamFinder_CostFunction"}],
     "cv.detail.GraphCutSeamFinder.GraphCutSeamFinder": [{}, {"cost_type": "GraphCutSeamFinderBase_CostType"}]
   },
+  "// warper": "OpenCV leaves the implementation pointer null in its empty constructor. Reject it before any method dereferences the pointer.",
   "checks": {
     "cv.Stitcher.estimateTransform": ["value_masks.empty() || lcv::validMasks(value_images, value_masks)"],
     "cv.Stitcher.stitch(images, masks, pano)": ["value_masks.empty() || lcv::validMasks(value_images, value_masks)"],
@@ -93,7 +93,8 @@
     "cv.detail.leaveBiggestComponent": ["!value_features.empty() && value_pairwise_matches.size() == value_features.size() * value_features.size()"],
     "cv.detail.matchesGraphAsString": ["value_pairwise_matches.size() == value_paths.size() * value_paths.size()"],
     "cv.detail.SphericalProjector.SphericalProjector": ["arg_scale > 0"],
-    "cv.PyRotationWarper.PyRotationWarper": ["arg_scale > 0"]
+    "cv.PyRotationWarper.PyRotationWarper(type, scale)": ["arg_scale > 0"],
+    "cv.PyRotationWarper.PyRotationWarper()": ["false && \"PyRotationWarper requires a type and scale\""]
   },
   "arguments": {
     "cv.PyRotationWarper.warp": {"interp_mode": "InterpolationFlags", "border_mode": "BorderTypes"},

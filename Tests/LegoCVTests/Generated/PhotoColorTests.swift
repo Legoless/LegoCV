@@ -74,6 +74,19 @@ import Testing
                       "photo/loss", tolerance: fitted.maximum)
   }
 
+  @Test func unknownColorSpacesThrowBeforeLookup() throws {
+    let source = try fixture("photo/samples"), colors = try fixture("photo/target")
+    let mask = try fixture("photo/coloredMask")
+    for space in [CV.ccm.ColorSpace.other(-1), .other(40), .other(1000)] {
+      #expect(throws: CVError.self) { try Model(src: source, colors: colors, refColorSpace: space) }
+      #expect(throws: CVError.self) {
+        try Model(src: source, colors: colors, refColorSpace: space, coloredPatchesMask: mask)
+      }
+      #expect(throws: CVError.self) { try Model().setColorSpace(space) }
+    }
+    #expect(throws: CVError.self) { try Model().setColorSpace(.linearSrgb) }
+  }
+
   @Test func emptyModelAndInvalidColorSamples() throws {
     let model = try Model()
     let file = try FileStorage(filename: "empty.yml", flags: [.write, .memory])

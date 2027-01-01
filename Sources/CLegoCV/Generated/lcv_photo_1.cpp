@@ -115,6 +115,7 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_new_2(const lcv_mat *arg_src, int3
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_new_3(const lcv_mat *arg_src, const lcv_mat *arg_colors, int32_t arg_refColorSpace, lcv_photo_ccm_ColorCorrectionModel **result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_refColorSpace >= cv::ccm::COLOR_SPACE_SRGB && arg_refColorSpace <= cv::ccm::COLOR_SPACE_LAB_E_10);
     auto returned = cv::makePtr<cv::ccm::ColorCorrectionModel>(lcv::mat(arg_src), lcv::mat(arg_colors), lcv::in<cv::ccm::ColorSpace>(arg_refColorSpace));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::ccm::ColorCorrectionModel>>(results, returned);
@@ -125,6 +126,7 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_new_3(const lcv_mat *arg_src, cons
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_new_4(const lcv_mat *arg_src, const lcv_mat *arg_colors, int32_t arg_refColorSpace, const lcv_mat *arg_coloredPatchesMask, lcv_photo_ccm_ColorCorrectionModel **result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_refColorSpace >= cv::ccm::COLOR_SPACE_SRGB && arg_refColorSpace <= cv::ccm::COLOR_SPACE_LAB_E_10);
     auto returned = cv::makePtr<cv::ccm::ColorCorrectionModel>(lcv::mat(arg_src), lcv::mat(arg_colors), lcv::in<cv::ccm::ColorSpace>(arg_refColorSpace), lcv::mat(arg_coloredPatchesMask));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::ccm::ColorCorrectionModel>>(results, returned);
@@ -135,6 +137,7 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_new_4(const lcv_mat *arg_src, cons
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_setColorSpace(lcv_photo_ccm_ColorCorrectionModel *instance, int32_t arg_cs) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_cs >= cv::ccm::COLOR_SPACE_SRGB && arg_cs <= cv::ccm::COLOR_SPACE_REC_2020_RGB);
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).setColorSpace(lcv::in<cv::ccm::ColorSpace>(arg_cs));
   });
 }

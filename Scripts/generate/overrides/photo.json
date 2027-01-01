@@ -55,7 +55,17 @@
     "cv.segmentation.IntelligentScissorsMB.applyImageFeatures(Mat non_edge, Mat gradient_direction, Mat gradient_magnitude, Mat image)": {"gradient_direction": "retain", "gradient_magnitude": "retain", "image": "borrow", "non_edge": "retain"}
   },
   "// checks": "Robertson indexes Vec3f, chromatic correction indexes three planes, and write dereferences the computed linearization.",
+  "// color spaces": "OpenCV dereferences the reference color space even when a lookup returned null. Only nonlinear RGB is valid as the working space.",
   "checks": {
+    "cv.ccm.ColorCorrectionModel.ColorCorrectionModel(src, colors, refColorSpace)": [
+      "arg_refColorSpace >= cv::ccm::COLOR_SPACE_SRGB && arg_refColorSpace <= cv::ccm::COLOR_SPACE_LAB_E_10"
+    ],
+    "cv.ccm.ColorCorrectionModel.ColorCorrectionModel(src, colors, refColorSpace, coloredPatchesMask)": [
+      "arg_refColorSpace >= cv::ccm::COLOR_SPACE_SRGB && arg_refColorSpace <= cv::ccm::COLOR_SPACE_LAB_E_10"
+    ],
+    "cv.ccm.ColorCorrectionModel.setColorSpace": [
+      "arg_cs >= cv::ccm::COLOR_SPACE_SRGB && arg_cs <= cv::ccm::COLOR_SPACE_REC_2020_RGB"
+    ],
     "cv.segmentation.IntelligentScissorsMB.buildMap": ["instance->bounds.contains(value_sourcePt)"],
     "cv.segmentation.IntelligentScissorsMB.getContour": ["instance->bounds.contains(value_targetPt)"],
     "cv.ccm.ColorCorrectionModel.write": ["!instance->object->getColorCorrectionMatrix().empty()"],

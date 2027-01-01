@@ -512,6 +512,13 @@ extension CV.detail {
     unsafe self.init(adopting: _result!)
   }
 
+  /// C++: `cv::PyRotationWarper::PyRotationWarper`
+  public convenience init() throws(CVError) {
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_stitching_PyRotationWarper_new_2(&_result))
+    unsafe self.init(adopting: _result!)
+  }
+
   /// Projects the image point.
   ///
   /// C++: `cv::PyRotationWarper::warpPoint`

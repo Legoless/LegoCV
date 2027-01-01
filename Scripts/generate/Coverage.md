@@ -23,8 +23,8 @@ Availability measures the generated surface. It does not measure runtime test co
 | ptcloud | 167 | 11 | 12 | 190 | 16 | 2 | 208 |
 | photo | 120 | 15 | 10 | 145 | 3 | 0 | 148 |
 | video | 145 | 20 | 4 | 169 | 0 | 0 | 169 |
-| stitching | 155 | 39 | 9 | 203 | 4 | 0 | 207 |
-| **Total** | **1791** | **170** | **209** | **2170** | **286** | **17** | **2473** |
+| stitching | 156 | 39 | 9 | 204 | 3 | 0 | 207 |
+| **Total** | **1792** | **170** | **209** | **2171** | **285** | **17** | **2473** |
 
 ## What the parser sees
 
@@ -323,7 +323,6 @@ The 288 wrapped fields are counted separately. In the all-module plan,
 | ptcloud | `cv.viz3d.showPoints(String win_name, String obj_name, Mat points)` | window API that requires highgui. The build omits its source and header on every platform |
 | ptcloud | `cv.viz3d.showRGBD(String win_name, String obj_name, Mat img, Matx33f intrinsics, float scale)` | window API that requires highgui. The build omits its source and header on every platform |
 | ptcloud | `cv.viz3d.showSphere(String win_name, String obj_name, float radius, Vec3f color, RenderMode mode, int divs)` | window API that requires highgui. The build omits its source and header on every platform |
-| stitching | `cv.PyRotationWarper.PyRotationWarper()` | leaves the native warper null. Construct it with a type and scale before mapping points |
 | stitching | `cv.WarperCreator` | abstract factory without a wrapped constructor or methods. PyRotationWarper selects the concrete warper |
 | stitching | `cv.detail.createLaplacePyrGpu(Mat img, int num_levels, vector_UMat pyr)` | requires CUDA, which is not enabled. Use createLaplacePyr |
 | stitching | `cv.detail.restoreImageFromLaplacePyrGpu(vector_UMat pyr)` | requires CUDA, which is not enabled. Use restoreImageFromLaplacePyr |

@@ -114,7 +114,8 @@ class MediaTests(unittest.TestCase):
         self.assertIn("(u: Float, v: Float)", swift.functions(forward))
         self.assertIn("(x: Float, y: Float)", swift.functions(backward))
         warper = self.api.classes["cv.PyRotationWarper"]
-        self.assertEqual(len([c for c in warper.functions if c.constructor]), 1)
+        empty = next(c for c in warper.functions if c.constructor and not c.inputs)
+        self.assertIn("requires a type and scale", cpp.function(empty))
         for call in warper.functions:
             if call.name in ("warp", "warpBackward"):
                 self.assertIn("interp_mode: InterpolationFlags", swift.functions(call))
@@ -173,3 +174,13 @@ class MediaTests(unittest.TestCase):
         self.assertEqual(mode.swift, "CV.detail.TrackerSamplerCSC.Mode")
         self.assertIn("flags: EdgePreservingFilter = .recursive",
                       swift.functions(self.call("photo", "cv.edgePreservingFilter")))
+
+    def test_bad_color_spaces_are_rejected_before_native_conversion(self):
+        for call in self.api.calls["photo"]:
+            if call.source.name == "cv.ccm.ColorCorrectionModel.ColorCorrectionModel":
+                if not any(p.name == "refColorSpace" for p in call.params):
+                    continue
+                body = cpp.function(call)
+                self.assertLess(body.index("COLOR_SPACE_LAB_E_10"), body.index("lcv::in<cv::ccm::ColorSpace>"))
+        change = self.call("photo", "cv.ccm.ColorCorrectionModel.setColorSpace")
+        self.assertIn("COLOR_SPACE_REC_2020_RGB", cpp.function(change))

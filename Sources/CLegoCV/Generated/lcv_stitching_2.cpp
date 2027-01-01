@@ -284,6 +284,17 @@ lcv_status lcv_stitching_PyRotationWarper_new(lcv_array arg_type, float arg_scal
   });
 }
 
+lcv_status lcv_stitching_PyRotationWarper_new_2(lcv_stitching_PyRotationWarper **result) noexcept {
+  return lcv::guard([&] {
+    CV_Assert(false && "PyRotationWarper requires a type and scale");
+    auto returned = cv::makePtr<cv::PyRotationWarper>();
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::PyRotationWarper>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_stitching_PyRotationWarper_warpPoint(lcv_stitching_PyRotationWarper *instance, lcv_core_Point2f arg_pt, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_core_Point2f *result) noexcept {
   return lcv::guard([&] {
     auto value_pt = lcv::in<cv::Point2f>(arg_pt);
