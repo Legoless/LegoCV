@@ -325,6 +325,14 @@ import Testing
       ImwriteWEBPLosslessMode.on, ImwriteHDRCompressionFlags.rle, ImwriteBMPCompressionFlags.bitfields,
       ImwriteGIFCompressionFlags.colorTableSize32, ImageMetadataType.cicp
     ], "imgcodecs/options")
+    try expectMediaEnums([
+      ImwriteFlags.tiffResolutionUnit, ImwriteFlags.tiffXDpi, ImwriteFlags.tiffYDpi,
+      ImwriteFlags.jpegXLQuality, ImwriteFlags.jpegXLEffort, ImwriteFlags.jpegXLDistance, ImwriteFlags.jpegXLDecodingSpeed,
+      ImwriteTiffCompressionFlags.ccittRle, ImwriteTiffCompressionFlags.ccittFax3, ImwriteTiffCompressionFlags.ccittFax4,
+      ImwriteTiffCompressionFlags.ccittRleW, ImwriteTiffCompressionFlags.packBits, ImwriteTiffCompressionFlags.thunderScan,
+      ImwriteTiffCompressionFlags.pixarFilm, ImwriteTiffCompressionFlags.pixarLog,
+      ImwriteTiffCompressionFlags.sgiLog, ImwriteTiffCompressionFlags.sgiLog24,
+    ], "imgcodecs/codecKeys")
   }
 
   @Test func animatedBuffersAreReleasedAfterSuccessAndFailure() throws {

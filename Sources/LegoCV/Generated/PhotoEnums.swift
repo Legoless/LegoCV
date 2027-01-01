@@ -405,9 +405,9 @@ extension CV.ccm {
     case cie2000
     /// In 1984, the Colour Measurement Committee of the Society of Dyers and Colourists defined a difference measure, also based on the L*C*h color model.
     /// `DISTANCE_CMC_1TO1`
-    case cmc1to1
+    case cmc1To1
     /// `DISTANCE_CMC_2TO1`
-    case cmc2to1
+    case cmc2To1
     /// Euclidean distance of rgb color space
     /// `DISTANCE_RGB`
     case rgb
@@ -423,8 +423,8 @@ extension CV.ccm {
       case 1: self = .cie94GraphicArts
       case 2: self = .cie94Textiles
       case 3: self = .cie2000
-      case 4: self = .cmc1to1
-      case 5: self = .cmc2to1
+      case 4: self = .cmc1To1
+      case 5: self = .cmc2To1
       case 6: self = .rgb
       case 7: self = .linearRgb
       default: self = .other(rawValue)
@@ -437,8 +437,8 @@ extension CV.ccm {
       case .cie94GraphicArts: 1
       case .cie94Textiles: 2
       case .cie2000: 3
-      case .cmc1to1: 4
-      case .cmc2to1: 5
+      case .cmc1To1: 4
+      case .cmc2To1: 5
       case .rgb: 6
       case .linearRgb: 7
       case .other(let value): value

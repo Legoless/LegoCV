@@ -178,36 +178,36 @@ internal import CLegoCV
 /// OpenCV constants in `cv`.
 @nonexhaustive public enum OpenNIResolution: OpenCVEnum, Bridged {
   /// `CAP_OPENNI_VGA_30HZ`
-  case vga30hz
+  case vga30Hz
   /// `CAP_OPENNI_SXGA_15HZ`
-  case sxga15hz
+  case sxga15Hz
   /// `CAP_OPENNI_SXGA_30HZ`
-  case sxga30hz
+  case sxga30Hz
   /// `CAP_OPENNI_QVGA_30HZ`
-  case qvga30hz
+  case qvga30Hz
   /// `CAP_OPENNI_QVGA_60HZ`
-  case qvga60hz
+  case qvga60Hz
   /// A raw value not named by these headers.
   case other(Int)
 
   public init(rawValue: Int) {
     switch rawValue {
-    case 0: self = .vga30hz
-    case 1: self = .sxga15hz
-    case 2: self = .sxga30hz
-    case 3: self = .qvga30hz
-    case 4: self = .qvga60hz
+    case 0: self = .vga30Hz
+    case 1: self = .sxga15Hz
+    case 2: self = .sxga30Hz
+    case 3: self = .qvga30Hz
+    case 4: self = .qvga60Hz
     default: self = .other(rawValue)
     }
   }
 
   public var rawValue: Int {
     switch self {
-    case .vga30hz: 0
-    case .sxga15hz: 1
-    case .sxga30hz: 2
-    case .qvga30hz: 3
-    case .qvga60hz: 4
+    case .vga30Hz: 0
+    case .sxga15Hz: 1
+    case .sxga30Hz: 2
+    case .qvga30Hz: 3
+    case .qvga60Hz: 4
     case .other(let value): value
     }
   }
@@ -324,20 +324,20 @@ internal import CLegoCV
   /// `CAP_PVAPI_DECIMATION_OFF`
   case off
   /// `CAP_PVAPI_DECIMATION_2OUTOF4`
-  case decimation2outof4
+  case twoOfFour
   /// `CAP_PVAPI_DECIMATION_2OUTOF8`
-  case decimation2outof8
+  case twoOfEight
   /// `CAP_PVAPI_DECIMATION_2OUTOF16`
-  case decimation2outof16
+  case twoOfSixteen
   /// A raw value not named by these headers.
   case other(Int)
 
   public init(rawValue: Int) {
     switch rawValue {
     case 1: self = .off
-    case 2: self = .decimation2outof4
-    case 4: self = .decimation2outof8
-    case 8: self = .decimation2outof16
+    case 2: self = .twoOfFour
+    case 4: self = .twoOfEight
+    case 8: self = .twoOfSixteen
     default: self = .other(rawValue)
     }
   }
@@ -345,9 +345,9 @@ internal import CLegoCV
   public var rawValue: Int {
     switch self {
     case .off: 1
-    case .decimation2outof4: 2
-    case .decimation2outof8: 4
-    case .decimation2outof16: 8
+    case .twoOfFour: 2
+    case .twoOfEight: 4
+    case .twoOfSixteen: 8
     case .other(let value): value
     }
   }

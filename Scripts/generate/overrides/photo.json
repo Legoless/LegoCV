@@ -8,6 +8,8 @@
     "cv.ccm.LinearizationType.LINEARIZATION_GRAYPOLYFIT": "grayPolyFit",
     "cv.ccm.LinearizationType.LINEARIZATION_GRAYLOGPOLYFIT": "grayLogPolyFit",
     "cv.ccm.DistanceType.DISTANCE_RGBL": "linearRgb",
+    "cv.ccm.DistanceType.DISTANCE_CMC_1TO1": "cmc1To1",
+    "cv.ccm.DistanceType.DISTANCE_CMC_2TO1": "cmc2To1",
     "cv.ccm.ColorSpace.COLOR_SPACE_SRGBL": "linearSrgb",
     "cv.ccm.ColorSpace.COLOR_SPACE_ADOBE_RGBL": "linearAdobeRgb",
     "cv.ccm.ColorSpace.COLOR_SPACE_WIDE_GAMUT_RGBL": "linearWideGamutRgb",

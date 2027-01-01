@@ -144,7 +144,8 @@ import Testing
     try expectMediaEnums([
       CV.ccm.CcmType.linear, CV.ccm.InitialMethodType.leastSquares, CV.ccm.ColorCheckerType.macbeth,
       CV.ccm.ColorSpace.linearSrgb, CV.ccm.LinearizationType.gamma, CV.ccm.DistanceType.linearRgb,
-      InpaintMethod.ns, LDR.size, SeamlessCloneFlags.mixedClone, EdgePreservingFilter.normalizedConvolution
+      InpaintMethod.ns, LDR.size, SeamlessCloneFlags.mixedClone, EdgePreservingFilter.normalizedConvolution,
+      CV.ccm.DistanceType.cmc1To1, CV.ccm.DistanceType.cmc2To1
     ], "photo/options")
   }
 }

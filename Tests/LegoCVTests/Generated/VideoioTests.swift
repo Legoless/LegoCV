@@ -301,14 +301,22 @@ import Testing
   @Test func typedBackendProperties() throws {
     try expectMediaEnums([
       VideoCaptureAPIs.images, VideoCaptureProperties.frameWidth, VideoWriterProperties.quality,
-      VideoWriterPresets.ultrafast, VideoAccelerationType.none, DC1394Mode.off, OpenNIProperty.outputMode,
-      OpenNIGeneratorProperty.imageGeneratorPresent, OpenNIOutput.depthMap, OpenNIResolution.vga30hz,
+      VideoWriterPresets.ultraFast, VideoAccelerationType.none, DC1394Mode.off, OpenNIProperty.outputMode,
+      OpenNIGeneratorProperty.imageGeneratorPresent, OpenNIOutput.depthMap, OpenNIResolution.vga30Hz,
       GStreamerProperty.queueLength, PvAPIProperty.multicastIP, PvAPITriggerMode.freeRun,
       PvAPIDecimation.off, PvAPIPixelFormat.mono8, XimeaProperty.downsampling, AravisProperty.autoTrigger,
       AndroidCameraProperty.torch, IOSCameraProperty.focus, GigEProperty.offsetX,
       IntelPerCProperty.profileCount, IntelPerCOutput.depthMap, GPhoto2Property.preview, ImageSequenceProperty.base,
       VideoCaptureOBSensorDataType.depthMap, VideoCaptureOBSensorProperties.intrinsicFx
     ], "videoio/identifiers")
+    try expectMediaEnums([
+      VideoCaptureProperties.bufferSize, VideoCaptureProperties.hwAccelerationUseOpenCL,
+      VideoWriterProperties.hwAccelerationUseOpenCL, VideoWriterPresets.superFast, VideoWriterPresets.veryFast,
+      VideoWriterPresets.verySlow, OpenNIResolution.sxga15Hz, OpenNIResolution.sxga30Hz,
+      OpenNIResolution.qvga30Hz, OpenNIResolution.qvga60Hz,
+      PvAPIDecimation.twoOfFour, PvAPIDecimation.twoOfEight, PvAPIDecimation.twoOfSixteen,
+      XimeaProperty.gammaY, XimeaProperty.gammaC, XimeaProperty.frameRate, IntelPerCOutput.uvDepthMap,
+    ], "videoio/propertyKeys")
     let openNI: OpenNIGeneratorFlags = [.depthGenerator, .imageGenerator]
     let intel: IntelPerCGeneratorFlags = [.imageGenerator, .irGenerator]
     let sensor: VideoCaptureOBSensorGenerators = [.depthGenerator, .irGenerator]

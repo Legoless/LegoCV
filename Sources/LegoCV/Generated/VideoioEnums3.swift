@@ -148,9 +148,9 @@ internal import CLegoCV
   /// `CAP_PROP_XI_COLOR_FILTER_ARRAY`
   case colorFilterArray
   /// `CAP_PROP_XI_GAMMAY`
-  case gammay
+  case gammaY
   /// `CAP_PROP_XI_GAMMAC`
-  case gammac
+  case gammaC
   /// `CAP_PROP_XI_SHARPNESS`
   case sharpness
   /// `CAP_PROP_XI_CC_MATRIX_00`
@@ -232,7 +232,7 @@ internal import CLegoCV
   /// `CAP_PROP_XI_SENSOR_OUTPUT_CHANNEL_COUNT`
   case sensorOutputChannelCount
   /// `CAP_PROP_XI_FRAMERATE`
-  case framerate
+  case frameRate
   /// `CAP_PROP_XI_COUNTER_SELECTOR`
   case counterSelector
   /// `CAP_PROP_XI_COUNTER_VALUE`
@@ -384,8 +384,8 @@ internal import CLegoCV
     case 471: self = .applyCms
     case 474: self = .imageIsColor
     case 475: self = .colorFilterArray
-    case 476: self = .gammay
-    case 477: self = .gammac
+    case 476: self = .gammaY
+    case 477: self = .gammaC
     case 478: self = .sharpness
     case 479: self = .ccMatrix00
     case 480: self = .ccMatrix01
@@ -426,7 +426,7 @@ internal import CLegoCV
     case 532: self = .sensorClockFreqHz
     case 533: self = .sensorClockFreqIndex
     case 534: self = .sensorOutputChannelCount
-    case 535: self = .framerate
+    case 535: self = .frameRate
     case 536: self = .counterSelector
     case 537: self = .counterValue
     case 538: self = .acqTimingMode
@@ -540,8 +540,8 @@ internal import CLegoCV
     case .applyCms: 471
     case .imageIsColor: 474
     case .colorFilterArray: 475
-    case .gammay: 476
-    case .gammac: 477
+    case .gammaY: 476
+    case .gammaC: 477
     case .sharpness: 478
     case .ccMatrix00: 479
     case .ccMatrix01: 480
@@ -582,7 +582,7 @@ internal import CLegoCV
     case .sensorClockFreqHz: 532
     case .sensorClockFreqIndex: 533
     case .sensorOutputChannelCount: 534
-    case .framerate: 535
+    case .frameRate: 535
     case .counterSelector: 536
     case .counterValue: 537
     case .acqTimingMode: 538
@@ -817,7 +817,7 @@ public struct IntelPerCGeneratorFlags: OpenCVOptions, Bridged {
   /// `CAP_INTELPERC_DEPTH_MAP`
   case depthMap
   /// `CAP_INTELPERC_UVDEPTH_MAP`
-  case uvdepthMap
+  case uvDepthMap
   /// `CAP_INTELPERC_IR_MAP`
   case irMap
   /// `CAP_INTELPERC_IMAGE`
@@ -828,7 +828,7 @@ public struct IntelPerCGeneratorFlags: OpenCVOptions, Bridged {
   public init(rawValue: Int) {
     switch rawValue {
     case 0: self = .depthMap
-    case 1: self = .uvdepthMap
+    case 1: self = .uvDepthMap
     case 2: self = .irMap
     case 3: self = .image
     default: self = .other(rawValue)
@@ -838,7 +838,7 @@ public struct IntelPerCGeneratorFlags: OpenCVOptions, Bridged {
   public var rawValue: Int {
     switch self {
     case .depthMap: 0
-    case .uvdepthMap: 1
+    case .uvDepthMap: 1
     case .irMap: 2
     case .image: 3
     case .other(let value): value

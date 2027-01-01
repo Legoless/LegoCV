@@ -142,7 +142,8 @@ void photo(Fixtures &f) {
   chromatic(f, src, gray);
   numbers(f, "photo/options", {ccm::CCM_LINEAR, ccm::INITIAL_METHOD_LEAST_SQUARE, ccm::COLORCHECKER_MACBETH,
                                 ccm::COLOR_SPACE_SRGBL, ccm::LINEARIZATION_GAMMA, ccm::DISTANCE_RGBL,
-                                INPAINT_NS, LDR_SIZE, MIXED_CLONE, NORMCONV_FILTER});
+                                INPAINT_NS, LDR_SIZE, MIXED_CLONE, NORMCONV_FILTER,
+                                ccm::DISTANCE_CMC_1TO1, ccm::DISTANCE_CMC_2TO1});
 }
 
 }  // namespace generated

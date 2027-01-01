@@ -130,13 +130,13 @@ public struct ImreadModes: OpenCVOptions, Bridged {
   case pamTupleType
   /// For TIFF, use to specify which DPI resolution unit to set. See ImwriteTiffResolutionUnitFlags. Default is IMWRITE_TIFF_RESOLUTION_UNIT_INCH.
   /// `IMWRITE_TIFF_RESUNIT`
-  case tiffResunit
+  case tiffResolutionUnit
   /// For TIFF, use to specify the X direction DPI
   /// `IMWRITE_TIFF_XDPI`
-  case tiffXdpi
+  case tiffXDpi
   /// For TIFF, use to specify the Y direction DPI
   /// `IMWRITE_TIFF_YDPI`
-  case tiffYdpi
+  case tiffYDpi
   /// For TIFF, use to specify the image compression scheme. See cv::ImwriteTiffCompressionFlags. The compression scheme can be specified by this flag; the default is LZW compression, except for 32F depth where it is NONE
   /// `IMWRITE_TIFF_COMPRESSION`
   case tiffCompression
@@ -166,16 +166,16 @@ public struct ImreadModes: OpenCVOptions, Bridged {
   case avifAlphaQuality
   /// For JPEG XL, it can be a quality from 0 to 100 (the higher is the better). Default value is 95. If set, distance parameter is re-calicurated from quality level automatically. This parameter request libjxl v0.10 or later.
   /// `IMWRITE_JPEGXL_QUALITY`
-  case jpegxlQuality
+  case jpegXLQuality
   /// For JPEG XL, encoder effort/speed level without affecting decoding speed; it is between 1 (fastest) and 10 (slowest). Default is 7.
   /// `IMWRITE_JPEGXL_EFFORT`
-  case jpegxlEffort
+  case jpegXLEffort
   /// For JPEG XL, distance level for lossy compression: target max butteraugli distance, lower = higher quality, 0 = lossless; range: 0 .. 25. Default is 1.
   /// `IMWRITE_JPEGXL_DISTANCE`
-  case jpegxlDistance
+  case jpegXLDistance
   /// For JPEG XL, decoding speed tier for the provided options; minimum is 0 (slowest to decode, best quality/density), and maximum is 4 (fastest to decode, at the cost of some quality/density). Default is 0.
   /// `IMWRITE_JPEGXL_DECODING_SPEED`
-  case jpegxlDecodingSpeed
+  case jpegXLDecodingSpeed
   /// For BMP, use to specify compress parameter for 32bpp image. Default is IMWRITE_BMP_COMPRESSION_BITFIELDS. See cv::ImwriteBMPCompressionFlags.
   /// `IMWRITE_BMP_COMPRESSION`
   case bmpCompression
@@ -222,9 +222,9 @@ public struct ImreadModes: OpenCVOptions, Bridged {
     case 65: self = .webpLosslessMode
     case 80: self = .hdrCompression
     case 128: self = .pamTupleType
-    case 256: self = .tiffResunit
-    case 257: self = .tiffXdpi
-    case 258: self = .tiffYdpi
+    case 256: self = .tiffResolutionUnit
+    case 257: self = .tiffXDpi
+    case 258: self = .tiffYDpi
     case 259: self = .tiffCompression
     case 260: self = .tiffCompressionLevel
     case 278: self = .tiffRowsPerStrip
@@ -234,10 +234,10 @@ public struct ImreadModes: OpenCVOptions, Bridged {
     case 513: self = .avifDepth
     case 514: self = .avifSpeed
     case 515: self = .avifAlphaQuality
-    case 640: self = .jpegxlQuality
-    case 641: self = .jpegxlEffort
-    case 642: self = .jpegxlDistance
-    case 643: self = .jpegxlDecodingSpeed
+    case 640: self = .jpegXLQuality
+    case 641: self = .jpegXLEffort
+    case 642: self = .jpegXLDistance
+    case 643: self = .jpegXLDecodingSpeed
     case 768: self = .bmpCompression
     case 1024: self = .gifLoop
     case 1025: self = .gifSpeed
@@ -271,9 +271,9 @@ public struct ImreadModes: OpenCVOptions, Bridged {
     case .webpLosslessMode: 65
     case .hdrCompression: 80
     case .pamTupleType: 128
-    case .tiffResunit: 256
-    case .tiffXdpi: 257
-    case .tiffYdpi: 258
+    case .tiffResolutionUnit: 256
+    case .tiffXDpi: 257
+    case .tiffYDpi: 258
     case .tiffCompression: 259
     case .tiffCompressionLevel: 260
     case .tiffRowsPerStrip: 278
@@ -283,10 +283,10 @@ public struct ImreadModes: OpenCVOptions, Bridged {
     case .avifDepth: 513
     case .avifSpeed: 514
     case .avifAlphaQuality: 515
-    case .jpegxlQuality: 640
-    case .jpegxlEffort: 641
-    case .jpegxlDistance: 642
-    case .jpegxlDecodingSpeed: 643
+    case .jpegXLQuality: 640
+    case .jpegXLEffort: 641
+    case .jpegXLDistance: 642
+    case .jpegXLDecodingSpeed: 643
     case .bmpCompression: 768
     case .gifLoop: 1024
     case .gifSpeed: 1025
@@ -349,19 +349,19 @@ public struct ImreadModes: OpenCVOptions, Bridged {
   case none
   /// CCITT modified Huffman RLE
   /// `IMWRITE_TIFF_COMPRESSION_CCITTRLE`
-  case ccittrle
+  case ccittRle
   /// CCITT Group 3 fax encoding
   /// `IMWRITE_TIFF_COMPRESSION_CCITTFAX3`
-  case ccittfax3
+  case ccittFax3
   /// CCITT T.4 (TIFF 6 name)
   /// `IMWRITE_TIFF_COMPRESSION_CCITT_T4`
-  public static var ccittT4: Self { .ccittfax3 }
+  public static var ccittT4: Self { .ccittFax3 }
   /// CCITT Group 4 fax encoding
   /// `IMWRITE_TIFF_COMPRESSION_CCITTFAX4`
-  case ccittfax4
+  case ccittFax4
   /// CCITT T.6 (TIFF 6 name)
   /// `IMWRITE_TIFF_COMPRESSION_CCITT_T6`
-  public static var ccittT6: Self { .ccittfax4 }
+  public static var ccittT6: Self { .ccittFax4 }
   /// Lempel-Ziv  & Welch
   /// `IMWRITE_TIFF_COMPRESSION_LZW`
   case lzw
@@ -382,13 +382,13 @@ public struct ImreadModes: OpenCVOptions, Bridged {
   case next
   /// #1 w/ word alignment
   /// `IMWRITE_TIFF_COMPRESSION_CCITTRLEW`
-  case ccittrlew
+  case ccittRleW
   /// Macintosh RLE
   /// `IMWRITE_TIFF_COMPRESSION_PACKBITS`
-  case packbits
+  case packBits
   /// ThunderScan RLE
   /// `IMWRITE_TIFF_COMPRESSION_THUNDERSCAN`
-  case thunderscan
+  case thunderScan
   /// IT8 CT w/padding
   /// `IMWRITE_TIFF_COMPRESSION_IT8CTPAD`
   case it8ctpad
@@ -403,10 +403,10 @@ public struct ImreadModes: OpenCVOptions, Bridged {
   case it8bl
   /// Pixar companded 10bit LZW
   /// `IMWRITE_TIFF_COMPRESSION_PIXARFILM`
-  case pixarfilm
+  case pixarFilm
   /// Pixar companded 11bit ZIP
   /// `IMWRITE_TIFF_COMPRESSION_PIXARLOG`
-  case pixarlog
+  case pixarLog
   /// Deflate compression, legacy tag
   /// `IMWRITE_TIFF_COMPRESSION_DEFLATE`
   case deflate
@@ -421,10 +421,10 @@ public struct ImreadModes: OpenCVOptions, Bridged {
   case jbig
   /// SGI Log Luminance RLE
   /// `IMWRITE_TIFF_COMPRESSION_SGILOG`
-  case sgilog
+  case sgiLog
   /// SGI Log 24-bit packed
   /// `IMWRITE_TIFF_COMPRESSION_SGILOG24`
-  case sgilog24
+  case sgiLog24
   /// Leadtools JPEG2000
   /// `IMWRITE_TIFF_COMPRESSION_JP2000`
   case jp2000
@@ -449,30 +449,30 @@ public struct ImreadModes: OpenCVOptions, Bridged {
   public init(rawValue: Int) {
     switch rawValue {
     case 1: self = .none
-    case 2: self = .ccittrle
-    case 3: self = .ccittfax3
-    case 4: self = .ccittfax4
+    case 2: self = .ccittRle
+    case 3: self = .ccittFax3
+    case 4: self = .ccittFax4
     case 5: self = .lzw
     case 6: self = .ojpeg
     case 7: self = .jpeg
     case 9: self = .t85
     case 10: self = .t43
     case 32766: self = .next
-    case 32771: self = .ccittrlew
-    case 32773: self = .packbits
-    case 32809: self = .thunderscan
+    case 32771: self = .ccittRleW
+    case 32773: self = .packBits
+    case 32809: self = .thunderScan
     case 32895: self = .it8ctpad
     case 32896: self = .it8lw
     case 32897: self = .it8mp
     case 32898: self = .it8bl
-    case 32908: self = .pixarfilm
-    case 32909: self = .pixarlog
+    case 32908: self = .pixarFilm
+    case 32909: self = .pixarLog
     case 32946: self = .deflate
     case 8: self = .adobeDeflate
     case 32947: self = .dcs
     case 34661: self = .jbig
-    case 34676: self = .sgilog
-    case 34677: self = .sgilog24
+    case 34676: self = .sgiLog
+    case 34677: self = .sgiLog24
     case 34712: self = .jp2000
     case 34887: self = .lerc
     case 34925: self = .lzma
@@ -486,30 +486,30 @@ public struct ImreadModes: OpenCVOptions, Bridged {
   public var rawValue: Int {
     switch self {
     case .none: 1
-    case .ccittrle: 2
-    case .ccittfax3: 3
-    case .ccittfax4: 4
+    case .ccittRle: 2
+    case .ccittFax3: 3
+    case .ccittFax4: 4
     case .lzw: 5
     case .ojpeg: 6
     case .jpeg: 7
     case .t85: 9
     case .t43: 10
     case .next: 32766
-    case .ccittrlew: 32771
-    case .packbits: 32773
-    case .thunderscan: 32809
+    case .ccittRleW: 32771
+    case .packBits: 32773
+    case .thunderScan: 32809
     case .it8ctpad: 32895
     case .it8lw: 32896
     case .it8mp: 32897
     case .it8bl: 32898
-    case .pixarfilm: 32908
-    case .pixarlog: 32909
+    case .pixarFilm: 32908
+    case .pixarLog: 32909
     case .deflate: 32946
     case .adobeDeflate: 8
     case .dcs: 32947
     case .jbig: 34661
-    case .sgilog: 34676
-    case .sgilog24: 34677
+    case .sgiLog: 34676
+    case .sgiLog24: 34677
     case .jp2000: 34712
     case .lerc: 34887
     case .lzma: 34925

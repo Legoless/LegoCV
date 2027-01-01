@@ -289,7 +289,7 @@ internal import CLegoCV
   /// `CAP_PROP_SETTINGS`
   case settings
   /// `CAP_PROP_BUFFERSIZE`
-  case buffersize
+  case bufferSize
   /// `CAP_PROP_AUTOFOCUS`
   case autofocus
   /// Sample aspect ratio: num/den (num)
@@ -330,7 +330,7 @@ internal import CLegoCV
   case hwDevice
   /// (**open-only**) If non-zero, create new OpenCL context and bind it to current thread. The OpenCL context created with Video Acceleration context attached it (if not attached yet) for optimized GPU data copy between HW accelerated decoder and cv::UMat.
   /// `CAP_PROP_HW_ACCELERATION_USE_OPENCL`
-  case hwAccelerationUseOpencl
+  case hwAccelerationUseOpenCL
   /// (**open-only**) timeout in milliseconds for opening a video capture (applicable for FFmpeg and GStreamer back-ends only)
   /// `CAP_PROP_OPEN_TIMEOUT_MSEC`
   case openTimeoutMsec
@@ -437,7 +437,7 @@ internal import CLegoCV
     case 35: self = .roll
     case 36: self = .iris
     case 37: self = .settings
-    case 38: self = .buffersize
+    case 38: self = .bufferSize
     case 39: self = .autofocus
     case 40: self = .sarNum
     case 41: self = .sarDen
@@ -451,7 +451,7 @@ internal import CLegoCV
     case 49: self = .orientationAuto
     case 50: self = .hwAcceleration
     case 51: self = .hwDevice
-    case 52: self = .hwAccelerationUseOpencl
+    case 52: self = .hwAccelerationUseOpenCL
     case 53: self = .openTimeoutMsec
     case 54: self = .readTimeoutMsec
     case 55: self = .streamOpenTimeUsec
@@ -517,7 +517,7 @@ internal import CLegoCV
     case .roll: 35
     case .iris: 36
     case .settings: 37
-    case .buffersize: 38
+    case .bufferSize: 38
     case .autofocus: 39
     case .sarNum: 40
     case .sarDen: 41
@@ -531,7 +531,7 @@ internal import CLegoCV
     case .orientationAuto: 49
     case .hwAcceleration: 50
     case .hwDevice: 51
-    case .hwAccelerationUseOpencl: 52
+    case .hwAccelerationUseOpenCL: 52
     case .openTimeoutMsec: 53
     case .readTimeoutMsec: 54
     case .streamOpenTimeUsec: 55
@@ -591,7 +591,7 @@ internal import CLegoCV
   case hwDevice
   /// (**open-only**) If non-zero, create new OpenCL context and bind it to current thread. The OpenCL context created with Video Acceleration context attached it (if not attached yet) for optimized GPU data copy between cv::UMat and HW accelerated encoder.
   /// `VIDEOWRITER_PROP_HW_ACCELERATION_USE_OPENCL`
-  case hwAccelerationUseOpencl
+  case hwAccelerationUseOpenCL
   /// (**open-only**) Set to non-zero to enable encapsulation of an encoded raw video stream. Each raw encoded video frame should be passed to VideoWriter::write() as single row or column of a `CV_8UC1` Mat. Note: If the key frame interval is not 1 then it must be manually specified by the user. This can either be performed during initialization passing `VIDEOWRITER_PROP_KEY_INTERVAL` as one of the extra encoder params  to `VideoWriter::VideoWriter`(const String &, int, double, const Size &, const std::vector< int > &params) or afterwards by setting the `VIDEOWRITER_PROP_KEY_FLAG` with `VideoWriter::set()` before writing each frame. FFMpeg backend only.
   /// `VIDEOWRITER_PROP_RAW_VIDEO`
   case rawVideo
@@ -638,7 +638,7 @@ internal import CLegoCV
     case 5: self = .depth
     case 6: self = .hwAcceleration
     case 7: self = .hwDevice
-    case 8: self = .hwAccelerationUseOpencl
+    case 8: self = .hwAccelerationUseOpenCL
     case 9: self = .rawVideo
     case 10: self = .keyInterval
     case 11: self = .keyFlag
@@ -664,7 +664,7 @@ internal import CLegoCV
     case .depth: 5
     case .hwAcceleration: 6
     case .hwDevice: 7
-    case .hwAccelerationUseOpencl: 8
+    case .hwAccelerationUseOpenCL: 8
     case .rawVideo: 9
     case .keyInterval: 10
     case .keyFlag: 11
@@ -690,11 +690,11 @@ internal import CLegoCV
 @nonexhaustive public enum VideoWriterPresets: OpenCVEnum, Bridged {
   /// Fastest encoding, lowest compression efficiency.
   /// `VIDEOWRITER_PRESET_ULTRAFAST`
-  case ultrafast
+  case ultraFast
   /// `VIDEOWRITER_PRESET_SUPERFAST`
-  case superfast
+  case superFast
   /// `VIDEOWRITER_PRESET_VERYFAST`
-  case veryfast
+  case veryFast
   /// `VIDEOWRITER_PRESET_FASTER`
   case faster
   /// `VIDEOWRITER_PRESET_FAST`
@@ -707,7 +707,7 @@ internal import CLegoCV
   /// `VIDEOWRITER_PRESET_SLOWER`
   case slower
   /// `VIDEOWRITER_PRESET_VERYSLOW`
-  case veryslow
+  case verySlow
   /// Slowest encoding, highest compression efficiency.
   /// `VIDEOWRITER_PRESET_PLACEBO`
   case placebo
@@ -716,15 +716,15 @@ internal import CLegoCV
 
   public init(rawValue: Int) {
     switch rawValue {
-    case 0: self = .ultrafast
-    case 1: self = .superfast
-    case 2: self = .veryfast
+    case 0: self = .ultraFast
+    case 1: self = .superFast
+    case 2: self = .veryFast
     case 3: self = .faster
     case 4: self = .fast
     case 5: self = .medium
     case 6: self = .slow
     case 7: self = .slower
-    case 8: self = .veryslow
+    case 8: self = .verySlow
     case 9: self = .placebo
     default: self = .other(rawValue)
     }
@@ -732,15 +732,15 @@ internal import CLegoCV
 
   public var rawValue: Int {
     switch self {
-    case .ultrafast: 0
-    case .superfast: 1
-    case .veryfast: 2
+    case .ultraFast: 0
+    case .superFast: 1
+    case .veryFast: 2
     case .faster: 3
     case .fast: 4
     case .medium: 5
     case .slow: 6
     case .slower: 7
-    case .veryslow: 8
+    case .verySlow: 8
     case .placebo: 9
     case .other(let value): value
     }
