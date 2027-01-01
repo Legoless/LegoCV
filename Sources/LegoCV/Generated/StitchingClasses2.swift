@@ -390,7 +390,12 @@ extension CV.detail {
       try unsafe check(lcv_stitching_detail_Timelapser_initialize(_instance, _arg_corners, _arg_sizes))
     }
 
+    /// Places the current frame at `tl` in panorama coordinates. Retrieve the result with `getDst()`.
+    ///
     /// C++: `cv::detail::Timelapser::process`
+    ///
+    /// - Parameters:
+    ///   - mask: OpenCV 5.1.0 ignores this argument. Pass `nil` or omit it.
     public func process(_ img: Mat, mask: Mat? = nil, tl: Point) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -502,6 +507,8 @@ extension CV.detail {
   }
   static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
+  /// Creates a projection with a positive scale, for example `try PyRotationWarper(type: "plane", scale: 9.5)`.
+  ///
   /// C++: `cv::PyRotationWarper::PyRotationWarper`
   public convenience init(type: String, scale: Float) throws(OpenCVError) {
     var _arena = Arena()
@@ -512,6 +519,8 @@ extension CV.detail {
     unsafe self.init(adopting: _result!)
   }
 
+  /// Throws `OpenCVError` because a usable warper needs a projection type and scale. Use `PyRotationWarper(type:scale:)`.
+  ///
   /// C++: `cv::PyRotationWarper::PyRotationWarper`
   public convenience init() throws(OpenCVError) {
     var _result = unsafe OpaquePointer?.none
@@ -565,15 +574,15 @@ extension CV.detail {
     }
   }
 
-  /// Builds the projection maps according to the given camera data.
+  /// Computes coordinate maps for a projected image.
   ///
   /// C++: `cv::PyRotationWarper::buildMaps`
   ///
   /// - Parameters:
-  ///   - srcSize: Source image size
-  ///   - K: Camera intrinsic parameters
-  ///   - R: Camera rotation matrix
-  /// - Returns: `result`: Projected image minimum bounding box. `xMap`: Projection map for the x axis. `yMap`: Projection map for the y axis.
+  ///   - srcSize: Source image dimensions.
+  ///   - K: Camera intrinsic matrix.
+  ///   - R: Camera rotation matrix.
+  /// - Returns: `result`: The projected image bounds. `xMap`: Source x coordinates. `yMap`: Source y coordinates.
   public func buildMaps(_ srcSize: Size, K: Mat, R: Mat) throws(OpenCVError) -> (result: Rect, xMap: Mat, yMap: Mat) {
     var _out_xMap = Mat()
     var _out_yMap = Mat()
@@ -581,10 +590,17 @@ extension CV.detail {
     return (result: _other, xMap: _out_xMap, yMap: _out_yMap)
   }
 
-  /// Builds the projection maps according to the given camera data.
+  /// Computes coordinate maps for a projected image.
+  ///
   /// C++: `cv::PyRotationWarper::buildMaps`
-  /// - Parameter xMap: Projection map for the x axis. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
-  /// - Parameter yMap: Projection map for the y axis. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - srcSize: Source image dimensions.
+  ///   - K: Camera intrinsic matrix.
+  ///   - R: Camera rotation matrix.
+  /// - Returns: The projected image bounds.
+  /// - Parameter xMap: Source x coordinates. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter yMap: Source y coordinates. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func buildMaps(
     _ srcSize: Size,
     K: Mat,
@@ -740,6 +756,7 @@ extension CV.detail {
     }
   }
 
+  /// OpenCV 5.1.0 always returns 1 here, even when the projection uses another scale.
   /// C++: `cv::PyRotationWarper::getScale`
   public func getScale() throws(OpenCVError) -> Float {
     var _arena = Arena()
@@ -750,6 +767,7 @@ extension CV.detail {
     return _result
   }
 
+  /// OpenCV 5.1.0 ignores this setter. Choose the scale in `PyRotationWarper(type:scale:)`.
   /// C++: `cv::PyRotationWarper::setScale`
   public func setScale(_ scale: Float) throws(OpenCVError) {
     var _arena = Arena()

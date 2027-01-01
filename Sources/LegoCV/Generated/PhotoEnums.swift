@@ -11,14 +11,14 @@
 internal import CLegoCV
 
 extension CV.ccm {
-  /// Enum of the possible types of ccm.
+  /// Shape of the color correction matrix.
   ///
   /// C++: `cv::ccm::CcmType`
   @nonexhaustive public enum CcmType: OpenCVEnum, Bridged {
-    /// Uses a `3\times3` matrix to linearly transform RGB values without offsets.
+    /// A 3 × 3 transform without offsets.
     /// `CCM_LINEAR`
     case linear
-    /// Uses a `4\times3` matrix to affine transform RGB values with both scaling and offset terms.
+    /// A 4 × 3 transform with an offset for each channel.
     /// `CCM_AFFINE`
     case affine
     /// A raw value not named by these headers.
@@ -43,17 +43,14 @@ extension CV.ccm {
 }
 
 extension CV.ccm {
-  /// Enum of the possible types of initial method.
+  /// Starting estimate for the color correction matrix.
   ///
   /// C++: `cv::ccm::InitialMethodType`
   @nonexhaustive public enum InitialMethodType: OpenCVEnum, Bridged {
-    /// The white balance method. The initial value is:
+    /// Starts with a diagonal matrix. Each gain is the reference channel mean divided by the corresponding sample mean.
     /// `INITIAL_METHOD_WHITE_BALANCE`
     case whiteBalance
-    /// `M_{CCM}= \begin{bmatrix} k_R & 0 & 0\\ 0 & k_G & 0\\ 0 & 0 & k_B\\ \end{bmatrix}` \
-    /// where \
-    /// `k_R=mean(R_{li}')/mean(R_{li})\\ k_G=mean(G_{li}')/mean(G_{li})\\ k_B=mean(B_{li}')/mean(B_{li})`
-    /// The least square method is an optimal solution under the linear RGB distance function
+    /// Starts with a least-squares fit, which minimizes squared error in linear RGB.
     /// `INITIAL_METHOD_LEAST_SQUARE`
     case leastSquares
     /// A raw value not named by these headers.
@@ -339,22 +336,22 @@ extension CV.ccm {
   ///
   /// C++: `cv::ccm::LinearizationType`
   @nonexhaustive public enum LinearizationType: OpenCVEnum, Bridged {
-    /// no change is made
+    /// Leaves the samples unchanged.
     /// `LINEARIZATION_IDENTITY`
     case identity
-    /// gamma correction; Need assign a value to gamma simultaneously
+    /// Applies the exponent set with `setLinearizationGamma(_:)`.
     /// `LINEARIZATION_GAMMA`
     case gamma
-    /// polynomial fitting channels respectively; Need assign a value to deg simultaneously
+    /// Fits a separate polynomial to each color channel. Use `setLinearizationDegree(_:)` to choose its degree.
     /// `LINEARIZATION_COLORPOLYFIT`
     case colorPolyFit
-    /// logarithmic polynomial fitting channels respectively; Need assign a value to deg simultaneously
+    /// Fits a logarithmic polynomial to each color channel. Use `setLinearizationDegree(_:)` to choose its degree.
     /// `LINEARIZATION_COLORLOGPOLYFIT`
     case colorLogPolyFit
-    /// grayscale polynomial fitting; Need assign a value to deg and dst_whites simultaneously
+    /// Fits a polynomial using the neutral patches. Use `setLinearizationDegree(_:)` to choose its degree.
     /// `LINEARIZATION_GRAYPOLYFIT`
     case grayPolyFit
-    /// grayscale Logarithmic polynomial fitting;  Need assign a value to deg and dst_whites simultaneously
+    /// Fits a logarithmic polynomial using the neutral patches. Use `setLinearizationDegree(_:)` to choose its degree.
     /// `LINEARIZATION_GRAYLOGPOLYFIT`
     case grayLogPolyFit
     /// A raw value not named by these headers.

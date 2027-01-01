@@ -15,15 +15,15 @@ internal import CLegoCV
 /// C++: `cv::AlignExposures`
 @safe public class AlignExposures: Algorithm {
 
-  /// Aligns images
+  /// Aligns images of the same scene taken at different exposure times.
   ///
   /// C++: `cv::AlignExposures::process`
   ///
   /// - Parameters:
-  ///   - src: vector of input images
-  ///   - times: vector of exposure time values for each image
-  ///   - response: 256x1 matrix with inverse camera response function for each pixel value, it should have the same number of channels as images.
-  /// - Returns: vector of aligned images
+  ///   - src: Input images in exposure order.
+  ///   - times: A single-channel `Float` matrix of exposure times in seconds, one per input image.
+  ///   - response: Camera response curve.
+  /// - Returns: Aligned images in input order.
   public func process(_ src: [Mat], times: Mat, response: Mat) throws(OpenCVError) -> [Mat] {
     var _arena = Arena()
     defer { _arena.end() }
@@ -53,13 +53,13 @@ internal import CLegoCV
 /// C++: `cv::AlignMTB`
 @safe public final class AlignMTB: AlignExposures {
 
-  /// Short version of process, that doesn't take extra arguments.
+  /// Aligns images of the same scene using median threshold bitmaps.
   ///
   /// C++: `cv::AlignMTB::process`
   ///
   /// - Parameters:
-  ///   - src: vector of input images
-  /// - Returns: vector of aligned images
+  ///   - src: Input images in exposure order.
+  /// - Returns: Aligned images in input order.
   public func process(_ src: [Mat]) throws(OpenCVError) -> [Mat] {
     var _arena = Arena()
     defer { _arena.end() }
@@ -215,23 +215,28 @@ internal import CLegoCV
 /// C++: `cv::CalibrateCRF`
 @safe public class CalibrateCRF: Algorithm {
 
-  /// Recovers inverse camera response.
+  /// Estimates the camera response curve from a sequence of exposures.
   ///
   /// C++: `cv::CalibrateCRF::process`
   ///
   /// - Parameters:
-  ///   - src: vector of input images
-  ///   - times: vector of exposure time values for each image
-  /// - Returns: 256x1 matrix with inverse camera response function
+  ///   - src: Matching images of the same scene.
+  ///   - times: A single-channel `Float` matrix of exposure times in seconds, one per input image.
+  /// - Returns: The inverse camera response curve.
   public func process(_ src: [Mat], times: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try self.process(src, times: times, into: &_out_dst)
     return _out_dst
   }
 
-  /// Recovers inverse camera response.
+  /// Estimates the camera response curve from a sequence of exposures.
+  ///
   /// C++: `cv::CalibrateCRF::process`
-  /// - Parameter dst: 256x1 matrix with inverse camera response function. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - src: Matching images of the same scene.
+  ///   - times: A single-channel `Float` matrix of exposure times in seconds, one per input image.
+  /// - Parameter dst: The inverse camera response curve. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func process(_ src: [Mat], times: Mat, into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -381,24 +386,30 @@ internal import CLegoCV
 /// C++: `cv::MergeExposures`
 @safe public class MergeExposures: Algorithm {
 
-  /// Merges images.
+  /// Combines exposures of the same scene with a camera response curve.
   ///
   /// C++: `cv::MergeExposures::process`
   ///
   /// - Parameters:
-  ///   - src: vector of input images
-  ///   - times: vector of exposure time values for each image
-  ///   - response: 256x1 matrix with inverse camera response function for each pixel value, it should have the same number of channels as images.
-  /// - Returns: result image
+  ///   - src: Input images in exposure order.
+  ///   - times: A single-channel `Float` matrix of exposure times in seconds, one per input image.
+  ///   - response: Inverse response curve from `CalibrateCRF.process(_:times:)`.
+  /// - Returns: The merged image.
   public func process(_ src: [Mat], times: Mat, response: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try self.process(src, times: times, response: response, into: &_out_dst)
     return _out_dst
   }
 
-  /// Merges images.
+  /// Combines exposures of the same scene with a camera response curve.
+  ///
   /// C++: `cv::MergeExposures::process`
-  /// - Parameter dst: result image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - src: Input images in exposure order.
+  ///   - times: A single-channel `Float` matrix of exposure times in seconds, one per input image.
+  ///   - response: Inverse response curve from `CalibrateCRF.process(_:times:)`.
+  /// - Parameter dst: The merged image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func process(_ src: [Mat], times: Mat, response: Mat, into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -462,22 +473,26 @@ internal import CLegoCV
 /// C++: `cv::MergeMertens`
 @safe public final class MergeMertens: MergeExposures {
 
-  /// Short version of process, that doesn't take extra arguments.
+  /// Fuses exposures using contrast, saturation and exposure weights.
   ///
   /// C++: `cv::MergeMertens::process`
   ///
   /// - Parameters:
-  ///   - src: vector of input images
-  /// - Returns: result image
+  ///   - src: Matching images of the same scene.
+  /// - Returns: The fused floating-point image.
   public func process(_ src: [Mat]) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try self.process(src, into: &_out_dst)
     return _out_dst
   }
 
-  /// Short version of process, that doesn't take extra arguments.
+  /// Fuses exposures using contrast, saturation and exposure weights.
+  ///
   /// C++: `cv::MergeMertens::process`
-  /// - Parameter dst: result image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - src: Matching images of the same scene.
+  /// - Parameter dst: The fused floating-point image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func process(_ src: [Mat], into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }

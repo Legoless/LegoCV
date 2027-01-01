@@ -257,15 +257,14 @@ extension CV.detail {
       }
     }
 
-    /// Compensate exposure in the specified image.
+    /// Applies the gain for a previously supplied image in place.
     ///
     /// C++: `cv::detail::ExposureCompensator::apply`
     ///
     /// - Parameters:
-    ///   - index: Image index
-    ///   - corner: Image top-left corner
-    ///   - image: Image to process
-    ///   - mask: Image mask
+    ///   - index: Zero-based image index.
+    ///   - image: Image to update.
+    ///   - mask: OpenCV 5.1.0 ignores this argument when applying gains. Pass `nil` or omit it.
     public func apply(_ index: Int, corner: Point, image: inout Mat, mask: Mat? = nil) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -621,18 +620,14 @@ extension CV.detail {
       return try unsafe CV.detail.MatchesInfo.lift(_arg_matchesInfo)
     }
 
-    /// Performs images matching.
-    ///
-    ///   The function is parallelized with the TBB library.
-    ///
-    /// See also: detail::MatchesInfo
+    /// Matches features across a collection of images.
     ///
     /// C++: `cv::detail::FeaturesMatcher::operator ()`
     ///
     /// - Parameters:
-    ///   - features: Features of the source images
-    ///   - mask: Mask indicating which image pairs must be matched
-    /// - Returns: Found pairwise matches
+    ///   - features: One set of features per image.
+    ///   - mask: A square matrix of allowed image pairs. Pass `nil` to consider all pairs.
+    /// - Returns: Pairwise `CV.detail.MatchesInfo` values.
     public func apply(
       _ features: [CV.detail.ImageFeatures],
       mask: Mat? = nil
@@ -672,10 +667,7 @@ extension CV.detail {
 }
 
 extension CV.detail {
-  /// Features matcher which finds two best matches for each feature and leaves the best one only if the
-  /// ratio between descriptor distances is greater than the threshold match_conf
-  ///
-  /// See also: detail::FeaturesMatcher
+  /// Compares the two nearest descriptors. It accepts a match when the smaller distance is less than `1 - matchConf` times the larger distance.
   ///
   /// C++: `cv::detail::BestOf2NearestMatcher`
   @safe public class BestOf2NearestMatcher: CV.detail.FeaturesMatcher {
@@ -745,31 +737,21 @@ extension CV.detail {
 }
 
 extension CV.detail {
-  /// Features matcher similar to cv::detail::BestOf2NearestMatcher which
-  /// finds two best matches for each feature and leaves the best one only if the
-  /// ratio between descriptor distances is greater than the threshold match_conf.
-  ///
-  /// Unlike cv::detail::BestOf2NearestMatcher this matcher uses affine
-  /// transformation (affine transformation estimate will be placed in matches_info).
-  ///
-  /// See also: cv::detail::FeaturesMatcher cv::detail::BestOf2NearestMatcher
+  /// Matches the two nearest descriptors and estimates an affine transform between images.
   ///
   /// C++: `cv::detail::AffineBestOf2NearestMatcher`
   @safe public final class AffineBestOf2NearestMatcher: CV.detail.BestOf2NearestMatcher {
     required init(adopting handle: OpaquePointer) { unsafe super.init(adopting: handle) }
 
-    /// Constructs a "best of 2 nearest" matcher that expects affine transformation
-    ///   between images
-    ///
-    /// See also: cv::estimateAffine2D cv::estimateAffinePartial2D
+    /// Creates an affine feature matcher.
     ///
     /// C++: `cv::detail::AffineBestOf2NearestMatcher::AffineBestOf2NearestMatcher`
     ///
     /// - Parameters:
-    ///   - fullAffine: whether to use full affine transformation with 6 degress of freedom or reduced transformation with 4 degrees of freedom using only rotation, translation and uniform scaling
-    ///   - tryUseGpu: Should try to use GPU or not
-    ///   - matchConf: Match distances ration threshold
-    ///   - numMatchesThresh1: Minimum number of matches required for the 2D affine transform estimation used in the inliers classification step
+    ///   - fullAffine: Estimate all six affine parameters when `true`, or a rotation, uniform scale and translation when `false`.
+    ///   - tryUseGpu: Use GPU matching if available.
+    ///   - matchConf: Reject matches whose distance ratio is at least `1 - matchConf`.
+    ///   - numMatchesThresh1: Minimum number of matches for transform estimation.
     public convenience init(
       fullAffine: Bool = false,
       tryUseGpu: Bool = false,
@@ -785,15 +767,7 @@ extension CV.detail {
 }
 
 extension CV.detail {
-  /// Features matcher that adapts LightGlueMatcher (DescriptorMatcher) to the
-  /// stitching pipeline's FeaturesMatcher interface.
-  ///
-  /// This matcher uses DNN-based LightGlue for feature matching. The wrapped
-  /// LightGlueMatcher controls which feature type and keypoint normalization are used.
-  /// ImageFeatures must contain compatible descriptors, keypoints, and image sizes for
-  /// the selected LightGlue model.
-  ///
-  /// See also: cv::detail::FeaturesMatcher cv::LightGlueMatcher
+  /// Adapts `LightGlueMatcher` for the stitching pipeline. The wrapped matcher determines the feature type and keypoint normalization.
   ///
   /// C++: `cv::detail::LightGlueFeaturesMatcher`
   @safe public final class LightGlueFeaturesMatcher: CV.detail.FeaturesMatcher {
@@ -900,12 +874,7 @@ extension CV.detail {
 }
 
 extension CV.detail {
-  /// Affine transformation based estimator.
-  ///
-  /// This estimator uses pairwise transformations estimated by matcher to estimate
-  /// final transformation for each camera.
-  ///
-  /// See also: cv::detail::HomographyBasedEstimator
+  /// Estimates a transform for each camera from pairwise affine transforms in `CV.detail.MatchesInfo`.
   ///
   /// C++: `cv::detail::AffineBasedEstimator`
   @safe public final class AffineBasedEstimator: CV.detail.Estimator {

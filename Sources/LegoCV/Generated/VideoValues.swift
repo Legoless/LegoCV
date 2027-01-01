@@ -11,15 +11,21 @@
 
 internal import CLegoCV
 
-/// struct ECCParameters is used by findTransformECCMultiScale
+/// Pyramid and convergence settings for `CV.findTransformECCMultiScale`.
 ///
 /// C++: `cv::ECCParameters`
 public struct ECCParameters: Sendable, Hashable {
+  /// Motion model to estimate. The default is `.affine`.
   public var motionType: MotionType
+  /// Iteration limit and convergence tolerance.
   public var criteria: TermCriteria
+  /// Iteration limits by pyramid level. Supply `nLevels` entries or leave the array empty to use `criteria.maxCount` at every level.
   public var itersPerLevel: [Int]
+  /// Size of the Gaussian smoothing kernel.
   public var gaussFiltSize: Int
+  /// Number of pyramid levels, including the original image. Use at least one level.
   public var nLevels: Int
+  /// Interpolation during alignment. The supported choices are `.nearest` and `.linear`.
   public var interpolation: InterpolationFlags
 
   /// C++: `cv::ECCParameters::ECCParameters`

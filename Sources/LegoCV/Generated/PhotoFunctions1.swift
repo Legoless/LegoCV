@@ -38,26 +38,16 @@ extension CV.ccm {
 }
 
 extension CV {
-  /// Restores the selected region in an image using the region neighborhood.
-  ///
-  /// The function reconstructs the selected image area from the pixel near the area boundary. The
-  /// function may be used to remove dust and scratches from a scanned photo, or to remove undesirable
-  /// objects from still images or video. See <http://en.wikipedia.org/wiki/Inpainting> for more details.
-  ///
-  /// Note:
-  ///   -   An example using the inpainting technique can be found at
-  ///   opencv_source_code/samples/cpp/inpaint.cpp
-  ///   -   (Python) An example using the inpainting technique can be found at
-  ///   opencv_source_code/samples/python/inpaint.py
+  /// Repairs selected pixels using nearby image data.
   ///
   /// C++: `cv::inpaint`
   ///
   /// - Parameters:
-  ///   - src: Input 8-bit, 16-bit unsigned or 32-bit float 1-channel or 8-bit 3-channel image.
-  ///   - inpaintMask: Inpainting mask, 8-bit 1-channel image. Non-zero pixels indicate the area that needs to be inpainted.
-  ///   - inpaintRadius: Radius of a circular neighborhood of each point inpainted that is considered by the algorithm.
-  ///   - flags: Inpainting method that could be cv::INPAINT_NS or cv::INPAINT_TELEA
-  /// - Returns: Output image with the same size and type as src .
+  ///   - src: A single-channel `UInt8`, `UInt16` or `Float` image, or a three-channel `UInt8` image.
+  ///   - inpaintMask: Single-channel `UInt8` image. Nonzero values mark pixels to repair.
+  ///   - inpaintRadius: Neighborhood radius in pixels.
+  ///   - flags: Inpainting method, `.ns` or `.telea`.
+  /// - Returns: The repaired image, with the same size and type as `src`.
   public static func inpaint(
     _ src: Mat,
     inpaintMask: Mat,
@@ -69,9 +59,16 @@ extension CV {
     return _out_dst
   }
 
-  /// Restores the selected region in an image using the region neighborhood.
+  /// Repairs selected pixels using nearby image data.
+  ///
   /// C++: `cv::inpaint`
-  /// - Parameter dst: Output image with the same size and type as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - src: A single-channel `UInt8`, `UInt16` or `Float` image, or a three-channel `UInt8` image.
+  ///   - inpaintMask: Single-channel `UInt8` image. Nonzero values mark pixels to repair.
+  ///   - inpaintRadius: Neighborhood radius in pixels.
+  ///   - flags: Inpainting method, `.ns` or `.telea`.
+  /// - Parameter dst: The repaired image, with the same size and type as `src`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func inpaint(
     _ src: Mat,
     inpaintMask: Mat,
@@ -428,38 +425,15 @@ extension CV {
 }
 
 extension CV {
-  /// Primal-dual algorithm is an algorithm for solving special types of variational problems (that is,
-  /// finding a function to minimize some functional). As the image denoising, in particular, may be seen
-  /// as the variational problem, primal-dual algorithm then can be used to perform denoising and this is
-  /// exactly what is implemented.
-  ///
-  /// It should be noted, that this implementation was taken from the July 2013 blog entry (MA13) , which also contained (slightly more general) ready-to-use source code on Python.
-  /// Subsequently, that code was rewritten on C++ with the usage of openCV by Vadim Pisarevsky at the end
-  /// of July 2013 and finally it was slightly adapted by later authors.
-  ///
-  /// Although the thorough discussion and justification of the algorithm involved may be found in (ChambolleEtAl), it might make sense to skim over it here, following (MA13) . To begin
-  /// with, we consider the 1-byte gray-level images as the functions from the rectangular domain of
-  /// pixels (it may be seen as set
-  /// `\left\{(x,y)\in\mathbb{N}\times\mathbb{N}\mid 1\leq x\leq n,\;1\leq y\leq m\right\}` for some
-  /// `m,\;n\in\mathbb{N}`) into `\{0,1,\dots,255\}`. We shall denote the noised images as `f_i` and with
-  /// this view, given some image `x` of the same size, we may measure how bad it is by the formula
-  ///
-  /// ```tex
-  /// \left\|\left\|\nabla x\right\|\right\| + \lambda\sum_i\left\|\left\|x-f_i\right\|\right\|
-  /// ```
-  ///
-  /// `\|\|\cdot\|\|` here denotes `L_2`-norm and as you see, the first addend states that we want our
-  /// image to be smooth (ideally, having zero gradient, thus being constant) and the second states that
-  /// we want our result to be close to the observations we've got. If we treat `x` as a function, this is
-  /// exactly the functional what we seek to minimize and here the Primal-Dual algorithm comes into play.
+  /// Estimates a denoised image from one or more noisy observations with total variation regularization.
   ///
   /// C++: `cv::denoise_TVL1`
   ///
   /// - Parameters:
-  ///   - observations: This array should contain one or more noised versions of the image that is to be restored.
-  ///   - lambda: Corresponds to `\lambda` in the formulas above. As it is enlarged, the smooth (blurred) images are treated more favorably than detailed (but maybe more noised) ones. Roughly speaking, as it becomes smaller, the result will be more blur but more sever outliers will be removed.
-  ///   - iterations: Number of iterations that the algorithm will run. Of course, as more iterations as better, but it is hard to quantitatively refine this statement, so just use the default and increase it if the results are poor.
-  /// - Returns: Here the denoised image will be stored. There is no need to do pre-allocation of storage space, as it will be automatically allocated, if necessary.
+  ///   - observations: Matching single-channel `UInt8` images of the same scene.
+  ///   - lambda: Weight of the data term relative to smoothing.
+  ///   - iterations: Number of primal-dual iterations.
+  /// - Returns: The restored grayscale image.
   public static func denoise_TVL1(
     _ observations: [Mat],
     lambda: Double = 1.0,
@@ -470,11 +444,14 @@ extension CV {
     return _out_result
   }
 
-  /// Primal-dual algorithm is an algorithm for solving special types of variational problems (that is,
-  /// finding a function to minimize some functional). As the image denoising, in particular, may be seen
-  /// as the variational problem, primal-dual algorithm then can be used to perform denoising and this is
-  /// exactly what is implemented.
+  /// Estimates a denoised image from one or more noisy observations with total variation regularization.
+  ///
   /// C++: `cv::denoise_TVL1`
+  ///
+  /// - Parameters:
+  ///   - observations: Matching single-channel `UInt8` images of the same scene.
+  ///   - lambda: Weight of the data term relative to smoothing.
+  ///   - iterations: Number of primal-dual iterations.
   /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func denoise_TVL1(
     _ observations: [Mat],
@@ -707,20 +684,17 @@ extension CV {
 }
 
 extension CV {
-  /// Performs seamless cloning to blend a region from a source image into a destination image.
-  /// This function is designed for local image editing, allowing changes restricted to a region
-  /// (manually selected as the ROI) to be applied effortlessly and seamlessly. These changes can
-  /// range from slight distortions to complete replacement by novel content (PM03).
+  /// Blends a selection from `src` into `dst` around `p`.
   ///
   /// C++: `cv::seamlessClone`
   ///
   /// - Parameters:
-  ///   - src: The source image (8-bit 3-channel), from which a region will be blended into the destination.
-  ///   - dst: The destination image (8-bit 3-channel), where the src image will be blended.
-  ///   - mask: A binary mask (8-bit, 1, 3, or 4-channel) specifying the region in the source image to blend. Non-zero pixels indicate the region to be blended. If an empty Mat is provided, a mask with all non-zero pixels is created internally.
-  ///   - p: The point where the center of the src image is placed in the dst image.
-  ///   - flags: Flags that control the type of cloning method, can take values of `cv::SeamlessCloneFlags`.
-  /// - Returns: The output image that stores the result of the seamless cloning. It has the same size and type as `dst`.
+  ///   - src: A three-channel `UInt8` image.
+  ///   - dst: The destination image in the same format as `src`.
+  ///   - mask: An 8-bit selection with the same dimensions as `src`. Pass `nil` to start with every pixel selected. The caller’s mask is unchanged.
+  ///   - p: Center of the pasted region in destination coordinates.
+  ///   - flags: Blending method. The wide variants position the selection relative to the full mask.
+  /// - Returns: The composite with the same dimensions as `dst`.
   public static func seamlessClone(
     _ src: Mat,
     dst: Mat,
@@ -733,12 +707,17 @@ extension CV {
     return _out_blend
   }
 
-  /// Performs seamless cloning to blend a region from a source image into a destination image.
-  /// This function is designed for local image editing, allowing changes restricted to a region
-  /// (manually selected as the ROI) to be applied effortlessly and seamlessly. These changes can
-  /// range from slight distortions to complete replacement by novel content (PM03).
+  /// Blends a selection from `src` into `dst` around `p`.
+  ///
   /// C++: `cv::seamlessClone`
-  /// - Parameter blend: The output image that stores the result of the seamless cloning. It has the same size and type as `dst`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - src: A three-channel `UInt8` image.
+  ///   - dst: The destination image in the same format as `src`.
+  ///   - mask: An 8-bit selection with the same dimensions as `src`. Pass `nil` to start with every pixel selected. The caller’s mask is unchanged.
+  ///   - p: Center of the pasted region in destination coordinates.
+  ///   - flags: Blending method. The wide variants position the selection relative to the full mask.
+  /// - Parameter blend: The composite with the same dimensions as `dst`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func seamlessClone(
     _ src: Mat,
     dst: Mat,
@@ -762,20 +741,14 @@ extension CV {
 }
 
 extension CV {
-  /// Given an original color image, two differently colored versions of this image can be mixed
-  /// seamlessly.
-  ///
-  /// Multiplication factor is between .5 to 2.5.
+  /// Changes the color of a selection by scaling its red, green and blue components. Each multiplier should be between 0.5 and 2.5.
   ///
   /// C++: `cv::colorChange`
   ///
   /// - Parameters:
-  ///   - src: Input 8-bit 3-channel image.
-  ///   - mask: Input 8-bit 1 or 3-channel image.
-  ///   - redMul: R-channel multiply factor.
-  ///   - greenMul: G-channel multiply factor.
-  ///   - blueMul: B-channel multiply factor.
-  /// - Returns: Output image with the same size and type as src .
+  ///   - src: A three-channel `UInt8` image.
+  ///   - mask: An 8-bit selection with the same dimensions as `src`. Pass `nil` to start with every pixel selected. The caller’s mask is unchanged.
+  /// - Returns: The edited image.
   public static func colorChange(
     _ src: Mat,
     mask: Mat? = nil,
@@ -788,10 +761,14 @@ extension CV {
     return _out_dst
   }
 
-  /// Given an original color image, two differently colored versions of this image can be mixed
-  /// seamlessly.
+  /// Changes the color of a selection by scaling its red, green and blue components. Each multiplier should be between 0.5 and 2.5.
+  ///
   /// C++: `cv::colorChange`
-  /// - Parameter dst: Output image with the same size and type as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - src: A three-channel `UInt8` image.
+  ///   - mask: An 8-bit selection with the same dimensions as `src`. Pass `nil` to start with every pixel selected. The caller’s mask is unchanged.
+  /// - Parameter dst: The edited image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func colorChange(
     _ src: Mat,
     mask: Mat? = nil,
@@ -811,19 +788,16 @@ extension CV {
 }
 
 extension CV {
-  /// Applying an appropriate non-linear transformation to the gradient field inside the selection and
-  /// then integrating back with a Poisson solver, modifies locally the apparent illumination of an image.
-  ///
-  /// This is useful to highlight under-exposed foreground objects or to reduce specular reflections.
+  /// Adjusts local illumination by transforming gradients in a selection.
   ///
   /// C++: `cv::illuminationChange`
   ///
   /// - Parameters:
-  ///   - src: Input 8-bit 3-channel image.
-  ///   - mask: Input 8-bit 1 or 3-channel image.
-  ///   - alpha: Value ranges between 0-2.
-  ///   - beta: Value ranges between 0-2.
-  /// - Returns: Output image with the same size and type as src.
+  ///   - src: A three-channel `UInt8` image.
+  ///   - mask: An 8-bit selection with the same dimensions as `src`. Pass `nil` to start with every pixel selected. The caller’s mask is unchanged.
+  ///   - alpha: Gradient scaling parameter.
+  ///   - beta: Gradient exponent parameter.
+  /// - Returns: The edited image.
   public static func illuminationChange(
     _ src: Mat,
     mask: Mat? = nil,
@@ -835,10 +809,16 @@ extension CV {
     return _out_dst
   }
 
-  /// Applying an appropriate non-linear transformation to the gradient field inside the selection and
-  /// then integrating back with a Poisson solver, modifies locally the apparent illumination of an image.
+  /// Adjusts local illumination by transforming gradients in a selection.
+  ///
   /// C++: `cv::illuminationChange`
-  /// - Parameter dst: Output image with the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - src: A three-channel `UInt8` image.
+  ///   - mask: An 8-bit selection with the same dimensions as `src`. Pass `nil` to start with every pixel selected. The caller’s mask is unchanged.
+  ///   - alpha: Gradient scaling parameter.
+  ///   - beta: Gradient exponent parameter.
+  /// - Parameter dst: The edited image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func illuminationChange(
     _ src: Mat,
     mask: Mat? = nil,
@@ -857,23 +837,17 @@ extension CV {
 }
 
 extension CV {
-  /// By retaining only the gradients at edge locations, before integrating with the Poisson solver, one
-  /// washes out the texture of the selected region, giving its contents a flat aspect. Here Canny Edge Detector is used.
-  ///
-  /// Note:
-  /// The algorithm assumes that the color of the source image is close to that of the destination. This
-  /// assumption means that when the colors don't match, the source image color gets tinted toward the
-  /// color of the destination image.
+  /// Smooths texture inside a selection while retaining edges found by the Canny detector.
   ///
   /// C++: `cv::textureFlattening`
   ///
   /// - Parameters:
-  ///   - src: Input 8-bit 3-channel image.
-  ///   - mask: Input 8-bit 1 or 3-channel image.
-  ///   - lowThreshold: Range from 0 to 100.
-  ///   - highThreshold: Value \> 100.
-  ///   - kernelSize: The size of the Sobel kernel to be used.
-  /// - Returns: Output image with the same size and type as src.
+  ///   - src: A three-channel `UInt8` image.
+  ///   - mask: An 8-bit selection with the same dimensions as `src`. Pass `nil` to start with every pixel selected. The caller’s mask is unchanged.
+  ///   - lowThreshold: Lower edge threshold.
+  ///   - highThreshold: Upper edge threshold.
+  ///   - kernelSize: Aperture of the gradient operator.
+  /// - Returns: The edited image.
   public static func textureFlattening(
     _ src: Mat,
     mask: Mat? = nil,
@@ -886,10 +860,17 @@ extension CV {
     return _out_dst
   }
 
-  /// By retaining only the gradients at edge locations, before integrating with the Poisson solver, one
-  /// washes out the texture of the selected region, giving its contents a flat aspect. Here Canny Edge Detector is used.
+  /// Smooths texture inside a selection while retaining edges found by the Canny detector.
+  ///
   /// C++: `cv::textureFlattening`
-  /// - Parameter dst: Output image with the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - src: A three-channel `UInt8` image.
+  ///   - mask: An 8-bit selection with the same dimensions as `src`. Pass `nil` to start with every pixel selected. The caller’s mask is unchanged.
+  ///   - lowThreshold: Lower edge threshold.
+  ///   - highThreshold: Upper edge threshold.
+  ///   - kernelSize: Aperture of the gradient operator.
+  /// - Parameter dst: The edited image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func textureFlattening(
     _ src: Mat,
     mask: Mat? = nil,

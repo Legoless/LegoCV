@@ -13,9 +13,7 @@ internal import CLegoCV
 ///
 /// C++: `cv::VideoDeviceInfo`
 public struct VideoDeviceInfo: Sendable, Hashable {
-  /// Index to pass to cv::VideoCapture together with VideoDeviceInfo::backend to open this device.
-  /// Under `CAP_ANY`, an index of 100 or more is reinterpreted as a backend selector (see cv::VideoCapture::open),
-  /// so cam_idx alone does not reliably identify the device.
+  /// Camera index for `VideoCapture(index:apiPreference:)`. Pass `backend` as the API preference to select this device.
   public var camIdx: Int
   /// Device name reported by the backend, or "cam: <index>" if unavailable
   public var camName: String

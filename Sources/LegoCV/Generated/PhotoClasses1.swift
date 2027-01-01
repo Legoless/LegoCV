@@ -11,9 +11,7 @@
 internal import CLegoCV
 
 extension CV.ccm {
-  /// Core class of ccm model
-  ///
-  /// Produce a ColorCorrectionModel instance for inference
+  /// Learns a color correction matrix from measured and reference chart patches. Fit the model with `compute()` or load one with `read(_:)` before correcting images.
   ///
   /// C++: `cv::ccm::ColorCorrectionModel`
   @safe public final class ColorCorrectionModel: @unsafe Bridged {
@@ -55,14 +53,14 @@ extension CV.ccm {
       unsafe self.init(adopting: _result!)
     }
 
-    /// Color Correction Model
+    /// Fits measured color patches to reference colors without a patch mask. Call `compute()` after configuring the model.
     ///
     /// C++: `cv::ccm::ColorCorrectionModel::ColorCorrectionModel`
     ///
     /// - Parameters:
-    ///   - src: detected colors of ColorChecker patches; the color type is RGB not BGR, and the color values are in [0, 1];
-    ///   - colors: the reference color values, the color values are in [0, 1].
-    ///   - refColorSpace: the corresponding color space If the color type is some RGB, the format is RGB not BGR;
+    ///   - src: Measured three-channel `Double` samples.
+    ///   - colors: Three-channel `Double` reference colors matching the dimensions of `src`.
+    ///   - refColorSpace: Color space of the reference colors.
     public convenience init(src: Mat, colors: Mat, refColorSpace: CV.ccm.ColorSpace) throws(OpenCVError) {
       let _arg_refColorSpace = try refColorSpace.c
       var _result = unsafe OpaquePointer?.none
@@ -74,15 +72,15 @@ extension CV.ccm {
       unsafe self.init(adopting: _result!)
     }
 
-    /// Color Correction Model
+    /// Creates a model with a mask that distinguishes colored patches from neutral patches. Call `compute()` after configuring the model.
     ///
     /// C++: `cv::ccm::ColorCorrectionModel::ColorCorrectionModel`
     ///
     /// - Parameters:
-    ///   - src: detected colors of ColorChecker patches; the color type is RGB not BGR, and the color values are in [0, 1];
-    ///   - colors: the reference color values, the color values are in [0, 1].
-    ///   - refColorSpace: the corresponding color space If the color type is some RGB, the format is RGB not BGR;
-    ///   - coloredPatchesMask: binary mask indicating which patches are colored (non-gray) patches
+    ///   - src: Measured three-channel `Double` samples.
+    ///   - colors: Three-channel `Double` reference colors matching the dimensions of `src`.
+    ///   - refColorSpace: Color space of the reference colors.
+    ///   - coloredPatchesMask: One `UInt8` value per sample. Use the three-argument initializer to omit this mask.
     public convenience init(
       src: Mat,
       colors: Mat,
@@ -219,12 +217,9 @@ extension CV.ccm {
       try unsafe check(lcv_photo_ccm_ColorCorrectionModel_setSaturatedThreshold(_instance, lower, upper))
     }
 
-    /// set WeightsList
+    /// Supplies one `Double` weight per sample. Pass an empty `Mat` to clear the weights.
     ///
     /// C++: `cv::ccm::ColorCorrectionModel::setWeightsList`
-    ///
-    /// - Parameters:
-    ///   - weightsList: the list of weight of each color; default: empty array
     public func setWeightsList(_ weightsList: Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -422,28 +417,30 @@ extension CV.ccm {
       }
     }
 
-    /// Applies color correction to the input image using a fitted color correction matrix.
+    /// Applies a fitted or loaded color correction matrix.
     ///
-    /// The conventional ranges for R, G, and B channel values are:
-    ///   -   0 to 255 for CV_8U images
-    ///   -   0 to 65535 for CV_16U images
-    ///   -   0 to 1 for CV_32F images
-    ///
+    /// In OpenCV 5.1.0, `isLinear: true` computes an intermediate linear image but replaces it with the same final output as `false`.
     /// C++: `cv::ccm::ColorCorrectionModel::correctImage`
     ///
     /// - Parameters:
-    ///   - src: Input 8-bit, 16-bit unsigned or 32-bit float 3-channel image..
-    ///   - isLinear: default false.
-    /// - Returns: Output image of the same size and datatype as src.
+    ///   - src: A three-channel image with `UInt8`, `UInt16` or `Float` channels.
+    ///   - isLinear: Requests a linear result. See the limitation above.
+    /// - Returns: The corrected image with the same size and type as `src`.
     public func correctImage(_ src: Mat, isLinear: Bool = false) throws(OpenCVError) -> Mat {
       var _out_dst = Mat()
       try self.correctImage(src, isLinear: isLinear, into: &_out_dst)
       return _out_dst
     }
 
-    /// Applies color correction to the input image using a fitted color correction matrix.
+    /// Applies a fitted or loaded color correction matrix.
+    ///
+    /// In OpenCV 5.1.0, `isLinear: true` computes an intermediate linear image but replaces it with the same final output as `false`.
     /// C++: `cv::ccm::ColorCorrectionModel::correctImage`
-    /// - Parameter dst: Output image of the same size and datatype as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+    ///
+    /// - Parameters:
+    ///   - src: A three-channel image with `UInt8`, `UInt16` or `Float` channels.
+    ///   - isLinear: Requests a linear result. See the limitation above.
+    /// - Parameter dst: The corrected image with the same size and type as `src`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func correctImage(_ src: Mat, isLinear: Bool = false, into dst: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -663,25 +660,28 @@ extension CV.segmentation {
       try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_buildMap(_instance, _arg_sourcePt))
     }
 
-    /// Extracts optimal contour for the given target point on the image
-    ///
-    /// Note: buildMap() must be called before this call
+    /// Finds the lowest-cost path from the source passed to `buildMap(_:)` to `targetPt`.
     ///
     /// C++: `cv::segmentation::IntelligentScissorsMB::getContour`
     ///
     /// - Parameters:
-    ///   - targetPt: The target point
-    ///   - backward: Flag to indicate reverse order of retrieved pixels (use "true" value to fetch points from the target to the source point)
-    /// - Returns: The list of pixels which contains optimal path between the source and the target points of the image. Type is CV_32SC2 (compatible with `std::vector<Point>`)
+    ///   - targetPt: A point inside the image used to build the map.
+    ///   - backward: Pass `true` to list pixels from target to source.
+    /// - Returns: A two-channel `Int32` matrix of pixel coordinates in path order.
     public func getContour(_ targetPt: Point, backward: Bool = false) throws(OpenCVError) -> Mat {
       var _out_contour = Mat()
       try self.getContour(targetPt, backward: backward, into: &_out_contour)
       return _out_contour
     }
 
-    /// Extracts optimal contour for the given target point on the image
+    /// Finds the lowest-cost path from the source passed to `buildMap(_:)` to `targetPt`.
+    ///
     /// C++: `cv::segmentation::IntelligentScissorsMB::getContour`
-    /// - Parameter contour: The list of pixels which contains optimal path between the source and the target points of the image. Type is CV_32SC2 (compatible with `std::vector<Point>`). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+    ///
+    /// - Parameters:
+    ///   - targetPt: A point inside the image used to build the map.
+    ///   - backward: Pass `true` to list pixels from target to source.
+    /// - Parameter contour: A two-channel `Int32` matrix of pixel coordinates in path order. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func getContour(_ targetPt: Point, backward: Bool = false, into contour: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }

@@ -9,67 +9,32 @@
 internal import CLegoCV
 
 extension CV {
-  /// Loads an image from a file.
+  /// Reads an image from a file. The `into:` overload replaces the destination and can change its shape or type.
   ///
-  /// The `imread` function loads an image from the specified file and returns OpenCV matrix. If the image cannot be
-  /// read (because of a missing file, improper permissions, or unsupported/invalid format), the function
-  /// returns an empty matrix.
-  ///
-  /// Currently, the following file formats are supported:
-  ///
-  /// -   Windows bitmaps - \*.bmp, \*.dib (always supported)
-  /// -   GIF files - \*.gif (always supported)
-  /// -   JPEG files - \*.jpeg, \*.jpg, \*.jpe (see the *Note* section)
-  /// -   JPEG 2000 files - \*.jp2 (see the *Note* section)
-  /// -   Portable Network Graphics - \*.png (see the *Note* section)
-  /// -   WebP - \*.webp (see the *Note* section)
-  /// -   AVIF - \*.avif (see the *Note* section)
-  /// -   Portable image format - \*.pbm, \*.pgm, \*.ppm, \*.pxm, \*.pnm (always supported)
-  /// -   PFM files - \*.pfm (see the *Note* section)
-  /// -   Sun rasters - \*.sr, \*.ras (always supported)
-  /// -   TIFF files - \*.tiff, \*.tif (see the *Note* section)
-  /// -   OpenEXR Image files - \*.exr (see the *Note* section)
-  /// -   Radiance HDR - \*.hdr, \*.pic (always supported)
-  /// -   Raster and Vector geospatial data supported by GDAL (see the *Note* section)
-  ///
-  /// Note:
-  /// -   The function determines the type of an image by its content, not by the file extension.
-  /// -   In the case of color images, the decoded images will have the channels stored in **B G R** order.
-  /// -   When using IMREAD_GRAYSCALE, the codec's internal grayscale conversion will be used, if available.
-  ///   Results may differ from the output of cvtColor().
-  /// -   On Microsoft Windows\* and Mac OS\*, the codecs shipped with OpenCV (libjpeg, libpng, libtiff,
-  ///   and libjasper) are used by default. So, OpenCV can always read JPEGs, PNGs, and TIFFs. On Mac OS,
-  ///   there is also an option to use native Mac OS image readers. However, beware that currently these
-  ///   native image loaders give images with different pixel values because of the color management embedded
-  ///   into Mac OS.
-  /// -   On Linux\*, BSD flavors, and other Unix-like open-source operating systems, OpenCV looks for
-  ///   codecs supplied with the OS. Ensure the relevant packages are installed (including development
-  ///   files, such as "libjpeg-dev" in Debian\* and Ubuntu\*) to get codec support, or turn
-  ///   on the OPENCV_BUILD_3RDPARTY_LIBS flag in CMake.
-  /// -   If the *WITH_GDAL* flag is set to true in CMake and `IMREAD_LOAD_GDAL` is used to load the image,
-  ///   the [GDAL](http://www.gdal.org) driver will be used to decode the image, supporting
-  ///   [Raster](http://www.gdal.org/formats_list.html) and [Vector](http://www.gdal.org/ogr_formats.html) formats.
-  /// -   If EXIF information is embedded in the image file, the EXIF orientation will be taken into account,
-  ///   and thus the image will be rotated accordingly unless the flags `IMREAD_IGNORE_ORIENTATION`
-  ///   or `IMREAD_UNCHANGED` are passed.
-  /// -   Use the IMREAD_UNCHANGED flag to preserve the floating-point values from PFM images.
-  /// -   By default, the number of pixels must be less than 2^30. This limit can be changed by setting
-  ///   the environment variable `OPENCV_IO_MAX_IMAGE_PIXELS`. See `tutorial_env_reference`.
+  /// OpenCV identifies the format from the file contents. The default `.colorBgr` decodes three channels in blue, green, red order. Use `.unchanged` to preserve the original depth and alpha channel. OpenCV normally applies EXIF orientation unless you pass `.ignoreOrientation` or `.unchanged`.
   ///
   /// C++: `cv::imread`
   ///
   /// - Parameters:
-  ///   - filename: Name of the file to be loaded.
-  ///   - flags: Flag that can take values of cv::ImreadModes, default with cv::IMREAD_COLOR_BGR.
+  ///   - filename: Path to the file.
+  ///   - flags: Decoding options. Choose at most one of `.colorRgb` and `.colorBgr`.
+  /// - Returns: The decoded `Mat`. Check `isEmpty` if the file may be missing, unreadable or damaged.
   public static func imread(_ filename: String, flags: ImreadModes = .colorBgr) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.imread(filename, flags: flags, into: &_out_result)
     return _out_result
   }
 
-  /// Loads an image from a file.
+  /// Reads an image from a file. The `into:` overload replaces the destination and can change its shape or type.
+  ///
+  /// OpenCV identifies the format from the file contents. The default `.colorBgr` decodes three channels in blue, green, red order. Use `.unchanged` to preserve the original depth and alpha channel. OpenCV normally applies EXIF orientation unless you pass `.ignoreOrientation` or `.unchanged`.
+  ///
   /// C++: `cv::imread`
-  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - filename: Path to the file.
+  ///   - flags: Decoding options. Choose at most one of `.colorRgb` and `.colorBgr`.
+  /// - Parameter result: The decoded `Mat`. Check `isEmpty` if the file may be missing, unreadable or damaged. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func imread(
     _ filename: String,
     flags: ImreadModes = .colorBgr,
@@ -86,19 +51,16 @@ extension CV {
 }
 
 extension CV {
-  /// Loads an image from a file.
+  /// Reads an image into an existing matrix. Use `CV.imread(_:flags:into:)` when the shape or type can change.
   ///
-  /// This is an overloaded member function, provided for convenience. It differs from the above function only in what argument(s) it accepts and the return value.
-  ///
-  /// Note:
-  /// The image passing through the img parameter can be pre-allocated. The memory is reused if the shape and the type match with the load image.
+  /// A missing file or unreadable header can leave the destination unchanged. Failure during pixel decoding can clear it.
   ///
   /// C++: `cv::imread`
   ///
   /// - Parameters:
-  ///   - filename: Name of file to be loaded.
-  ///   - dst: object in which the image will be loaded.
-  ///   - flags: Flag that can take values of cv::ImreadModes, default with cv::IMREAD_COLOR_BGR.
+  ///   - filename: Path to the file.
+  ///   - dst: An empty matrix or a continuous allocation with the decoded image’s dimensions, depth and channel count.
+  ///   - flags: Decoding options. The default is `.colorBgr`.
   public static func imread(_ filename: String, dst: inout Mat, flags: ImreadModes = .colorBgr) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -111,20 +73,13 @@ extension CV {
 }
 
 extension CV {
-  /// Reads an image from a file along with associated metadata.
-  ///
-  /// This function behaves similarly to cv::imread(), loading an image from the specified file.
-  /// In addition to the image pixel data, it also attempts to extract any available metadata
-  /// embedded in the file (such as EXIF, XMP, etc.), depending on file format support.
-  ///
-  /// Note: In the case of color images, the decoded images will have the channels stored in **B G R** order.
+  /// Reads the image and available metadata from a file.
   ///
   /// C++: `cv::imreadWithMetadata`
   ///
   /// - Parameters:
-  ///   - filename: Name of the file to be loaded.
-  ///   - flags: Flag that can take values of cv::ImreadModes.
-  /// - Returns: `result`: The loaded image as a cv::Mat object. If the image cannot be read, the function returns an empty matrix. `metadataTypes`: Output vector with types of metadata chunks returned in metadata, see ImageMetadataType. `metadata`: Output vector of vectors or vector of matrices to store the retrieved metadata.
+  ///   - flags: Decoding options from `ImreadModes`.
+  /// - Returns: `result`: The image, empty if decoding fails. `metadataTypes`: Types of the returned metadata chunks. `metadata`: One byte matrix for each type in `metadataTypes`.
   public static func imreadWithMetadata(
     _ filename: String,
     flags: ImreadModes
@@ -134,9 +89,14 @@ extension CV {
     return (result: _out_result, metadataTypes: _other.metadataTypes, metadata: _other.metadata)
   }
 
-  /// Reads an image from a file along with associated metadata.
+  /// Reads the image and available metadata from a file.
+  ///
   /// C++: `cv::imreadWithMetadata`
-  /// - Parameter result: The loaded image as a cv::Mat object. If the image cannot be read, the function returns an empty matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - flags: Decoding options from `ImreadModes`.
+  /// - Returns: `metadataTypes`: Types of the returned metadata chunks. `metadata`: One byte matrix for each type in `metadataTypes`.
+  /// - Parameter result: The image, empty if decoding fails. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func imreadWithMetadata(
     _ filename: String,
     flags: ImreadModes,
@@ -156,20 +116,10 @@ extension CV {
 }
 
 extension CV {
-  /// Loads a multi-page image from a file.
-  ///
-  /// The function imreadmulti loads a multi-page image from the specified file into a vector of Mat objects.
-  ///
-  /// Note: The default flags value was changed from cv::IMREAD_ANYCOLOR to cv::IMREAD_COLOR_BGR for unification.
-  ///
-  /// See also: cv::imread
+  /// Reads every page of a multipage image. The default `.colorBgr` decodes color images even for grayscale pages.
   ///
   /// C++: `cv::imreadmulti`
-  ///
-  /// - Parameters:
-  ///   - filename: Name of file to be loaded.
-  ///   - flags: Flag that can take values of cv::ImreadModes, default with cv::IMREAD_COLOR_BGR.
-  /// - Returns: `mats`: A vector of Mat objects holding each page.
+  /// - Returns: `result`: Whether OpenCV read any pages. `mats`: The decoded pages in file order.
   public static func imreadmulti(
     _ filename: String,
     flags: ImreadModes = .colorBgr
@@ -186,20 +136,14 @@ extension CV {
 }
 
 extension CV {
-  /// Loads images of a multi-page image from a file.
-  ///
-  /// The function imreadmulti loads a specified range from a multi-page image from the specified file into a vector of Mat objects.
-  ///
-  /// See also: cv::imread
+  /// Reads a slice of a multipage image. The default `.anyColor` preserves grayscale pages.
   ///
   /// C++: `cv::imreadmulti`
   ///
   /// - Parameters:
-  ///   - filename: Name of file to be loaded.
-  ///   - start: Start index of the image to load
-  ///   - count: Count number of images to load
-  ///   - flags: Flag that can take values of cv::ImreadModes, default with cv::IMREAD_ANYCOLOR.
-  /// - Returns: `mats`: A vector of Mat objects holding each page.
+  ///   - start: Zero-based index of the first page.
+  ///   - count: Maximum number of pages.
+  /// - Returns: `result`: Whether OpenCV read any pages. `mats`: The decoded pages in file order.
   public static func imreadmulti(
     _ filename: String,
     start: Int,
@@ -220,17 +164,14 @@ extension CV {
 }
 
 extension CV {
-  /// Loads frames from an animated image file into an Animation structure.
-  ///
-  /// The function imreadanimation loads frames from an animated image file (e.g., GIF, AVIF, APNG, WEBP) into the provided Animation struct.
+  /// Reads an animated image from a file.
   ///
   /// C++: `cv::imreadanimation`
   ///
   /// - Parameters:
-  ///   - filename: A string containing the path to the file.
-  ///   - start: The index of the first frame to load. This is optional and defaults to 0.
-  ///   - count: The number of frames to load. This is optional and defaults to 32767.
-  /// - Returns: `result`: Returns true if the file was successfully loaded and frames were extracted; returns false otherwise. `animation`: A reference to an Animation structure where the loaded frames will be stored. It should be initialized before the function is called.
+  ///   - start: Zero-based index of the first frame.
+  ///   - count: Maximum number of frames. Pass `nil` to read the remaining frames.
+  /// - Returns: `result`: Whether decoding succeeded. `animation`: The decoded frames, timing and loop settings.
   public static func imreadanimation(
     _ filename: String,
     start: Int = 0,
@@ -249,17 +190,15 @@ extension CV {
 }
 
 extension CV {
-  /// Loads frames from an animated image buffer into an Animation structure.
-  ///
-  /// The function imdecodeanimation loads frames from an animated image buffer (e.g., GIF, AVIF, APNG, WEBP) into the provided Animation struct.
+  /// Decodes an animated image from memory.
   ///
   /// C++: `cv::imdecodeanimation`
   ///
   /// - Parameters:
-  ///   - buf: A reference to an InputArray containing the image buffer.
-  ///   - start: The index of the first frame to load. This is optional and defaults to 0.
-  ///   - count: The number of frames to load. This is optional and defaults to 32767.
-  /// - Returns: `result`: Returns true if the buffer was successfully loaded and frames were extracted; returns false otherwise. `animation`: A reference to an Animation structure where the loaded frames will be stored. It should be initialized before the function is called.
+  ///   - buf: Encoded bytes as `[UInt8]` or a continuous byte matrix.
+  ///   - start: Zero-based index of the first frame.
+  ///   - count: Maximum number of frames. Pass `nil` to read the remaining frames.
+  /// - Returns: `result`: Whether decoding succeeded. `animation`: The decoded frames, timing and loop settings.
   public static func imdecodeanimation(
     _ buf: Mat,
     start: Int = 0,
@@ -279,8 +218,15 @@ extension CV {
 }
 
 extension CV {
-  /// Loads frames from an animated image buffer into an Animation structure.
+  /// Decodes an animated image from memory.
+  ///
   /// C++: `cv::imdecodeanimation`
+  ///
+  /// - Parameters:
+  ///   - buf: Encoded bytes as `[UInt8]` or a continuous byte matrix.
+  ///   - start: Zero-based index of the first frame.
+  ///   - count: Maximum number of frames. Pass `nil` to read the remaining frames.
+  /// - Returns: `result`: Whether decoding succeeded. `animation`: The decoded frames, timing and loop settings.
   public static func imdecodeanimation(
     _ buf: [UInt8],
     start: Int = 0,
@@ -299,18 +245,13 @@ extension CV {
 }
 
 extension CV {
-  /// Saves an Animation to a specified file.
-  ///
-  /// The function imwriteanimation saves the provided Animation data to the specified file in an animated format.
-  /// Supported formats depend on the implementation and may include formats like GIF, AVIF, APNG, or WEBP.
+  /// Writes an animation in the format selected by the file extension. Supply one duration in milliseconds per frame, with matching frame sizes and types.
   ///
   /// C++: `cv::imwriteanimation`
   ///
   /// - Parameters:
-  ///   - filename: The name of the file where the animation will be saved. The file extension determines the format.
-  ///   - animation: A constant reference to an Animation struct containing the frames and metadata to be saved.
-  ///   - params: Optional format-specific parameters encoded as pairs (paramId_1, paramValue_1, paramId_2, paramValue_2, ...). These parameters are used to specify additional options for the encoding process. Refer to `cv::ImwriteFlags` for details on possible parameters.
-  /// - Returns: Returns true if the animation was successfully saved; returns false otherwise.
+  ///   - params: Alternating `ImwriteFlags` raw values and option values, for example `[ImwriteFlags.pngCompression.rawValue, 3]`.
+  /// - Returns: Whether the write succeeded.
   public static func imwriteanimation(
     _ filename: String,
     animation: CV.Animation,
@@ -328,19 +269,14 @@ extension CV {
 }
 
 extension CV {
-  /// Encodes an Animation to a memory buffer.
-  ///
-  /// The function imencodeanimation encodes the provided Animation data into a memory
-  /// buffer in an animated format. Supported formats depend on the implementation and
-  /// may include formats like GIF, AVIF, APNG, or WEBP.
+  /// Encodes an animated image in memory. Supply one duration in milliseconds per frame, with matching frame sizes and types.
   ///
   /// C++: `cv::imencodeanimation`
   ///
   /// - Parameters:
-  ///   - ext: The file extension that determines the format of the encoded data.
-  ///   - animation: A constant reference to an Animation struct containing the frames and metadata to be encoded.
-  ///   - params: Optional format-specific parameters encoded as pairs (paramId_1, paramValue_1, paramId_2, paramValue_2, ...). These parameters are used to specify additional options for the encoding process. Refer to `cv::ImwriteFlags` for details on possible parameters.
-  /// - Returns: `result`: Returns true if the animation was successfully encoded; returns false otherwise. `buf`: A reference to a vector of unsigned chars where the encoded data will be stored.
+  ///   - ext: A file extension with its leading period, such as `".png"`.
+  ///   - params: Alternating `ImwriteFlags` raw values and option values, for example `[ImwriteFlags.pngCompression.rawValue, 3]`.
+  /// - Returns: `result`: Whether encoding succeeded. `buf`: Encoded bytes for `CV.imdecodeanimation`.
   public static func imencodeanimation(
     _ ext: String,
     animation: CV.Animation,
@@ -359,20 +295,11 @@ extension CV {
 }
 
 extension CV {
-  /// Returns the number of images inside the given file
+  /// Counts the pages of a multipage file or frames of an animated image. Returns zero if OpenCV cannot decode the file.
   ///
-  /// The function imcount returns the number of pages in a multi-page image (e.g. TIFF), the number of frames in an animation (e.g. AVIF), and 1 otherwise.
-  /// If the image cannot be decoded, 0 is returned.
-  ///
-  /// Note: The default flags value was changed from cv::IMREAD_ANYCOLOR to cv::IMREAD_COLOR_BGR for unification.
-  ///
-  /// Note: when cv::IMREAD_LOAD_GDAL flag used the return value will be 0 or 1 because OpenCV's GDAL decoder doesn't support multi-page reading yet.
+  /// With `.loadGdal` the result is at most one because GDAL cannot read multiple pages.
   ///
   /// C++: `cv::imcount`
-  ///
-  /// - Parameters:
-  ///   - filename: Name of file to be loaded.
-  ///   - flags: Flag that can take values of cv::ImreadModes, default with cv::IMREAD_COLOR_BGR.
   public static func imcount(_ filename: String, flags: ImreadModes = .colorBgr) throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
@@ -385,72 +312,15 @@ extension CV {
 }
 
 extension CV {
-  /// Saves an image to a specified file.
+  /// Writes a single image. The file extension selects the encoder.
   ///
-  /// The function imwrite saves the image to the specified file. The image format is chosen based on the
-  /// filename extension (see cv::imread for the list of extensions). In general, only 8-bit unsigned (CV_8U)
-  /// single-channel or 3-channel (with 'BGR' channel order) images
-  /// can be saved using this function, with these exceptions:
-  ///
-  /// - With BMP encoder, 8-bit unsigned (CV_8U) images can be saved.
-  ///   - BMP images with an alpha channel can be saved using this function.
-  ///   To achieve this, create an 8-bit 4-channel (CV_8UC4) BGRA image, ensuring the alpha channel is the last component.
-  ///   Fully transparent pixels should have an alpha value of 0, while fully opaque pixels should have an alpha value of 255.
-  ///   OpenCV v4.13.0 or later use BI_BITFIELDS compression as default. See IMWRITE_BMP_COMPRESSION.
-  /// - With OpenEXR encoder, only 32-bit float (CV_32F) images can be saved. More than 4 channels can be saved. (imread can load it then.)
-  ///   - 8-bit unsigned (CV_8U) images are not supported.
-  /// - With Radiance HDR encoder, non 64-bit float (CV_64F) images can be saved.
-  ///   - All images will be converted to 32-bit float (CV_32F).
-  /// - With JPEG 2000 encoder, 8-bit unsigned (CV_8U) and 16-bit unsigned (CV_16U) images can be saved.
-  /// - With JPEG XL encoder, 8-bit unsigned (CV_8U), 16-bit unsigned (CV_16U) and 32-bit float(CV_32F) images can be saved.
-  ///   - JPEG XL images with an alpha channel can be saved using this function.
-  ///   To achieve this, create an 8-bit 4-channel (CV_8UC4) / 16-bit 4-channel (CV_16UC4) / 32-bit float 4-channel (CV_32FC4) BGRA image, ensuring the alpha channel is the last component.
-  ///   Fully transparent pixels should have an alpha value of 0, while fully opaque pixels should have an alpha value of 255/65535/1.0.
-  /// - With PAM encoder, 8-bit unsigned (CV_8U) and 16-bit unsigned (CV_16U) images can be saved.
-  /// - With PNG encoder, 8-bit unsigned (CV_8U) and 16-bit unsigned (CV_16U) images can be saved.
-  ///   - PNG images with an alpha channel can be saved using this function.
-  ///   To achieve this, create an 8-bit 4-channel (CV_8UC4) / 16-bit 4-channel (CV_16UC4) BGRA image, ensuring the alpha channel is the last component.
-  ///   Fully transparent pixels should have an alpha value of 0, while fully opaque pixels should have an alpha value of 255/65535(see the code sample below).
-  /// - With PGM/PPM encoder, 8-bit unsigned (CV_8U) and 16-bit unsigned (CV_16U) images can be saved.
-  /// - With TIFF encoder, 8-bit unsigned (CV_8U), 8-bit signed (CV_8S),
-  ///   16-bit unsigned (CV_16U), 16-bit signed (CV_16S),
-  ///   32-bit unsigned (CV_32U), 32-bit signed (CV_32S),
-  ///   64-bit unsigned (CV_64U), 64-bit signed (CV_64S),
-  ///   32-bit float (CV_32F) and 64-bit float (CV_64F) images can be saved.
-  ///   - Multiple images (vector of Mat) can be saved in TIFF format (see the code sample below).
-  ///   - 32-bit float 3-channel (CV_32FC3) TIFF images can be saved
-  ///   using the LogLuv high dynamic range encoding (4 bytes per pixel) through TIFF_COMPRESSION_SGILOG or
-  ///   (3 bytes per pixel) through TIFF_COMPRESSION_SGILOG24.
-  ///   - Other compression schemes (LZW...) are supported as well for 32F depth, but the efficiency might not
-  ///   be very good for the floating-point representation bit patterns.
-  /// - With GIF encoder, 8-bit unsigned (CV_8U) images can be saved.
-  ///   - GIF images with an alpha channel can be saved using this function.
-  ///   To achieve this, create an 8-bit 4-channel (CV_8UC4) BGRA image, ensuring the alpha channel is the last component.
-  ///   Fully transparent pixels should have an alpha value of 0, while fully opaque pixels should have an alpha value of 255.
-  ///   - 8-bit single-channel images (CV_8UC1) are not supported due to GIF's limitation to indexed color formats.
-  /// - With AVIF encoder, 8-bit unsigned (CV_8U) and 16-bit unsigned (CV_16U) images can be saved.
-  ///   - CV_16U images can be saved as only 10-bit or 12-bit (and 16-bit with libavif 1.4.0+). See `IMWRITE_AVIF_DEPTH`.
-  ///   - AVIF images with an alpha channel can be saved using this function.
-  ///   To achieve this, create an 8-bit 4-channel (CV_8UC4) / 16-bit 4-channel (CV_16UC4) BGRA image, ensuring the alpha channel is the last component.
-  ///   Fully transparent pixels should have an alpha value of 0, while fully opaque pixels should have an alpha value of 255 (8-bit) / 1023 (10-bit) / 4095 (12-bit) / 65535 (16-bit) (see the code sample below).
-  ///   Note that if the alpha plane contains only fully opaque pixels, the destination saves only color channels due to a libavif limitation.
-  ///
-  /// If the image format is not supported, the image will be converted to 8-bit unsigned (CV_8U) and saved that way.
-  ///
-  /// If the format, depth or channel order is different, use
-  /// Mat::convertTo and cv::cvtColor to convert it before saving. Or, use the universal FileStorage I/O
-  /// functions to save the image to XML or YAML format.
-  ///
-  /// The sample below shows how to create a BGRA image, how to set custom compression parameters and save it to a PNG file.
-  /// It also demonstrates how to save multiple images in a TIFF file:
+  /// Most encoders accept one-channel or three-channel `UInt8` images in grayscale or BGR order. PNG and TIFF also accept `UInt16` and support a fourth alpha channel in BGRA order. Use `CV.imwritemulti` for several pages.
   ///
   /// C++: `cv::imwrite`
   ///
   /// - Parameters:
-  ///   - filename: Name of the file.
-  ///   - img: (Mat or vector of Mat) Image or Images to be saved.
-  ///   - params: Format-specific parameters encoded as pairs (paramId_1, paramValue_1, paramId_2, paramValue_2, ... .) see cv::ImwriteFlags
-  /// - Returns: true if the image is successfully written to the specified file; false otherwise.
+  ///   - params: Alternating `ImwriteFlags` raw values and option values, for example `[ImwriteFlags.pngCompression.rawValue, 3]`.
+  /// - Returns: Whether the write succeeded.
   public static func imwrite(_ filename: String, img: Mat, params: [Int] = []) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
@@ -465,18 +335,13 @@ extension CV {
 }
 
 extension CV {
-  /// Saves an image to a specified file with metadata
-  ///
-  /// The function imwriteWithMetadata saves the image to the specified file. It does the same thing as imwrite, but additionally writes metadata if the corresponding format supports it.
+  /// Writes an image and its metadata. Each entry in `metadataTypes` describes the `Mat` at the same index in `metadata`.
   ///
   /// C++: `cv::imwriteWithMetadata`
   ///
   /// - Parameters:
-  ///   - filename: Name of the file. As with imwrite, image format is determined by the file extension.
-  ///   - img: (Mat or vector of Mat) Image or Images to be saved.
-  ///   - metadataTypes: Vector with types of metadata chucks stored in metadata to write, see ImageMetadataType.
-  ///   - metadata: Vector of vectors or vector of matrices with chunks of metadata to store into the file
-  ///   - params: Format-specific parameters encoded as pairs (paramId_1, paramValue_1, paramId_2, paramValue_2, ... .) see cv::ImwriteFlags
+  ///   - params: Alternating `ImwriteFlags` raw values and option values, for example `[ImwriteFlags.pngCompression.rawValue, 3]`.
+  /// - Returns: Whether the write succeeded.
   public static func imwriteWithMetadata(
     _ filename: String,
     img: Mat,
@@ -501,7 +366,13 @@ extension CV {
 }
 
 extension CV {
+  /// Writes several pages to a file. TIFF pages can have different dimensions. GIF, PNG and WebP use animation encoders and require matching sizes and types.
+  ///
   /// C++: `cv::imwritemulti`
+  ///
+  /// - Parameters:
+  ///   - params: Alternating `ImwriteFlags` raw values and option values, for example `[ImwriteFlags.pngCompression.rawValue, 3]`.
+  /// - Returns: Whether the write succeeded.
   public static func imwritemulti(_ filename: String, img: [Mat], params: [Int] = []) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
@@ -517,29 +388,28 @@ extension CV {
 }
 
 extension CV {
-  /// Reads an image from a buffer in memory.
-  ///
-  /// The function imdecode reads an image from the specified buffer in the memory. If the buffer is too short or
-  /// contains invalid data, the function returns an empty matrix ( Mat::data==NULL ).
-  ///
-  /// See cv::imread for the list of supported formats and flags description.
-  ///
-  /// Note: In the case of color images, the decoded images will have the channels stored in **B G R** order.
+  /// Decodes an image from memory. Use `.unchanged` to preserve the original depth and alpha channel. OpenCV normally applies EXIF orientation unless you pass `.ignoreOrientation` or `.unchanged`.
   ///
   /// C++: `cv::imdecode`
   ///
   /// - Parameters:
-  ///   - buf: Input array or vector of bytes.
-  ///   - flags: Flag that can take values of cv::ImreadModes.
+  ///   - buf: Encoded bytes as `[UInt8]` or a continuous byte matrix.
+  ///   - flags: Decoding options from `ImreadModes`.
+  /// - Returns: The decoded image. Check `isEmpty` for invalid or truncated image data.
   public static func imdecode(_ buf: Mat, flags: ImreadModes) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.imdecode(buf, flags: flags, into: &_out_result)
     return _out_result
   }
 
-  /// Reads an image from a buffer in memory.
+  /// Decodes an image from memory. Use `.unchanged` to preserve the original depth and alpha channel. OpenCV normally applies EXIF orientation unless you pass `.ignoreOrientation` or `.unchanged`.
+  ///
   /// C++: `cv::imdecode`
-  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - buf: Encoded bytes as `[UInt8]` or a continuous byte matrix.
+  ///   - flags: Decoding options from `ImreadModes`.
+  /// - Parameter result: The decoded image. Check `isEmpty` for invalid or truncated image data. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func imdecode(_ buf: Mat, flags: ImreadModes, into result: inout Mat) throws(OpenCVError) {
     let _arg_flags = try flags.c
     try buf.withHandle { _arg_buf throws(OpenCVError) in
@@ -551,17 +421,28 @@ extension CV {
 }
 
 extension CV {
-  /// Reads an image from a buffer in memory.
+  /// Decodes an image from memory. Use `.unchanged` to preserve the original depth and alpha channel. OpenCV normally applies EXIF orientation unless you pass `.ignoreOrientation` or `.unchanged`.
+  ///
   /// C++: `cv::imdecode`
+  ///
+  /// - Parameters:
+  ///   - buf: Encoded bytes as `[UInt8]` or a continuous byte matrix.
+  ///   - flags: Decoding options from `ImreadModes`.
+  /// - Returns: The decoded image. Check `isEmpty` for invalid or truncated image data.
   public static func imdecode(_ buf: [UInt8], flags: ImreadModes) throws(OpenCVError) -> Mat {
     var _out_result = Mat()
     try Self.imdecode(buf, flags: flags, into: &_out_result)
     return _out_result
   }
 
-  /// Reads an image from a buffer in memory.
+  /// Decodes an image from memory. Use `.unchanged` to preserve the original depth and alpha channel. OpenCV normally applies EXIF orientation unless you pass `.ignoreOrientation` or `.unchanged`.
+  ///
   /// C++: `cv::imdecode`
-  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - buf: Encoded bytes as `[UInt8]` or a continuous byte matrix.
+  ///   - flags: Decoding options from `ImreadModes`.
+  /// - Parameter result: The decoded image. Check `isEmpty` for invalid or truncated image data. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func imdecode(_ buf: [UInt8], flags: ImreadModes, into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -574,21 +455,13 @@ extension CV {
 }
 
 extension CV {
-  /// Reads an image from a memory buffer and extracts associated metadata.
-  ///
-  /// This function decodes an image from the specified memory buffer. If the buffer is too short or
-  /// contains invalid data, the function returns an empty matrix ( Mat::data==NULL ).
-  ///
-  /// See cv::imread for the list of supported formats and flags description.
-  ///
-  /// Note: In the case of color images, the decoded images will have the channels stored in **B G R** order.
+  /// Decodes an image and available metadata from memory.
   ///
   /// C++: `cv::imdecodeWithMetadata`
   ///
   /// - Parameters:
-  ///   - buf: Input array or vector of bytes containing the encoded image data.
-  ///   - flags: Flag that can take values of cv::ImreadModes.
-  /// - Returns: `result`: The decoded image as a cv::Mat object. If decoding fails, the function returns an empty matrix. `metadataTypes`: Output vector with types of metadata chucks returned in metadata, see cv::ImageMetadataType. `metadata`: Output vector of vectors or vector of matrices to store the retrieved metadata.
+  ///   - buf: Encoded bytes as `[UInt8]` or a continuous byte matrix.
+  /// - Returns: `result`: The image, empty if decoding fails. `metadataTypes`: Types of the returned metadata chunks. `metadata`: One byte matrix for each type in `metadataTypes`.
   public static func imdecodeWithMetadata(
     _ buf: Mat,
     flags: ImreadModes
@@ -598,9 +471,14 @@ extension CV {
     return (result: _out_result, metadataTypes: _other.metadataTypes, metadata: _other.metadata)
   }
 
-  /// Reads an image from a memory buffer and extracts associated metadata.
+  /// Decodes an image and available metadata from memory.
+  ///
   /// C++: `cv::imdecodeWithMetadata`
-  /// - Parameter result: The decoded image as a cv::Mat object. If decoding fails, the function returns an empty matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - buf: Encoded bytes as `[UInt8]` or a continuous byte matrix.
+  /// - Returns: `metadataTypes`: Types of the returned metadata chunks. `metadata`: One byte matrix for each type in `metadataTypes`.
+  /// - Parameter result: The image, empty if decoding fails. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func imdecodeWithMetadata(
     _ buf: Mat,
     flags: ImreadModes,
@@ -619,8 +497,13 @@ extension CV {
 }
 
 extension CV {
-  /// Reads an image from a memory buffer and extracts associated metadata.
+  /// Decodes an image and available metadata from memory.
+  ///
   /// C++: `cv::imdecodeWithMetadata`
+  ///
+  /// - Parameters:
+  ///   - buf: Encoded bytes as `[UInt8]` or a continuous byte matrix.
+  /// - Returns: `result`: The image, empty if decoding fails. `metadataTypes`: Types of the returned metadata chunks. `metadata`: One byte matrix for each type in `metadataTypes`.
   public static func imdecodeWithMetadata(
     _ buf: [UInt8],
     flags: ImreadModes
@@ -630,9 +513,14 @@ extension CV {
     return (result: _out_result, metadataTypes: _other.metadataTypes, metadata: _other.metadata)
   }
 
-  /// Reads an image from a memory buffer and extracts associated metadata.
+  /// Decodes an image and available metadata from memory.
+  ///
   /// C++: `cv::imdecodeWithMetadata`
-  /// - Parameter result: The decoded image as a cv::Mat object. If decoding fails, the function returns an empty matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - buf: Encoded bytes as `[UInt8]` or a continuous byte matrix.
+  /// - Returns: `metadataTypes`: Types of the returned metadata chunks. `metadata`: One byte matrix for each type in `metadataTypes`.
+  /// - Parameter result: The image, empty if decoding fails. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func imdecodeWithMetadata(
     _ buf: [UInt8],
     flags: ImreadModes,
@@ -652,22 +540,14 @@ extension CV {
 }
 
 extension CV {
-  /// Reads a multi-page image from a buffer in memory.
-  ///
-  /// The function imdecodemulti reads a multi-page image from the specified buffer in the memory. If the buffer is too short or
-  /// contains invalid data, the function returns false.
-  ///
-  /// See cv::imreadmulti for the list of supported formats and flags description.
-  ///
-  /// Note: In the case of color images, the decoded images will have the channels stored in **B G R** order.
+  /// Decodes pages of a multipage image in memory.
   ///
   /// C++: `cv::imdecodemulti`
   ///
   /// - Parameters:
-  ///   - buf: Input array or vector of bytes.
-  ///   - flags: Flag that can take values of cv::ImreadModes.
-  ///   - range: A continuous selection of pages.
-  /// - Returns: `mats`: A vector of Mat objects holding each page, if more than one.
+  ///   - buf: Encoded bytes as `[UInt8]` or a continuous byte matrix.
+  ///   - range: Zero-based half-open range of pages, or `.all` for every page.
+  /// - Returns: `result`: Whether OpenCV decoded any pages. `mats`: The decoded pages in order.
   public static func imdecodemulti(
     _ buf: Mat,
     flags: ImreadModes,
@@ -685,8 +565,14 @@ extension CV {
 }
 
 extension CV {
-  /// Reads a multi-page image from a buffer in memory.
+  /// Decodes pages of a multipage image in memory.
+  ///
   /// C++: `cv::imdecodemulti`
+  ///
+  /// - Parameters:
+  ///   - buf: Encoded bytes as `[UInt8]` or a continuous byte matrix.
+  ///   - range: Zero-based half-open range of pages, or `.all` for every page.
+  /// - Returns: `result`: Whether OpenCV decoded any pages. `mats`: The decoded pages in order.
   public static func imdecodemulti(
     _ buf: [UInt8],
     flags: ImreadModes,
@@ -705,18 +591,14 @@ extension CV {
 }
 
 extension CV {
-  /// Encodes an image into a memory buffer.
-  ///
-  /// The function imencode compresses the image and stores it in the memory buffer that is resized to fit the
-  /// result. See cv::imwrite for the list of supported formats and flags description.
+  /// Encodes an image in memory. Pass the returned `buf` directly to `CV.imdecode`.
   ///
   /// C++: `cv::imencode`
   ///
   /// - Parameters:
-  ///   - ext: File extension that defines the output format. Must include a leading period.
-  ///   - img: Image to be compressed.
-  ///   - params: Format-specific parameters. See cv::imwrite and cv::ImwriteFlags.
-  /// - Returns: `buf`: Output buffer resized to fit the compressed image.
+  ///   - ext: A file extension with its leading period, such as `".png"`.
+  ///   - params: Alternating `ImwriteFlags` raw values and option values, for example `[ImwriteFlags.pngCompression.rawValue, 3]`.
+  /// - Returns: `result`: Whether encoding succeeded. `buf`: The encoded bytes.
   public static func imencode(
     _ ext: String,
     img: Mat,
@@ -736,20 +618,14 @@ extension CV {
 }
 
 extension CV {
-  /// Encodes an image into a memory buffer.
-  ///
-  /// The function imencode compresses the image and stores it in the memory buffer that is resized to fit the
-  /// result. See cv::imwrite for the list of supported formats and flags description.
+  /// Encodes an image and metadata in memory. Each entry in `metadataTypes` describes the `Mat` at the same index in `metadata`.
   ///
   /// C++: `cv::imencodeWithMetadata`
   ///
   /// - Parameters:
-  ///   - ext: File extension that defines the output format. Must include a leading period.
-  ///   - img: Image to be compressed.
-  ///   - metadataTypes: Vector with types of metadata chucks stored in metadata to write, see ImageMetadataType.
-  ///   - metadata: Vector of vectors or vector of matrices with chunks of metadata to store into the file
-  ///   - params: Format-specific parameters. See cv::imwrite and cv::ImwriteFlags.
-  /// - Returns: `buf`: Output buffer resized to fit the compressed image.
+  ///   - ext: A file extension with its leading period, such as `".png"`.
+  ///   - params: Alternating `ImwriteFlags` raw values and option values, for example `[ImwriteFlags.pngCompression.rawValue, 3]`.
+  /// - Returns: `result`: Whether encoding succeeded. `buf`: The encoded bytes.
   public static func imencodeWithMetadata(
     _ ext: String,
     img: Mat,
@@ -775,18 +651,14 @@ extension CV {
 }
 
 extension CV {
-  /// Encodes array of images into a memory buffer.
-  ///
-  /// The function is analog to cv::imencode for in-memory multi-page image compression.
-  /// See cv::imwrite for the list of supported formats and flags description.
+  /// Encodes several pages in memory. GIF, PNG and WebP require matching sizes and types. TIFF accepts pages of different sizes.
   ///
   /// C++: `cv::imencodemulti`
   ///
   /// - Parameters:
-  ///   - ext: File extension that defines the output format. Must include a leading period.
-  ///   - imgs: Vector of images to be written.
-  ///   - params: Format-specific parameters. See cv::imwrite and cv::ImwriteFlags.
-  /// - Returns: `buf`: Output buffer resized to fit the compressed data.
+  ///   - ext: A file extension with its leading period, such as `".tiff"`.
+  ///   - params: Alternating `ImwriteFlags` raw values and option values, for example `[ImwriteFlags.pngCompression.rawValue, 3]`.
+  /// - Returns: `result`: Whether encoding succeeded. `buf`: The encoded bytes.
   public static func imencodemulti(
     _ ext: String,
     imgs: [Mat],
@@ -807,22 +679,9 @@ extension CV {
 }
 
 extension CV {
-  /// Checks if the specified image file can be decoded by OpenCV.
-  ///
-  /// The function haveImageReader checks if OpenCV is capable of reading the specified file.
-  /// This can be useful for verifying support for a given image format before attempting to load an image.
-  ///
-  /// Note: The function checks the availability of image codecs that are either built into OpenCV or dynamically loaded.
-  /// It does not load the image codec implementation and decode data, but uses signature check.
-  /// If the file cannot be opened or the format is unsupported, the function will return false.
-  ///
-  /// See also: cv::haveImageWriter, cv::imread, cv::imdecode
+  /// Checks the signature of an existing file for an available decoder. The full image can still fail to decode.
   ///
   /// C++: `cv::haveImageReader`
-  ///
-  /// - Parameters:
-  ///   - filename: The name of the file to be checked.
-  /// - Returns: true if an image reader for the specified file is available and the file can be opened, false otherwise.
   public static func haveImageReader(_ filename: String) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
@@ -834,21 +693,9 @@ extension CV {
 }
 
 extension CV {
-  /// Checks if the specified image file or specified file extension can be encoded by OpenCV.
-  ///
-  /// The function haveImageWriter checks if OpenCV is capable of writing images with the specified file extension.
-  /// This can be useful for verifying support for a given image format before attempting to save an image.
-  ///
-  /// Note: The function checks the availability of image codecs that are either built into OpenCV or dynamically loaded.
-  /// It does not check for the actual existence of the file but rather the ability to write files of the given type.
-  ///
-  /// See also: cv::haveImageReader, cv::imwrite, cv::imencode
+  /// Checks whether an encoder is available for this extension or file name. This does not open the file or check write permission.
   ///
   /// C++: `cv::haveImageWriter`
-  ///
-  /// - Parameters:
-  ///   - filename: The name of the file or the file extension (e.g., ".jpg", ".png"). It is recommended to provide the file extension rather than the full file name.
-  /// - Returns: true if an image writer for the specified extension is available, false otherwise.
   public static func haveImageWriter(_ filename: String) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }

@@ -1,4 +1,39 @@
 {
+  "api_notes": {
+    "cv.Stitcher.composePanorama": {
+      "text": "Composition consumes the stored seam images. Supply replacement images or estimate a new transform before composing again."
+    },
+    "cv.PyRotationWarper.getScale": {
+      "text": "OpenCV 5.1.0 always returns 1 here, even when the projection uses another scale."
+    },
+    "cv.PyRotationWarper.setScale": {
+      "text": "OpenCV 5.1.0 ignores this setter. Choose the scale in `PyRotationWarper(type:scale:)`."
+    }
+  },
+  "documentation": {
+    "cv.detail.BestOf2NearestMatcher": "Compares the two nearest descriptors. It accepts a match when the smaller distance is less than `1 - matchConf` times the larger distance.",
+    "cv.detail.AffineBestOf2NearestMatcher": "Matches the two nearest descriptors and estimates an affine transform between images.",
+    "cv.detail.LightGlueFeaturesMatcher": "Adapts `LightGlueMatcher` for the stitching pipeline. The wrapped matcher determines the feature type and keypoint normalization.",
+    "cv.detail.AffineBasedEstimator": "Estimates a transform for each camera from pairwise affine transforms in `CV.detail.MatchesInfo`.",
+    "cv.detail.MatchesInfo": "Matches between two images and their estimated homography or affine transform.",
+    "cv.detail.FeaturesMatcher.operator ()(features, pairwise_matches, mask)": "Matches features across a collection of images.\n@param features One set of features per image.\n@param mask A square matrix of allowed image pairs. Pass `nil` to consider all pairs.\n@param pairwise_matches Pairwise `CV.detail.MatchesInfo` values.",
+    "cv.detail.AffineBestOf2NearestMatcher.AffineBestOf2NearestMatcher": "Creates an affine feature matcher.\n@param full_affine Estimate all six affine parameters when `true`, or a rotation, uniform scale and translation when `false`.\n@param try_use_gpu Use GPU matching if available.\n@param match_conf Reject matches whose distance ratio is at least `1 - matchConf`.\n@param num_matches_thresh1 Minimum number of matches for transform estimation.",
+    "cv.detail.waveCorrect": "Updates the camera rotations to straighten a panorama.\n@param rmats Rotation matrices in image order.\n@param kind Correction direction from `CV.detail.WaveCorrectKind`.",
+    "cv.detail.computeImageFeatures(featuresFinder, images, features, masks)": "Computes keypoints and descriptors for each input image.\n@param masks One matching mask per image. Pass `nil` to use the full images.\n@param features One set of features per image.",
+    "cv.detail.computeImageFeatures(featuresFinder, image, features, mask)": "Computes keypoints and descriptors for one input image.\n@param mask Region to search, or `nil` for the full image.\n@param features Keypoints and descriptors for the image.",
+    "cv.detail.ExposureCompensator.apply": "Applies the gain for a previously supplied image in place.\n@param index Zero-based image index.\n@param image Image to update.\n@param mask OpenCV 5.1.0 ignores this argument when applying gains. Pass `nil` or omit it.",
+    "cv.detail.Timelapser.process": "Places the current frame at `tl` in panorama coordinates. Retrieve the result with `getDst()`.\n@param mask OpenCV 5.1.0 ignores this argument. Pass `nil` or omit it.",
+    "cv.detail.focalsFromHomography": "Estimates two focal lengths from a 3 × 3 `Double` homography. Check `f0Ok` and `f1Ok` before using the corresponding `f0` and `f1` values.",
+    "cv.Stitcher": "Combines overlapping images. Use `stitch(_:)` for one pass, or call `estimateTransform(_:masks:)` before composing a panorama.",
+    "cv.Stitcher.estimateTransform": "Estimates camera transforms and prepares the input images for `composePanorama()`.\n@param masks One matching mask per image. Pass `nil` to use the full images.\n@return Check for `.ok` before composing the panorama.",
+    "cv.Stitcher.composePanorama(pano)": "Composes a panorama from the images saved by `estimateTransform(_:masks:)`.\n@return The stitching status.\n@param pano The panorama when the status is `.ok`.",
+    "cv.Stitcher.composePanorama(images, pano)": "Composes a panorama using the last successful transform.\n@param images Replacement images in the original order.\n@return The stitching status.\n@param pano The panorama when the status is `.ok`.",
+    "cv.Stitcher.stitch(images, pano)": "Estimates the image transforms and composes a panorama.\n@return The stitching status.\n@param pano The panorama when the status is `.ok`.",
+    "cv.Stitcher.stitch(images, masks, pano)": "Estimates the image transforms and composes a panorama from the selected regions.\n@param masks One matching mask per image. Pass `nil` to use the full images.\n@return The stitching status.\n@param pano The panorama when the status is `.ok`.",
+    "cv.PyRotationWarper.PyRotationWarper()": "Throws `OpenCVError` because a usable warper needs a projection type and scale. Use `PyRotationWarper(type:scale:)`.",
+    "cv.PyRotationWarper.PyRotationWarper(type, scale)": "Creates a projection with a positive scale, for example `try PyRotationWarper(type: \"plane\", scale: 9.5)`.",
+    "cv.PyRotationWarper.buildMaps": "Computes coordinate maps for a projected image.\n@param src_size Source image dimensions.\n@param K Camera intrinsic matrix.\n@param R Camera rotation matrix.\n@return The projected image bounds.\n@param xmap Source x coordinates.\n@param ymap Source y coordinates."
+  },
   "constants": {
     "cv.detail.Blender.Kind.NO": "none",
     "cv.detail.ExposureCompensator.Kind.NO": "none",

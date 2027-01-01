@@ -122,12 +122,7 @@ extension CV.detail.ImageFeatures: @unsafe Bridged {
 }
 
 extension CV.detail {
-  /// Structure containing information about matches between two images.
-  ///
-  /// It's assumed that there is a transformation between those images. Transformation may be
-  /// homography or affine transformation based on selected matcher.
-  ///
-  /// See also: detail::FeaturesMatcher
+  /// Matches between two images and their estimated homography or affine transform.
   ///
   /// C++: `cv::detail::MatchesInfo`
   public struct MatchesInfo: Sendable {

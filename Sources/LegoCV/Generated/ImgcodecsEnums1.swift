@@ -86,19 +86,19 @@ public struct ImreadModes: OpenCVOptions, Bridged {
   /// Separate chroma quality level, 0 - 100, default is -1 - don't use. If JPEG_LIB_VERSION < 70, Not supported.
   /// `IMWRITE_JPEG_CHROMA_QUALITY`
   case jpegChromaQuality
-  /// For JPEG, set sampling factor. See cv::ImwriteJPEGSamplingFactorParams.
+  /// JPEG chroma sampling. Use the raw value of an `ImwriteJPEGSamplingFactorParams` case.
   /// `IMWRITE_JPEG_SAMPLING_FACTOR`
   case jpegSamplingFactor
   /// For PNG, it can be the compression level from 0 to 9. A higher value means a smaller size and longer compression time. If specified, strategy is changed to IMWRITE_PNG_STRATEGY_DEFAULT (Z_DEFAULT_STRATEGY). Default value is 1 (best speed setting).
   /// `IMWRITE_PNG_COMPRESSION`
   case pngCompression
-  /// For PNG, One of cv::ImwritePNGFlags, default is IMWRITE_PNG_STRATEGY_RLE.
+  /// PNG compression strategy from `ImwritePNGFlags`. The default is `.rle`.
   /// `IMWRITE_PNG_STRATEGY`
   case pngStrategy
   /// For PNG, Binary level PNG, 0 or 1, default is 0. For APNG, it is not supported.
   /// `IMWRITE_PNG_BILEVEL`
   case pngBilevel
-  /// For PNG, One of cv::ImwritePNGFilterFlags, default is IMWRITE_PNG_FILTER_SUB. For APNG, it is not supported.
+  /// PNG filter from `ImwritePNGFilterFlags`. The default is `.filterSub`. APNG ignores this option.
   /// `IMWRITE_PNG_FILTER`
   case pngFilter
   /// For PNG with libpng, sets the size of the internal zlib compression buffer in bytes, from 6 to 1048576(1024 KiB). Default is 8192(8 KiB). For normal use, 131072(128 KiB) or 262144(256 KiB) may be sufficient. If WITH_SPNG=ON, it is not supported. For APNG, it is not supported.
@@ -119,7 +119,7 @@ public struct ImreadModes: OpenCVOptions, Bridged {
   /// For WEBP, it can be a lossy quality from 1 to 100 (the higher is the better) for IMWRITE_WEBP_LOSSLESS_OFF. By default (without this parameter) or if quality > 100, IMWRITE_WEBP_LOSSLESS_ON is used instead.
   /// `IMWRITE_WEBP_QUALITY`
   case webpQuality
-  /// For WEBP, it can be a lossless compression strategy. See cv::ImwriteWEBPLosslessMode. Default is IMWRITE_WEBP_LOSSLESS_OFF. For Animated WEBP, it is not supported.
+  /// Lossless strategy from `ImwriteWEBPLosslessMode` for still WebP images.
   /// `IMWRITE_WEBP_LOSSLESS_MODE`
   case webpLosslessMode
   /// specify HDR compression
@@ -137,7 +137,7 @@ public struct ImreadModes: OpenCVOptions, Bridged {
   /// For TIFF, use to specify the Y direction DPI
   /// `IMWRITE_TIFF_YDPI`
   case tiffYDpi
-  /// For TIFF, use to specify the image compression scheme. See cv::ImwriteTiffCompressionFlags. The compression scheme can be specified by this flag; the default is LZW compression, except for 32F depth where it is NONE
+  /// TIFF compression from `ImwriteTiffCompressionFlags`. The default is `.lzw`, except for `Float` pixels, which use `.none`.
   /// `IMWRITE_TIFF_COMPRESSION`
   case tiffCompression
   /// For TIFF, if IMWRITE_TIFF_COMPRESSION was used and supports it, sets a compression level. Valid range and meaning depends on the compression scheme. It is currently 1-9 for DEFLATE, 0-9 for LZMA, 1-22 for ZSTD, 1-100 for WEBP. -1 can be used as default.
@@ -146,7 +146,7 @@ public struct ImreadModes: OpenCVOptions, Bridged {
   /// For TIFF, use to specify the number of rows per strip.
   /// `IMWRITE_TIFF_ROWSPERSTRIP`
   case tiffRowsPerStrip
-  /// For TIFF, use to specify predictor. See cv::ImwriteTiffPredictorFlags. Default is IMWRITE_TIFF_PREDICTOR_HORIZONTAL .
+  /// TIFF predictor from `ImwriteTiffPredictorFlags`. The default is `.horizontal`.
   /// `IMWRITE_TIFF_PREDICTOR`
   case tiffPredictor
   /// For JPEG2000, use to specify the target compression rate (multiplied by 1000). The value can be from 0 to 1000. Default is 1000.
@@ -176,16 +176,16 @@ public struct ImreadModes: OpenCVOptions, Bridged {
   /// For JPEG XL, decoding speed tier for the provided options; minimum is 0 (slowest to decode, best quality/density), and maximum is 4 (fastest to decode, at the cost of some quality/density). Default is 0.
   /// `IMWRITE_JPEGXL_DECODING_SPEED`
   case jpegXLDecodingSpeed
-  /// For BMP, use to specify compress parameter for 32bpp image. Default is IMWRITE_BMP_COMPRESSION_BITFIELDS. See cv::ImwriteBMPCompressionFlags.
+  /// Compression for 32-bit BMP. The default is `ImwriteBMPCompressionFlags.bitfields`.
   /// `IMWRITE_BMP_COMPRESSION`
   case bmpCompression
-  /// Not functional since 4.12.0. Replaced by cv::Animation::loop_count.
+  /// Ignored since OpenCV 4.12. Set `CV.Animation.loopCount` instead.
   /// `IMWRITE_GIF_LOOP`
   case gifLoop
-  /// Not functional since 4.12.0. Replaced by cv::Animation::durations.
+  /// Ignored since OpenCV 4.12. Set `CV.Animation.durations` instead.
   /// `IMWRITE_GIF_SPEED`
   case gifSpeed
-  /// For GIF, it can be a quality from 1 to 8. Default is 2. See cv::ImwriteGifCompressionFlags.
+  /// GIF quality from `ImwriteGIFCompressionFlags`. Valid raw values are 1 through 8. The default is 2.
   /// `IMWRITE_GIF_QUALITY`
   case gifQuality
   /// For GIF, it can be a quality from -1(most dither) to 3(no dither). Default is 0.

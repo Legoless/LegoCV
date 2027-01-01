@@ -389,6 +389,7 @@ The other 8 lack some or all of their behavior. Several depend on the same missi
 ## Binding notes
 
 - calib — `cv.calibrateMultiview` — OpenCV 5.1.0 checks the lengths of `rs` and `ts` with `.useExtrinsicGuess` but ignores the supplied camera poses. It passes zero flags to the pairwise initializer.
+- photo — `cv.ccm.ColorCorrectionModel.correctImage` — In OpenCV 5.1.0, `isLinear: true` computes an intermediate linear image but replaces it with the same final output as `false`.
 - ptcloud — `cv.Octree.createWithDepth` — OpenCV 5.1.0 can reject a valid cloud as out of bounds when deriving the cube from its depth. Use `createWithResolution` with the point cloud instead.
 - ptcloud — `cv.Octree.deletePoint` — OpenCV 5.1.0 removes the point but leaves its color in the voxel. Nearby points in that voxel can then report the wrong color. Rebuild a colored tree after deletion.
 - ptcloud — `cv.Octree.insertPoint` — Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.
@@ -396,6 +397,11 @@ The other 8 lack some or all of their behavior. Several depend on the same missi
 - ptcloud — `cv.saveMesh` — Use a regular OBJ or PLY file. Each vertex, normal and color has three Float channels. Texture coordinates have two or three. Each face needs at least three valid zero-based indices.
 - ptcloud — `cv.savePointCloud` — Use a regular OBJ or PLY file. Supply one three-channel Float vector per vertex and per optional normal or color. The writer replaces the destination only after checking the complete file.
 - ptcloud — `cv.warpFrame` — Pass an empty image for a depth-only warp. The result contains an empty `warpedImage` and the projected depth and mask.
+- stitching — `cv.PyRotationWarper.getScale` — OpenCV 5.1.0 always returns 1 here, even when the projection uses another scale.
+- stitching — `cv.PyRotationWarper.setScale` — OpenCV 5.1.0 ignores this setter. Choose the scale in `PyRotationWarper(type:scale:)`.
+- stitching — `cv.Stitcher.composePanorama` — Composition consumes the stored seam images. Supply replacement images or estimate a new transform before composing again.
+- videoio — `cv.VideoCapture.waitAny` — OpenCV 5.1.0 supports only V4L2 captures here. Closed streams, mixed backends and ordinary video files throw `OpenCVError`.
+- videoio — `cv.VideoWriter.write` — The built-in MJPEG and AVFoundation writers require `UInt8` frames. The image sequence backend also accepts 16-bit PNG frames.
 
 ## Arguments left at their C++ defaults
 

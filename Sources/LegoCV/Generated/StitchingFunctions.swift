@@ -20,17 +20,9 @@
 internal import CLegoCV
 
 extension CV.detail {
-  /// Tries to estimate focal lengths from the given homography under the assumption that the camera
-  /// undergoes rotations around its centre only.
-  ///
-  /// See "Construction of Panoramic Image Mosaics with Global and Local Alignment"
-  /// by Heung-Yeung Shum and Richard Szeliski.
+  /// Estimates two focal lengths from a 3 × 3 `Double` homography. Check `f0Ok` and `f1Ok` before using the corresponding `f0` and `f1` values.
   ///
   /// C++: `cv::detail::focalsFromHomography`
-  ///
-  /// - Parameters:
-  ///   - H: Homography.
-  /// - Returns: `f0`: Estimated focal length along X axis. `f1`: Estimated focal length along Y axis. `f0Ok`: True, if f0 was estimated successfully, false otherwise. `f1Ok`: True, if f1 was estimated successfully, false otherwise.
   public static func focalsFromHomography(
     _ H: Mat
   ) throws(OpenCVError) -> (f0: Double, f1: Double, f0Ok: Bool, f1Ok: Bool) {
@@ -124,7 +116,13 @@ extension CV.detail {
 }
 
 extension CV.detail {
+  /// Computes keypoints and descriptors for each input image.
+  ///
   /// C++: `cv::detail::computeImageFeatures`
+  ///
+  /// - Parameters:
+  ///   - masks: One matching mask per image. Pass `nil` to use the full images.
+  /// - Returns: One set of features per image.
   public static func computeImageFeatures(
     _ featuresFinder: Feature2D,
     images: [Mat],
@@ -146,7 +144,13 @@ extension CV.detail {
 }
 
 extension CV.detail {
+  /// Computes keypoints and descriptors for one input image.
+  ///
   /// C++: `cv::detail::computeImageFeatures`
+  ///
+  /// - Parameters:
+  ///   - mask: Region to search, or `nil` for the full image.
+  /// - Returns: Keypoints and descriptors for the image.
   public static func computeImageFeatures(
     _ featuresFinder: Feature2D,
     image: Mat,
@@ -166,13 +170,13 @@ extension CV.detail {
 }
 
 extension CV.detail {
-  /// Tries to make panorama more horizontal (or vertical).
+  /// Updates the camera rotations to straighten a panorama.
   ///
   /// C++: `cv::detail::waveCorrect`
   ///
   /// - Parameters:
-  ///   - rmats: Camera rotation matrices.
-  ///   - kind: Correction kind, see detail::WaveCorrectKind.
+  ///   - rmats: Rotation matrices in image order.
+  ///   - kind: Correction direction from `CV.detail.WaveCorrectKind`.
   public static func waveCorrect(_ rmats: inout [Mat], kind: CV.detail.WaveCorrectKind) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }

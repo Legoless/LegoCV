@@ -9,18 +9,7 @@
 
 internal import CLegoCV
 
-/// cv::VideoCapture API backends identifier.
-///
-/// Select preferred API for a capture object.
-/// To be used in the VideoCapture::VideoCapture() constructor or VideoCapture::open()
-///
-/// Note:
-/// -   Backends are available only if they have been built with your OpenCV binaries.
-/// See `videoio_overview` for more information.
-/// -   Microsoft Media Foundation backend tries to use hardware accelerated transformations
-/// if possible. Environment flag "OPENCV_VIDEOIO_MSMF_ENABLE_HW_TRANSFORMS" set to 0
-/// disables it and may improve initialization time. More details:
-/// https://learn.microsoft.com/en-us/windows/win32/medfound/mf-readwrite-enable-hardware-transforms
+/// Capture and writer backends. Pass `.any` to let OpenCV choose. `CV.videoio_registry.hasBackend(_:)` checks availability in this build.
 ///
 /// C++: `cv::VideoCaptureAPIs`
 @nonexhaustive public enum VideoCaptureAPIs: OpenCVEnum, Bridged {
@@ -178,16 +167,11 @@ internal import CLegoCV
   }
 }
 
-/// cv::VideoCapture generic properties identifier.
-///
-/// Reading / writing properties involves many layers. Some unexpected result might happens along this chain.
-/// Effective behaviour depends from device hardware, driver and API Backend.
-///
-/// See also: videoio_flags_others, VideoCapture::get(), VideoCapture::set()
+/// Options for `VideoCapture.get(_:)` and `VideoCapture.set(_:value:)`. Supply open-only options as pairs of raw keys and values in `params`.
 ///
 /// C++: `cv::VideoCaptureProperties`
 @nonexhaustive public enum VideoCaptureProperties: OpenCVEnum, Bridged {
-  /// Returned by VideoCapture::get if the requested property is unknown or unsupported
+  /// Raw value returned by `VideoCapture.get(_:)` for an unavailable property.
   /// `CAP_PROP_UNKNOWN`
   case unknown
   /// Current position of the video file in milliseconds.
@@ -208,14 +192,13 @@ internal import CLegoCV
   /// Frame rate.
   /// `CAP_PROP_FPS`
   case fps
-  /// 4-character code of codec. see VideoWriter::fourcc .
+  /// Four-byte codec identifier. See `VideoWriter.fourcc(_:_:c3:c4:)`.
   /// `CAP_PROP_FOURCC`
   case fourcc
   /// Number of frames in the video file.
   /// `CAP_PROP_FRAME_COUNT`
   case frameCount
-  /// Format of the Mat objects (see Mat::type()) returned by VideoCapture::retrieve().
-  /// Set value -1 to fetch undecoded RAW video streams (as Mat 8UC1). Default is 8UC3. FFmpeg backend supports 8UC4 with alpha, if it's available.
+  /// OpenCV matrix type returned by `VideoCapture.retrieve(flag:)`. Where supported, set this to -1 to retrieve undecoded bytes.
   /// `CAP_PROP_FORMAT`
   case format
   /// Backend-specific value indicating the current capture mode.
@@ -310,7 +293,7 @@ internal import CLegoCV
   /// white-balance color temperature
   /// `CAP_PROP_WB_TEMPERATURE`
   case wbTemperature
-  /// (read-only) codec's pixel format. 4-character code - see VideoWriter::fourcc . Subset of [AV_PIX_FMT_*](https://github.com/FFmpeg/FFmpeg/blob/master/libavcodec/raw.c) or -1 if unknown
+  /// Read-only pixel format as a four-byte code, or -1 when unknown.
   /// `CAP_PROP_CODEC_PIXEL_FORMAT`
   case codecPixelFormat
   /// (read-only) Video bitrate in kbits/s
@@ -322,13 +305,13 @@ internal import CLegoCV
   /// if true - rotates output frames of CvCapture considering video file's metadata  (applicable for FFmpeg and AVFoundation back-ends only) (https://github.com/opencv/opencv/issues/15499)
   /// `CAP_PROP_ORIENTATION_AUTO`
   case orientationAuto
-  /// (**open-only**) Hardware acceleration type (see `VideoAccelerationType`). Setting supported only via `params` parameter in cv::VideoCapture constructor / .open() method. Default value is backend-specific.
+  /// Hardware decoder preference from `VideoAccelerationType`. Set this in `params` when opening a capture.
   /// `CAP_PROP_HW_ACCELERATION`
   case hwAcceleration
   /// (**open-only**) Hardware device index (select GPU if multiple available). Device enumeration is acceleration type specific.
   /// `CAP_PROP_HW_DEVICE`
   case hwDevice
-  /// (**open-only**) If non-zero, create new OpenCL context and bind it to current thread. The OpenCL context created with Video Acceleration context attached it (if not attached yet) for optimized GPU data copy between HW accelerated decoder and cv::UMat.
+  /// Requests an OpenCL context for the hardware decoder when opening a capture. Requires an OpenCL-enabled build.
   /// `CAP_PROP_HW_ACCELERATION_USE_OPENCL`
   case hwAccelerationUseOpenCL
   /// (**open-only**) timeout in milliseconds for opening a video capture (applicable for FFmpeg and GStreamer back-ends only)
@@ -373,7 +356,7 @@ internal import CLegoCV
   /// (open, read) Enables audio synchronization.
   /// `CAP_PROP_AUDIO_SYNCHRONIZE`
   case audioSynchronize
-  /// FFmpeg back-end only - Indicates whether the Last Raw Frame (LRF), output from VideoCapture::read() when VideoCapture is initialized with VideoCapture::open(CAP_FFMPEG, {CAP_PROP_FORMAT, -1}) or VideoCapture::set(CAP_PROP_FORMAT,-1) is called before the first call to VideoCapture::read(), contains encoded data for a key frame.
+  /// Whether the latest raw frame is a key frame. Requires the FFmpeg backend and `.format` set to -1 before the first read.
   /// `CAP_PROP_LRF_HAS_KEY_FRAME`
   case lrfHasKeyFrame
   /// Positive index indicates that returning extra data is supported by the video back end.  This can be retrieved as cap.retrieve(data, <returned index>).  E.g. When reading from a h264 encoded RTSP stream, the FFmpeg backend could return the SPS and/or PPS if available (if sent in reply to a DESCRIBE request), from calls to cap.retrieve(data, <returned index>).
@@ -385,13 +368,13 @@ internal import CLegoCV
   /// (**open-only**) Set the maximum number of threads to use. Use 0 to use as many threads as CPU cores (applicable for FFmpeg back-end only).
   /// `CAP_PROP_N_THREADS`
   case nThreads
-  /// (read-only) FFmpeg back-end only - presentation timestamp of the most recently read frame using the FPS time base.  e.g. fps = 25, VideoCapture::get(`CAP_PROP_PTS`) = 3, presentation time = 3/25 seconds.
+  /// Read-only presentation timestamp of the last FFmpeg frame. Divide by the frame rate to obtain seconds.
   /// `CAP_PROP_PTS`
   case pts
-  /// (read-only) FFmpeg back-end only - maximum difference between presentation (pts) and decompression timestamps (dts) using FPS time base.  e.g. delay is maximum when frame_num = 0, if true, VideoCapture::get(`CAP_PROP_PTS`) = 0 and VideoCapture::get(`CAP_PROP_DTS_DELAY`) = 2, dts = -2.  Non zero values usually imply the stream is encoded using B-frames which are not decoded in presentation order.
+  /// Read-only maximum difference between presentation and decoding timestamps in frame intervals. FFmpeg only.
   /// `CAP_PROP_DTS_DELAY`
   case dtsDelay
-  /// (**open-only**) Start number for image sequences opened with a printf-style pattern (e.g. `frame_%05d.dpx`). Sets the initial frame number and disables automatic first-frame detection. Applicable to `CAP_FFMPEG` (passed as the image2 demuxer `start_number`) and `CAP_IMAGES` backends. Default: not set (automatic detection).
+  /// First file number for an image sequence such as `frame_%05d.png`. Set this when opening with `.images` or `.ffmpeg` to disable automatic detection.
   /// `CAP_PROP_IMAGE_SEQ_START`
   case imageSeqStart
   /// A raw value not named by these headers.
@@ -558,13 +541,11 @@ internal import CLegoCV
   }
 }
 
-/// cv::VideoWriter generic properties identifier.
-///
-/// See also: VideoWriter::get(), VideoWriter::set()
+/// Options for `VideoWriter.get(_:)` and `VideoWriter.set(_:value:)`. Supply open-only options as pairs of raw keys and values in `params`.
 ///
 /// C++: `cv::VideoWriterProperties`
 @nonexhaustive public enum VideoWriterProperties: OpenCVEnum, Bridged {
-  /// Returned by VideoWriter::get if the requested property is unknown or unsupported
+  /// Raw value returned by `VideoWriter.get(_:)` for an unavailable property.
   /// `VIDEOWRITER_PROP_UNKNOWN`
   case unknown
   /// Current quality (0..100%) of the encoded videostream. Can be adjusted dynamically in some codecs.
@@ -583,46 +564,46 @@ internal import CLegoCV
   /// Defaults to `CV_8U`.
   /// `VIDEOWRITER_PROP_DEPTH`
   case depth
-  /// (**open-only**) Hardware acceleration type (see `VideoAccelerationType`). Setting supported only via `params` parameter in VideoWriter constructor / .open() method. Default value is backend-specific.
+  /// Hardware encoder preference from `VideoAccelerationType`. Set this in `params` when opening a writer.
   /// `VIDEOWRITER_PROP_HW_ACCELERATION`
   case hwAcceleration
   /// (**open-only**) Hardware device index (select GPU if multiple available). Device enumeration is acceleration type specific.
   /// `VIDEOWRITER_PROP_HW_DEVICE`
   case hwDevice
-  /// (**open-only**) If non-zero, create new OpenCL context and bind it to current thread. The OpenCL context created with Video Acceleration context attached it (if not attached yet) for optimized GPU data copy between cv::UMat and HW accelerated encoder.
+  /// Requests an OpenCL context for the hardware encoder when opening a writer. Requires an OpenCL-enabled build.
   /// `VIDEOWRITER_PROP_HW_ACCELERATION_USE_OPENCL`
   case hwAccelerationUseOpenCL
-  /// (**open-only**) Set to non-zero to enable encapsulation of an encoded raw video stream. Each raw encoded video frame should be passed to VideoWriter::write() as single row or column of a `CV_8UC1` Mat. Note: If the key frame interval is not 1 then it must be manually specified by the user. This can either be performed during initialization passing `VIDEOWRITER_PROP_KEY_INTERVAL` as one of the extra encoder params  to `VideoWriter::VideoWriter`(const String &, int, double, const Size &, const std::vector< int > &params) or afterwards by setting the `VIDEOWRITER_PROP_KEY_FLAG` with `VideoWriter::set()` before writing each frame. FFMpeg backend only.
+  /// Asks FFmpeg to wrap encoded frames without recompression. Pass each frame to `write(_:)` as one row or column of `UInt8`. Set `.keyInterval` when opening, or `.keyFlag` before each frame, if some frames are not key frames.
   /// `VIDEOWRITER_PROP_RAW_VIDEO`
   case rawVideo
-  /// (**open-only**) Set the key frame interval using raw video encapsulation (`VIDEOWRITER_PROP_RAW_VIDEO` != 0). Defaults to 1 when not set. FFmpeg back-end only.
+  /// Key frame interval for the FFmpeg `.rawVideo` option. Set this when opening the writer. Defaults to 1.
   /// `VIDEOWRITER_PROP_KEY_INTERVAL`
   case keyInterval
-  /// Set to non-zero to signal that the following frames are key frames or zero if not, when encapsulating raw video (`VIDEOWRITER_PROP_RAW_VIDEO` != 0). FFmpeg back-end only.
+  /// Set this before `write(_:)` to indicate whether the next encoded frame is a key frame when using FFmpeg with `.rawVideo`.
   /// `VIDEOWRITER_PROP_KEY_FLAG`
   case keyFlag
-  /// Specifies the frame presentation timestamp for each frame using the FPS time base. This property is **only** necessary when encapsulating **externally** encoded video where the decoding order differs from the presentation order, such as in GOP patterns with bi-directional B-frames. The value should be provided by your external encoder and for video sources with fixed frame rates it is equivalent to dividing the current frame's presentation time (`CAP_PROP_POS_MSEC`) by the frame duration (1000.0 / VideoCapture::get(`CAP_PROP_FPS`)). It can be queried from the resulting encapsulated video file using VideoCapture::get(`CAP_PROP_PTS`). FFmpeg back-end only.
+  /// Presentation timestamp in frame intervals for an externally encoded FFmpeg frame. Use this when decoding and presentation order differ.
   /// `VIDEOWRITER_PROP_PTS`
   case pts
-  /// Specifies the maximum difference between presentation (pts) and decompression timestamps (dts) using the FPS time base. This property is necessary **only** when encapsulating **externally** encoded video where the decoding order differs from the presentation order, such as in GOP patterns with bi-directional B-frames. The value should be calculated based on the specific GOP pattern used during encoding. For example, in a GOP with presentation order IBP and decoding order IPB, this value would be 1, as the B-frame is the second frame presented but the third to be decoded. It can be queried from the resulting encapsulated video file using VideoCapture::get(`CAP_PROP_DTS_DELAY`). Non-zero values usually imply the stream is encoded using B-frames. FFmpeg back-end only.
+  /// Maximum difference between presentation and decoding timestamps in frame intervals for an externally encoded FFmpeg stream.
   /// `VIDEOWRITER_PROP_DTS_DELAY`
   case dtsDelay
-  /// (**open-only**) Pixel format of the encoded stream as a 4-character code, see VideoWriter::fourcc. GStreamer: raw format the encoder input is restricted to, for example "I420", "NV12" or "BGRx", see GStreamer raw video formats for more options. When not set, the encoder picks its own input format. FFmpeg: uses the same encoding as the read-only `CAP_PROP_CODEC_PIXEL_FORMAT`, VideoWriter::open() fails if the code is unknown or the selected encoder does not support it, hardware accelerated encoding accepts only "NV12", VideoWriter::get() returns the pixel format in use. FFmpeg and GStreamer back-ends.
+  /// Encoder input pixel format as a four-byte code from `VideoWriter.fourcc(_:_:c3:c4:)`. FFmpeg and GStreamer accept this option when opening a writer.
   /// `VIDEOWRITER_PROP_COLOR_SPACE`
   case colorSpace
   /// (**open-only**) FFmpeg backend only. Defines that input frames contain alpha channel.
   /// `VIDEOWRITER_PROP_ENABLE_ALPHA`
   case enableAlpha
-  /// (**open-only**) Target bitrate of the encoded video stream in bits per second. Ignored when `VIDEOWRITER_PROP_CRF` is set. VideoWriter::open() fails if the selected encoder does not support it. GStreamer supports `x264enc`, `x265enc`, `vp8enc`, `vp9enc`, `openh264enc`, `vaapih264enc`, `vah264enc`, `svtav1enc` and `avenc_*`, for other encoders set the bitrate in the pipeline string. VideoWriter::get() returns the value passed to open(), or 0 if it was not set. FFmpeg and GStreamer back-ends.
+  /// Target bits per second for FFmpeg or GStreamer. Set this when opening the writer. The `.crf` option takes precedence.
   /// `VIDEOWRITER_PROP_BITRATE`
   case bitrate
-  /// (**open-only**) Constant Rate Factor, lower values give better quality and larger files. Only supported by encoders exposing a constant-quality control - `crf` for libx264, libx265, libvpx and libaom in FFmpeg; `quantizer` for `x264enc`, `crf` through `option-string` for `x265enc`, and `cq-level` in constant quality mode for `vp8enc`/`vp9enc` in GStreamer. The useful range is codec specific, 0..51 for FFmpeg libx264 and 0..50 for GStreamer `x264enc`. Takes precedence over `VIDEOWRITER_PROP_BITRATE`. VideoWriter::open() fails if the selected encoder does not support it. VideoWriter::get() returns the value passed to open(), or -1 if it was not set. FFmpeg and GStreamer back-ends.
+  /// Constant rate factor for compatible FFmpeg and GStreamer encoders. Lower values favor quality over file size. Set this when opening the writer.
   /// `VIDEOWRITER_PROP_CRF`
   case crf
-  /// (**open-only**) Encoding speed/compression trade-off, one of `VideoWriterPresets`. Only supported by encoders exposing a preset control (libx264 and libx265, or the `x264enc`/`x265enc` GStreamer elements). VideoWriter::open() fails if the selected encoder does not support it, or if the value is not a valid `VideoWriterPresets`. VideoWriter::get() returns the value passed to open(), or -1 if it was not set. FFmpeg and GStreamer back-ends.
+  /// Compression speed from `VideoWriterPresets`. Opening fails if the FFmpeg or GStreamer encoder cannot honor the requested preset.
   /// `VIDEOWRITER_PROP_PRESET`
   case preset
-  /// (**open-only**) Group Of Pictures size, i.e. the maximum interval between key frames. VideoWriter::open() fails if the selected encoder does not support it. VideoWriter::get() returns the value passed to open(), or 0 if it was not set. FFmpeg and GStreamer back-ends.
+  /// Maximum interval between key frames. FFmpeg and GStreamer accept this option when opening a compatible encoder.
   /// `VIDEOWRITER_PROP_GOP_SIZE`
   case gopSize
   /// A raw value not named by these headers.
@@ -681,10 +662,7 @@ internal import CLegoCV
   }
 }
 
-/// cv::VideoWriter encoder presets for `cv::VIDEOWRITER_PROP_PRESET`.
-///
-/// Ordered from fastest encoding / lowest compression to slowest / highest. Names match the
-/// preset system used by libx264 and libx265.
+/// Speed and compression presets for `VideoWriterProperties.preset`.
 ///
 /// C++: `cv::VideoWriterPresets`
 @nonexhaustive public enum VideoWriterPresets: OpenCVEnum, Bridged {
@@ -747,11 +725,7 @@ internal import CLegoCV
   }
 }
 
-/// Video Acceleration type
-///
-/// Used as value in `CAP_PROP_HW_ACCELERATION` and `VIDEOWRITER_PROP_HW_ACCELERATION`
-///
-/// Note: In case of FFmpeg backend, it translated to enum AVHWDeviceType (https://github.com/FFmpeg/FFmpeg/blob/master/libavutil/hwcontext.h)
+/// Hardware acceleration choices for `VideoCaptureProperties.hwAcceleration` and `VideoWriterProperties.hwAcceleration`.
 ///
 /// C++: `cv::VideoAccelerationType`
 @nonexhaustive public enum VideoAccelerationType: OpenCVEnum, Bridged {
@@ -849,4 +823,72 @@ public struct OpenNIGeneratorFlags: OpenCVOptions, Bridged {
   public static let irGenerator: Self = Self(rawValue: 536870912)
   /// `CAP_OPENNI_GENERATORS_MASK`
   public static let generatorsMask: Self = Self(rawValue: -536870912)
+}
+
+/// OpenCV constants in `cv`.
+@nonexhaustive public enum OpenNIProperty: OpenCVEnum, Bridged {
+  /// `CAP_PROP_OPENNI_OUTPUT_MODE`
+  case outputMode
+  /// `CAP_PROP_OPENNI_FRAME_MAX_DEPTH`
+  case frameMaxDepth
+  /// `CAP_PROP_OPENNI_BASELINE`
+  case baseline
+  /// `CAP_PROP_OPENNI_FOCAL_LENGTH`
+  case focalLength
+  /// `CAP_PROP_OPENNI_REGISTRATION`
+  case registration
+  /// `CAP_PROP_OPENNI_REGISTRATION_ON`
+  public static var registrationOn: Self { .registration }
+  /// `CAP_PROP_OPENNI_APPROX_FRAME_SYNC`
+  case approxFrameSync
+  /// `CAP_PROP_OPENNI_MAX_BUFFER_SIZE`
+  case maxBufferSize
+  /// `CAP_PROP_OPENNI_CIRCLE_BUFFER`
+  case circleBuffer
+  /// `CAP_PROP_OPENNI_MAX_TIME_DURATION`
+  case maxTimeDuration
+  /// `CAP_PROP_OPENNI_GENERATOR_PRESENT`
+  case generatorPresent
+  /// `CAP_PROP_OPENNI2_SYNC`
+  case sync
+  /// `CAP_PROP_OPENNI2_MIRROR`
+  case mirror
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 100: self = .outputMode
+    case 101: self = .frameMaxDepth
+    case 102: self = .baseline
+    case 103: self = .focalLength
+    case 104: self = .registration
+    case 105: self = .approxFrameSync
+    case 106: self = .maxBufferSize
+    case 107: self = .circleBuffer
+    case 108: self = .maxTimeDuration
+    case 109: self = .generatorPresent
+    case 110: self = .sync
+    case 111: self = .mirror
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .outputMode: 100
+    case .frameMaxDepth: 101
+    case .baseline: 102
+    case .focalLength: 103
+    case .registration: 104
+    case .approxFrameSync: 105
+    case .maxBufferSize: 106
+    case .circleBuffer: 107
+    case .maxTimeDuration: 108
+    case .generatorPresent: 109
+    case .sync: 110
+    case .mirror: 111
+    case .other(let value): value
+    }
+  }
 }

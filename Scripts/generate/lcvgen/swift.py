@@ -426,6 +426,7 @@ def functions(call):
     methods = []
     optional = any(p.mode == "IO" and p.nullable for p in call.inputs)
     cpp = call.source.name.replace(".", "::")
+    doc = call.documentation or call.source.doc
     names = {p.name: a.name for p, a in zip(call.params, call.source.arguments)}
     corrections = (call.api_note or {}).get("parameters")
     for omit in ([True, False] if optional else [False]):
@@ -434,8 +435,8 @@ def functions(call):
             provided = [(names[p.name], p.swift) for p in inputs]
             outputs = [(names[p.name], p.swift) for p in call.outputs if not (into and p.type.is_mat)]
             label_ = "result" if call.result and not (into and call.result.is_mat) else None
-            if into or call.variant:
-                comment = docs.brief(call.source.doc)
+            if call.initial_guess or (into or call.variant) and not call.documentation:
+                comment = docs.brief(doc)
                 supplied = call.initial_guess and call.source.name == "cv.Feature2D.detectAndCompute"
                 if supplied:
                     comment = ["Computes descriptors for the supplied keypoints."]
@@ -447,15 +448,15 @@ def functions(call):
                 comment.append(f"C++: `{cpp}`")
                 if supplied:
                     comment.append("- Parameter keypoints: OpenCV updates this list to match the descriptor rows.")
-                if into:
-                    comment += _unwritten(call)
-                    comment += [docs.destination(call.source.doc, names.get(p.name, p.name), p.swift,
-                                                 p.unwritten == "zeroed", corrections) for p in call.mats]
             else:
-                notes = _unwritten(call, returned=True)
+                notes = [] if into else _unwritten(call, returned=True)
                 if call.api_note:
                     notes.append(call.api_note["text"])
-                comment = docs.function(call.source.doc, provided, outputs, label_, cpp, notes, corrections)
+                comment = docs.function(doc, provided, outputs, label_, cpp, notes, corrections)
+            if into:
+                comment += _unwritten(call)
+                comment += [docs.destination(doc, names.get(p.name, p.name), p.swift,
+                                             p.unwritten == "zeroed", corrections) for p in call.mats]
             if call.requires_filesystem:
                 comment += ["", "- Throws: `OpenCVError` with `stsNotImplemented` when OpenCV has no filesystem support."]
             lines = [docs.comment(comment, 0).rstrip()]

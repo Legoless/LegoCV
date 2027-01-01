@@ -36,7 +36,7 @@ extension CV.videoio_registry {
 }
 
 extension CV.videoio_registry {
-  /// Returns list of available backends which works via `cv::VideoCapture(int index)`
+  /// Lists backends registered for `VideoCapture(index:apiPreference:)`.
   ///
   /// C++: `cv::videoio_registry::getCameraBackends`
   public static func getCameraBackends() throws(OpenCVError) -> [VideoCaptureAPIs] {
@@ -47,7 +47,7 @@ extension CV.videoio_registry {
 }
 
 extension CV.videoio_registry {
-  /// Returns list of available backends which works via `cv::VideoCapture(filename)`
+  /// Lists backends registered for files, sequences and streams opened by name.
   ///
   /// C++: `cv::videoio_registry::getStreamBackends`
   public static func getStreamBackends() throws(OpenCVError) -> [VideoCaptureAPIs] {
@@ -58,7 +58,7 @@ extension CV.videoio_registry {
 }
 
 extension CV.videoio_registry {
-  /// Returns list of available backends which works via `cv::VideoCapture(buffer)`
+  /// Lists backends registered for buffered streams. Swift does not expose the native stream reader callback.
   ///
   /// C++: `cv::videoio_registry::getStreamBufferedBackends`
   public static func getStreamBufferedBackends() throws(OpenCVError) -> [VideoCaptureAPIs] {
@@ -69,7 +69,7 @@ extension CV.videoio_registry {
 }
 
 extension CV.videoio_registry {
-  /// Returns list of available backends which works via `cv::VideoWriter()`
+  /// Lists backends registered for `VideoWriter`.
   ///
   /// C++: `cv::videoio_registry::getWriterBackends`
   public static func getWriterBackends() throws(OpenCVError) -> [VideoCaptureAPIs] {
@@ -168,20 +168,12 @@ extension CV.videoio_registry {
 }
 
 extension CV.videoio_registry {
-  /// Returns list of camera devices available via `cv::VideoCapture(int index, int apiPreference)`
-  ///
-  /// Devices are returned in backend priority order. With `CAP_ANY` the same physical camera may be
-  /// reported by more than one backend; use VideoDeviceInfo::backend to tell those entries apart.
-  ///
-  /// Only the built-in `CAP_V4L2`, `CAP_MSMF`, `CAP_DSHOW`, `CAP_AVFOUNDATION` and `CAP_ARAVIS` backends,
-  /// and plugins implementing the API-v3 `Capture_enumerate_devices` callback, can list devices. Other
-  /// built-in backends, older plugins, and plugins without that callback report nothing, even when
-  /// `cv::VideoCapture(index, apiPreference)` can open a camera through them.
+  /// Lists discoverable cameras in backend priority order. A camera may appear under several backends. Use `camIdx` together with `backend` to open a specific entry.
   ///
   /// C++: `cv::videoio_registry::enumerateDevices`
   ///
   /// - Parameters:
-  ///   - apiPreference: backend to query (`VideoCaptureAPIs`), or `CAP_ANY` for all camera backends
+  ///   - apiPreference: Backend to query, or `.any` to query all. A backend can support capture without listing devices.
   public static func enumerateDevices(
     apiPreference: VideoCaptureAPIs = .any
   ) throws(OpenCVError) -> [VideoDeviceInfo] {

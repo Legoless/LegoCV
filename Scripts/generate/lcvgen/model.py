@@ -66,6 +66,7 @@ class Call:
     item: object = None
     checks: tuple = ()       # preconditions not checked by the C++ implementation
     api_note: dict = None    # verified behavior or corrected parameter descriptions
+    documentation: str = ""  # Swift description when the header describes another language
 
     @property
     def static(self):
@@ -129,7 +130,7 @@ class Overrides:
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
                "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "defaults", "initial_guesses",
-               "parameter_names", "mat_layouts", "required", "nullable", "api_notes")
+               "parameter_names", "mat_layouts", "required", "nullable", "api_notes", "documentation")
     _LISTS = ("memberwise", "keeps_alive", "internal", "readonly", "default_constructors", "requires_filesystem")
     _MEMBERS = ("arguments", "modes", "mat_inputs", "field_defaults", "defaults", "parameter_names", "mat_layouts")
     _NAMES = ("inputs", "omit", "updates", "zeroed", "prefixes", "required", "nullable")
@@ -210,6 +211,9 @@ class Overrides:
                     not isinstance(guess.get("empty_on_failure", False), bool) or not isinstance(guess["flag"], str) or \
                     not isinstance(guess["outputs"], list) or not all(isinstance(s, str) for s in guess["outputs"]):
                 raise SystemExit(f"error: initial_guesses: {name} needs a flag and a list of outputs, got {guess!r}")
+        for name, doc in self.documentation.items():
+            if not isinstance(doc, str) or not doc.strip():
+                raise SystemExit(f"error: documentation: {name} needs a nonempty description")
         for name, note in self.api_notes.items():
             if not isinstance(note, dict) or set(note) - {"parameters"} != {"text"} or \
                     not isinstance(note["text"], str) or not note["text"].strip() or \
@@ -369,8 +373,8 @@ class Model:
                 if reason:
                     self.excluded_constants.append((key, reason))
                 else:
-                    constants.append(constant)
-            enum = replace(enum, constants=constants)
+                    constants.append(replace(constant, doc=self.overrides.get("documentation", key, constant.doc)))
+            enum = replace(enum, constants=constants, doc=self.overrides.get("documentation", enum.name, enum.doc))
             existing = self.enums.get(enum.name)
             if existing:
                 # The fisheye header declares each flag as a separate anonymous enum.
@@ -512,6 +516,7 @@ class Model:
             if reason:
                 item.state, item.reason = "excluded", reason
                 continue
+            c = replace(c, doc=self.overrides.get("documentation", c.name, c.doc))
             if self._is_value(c):
                 defaults = self.overrides.get("field_defaults", c.name)
                 if defaults:
@@ -551,7 +556,8 @@ class Model:
                 try:
                     info.fields = [
                         ValueField(self.overrides.member("parameter_names", c.name, p.name, naming.parameter(p.name)),
-                                   self._argument_type(c, p, c.name), f".{p.name}", p.doc)
+                                   self._argument_type(c, p, c.name), f".{p.name}",
+                                   self.overrides.get("documentation", f"{c.name}.{p.name}", p.doc))
                         for p in c.properties]
                 except Unsupported as error:
                     item.state, item.reason = "missing", f"a field needs {error}"
@@ -876,6 +882,13 @@ class Model:
             function = replace(function, const=True)
         scope = function.owner or function.name.rsplit(".", 1)[0]
         docs = parameter_docs(function.doc)
+        # Keep the original text for enum inference and deprecation checks.
+        description = (self.overrides.get("documentation", _signature(function)) or
+                       self.overrides.get("documentation", function.name, ""))
+        if description:
+            extra = set(parameter_docs(description)) - {a.name for a in function.arguments}
+            if extra:
+                raise SystemExit(f"error: documentation: {_signature(function)} has no {sorted(extra)}")
         variants = self.overrides.get("variants", function.name)
         if variants is None:
             operands = [naming.argument(a.name) for a in function.arguments if a.operand and a.type == "Mat"]
@@ -896,7 +909,8 @@ class Model:
             if variant_name:
                 self.overrides.used.add(("variants", function.name, "$name"))
             params = [self._param(function, a, scope, docs, variant) for a in function.arguments]
-            call = Call(function, owner, variant_name or self._name(function), "", params, variant=len(result))
+            call = Call(function, owner, variant_name or self._name(function), "", params, variant=len(result),
+                        documentation=description)
             call.api_note = self.overrides.get("api_notes", function.name)
             if call.api_note:
                 extra = set(call.api_note.get("parameters", {})) - known

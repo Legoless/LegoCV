@@ -11,13 +11,7 @@
 
 internal import CLegoCV
 
-/// Kalman filter class.
-///
-/// The class implements a standard Kalman filter <http://en.wikipedia.org/wiki/Kalman_filter>, (Welch95) . However, you can modify transitionMatrix, controlMatrix, and measurementMatrix to get
-/// an extended Kalman filter functionality.
-///
-/// Note: In C API when CvKalman\* kalmanFilter structure is not needed anymore, it should be released
-/// with cvReleaseKalman(&kalmanFilter)
+/// Estimates a linear system’s state. Use `predict` for a time step and `correct(_:)` when a measurement arrives.
 ///
 /// C++: `cv::KalmanFilter`
 @safe public final class KalmanFilter: @unsafe Bridged {
@@ -448,14 +442,12 @@ internal import CLegoCV
 /// C++: `cv::DenseOpticalFlow`
 @safe public class DenseOpticalFlow: Algorithm {
 
-  /// Calculates an optical flow.
+  /// Computes a dense displacement field between two matching images.
   ///
   /// C++: `cv::DenseOpticalFlow::calc`
   ///
   /// - Parameters:
-  ///   - I0: first 8-bit single-channel input image.
-  ///   - I1: second input image of the same size and the same type as prev.
-  ///   - flow: computed flow image that has the same size as prev and type CV_32FC2.
+  ///   - flow: Two-channel `Float` coordinates updated in place. If the algorithm uses an initial estimate, supply it here.
   public func calc(_ I0: Mat, I1: Mat, flow: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -485,16 +477,14 @@ internal import CLegoCV
 /// C++: `cv::SparseOpticalFlow`
 @safe public class SparseOpticalFlow: Algorithm {
 
-  /// Calculates a sparse optical flow.
+  /// Tracks sparse points between two images.
   ///
   /// C++: `cv::SparseOpticalFlow::calc`
   ///
   /// - Parameters:
-  ///   - prevImg: First input image.
-  ///   - nextImg: Second input image of the same size and the same type as prevImg.
-  ///   - prevPts: Vector of 2D points for which the flow needs to be found.
-  ///   - nextPts: Output vector of 2D points containing the calculated new positions of input features in the second image.
-  /// - Returns: `status`: Output status vector. Each element of the vector is set to 1 if the flow for the corresponding features has been found. Otherwise, it is set to 0. `err`: Optional output vector that contains error response for each point (inverse confidence).
+  ///   - prevPts: Two-channel `Float` coordinates in the first image.
+  ///   - nextPts: Tracked coordinates in the next image. Supply starting estimates here when using `.useInitialFlow`.
+  /// - Returns: `status`: One byte per point. Nonzero indicates a successful track. `err`: Per-point error or eigenvalue. Only read entries whose `status` is nonzero.
   public func calc(
     _ prevImg: Mat,
     nextImg: Mat,
@@ -507,10 +497,15 @@ internal import CLegoCV
     return (status: _out_status, err: _out_err)
   }
 
-  /// Calculates a sparse optical flow.
+  /// Tracks sparse points between two images.
+  ///
   /// C++: `cv::SparseOpticalFlow::calc`
-  /// - Parameter status: Output status vector. Each element of the vector is set to 1 if the flow for the corresponding features has been found. Otherwise, it is set to 0. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
-  /// - Parameter err: Optional output vector that contains error response for each point (inverse confidence). Its contents are replaced. Unwritten elements are zero.
+  ///
+  /// - Parameters:
+  ///   - prevPts: Two-channel `Float` coordinates in the first image.
+  ///   - nextPts: Tracked coordinates in the next image. Supply starting estimates here when using `.useInitialFlow`.
+  /// - Parameter status: One byte per point. Nonzero indicates a successful track. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter err: Per-point error or eigenvalue. Only read entries whose `status` is nonzero. Its contents are replaced. Unwritten elements are zero.
   public func calc(
     _ prevImg: Mat,
     nextImg: Mat,

@@ -106,6 +106,53 @@ class MediaTests(unittest.TestCase):
                 self.assertEqual(types.swift, "[ImageMetadataType]")
                 self.assertEqual(types.cpp, "std::vector<int>")
 
+    def test_swift_documentation_describes_the_actual_overload(self):
+        returned = swift.functions(self.call("imgcodecs", "cv.imread", "filename", "flags"))
+        reused = swift.functions(self.call("imgcodecs", "cv.imread", "filename", "dst", "flags"))
+        self.assertIn("isEmpty", returned)
+        self.assertIn("dst: ", reused)
+        self.assertIn("continuous", reused)
+        self.assertNotIn("dst: ", returned)
+        read = swift.functions(self.call("videoio", "cv.VideoCapture.read"))
+        self.assertIn("`result`:", read)
+        self.assertIn("`image`:", read)
+        self.assertIn("C++: `cv::VideoCapture::read`", read)
+        self.assertIn("`CV.Animation.loopCount`", swift.enum(self.api.enums["cv.ImwriteFlags"]))
+        self.assertIn("`VideoCapture(index:apiPreference:)`", swift.value(self.api.values["cv.VideoDeviceInfo"]))
+
+    def test_media_documentation_uses_swift_terms_outside_native_references(self):
+        for path, code in swift.files(self.api):
+            if not path.startswith(("Imgcodecs", "Photo", "Stitching", "Video")):
+                continue
+            with self.subTest(path):
+                for line in code.splitlines():
+                    if "///" in line and "C++:" not in line and "OpenCV constants in" not in line:
+                        self.assertNotRegex(line, r"::|\b(InputArray|OutputArray|UMat|Python)\b|/samples/(?:cpp|python)/")
+
+    def test_decoding_documents_both_inputs_and_the_actual_return_values(self):
+        decoders = [c for c in self.api.calls["imgcodecs"] if c.name == "imdecodeWithMetadata"]
+        self.assertEqual(len(decoders), 2)
+        for call in decoders:
+            returned, into = swift.functions(call).split("\n}\n\n")
+            for method in (returned, into):
+                self.assertIn("- buf:", method)
+                self.assertIn("`metadataTypes`:", method)
+                self.assertIn("`metadata`:", method)
+            self.assertIn("- Returns: `result`:", returned)
+            self.assertIn("- Parameter result:", into)
+            self.assertNotIn("- Returns: `result`:", into)
+
+    def test_documentation_rejects_bad_names_and_preserves_header_inference(self):
+        overrides = model.Overrides(HERE / "overrides")
+        overrides.documentation["cv.imread(filename, flags)"] = "Read.\n@param flag Typo."
+        with self.assertRaisesRegex(SystemExit, "documentation: cv.imread.*flag"):
+            model.Model(self.api.headers, overrides, source.Pin().modules)
+        overrides.documentation["cv.imread(filename, flags)"] = "Read."
+        api = model.Model(self.api.headers, overrides, source.Pin().modules)
+        self.assertEqual(api.inferred, self.api.inferred)
+        original = self.call("imgcodecs", "cv.imread", "filename", "flags")
+        self.assertNotEqual(original.source.doc, "Read.")
+
     def test_photo_masks_are_private_and_integer_choices_are_typed(self):
         for name in ("seamlessClone", "colorChange", "illuminationChange", "textureFlattening"):
             call = self.call("photo", "cv." + name)

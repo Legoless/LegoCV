@@ -9,18 +9,11 @@
 internal import CLegoCV
 
 extension CV {
-  /// Represents an animation with multiple frames.
-  /// The `Animation` struct is designed to store and manage data for animated sequences such as those from animated formats (e.g., GIF, AVIF, APNG, WebP).
-  /// It provides support for looping, background color settings, frame timing, and frame storage.
+  /// Frames and timing for an animated image. See `CV.imreadanimation` and `CV.imencodeanimation`.
   ///
   /// C++: `cv::Animation`
   public struct Animation: Sendable {
-    /// Number of times the animation should loop. 0 means infinite looping.
-    ///
-    /// Note: At some file format, when N is set, whether it is displayed N or N+1 times depends on the implementation of the user application. This loop times behaviour has not been documented clearly.
-    ///  - (GIF) See https://issues.chromium.org/issues/40459899
-    ///   And animated GIF with loop is extended with the Netscape Application Block(NAB), which it not a part of GIF89a specification. See https://en.wikipedia.org/wiki/GIF#Animated_GIF .
-    ///  - (WebP) See https://issues.chromium.org/issues/41276895
+    /// Repeat count. Zero repeats forever. Players can differ on whether the first play counts as a repeat.
     public var loopCount: Int
     /// Background color of the animation in BGRA format.
     public var bgColor: Scalar
@@ -31,18 +24,18 @@ extension CV {
     ///  - 0ms(or smaller than expected in user application) duration may cause undefined behavior, e.g. it is handled with default duration.
     ///  - Over 65535 * 10 milliseconds duration is not supported.
     public var durations: [Int]
-    /// Vector of frames, where each Mat represents a single frame.
+    /// Frames in playback order. Each frame has a matching entry in `durations`.
     public var frames: [Mat]
-    /// image that can be used for the format in addition to the animation or if animation is not supported in the reader (like in PNG).
+    /// Fallback image for readers that cannot play the animation, where supported by the format.
     public var stillImage: Mat
 
-    /// Constructs an Animation object with optional loop count and background color.
+    /// Creates an empty animation.
     ///
     /// C++: `cv::Animation::Animation`
     ///
     /// - Parameters:
-    ///   - loopCount: An integer representing the number of times the animation should loop: - `0` (default) indicates infinite looping, meaning the animation will replay continuously. - Positive values denote finite repeat counts, allowing the animation to play a limited number of times. - If a negative value or a value beyond the maximum of `0xffff` (65535) is provided, it is reset to `0` (infinite looping) to maintain valid bounds.
-    ///   - bgColor: A `Scalar` object representing the background color in BGR format: - Defaults to `Scalar()`, indicating an empty color (usually transparent if supported). - This background color provides a solid fill behind frames that have transparency, ensuring a consistent display appearance.
+    ///   - loopCount: Repeat count. Zero repeats forever. Values outside 0 through 65535 become zero.
+    ///   - bgColor: Background in blue, green, red, alpha order.
     public init(loopCount: Int = 0, bgColor: Scalar = Scalar()) throws(OpenCVError) {
       let _arg_loopCount = try loopCount.c
       let _arg_bgColor = try bgColor.c

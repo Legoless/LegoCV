@@ -11,17 +11,16 @@
 internal import CLegoCV
 
 extension CV {
-  /// Filtering is the fundamental operation in image and video processing. Edge-preserving smoothing
-  /// filters are used in many different applications (EM11) .
+  /// Smooths detail while preserving edges.
   ///
   /// C++: `cv::edgePreservingFilter`
   ///
   /// - Parameters:
-  ///   - src: Input 8-bit 3-channel image.
-  ///   - flags: Edge preserving filters: cv::RECURS_FILTER or cv::NORMCONV_FILTER
-  ///   - sigmaS: Range between 0 to 200.
-  ///   - sigmaR: Range between 0 to 1.
-  /// - Returns: Output 8-bit 3-channel image.
+  ///   - src: A three-channel `UInt8` image.
+  ///   - flags: Choose `.recursive` or `.normalizedConvolution`.
+  ///   - sigmaS: Spatial scale from 0 to 200.
+  ///   - sigmaR: Range scale from 0 to 1. Larger values smooth more color variation.
+  /// - Returns: The filtered image.
   public static func edgePreservingFilter(
     _ src: Mat,
     flags: EdgePreservingFilter = .recursive,
@@ -33,10 +32,16 @@ extension CV {
     return _out_dst
   }
 
-  /// Filtering is the fundamental operation in image and video processing. Edge-preserving smoothing
-  /// filters are used in many different applications (EM11) .
+  /// Smooths detail while preserving edges.
+  ///
   /// C++: `cv::edgePreservingFilter`
-  /// - Parameter dst: Output 8-bit 3-channel image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - src: A three-channel `UInt8` image.
+  ///   - flags: Choose `.recursive` or `.normalizedConvolution`.
+  ///   - sigmaS: Spatial scale from 0 to 200.
+  ///   - sigmaR: Range scale from 0 to 1. Larger values smooth more color variation.
+  /// - Parameter dst: The filtered image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func edgePreservingFilter(
     _ src: Mat,
     flags: EdgePreservingFilter = .recursive,
@@ -169,34 +174,17 @@ extension CV {
 }
 
 extension CV {
-  /// Corrects lateral chromatic aberration in an image using polynomial distortion model.
-  ///
-  /// This function loads polynomial calibration data from the specified file and applies
-  /// a channel‐specific warp to remove chromatic aberration.
-  /// If `input_image` has one channel, it is assumed to be a raw Bayer image and is
-  /// first demosaiced using `bayer_pattern`. If it has three channels, it is treated
-  /// as a BGR image and `bayer_pattern` is ignored.
-  ///
-  /// Firstly, calibration needs to be done using apps/chromatic-aberration-calibration/ca_calibration.py on a photo of
-  /// a pattern of black discs on white background, included in opencv_extra/testdata/cv/cameracalibration/chromatic_aberration/chromatic_aberration_pattern_a3.png
-  ///
-  /// Calibration and correction are based on the algorithm described in (rudakova2013precise).
-  /// The chromatic aberration is modeled as a polynomial of some degree in red and blue channels compared to green.
-  /// In calibration, a photo of many black discs on white background is used, and the displacements
-  /// between the centres of discs in red and blue channels compared to green are minimized. The coefficients
-  /// are then saved in a yaml file which can be used with this function to correct lateral chromatic aberration.
-  ///
-  /// See also: loadChromaticAberrationParams, demosaicing
+  /// Corrects blue and red channel positions using the polynomial calibration from `CV.loadChromaticAberrationParams(_:)`.
   ///
   /// C++: `cv::correctChromaticAberration`
   ///
   /// - Parameters:
-  ///   - inputImage: Input BGR image to correct
-  ///   - coefficients: Coefficient model
-  ///   - imageSize: Size of images for the calibration coefficient model
-  ///   - calibDegree: Degree of the calibration coefficient model
-  ///   - bayerPattern: Bayer pattern code (e.g. cv::COLOR_BayerBG2BGR) used for demosaicing when `input_image` has one channel; ignored otherwise.
-  /// - Returns: Corrected BGR image
+  ///   - inputImage: A BGR image or a single-channel Bayer mosaic.
+  ///   - coefficients: The returned `coeffMat`.
+  ///   - imageSize: The returned `calibSize`. It must match the input dimensions.
+  ///   - calibDegree: The returned polynomial `degree`.
+  ///   - bayerPattern: Required for a Bayer mosaic, for example `.bayerBg2bgr`. Ignored for BGR input.
+  /// - Returns: The corrected BGR image.
   public static func correctChromaticAberration(
     _ inputImage: Mat,
     coefficients: Mat,
@@ -209,9 +197,17 @@ extension CV {
     return _out_outputImage
   }
 
-  /// Corrects lateral chromatic aberration in an image using polynomial distortion model.
+  /// Corrects blue and red channel positions using the polynomial calibration from `CV.loadChromaticAberrationParams(_:)`.
+  ///
   /// C++: `cv::correctChromaticAberration`
-  /// - Parameter outputImage: Corrected BGR image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - inputImage: A BGR image or a single-channel Bayer mosaic.
+  ///   - coefficients: The returned `coeffMat`.
+  ///   - imageSize: The returned `calibSize`. It must match the input dimensions.
+  ///   - calibDegree: The returned polynomial `degree`.
+  ///   - bayerPattern: Required for a Bayer mosaic, for example `.bayerBg2bgr`. Ignored for BGR input.
+  /// - Parameter outputImage: The corrected BGR image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func correctChromaticAberration(
     _ inputImage: Mat,
     coefficients: Mat,
@@ -236,22 +232,13 @@ extension CV {
 }
 
 extension CV {
-  /// Load chromatic-aberration calibration parameters from opened FileStorage.
-  ///
-  ///  R e*ads the red and blue polynomial coefficients from the specified file and
-  ///  packs them into a 4×N CV_32F matrix:
-  ///  row 0 = blue dx coefficients
-  ///  row 1 = blue dy coefficients
-  ///  row 2 = red  dx coefficients
-  ///  row 3 = red  dy coefficients
-  ///
-  /// See also: correctChromaticAberration
+  /// Reads a polynomial calibration from `FileStorage` for `CV.correctChromaticAberration`.
   ///
   /// C++: `cv::loadChromaticAberrationParams`
   ///
   /// - Parameters:
-  ///   - node: Node of opened cv::FileStorage object.
-  /// - Returns: `coeffMat`: Output 4xN coefficient matrix (CV_32F). `calibSize`: Calibration image size read from file. `degree`: Polynomial degree inferred from N.
+  ///   - node: The node containing the calibration.
+  /// - Returns: `coeffMat`: Four rows of `Float` coefficients for blue x, blue y, red x and red y displacements. `calibSize`: The calibrated image dimensions. `degree`: Polynomial degree.
   public static func loadChromaticAberrationParams(
     _ node: FileNode
   ) throws(OpenCVError) -> (coeffMat: Mat, calibSize: Size, degree: Int) {
@@ -260,9 +247,14 @@ extension CV {
     return (coeffMat: _out_coeffMat, calibSize: _other.calibSize, degree: _other.degree)
   }
 
-  /// Load chromatic-aberration calibration parameters from opened FileStorage.
+  /// Reads a polynomial calibration from `FileStorage` for `CV.correctChromaticAberration`.
+  ///
   /// C++: `cv::loadChromaticAberrationParams`
-  /// - Parameter coeffMat: Output 4xN coefficient matrix (CV_32F). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - node: The node containing the calibration.
+  /// - Returns: `calibSize`: The calibrated image dimensions. `degree`: Polynomial degree.
+  /// - Parameter coeffMat: Four rows of `Float` coefficients for blue x, blue y, red x and red y displacements. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func loadChromaticAberrationParams(
     _ node: FileNode,
     into coeffMat: inout Mat

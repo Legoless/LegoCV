@@ -19,19 +19,7 @@
 
 internal import CLegoCV
 
-/// High level image stitcher.
-///
-/// It's possible to use this class without being aware of the entire stitching pipeline. However, to
-/// be able to achieve higher stitching stability and quality of the final images at least being
-/// familiar with the theory is recommended.
-///
-/// Note:
-/// -   A basic example on image stitching can be found at
-///   opencv_source_code/samples/cpp/stitching.cpp
-/// -   A basic example on image stitching in Python can be found at
-///   opencv_source_code/samples/python/stitching.py
-/// -   A detailed example on image stitching can be found at
-///   opencv_source_code/samples/cpp/stitching_detailed.cpp
+/// Combines overlapping images. Use `stitch(_:)` for one pass, or call `estimateTransform(_:masks:)` before composing a panorama.
 ///
 /// C++: `cv::Stitcher`
 @safe public final class Stitcher: @unsafe Bridged {
@@ -168,17 +156,13 @@ internal import CLegoCV
     try unsafe check(lcv_stitching_Stitcher_setInterpolationFlags(_instance, _arg_interpFlags))
   }
 
-  /// These functions try to match the given images and to estimate rotations of each camera.
-  ///
-  /// Note: Use the functions only if you're aware of the stitching pipeline, otherwise use
-  ///   Stitcher::stitch.
+  /// Estimates camera transforms and prepares the input images for `composePanorama()`.
   ///
   /// C++: `cv::Stitcher::estimateTransform`
   ///
   /// - Parameters:
-  ///   - images: Input images.
-  ///   - masks: Masks for each input image specifying where to look for keypoints (optional).
-  /// - Returns: Status code.
+  ///   - masks: One matching mask per image. Pass `nil` to use the full images.
+  /// - Returns: Check for `.ok` before composing the panorama.
   public func estimateTransform(_ images: [Mat], masks: [Mat]? = nil) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
@@ -194,15 +178,23 @@ internal import CLegoCV
     }
   }
 
+  /// Composes a panorama from the images saved by `estimateTransform(_:masks:)`.
+  ///
+  /// Composition consumes the stored seam images. Supply replacement images or estimate a new transform before composing again.
   /// C++: `cv::Stitcher::composePanorama`
+  /// - Returns: `result`: The stitching status. `pano`: The panorama when the status is `.ok`.
   public func composePanorama() throws(OpenCVError) -> (result: Stitcher.Status, pano: Mat) {
     var _out_pano = Mat()
     let _other = try self.composePanorama(into: &_out_pano)
     return (result: _other, pano: _out_pano)
   }
 
+  /// Composes a panorama from the images saved by `estimateTransform(_:masks:)`.
+  ///
+  /// Composition consumes the stored seam images. Supply replacement images or estimate a new transform before composing again.
   /// C++: `cv::Stitcher::composePanorama`
-  /// - Parameter pano: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Returns: The stitching status.
+  /// - Parameter pano: The panorama when the status is `.ok`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func composePanorama(into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
@@ -214,29 +206,29 @@ internal import CLegoCV
     }
   }
 
-  /// These functions try to compose the given images (or images stored internally from the other function
-  ///   calls) into the final pano under the assumption that the image transformations were estimated
-  ///   before.
+  /// Composes a panorama using the last successful transform.
   ///
-  /// Note: Use the functions only if you're aware of the stitching pipeline, otherwise use
-  ///   Stitcher::stitch.
-  ///
+  /// Composition consumes the stored seam images. Supply replacement images or estimate a new transform before composing again.
   /// C++: `cv::Stitcher::composePanorama`
   ///
   /// - Parameters:
-  ///   - images: Input images.
-  /// - Returns: `result`: Status code. `pano`: Final pano.
+  ///   - images: Replacement images in the original order.
+  /// - Returns: `result`: The stitching status. `pano`: The panorama when the status is `.ok`.
   public func composePanorama(_ images: [Mat]) throws(OpenCVError) -> (result: Stitcher.Status, pano: Mat) {
     var _out_pano = Mat()
     let _other = try self.composePanorama(images, into: &_out_pano)
     return (result: _other, pano: _out_pano)
   }
 
-  /// These functions try to compose the given images (or images stored internally from the other function
-  ///   calls) into the final pano under the assumption that the image transformations were estimated
-  ///   before.
+  /// Composes a panorama using the last successful transform.
+  ///
+  /// Composition consumes the stored seam images. Supply replacement images or estimate a new transform before composing again.
   /// C++: `cv::Stitcher::composePanorama`
-  /// - Parameter pano: Final pano. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - images: Replacement images in the original order.
+  /// - Returns: The stitching status.
+  /// - Parameter pano: The panorama when the status is `.ok`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func composePanorama(_ images: [Mat], into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
@@ -251,15 +243,21 @@ internal import CLegoCV
     }
   }
 
+  /// Estimates the image transforms and composes a panorama.
+  ///
   /// C++: `cv::Stitcher::stitch`
+  /// - Returns: `result`: The stitching status. `pano`: The panorama when the status is `.ok`.
   public func stitch(_ images: [Mat]) throws(OpenCVError) -> (result: Stitcher.Status, pano: Mat) {
     var _out_pano = Mat()
     let _other = try self.stitch(images, into: &_out_pano)
     return (result: _other, pano: _out_pano)
   }
 
+  /// Estimates the image transforms and composes a panorama.
+  ///
   /// C++: `cv::Stitcher::stitch`
-  /// - Parameter pano: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Returns: The stitching status.
+  /// - Parameter pano: The panorama when the status is `.ok`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func stitch(_ images: [Mat], into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
@@ -274,23 +272,27 @@ internal import CLegoCV
     }
   }
 
-  /// These functions try to stitch the given images.
+  /// Estimates the image transforms and composes a panorama from the selected regions.
   ///
   /// C++: `cv::Stitcher::stitch`
   ///
   /// - Parameters:
-  ///   - images: Input images.
-  ///   - masks: Masks for each input image specifying where to look for keypoints (optional).
-  /// - Returns: `result`: Status code. `pano`: Final pano.
+  ///   - masks: One matching mask per image. Pass `nil` to use the full images.
+  /// - Returns: `result`: The stitching status. `pano`: The panorama when the status is `.ok`.
   public func stitch(_ images: [Mat], masks: [Mat]?) throws(OpenCVError) -> (result: Stitcher.Status, pano: Mat) {
     var _out_pano = Mat()
     let _other = try self.stitch(images, masks: masks, into: &_out_pano)
     return (result: _other, pano: _out_pano)
   }
 
-  /// These functions try to stitch the given images.
+  /// Estimates the image transforms and composes a panorama from the selected regions.
+  ///
   /// C++: `cv::Stitcher::stitch`
-  /// - Parameter pano: Final pano. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - masks: One matching mask per image. Pass `nil` to use the full images.
+  /// - Returns: The stitching status.
+  /// - Parameter pano: The panorama when the status is `.ok`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func stitch(_ images: [Mat], masks: [Mat]?, into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }

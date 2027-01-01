@@ -54,20 +54,15 @@ extension CV {
 }
 
 extension CV {
-  /// Finds an object center, size, and orientation.
-  ///
-  /// See the OpenCV sample camshiftdemo.c that tracks colored objects.
-  ///
-  /// Note:
-  /// -   (Python) A sample explaining the camshift tracking algorithm can be found at
-  ///   opencv_source_code/samples/python/snippets/camshift.py
+  /// Finds the position, size and orientation of the tracked object.
   ///
   /// C++: `cv::CamShift`
   ///
   /// - Parameters:
-  ///   - probImage: Back projection of the object histogram. See calcBackProject.
-  ///   - window: Initial search window.
-  ///   - criteria: Stop criteria for the underlying meanShift. returns (in old interfaces) Number of iterations CAMSHIFT took to converge The function implements the CAMSHIFT object tracking algorithm (Bradski98) . First, it finds an object center using meanShift and then adjusts the window size and finds the optimal rotation. The function returns the rotated rectangle structure that includes the object position, size, and orientation. The next position of the search window can be obtained with RotatedRect::boundingRect()
+  ///   - probImage: A probability map, typically a histogram back projection from `CV.calcBackProject`.
+  ///   - window: The initial search window. The call replaces it with the window for the next frame.
+  ///   - criteria: Termination criteria for the mean-shift iterations.
+  /// - Returns: The rotated rectangle enclosing the object.
   public static func CamShift(
     _ probImage: Mat,
     window: inout Rect,
@@ -146,33 +141,21 @@ extension CV {
 }
 
 extension CV {
-  /// Calculates an optical flow for a sparse feature set using the iterative Lucas-Kanade method with
-  /// pyramids.
-  ///
-  /// The function implements a sparse iterative version of the Lucas-Kanade optical flow in pyramids. See (Bouguet00) . The function is parallelized with the TBB library.
-  ///
-  /// Note: Some examples:
-  ///
-  /// -   An example using the Lucas-Kanade optical flow algorithm can be found at
-  ///   opencv_source_code/samples/cpp/lkdemo.cpp
-  /// -   (Python) An example using the Lucas-Kanade optical flow algorithm can be found at
-  ///   opencv_source_code/samples/python/lk_track.py
-  /// -   (Python) An example using the Lucas-Kanade tracker for homography matching can be found at
-  ///   opencv_source_code/samples/python/lk_homography.py
+  /// Tracks sparse points between two images with pyramidal Lucas–Kanade optical flow.
   ///
   /// C++: `cv::calcOpticalFlowPyrLK`
   ///
   /// - Parameters:
-  ///   - prevImg: first 8-bit input image or pyramid constructed by buildOpticalFlowPyramid.
-  ///   - nextImg: second input image or pyramid of the same size and the same type as prevImg.
-  ///   - prevPts: vector of 2D points for which the flow needs to be found; point coordinates must be single-precision floating-point numbers.
-  ///   - nextPts: output vector of 2D points (with single-precision floating-point coordinates) containing the calculated new positions of input features in the second image; when OPTFLOW_USE_INITIAL_FLOW flag is passed, the vector must have the same size as in the input.
-  ///   - winSize: size of the search window at each pyramid level.
-  ///   - maxLevel: 0-based maximal pyramid level number; if set to 0, pyramids are not used (single level), if set to 1, two levels are used, and so on; if pyramids are passed to input then algorithm will use as many levels as pyramids have but no more than maxLevel.
-  ///   - criteria: parameter, specifying the termination criteria of the iterative search algorithm (after the specified maximum number of iterations criteria.maxCount or when the search window moves by less than criteria.epsilon.
-  ///   - flags: operation flags: - **OPTFLOW_USE_INITIAL_FLOW** uses initial estimations, stored in nextPts; if the flag is not set, then prevPts is copied to nextPts and is considered the initial estimate. - **OPTFLOW_LK_GET_MIN_EIGENVALS** use minimum eigen values as an error measure (see minEigThreshold description); if the flag is not set, then L1 distance between patches around the original and a moved point, divided by number of pixels in a window, is used as a error measure.
-  ///   - minEigThreshold: the algorithm calculates the minimum eigen value of a 2x2 normal matrix of optical flow equations (this matrix is called a spatial gradient matrix in (Bouguet00)), divided by number of pixels in a window; if this value is less than minEigThreshold, then a corresponding feature is filtered out and its flow is not processed, so it allows to remove bad points and get a performance boost.
-  /// - Returns: `status`: output status vector (of unsigned chars); each element of the vector is set to 1 if the flow for the corresponding features has been found, otherwise, it is set to 0. `err`: output vector of errors; each element of the vector is set to an error for the corresponding feature, type of the error measure can be set in flags parameter; if the flow wasn't found then the error is not defined (use the status parameter to find such cases).
+  ///   - prevImg: First image.
+  ///   - nextImg: Second image, matching the first in size and type.
+  ///   - prevPts: Two-channel `Float` coordinates in the first image.
+  ///   - nextPts: Tracked points in the second image. With `.useInitialFlow`, provide one starting estimate per input point. Otherwise pass an empty `Mat`.
+  ///   - winSize: Search window at each pyramid level.
+  ///   - maxLevel: Highest pyramid level, starting at zero.
+  ///   - criteria: Stopping criteria for the search.
+  ///   - flags: Use `.lkGetMinEigenvalues` to report minimum eigenvalues instead of patch differences.
+  ///   - minEigThreshold: Reject features whose minimum eigenvalue is below this threshold.
+  /// - Returns: `status`: One byte per point. A nonzero value indicates a successful track. `err`: Per-point error or eigenvalue. Only read entries whose `status` is nonzero.
   public static func calcOpticalFlowPyrLK(
     _ prevImg: Mat,
     nextImg: Mat,
@@ -190,11 +173,22 @@ extension CV {
     return (status: _out_status, err: _out_err)
   }
 
-  /// Calculates an optical flow for a sparse feature set using the iterative Lucas-Kanade method with
-  /// pyramids.
+  /// Tracks sparse points between two images with pyramidal Lucas–Kanade optical flow.
+  ///
   /// C++: `cv::calcOpticalFlowPyrLK`
-  /// - Parameter status: output status vector (of unsigned chars); each element of the vector is set to 1 if the flow for the corresponding features has been found, otherwise, it is set to 0. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
-  /// - Parameter err: output vector of errors; each element of the vector is set to an error for the corresponding feature, type of the error measure can be set in flags parameter; if the flow wasn't found then the error is not defined (use the status parameter to find such cases). Its contents are replaced. Unwritten elements are zero.
+  ///
+  /// - Parameters:
+  ///   - prevImg: First image.
+  ///   - nextImg: Second image, matching the first in size and type.
+  ///   - prevPts: Two-channel `Float` coordinates in the first image.
+  ///   - nextPts: Tracked points in the second image. With `.useInitialFlow`, provide one starting estimate per input point. Otherwise pass an empty `Mat`.
+  ///   - winSize: Search window at each pyramid level.
+  ///   - maxLevel: Highest pyramid level, starting at zero.
+  ///   - criteria: Stopping criteria for the search.
+  ///   - flags: Use `.lkGetMinEigenvalues` to report minimum eigenvalues instead of patch differences.
+  ///   - minEigThreshold: Reject features whose minimum eigenvalue is below this threshold.
+  /// - Parameter status: One byte per point. A nonzero value indicates a successful track. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter err: Per-point error or eigenvalue. Only read entries whose `status` is nonzero. Its contents are replaced. Unwritten elements are zero.
   public static func calcOpticalFlowPyrLK(
     _ prevImg: Mat,
     nextImg: Mat,
@@ -229,34 +223,21 @@ extension CV {
 }
 
 extension CV {
-  /// Computes a dense optical flow using the Gunnar Farneback's algorithm.
-  ///
-  /// The function finds an optical flow for each prev pixel using the (Farneback2003) algorithm so that
-  ///
-  /// ```tex
-  /// \texttt{prev} (y,x)  \sim \texttt{next} ( y + \texttt{flow} (y,x)[1],  x + \texttt{flow} (y,x)[0])
-  /// ```
-  ///
-  /// Note: Some examples:
-  ///
-  /// -   An example using the optical flow algorithm described by Gunnar Farneback can be found at
-  ///   opencv_source_code/samples/cpp/fback.cpp
-  /// -   (Python) An example using the optical flow algorithm described by Gunnar Farneback can be
-  ///   found at opencv_source_code/samples/python/opt_flow.py
+  /// Estimates dense optical flow from `prev` to `next`.
   ///
   /// C++: `cv::calcOpticalFlowFarneback`
   ///
   /// - Parameters:
-  ///   - prev: first 8-bit single-channel input image.
-  ///   - next: second input image of the same size and the same type as prev.
-  ///   - flow: computed flow image that has the same size as prev and type CV_32FC2.
-  ///   - pyrScale: parameter, specifying the image scale (\<1) to build pyramids for each image; pyr_scale=0.5 means a classical pyramid, where each next layer is twice smaller than the previous one.
-  ///   - levels: number of pyramid layers including the initial image; levels=1 means that no extra layers are created and only the original images are used.
-  ///   - winSize: averaging window size; larger values increase the algorithm robustness to image noise and give more chances for fast motion detection, but yield more blurred motion field.
-  ///   - iterations: number of iterations the algorithm does at each pyramid level.
-  ///   - polyN: size of the pixel neighborhood used to find polynomial expansion in each pixel; larger values mean that the image will be approximated with smoother surfaces, yielding more robust algorithm and more blurred motion field, typically poly_n =5 or 7.
-  ///   - polySigma: standard deviation of the Gaussian that is used to smooth derivatives used as a basis for the polynomial expansion; for poly_n=5, you can set poly_sigma=1.1, for poly_n=7, a good value would be poly_sigma=1.5.
-  ///   - flags: operation flags that can be a combination of the following: - **OPTFLOW_USE_INITIAL_FLOW** uses the input flow as an initial flow approximation. - **OPTFLOW_FARNEBACK_GAUSSIAN** uses the Gaussian `\texttt{winsize}\times\texttt{winsize}` filter instead of a box filter of the same size for optical flow estimation; usually, this option gives z more accurate flow than with a box filter, at the cost of lower speed; normally, winsize for a Gaussian window should be set to a larger value to achieve the same level of robustness.
+  ///   - prev: A single-channel `UInt8` image.
+  ///   - next: A second image of the same size and type.
+  ///   - flow: A two-channel `Float` displacement field updated in place. Supply a starting field with `.useInitialFlow`, or pass an empty `Mat` for a fresh estimate.
+  ///   - pyrScale: Scale factor between pyramid levels. Use 0.5 to halve each dimension.
+  ///   - levels: Number of pyramid levels, including the original image.
+  ///   - winSize: Averaging window size.
+  ///   - iterations: Number of iterations per level.
+  ///   - polyN: Neighborhood size for the polynomial expansion.
+  ///   - polySigma: Smoothing deviation. Common pairs are 1.1 with `polyN` of 5 and 1.5 with `polyN` of 7.
+  ///   - flags: Options for the initial flow and Gaussian filtering.
   public static func calcOpticalFlowFarneback(
     _ prev: Mat,
     next: Mat,
@@ -340,50 +321,14 @@ extension CV {
 }
 
 extension CV {
-  /// Finds the geometric transform (warp) between two images in terms of the ECC criterion (EP08) .
-  ///
-  /// The function estimates the optimum transformation (warpMatrix) with respect to ECC criterion
-  /// ( (EP08)), that is
-  ///
-  /// ```tex
-  /// \texttt{warpMatrix} = \arg\max_{W} \texttt{ECC}(\texttt{templateImage}(x,y),\texttt{inputImage}(x',y'))
-  /// ```
-  ///
-  /// where
-  ///
-  /// ```tex
-  /// \begin{bmatrix} x' \\ y' \end{bmatrix} = W \cdot \begin{bmatrix} x \\ y \\ 1 \end{bmatrix}
-  /// ```
-  ///
-  /// (the equation holds with homogeneous coordinates for homography). It returns the final enhanced
-  /// correlation coefficient, that is the correlation coefficient between the template image and the
-  /// final warped input image. When a `3\times 3` matrix is given with motionType =0, 1 or 2, the third
-  /// row is ignored.
-  ///
-  /// Unlike findHomography and estimateRigidTransform, the function findTransformECC implements an
-  /// area-based alignment that builds on intensity similarities. In essence, the function updates the
-  /// initial transformation that roughly aligns the images. If this information is missing, the identity
-  /// warp (unity matrix) is used as an initialization. Note that if images undergo strong
-  /// displacements/rotations, an initial transformation that roughly aligns the images is necessary
-  /// (e.g., a simple euclidean/similarity transform that allows for the images showing the same image
-  /// content approximately). Use inverse warping in the second image to take an image close to the first
-  /// one, i.e. use the flag WARP_INVERSE_MAP with warpAffine or warpPerspective. See also the OpenCV
-  /// sample image_alignment.cpp that demonstrates the use of the function. Note that the function throws
-  /// an exception if algorithm does not converges.
-  ///
-  /// See also:
-  /// computeECC, estimateAffine2D, estimateAffinePartial2D, findHomography
+  /// Aligns the input image to the template by maximizing their enhanced correlation coefficient. The fitted transform maps template coordinates to input coordinates. Large displacements can require a starting estimate.
   ///
   /// C++: `cv::findTransformECC`
   ///
   /// - Parameters:
-  ///   - templateImage: 1 or 3 channel template image; CV_8U, CV_16U, CV_32F, CV_64F type.
-  ///   - inputImage: input image which should be warped with the final warpMatrix in order to provide an image similar to templateImage, same type as templateImage.
-  ///   - warpMatrix: floating-point `2\times 3` or `3\times 3` mapping matrix (warp).
-  ///   - motionType: parameter, specifying the type of motion: - **MOTION_TRANSLATION** sets a translational motion model; warpMatrix is `2\times 3` with the first `2\times 2` part being the unity matrix and the rest two parameters being estimated. - **MOTION_EUCLIDEAN** sets a Euclidean (rigid) transformation as motion model; three parameters are estimated; warpMatrix is `2\times 3`. - **MOTION_AFFINE** sets an affine motion model (DEFAULT); six parameters are estimated; warpMatrix is `2\times 3`. - **MOTION_HOMOGRAPHY** sets a homography as a motion model; eight parameters are estimated;\`warpMatrix\` is `3\times 3`.
-  ///   - criteria: parameter, specifying the termination criteria of the ECC algorithm; criteria.epsilon defines the threshold of the increment in the correlation coefficient between two iterations (a negative criteria.epsilon makes criteria.maxcount the only termination criterion). Default values are shown in the declaration above.
-  ///   - inputMask: An optional single channel mask to indicate valid values of inputImage.
-  ///   - gaussFiltSize: An optional value indicating size of gaussian blur filter; (DEFAULT: 5)
+  ///   - warpMatrix: An initial `Float` transform, updated in place. Pass an empty `Mat` for the identity or supply a 2 × 3 transform, or a 3 × 3 matrix for `.homography`.
+  ///   - inputMask: Single-channel mask of valid input pixels. Pass `nil` for all pixels.
+  /// - Returns: The final correlation coefficient.
   public static func findTransformECC(
     _ templateImage: Mat,
     inputImage: Mat,
@@ -411,7 +356,14 @@ extension CV {
 }
 
 extension CV {
+  /// Aligns the input image to the template by maximizing their enhanced correlation coefficient. The fitted transform maps template coordinates to input coordinates. Large displacements can require a starting estimate.
+  ///
   /// C++: `cv::findTransformECC`
+  ///
+  /// - Parameters:
+  ///   - warpMatrix: An initial `Float` transform, updated in place. Pass an empty `Mat` for the identity or supply a 2 × 3 transform, or a 3 × 3 matrix for `.homography`.
+  ///   - inputMask: Single-channel mask of valid input pixels. Pass `nil` for all pixels.
+  /// - Returns: The final correlation coefficient.
   public static func findTransformECC(
     _ templateImage: Mat,
     inputImage: Mat,
@@ -437,28 +389,16 @@ extension CV {
 }
 
 extension CV {
-  /// Finds the geometric transform (warp) between two images in terms of the ECC criterion (EP08)
-  /// using validity masks for both the template and the input images.
-  ///
-  /// This function extends findTransformECC() by adding a mask for the template image.
-  /// The Enhanced Correlation Coefficient is evaluated only over pixels that are valid in both images:
-  /// on each iteration inputMask is warped into the template frame and combined with templateMask, and
-  /// only the intersection of these masks contributes to the objective function.
-  ///
-  /// See also:
-  /// findTransformECC, computeECC, estimateAffine2D, estimateAffinePartial2D, findHomography
+  /// Aligns the input image to the template by maximizing their enhanced correlation coefficient. The fitted transform maps template coordinates to input coordinates. Large displacements can require a starting estimate.
   ///
   /// C++: `cv::findTransformECCWithMask`
   ///
   /// - Parameters:
-  ///   - templateImage: 1 or 3 channel template image; CV_8U, CV_16U, CV_32F, CV_64F type.
-  ///   - inputImage: input image which should be warped with the final warpMatrix in order to provide an image similar to templateImage, same type as templateImage.
-  ///   - templateMask: single-channel 8-bit mask for templateImage indicating valid pixels to be used in the alignment. Must have the same size as templateImage.
-  ///   - inputMask: single-channel 8-bit mask for inputImage indicating valid pixels before warping. Must have the same size as inputImage.
-  ///   - warpMatrix: floating-point `2\times 3` or `3\times 3` mapping matrix (warp).
-  ///   - motionType: parameter, specifying the type of motion: - **MOTION_TRANSLATION** sets a translational motion model; warpMatrix is `2\times 3` with the first `2\times 2` part being the unity matrix and the rest two parameters being estimated. - **MOTION_EUCLIDEAN** sets a Euclidean (rigid) transformation as motion model; three parameters are estimated; warpMatrix is `2\times 3`. - **MOTION_AFFINE** sets an affine motion model (DEFAULT); six parameters are estimated; warpMatrix is `2\times 3`. - **MOTION_HOMOGRAPHY** sets a homography as a motion model; eight parameters are estimated; warpMatrix is `3\times 3`.
-  ///   - criteria: parameter, specifying the termination criteria of the ECC algorithm; criteria.epsilon defines the threshold of the increment in the correlation coefficient between two iterations (a negative criteria.epsilon makes criteria.maxcount the only termination criterion). Default values are shown in the declaration above.
-  ///   - gaussFiltSize: size of the Gaussian blur filter used for smoothing images and masks before computing the alignment (DEFAULT: 5).
+  ///   - templateMask: Valid pixels in the template. Pass `nil` for all pixels.
+  ///   - inputMask: Valid pixels in the input image. Pass `nil` for all pixels.
+  ///   - warpMatrix: An initial `Float` transform, updated in place. Pass an empty `Mat` for the identity or supply a 2 × 3 transform, or a 3 × 3 matrix for `.homography`.
+  ///   - gaussFiltSize: Size of the Gaussian smoothing kernel.
+  /// - Returns: The final correlation coefficient.
   public static func findTransformECCWithMask(
     _ templateImage: Mat,
     inputImage: Mat,
@@ -489,51 +429,16 @@ extension CV {
 }
 
 extension CV {
-  /// Finds the geometric transform (warp) between two images in terms of the ECC criterion (EP08). Uses pyramids.
-  ///
-  /// The function estimates the optimum transformation (warpMatrix) with respect to ECC criterion
-  /// ( (EP08)), that is
-  ///
-  /// ```tex
-  /// \texttt{warpMatrix} = \arg\max_{W} \texttt{ECC}(\texttt{templateImage}(x,y),\texttt{inputImage}(x',y'))
-  /// ```
-  ///
-  /// where
-  ///
-  /// ```tex
-  /// \begin{bmatrix} x' \\ y' \end{bmatrix} = W \cdot \begin{bmatrix} x \\ y \\ 1 \end{bmatrix}
-  /// ```
-  ///
-  /// (the equation holds with homogeneous coordinates for homography). It returns the final enhanced
-  /// correlation coefficient, that is the correlation coefficient between the template image and the
-  /// final warped input image. When a `3\times 3` matrix is given with motionType =0, 1 or 2, the third
-  /// row is ignored.
-  ///
-  /// Unlike findHomography and estimateRigidTransform, the function findTransformECCMultiScale implements
-  /// an area-based alignment that builds on intensity similarities. In essence, the function updates the
-  /// initial transformation that roughly aligns the images. If this information is missing, the identity
-  /// warp (unity matrix) is used as an initialization. Note that if images undergo strong
-  /// displacements/rotations, an initial transformation that roughly aligns the images is necessary
-  /// (e.g., a simple euclidean/similarity transform that allows for the images showing the same image
-  /// content approximately). Use inverse warping in the second image to take an image close to the first
-  /// one, i.e. use the flag WARP_INVERSE_MAP with warpAffine or warpPerspective. See also the OpenCV
-  /// sample image_alignment.cpp that demonstrates the use of the function. Note that the function throws
-  /// an exception if algorithm does not converges.
-  /// Unlike findTransformECC, the findTransformECCMultiScale uses pyramids, making function more stable
-  /// and able to handle correctly more sophisticated cases.
-  ///
-  /// See also:
-  /// computeECC, estimateAffine2D, estimateAffinePartial2D, findHomography
+  /// Aligns `sample` to `reference` from coarse to fine using enhanced correlation. The transform maps reference coordinates to sample coordinates.
   ///
   /// C++: `cv::findTransformECCMultiScale`
   ///
   /// - Parameters:
-  ///   - reference: Single channel reference image; CV_8U, CV_16U, CV_32F, CV_64F type.
-  ///   - sample: sample image which should be warped with the final warpMatrix in order to provide an image similar to reference, same type as reference.
-  ///   - warpMatrix: floating-point `2\times 3` or `3\times 3` mapping matrix (warp).
-  ///   - eccParams: List of the algorithm parameters. See ECCParameters for details.
-  ///   - referenceMask: An optional single channel mask to indicate valid values of reference.
-  ///   - sampleMask: An optional single channel mask to indicate valid values of sample.
+  ///   - warpMatrix: An initial `Float` transform, updated in place. Pass an empty `Mat` for the identity or supply a 2 × 3 transform, or a 3 × 3 matrix for `.homography`.
+  ///   - eccParams: Pyramid and convergence settings. Pass `nil` for the OpenCV defaults.
+  ///   - referenceMask: Valid reference pixels, or `nil` for all pixels.
+  ///   - sampleMask: Valid sample pixels, or `nil` for all pixels.
+  /// - Returns: The final correlation coefficient.
   public static func findTransformECCMultiScale(
     _ reference: Mat,
     sample: Mat,

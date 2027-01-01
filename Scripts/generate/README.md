@@ -180,6 +180,10 @@ pointer from `estimateAffine3D` fixes the scale at one and changes the translati
   before OpenCV transposes it. Checks can use the packed matrix as `value_name`.
 - `api_notes` adds verified behavior to every Swift overload and the coverage report.
   Use `parameters` with the C++ argument names where the header describes another layout.
+- `documentation` replaces a comment that describes another language or calling convention.
+  Use the declaration name or its full argument list for one overload. The generator maps
+  `@param` names from the header to Swift labels and return values. Type inference and
+  deprecation checks still read the original header.
 - `required` removes invalid defaults. `defaults` can replace a C++ default that depends
   on another argument, as with the settings for a hash volume.
 - `nullable` accepts `nil` for a reviewed matrix input or list of matrices. It keeps

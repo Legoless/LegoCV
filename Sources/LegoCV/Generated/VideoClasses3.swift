@@ -696,13 +696,12 @@ internal import CLegoCV
   }
   static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
-  /// Initialize the tracker with a known bounding box that surrounded the target
+  /// Starts tracking a target in the first frame and resets any previous score.
   ///
   /// C++: `cv::Tracker::init`
   ///
   /// - Parameters:
-  ///   - image: The initial frame
-  ///   - boundingBox: The initial bounding box
+  ///   - boundingBox: A nonempty rectangle contained in the image.
   public func initialize(_ image: Mat, boundingBox: Rect) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -713,13 +712,10 @@ internal import CLegoCV
     }
   }
 
-  /// Update the tracker, find the new most likely bounding box for the target
+  /// Locates the target in a new frame. Call `initialize(_:boundingBox:)` first.
   ///
   /// C++: `cv::Tracker::update`
-  ///
-  /// - Parameters:
-  ///   - image: The current frame
-  /// - Returns: `result`: True means that target was located and false means that tracker cannot locate target in current frame. Note, that latter *does not* imply that tracker has failed, maybe target is indeed missing from the frame (say, out of sight). `boundingBox`: The bounding box that represent the new target location, if true was returned, not modified otherwise.
+  /// - Returns: `result`: Whether the target was located in this frame. A later update can succeed after a miss. `boundingBox`: The new rectangle when `result` is `true`.
   public func update(_ image: Mat) throws(OpenCVError) -> (result: Bool, boundingBox: Rect) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -732,7 +728,7 @@ internal import CLegoCV
     }
   }
 
-  /// Return tracking score
+  /// Returns the last prediction score. Call `update(_:)` after each initialization before requesting a score.
   ///
   /// C++: `cv::Tracker::getTrackingScore`
   public func getTrackingScore() throws(OpenCVError) -> Float {
@@ -745,23 +741,17 @@ internal import CLegoCV
   }
 }
 
-/// The MIL algorithm trains a classifier in an online manner to separate the object from the
-/// background.
-///
-/// Multiple Instance Learning avoids the drift problem for a robust tracking. The implementation is
-/// based on (MIL) .
-///
-/// Original code can be found here <http://vision.ucsd.edu/~bbabenko/project_miltrack.shtml>
+/// Learns an online classifier to distinguish the target from its background.
 ///
 /// C++: `cv::TrackerMIL`
 @safe public final class TrackerMIL: Tracker {
 
-  /// Create MIL tracker instance
+  /// Creates a tracker. Call `initialize(_:boundingBox:)` before `update(_:)`.
   ///
   /// C++: `cv::TrackerMIL::create`
   ///
   /// - Parameters:
-  ///   - parameters: MIL parameters TrackerMIL::Params
+  ///   - parameters: A `TrackerMIL.Params` value, or `nil` for the default settings.
   public static func create(parameters: TrackerMIL.Params? = nil) throws(OpenCVError) -> TrackerMIL {
     var _arena = Arena()
     defer { _arena.end() }
@@ -775,12 +765,12 @@ internal import CLegoCV
 /// C++: `cv::TrackerDaSiamRPN`
 @safe public final class TrackerDaSiamRPN: Tracker {
 
-  /// Constructor
+  /// Creates a tracker. Call `initialize(_:boundingBox:)` before `update(_:)`.
   ///
   /// C++: `cv::TrackerDaSiamRPN::create`
   ///
   /// - Parameters:
-  ///   - parameters: DaSiamRPN parameters TrackerDaSiamRPN::Params
+  ///   - parameters: A `TrackerDaSiamRPN.Params` value, or `nil` for the default settings.
   public static func create(parameters: TrackerDaSiamRPN.Params? = nil) throws(OpenCVError) -> TrackerDaSiamRPN {
     var _arena = Arena()
     defer { _arena.end() }
@@ -790,14 +780,14 @@ internal import CLegoCV
     return unsafe TrackerDaSiamRPN.lift(_result)
   }
 
-  /// Constructor
+  /// Creates a tracker from three loaded networks.
   ///
   /// C++: `cv::TrackerDaSiamRPN::create`
   ///
   /// - Parameters:
-  ///   - siamRpn: pre-loaded SiamRPN model
-  ///   - kernelCls1: pre-loaded CLS model
-  ///   - kernelR1: pre-loaded R1 model
+  ///   - siamRpn: Region proposal network.
+  ///   - kernelCls1: Classification kernel network.
+  ///   - kernelR1: Bounding box regression kernel network.
   public static func create(
     _ siamRpn: CV.dnn.Net,
     kernelCls1: CV.dnn.Net,
@@ -824,12 +814,12 @@ internal import CLegoCV
 /// C++: `cv::TrackerNano`
 @safe public final class TrackerNano: Tracker {
 
-  /// Constructor
+  /// Creates a tracker. Call `initialize(_:boundingBox:)` before `update(_:)`.
   ///
   /// C++: `cv::TrackerNano::create`
   ///
   /// - Parameters:
-  ///   - parameters: NanoTrack parameters TrackerNano::Params
+  ///   - parameters: A `TrackerNano.Params` value, or `nil` for the default settings.
   public static func create(parameters: TrackerNano.Params? = nil) throws(OpenCVError) -> TrackerNano {
     var _arena = Arena()
     defer { _arena.end() }
@@ -839,13 +829,13 @@ internal import CLegoCV
     return unsafe TrackerNano.lift(_result)
   }
 
-  /// Constructor
+  /// Creates a tracker from a feature network and a prediction network.
   ///
   /// C++: `cv::TrackerNano::create`
   ///
   /// - Parameters:
-  ///   - backbone: pre-loaded backbone model
-  ///   - neckHead: pre-loaded neckhead model
+  ///   - backbone: Extracts image features.
+  ///   - neckHead: Combines features to predict the target location.
   public static func create(_ backbone: CV.dnn.Net, neckHead: CV.dnn.Net) throws(OpenCVError) -> TrackerNano {
     var _arena = Arena()
     defer { _arena.end() }
@@ -857,20 +847,17 @@ internal import CLegoCV
   }
 }
 
-/// the VIT tracker is a super lightweight dnn-based general object tracking.
-///
-///  VIT tracker is much faster and extremely lightweight due to special model structure, the model file is about 767KB.
-///  Model download link: https://github.com/opencv/opencv_zoo/tree/main/models/object_tracking_vittrack
+/// Tracks an object with a vision transformer. Create it from a network or provide model settings in `TrackerVit.Params`.
 ///
 /// C++: `cv::TrackerVit`
 @safe public final class TrackerVit: Tracker {
 
-  /// Constructor
+  /// Creates a tracker. Call `initialize(_:boundingBox:)` before `update(_:)`.
   ///
   /// C++: `cv::TrackerVit::create`
   ///
   /// - Parameters:
-  ///   - parameters: vit tracker parameters TrackerVit::Params
+  ///   - parameters: A `TrackerVit.Params` value, or `nil` for the default settings.
   public static func create(parameters: TrackerVit.Params? = nil) throws(OpenCVError) -> TrackerVit {
     var _arena = Arena()
     defer { _arena.end() }
@@ -880,15 +867,15 @@ internal import CLegoCV
     return unsafe TrackerVit.lift(_result)
   }
 
-  /// Constructor
+  /// Creates a tracker from a loaded vision transformer.
   ///
   /// C++: `cv::TrackerVit::create`
   ///
   /// - Parameters:
-  ///   - model: pre-loaded DNN model
-  ///   - meanValue: mean value for image preprocessing
-  ///   - stdValue: std value for image preprocessing
-  ///   - trackingScoreThreshold: threshold for tracking score
+  ///   - model: Tracker network.
+  ///   - meanValue: Channel means for input normalization.
+  ///   - stdValue: Channel standard deviations for input normalization.
+  ///   - trackingScoreThreshold: Minimum score for accepting a prediction.
   public static func create(
     _ model: CV.dnn.Net,
     meanValue: Scalar = Scalar(0.485, 0.456, 0.406),

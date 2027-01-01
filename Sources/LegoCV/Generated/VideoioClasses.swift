@@ -9,21 +9,7 @@
 
 internal import CLegoCV
 
-/// Class for video capturing from video files, image sequences or cameras.
-///
-/// The class provides C++ API for capturing video from cameras or for reading video files and image sequences.
-///
-/// Here is how the class can be used:
-///
-/// Note:
-/// -   (C++) A basic sample on using the VideoCapture interface can be found at
-///   `OPENCV_SOURCE_CODE/samples/cpp/videocapture_combined.cpp`
-/// -   (Python) A basic sample on using the VideoCapture interface can be found at
-///   `OPENCV_SOURCE_CODE/samples/python/video.py`
-/// -   (Python) A multi threaded video processing sample can be found at
-///   `OPENCV_SOURCE_CODE/samples/python/video_threaded.py`
-/// -   (Python) VideoCapture sample showcasing some features of the Video4Linux2 backend
-///   `OPENCV_SOURCE_CODE/samples/python/video_v4l2.py`
+/// Reads video files, image sequences and cameras. Check `isOpened()` after creating a capture, then call `read()` for each frame.
 ///
 /// C++: `cv::VideoCapture`
 @safe public final class VideoCapture: @unsafe Bridged {
@@ -37,7 +23,7 @@ internal import CLegoCV
   }
   static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
-  /// Default constructor
+  /// Creates a closed capture. Call `open` to select a source.
   ///
   /// C++: `cv::VideoCapture::VideoCapture`
   public convenience init() throws(OpenCVError) {
@@ -46,15 +32,9 @@ internal import CLegoCV
     unsafe self.init(adopting: _result!)
   }
 
-  ///   Opens a video file or a capturing device or an IP video stream for video capturing with API Preference
-  ///
-  /// See also: cv::VideoCaptureAPIs
+  /// Opens a file, an image sequence such as `frame_%04d.png`, or a stream URL supported by the selected backend. Check `isOpened()` for success.
   ///
   /// C++: `cv::VideoCapture::VideoCapture`
-  ///
-  /// - Parameters:
-  ///   - filename: it can be: - name of video file (eg. `video.avi`) - or image sequence (eg. `img_%02d.jpg`, which will read samples like `img_00.jpg, img_01.jpg, img_02.jpg, ...`) - or URL of video stream (eg. `protocol://host:port/script_name?script_params|auth`) - or GStreamer pipeline string in gst-launch tool format in case if GStreamer is used as backend Note that each video stream or IP camera feed has its own URL scheme. Please refer to the documentation of source stream to know the right URL.
-  ///   - apiPreference: preferred Capture API backends to use. Can be used to enforce a specific reader implementation if multiple are available: e.g. cv::CAP_FFMPEG or cv::CAP_IMAGES or cv::CAP_DSHOW.
   public convenience init(filename: String, apiPreference: VideoCaptureAPIs = .any) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -65,12 +45,12 @@ internal import CLegoCV
     unsafe self.init(adopting: _result!)
   }
 
-  ///   Opens a video file or a capturing device or an IP video stream for video capturing with API Preference and parameters
-  ///
-  ///   The `params` parameter allows to specify extra parameters encoded as pairs `(paramId_1, paramValue_1, paramId_2, paramValue_2, ...)`.
-  ///   See cv::VideoCaptureProperties
+  /// Opens a file, sequence or stream with backend options. Check `isOpened()` for success.
   ///
   /// C++: `cv::VideoCapture::VideoCapture`
+  ///
+  /// - Parameters:
+  ///   - params: Alternating raw `VideoCaptureProperties` keys and integer values.
   public convenience init(filename: String, apiPreference: VideoCaptureAPIs, params: [Int]) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -82,15 +62,9 @@ internal import CLegoCV
     unsafe self.init(adopting: _result!)
   }
 
-  ///   Opens a camera for video capturing
-  ///
-  /// See also: cv::VideoCaptureAPIs
+  /// Opens a camera by index. For a device returned by `CV.videoio_registry.enumerateDevices`, pass its `camIdx` and `backend` together. Check `isOpened()` for success.
   ///
   /// C++: `cv::VideoCapture::VideoCapture`
-  ///
-  /// - Parameters:
-  ///   - index: id of the video capturing device to open. To open default camera using default backend just pass 0. (to backward compatibility usage of camera_id + domain_offset (CAP_*) is valid when apiPreference is CAP_ANY)
-  ///   - apiPreference: preferred Capture API backends to use. Can be used to enforce a specific reader implementation if multiple are available: e.g. cv::CAP_DSHOW or cv::CAP_MSMF or cv::CAP_V4L.
   public convenience init(index: Int, apiPreference: VideoCaptureAPIs = .any) throws(OpenCVError) {
     let _arg_index = try index.c
     let _arg_apiPreference = try apiPreference.c
@@ -99,12 +73,12 @@ internal import CLegoCV
     unsafe self.init(adopting: _result!)
   }
 
-  ///   Opens a camera for video capturing with API Preference and parameters
-  ///
-  ///   The `params` parameter allows to specify extra parameters encoded as pairs `(paramId_1, paramValue_1, paramId_2, paramValue_2, ...)`.
-  ///   See cv::VideoCaptureProperties
+  /// Opens a camera by index with backend options. Check `isOpened()` for success.
   ///
   /// C++: `cv::VideoCapture::VideoCapture`
+  ///
+  /// - Parameters:
+  ///   - params: Alternating raw `VideoCaptureProperties` keys and integer values.
   public convenience init(index: Int, apiPreference: VideoCaptureAPIs, params: [Int]) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -116,14 +90,10 @@ internal import CLegoCV
     unsafe self.init(adopting: _result!)
   }
 
-  /// Opens a video file or a capturing device or an IP video stream for video capturing.
-  ///
-  ///   Parameters are same as the constructor VideoCapture(const String& filename, int apiPreference = CAP_ANY)
-  ///
-  ///   The method first calls VideoCapture::release to close the already opened file or camera.
+  /// Closes the current source, then tries to open a file, image sequence or stream URL.
   ///
   /// C++: `cv::VideoCapture::open`
-  /// - Returns: `true` if the file has been successfully opened
+  /// - Returns: Whether the new source opened.
   public func `open`(_ filename: String, apiPreference: VideoCaptureAPIs = .any) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
@@ -135,15 +105,13 @@ internal import CLegoCV
     return _result
   }
 
-  /// Opens a video file or a capturing device or an IP video stream for video capturing with API Preference and parameters
-  ///
-  ///   The `params` parameter allows to specify extra parameters encoded as pairs `(paramId_1, paramValue_1, paramId_2, paramValue_2, ...)`.
-  ///   See cv::VideoCaptureProperties
-  ///
-  ///   The method first calls VideoCapture::release to close the already opened file or camera.
+  /// Closes the current source, then tries to open a file, image sequence or stream URL with backend options.
   ///
   /// C++: `cv::VideoCapture::open`
-  /// - Returns: `true` if the file has been successfully opened
+  ///
+  /// - Parameters:
+  ///   - params: Alternating raw `VideoCaptureProperties` keys and integer values.
+  /// - Returns: Whether the new source opened.
   public func `open`(_ filename: String, apiPreference: VideoCaptureAPIs, params: [Int]) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
@@ -156,14 +124,10 @@ internal import CLegoCV
     return _result
   }
 
-  /// Opens a camera for video capturing
-  ///
-  ///   Parameters are same as the constructor VideoCapture(int index, int apiPreference = CAP_ANY)
-  ///
-  ///   The method first calls VideoCapture::release to close the already opened file or camera.
+  /// Closes the current source, then tries to open a camera by index. Use the `backend` from the corresponding `VideoDeviceInfo`.
   ///
   /// C++: `cv::VideoCapture::open`
-  /// - Returns: `true` if the camera has been successfully opened.
+  /// - Returns: Whether the camera opened.
   public func `open`(_ index: Int, apiPreference: VideoCaptureAPIs = .any) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
@@ -175,15 +139,13 @@ internal import CLegoCV
     return _result
   }
 
-  /// Opens a camera for video capturing with API Preference and parameters
-  ///
-  ///   The `params` parameter allows to specify extra parameters encoded as pairs `(paramId_1, paramValue_1, paramId_2, paramValue_2, ...)`.
-  ///   See cv::VideoCaptureProperties
-  ///
-  ///   The method first calls VideoCapture::release to close the already opened file or camera.
+  /// Closes the current source, then tries to open a camera by index with backend options.
   ///
   /// C++: `cv::VideoCapture::open`
-  /// - Returns: `true` if the camera has been successfully opened.
+  ///
+  /// - Parameters:
+  ///   - params: Alternating raw `VideoCaptureProperties` keys and integer values.
+  /// - Returns: Whether the camera opened.
   public func `open`(_ index: Int, apiPreference: VideoCaptureAPIs, params: [Int]) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
@@ -196,10 +158,7 @@ internal import CLegoCV
     return _result
   }
 
-  /// Returns true if video capturing has been initialized already.
-  ///
-  ///   If the previous call to VideoCapture constructor or VideoCapture::open() succeeded, the method returns
-  ///   true.
+  /// Returns `true` when the capture has an open source.
   ///
   /// C++: `cv::VideoCapture::isOpened`
   public func isOpened() throws(OpenCVError) -> Bool {
@@ -211,12 +170,7 @@ internal import CLegoCV
     return _result
   }
 
-  /// Closes video file or capturing device.
-  ///
-  ///   The method is automatically called by subsequent VideoCapture::open and by VideoCapture
-  ///   destructor.
-  ///
-  ///   The C function also deallocates memory and clears \*capture pointer.
+  /// Closes the current source. Opening another source or releasing the last reference also closes it.
   ///
   /// C++: `cv::VideoCapture::release`
   public func release() throws(OpenCVError) {
@@ -226,25 +180,10 @@ internal import CLegoCV
     try unsafe check(lcv_videoio_VideoCapture_release(_instance))
   }
 
-  /// Grabs the next frame from video file or capturing device.
-  ///
-  ///   The method/function grabs the next frame from video file or camera and returns true (non-zero) in
-  ///   the case of success.
-  ///
-  ///   The primary use of the function is in multi-camera environments, especially when the cameras do not
-  ///   have hardware synchronization. That is, you call VideoCapture::grab() for each camera and after that
-  ///   call the slower method VideoCapture::retrieve() to decode and get frame from each camera. This way
-  ///   the overhead on demosaicing or motion jpeg decompression etc. is eliminated and the retrieved frames
-  ///   from different cameras will be closer in time.
-  ///
-  ///   Also, when a connected camera is multi-head (for example, a stereo camera or a Kinect device), the
-  ///   correct way of retrieving data from it is to call VideoCapture::grab() first and then call
-  ///   VideoCapture::retrieve() one or more times with different values of the channel parameter.
-  ///
-  ///   `tutorial_kinect_openni`
+  /// Grabs the next frame without decoding it. Call `retrieve(flag:)` to decode a channel. With several cameras, grab from each before decoding any of them.
   ///
   /// C++: `cv::VideoCapture::grab`
-  /// - Returns: `true` (non-zero) in the case of success.
+  /// - Returns: Whether a frame was available.
   public func grab() throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
@@ -254,28 +193,27 @@ internal import CLegoCV
     return _result
   }
 
-  /// Decodes and returns the grabbed video frame.
-  ///
-  ///   The method decodes and returns the just grabbed frame. If no frames has been grabbed
-  ///   (camera has been disconnected, or there are no more frames in video file), the method returns false
-  ///   and the function returns an empty image (with %cv::Mat, test it with Mat::empty()).
-  ///
-  /// See also: read()
+  /// Decodes the frame most recently grabbed by `grab()` or `waitAny(_:timeoutNs:)`.
   ///
   /// C++: `cv::VideoCapture::retrieve`
   ///
   /// - Parameters:
-  ///   - flag: it could be a frame index or a driver specific flag
-  /// - Returns: `result`: `false` if no frames has been grabbed. `image`: the video frame is returned here. If no frames has been grabbed the image will be empty.
+  ///   - flag: Backend-specific channel to decode.
+  /// - Returns: `result`: Whether decoding succeeded. `image`: The requested frame. Use it only after successful retrieval.
   public func retrieve(flag: Int = 0) throws(OpenCVError) -> (result: Bool, image: Mat) {
     var _out_image = Mat()
     let _other = try self.retrieve(flag: flag, into: &_out_image)
     return (result: _other, image: _out_image)
   }
 
-  /// Decodes and returns the grabbed video frame.
+  /// Decodes the frame most recently grabbed by `grab()` or `waitAny(_:timeoutNs:)`.
+  ///
   /// C++: `cv::VideoCapture::retrieve`
-  /// - Parameter image: the video frame is returned here. If no frames has been grabbed the image will be empty. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  ///
+  /// - Parameters:
+  ///   - flag: Backend-specific channel to decode.
+  /// - Returns: Whether decoding succeeded.
+  /// - Parameter image: The requested frame. Use it only after successful retrieval. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func retrieve(flag: Int = 0, into image: inout Mat) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
@@ -288,24 +226,21 @@ internal import CLegoCV
     }
   }
 
-  /// Grabs, decodes and returns the next video frame.
-  ///
-  ///   The method/function combines VideoCapture::grab() and VideoCapture::retrieve() in one call. This is the
-  ///   most convenient method for reading video files or capturing data from decode and returns the just
-  ///   grabbed frame. If no frames has been grabbed (camera has been disconnected, or there are no more
-  ///   frames in video file), the method returns false and the function returns empty image (with %cv::Mat, test it with Mat::empty()).
+  /// Grabs and decodes the next frame. In exception mode a failed read can throw `OpenCVError`.
   ///
   /// C++: `cv::VideoCapture::read`
-  /// - Returns: `result`: `false` if no frames has been grabbed. `image`: the video frame is returned here. If no frames has been grabbed the image will be empty.
+  /// - Returns: `result`: `true` when a frame is available, `false` at the end of the stream. `image`: The decoded frame, or an empty matrix at the end of the stream.
   public func read() throws(OpenCVError) -> (result: Bool, image: Mat) {
     var _out_image = Mat()
     let _other = try self.read(into: &_out_image)
     return (result: _other, image: _out_image)
   }
 
-  /// Grabs, decodes and returns the next video frame.
+  /// Grabs and decodes the next frame. In exception mode a failed read can throw `OpenCVError`.
+  ///
   /// C++: `cv::VideoCapture::read`
-  /// - Parameter image: the video frame is returned here. If no frames has been grabbed the image will be empty. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Returns: `true` when a frame is available, `false` at the end of the stream.
+  /// - Parameter image: The decoded frame, or an empty matrix at the end of the stream. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func read(into image: inout Mat) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
@@ -317,17 +252,10 @@ internal import CLegoCV
     }
   }
 
-  /// Sets a property in the VideoCapture.
-  ///
-  /// Note: Even if it returns `true` this doesn't ensure that the property
-  ///   value has been accepted by the capture device. See note in VideoCapture::get()
+  /// Requests a property change. The device may adjust the requested value. Read it back with `get(_:)` to check.
   ///
   /// C++: `cv::VideoCapture::set`
-  ///
-  /// - Parameters:
-  ///   - propId: Property identifier from cv::VideoCaptureProperties (eg. cv::CAP_PROP_POS_MSEC, cv::CAP_PROP_POS_FRAMES, ...) or one from `videoio_flags_others`
-  ///   - value: Value of the property.
-  /// - Returns: `true` if the property is supported by backend used by the VideoCapture instance.
+  /// - Returns: Whether the backend accepted the request.
   public func set(_ propId: VideoCaptureProperties, value: Double) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
@@ -338,23 +266,9 @@ internal import CLegoCV
     return _result
   }
 
-  /// Returns the specified VideoCapture property
-  ///
-  /// Note: Reading / writing properties involves many layers. Some unexpected result might happens
-  ///   along this chain.
-  /// ```
-  /// VideoCapture -> API Backend -> Operating System -> Device Driver -> Device Hardware
-  /// ```
-  ///
-  ///   The returned value might be different from what really used by the device or it could be encoded
-  ///   using device dependent rules (eg. steps or percentage). Effective behaviour depends from device
-  ///   driver and API Backend
+  /// Reads a capture property. A closed capture returns -1, the raw value of `VideoCaptureProperties.unknown`.
   ///
   /// C++: `cv::VideoCapture::get`
-  ///
-  /// - Parameters:
-  ///   - propId: Property identifier from cv::VideoCaptureProperties (eg. cv::CAP_PROP_POS_MSEC, cv::CAP_PROP_POS_FRAMES, ...) or one from `videoio_flags_others`
-  /// - Returns: Value for the specified property. Value cv::CAP_PROP_UNKNOWN is returned when querying a property that is not supported by the backend used by the VideoCapture instance.
   public func get(_ propId: VideoCaptureProperties) throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
@@ -365,9 +279,7 @@ internal import CLegoCV
     return _result
   }
 
-  /// Returns used backend API name
-  ///
-  /// Note: Stream should be opened.
+  /// Returns the name of the active backend. Throws `OpenCVError` for a closed capture.
   ///
   /// C++: `cv::VideoCapture::getBackendName`
   public func getBackendName() throws(OpenCVError) -> String {
@@ -401,21 +313,15 @@ internal import CLegoCV
     return _result
   }
 
-  /// Wait for ready frames from VideoCapture.
+  /// Waits until at least one stream has a frame. Call `retrieve(flag:)` on each ready capture to decode it.
   ///
-  ///   Throws Exception Exception on stream errors (check .isOpened() to filter out malformed streams) or VideoCapture type is not supported
-  ///
-  ///   The primary use of the function is in multi-camera environments.
-  ///   The method fills the ready state vector, grabs video frame, if camera is ready.
-  ///
-  ///   After this call use VideoCapture::retrieve() to decode and fetch frame data.
-  ///
+  /// OpenCV 5.1.0 supports only V4L2 captures here. Closed streams, mixed backends and ordinary video files throw `OpenCVError`.
   /// C++: `cv::VideoCapture::waitAny`
   ///
   /// - Parameters:
-  ///   - streams: input video streams
-  ///   - timeoutNs: number of nanoseconds (0 - infinite)
-  /// - Returns: `result`: `true` if streamReady is not empty. `readyIndex`: stream indexes with grabbed frames (ready to use .retrieve() to fetch actual frame).
+  ///   - streams: Open captures from a single backend.
+  ///   - timeoutNs: Timeout in nanoseconds. Zero waits indefinitely.
+  /// - Returns: `result`: Whether any stream was ready. `readyIndex`: Zero-based indices into `streams`.
   public static func waitAny(
     _ streams: [VideoCapture],
     timeoutNs: Int64 = 0
@@ -430,9 +336,7 @@ internal import CLegoCV
   }
 }
 
-/// Video writer class.
-///
-/// The class provides C++ API for writing video files or image sequences.
+/// Writes frames to a video file or a sequence of images. Check `isOpened()` before writing.
 ///
 /// C++: `cv::VideoWriter`
 @safe public final class VideoWriter: @unsafe Bridged {
@@ -446,12 +350,7 @@ internal import CLegoCV
   }
   static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
-  /// Default constructors
-  ///
-  ///   The constructors/functions initialize video writers.
-  ///   -   On Linux FFMPEG is used to write videos;
-  ///   -   On Windows FFMPEG or MSWF or DSHOW is used;
-  ///   -   On MacOSX AVFoundation is used.
+  /// Creates a closed writer. Call `open` to select a file and an encoder.
   ///
   /// C++: `cv::VideoWriter::VideoWriter`
   public convenience init() throws(OpenCVError) {
@@ -460,25 +359,14 @@ internal import CLegoCV
     unsafe self.init(adopting: _result!)
   }
 
-  ///   `Tips`:
-  ///   - With some backends `fourcc=-1` pops up the codec selection dialog from the system.
-  ///   - To save image sequence use a proper filename (eg. `img_%02d.jpg`) and `fourcc=0`
-  ///   OR `fps=0`. Use uncompressed image format (eg. `img_%02d.BMP`) to save raw frames.
-  ///   - Most codecs are lossy. If you want lossless video file you need to use a lossless codecs
-  ///   (eg. FFMPEG FFV1, Huffman HFYU, Lagarith LAGS, etc...)
-  ///   - If FFMPEG is enabled, using `codec=0; fps=0;` you can create an uncompressed (raw) video file.
-  ///   - If FFMPEG is used, we allow frames of odd width or height, but in this case we truncate
-  ///   the rightmost column/the bottom row. Probably, this should be handled more elegantly,
-  ///   but some internal functions inside FFMPEG swscale require even width/height.
+  /// Opens a writer. Check `isOpened()` for success. For a PNG sequence use a pattern such as `frame_%04d.png` with zero for `fourcc` and `fps`.
   ///
   /// C++: `cv::VideoWriter::VideoWriter`
   ///
   /// - Parameters:
-  ///   - filename: Name of the output video file.
-  ///   - fourcc: 4-character code of codec used to compress the frames. For example, VideoWriter::fourcc('P','I','M','1') is a MPEG-1 codec, VideoWriter::fourcc('M','J','P','G') is a motion-jpeg codec etc. List of codes can be obtained at [MSDN](https://docs.microsoft.com/en-us/windows/win32/medfound/video-fourccs) page or with this [page](https://fourcc.org/codecs.php) of the fourcc site for a more complete list). FFMPEG backend with MP4 container natively uses other values as fourcc code: see [ObjectType](http://mp4ra.org/#/codecs), so you may receive a warning message from OpenCV about fourcc code conversion.
-  ///   - fps: Framerate of the created video stream.
-  ///   - frameSize: Size of the video frames.
-  ///   - isColor: If it is not zero, the encoder will expect and encode color frames, otherwise it will work with grayscale frames.
+  ///   - fourcc: Codec identifier from `VideoWriter.fourcc(_:_:c3:c4:)`.
+  ///   - fps: Frames per second.
+  ///   - frameSize: Width and height of every frame.
   public convenience init(
     filename: String,
     fourcc: Int,
@@ -496,10 +384,14 @@ internal import CLegoCV
     unsafe self.init(adopting: _result!)
   }
 
-  ///   The `apiPreference` parameter allows to specify API backends to use. Can be used to enforce a specific reader implementation
-  ///   if multiple are available: e.g. cv::CAP_FFMPEG or cv::CAP_GSTREAMER.
+  /// Opens a writer. Check `isOpened()` for success. For a PNG sequence use a pattern such as `frame_%04d.png` with zero for `fourcc` and `fps`.
   ///
   /// C++: `cv::VideoWriter::VideoWriter`
+  ///
+  /// - Parameters:
+  ///   - fourcc: Codec identifier from `VideoWriter.fourcc(_:_:c3:c4:)`.
+  ///   - fps: Frames per second.
+  ///   - frameSize: Width and height of every frame.
   public convenience init(
     filename: String,
     apiPreference: VideoCaptureAPIs,
@@ -519,10 +411,14 @@ internal import CLegoCV
     unsafe self.init(adopting: _result!)
   }
 
-  /// The `params` parameter allows to specify extra encoder parameters encoded as pairs (paramId_1, paramValue_1, paramId_2, paramValue_2, ... .)
-  /// see cv::VideoWriterProperties
+  /// Opens a writer. Check `isOpened()` for success. For a PNG sequence use a pattern such as `frame_%04d.png` with zero for `fourcc` and `fps`.
   ///
   /// C++: `cv::VideoWriter::VideoWriter`
+  ///
+  /// - Parameters:
+  ///   - fourcc: Codec identifier from `VideoWriter.fourcc(_:_:c3:c4:)`.
+  ///   - fps: Frames per second.
+  ///   - frameSize: Width and height of every frame.
   public convenience init(
     filename: String,
     fourcc: Int,
@@ -541,7 +437,14 @@ internal import CLegoCV
     unsafe self.init(adopting: _result!)
   }
 
+  /// Opens a writer. Check `isOpened()` for success. For a PNG sequence use a pattern such as `frame_%04d.png` with zero for `fourcc` and `fps`.
+  ///
   /// C++: `cv::VideoWriter::VideoWriter`
+  ///
+  /// - Parameters:
+  ///   - fourcc: Codec identifier from `VideoWriter.fourcc(_:_:c3:c4:)`.
+  ///   - fps: Frames per second.
+  ///   - frameSize: Width and height of every frame.
   public convenience init(
     filename: String,
     apiPreference: VideoCaptureAPIs,
@@ -562,15 +465,14 @@ internal import CLegoCV
     unsafe self.init(adopting: _result!)
   }
 
-  /// Initializes or reinitializes video writer.
-  ///
-  ///   The method opens video writer. Parameters are the same as in the constructor
-  ///   VideoWriter::VideoWriter.
-  ///
-  ///   The method first calls VideoWriter::release to close the already opened file.
+  /// Closes the current output, then tries to open a new video file or image sequence.
   ///
   /// C++: `cv::VideoWriter::open`
-  /// - Returns: `true` if video writer has been successfully initialized
+  ///
+  /// - Parameters:
+  ///   - fourcc: Codec identifier, or zero for an image sequence.
+  ///   - frameSize: Width and height of every frame.
+  /// - Returns: Whether the writer opened.
   public func `open`(
     _ filename: String,
     fourcc: Int,
@@ -589,7 +491,14 @@ internal import CLegoCV
     return _result
   }
 
+  /// Closes the current output, then tries to open a new video file or image sequence.
+  ///
   /// C++: `cv::VideoWriter::open`
+  ///
+  /// - Parameters:
+  ///   - fourcc: Codec identifier, or zero for an image sequence.
+  ///   - frameSize: Width and height of every frame.
+  /// - Returns: Whether the writer opened.
   public func `open`(
     _ filename: String,
     apiPreference: VideoCaptureAPIs,
@@ -610,7 +519,14 @@ internal import CLegoCV
     return _result
   }
 
+  /// Closes the current output, then tries to open a new video file or image sequence.
+  ///
   /// C++: `cv::VideoWriter::open`
+  ///
+  /// - Parameters:
+  ///   - fourcc: Codec identifier, or zero for an image sequence.
+  ///   - frameSize: Width and height of every frame.
+  /// - Returns: Whether the writer opened.
   public func `open`(
     _ filename: String,
     fourcc: Int,
@@ -630,7 +546,14 @@ internal import CLegoCV
     return _result
   }
 
+  /// Closes the current output, then tries to open a new video file or image sequence.
+  ///
   /// C++: `cv::VideoWriter::open`
+  ///
+  /// - Parameters:
+  ///   - fourcc: Codec identifier, or zero for an image sequence.
+  ///   - frameSize: Width and height of every frame.
+  /// - Returns: Whether the writer opened.
   public func `open`(
     _ filename: String,
     apiPreference: VideoCaptureAPIs,
@@ -664,10 +587,7 @@ internal import CLegoCV
     return _result
   }
 
-  /// Closes the video writer.
-  ///
-  ///   The method is automatically called by subsequent VideoWriter::open and by the VideoWriter
-  ///   destructor.
+  /// Closes the output. Opening another file or releasing the last reference also closes it.
   ///
   /// C++: `cv::VideoWriter::release`
   public func release() throws(OpenCVError) {
@@ -682,6 +602,7 @@ internal import CLegoCV
   ///   The function/method writes the specified image to video file. It must have the same size as has
   ///   been specified when opening the video writer.
   ///
+  /// The built-in MJPEG and AVFoundation writers require `UInt8` frames. The image sequence backend also accepts 16-bit PNG frames.
   /// C++: `cv::VideoWriter::write`
   ///
   /// - Parameters:
@@ -698,14 +619,10 @@ internal import CLegoCV
     }
   }
 
-  /// Sets a property in the VideoWriter.
+  /// Requests a writer property change.
   ///
   /// C++: `cv::VideoWriter::set`
-  ///
-  /// - Parameters:
-  ///   - propId: Property identifier from cv::VideoWriterProperties (eg. cv::VIDEOWRITER_PROP_QUALITY) or one of `videoio_flags_others`
-  ///   - value: Value of the property.
-  /// - Returns: `true` if the property is supported by the backend used by the VideoWriter instance.
+  /// - Returns: Whether the selected backend accepted the request.
   public func set(_ propId: VideoWriterProperties, value: Double) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
@@ -716,13 +633,9 @@ internal import CLegoCV
     return _result
   }
 
-  /// Returns the specified VideoWriter property
+  /// Reads a writer property. A closed writer returns -1, the raw value of `VideoWriterProperties.unknown`.
   ///
   /// C++: `cv::VideoWriter::get`
-  ///
-  /// - Parameters:
-  ///   - propId: Property identifier from cv::VideoWriterProperties (eg. cv::VIDEOWRITER_PROP_QUALITY) or one of `videoio_flags_others`
-  /// - Returns: Value for the specified property. Value 0 is returned when querying a property that is not supported by the backend used by the VideoWriter instance.
   public func get(_ propId: VideoWriterProperties) throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
@@ -733,22 +646,16 @@ internal import CLegoCV
     return _result
   }
 
-  /// Concatenates 4 chars to a fourcc code
-  ///
-  ///   This static method constructs the fourcc code of the codec to be used in the constructor
-  ///   VideoWriter::VideoWriter or VideoWriter::open.
+  /// Packs four ASCII bytes into a codec identifier. For MJPEG use `try VideoWriter.fourcc(UInt8(ascii: "M"), UInt8(ascii: "J"), c3: UInt8(ascii: "P"), c4: UInt8(ascii: "G"))`.
   ///
   /// C++: `cv::VideoWriter::fourcc`
-  /// - Returns: a fourcc code
   public static func fourcc(_ c1: UInt8, _ c2: UInt8, c3: UInt8, c4: UInt8) throws(OpenCVError) -> Int {
     var _result = Int32()
     try unsafe check(lcv_videoio_VideoWriter_fourcc(c1, c2, c3, c4, &_result))
     return Int(_result)
   }
 
-  /// Returns used backend API name
-  ///
-  /// Note: Stream should be opened.
+  /// Returns the name of the active backend. Throws `OpenCVError` for a closed writer.
   ///
   /// C++: `cv::VideoWriter::getBackendName`
   public func getBackendName() throws(OpenCVError) -> String {
