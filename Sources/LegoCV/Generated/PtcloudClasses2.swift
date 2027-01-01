@@ -64,31 +64,22 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::setIterCounts`
-  public func setIterCounts(_ val: Mat) throws(CVError) {
+  public func setIterCounts(_ val: [Int]) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withArgumentHandle("OdometrySettings.setIterCounts", keeping: .no) { _arg_val throws(CVError) in
-      try unsafe check(lcv_ptcloud_OdometrySettings_setIterCounts(_instance, _arg_val))
-    }
+    let _arg_val = try unsafe _arena.lower(val)
+    try unsafe check(lcv_ptcloud_OdometrySettings_setIterCounts(_instance, _arg_val))
   }
 
   /// C++: `cv::OdometrySettings::getIterCounts`
-  public func getIterCounts() throws(CVError) -> Mat {
-    var _out_val = Mat()
-    try self.getIterCounts(into: &_out_val)
-    return _out_val
-  }
-
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::OdometrySettings::getIterCounts`
-  public func getIterCounts(into val: inout Mat) throws(CVError) {
+  public func getIterCounts() throws(CVError) -> [Int] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withOutputHandle { _arg_val throws(CVError) in
-      try unsafe check(lcv_ptcloud_OdometrySettings_getIterCounts(_instance, _arg_val))
-    }
+    var _arg_val = unsafe lcv_array()
+    try unsafe check(lcv_ptcloud_OdometrySettings_getIterCounts(_instance, &_arg_val))
+    return try unsafe [Int].lift(_arg_val)
   }
 
   /// C++: `cv::OdometrySettings::setMinDepth`
@@ -329,31 +320,22 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::setMinGradientMagnitudes`
-  public func setMinGradientMagnitudes(_ val: Mat) throws(CVError) {
+  public func setMinGradientMagnitudes(_ val: [Float]) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withArgumentHandle("OdometrySettings.setMinGradientMagnitudes", keeping: .no) { _arg_val throws(CVError) in
-      try unsafe check(lcv_ptcloud_OdometrySettings_setMinGradientMagnitudes(_instance, _arg_val))
-    }
+    let _arg_val = try unsafe _arena.lower(val)
+    try unsafe check(lcv_ptcloud_OdometrySettings_setMinGradientMagnitudes(_instance, _arg_val))
   }
 
   /// C++: `cv::OdometrySettings::getMinGradientMagnitudes`
-  public func getMinGradientMagnitudes() throws(CVError) -> Mat {
-    var _out_val = Mat()
-    try self.getMinGradientMagnitudes(into: &_out_val)
-    return _out_val
-  }
-
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::OdometrySettings::getMinGradientMagnitudes`
-  public func getMinGradientMagnitudes(into val: inout Mat) throws(CVError) {
+  public func getMinGradientMagnitudes() throws(CVError) -> [Float] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withOutputHandle { _arg_val throws(CVError) in
-      try unsafe check(lcv_ptcloud_OdometrySettings_getMinGradientMagnitudes(_instance, _arg_val))
-    }
+    var _arg_val = unsafe lcv_array()
+    try unsafe check(lcv_ptcloud_OdometrySettings_getMinGradientMagnitudes(_instance, &_arg_val))
+    return try unsafe [Float].lift(_arg_val)
   }
 }
 

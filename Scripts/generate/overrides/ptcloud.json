@@ -3,7 +3,6 @@
   "default_constructors": ["cv.TriangleRasterizeSettings"],
   "// rename": "Distinguish color outputs without requiring a tuple type annotation. Keep both camera choices under the same raycast name.",
   "rename": {
-    "cv.Octree.KNNSearch(query, K, points, colors, squareDists)": "KNNSearchWithColors",
     "cv.Octree.radiusNNSearch(query, radius, points, colors, squareDists)": "radiusNNSearchWithColors",
     "cv.Volume.raycast(cameraPose, points, normals, colors)": "raycastColor",
     "cv.Volume.raycast(cameraPose, height, width, K, points, normals, colors)": "raycastColor"
@@ -17,7 +16,14 @@
     "cv.Odometry.getNormalsComputer": "Ptr_RgbdNormals?",
     "cv.RgbdNormals.getDepth": "Depth"
   },
+  "// lists": "Use typed vectors for pyramid levels and per-face vertex indices. The odometry setters read one element per row but use the number of columns as their loop bound for a Mat.",
   "arguments": {
+    "cv.OdometrySettings.setIterCounts": {"val": "vector_int"},
+    "cv.OdometrySettings.getIterCounts": {"val": "vector_int"},
+    "cv.OdometrySettings.setMinGradientMagnitudes": {"val": "vector_float"},
+    "cv.OdometrySettings.getMinGradientMagnitudes": {"val": "vector_float"},
+    "cv.loadMesh": {"indices": "vector_vector_int"},
+    "cv.saveMesh": {"indices": "vector_vector_int"},
     "cv.RgbdNormals.create": {"depth": "Depth"},
     "cv.Volume.getBoundingBox": {"precision": "Volume_BoundingBoxPrecision"},
     "cv.rescaleDepth": {"type": "Depth"}
@@ -36,8 +42,6 @@
     "cv.Odometry.compute(Mat srcDepth, Mat srcRGB, Mat dstDepth, Mat dstRGB, Mat Rt)": {"dstDepth": "borrow", "dstRGB": "borrow", "srcDepth": "borrow", "srcRGB": "borrow"},
     "cv.OdometryFrame.OdometryFrame(Mat depth, Mat image, Mat mask, Mat normals)": {"depth": "borrow", "image": "borrow", "mask": "borrow", "normals": "borrow"},
     "cv.OdometrySettings.setCameraMatrix(Mat val)": {"val": "borrow"},
-    "cv.OdometrySettings.setIterCounts(Mat val)": {"val": "borrow"},
-    "cv.OdometrySettings.setMinGradientMagnitudes(Mat val)": {"val": "borrow"},
     "cv.RgbdNormals.apply(Mat points, Mat normals)": {"points": "borrow"},
     "cv.RgbdNormals.create(int rows, int cols, int depth, Mat K, int window_size, float diff_threshold, RgbdNormals_RgbdNormalsMethod method)": {"K": "retain"},
     "cv.RgbdNormals.setK(Mat val)": {"val": "retain"},
@@ -57,6 +61,7 @@
     "cv.slam.VisualOdometry.processFrame(Mat image)": {"image": "borrow"}
   },
   "exclude": {
+    "cv.Octree.KNNSearch(query, K, points, colors, squareDists)": "OpenCV 5.1.0 returns zero colors for colored points in KNNSearchRecurse. The distance-only overload and radius search with colors work.",
     "cv.detail.PoseGraph": "internal KinFu test interface with no wrapped constructor or methods, as documented in detail/pose_graph.hpp",
     "cv.viz3d.*": "window API that requires highgui. The build omits its source and header on every platform"
   }

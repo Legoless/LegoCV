@@ -852,7 +852,7 @@ extension CV {
   /// - Returns: `vertices`: vertex coordinates, each value contains 3 floats. `indices`: per-face list of vertices, each value is a vector of ints. `normals`: per-vertex normals, each value contains 3 floats. `colors`: per-vertex colors, each value contains 3 floats. `texCoords`: per-vertex texture coordinates, each value contains 2 or 3 floats.
   public static func loadMesh(
     _ filename: String
-  ) throws(CVError) -> (vertices: Mat, indices: [Mat], normals: Mat, colors: Mat, texCoords: Mat) {
+  ) throws(CVError) -> (vertices: Mat, indices: [[Int]], normals: Mat, colors: Mat, texCoords: Mat) {
     var _out_vertices = Mat()
     var _out_normals = Mat()
     var _out_colors = Mat()
@@ -870,7 +870,7 @@ extension CV {
     normals: inout Mat,
     colors: inout Mat,
     texCoords: inout Mat
-  ) throws(CVError) -> [Mat] {
+  ) throws(CVError) -> [[Int]] {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
@@ -880,7 +880,7 @@ extension CV {
         return try colors.withOutputHandle { _arg_colors throws(CVError) in
           return try texCoords.withOutputHandle { _arg_texCoords throws(CVError) in
             try unsafe check(lcv_ptcloud_loadMesh(_arg_filename, _arg_vertices, &_arg_indices, _arg_normals, _arg_colors, _arg_texCoords))
-            return try unsafe Mat.liftArray(_arg_indices)
+            return try unsafe [[Int]].lift(_arg_indices)
           }
         }
       }
@@ -906,7 +906,7 @@ extension CV {
   public static func saveMesh(
     _ filename: String,
     vertices: Mat,
-    indices: [Mat],
+    indices: [[Int]],
     normals: Mat? = nil,
     colors: Mat? = nil,
     texCoords: Mat? = nil
@@ -914,14 +914,12 @@ extension CV {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
+    let _arg_indices = try unsafe _arena.lower(indices)
     try vertices.withHandle { _arg_vertices throws(CVError) in
-      try indices.withHandles { _arg_indices_items, _arg_indices_count throws(CVError) in
-        let _arg_indices = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_indices_items), count: _arg_indices_count)
-        try normals.withHandle { _arg_normals throws(CVError) in
-          try colors.withHandle { _arg_colors throws(CVError) in
-            try texCoords.withHandle { _arg_texCoords throws(CVError) in
-              try unsafe check(lcv_ptcloud_saveMesh(_arg_filename, _arg_vertices, _arg_indices, _arg_normals, _arg_colors, _arg_texCoords))
-            }
+      try normals.withHandle { _arg_normals throws(CVError) in
+        try colors.withHandle { _arg_colors throws(CVError) in
+          try texCoords.withHandle { _arg_texCoords throws(CVError) in
+            try unsafe check(lcv_ptcloud_saveMesh(_arg_filename, _arg_vertices, _arg_indices, _arg_normals, _arg_colors, _arg_texCoords))
           }
         }
       }

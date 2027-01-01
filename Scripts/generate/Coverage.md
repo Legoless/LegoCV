@@ -20,11 +20,11 @@ Availability measures the generated surface. It does not measure runtime test co
 | dnn | 151 | 15 | 14 | 180 | 1 | 9 | 190 |
 | objdetect | 161 | 22 | 10 | 193 | 0 | 0 | 193 |
 | stereo | 48 | 3 | 4 | 55 | 0 | 0 | 55 |
-| ptcloud | 169 | 10 | 12 | 191 | 17 | 0 | 208 |
+| ptcloud | 168 | 10 | 12 | 190 | 18 | 0 | 208 |
 | photo | 120 | 15 | 10 | 145 | 3 | 0 | 148 |
 | video | 145 | 20 | 4 | 169 | 0 | 0 | 169 |
 | stitching | 138 | 39 | 9 | 186 | 0 | 21 | 207 |
-| **Total** | **1776** | **169** | **209** | **2154** | **283** | **36** | **2473** |
+| **Total** | **1775** | **169** | **209** | **2153** | **284** | **36** | **2473** |
 
 ## What the parser sees
 
@@ -311,6 +311,7 @@ The 288 wrapped fields are counted separately. In the all-module plan,
 | photo | `cv.cuda.fastNlMeansDenoising(GpuMat src, GpuMat dst, float h, int search_window, int block_size, Stream stream)` | CUDA is not enabled in the OpenCV builds |
 | photo | `cv.cuda.fastNlMeansDenoisingColored(GpuMat src, GpuMat dst, float h_luminance, float photo_render, int search_window, int block_size, Stream stream)` | CUDA is not enabled in the OpenCV builds |
 | photo | `cv.cuda.nonLocalMeans(GpuMat src, GpuMat dst, float h, int search_window, int block_size, int borderMode, Stream stream)` | CUDA is not enabled in the OpenCV builds |
+| ptcloud | `cv.Octree.KNNSearch(Point3f query, int K, Mat points, Mat colors, Mat squareDists)` | OpenCV 5.1.0 returns zero colors for colored points in KNNSearchRecurse. The distance-only overload and radius search with colors work. |
 | ptcloud | `cv.detail.PoseGraph` | internal KinFu test interface with no wrapped constructor or methods, as documented in detail/pose_graph.hpp |
 | ptcloud | `cv.viz3d.RenderMode` | window API that requires highgui. The build omits its source and header on every platform |
 | ptcloud | `cv.viz3d.destroyObject(String win_name, String obj_name)` | window API that requires highgui. The build omits its source and header on every platform |

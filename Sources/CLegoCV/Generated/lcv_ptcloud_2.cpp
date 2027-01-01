@@ -471,10 +471,10 @@ lcv_status lcv_ptcloud_loadGaussianSplats(lcv_array arg_filename, lcv_mat *arg_s
 
 lcv_status lcv_ptcloud_loadMesh(lcv_array arg_filename, lcv_mat *arg_vertices, lcv_array *arg_indices, lcv_mat *arg_normals, lcv_mat *arg_colors, lcv_mat *arg_texCoords) noexcept {
   return lcv::guard([&] {
-    std::vector<cv::Mat> value_indices{};
+    std::vector<std::vector<int>> value_indices{};
     cv::loadMesh(lcv::in<std::string>(arg_filename), arg_vertices->m, value_indices, arg_normals->m, arg_colors->m, arg_texCoords->m);
     lcv::Results results;
-    auto out_arg_indices = lcv::take(results, std::move(value_indices));
+    auto out_arg_indices = lcv::out<std::vector<std::vector<int>>>(results, value_indices);
     results.commit();
     *arg_indices = out_arg_indices;
   });
@@ -482,7 +482,7 @@ lcv_status lcv_ptcloud_loadMesh(lcv_array arg_filename, lcv_mat *arg_vertices, l
 
 lcv_status lcv_ptcloud_saveMesh(lcv_array arg_filename, const lcv_mat *arg_vertices, lcv_array arg_indices, const lcv_mat *arg_normals, const lcv_mat *arg_colors, const lcv_mat *arg_texCoords) noexcept {
   return lcv::guard([&] {
-    auto value_indices = lcv::in<std::vector<cv::Mat>>(arg_indices);
+    auto value_indices = lcv::in<std::vector<std::vector<int>>>(arg_indices);
     cv::saveMesh(lcv::in<std::string>(arg_filename), lcv::mat(arg_vertices), value_indices, lcv::matOrEmpty(arg_normals), lcv::matOrEmpty(arg_colors), lcv::matOrEmpty(arg_texCoords));
   });
 }

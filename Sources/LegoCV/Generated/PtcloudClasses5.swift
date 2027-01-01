@@ -376,49 +376,4 @@ internal import CLegoCV
       }
     }
   }
-
-  ///  K Nearest Neighbor Search in Octree.
-  ///
-  /// Find the K nearest neighbors to the query point.
-  ///
-  /// C++: `cv::Octree::KNNSearch`
-  ///
-  /// - Parameters:
-  ///   - query: Query point.
-  ///   - K: amount of nearest neighbors to find
-  /// - Returns: `points`: Point output. Contains K points in 3-float format, arranged in order of distance from near to far, can be replaced by noArray() if not needed. `colors`: Color output. Contains colors corresponding to points in pointSet, can be replaced by noArray() if not needed. `squareDists`: Dist output. Contains K squared distance in floats, arranged in order of distance from near to far, can be replaced by noArray() if not needed.
-  public func KNNSearchWithColors(
-    _ query: Point3f,
-    K: Int
-  ) throws(CVError) -> (points: Mat, colors: Mat, squareDists: Mat) {
-    var _out_points = Mat()
-    var _out_colors = Mat()
-    var _out_squareDists = Mat()
-    try self.KNNSearchWithColors(query, K: K, into: &_out_points, colors: &_out_colors, squareDists: &_out_squareDists)
-    return (points: _out_points, colors: _out_colors, squareDists: _out_squareDists)
-  }
-
-  ///  K Nearest Neighbor Search in Octree.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::Octree::KNNSearch`
-  public func KNNSearchWithColors(
-    _ query: Point3f,
-    K: Int,
-    into points: inout Mat,
-    colors: inout Mat,
-    squareDists: inout Mat
-  ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _instance = unsafe self.lower(&_arena)
-    let _arg_query = try query.c
-    let _arg_K = try K.c
-    try points.withOutputHandle { _arg_points throws(CVError) in
-      try colors.withOutputHandle { _arg_colors throws(CVError) in
-        try squareDists.withOutputHandle { _arg_squareDists throws(CVError) in
-          try unsafe check(lcv_ptcloud_Octree_KNNSearch_2(_instance, _arg_query, _arg_K, _arg_points, _arg_colors, _arg_squareDists))
-        }
-      }
-    }
-  }
 }

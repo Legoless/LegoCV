@@ -15,6 +15,7 @@ void geometry2D(Fixtures &f);
 void geometryEstimation(Fixtures &f);
 void geometryEpipolar(Fixtures &f);
 void calibration(Fixtures &f);
+void pointCloud(Fixtures &f);
 void geometryPose(Fixtures &f);
 void modules(Fixtures &f);
 

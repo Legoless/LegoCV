@@ -83,14 +83,6 @@ lcv_status lcv_ptcloud_Octree_KNNSearch(lcv_ptcloud_Octree *instance, lcv_core_P
   });
 }
 
-lcv_status lcv_ptcloud_Octree_KNNSearch_2(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_query, int32_t arg_K, lcv_mat *arg_points, lcv_mat *arg_colors, lcv_mat *arg_squareDists) noexcept {
-  return lcv::guard([&] {
-    auto value_query = lcv::in<cv::Point3f>(arg_query);
-    CV_Assert(arg_K > 0);
-    lcv::ref<cv::Octree>(instance).KNNSearch(value_query, arg_K, arg_points->m, arg_colors->m, arg_squareDists->m);
-  });
-}
-
 lcv_status lcv_ptcloud_TriangleRasterizeSettings_new(lcv_ptcloud_TriangleRasterizeSettings **result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::makePtr<cv::TriangleRasterizeSettings>();

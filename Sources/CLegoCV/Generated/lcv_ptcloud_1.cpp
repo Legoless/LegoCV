@@ -361,15 +361,21 @@ lcv_status lcv_ptcloud_OdometrySettings_getCameraMatrix(lcv_ptcloud_OdometrySett
   });
 }
 
-lcv_status lcv_ptcloud_OdometrySettings_setIterCounts(lcv_ptcloud_OdometrySettings *instance, const lcv_mat *arg_val) noexcept {
+lcv_status lcv_ptcloud_OdometrySettings_setIterCounts(lcv_ptcloud_OdometrySettings *instance, lcv_array arg_val) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::OdometrySettings>(instance).setIterCounts(lcv::mat(arg_val));
+    auto value_val = lcv::in<std::vector<int>>(arg_val);
+    lcv::ref<cv::OdometrySettings>(instance).setIterCounts(value_val);
   });
 }
 
-lcv_status lcv_ptcloud_OdometrySettings_getIterCounts(lcv_ptcloud_OdometrySettings *instance, lcv_mat *arg_val) noexcept {
+lcv_status lcv_ptcloud_OdometrySettings_getIterCounts(lcv_ptcloud_OdometrySettings *instance, lcv_array *arg_val) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::OdometrySettings>(instance).getIterCounts(arg_val->m);
+    std::vector<int> value_val{};
+    lcv::ref<cv::OdometrySettings>(instance).getIterCounts(value_val);
+    lcv::Results results;
+    auto out_arg_val = lcv::out<std::vector<int>>(results, value_val);
+    results.commit();
+    *arg_val = out_arg_val;
   });
 }
 
@@ -557,15 +563,21 @@ lcv_status lcv_ptcloud_OdometrySettings_getMinGradientMagnitude(lcv_ptcloud_Odom
   });
 }
 
-lcv_status lcv_ptcloud_OdometrySettings_setMinGradientMagnitudes(lcv_ptcloud_OdometrySettings *instance, const lcv_mat *arg_val) noexcept {
+lcv_status lcv_ptcloud_OdometrySettings_setMinGradientMagnitudes(lcv_ptcloud_OdometrySettings *instance, lcv_array arg_val) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::OdometrySettings>(instance).setMinGradientMagnitudes(lcv::mat(arg_val));
+    auto value_val = lcv::in<std::vector<float>>(arg_val);
+    lcv::ref<cv::OdometrySettings>(instance).setMinGradientMagnitudes(value_val);
   });
 }
 
-lcv_status lcv_ptcloud_OdometrySettings_getMinGradientMagnitudes(lcv_ptcloud_OdometrySettings *instance, lcv_mat *arg_val) noexcept {
+lcv_status lcv_ptcloud_OdometrySettings_getMinGradientMagnitudes(lcv_ptcloud_OdometrySettings *instance, lcv_array *arg_val) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::OdometrySettings>(instance).getMinGradientMagnitudes(arg_val->m);
+    std::vector<float> value_val{};
+    lcv::ref<cv::OdometrySettings>(instance).getMinGradientMagnitudes(value_val);
+    lcv::Results results;
+    auto out_arg_val = lcv::out<std::vector<float>>(results, value_val);
+    results.commit();
+    *arg_val = out_arg_val;
   });
 }
 

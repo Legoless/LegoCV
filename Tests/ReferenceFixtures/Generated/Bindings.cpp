@@ -179,6 +179,7 @@ void bindings(Fixtures &f) {
   generated::geometryEstimation(f);
   generated::geometryEpipolar(f);
   generated::calibration(f);
+  generated::pointCloud(f);
   generated::geometryPose(f);
   generated::modules(f);
 }
