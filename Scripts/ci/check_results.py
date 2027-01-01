@@ -5,6 +5,7 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -20,7 +21,9 @@ def compare(expected, actual):
     return len(actual)
 
 
-def swift_results(inventory, reports):
+def swift_results(inventory, reports, log=""):
+    # Discovery uses slashes within suites, while xUnit uses dots in class names.
+    expected = [name.replace("/", ".") for name in inventory.splitlines()]
     actual = []
     for report in reports:
         for node in report.iter():
@@ -33,11 +36,21 @@ def swift_results(inventory, reports):
             if node.tag in ("skipped", "disabled", "failure", "error"):
                 raise ValueError(f"Test reported {node.tag}")
             if node.tag == "testcase":
-                name = node.attrib["classname"] + "/" + node.attrib["name"]
+                name = node.attrib["classname"] + "." + node.attrib["name"]
                 if node.get("status", "run") not in ("run", "passed"):
                     raise ValueError(f"{name}: {node.get('status')}")
                 actual.append(name)
-    return compare(inventory.splitlines(), actual)
+    # In serial mode SwiftPM writes Swift Testing to xUnit and XCTest to the
+    # console. Its parallel XCTest XML can report an XCTSkip as a pass.
+    for case, status in re.findall(r"^Test Case '([^']+)' (passed|skipped|failed)\b", log, re.M):
+        if status != "passed":
+            raise ValueError(f"{case}: {status}")
+        if case.startswith("-["):  # Apple XCTest includes the module.
+            actual.append(case[2:-1].replace(" ", "."))
+        else:  # swift-corelibs-xctest prints only Class.method.
+            matches = [name for name in expected if name.endswith("." + case)]
+            actual.append(matches[0] if len(matches) == 1 else case)
+    return compare(expected, actual)
 
 
 def xcode_results(inventory, results):
@@ -69,15 +82,16 @@ def xcode_results(inventory, results):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("format", choices=("swift", "xcode"))
-    parser.add_argument("inventory", type=Path)
-    parser.add_argument("reports", type=Path, nargs="+")
+    parser.add_argument("directory", type=Path)
     args = parser.parse_args()
-    inventory = args.inventory.read_text()
+    directory = args.directory
     if args.format == "swift":
-        count = swift_results(inventory, (ET.parse(p) for p in args.reports))
+        count = swift_results((directory / "tests.txt").read_text(),
+                              (ET.parse(p) for p in directory.glob("*.xml")),
+                              (directory / "run.log").read_text())
     else:
-        report, = args.reports
-        count = xcode_results(json.loads(inventory), json.loads(report.read_text()))
+        count = xcode_results(json.loads((directory / "tests.json").read_text()),
+                              json.loads((directory / "report.json").read_text()))
     print(f"Ran all {count} discovered tests, zero skips.")
 
 

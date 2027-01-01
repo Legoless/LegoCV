@@ -44,4 +44,4 @@ build+=(-destination "$destination")
     -test-enumeration-format json -test-enumeration-output-path "$results/tests.json"
 "${build[@]}" test-without-building -resultBundlePath "$results/report.xcresult"
 xcrun xcresulttool get test-results tests --path "$results/report.xcresult" > "$results/report.json"
-python3 Scripts/ci/check_results.py xcode "$results/tests.json" "$results/report.json"
+python3 Scripts/ci/check_results.py xcode "$results"

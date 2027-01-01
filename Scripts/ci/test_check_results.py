@@ -7,6 +7,26 @@ from check_results import swift_results, xcode_results
 
 
 class ResultTests(unittest.TestCase):
+    def test_free_and_nested_functions(self):
+        names = "Target.free()\nTarget.Outer/Inner/nested()\n"
+        report = ET.fromstring("""
+            <testsuite tests="2">
+              <testcase classname="Target" name="free()"/>
+              <testcase classname="Target.Outer.Inner" name="nested()"/>
+            </testsuite>""")
+        self.assertEqual(swift_results(names, [report]), 2)
+
+    def test_xctest_console(self):
+        for case in ("-[Target.Suite testOne]", "Suite.testOne"):
+            for status in ("passed", "skipped"):
+                with self.subTest(case=case, status=status):
+                    log = f"Test Case '{case}' {status} (0.001 seconds).\n"
+                    if status == "passed":
+                        self.assertEqual(swift_results("Target.Suite/testOne", [], log), 1)
+                    else:
+                        with self.assertRaisesRegex(ValueError, "skipped"):
+                            swift_results("Target.Suite/testOne", [], log)
+
     def test_swift(self):
         inventory = "Target.Suite/one()\nTarget.Suite/two()\n"
         one = '<testcase classname="Target.Suite" name="one()"/>'

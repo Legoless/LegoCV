@@ -25,6 +25,6 @@ for mode in "$@"; do
     # List builds the tests. Run exactly that binary, including all memory tests under ASan.
     results=$(mktemp -d "$PWD/local/ci/$mode.XXXXXXXX")
     swift test "${args[@]}" list > "$results/tests.txt"
-    swift test "${args[@]}" --skip-build --xunit-output "$results/results.xml"
-    python3 Scripts/ci/check_results.py swift "$results/tests.txt" "$results/"*.xml
+    swift test "${args[@]}" --skip-build --xunit-output "$results/results.xml" 2>&1 | tee "$results/run.log"
+    python3 Scripts/ci/check_results.py swift "$results"
 done
