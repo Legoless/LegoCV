@@ -14,6 +14,7 @@ mkdir -p local/ci
 results=$(mktemp -d "$PWD/local/ci/$platform.XXXXXXXX")
 xcodebuild -version
 # Pick by runtime and device family. Simulator names and available runtimes change with the image.
+xcrun simctl list runtimes
 xcrun simctl list devices available --json > "$results/devices.json"
 destination=$(python3 - "$results/devices.json" "$platform" "$device" <<'PY'
 import json
@@ -22,9 +23,8 @@ import sys
 path, platform, family = sys.argv[1:]
 with open(path) as file:
     devices = json.load(file)["devices"]
-prefix = "com.apple.CoreSimulator.SimRuntime." + platform + "-"
-choices = [(tuple(map(int, runtime[len(prefix):].split("-"))), device["name"], device["udid"])
-           for runtime, models in devices.items() if runtime.startswith(prefix)
+choices = [(tuple(map(int, runtime.split("-")[1:])), device["name"], device["udid"])
+           for runtime, models in devices.items()
            for device in models if device["name"].startswith(family)]
 if not choices:
     sys.exit(f"No available {family} simulator for {platform}")

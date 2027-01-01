@@ -1,0 +1,112 @@
+name: LegoCV
+
+on:
+  pull_request:
+    branches: [feature/opencv-5, master]
+  push:
+    branches: [feature/opencv-5, master, feature/22-ci]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: legocv-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: CI checks
+    runs-on: ubuntu-24.04
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -B Scripts/ci/test_check_results.py
+      - name: Check generated bindings
+        if: hashFiles('Scripts/generate/**', 'Sources/LegoCV/Generated/**') != ''
+        run: Scripts/generate/generate.py --check
+
+  # Populate each cache once, before the test matrix. A warm build needs only a lookup.
+  opencv-apple:
+    name: OpenCV for Apple
+    runs-on: xcode-27
+    timeout-minutes: 350
+    env: &xcode
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - *checkout
+      - &key
+        name: Identify OpenCV inputs
+        id: key
+        run: |
+          key=$(Scripts/ci/opencv-key.sh)
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache
+        with:
+          path: Artifacts/COpenCV.xcframework
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: JOBS=4 Scripts/build-opencv-apple.sh
+
+  opencv-linux:
+    name: OpenCV for Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - *checkout
+      - *key
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache
+        with:
+          path: Artifacts/COpenCV.artifactbundle
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: JOBS=4 Scripts/build-opencv-linux.sh
+
+  apple:
+    name: ${{ matrix.platform }}
+    needs: opencv-apple
+    runs-on: xcode-27
+    env: *xcode
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macOS, iOS, visionOS]
+    steps:
+      - *checkout
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: Artifacts/COpenCV.xcframework
+          key: ${{ needs.opencv-apple.outputs.key }}
+          fail-on-cache-miss: true
+      - run: Scripts/ci/test-apple.sh "$PLATFORM"
+        env:
+          PLATFORM: ${{ matrix.platform }}
+
+  linux:
+    name: Linux ${{ matrix.arch }}
+    needs: opencv-linux
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    steps:
+      - *checkout
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: Artifacts/COpenCV.artifactbundle
+          key: ${{ needs.opencv-linux.outputs.key }}
+          fail-on-cache-miss: true
+      - run: Scripts/ci/test-linux.sh
