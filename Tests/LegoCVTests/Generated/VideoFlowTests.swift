@@ -216,7 +216,7 @@ import Testing
     let seed = try fixture("video/seed")
     var warp = seed
     var scores = try [CV.computeECC(a, inputImage: b, inputMask: nil)]
-    // The CPU's Float matrix products affect the iterative alignment by about one ulp.
+    // Rounding in the iterative Float updates moves these translations by less than 1e-6 pixels.
     let rounding = Tolerance(maximum: 1e-6, share: 1)
     scores.append(try CV.findTransformECC(a, inputImage: b, warpMatrix: &warp, motionType: .translation,
                                           criteria: stop, gaussFiltSize: 3))
@@ -228,7 +228,10 @@ import Testing
     warp = seed
     scores.append(try CV.findTransformECCWithMask(a, inputImage: b, inputMask: second,
                                                   warpMatrix: &warp, motionType: .euclidean, criteria: stop))
-    try expect(warp, matches: "video/inputOnly", rounding)
+    // With only the input mask, native Float updates differ by nine ulps near
+    // one pixel on Linux arm64. Allow ten. Swapping the mask arguments changes
+    // the translation by 3.96e-4 pixels.
+    try expect(warp, matches: "video/inputOnly", Tolerance(maximum: 10 * Double(Float.ulpOfOne), share: 1))
     var params = try ECCParameters()
     params.motionType = .translation
     params.nLevels = 2
