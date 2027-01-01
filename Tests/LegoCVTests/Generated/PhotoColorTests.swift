@@ -57,6 +57,8 @@ import Testing
     try expect(weighted.getWeights(), matches: "photo/normalizedWeights", floating)
     let input = try fixture("Generated/patch")
     try expect(weighted.correctImage(input), matches: "photo/corrected")
+    // The C++ reference verifies that OpenCV 5.1.0 overwrites its linear result.
+    try expect(weighted.correctImage(input, isLinear: true), matches: "photo/corrected")
 
     let file = try FileStorage(filename: "model.yml", flags: [.write, .memory])
     try weighted.write(file)

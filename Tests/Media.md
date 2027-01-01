@@ -29,6 +29,11 @@ masks in place. The Swift calls give it a copy, so repeated edits see the same m
 OpenCV 5.1.0 uses shared color-space caches even for separate correction models.
 Calls to `CV.ccm.ColorCorrectionModel` run under a single lock to protect those
 caches. The concurrency test fits eight independent models and compares each fit.
+Use three-channel `Double` samples and reference colors, a one-channel `UInt8`
+patch mask and one `Double` weight per sample. In OpenCV 5.1.0,
+`correctImage(_:isLinear:)` overwrites the intermediate linear result with the
+final corrected image even when `isLinear` is true. The C++ reference and Swift
+test exercise both settings on the same model.
 
 ## Video backends
 
@@ -77,9 +82,10 @@ one call to `composePanorama()`. Pass images again or estimate another transform
 before composing a second time.
 
 `CV.detail.SphericalProjector(scale:K:R:)` sets the scale and camera matrices together.
-Use the typed initializer of `PyRotationWarper` to choose a projection and a scale.
-OpenCV 5.1.0 implements its `getScale()` as a constant 1 and ignores `setScale`.
-The tests compare that behavior with the C++ wrapper.
+Choose a projection and a scale with `PyRotationWarper(type: "plane", scale: 9.5)`.
+The empty constructor throws because OpenCV leaves the implementation pointer null.
+OpenCV 5.1.0 implements `getScale()` as a constant 1 and ignores `setScale`. The tests
+compare that behavior with the C++ wrapper.
 
 `Tracker.initialize(_:boundingBox:)` is OpenCV's `Tracker::init`. Initialize before
 updating and call `getTrackingScore()` after the first update. MIL uses a single

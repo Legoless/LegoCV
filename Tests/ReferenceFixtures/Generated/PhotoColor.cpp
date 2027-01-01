@@ -63,6 +63,10 @@ void photoColor(Fixtures &f) {
   const Mat input = f.scene(Rect(5, 3, 8, 8)).clone();
   weighted.correctImage(input, corrected);
   f.write("photo/corrected", corrected);
+  // OpenCV 5.1.0 writes the final image even after writing the linear result.
+  Mat requestedLinear;
+  weighted.correctImage(input, requestedLinear, true);
+  CV_Assert(norm(corrected, requestedLinear, NORM_INF) == 0);
   FileStorage file("model.yml", FileStorage::WRITE | FileStorage::MEMORY);
   weighted.write(file);
   FileStorage stored(file.releaseAndGetString(), FileStorage::READ | FileStorage::MEMORY);
