@@ -78,6 +78,11 @@ def report(api, pin, override_directory):
     if extra:
         lines += ["## Additional gaps in the selected modules", ""]
         lines += [f"- `{i.name}` — {i.reason}" for i in extra] + [""]
+    behavior = sorted({(module, c.source.name, c.api_note["text"])
+                       for module, calls in full.calls.items() for c in calls if c.api_note})
+    if behavior:
+        lines += ["## Binding notes", ""]
+        lines += [f"- {module} — `{name}` — {text}" for module, name, text in behavior] + [""]
     notes = sorted(set(api.notes + full.notes))
     if notes:
         lines += ["## Arguments left at their C++ defaults", ""]

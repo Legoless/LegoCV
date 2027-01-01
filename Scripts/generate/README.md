@@ -157,6 +157,8 @@ pointer from `estimateAffine3D` fixes the scale at one and changes the translati
 - `mat_layouts` uses `contiguous` for matrix inputs that need packed rows. Only a strided
   view needs a copy. `triples` also views a column of three-channel points as a row
   before OpenCV transposes it. Checks can use the packed matrix as `value_name`.
+- `api_notes` adds verified behavior to every Swift overload and the coverage report.
+  Use `parameters` with the C++ argument names where the header describes another layout.
 - `required` removes invalid defaults. `defaults` can replace a C++ default that depends
   on another argument, as with the settings for a hash volume.
 - `default_constructors` exposes reviewed public constructors that lack `CV_WRAP`.

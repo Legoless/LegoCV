@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 
 import generate
-from lcvgen import cpp, headers, inventory, model, naming, source, swift
+from lcvgen import cpp, docs, headers, inventory, model, naming, source, swift
 
 
 class GeneratorTests(unittest.TestCase):
@@ -179,6 +179,36 @@ class GeneratorTests(unittest.TestCase):
         polygon = next(c for c in self.all.calls["geometry"] if c.name == "minEnclosingConvexPolygon")
         self.assertIn("checkVector(2, CV_32F)", cpp.function(polygon))
         self.assertIn("cv::checkRange", cpp.function(polygon))
+
+    def test_corrected_parameters_do_not_modify_the_cached_header(self):
+        comment = "@param flags Original description."
+        corrected = docs.function(comment, [("flags", "flags")], [], None, "cv::first",
+                                  corrections={"flags": "Corrected description."})
+        self.assertIn("Corrected description.", "\n".join(corrected))
+        other = docs.function(comment, [("flags", "flags")], [], None, "cv::second")
+        self.assertIn("Original description.", "\n".join(other))
+
+    def test_native_limitations_reach_swift_and_the_coverage_report(self):
+        report = generate.coverage.report(self.all, self.pin, HERE / "overrides")
+        for module, name, phrase in [
+            ("calib", "cv.calibrateMultiview", "ignores the supplied camera poses"),
+            ("ptcloud", "cv.RgbdNormals.apply", "four-channel normals"),
+            ("ptcloud", "cv.Octree.deletePoint", "leaves its color in the voxel"),
+            ("ptcloud", "cv.Octree.createWithDepth", "out of bounds"),
+            ("ptcloud", "cv.warpFrame", "an empty `warpedImage`"),
+        ]:
+            calls = [c for c in self.all.calls[module] if c.source.name == name]
+            with self.subTest(name):
+                self.assertTrue(calls)
+                self.assertIn(phrase, report)
+                for call in calls:
+                    code = swift.functions(call)
+                    self.assertEqual(code.count(phrase), len(list(call.forms())))
+                    if name == "cv.RgbdNormals.apply":
+                        self.assertNotIn("rows x cols x 3", code)
+                    if name == "cv.calibrateMultiview":
+                        self.assertNotIn("CALIB_USE_EXTRINSIC_GUESS are supported", code)
+                        self.assertNotIn("CALIB_MODEL_PINHOLE or cv::CALIB_MODEL_PINHOLE", code)
 
     def test_scale_pointer_changes_the_affine_fit(self):
         calls = {c.name: c for c in self.all.calls["geometry"] if c.source.name == "cv.estimateAffine3D"}

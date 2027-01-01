@@ -7,6 +7,18 @@
   "mat_layouts": {
     "cv.calibrateMultiview": {"detectionMask": "contiguous"}
   },
+  "api_notes": {
+    "cv.calibrateMultiview": {
+      "text": "OpenCV 5.1.0 checks the lengths of `rs` and `ts` with `.useExtrinsicGuess` but ignores the supplied camera poses. It passes zero flags to the pairwise initializer.",
+      "parameters": {
+        "models": "One UInt8 camera model per camera, using the raw value of `CameraModel.pinhole` or `CameraModel.fisheye`.",
+        "flags": "Use `.useIntrinsicGuess` to supply camera intrinsics and distortion coefficients.",
+        "flagsForIntrinsics": "An Int32 column containing the intrinsic calibration flags for each camera.",
+        "Rs": "One 3-by-1 rotation vector per camera, relative to camera 0.",
+        "Ts": "One 3-by-1 translation vector per camera, relative to camera 0."
+      }
+    }
+  },
   "// checks": "OpenCV indexes per-camera frames before validating every list length. Fisheye stereo checks the three lengths with OR.",
   "checks": {
     "cv.calibrateMultiview": [

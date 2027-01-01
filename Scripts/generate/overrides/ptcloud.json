@@ -22,6 +22,33 @@
   "required": {
     "cv.RgbdNormals.create": ["rows", "cols", "depth", "K"]
   },
+  "api_notes": {
+    "cv.RgbdNormals.apply": {
+      "text": "The cross-product, FALS and SRI methods take four-channel points and return four-channel normals. LINEMOD also accepts a single-channel depth image.",
+      "parameters": {
+        "points": "Four-channel Float or Double points, as returned by `CV.depthTo3d`. LINEMOD also accepts UInt16, Float or Double depth.",
+        "normals": "Four channels per pixel at the configured floating-point depth."
+      }
+    },
+    "cv.Octree.createWithDepth": {
+      "text": "OpenCV 5.1.0 can reject a valid cloud as out of bounds when deriving the cube from its depth. Use `createWithResolution` with the point cloud instead."
+    },
+    "cv.Octree.deletePoint": {
+      "text": "OpenCV 5.1.0 removes the point but leaves its color in the voxel. Nearby points in that voxel can then report the wrong color. Rebuild a colored tree after deletion."
+    },
+    "cv.Octree.insertPoint": {
+      "text": "Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points."
+    },
+    "cv.warpFrame": {
+      "text": "Pass an empty image for a depth-only warp. The result contains an empty `warpedImage` and the projected depth and mask."
+    },
+    "cv.saveMesh": {
+      "text": "Use a regular OBJ or PLY file. Each vertex, normal and color has three Float channels. Texture coordinates have two or three. Each face needs at least three valid zero-based indices."
+    },
+    "cv.savePointCloud": {
+      "text": "Use a regular OBJ or PLY file. Supply one three-channel Float vector per vertex and per optional normal or color. The writer replaces the destination only after checking the complete file."
+    }
+  },
   "// defaults": "The header always builds TSDF settings. Each of the 8192 hash blocks needs the selected type's 16-cubed grid. The dense grid is 128-cubed.",
   "defaults": {
     "cv.Volume.Volume": {"settings": "VolumeSettings(lcv::in<cv::VolumeType>(arg_vtype))"}

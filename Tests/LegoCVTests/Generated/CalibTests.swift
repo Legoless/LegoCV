@@ -180,14 +180,21 @@ import Testing
     try checkMultiview(mask: paddedCameraRows(input("visibility")))
   }
 
-  private func checkMultiview(mask: Mat) throws {
+  @Test func nativeMultiviewIgnoresTheInitialCameraPoses() throws {
+    try checkMultiview(mask: input("visibility"), supplyPoses: true)
+  }
+
+  private func checkMultiview(mask: Mat, supplyPoses: Bool = false) throws {
     let observations = try [views("left"), views("right")]
     let objects = try Array(repeating: input("board"), count: observations[0].count)
     let cameras = try [input("k1"), input("k2")], distortion = try [input("d1"), input("d2")]
     let models = try input("models")
-    var ks = cameras, ds = distortion, rs = [Mat](), ts = [Mat]()
+    let options: CalibrationFlags = supplyPoses ? [.useIntrinsicGuess, .useExtrinsicGuess] : .useIntrinsicGuess
+    let rotations = try Array(repeating: Mat(rows: 3, cols: 1, elements: [0.5, 0.6, 0.7]), count: supplyPoses ? 2 : 0)
+    let shifts = try Array(repeating: Mat(rows: 3, cols: 1, elements: [-7.0, 6, 15]), count: supplyPoses ? 2 : 0)
+    var ks = cameras, ds = distortion, rs = rotations, ts = shifts
     let rms = try CV.calibrateMultiview(objects, imagePoints: observations, imageSize: [size, size], detectionMask: mask,
-                                        models: models, ks: &ks, distortions: &ds, rs: &rs, ts: &ts, flags: .useIntrinsicGuess)
+                                        models: models, ks: &ks, distortions: &ds, rs: &rs, ts: &ts, flags: options)
     try expectNumbers([rms], "calib/multiRMS", tolerance: fit.maximum)
     try expectViews(ks, matches: "calib/multiKs", 0)
     try expectViews(ds, matches: "calib/multiDs", 0)
@@ -197,13 +204,13 @@ import Testing
     try expectViews(observations[1], matches: "calib/right", 0)
     ks = cameras
     ds = distortion
-    rs = []
-    ts = []
+    rs = rotations
+    ts = shifts
     let flags: CalibrationFlags = [.fixK3, .zeroTangentDist]
     let perCamera = try Mat(rows: 2, cols: 1, elements: [Int32](repeating: Int32(flags.rawValue), count: 2))
     let detailed = try CV.calibrateMultiviewExtended(
       objects, imagePoints: observations, imageSize: [size, size], detectionMask: mask, models: models,
-      ks: &ks, distortions: &ds, rs: &rs, ts: &ts, flagsForIntrinsics: perCamera, flags: .useIntrinsicGuess,
+      ks: &ks, distortions: &ds, rs: &rs, ts: &ts, flagsForIntrinsics: perCamera, flags: options,
       criteria: TermCriteria(type: .count, maxCount: 7, epsilon: 0))
     try expectNumbers([detailed.result], "calib/multiExtendedRMS", tolerance: fit.maximum)
     try expectViews(ks, matches: "calib/multiExtendedKs", 0)

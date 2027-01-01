@@ -397,6 +397,17 @@ Each enum counts once in the table above regardless of how many constants it has
 | stitching | `cv.detail.resultRoi(vector_Point corners, vector_UMat images)` | the type UMat |
 | videoio | `cv.VideoCapture.waitAny(vector_VideoCapture streams, vector_int readyIndex, int64 timeoutNs)` | a list of cv::VideoCapture objects held by value |
 
+## Binding notes
+
+- calib — `cv.calibrateMultiview` — OpenCV 5.1.0 checks the lengths of `rs` and `ts` with `.useExtrinsicGuess` but ignores the supplied camera poses. It passes zero flags to the pairwise initializer.
+- ptcloud — `cv.Octree.createWithDepth` — OpenCV 5.1.0 can reject a valid cloud as out of bounds when deriving the cube from its depth. Use `createWithResolution` with the point cloud instead.
+- ptcloud — `cv.Octree.deletePoint` — OpenCV 5.1.0 removes the point but leaves its color in the voxel. Nearby points in that voxel can then report the wrong color. Rebuild a colored tree after deletion.
+- ptcloud — `cv.Octree.insertPoint` — Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.
+- ptcloud — `cv.RgbdNormals.apply` — The cross-product, FALS and SRI methods take four-channel points and return four-channel normals. LINEMOD also accepts a single-channel depth image.
+- ptcloud — `cv.saveMesh` — Use a regular OBJ or PLY file. Each vertex, normal and color has three Float channels. Texture coordinates have two or three. Each face needs at least three valid zero-based indices.
+- ptcloud — `cv.savePointCloud` — Use a regular OBJ or PLY file. Supply one three-channel Float vector per vertex and per optional normal or color. The writer replaces the destination only after checking the complete file.
+- ptcloud — `cv.warpFrame` — Pass an empty image for a depth-only warp. The result contains an empty `warpedImage` and the projected depth and mask.
+
 ## Arguments left at their C++ defaults
 
 - core — `cv.randShuffle` uses the default `0` for `rng` (RNG*)

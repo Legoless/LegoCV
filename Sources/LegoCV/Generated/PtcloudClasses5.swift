@@ -61,6 +61,7 @@ internal import CLegoCV
 
   /// Create an Octree from the PointCloud data with the specific maxDepth
   ///
+  /// OpenCV 5.1.0 can reject a valid cloud as out of bounds when deriving the cube from its depth. Use `createWithResolution` with the point cloud instead.
   /// C++: `cv::Octree::createWithDepth`
   ///
   /// - Parameters:
@@ -108,6 +109,7 @@ internal import CLegoCV
 
   /// Insert a point data with color to a OctreeNode.
   ///
+  /// Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.
   /// C++: `cv::Octree::insertPoint`
   ///
   /// - Parameters:
@@ -170,6 +172,7 @@ internal import CLegoCV
   /// does not contain other points after deletion, this node will be deleted. In the same way,
   /// its parent node may also be deleted if its last child is deleted.
   ///
+  /// OpenCV 5.1.0 removes the point but leaves its color in the voxel. Nearby points in that voxel can then report the wrong color. Rebuild a colored tree after deletion.
   /// C++: `cv::Octree::deletePoint`
   ///
   /// - Parameters:

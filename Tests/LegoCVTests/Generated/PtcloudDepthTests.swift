@@ -83,6 +83,10 @@ func expectDepth(
     let normals = try computer.apply(input("dense"))
     // Cross products and vector normalization use Float. Border pixels have no forward neighbor.
     try expectDepth(normals, "surfaceNormals", tolerance: 2e-6)
+    #expect(normals.channels == 4)
+    #expect(throws: OpenCVError.self) {
+      try computer.apply(Mat(rows: 8, cols: 10, depth: .float32, channels: 3))
+    }
     var reused = try Mat(rows: 8, cols: 10, channels: 4, elements: [Float](repeating: 77, count: 320))
     try computer.apply(input("dense"), into: &reused)
     try expectDepth(reused, "surfaceNormals", tolerance: 2e-6)

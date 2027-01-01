@@ -200,6 +200,7 @@ extension CV {
   /// and then projecting it back onto the image plane.
   /// This function can be used to visualize the results of the Odometry algorithm.
   ///
+  /// Pass an empty image for a depth-only warp. The result contains an empty `warpedImage` and the projected depth and mask.
   /// C++: `cv::warpFrame`
   ///
   /// - Parameters:
@@ -226,7 +227,7 @@ extension CV {
   /// Warps depth or RGB-D image by reprojecting it in 3d, applying Rt transformation
   /// and then projecting it back onto the image plane.
   /// This function can be used to visualize the results of the Odometry algorithm.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Pass an empty image for a depth-only warp. The result contains an empty `warpedImage` and the projected depth and mask.
   /// C++: `cv::warpFrame`
   public static func warpFrame(
     _ depth: Mat,
@@ -384,6 +385,7 @@ extension CV {
   /// The function saves point cloud to the specified file.
   /// File format is chosen based on the filename extension.
   ///
+  /// Use a regular OBJ or PLY file. Supply one three-channel Float vector per vertex and per optional normal or color. The writer replaces the destination only after checking the complete file.
   /// C++: `cv::savePointCloud`
   ///
   /// - Parameters:

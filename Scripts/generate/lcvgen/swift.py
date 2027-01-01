@@ -435,14 +435,19 @@ def functions(call):
                 if call.initial_guess:
                     initial = ", ".join(f"`{p.swift}`" for p in inputs if p.mode == "IO")
                     comment.append(f"Uses {initial} as the initial estimate and replaces them with the solution.")
+                if call.api_note:
+                    comment.append(call.api_note["text"])
+                elif into and not call.empty_on_failure:
+                    comment += ["Reuses the destination's pixels when they are exclusive and the shape and type fit."]
                 if into:
-                    if not call.empty_on_failure:
-                        comment += ["Reuses the destination's pixels when they are exclusive and the shape and type fit."]
                     comment += _unwritten(call)
                 comment.append(f"C++: `{cpp}`")
             else:
-                comment = docs.function(call.source.doc, provided, outputs, label_, cpp,
-                                        _unwritten(call, returned=True))
+                notes = _unwritten(call, returned=True)
+                if call.api_note:
+                    notes.append(call.api_note["text"])
+                comment = docs.function(call.source.doc, provided, outputs, label_, cpp, notes,
+                                        (call.api_note or {}).get("parameters"))
             if call.requires_filesystem:
                 comment += ["", "- Throws: `OpenCVError` with `stsNotImplemented` when OpenCV has no filesystem support."]
             lines = [docs.comment(comment, 0).rstrip()]

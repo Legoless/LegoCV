@@ -186,9 +186,11 @@ def brief(doc):
     return lines
 
 
-def function(doc, inputs, outputs, result_label, source_name, notes=()):
+def function(doc, inputs, outputs, result_label, source_name, notes=(), corrections=None):
     """The comment of a method. `inputs` and `outputs` are (argument name in C++, name in Swift)."""
     main, parameters, returns = _sections(doc or "")
+    if corrections:
+        parameters = {**parameters, **corrections}
     lines = _body(main)
     lines += ([""] if lines else []) + [*notes, f"C++: `{source_name}`"]
     described = [(swift, _flat(parameters[name])) for name, swift in inputs if name in parameters]

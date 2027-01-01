@@ -48,6 +48,7 @@ extension CV {
   ///
   /// See also: findChessboardCorners, findCirclesGrid, calibrateCamera, fisheye::calibrate, registerCameras
   ///
+  /// OpenCV 5.1.0 checks the lengths of `rs` and `ts` with `.useExtrinsicGuess` but ignores the supplied camera poses. It passes zero flags to the pairwise initializer.
   /// C++: `cv::calibrateMultiview`
   ///
   /// - Parameters:
@@ -55,13 +56,13 @@ extension CV {
   ///   - imagePoints: Detected pattern points on camera images. Expected shape: NUM_CAMERAS x NUM_FRAMES x NUM_POINTS x 2. This function supports partial observation of the calibration pattern. To enable this, set the unobserved image points to be invalid points (eg. (-1., -1.)).
   ///   - imageSize: Images resolution array for each camera.
   ///   - detectionMask: Pattern detection mask. Each value defines if i-camera observes the calibration pattern in j-th frame. Expected size: NUM_CAMERAS x NUM_FRAMES. Expected type: CV_8U.
-  ///   - models: indicates camera models for each camera: cv::CALIB_MODEL_PINHOLE or cv::CALIB_MODEL_PINHOLE. Current implementation does not support mix of different camera models. Expected type: CV_8U.
+  ///   - models: One UInt8 camera model per camera, using the raw value of `CameraModel.pinhole` or `CameraModel.fisheye`.
   ///   - ks: Estimated floating-point camera intrinsic matrix. Output size: NUM_CAMERAS x 3 x 3.
   ///   - distortions: Distortion coefficients. Output size: NUM_CAMERAS x NUM_PARAMS.
-  ///   - rs: Rotation vectors relative to camera 0, where Rs[0] = 0. Output size: NUM_CAMERAS x 3 x 3.
-  ///   - ts: Estimated translation vectors relative to camera 0, where Ts[0] = 0. Output size: NUM_CAMERAS x 3 x 1.
-  ///   - flagsForIntrinsics: Flags used for each camera intrinsics calibration. Use per-camera call and the `useIntrinsicsGuess` flag to get custom intrinsics calibration for each camera.
-  ///   - flags: Common multiview calibration flags. cv::CALIB_USE_INTRINSIC_GUESS and cv::CALIB_USE_EXTRINSIC_GUESS are supported. See `CALIB_USE_INTRINSIC_GUESS` and other `CALIB_` constants. Expected shape: NUM_CAMERAS x 1. Supported data type: CV_32S.
+  ///   - rs: One 3-by-1 rotation vector per camera, relative to camera 0.
+  ///   - ts: One 3-by-1 translation vector per camera, relative to camera 0.
+  ///   - flagsForIntrinsics: An Int32 column containing the intrinsic calibration flags for each camera.
+  ///   - flags: Use `.useIntrinsicGuess` to supply camera intrinsics and distortion coefficients.
   ///   - criteria: Termination criteria for the iterative optimization algorithm.
   /// - Returns: `result`: Overall RMS re-projection error over detectionMask. `initializationPairs`: Pairs with camera indices that were used for initial pairwise stereo calibration. `rvecs0`: Estimated rotation vectors for camera 0. Output size: NUM_FRAMES x 3 x 1 (may contain null Mat, if the frame is not valid). See `Rodrigues`. `tvecs0`: Translation vectors for camera 0. Output size: NUM_FRAMES x 3 x 1. (may contain null Mat, if the frame is not valid). `perFrameErrors`: RMSE value for each visible frame, (-1 for non-visible). Output size: NUM_CAMERAS x NUM_FRAMES.
   public static func calibrateMultiviewExtended(
@@ -85,7 +86,7 @@ extension CV {
   }
 
   /// Estimates intrinsics and extrinsics (camera pose) for multi-camera system a.k.a multiview calibration.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// OpenCV 5.1.0 checks the lengths of `rs` and `ts` with `.useExtrinsicGuess` but ignores the supplied camera poses. It passes zero flags to the pairwise initializer.
   /// C++: `cv::calibrateMultiview`
   public static func calibrateMultiviewExtended(
     _ objPoints: [Mat],
@@ -139,7 +140,15 @@ extension CV {
 }
 
 extension CV {
+  /// OpenCV 5.1.0 checks the lengths of `rs` and `ts` with `.useExtrinsicGuess` but ignores the supplied camera poses. It passes zero flags to the pairwise initializer.
   /// C++: `cv::calibrateMultiview`
+  ///
+  /// - Parameters:
+  ///   - models: One UInt8 camera model per camera, using the raw value of `CameraModel.pinhole` or `CameraModel.fisheye`.
+  ///   - rs: One 3-by-1 rotation vector per camera, relative to camera 0.
+  ///   - ts: One 3-by-1 translation vector per camera, relative to camera 0.
+  ///   - flagsForIntrinsics: An Int32 column containing the intrinsic calibration flags for each camera.
+  ///   - flags: Use `.useIntrinsicGuess` to supply camera intrinsics and distortion coefficients.
   public static func calibrateMultiview(
     _ objPoints: [Mat],
     imagePoints: [[Mat]],

@@ -22,6 +22,7 @@ extension CV {
   /// The function saves mesh to the specified file.
   /// File format is chosen based on the filename extension.
   ///
+  /// Use a regular OBJ or PLY file. Each vertex, normal and color has three Float channels. Texture coordinates have two or three. Each face needs at least three valid zero-based indices.
   /// C++: `cv::saveMesh`
   ///
   /// - Parameters:

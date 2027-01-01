@@ -64,6 +64,7 @@ class Call:
     accessor: str = ""       # get or set for a CV_PROP field of a reference type
     item: object = None
     checks: tuple = ()       # preconditions not checked by the C++ implementation
+    api_note: dict = None    # verified behavior or corrected parameter descriptions
 
     @property
     def static(self):
@@ -127,7 +128,7 @@ class Overrides:
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
                "inputs", "updates", "zeroed", "checks", "field_defaults", "combined",
-               "initial_guesses", "required", "defaults", "mat_layouts")
+               "initial_guesses", "required", "defaults", "mat_layouts", "api_notes")
     _LISTS = ("memberwise", "keeps_alive", "internal", "default_constructors", "requires_filesystem")
 
     def __init__(self, folder):
@@ -770,6 +771,11 @@ class Model:
             plans.add(tuple(sorted(variant.items())))
             params = [self._param(function, a, scope, docs, variant) for a in function.arguments]
             call = Call(function, owner, name, "", params, variant=len(result))
+            call.api_note = self.overrides.get("api_notes", function.name)
+            if call.api_note:
+                extra = set(call.api_note.get("parameters", {})) - known
+                if extra:
+                    raise SystemExit(f"error: unknown parameters in api_notes for {function.name}: {sorted(extra)}")
             call.requires_filesystem = self.overrides.listed("requires_filesystem", function.name)
             call.internal = self.overrides.listed("internal", function.name)
             call.checks = self.overrides.get("checks", _signature(function)) or self.overrides.get("checks", function.name, ())

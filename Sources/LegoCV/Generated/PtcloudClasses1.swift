@@ -73,11 +73,12 @@ internal import CLegoCV
 
   /// Given a set of 3d points in a depth image, compute the normals at each point.
   ///
+  /// The cross-product, FALS and SRI methods take four-channel points and return four-channel normals. LINEMOD also accepts a single-channel depth image.
   /// C++: `cv::RgbdNormals::apply`
   ///
   /// - Parameters:
-  ///   - points: a rows x cols x 3 matrix of CV_32F/CV64F or a rows x cols x 1 CV_U16S
-  /// - Returns: a rows x cols x 3 matrix
+  ///   - points: Four-channel Float or Double points, as returned by `CV.depthTo3d`. LINEMOD also accepts UInt16, Float or Double depth.
+  /// - Returns: Four channels per pixel at the configured floating-point depth.
   public func apply(_ points: Mat) throws(OpenCVError) -> Mat {
     var _out_normals = Mat()
     try self.apply(points, into: &_out_normals)
@@ -85,7 +86,7 @@ internal import CLegoCV
   }
 
   /// Given a set of 3d points in a depth image, compute the normals at each point.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// The cross-product, FALS and SRI methods take four-channel points and return four-channel normals. LINEMOD also accepts a single-channel depth image.
   /// C++: `cv::RgbdNormals::apply`
   public func apply(_ points: Mat, into normals: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
