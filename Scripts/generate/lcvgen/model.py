@@ -31,10 +31,11 @@ class Param:
     ownership: str = ""       # borrow, retain, clone or inout for an object's matrix input
     fixed: str = None         # C++ expression for an argument that Swift does not have
     unwritten: str = ""       # an output that OpenCV can fill only in part: "updates" or "zeroed"
+    swift_name: str = ""      # spelling for unnamed parameters and irregular names in Swift only
 
     @property
     def swift(self):
-        return naming.parameter(self.name)
+        return self.swift_name or naming.parameter(self.name)
 
     @property
     def swift_type(self):
@@ -123,7 +124,8 @@ class Overrides:
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
-               "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "defaults", "initial_guesses")
+               "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "defaults", "initial_guesses",
+               "parameter_names")
     _LISTS = ("memberwise", "keeps_alive", "internal")
 
     def __init__(self, folder):
@@ -175,7 +177,7 @@ class Overrides:
             for key in getattr(self, table):
                 if (table, key) not in self.used and not key.startswith("//"):
                     unused.append(f"{table}: {key}")
-        for table in ("arguments", "modes", "omit", "inputs", "updates", "zeroed", "variants", "defaults"):
+        for table in ("arguments", "modes", "omit", "inputs", "updates", "zeroed", "variants", "defaults", "parameter_names"):
             for key, given in getattr(self, table).items():
                 names = {n for item in (given if table == "variants" else [given]) for n in item}
                 unused += [f"{table}: {key}: {n}" for n in sorted(names - arguments.get(key, names))
@@ -587,6 +589,7 @@ class Model:
             raise SystemExit(f"error: {function.name} takes {name} as a non-const reference. Read the implementation "
                              f"and list it in overrides/{function.module}.json, in modes or, if it is only read, inputs")
         param = Param(name, type_, mode, pointer=pointer)
+        param.swift_name = self.overrides.get("parameter_names", function.name, {}).get(name, "")
         for table in ("updates", "zeroed"):
             if name in self.overrides.get(table, _signature(function), self.overrides.get(table, function.name, [])):
                 if mode != "O" or not type_.is_mat:
@@ -785,7 +788,9 @@ class Model:
             bare = index == 0 and param.default is None and not call.constructor
             param.label = "_" if bare else param.swift
         if len(inputs) > 1 and not call.constructor and inputs[1].default is None:
-            first, second = re.match(r"(\w*?)1$", inputs[0].name), re.match(r"(\w*?)2$", inputs[1].name)
+            # Unnamed parameters called arg1 and arg2 need not be a pair.
+            first = re.match(r"(\w*?)1$", inputs[0].swift_name or inputs[0].name)
+            second = re.match(r"(\w*?)2$", inputs[1].swift_name or inputs[1].name)
             if first and second and first.group(1) == second.group(1) and inputs[0].mode == inputs[1].mode == "I":
                 inputs[1].label = "_"
 

@@ -1,4 +1,5 @@
 {
+  "parameter_names": {"cv.solvePnPRefineVVS": {"VVSlambda": "vvsLambda"}},
   "exclude": {
     "cv.SolvePnPMethod.SOLVEPNP_MAX_COUNT": "counts the solvePnP methods and cannot select a solver"
   },

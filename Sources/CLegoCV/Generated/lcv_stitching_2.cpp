@@ -20,18 +20,6 @@
 #include "lcv_stitching.hpp"
 
 
-lcv_status lcv_stitching_detail_resultRoiIntersection(lcv_array arg_corners, lcv_array arg_sizes, lcv_core_Rect *result) noexcept {
-  return lcv::guard([&] {
-    auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
-    auto value_sizes = lcv::in<std::vector<cv::Size>>(arg_sizes);
-    auto returned = cv::detail::resultRoiIntersection(value_corners, value_sizes);
-    lcv::Results results;
-    auto out_result = lcv::out<cv::Rect>(results, returned);
-    results.commit();
-    *result = out_result;
-  });
-}
-
 lcv_status lcv_stitching_detail_resultTl(lcv_array arg_corners, lcv_core_Point *result) noexcept {
   return lcv::guard([&] {
     auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);

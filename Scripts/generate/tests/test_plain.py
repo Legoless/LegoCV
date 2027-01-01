@@ -96,6 +96,8 @@ class PlainTests(unittest.TestCase):
                    for c in (Call(*groups) for groups in _C.findall(p.read_text()))}
         cls.swift = "\n".join(p.read_text() for p in sorted((ROOT / "Sources/LegoCV/Generated").glob("*.swift")))
         cls.overrides = [json.loads(p.read_text()) for p in sorted((HERE / "overrides").glob("*.json"))]
+        cls.swift_names = {target.replace(".", "::"): names for overrides in cls.overrides
+                           for target, names in overrides.get("parameter_names", {}).items()}
         cls.functions = [SwiftFunction(cls.swift, m.start(), *m.groups())
                          for m in re.finditer(r"check\((lcv_\w+)\((.*?)\)\)\n", cls.swift)]
         interface = (ROOT / "Sources/CLegoCV/include/Generated/lcv_generated.h").read_text()
@@ -161,6 +163,11 @@ class PlainTests(unittest.TestCase):
         return any(name in names for overrides in cls.overrides for function, names in overrides.get(table, {}).items()
                    if function.partition("(")[0] == target)
 
+    @classmethod
+    def swift_key(cls, call, name):
+        """Only explicit parameter renames may change the spelling beyond case and underscores."""
+        return key(cls.swift_names.get(call.target, {}).get(name, name))
+
     def test_arguments_are_passed_in_the_order_of_the_headers(self):
         self.assertGreater(len(self.calls), 1700)
         unknown = {c.name: [" ".join(a) for a in c.arguments] for c in self.unknown}
@@ -171,12 +178,13 @@ class PlainTests(unittest.TestCase):
         self.assertGreater(len(self.functions), 1800)
         for function in self.functions:
             given = [key(a) for a in function.arguments]
-            expected = [key(name) for _, name in self.cpp[function.c_name].prototype]
+            call = self.cpp[function.c_name]
+            expected = [self.swift_key(call, name.removeprefix("arg_")) for _, name in call.prototype]
             plain_names = [key(n) for n, _, _ in function.parameters]
             with self.subTest(function.c_name):
                 self.assertEqual(len(given), len(expected))
                 self.assertEqual([g.removeprefix("arg") if g not in plain_names else g for g in given],
-                                 ["nil" if g == "nil" else e.removeprefix("arg") for g, e in zip(given, expected)])
+                                 ["nil" if g == "nil" else e for g, e in zip(given, expected)])
             names = {n for n, _, _ in function.parameters}
             for local, value in re.findall(r"(?:let|var) _arg_(\w+) = (.*)", function.body) + \
                     [(b, a) for a, b in re.findall(r"try (\w+)\S* \{ _arg_(\w+) throws", function.body)]:
@@ -204,7 +212,7 @@ class PlainTests(unittest.TestCase):
         checked = 0
         for function in self.functions:
             call = self.cpp[function.c_name]
-            declared = {key(p.name): p for p in call.parameters or []}
+            declared = {self.swift_key(call, p.name): p for p in call.parameters or []}
             for name, type_, default in function.parameters:
                 parameter = declared.get(key(name))
                 if not parameter:
@@ -284,10 +292,11 @@ class PlainTests(unittest.TestCase):
                         checked += 1
                         mutable = re.findall(r"\.withMutableHandle\w* \{ _arg_(\w+)|&_arg_(\w+)", bodies)
                         kept = re.findall(r"\.withArgumentHandles?\([^)]*keeping: (\.\w+)\) \{ _arg_(\w+?)(?:_items)?\b", bodies)
+                        swift_name = self.swift_key(call, name)
                         if choice == "inout":
-                            self.assertIn(key(name), {key(n) for pair in mutable for n in pair})
+                            self.assertIn(swift_name, {key(n) for pair in mutable for n in pair})
                         elif types[name] in ("Mat", "vector_Mat"):
-                            self.assertEqual({k for k, n in kept if key(n) == key(name)}, {keeping[choice]})
+                            self.assertEqual({k for k, n in kept if key(n) == swift_name}, {keeping[choice]})
                         elif choice == "clone":
                             simple = types[name].rpartition("_")[2]
                             fields = next(f for c, f in self.headers.fields.items() if c.endswith("::" + simple) and f)

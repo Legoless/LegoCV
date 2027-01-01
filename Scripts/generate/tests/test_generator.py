@@ -426,6 +426,23 @@ class GeneratorTests(unittest.TestCase):
                                     self.assertIn(f"lcv::matOrEmpty(arg_{p.name})", cpp.function(call))
         self.assertEqual(seen, optional | required)
 
+    def test_irregular_labels_and_unnamed_arguments(self):
+        labels = {(c.source.name, p.name): p.swift for calls in self.all.calls.values()
+                  for c in calls for p in c.params if p.fixed is None}
+        for name, argument, expected in (
+                ("cv.ORB.create", "WTA_K", "wtaK"), ("cv.solvePnPRefineVVS", "VVSlambda", "vvsLambda"),
+                ("cv.detail.ExposureCompensator.getMatGains", "arg1", "gains"),
+                ("cv.detail.ExposureCompensator.setMatGains", "arg1", "gains"),
+                ("cv.PyRotationWarper.setScale", "arg1", "scale"),
+                ("cv.calcOpticalFlowFarneback", "winsize", "winsize"),
+                ("cv.dnn.blobFromImage", "scalefactor", "scalefactor"),
+                ("cv.batchDistance", "crosscheck", "crosscheck")):
+            with self.subTest(name):
+                self.assertEqual(labels[name, argument], expected)
+        self.assertFalse([k for k, v in labels.items() if re.fullmatch(r"arg\d+", v)])
+        inherited = next(i for i in self.all.items if i.name.startswith("cv.detail.NoExposureCompensator.apply("))
+        self.assertEqual(inherited.reason, "inherited from cv.detail.ExposureCompensator")
+
     def test_detect_and_compute_uses_only_keypoints_the_caller_supplied(self):
         calls = [c for c in self.all.calls["features"] if c.source.name == "cv.Feature2D.detectAndCompute"]
         self.assertEqual(len(calls), 2)

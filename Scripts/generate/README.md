@@ -54,6 +54,7 @@ returned anything else, and every declaration it returned is generated or listed
   Labels, result names and fields are in lower camel case, such as tryUseGpu for try_use_gpu. Symbols
   such as K, R and P1 stay, because the formulas in the documentation tell R from r. The comments
   name the C++ function, and the overrides use the C++ argument names.
+  `parameter_names` gives unnamed arguments and irregular abbreviations a Swift spelling.
   Overloads that collapse to the same Swift call use the binding alias or an explicit rename.
 - Enum cases drop shared prefixes and use lower camel case. Two numbers next to each other
   keep their underscore, as in dict4x4_50. Duplicate values are aliases,

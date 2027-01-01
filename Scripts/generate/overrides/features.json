@@ -1,4 +1,5 @@
 {
+  "parameter_names": {"cv.ORB.create": {"WTA_K": "wtaK"}},
   "defaults": {
     "cv.Feature2D.detectAndCompute": {"mask": "noArray()"},
     "cv.goodFeaturesToTrack": {"mask": "noArray()"}

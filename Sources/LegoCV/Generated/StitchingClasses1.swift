@@ -236,19 +236,19 @@ extension CV.detail {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      var _arg_arg1 = unsafe lcv_array()
-      try unsafe check(lcv_stitching_detail_ExposureCompensator_getMatGains(_instance, &_arg_arg1))
-      return try unsafe Mat.liftArray(_arg_arg1)
+      var _arg_gains = unsafe lcv_array()
+      try unsafe check(lcv_stitching_detail_ExposureCompensator_getMatGains(_instance, &_arg_gains))
+      return try unsafe Mat.liftArray(_arg_gains)
     }
 
     /// C++: `cv::detail::ExposureCompensator::setMatGains`
-    public func setMatGains(_ arg1: [Mat]) throws(OpenCVError) {
+    public func setMatGains(_ gains: [Mat]) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try arg1.withArgumentHandles("detail.ExposureCompensator.setMatGains", keeping: .no) { _arg_arg1_items, _arg_arg1_count throws(OpenCVError) in
-        let _arg_arg1 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_arg1_items), count: _arg_arg1_count)
-        try unsafe check(lcv_stitching_detail_ExposureCompensator_setMatGains(_instance, _arg_arg1))
+      try gains.withArgumentHandles("detail.ExposureCompensator.setMatGains", keeping: .no) { _arg_gains_items, _arg_gains_count throws(OpenCVError) in
+        let _arg_gains = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_gains_items), count: _arg_gains_count)
+        try unsafe check(lcv_stitching_detail_ExposureCompensator_setMatGains(_instance, _arg_gains))
       }
     }
 
@@ -277,20 +277,6 @@ extension CV.detail {
   ///
   /// C++: `cv::detail::NoExposureCompensator`
   @safe public final class NoExposureCompensator: CV.detail.ExposureCompensator {
-
-    /// C++: `cv::detail::NoExposureCompensator::apply`
-    public func apply(_ arg1: Int, _ arg2: Point, arg3: inout Mat, arg4: Mat) throws(OpenCVError) {
-      var _arena = Arena()
-      defer { _arena.end() }
-      let _instance = unsafe self.lower(&_arena)
-      let _arg_arg1 = try arg1.c
-      let _arg_arg2 = try arg2.c
-      try arg4.withArgumentHandle("detail.NoExposureCompensator.apply", keeping: .no) { _arg_arg4 throws(OpenCVError) in
-        try arg3.withMutableHandle { _arg_arg3 throws(OpenCVError) in
-          try unsafe check(lcv_stitching_detail_NoExposureCompensator_apply(_instance, _arg_arg1, _arg_arg2, _arg_arg3, _arg_arg4))
-        }
-      }
-    }
   }
 }
 

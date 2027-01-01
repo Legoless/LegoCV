@@ -273,7 +273,7 @@ extension CV {
   ///   - rvec: Input/Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. Input values are used as an initial solution.
   ///   - tvec: Input/Output translation vector. Input values are used as an initial solution.
   ///   - criteria: Criteria when to stop the Levenberg-Marquard iterative algorithm.
-  ///   - vVSlambda: Gain for the virtual visual servoing control law, equivalent to the `\alpha` gain in the Damped Gauss-Newton formulation.
+  ///   - vvsLambda: Gain for the virtual visual servoing control law, equivalent to the `\alpha` gain in the Damped Gauss-Newton formulation.
   public static func solvePnPRefineVVS(
     _ objectPoints: Mat,
     imagePoints: Mat,
@@ -282,7 +282,7 @@ extension CV {
     rvec: inout Mat,
     tvec: inout Mat,
     criteria: TermCriteria? = nil,
-    vVSlambda: Double = 1
+    vvsLambda: Double = 1
   ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -293,7 +293,7 @@ extension CV {
           try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
             try rvec.withMutableHandle { _arg_rvec throws(OpenCVError) in
               try tvec.withMutableHandle { _arg_tvec throws(OpenCVError) in
-                try unsafe check(lcv_geometry_solvePnPRefineVVS(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_criteria, vVSlambda))
+                try unsafe check(lcv_geometry_solvePnPRefineVVS(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_criteria, vvsLambda))
               }
             }
           }

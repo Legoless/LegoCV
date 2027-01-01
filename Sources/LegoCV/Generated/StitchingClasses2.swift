@@ -531,11 +531,11 @@ extension CV.detail {
   }
 
   /// C++: `cv::PyRotationWarper::setScale`
-  public func setScale(_ arg1: Float) throws(OpenCVError) {
+  public func setScale(_ scale: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_stitching_PyRotationWarper_setScale(_instance, arg1))
+    try unsafe check(lcv_stitching_PyRotationWarper_setScale(_instance, scale))
   }
 }
 
