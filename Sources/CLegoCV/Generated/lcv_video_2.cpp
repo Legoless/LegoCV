@@ -136,12 +136,14 @@ lcv_status lcv_video_DISOpticalFlow_getFinestScale(lcv_core_Algorithm *instance,
 
 lcv_status lcv_video_DISOpticalFlow_setFinestScale(lcv_core_Algorithm *instance, int32_t arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_val >= 0);
     lcv::ref<cv::DISOpticalFlow>(instance).setFinestScale(arg_val);
   });
 }
 
 lcv_status lcv_video_DISOpticalFlow_setCoarsestScale(lcv_core_Algorithm *instance, int32_t arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_val >= -1);
     lcv::ref<cv::DISOpticalFlow>(instance).setCoarsestScale(arg_val);
   });
 }
@@ -164,6 +166,7 @@ lcv_status lcv_video_DISOpticalFlow_getPatchSize(lcv_core_Algorithm *instance, i
 
 lcv_status lcv_video_DISOpticalFlow_setPatchSize(lcv_core_Algorithm *instance, int32_t arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_val > 0);
     lcv::ref<cv::DISOpticalFlow>(instance).setPatchSize(arg_val);
   });
 }
@@ -178,6 +181,7 @@ lcv_status lcv_video_DISOpticalFlow_getPatchStride(lcv_core_Algorithm *instance,
 
 lcv_status lcv_video_DISOpticalFlow_setPatchStride(lcv_core_Algorithm *instance, int32_t arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_val > 0);
     lcv::ref<cv::DISOpticalFlow>(instance).setPatchStride(arg_val);
   });
 }

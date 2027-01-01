@@ -73,6 +73,7 @@ lcv_status lcv_video_BackgroundSubtractorMOG2_getNMixtures(lcv_core_Algorithm *i
 
 lcv_status lcv_video_BackgroundSubtractorMOG2_setNMixtures(lcv_core_Algorithm *instance, int32_t arg_nmixtures) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_nmixtures > 0 && arg_nmixtures <= 255);
     lcv::ref<cv::BackgroundSubtractorMOG2>(instance).setNMixtures(arg_nmixtures);
   });
 }
@@ -251,6 +252,7 @@ lcv_status lcv_video_BackgroundSubtractorKNN_getNSamples(lcv_core_Algorithm *ins
 
 lcv_status lcv_video_BackgroundSubtractorKNN_setNSamples(lcv_core_Algorithm *instance, int32_t arg_nN) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_nN > 0);
     lcv::ref<cv::BackgroundSubtractorKNN>(instance).setNSamples(arg_nN);
   });
 }
@@ -440,6 +442,7 @@ lcv_status lcv_video_findTransformECCMultiScale(const lcv_mat *arg_reference, co
   return lcv::guard([&] {
     using namespace cv;
     auto value_eccParams = (arg_eccParams ? lcv::in<cv::ECCParameters>(*arg_eccParams) : ECCParameters());
+    CV_Assert(value_eccParams.nlevels > 0);
     auto returned = cv::findTransformECCMultiScale(lcv::mat(arg_reference), lcv::mat(arg_sample), arg_warpMatrix->m, value_eccParams, lcv::matOrEmpty(arg_referenceMask), lcv::matOrEmpty(arg_sampleMask));
     auto out_result = returned;
     *result = out_result;
