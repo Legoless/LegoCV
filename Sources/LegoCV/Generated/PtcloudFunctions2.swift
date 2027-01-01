@@ -17,6 +17,47 @@
 internal import CLegoCV
 
 extension CV {
+  /// Saves a mesh to a specified file.
+  ///
+  /// The function saves mesh to the specified file.
+  /// File format is chosen based on the filename extension.
+  ///
+  /// C++: `cv::saveMesh`
+  ///
+  /// - Parameters:
+  ///   - filename: Name of the file.
+  ///   - vertices: vertex coordinates, each value contains 3 floats
+  ///   - indices: per-face list of vertices, each value is a vector of ints
+  ///   - normals: per-vertex normals, each value contains 3 floats
+  ///   - colors: per-vertex colors, each value contains 3 floats
+  ///   - texCoords: per-vertex texture coordinates, each value contains 2 or 3 floats
+  ///
+  /// - Throws: `CVError` with `stsNotImplemented` when OpenCV has no filesystem support.
+  public static func saveMesh(
+    _ filename: String,
+    vertices: Mat,
+    indices: [[Int]],
+    normals: Mat? = nil,
+    colors: Mat? = nil,
+    texCoords: Mat? = nil
+  ) throws(CVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_filename = try unsafe _arena.lower(filename)
+    let _arg_indices = try unsafe _arena.lower(indices)
+    try vertices.withHandle { _arg_vertices throws(CVError) in
+      try normals.withHandle { _arg_normals throws(CVError) in
+        try colors.withHandle { _arg_colors throws(CVError) in
+          try texCoords.withHandle { _arg_texCoords throws(CVError) in
+            try unsafe check(lcv_ptcloud_saveMesh(_arg_filename, _arg_vertices, _arg_indices, _arg_normals, _arg_colors, _arg_texCoords))
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
   /// Renders a set of triangles on a depth and color image
   ///
   /// Triangles can be drawn white (1.0, 1.0, 1.0), flat-shaded or with a color interpolation between vertices.

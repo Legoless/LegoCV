@@ -22,6 +22,7 @@
 #include "lcv_core.hpp"
 #include "lcv_features.hpp"
 
+#include <opencv2/core/utils/filesystem.hpp>
 #include <opencv2/ptcloud.hpp>
 #include <opencv2/ptcloud/depth.hpp>
 #include <opencv2/ptcloud/odometry.hpp>

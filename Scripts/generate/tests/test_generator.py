@@ -143,6 +143,12 @@ class GeneratorTests(unittest.TestCase):
                 self.assertIn(test, body)
                 self.assertLess(body.index(test), body.index(call.source.simple_name + "(", body.index("lcv::guard")))
 
+    def test_file_apis_report_a_disabled_opencv_filesystem(self):
+        names = {"loadMesh", "saveMesh", "loadPointCloud", "savePointCloud", "loadGaussianSplats"}
+        probed = {c.name for c in self.all.calls["ptcloud"] if "cv::utils::fs::exists" in cpp.function(c)}
+        self.assertEqual(probed, names)
+        self.assertIn("opencv2/core/utils/filesystem.hpp", cpp.bridge(self.all, "ptcloud"))
+
     def test_odometry_can_have_no_normals_computer(self):
         getter = next(c for c in self.all.calls["ptcloud"] if c.source.name == "cv.Odometry.getNormalsComputer")
         self.assertIn("-> RgbdNormals?", swift.functions(getter))

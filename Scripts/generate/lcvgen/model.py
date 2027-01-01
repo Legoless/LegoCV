@@ -49,7 +49,8 @@ class Call:
     fluent: bool = False      # returns self
     variant: int = 0
     initial_guess: bool = False
-    checks: tuple = ()       # C++ conditions checked before entering OpenCV
+    checks: tuple = ()        # C++ conditions checked before entering OpenCV
+    requires_filesystem: bool = False
     override: bool = False
     overridden: bool = False
     internal: bool = False
@@ -107,7 +108,7 @@ class Overrides:
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
                "initial_guesses", "required", "checks")
-    _LISTS = ("memberwise", "keeps_alive", "internal", "default_constructors")
+    _LISTS = ("memberwise", "keeps_alive", "internal", "default_constructors", "requires_filesystem")
 
     def __init__(self, folder):
         for key in self._TABLES:
@@ -657,6 +658,7 @@ class Model:
             params = [self._param(function, a, scope, docs, variant) for a in function.arguments]
             call = Call(function, owner, self._name(function), "", params, variant=len(result))
             call.checks = tuple(self.overrides.get("checks", function.name, ()))
+            call.requires_filesystem = function.name in self.overrides.requires_filesystem
             call.internal = any(fnmatch.fnmatchcase(function.name, p) for p in self.overrides.internal)
             call.constructor = function.is_constructor
             if not call.constructor and function.returns not in ("", "void"):

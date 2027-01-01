@@ -16,6 +16,10 @@
     "cv.Odometry.getNormalsComputer": "Ptr_RgbdNormals?",
     "cv.RgbdNormals.getDepth": "Depth"
   },
+  "// filesystem": "The OpenCV 5.1 visionOS build logs a warning and returns without reading or writing. Report the native filesystem error instead.",
+  "requires_filesystem": [
+    "cv.loadPointCloud", "cv.savePointCloud", "cv.loadMesh", "cv.saveMesh", "cv.loadGaussianSplats"
+  ],
   "// lists": "Use typed vectors for pyramid levels and per-face vertex indices. The odometry setters read one element per row but use the number of columns as their loop bound for a Mat.",
   "arguments": {
     "cv.OdometrySettings.setIterCounts": {"val": "vector_int"},

@@ -114,6 +114,8 @@ def _value_bridge(info):
 def _includes(model, module):
     """Use only the headers that actually supply declarations to this module."""
     headers = [c.source.header for c in model.calls[module]]
+    if any(c.requires_filesystem for c in model.calls[module]):
+        headers.append("opencv2/core/utils/filesystem.hpp")
     headers += [c.source.header for c in model.classes.values() if c.source.module == module]
     headers += [v.header for v in model.values.values() if v.module == module]
     headers += [e.source.header for e in model.enums.values() if e.module == module]
@@ -279,6 +281,10 @@ def function(call):
             before.append("instance->invalidate();")
         name = f"lcv::ref<{owner.cpp}>(instance).{source.simple_name}"
     args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
+    if call.requires_filesystem:
+        # OpenCV's disabled file readers and writers can silently return success.
+        # The public filesystem API throws StsNotImplemented for that same build.
+        before.append('(void)cv::utils::fs::exists(".");')
     before.extend(f"CV_Assert({condition});" for condition in call.checks)
     if source.name == "cv.MatShape.erase":
         before.append("CV_Assert(arg_index >= 0 && arg_index < self.dims);")

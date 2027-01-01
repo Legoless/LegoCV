@@ -113,5 +113,8 @@ flag makes output matrices inputs too, and `default_constructors` only after ver
 an unwrapped public constructor is needed to use the class. A `Ptr_Type?` result allows a
 documented empty smart pointer. Use `checks` for C++ conditions that OpenCV assumes
 without checking before it accesses memory. They run inside the exception boundary.
+Mark file operations with `requires_filesystem` when OpenCV's disabled implementation
+only logs a warning. The bridge checks OpenCV's filesystem API so that these calls
+throw `CVError` with `stsNotImplemented` on the OpenCV 5.1.0 visionOS build.
 Review the coverage diff, build both configurations, regenerate the independent fixtures
 and rerun the tests. Never patch the generated sources.

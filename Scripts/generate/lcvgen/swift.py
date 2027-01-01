@@ -423,6 +423,8 @@ def functions(call):
                 comment.append(f"C++: `{cpp}`")
             else:
                 comment = docs.function(call.source.doc, provided, outputs, label_, cpp)
+            if call.requires_filesystem:
+                comment += ["", "- Throws: `CVError` with `stsNotImplemented` when OpenCV has no filesystem support."]
             lines = [docs.comment(comment, 0).rstrip()]
             if call.fluent:
                 lines.append("@discardableResult")

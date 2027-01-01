@@ -342,6 +342,8 @@ extension CV {
   /// - Parameters:
   ///   - filename: Name of the file
   /// - Returns: `vertices`: vertex coordinates, each value contains 3 floats. `normals`: per-vertex normals, each value contains 3 floats. `rgb`: per-vertex colors, each value contains 3 floats.
+  ///
+  /// - Throws: `CVError` with `stsNotImplemented` when OpenCV has no filesystem support.
   public static func loadPointCloud(_ filename: String) throws(CVError) -> (vertices: Mat, normals: Mat, rgb: Mat) {
     var _out_vertices = Mat()
     var _out_normals = Mat()
@@ -353,6 +355,8 @@ extension CV {
   /// Loads a point cloud from a file.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::loadPointCloud`
+  ///
+  /// - Throws: `CVError` with `stsNotImplemented` when OpenCV has no filesystem support.
   public static func loadPointCloud(
     _ filename: String,
     into vertices: inout Mat,
@@ -385,6 +389,8 @@ extension CV {
   ///   - vertices: vertex coordinates, each value contains 3 floats
   ///   - normals: per-vertex normals, each value contains 3 floats
   ///   - rgb: per-vertex colors, each value contains 3 floats
+  ///
+  /// - Throws: `CVError` with `stsNotImplemented` when OpenCV has no filesystem support.
   public static func savePointCloud(
     _ filename: String,
     vertices: Mat,
@@ -807,6 +813,8 @@ extension CV {
   ///   - filename: Name of the file, the format is chosen from its extension.
   ///   - ply_properties: Vertex property names to read from a PLY file, in the column order of cv::getGaussianSplatPlyPropNames. Empty selects that default list. Unused for `.splat` files.
   /// - Returns: Decoded scene in the layout cv::viz3d::showGaussianSplats expects, see `GaussianSplatLayout`, or empty on failure.
+  ///
+  /// - Throws: `CVError` with `stsNotImplemented` when OpenCV has no filesystem support.
   public static func loadGaussianSplats(_ filename: String, ply_properties: [String] = []) throws(CVError) -> Mat {
     var _out_splats = Mat()
     try Self.loadGaussianSplats(filename, ply_properties: ply_properties, into: &_out_splats)
@@ -816,6 +824,8 @@ extension CV {
   /// Loads a 3D Gaussian Splatting scene from a PLY or `.splat` file.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::loadGaussianSplats`
+  ///
+  /// - Throws: `CVError` with `stsNotImplemented` when OpenCV has no filesystem support.
   public static func loadGaussianSplats(
     _ filename: String,
     ply_properties: [String] = [],
@@ -850,6 +860,8 @@ extension CV {
   /// - Parameters:
   ///   - filename: Name of the file
   /// - Returns: `vertices`: vertex coordinates, each value contains 3 floats. `indices`: per-face list of vertices, each value is a vector of ints. `normals`: per-vertex normals, each value contains 3 floats. `colors`: per-vertex colors, each value contains 3 floats. `texCoords`: per-vertex texture coordinates, each value contains 2 or 3 floats.
+  ///
+  /// - Throws: `CVError` with `stsNotImplemented` when OpenCV has no filesystem support.
   public static func loadMesh(
     _ filename: String
   ) throws(CVError) -> (vertices: Mat, indices: [[Int]], normals: Mat, colors: Mat, texCoords: Mat) {
@@ -864,6 +876,8 @@ extension CV {
   /// Loads a mesh from a file.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::loadMesh`
+  ///
+  /// - Throws: `CVError` with `stsNotImplemented` when OpenCV has no filesystem support.
   public static func loadMesh(
     _ filename: String,
     into vertices: inout Mat,
@@ -881,45 +895,6 @@ extension CV {
           return try texCoords.withOutputHandle { _arg_texCoords throws(CVError) in
             try unsafe check(lcv_ptcloud_loadMesh(_arg_filename, _arg_vertices, &_arg_indices, _arg_normals, _arg_colors, _arg_texCoords))
             return try unsafe [[Int]].lift(_arg_indices)
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Saves a mesh to a specified file.
-  ///
-  /// The function saves mesh to the specified file.
-  /// File format is chosen based on the filename extension.
-  ///
-  /// C++: `cv::saveMesh`
-  ///
-  /// - Parameters:
-  ///   - filename: Name of the file.
-  ///   - vertices: vertex coordinates, each value contains 3 floats
-  ///   - indices: per-face list of vertices, each value is a vector of ints
-  ///   - normals: per-vertex normals, each value contains 3 floats
-  ///   - colors: per-vertex colors, each value contains 3 floats
-  ///   - texCoords: per-vertex texture coordinates, each value contains 2 or 3 floats
-  public static func saveMesh(
-    _ filename: String,
-    vertices: Mat,
-    indices: [[Int]],
-    normals: Mat? = nil,
-    colors: Mat? = nil,
-    texCoords: Mat? = nil
-  ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_filename = try unsafe _arena.lower(filename)
-    let _arg_indices = try unsafe _arena.lower(indices)
-    try vertices.withHandle { _arg_vertices throws(CVError) in
-      try normals.withHandle { _arg_normals throws(CVError) in
-        try colors.withHandle { _arg_colors throws(CVError) in
-          try texCoords.withHandle { _arg_texCoords throws(CVError) in
-            try unsafe check(lcv_ptcloud_saveMesh(_arg_filename, _arg_vertices, _arg_indices, _arg_normals, _arg_colors, _arg_texCoords))
           }
         }
       }
