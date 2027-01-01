@@ -30,7 +30,20 @@
   },
   "// checks": "OpenCV accesses an absent root on empty trees, the last candidate for K=0 and the negative pyramid index without a bounds check.",
   "// rasterization": "The OpenCV vertex index bounds check is a debug-only assertion. Check each scalar index before drawing in every build.",
+  "// depth": "Depth projection indexes the mask and sparse pixel coordinates directly. Normals use the configured rows and columns, and plane tiles require a positive block size.",
   "checks": {
+    "cv.depthTo3d": ["lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size() == lcv::mat(arg_depth).size()"],
+    "cv.depthTo3dSparse": [
+      "lcv::mat(arg_in_K).size() == cv::Size(3, 3) && lcv::mat(arg_depth).channels() == 1",
+      "lcv::mat(arg_in_points).channels() == 2 && !lcv::mat(arg_in_points).empty()",
+      "cv::checkRange(lcv::mat(arg_in_points).reshape(1, (int)lcv::mat(arg_in_points).total()).col(0), true, nullptr, 0, lcv::mat(arg_depth).cols)",
+      "cv::checkRange(lcv::mat(arg_in_points).reshape(1, (int)lcv::mat(arg_in_points).total()).col(1), true, nullptr, 0, lcv::mat(arg_depth).rows)"
+    ],
+    "cv.RgbdNormals.apply": [
+      "lcv::mat(arg_points).rows == lcv::ref<cv::RgbdNormals>(instance).getRows() && lcv::mat(arg_points).cols == lcv::ref<cv::RgbdNormals>(instance).getCols()"
+    ],
+    "cv.RgbdNormals.setK": ["lcv::mat(arg_val).size() == cv::Size(3, 3) && (lcv::mat(arg_val).type() == CV_32F || lcv::mat(arg_val).type() == CV_64F)"],
+    "cv.findPlanes": ["arg_block_size > 0", "lcv::mat(arg_normals).empty() || lcv::mat(arg_normals).size() == lcv::mat(arg_points3d).size()"],
     "cv.triangleRasterize": ["lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3)"],
     "cv.triangleRasterizeDepth": ["lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3)"],
     "cv.triangleRasterizeColor": ["lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3)"],

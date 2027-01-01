@@ -181,6 +181,7 @@ void bindings(Fixtures &f) {
   generated::calibration(f);
   generated::pointCloud(f);
   generated::pointFiles(f);
+  generated::pointDepth(f);
   generated::geometryPose(f);
   generated::modules(f);
 }
