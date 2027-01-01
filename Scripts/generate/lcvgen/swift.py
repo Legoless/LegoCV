@@ -413,6 +413,9 @@ def functions(call):
             label_ = "result" if call.result and not (into and call.result.is_mat) else None
             if into or call.variant:
                 comment = docs.brief(call.source.doc)
+                if call.initial_guess:
+                    initial = ", ".join(f"`{p.name}`" for p in inputs if p.mode == "IO")
+                    comment.append(f"Uses {initial} as the initial estimate and replaces them with the solution.")
                 if into:
                     comment += ["Reuses the destination's pixels when they are exclusive and the shape and type fit."]
                 comment.append(f"C++: `{cpp}`")

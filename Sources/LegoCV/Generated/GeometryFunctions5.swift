@@ -11,6 +11,41 @@
 internal import CLegoCV
 
 extension CV {
+  /// Calculates the Sampson Distance between two points.
+  ///
+  /// The function cv::sampsonDistance calculates and returns the first order approximation of the geometric error as:
+  /// ```tex
+  /// sd( \texttt{pt1} , \texttt{pt2} )=
+  /// \frac{(\texttt{pt2}^t \cdot \texttt{F} \cdot \texttt{pt1})^2}
+  /// {((\texttt{F} \cdot \texttt{pt1})(0))^2 +
+  /// ((\texttt{F} \cdot \texttt{pt1})(1))^2 +
+  /// ((\texttt{F}^t \cdot \texttt{pt2})(0))^2 +
+  /// ((\texttt{F}^t \cdot \texttt{pt2})(1))^2}
+  /// ```
+  ///
+  /// The fundamental matrix may be calculated using the `findFundamentalMat` function. See (HartleyZ00) 11.4.3 for details.
+  ///
+  /// C++: `cv::sampsonDistance`
+  ///
+  /// - Parameters:
+  ///   - pt1: first homogeneous 2d point
+  ///   - pt2: second homogeneous 2d point
+  ///   - F: fundamental matrix
+  /// - Returns: The computed Sampson distance.
+  public static func sampsonDistance(_ pt1: Mat, _ pt2: Mat, F: Mat) throws(CVError) -> Double {
+    var _result = Double()
+    return try pt1.withHandle { _arg_pt1 throws(CVError) in
+      return try pt2.withHandle { _arg_pt2 throws(CVError) in
+        return try F.withHandle { _arg_F throws(CVError) in
+          try unsafe check(lcv_geometry_sampsonDistance(_arg_pt1, _arg_pt2, _arg_F, &_result))
+          return _result
+        }
+      }
+    }
+  }
+}
+
+extension CV {
   /// Computes an optimal affine transformation between two 3D point sets.
   ///
   /// It computes
@@ -866,51 +901,6 @@ extension CV {
                 try unsafe check(lcv_geometry_undistortPoints(_arg_src, _arg_dst, _arg_cameraMatrix, _arg_distCoeffs, _arg_R, _arg_P, _arg_criteria))
               }
             }
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Compute undistorted image points position
-  ///
-  /// C++: `cv::undistortImagePoints`
-  ///
-  /// - Parameters:
-  ///   - src: Observed points position, 2xN/Nx2 1-channel or 1xN/Nx1 2-channel (CV_32FC2 or CV_64FC2) (or vector\<Point2f\> ).
-  ///   - cameraMatrix: Camera matrix `\vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}` .
-  ///   - distCoeffs: Distortion coefficients
-  ///   - criteria: Termination criteria for the iterative undistortion, as in `undistortPoints`. The default runs a fixed 5 iterations and ignores epsilon.
-  /// - Returns: Output undistorted points position (1xN/Nx1 2-channel or vector\<Point2f\> ).
-  public static func undistortImagePoints(
-    _ src: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    criteria: TermCriteria = TermCriteria(type: .maxIter, maxCount: 5, epsilon: 0.01)
-  ) throws(CVError) -> Mat {
-    var _out_dst = Mat()
-    try Self.undistortImagePoints(src, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, criteria: criteria, into: &_out_dst)
-    return _out_dst
-  }
-
-  /// Compute undistorted image points position
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::undistortImagePoints`
-  public static func undistortImagePoints(
-    _ src: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    criteria: TermCriteria = TermCriteria(type: .maxIter, maxCount: 5, epsilon: 0.01),
-    into dst: inout Mat
-  ) throws(CVError) {
-    let _arg_criteria = try criteria.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
-        try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
-          try dst.withOutputHandle { _arg_dst throws(CVError) in
-            try unsafe check(lcv_geometry_undistortImagePoints(_arg_src, _arg_dst, _arg_cameraMatrix, _arg_distCoeffs, _arg_criteria))
           }
         }
       }

@@ -108,6 +108,18 @@ class GeneratorTests(unittest.TestCase):
         self.assertTrue(model._overlap((("_", "Mat", False), ("mask", "Mat", True)), (("_", "Mat", False),)))
         self.assertFalse(model._overlap((("_", "Mat", False),), (("mask", "Mat", True),)))
 
+    def test_initial_pose_selects_the_read_write_overload(self):
+        for name in ("cv.solvePnP", "cv.solvePnPRansac", "cv.fisheye.solvePnP", "cv.fisheye.solvePnPRansac"):
+            pair = [c for c in self.all.calls["geometry"] if c.source.name == name
+                    and any(p.name == "useExtrinsicGuess" for p in c.params)]
+            self.assertEqual(len(pair), 2)
+            fresh, seeded = pair
+            self.assertNotIn("useExtrinsicGuess", [p.name for p in fresh.inputs + seeded.inputs])
+            self.assertEqual([p.name for p in fresh.outputs][:2], ["rvec", "tvec"])
+            self.assertEqual([p.name for p in seeded.inputs if p.mode == "IO"], ["rvec", "tvec"])
+            self.assertIn("rvec.withMutableHandle", swift.functions(seeded))
+            self.assertIn("tvec.withMutableHandle", swift.functions(seeded))
+
     def test_geometry_modules_resolve_overloads(self):
         for module in ("calib", "geometry", "stereo", "ptcloud"):
             missing = [i.name for i in self.all.items if i.module == module and i.state == "missing"]

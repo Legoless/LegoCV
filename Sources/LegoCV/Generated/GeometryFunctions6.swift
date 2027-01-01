@@ -11,6 +11,51 @@
 internal import CLegoCV
 
 extension CV {
+  /// Compute undistorted image points position
+  ///
+  /// C++: `cv::undistortImagePoints`
+  ///
+  /// - Parameters:
+  ///   - src: Observed points position, 2xN/Nx2 1-channel or 1xN/Nx1 2-channel (CV_32FC2 or CV_64FC2) (or vector\<Point2f\> ).
+  ///   - cameraMatrix: Camera matrix `\vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}` .
+  ///   - distCoeffs: Distortion coefficients
+  ///   - criteria: Termination criteria for the iterative undistortion, as in `undistortPoints`. The default runs a fixed 5 iterations and ignores epsilon.
+  /// - Returns: Output undistorted points position (1xN/Nx1 2-channel or vector\<Point2f\> ).
+  public static func undistortImagePoints(
+    _ src: Mat,
+    cameraMatrix: Mat,
+    distCoeffs: Mat,
+    criteria: TermCriteria = TermCriteria(type: .maxIter, maxCount: 5, epsilon: 0.01)
+  ) throws(CVError) -> Mat {
+    var _out_dst = Mat()
+    try Self.undistortImagePoints(src, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, criteria: criteria, into: &_out_dst)
+    return _out_dst
+  }
+
+  /// Compute undistorted image points position
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::undistortImagePoints`
+  public static func undistortImagePoints(
+    _ src: Mat,
+    cameraMatrix: Mat,
+    distCoeffs: Mat,
+    criteria: TermCriteria = TermCriteria(type: .maxIter, maxCount: 5, epsilon: 0.01),
+    into dst: inout Mat
+  ) throws(CVError) {
+    let _arg_criteria = try criteria.c
+    try src.withHandle { _arg_src throws(CVError) in
+      try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
+        try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
+          try dst.withOutputHandle { _arg_dst throws(CVError) in
+            try unsafe check(lcv_geometry_undistortImagePoints(_arg_src, _arg_dst, _arg_cameraMatrix, _arg_distCoeffs, _arg_criteria))
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
   /// Builds a Minimum Spanning Tree (MST) using the specified algorithm (see `MSTAlgorithm`).
   ///
   /// Supports graphs with negative edge weights. Self-loop edges (edges where source and target are the
@@ -389,7 +434,6 @@ extension CV.fisheye {
   ///   - imagePoints: Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel, where N is the number of points. vector\<Point2d\> can also be passed here.
   ///   - cameraMatrix: Input camera intrinsic matrix `\cameramatrix{A}` .
   ///   - distCoeffs: Input vector of distortion coefficients (4x1/1x4).
-  ///   - useExtrinsicGuess: Parameter used for `SOLVEPNP_ITERATIVE`. If true (1), the function uses the provided rvec and tvec values as initial approximations of the rotation and translation vectors, respectively, and further optimizes them.
   ///   - flags: Method for solving a PnP problem: see `calib3d_solvePnP_flags` This function returns the rotation and the translation vectors that transform a 3D point expressed in the object coordinate frame to the camera coordinate frame, using different methods: - P3P methods (`SOLVEPNP_P3P`, `SOLVEPNP_AP3P`): need 4 input points to return a unique solution. - `SOLVEPNP_IPPE` Input points must be >= 4 and object points must be coplanar. - `SOLVEPNP_IPPE_SQUARE` Special case suitable for marker pose estimation. Number of input points must be 4. Object points must be defined in the following order: - point 0: [-squareLength / 2, squareLength / 2, 0] - point 1: [ squareLength / 2, squareLength / 2, 0] - point 2: [ squareLength / 2, -squareLength / 2, 0] - point 3: [-squareLength / 2, -squareLength / 2, 0] - for all the other flags, number of input points must be >= 4 and object points can be in any configuration.
   ///   - criteria: Termination criteria for internal undistortPoints call. The function internally undistorts points with `undistortPoints` and call `cv::solvePnP`, thus the input are very similar. Check there and Perspective-n-Points is described in `calib3d_solvePnP` for more information.
   /// - Returns: `rvec`: Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. `tvec`: Output translation vector.
@@ -398,13 +442,12 @@ extension CV.fisheye {
     imagePoints: Mat,
     cameraMatrix: Mat,
     distCoeffs: Mat,
-    useExtrinsicGuess: Bool = false,
     flags: SolvePnPMethod = .iterative,
     criteria: TermCriteria = TermCriteria(type: [.maxIter, .eps], maxCount: 10, epsilon: 1e-8)
   ) throws(CVError) -> (result: Bool, rvec: Mat, tvec: Mat) {
     var _out_rvec = Mat()
     var _out_tvec = Mat()
-    let _other = try Self.solvePnP(objectPoints, imagePoints: imagePoints, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, useExtrinsicGuess: useExtrinsicGuess, flags: flags, criteria: criteria, into: &_out_rvec, tvec: &_out_tvec)
+    let _other = try Self.solvePnP(objectPoints, imagePoints: imagePoints, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, flags: flags, criteria: criteria, into: &_out_rvec, tvec: &_out_tvec)
     return (result: _other, rvec: _out_rvec, tvec: _out_tvec)
   }
 
@@ -416,7 +459,6 @@ extension CV.fisheye {
     imagePoints: Mat,
     cameraMatrix: Mat,
     distCoeffs: Mat,
-    useExtrinsicGuess: Bool = false,
     flags: SolvePnPMethod = .iterative,
     criteria: TermCriteria = TermCriteria(type: [.maxIter, .eps], maxCount: 10, epsilon: 1e-8),
     into rvec: inout Mat,
@@ -431,7 +473,41 @@ extension CV.fisheye {
           return try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
             return try rvec.withOutputHandle { _arg_rvec throws(CVError) in
               return try tvec.withOutputHandle { _arg_tvec throws(CVError) in
-                try unsafe check(lcv_geometry_fisheye_solvePnP(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, useExtrinsicGuess, _arg_flags, _arg_criteria, &_result))
+                try unsafe check(lcv_geometry_fisheye_solvePnP(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_flags, _arg_criteria, &_result))
+                return _result
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV.fisheye {
+  /// Finds an object pose from 3D-2D point correspondences for fisheye camera model.
+  /// Uses `rvec`, `tvec` as the initial estimate and replaces them with the solution.
+  /// C++: `cv::fisheye::solvePnP`
+  public static func solvePnP(
+    _ objectPoints: Mat,
+    imagePoints: Mat,
+    cameraMatrix: Mat,
+    distCoeffs: Mat,
+    rvec: inout Mat,
+    tvec: inout Mat,
+    flags: SolvePnPMethod = .iterative,
+    criteria: TermCriteria = TermCriteria(type: [.maxIter, .eps], maxCount: 10, epsilon: 1e-8)
+  ) throws(CVError) -> Bool {
+    let _arg_flags = try flags.c
+    let _arg_criteria = try criteria.c
+    var _result = Bool()
+    return try objectPoints.withHandle { _arg_objectPoints throws(CVError) in
+      return try imagePoints.withHandle { _arg_imagePoints throws(CVError) in
+        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
+          return try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
+            return try rvec.withMutableHandle { _arg_rvec throws(CVError) in
+              return try tvec.withMutableHandle { _arg_tvec throws(CVError) in
+                try unsafe check(lcv_geometry_fisheye_solvePnP_guess(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_flags, _arg_criteria, &_result))
                 return _result
               }
             }
@@ -452,7 +528,6 @@ extension CV.fisheye {
   ///   - imagePoints: Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel, where N is the number of points. vector\<Point2d\> can be also passed here.
   ///   - cameraMatrix: Input camera intrinsic matrix `\cameramatrix{A}` .
   ///   - distCoeffs: Input vector of distortion coefficients (4x1/1x4).
-  ///   - useExtrinsicGuess: Parameter used for `SOLVEPNP_ITERATIVE`. If true (1), the function uses the provided rvec and tvec values as initial approximations of the rotation and translation vectors, respectively, and further optimizes them.
   ///   - iterationsCount: Number of iterations.
   ///   - reprojectionError: Inlier threshold value used by the RANSAC procedure. The parameter value is the maximum allowed distance between the observed and computed point projections to consider it an inlier.
   ///   - confidence: The probability that the algorithm produces a useful result.
@@ -464,7 +539,6 @@ extension CV.fisheye {
     imagePoints: Mat,
     cameraMatrix: Mat,
     distCoeffs: Mat,
-    useExtrinsicGuess: Bool = false,
     iterationsCount: Int = 100,
     reprojectionError: Float = 8.0,
     confidence: Double = 0.99,
@@ -474,7 +548,7 @@ extension CV.fisheye {
     var _out_rvec = Mat()
     var _out_tvec = Mat()
     var _out_inliers = Mat()
-    let _other = try Self.solvePnPRansac(objectPoints, imagePoints: imagePoints, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, useExtrinsicGuess: useExtrinsicGuess, iterationsCount: iterationsCount, reprojectionError: reprojectionError, confidence: confidence, flags: flags, criteria: criteria, into: &_out_rvec, tvec: &_out_tvec, inliers: &_out_inliers)
+    let _other = try Self.solvePnPRansac(objectPoints, imagePoints: imagePoints, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, iterationsCount: iterationsCount, reprojectionError: reprojectionError, confidence: confidence, flags: flags, criteria: criteria, into: &_out_rvec, tvec: &_out_tvec, inliers: &_out_inliers)
     return (result: _other, rvec: _out_rvec, tvec: _out_tvec, inliers: _out_inliers)
   }
 
@@ -486,7 +560,6 @@ extension CV.fisheye {
     imagePoints: Mat,
     cameraMatrix: Mat,
     distCoeffs: Mat,
-    useExtrinsicGuess: Bool = false,
     iterationsCount: Int = 100,
     reprojectionError: Float = 8.0,
     confidence: Double = 0.99,
@@ -507,7 +580,70 @@ extension CV.fisheye {
             return try rvec.withOutputHandle { _arg_rvec throws(CVError) in
               return try tvec.withOutputHandle { _arg_tvec throws(CVError) in
                 return try inliers.withOutputHandle { _arg_inliers throws(CVError) in
-                  try unsafe check(lcv_geometry_fisheye_solvePnPRansac(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, useExtrinsicGuess, _arg_iterationsCount, reprojectionError, confidence, _arg_inliers, _arg_flags, _arg_criteria, &_result))
+                  try unsafe check(lcv_geometry_fisheye_solvePnPRansac(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_iterationsCount, reprojectionError, confidence, _arg_inliers, _arg_flags, _arg_criteria, &_result))
+                  return _result
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV.fisheye {
+  /// Finds an object pose from 3D-2D point correspondences using the RANSAC scheme for fisheye camera moodel.
+  /// Uses `rvec`, `tvec` as the initial estimate and replaces them with the solution.
+  /// C++: `cv::fisheye::solvePnPRansac`
+  public static func solvePnPRansac(
+    _ objectPoints: Mat,
+    imagePoints: Mat,
+    cameraMatrix: Mat,
+    distCoeffs: Mat,
+    rvec: inout Mat,
+    tvec: inout Mat,
+    iterationsCount: Int = 100,
+    reprojectionError: Float = 8.0,
+    confidence: Double = 0.99,
+    flags: SolvePnPMethod = .iterative,
+    criteria: TermCriteria = TermCriteria(type: [.maxIter, .eps], maxCount: 10, epsilon: 1e-8)
+  ) throws(CVError) -> (result: Bool, inliers: Mat) {
+    var _out_inliers = Mat()
+    let _other = try Self.solvePnPRansac(objectPoints, imagePoints: imagePoints, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, rvec: &rvec, tvec: &tvec, iterationsCount: iterationsCount, reprojectionError: reprojectionError, confidence: confidence, flags: flags, criteria: criteria, into: &_out_inliers)
+    return (result: _other, inliers: _out_inliers)
+  }
+
+  /// Finds an object pose from 3D-2D point correspondences using the RANSAC scheme for fisheye camera moodel.
+  /// Uses `rvec`, `tvec` as the initial estimate and replaces them with the solution.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::fisheye::solvePnPRansac`
+  public static func solvePnPRansac(
+    _ objectPoints: Mat,
+    imagePoints: Mat,
+    cameraMatrix: Mat,
+    distCoeffs: Mat,
+    rvec: inout Mat,
+    tvec: inout Mat,
+    iterationsCount: Int = 100,
+    reprojectionError: Float = 8.0,
+    confidence: Double = 0.99,
+    flags: SolvePnPMethod = .iterative,
+    criteria: TermCriteria = TermCriteria(type: [.maxIter, .eps], maxCount: 10, epsilon: 1e-8),
+    into inliers: inout Mat
+  ) throws(CVError) -> Bool {
+    let _arg_iterationsCount = try iterationsCount.c
+    let _arg_flags = try flags.c
+    let _arg_criteria = try criteria.c
+    var _result = Bool()
+    return try objectPoints.withHandle { _arg_objectPoints throws(CVError) in
+      return try imagePoints.withHandle { _arg_imagePoints throws(CVError) in
+        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
+          return try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
+            return try rvec.withMutableHandle { _arg_rvec throws(CVError) in
+              return try tvec.withMutableHandle { _arg_tvec throws(CVError) in
+                return try inliers.withOutputHandle { _arg_inliers throws(CVError) in
+                  try unsafe check(lcv_geometry_fisheye_solvePnPRansac_guess(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_iterationsCount, reprojectionError, confidence, _arg_inliers, _arg_flags, _arg_criteria, &_result))
                   return _result
                 }
               }

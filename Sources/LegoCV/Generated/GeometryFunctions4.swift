@@ -11,6 +11,57 @@
 internal import CLegoCV
 
 extension CV {
+  /// C++: `cv::findEssentialMat`
+  public static func findEssentialMat(
+    _ points1: Mat,
+    _ points2: Mat,
+    cameraMatrix1: Mat,
+    cameraMatrix2: Mat,
+    dist_coeff1: Mat,
+    dist_coeff2: Mat,
+    params: UsacParams
+  ) throws(CVError) -> (result: Mat, mask: Mat) {
+    var _out_result = Mat()
+    var _out_mask = Mat()
+    try Self.findEssentialMat(points1, points2, cameraMatrix1: cameraMatrix1, cameraMatrix2: cameraMatrix2, dist_coeff1: dist_coeff1, dist_coeff2: dist_coeff2, params: params, into: &_out_result, mask: &_out_mask)
+    return (result: _out_result, mask: _out_mask)
+  }
+
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::findEssentialMat`
+  public static func findEssentialMat(
+    _ points1: Mat,
+    _ points2: Mat,
+    cameraMatrix1: Mat,
+    cameraMatrix2: Mat,
+    dist_coeff1: Mat,
+    dist_coeff2: Mat,
+    params: UsacParams,
+    into result: inout Mat,
+    mask: inout Mat
+  ) throws(CVError) {
+    let _arg_params = try params.c
+    try points1.withHandle { _arg_points1 throws(CVError) in
+      try points2.withHandle { _arg_points2 throws(CVError) in
+        try cameraMatrix1.withHandle { _arg_cameraMatrix1 throws(CVError) in
+          try cameraMatrix2.withHandle { _arg_cameraMatrix2 throws(CVError) in
+            try dist_coeff1.withHandle { _arg_dist_coeff1 throws(CVError) in
+              try dist_coeff2.withHandle { _arg_dist_coeff2 throws(CVError) in
+                try result.withOutputHandle { _result throws(CVError) in
+                  try mask.withOutputHandle { _arg_mask throws(CVError) in
+                    try unsafe check(lcv_geometry_findEssentialMat_4(_arg_points1, _arg_points2, _arg_cameraMatrix1, _arg_cameraMatrix2, _arg_dist_coeff1, _arg_dist_coeff2, _arg_mask, _arg_params, _result))
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
   /// Decompose an essential matrix to possible rotations and translation.
   ///
   /// This function decomposes the essential matrix E using svd decomposition (HartleyZ00). In
@@ -860,41 +911,6 @@ extension CV {
               try unsafe check(lcv_geometry_correctMatches(_arg_F, _arg_points1, _arg_points2, _arg_newPoints1, _arg_newPoints2))
             }
           }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Calculates the Sampson Distance between two points.
-  ///
-  /// The function cv::sampsonDistance calculates and returns the first order approximation of the geometric error as:
-  /// ```tex
-  /// sd( \texttt{pt1} , \texttt{pt2} )=
-  /// \frac{(\texttt{pt2}^t \cdot \texttt{F} \cdot \texttt{pt1})^2}
-  /// {((\texttt{F} \cdot \texttt{pt1})(0))^2 +
-  /// ((\texttt{F} \cdot \texttt{pt1})(1))^2 +
-  /// ((\texttt{F}^t \cdot \texttt{pt2})(0))^2 +
-  /// ((\texttt{F}^t \cdot \texttt{pt2})(1))^2}
-  /// ```
-  ///
-  /// The fundamental matrix may be calculated using the `findFundamentalMat` function. See (HartleyZ00) 11.4.3 for details.
-  ///
-  /// C++: `cv::sampsonDistance`
-  ///
-  /// - Parameters:
-  ///   - pt1: first homogeneous 2d point
-  ///   - pt2: second homogeneous 2d point
-  ///   - F: fundamental matrix
-  /// - Returns: The computed Sampson distance.
-  public static func sampsonDistance(_ pt1: Mat, _ pt2: Mat, F: Mat) throws(CVError) -> Double {
-    var _result = Double()
-    return try pt1.withHandle { _arg_pt1 throws(CVError) in
-      return try pt2.withHandle { _arg_pt2 throws(CVError) in
-        return try F.withHandle { _arg_F throws(CVError) in
-          try unsafe check(lcv_geometry_sampsonDistance(_arg_pt1, _arg_pt2, _arg_F, &_result))
-          return _result
         }
       }
     }

@@ -48,6 +48,7 @@ class Call:
     constructor: bool = False
     fluent: bool = False      # returns self
     variant: int = 0
+    initial_guess: bool = False
     override: bool = False
     overridden: bool = False
     internal: bool = False
@@ -103,7 +104,8 @@ class Overrides:
     """The decisions that the headers cannot answer. README.md describes the keys."""
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
-               "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs")
+               "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
+               "initial_guesses")
     _LISTS = ("memberwise", "keeps_alive", "internal", "default_constructors")
 
     def __init__(self, folder):
@@ -666,7 +668,22 @@ class Model:
                 base = c_name(function.module, f"{function.owner}.{function.alias}")
             names[base] = names.get(base, 0) + 1
             call.c = base if names[base] == 1 else f"{base}_{names[base]}"
-            result.append(call)
+            # Some OutputArrays are read before being filled when a boolean is true.
+            # Make supplying initial values select that mode, so a fresh output is never read.
+            guesses = self.overrides.get("initial_guesses", function.name)
+            if guesses and guesses["flag"] in known:
+                flag = guesses["flag"]
+                initial = set(guesses["outputs"])
+                if not initial <= {p.name for p in call.mats}:
+                    raise SystemExit(f"error: {function.name} needs matrix outputs for {sorted(initial)}")
+                call.params = [replace(p, fixed="false") if p.name == flag else p for p in params]
+                seeded = [replace(p, fixed="true") if p.name == flag else
+                          replace(p, mode="IO") if p.name in initial else p for p in params]
+                guess = replace(call, c=call.c + "_guess", params=seeded, initial_guess=True, variant=1)
+                self._label(guess)
+                result.extend([call, guess])
+            else:
+                result.append(call)
         return result
 
     def _name(self, function):

@@ -3,6 +3,13 @@
   "rename": {
     "cv.estimateAffine3D(src, dst, scale, force_rotation)": "estimateAffine3DWithScale"
   },
+  "// pose": "OpenCV reads the initial rvec and tvec despite declaring both as OutputArray. The inout form supplies the guess.",
+  "initial_guesses": {
+    "cv.solvePnP": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"]},
+    "cv.solvePnPRansac": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"]},
+    "cv.fisheye.solvePnP": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"]},
+    "cv.fisheye.solvePnPRansac": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"]}
+  },
   "returns": {
     "cv.rotatedRectangleIntersection": "RectanglesIntersectTypes",
     "cv.Subdiv2D.locate": "Subdiv2D_PointLocation"

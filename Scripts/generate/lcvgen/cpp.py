@@ -280,6 +280,13 @@ def function(call):
     if source.name == "cv.MatShape.erase":
         before.append("CV_Assert(arg_index >= 0 && arg_index < self.dims);")
         args = ["self.begin() + arg_index"]
+    if call.initial_guess and source.name in ("cv.solvePnPRansac", "cv.fisheye.solvePnPRansac"):
+        # solvePnPRansac calls create(3, 1, CV_64F) before reading the guess. Any other
+        # layout would be replaced by an uninitialized buffer. Normalize valid vectors.
+        for vector in ("arg_rvec->m", "arg_tvec->m"):
+            before += [f"CV_Assert(({vector}.type() == CV_32F || {vector}.type() == CV_64F) &&"
+                       f" {vector}.checkVector(1) == 3);",
+                       f"{vector}.reshape(1, 3).convertTo({vector}, CV_64F);"]
     if source.name == "cv.batchDistance":
         # OpenCV asserts that nidx.needed() == (K > 0), even for a fresh empty Mat.
         args[4] = "(arg_K > 0 ? cv::_OutputArray(arg_nidx->m) : cv::_OutputArray())"
