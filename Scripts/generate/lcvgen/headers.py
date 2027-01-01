@@ -15,9 +15,7 @@ _DEFINITIONS = {
     "OPENCV_HAVE_FILESYSTEM_SUPPORT": 1, "OPENCV_BINDINGS_PARSER": 1,
     "CV_ENABLE_UNROLLED": 0, "CV__EXCEPTION_PTR": 0, "CV_NEON": 0, "CV_SSE2": 0, "CV_VSX": 0,
     "TBB_INTERFACE_VERSION": 0, "OPENCV_SUPPORTS_FP_DENORMALS_HINT": 0, "CERES_FOUND": 0,
-    "CV_LOG_STRIP_LEVEL": 0, "CV_LOG_LEVEL_SILENT": 0, "CV_LOG_LEVEL_FATAL": 1,
-    "CV_LOG_LEVEL_ERROR": 2, "CV_LOG_LEVEL_WARN": 3, "CV_LOG_LEVEL_INFO": 4,
-    "CV_LOG_LEVEL_DEBUG": 5, "CV_LOG_LEVEL_VERBOSE": 6,
+    "CV_LOG_STRIP_LEVEL": 0,
 }
 
 
@@ -99,10 +97,17 @@ class Headers:
         self.functions, self.classes, self.enums = [], [], []
         self.namespaces = {"cv"}
         self.includes = {}
+        self.macros = {"INT_MAX": (1 << 31) - 1}
+        core = source / "modules/core/include/opencv2/core"
+        for name in ("hal/interface.h", "utils/logger.defines.hpp"):
+            text = (core / name).read_text(encoding="utf-8")
+            for key, value in re.findall(r"^#define[ \t]+(CV_\w+)[ \t]+(-?\d+)\b", text, re.M):
+                self.macros[key] = int(value)
         major, minor, patch = pin.version.split(".")[:3]
         definitions = dict(_DEFINITIONS, CV_VERSION_MAJOR=int(major), CV_VERSION_MINOR=int(minor),
                            CV_VERSION_PATCH=int(re.match(r"\d+", patch).group()),
                            OPENCV_ABI_COMPATIBILITY=int(major) * 100)
+        definitions.update({k: v for k, v in self.macros.items() if k.startswith("CV_LOG_LEVEL_")})
         definitions.update({f"HAVE_{m.upper()}": 1 for m in modules})
         for module in modules:
             self.includes[module] = []

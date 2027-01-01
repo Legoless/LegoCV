@@ -17,7 +17,7 @@ def nested(path, declaration):
 
 def _comment(doc, cpp):
     lines = docs.text(doc)
-    return docs.comment(lines + ([""] if lines else []) + [f"C++: \x60{cpp}\x60"], 0)
+    return docs.comment(lines + ([""] if lines else []) + [f"C++: `{cpp}`"], 0)
 
 
 def namespaces(model):
@@ -48,7 +48,7 @@ def enum(info):
     seen = {}
     for case, number, constants in info.cases:
         line = next((docs.brief(c.doc) for c in constants if c.doc), [])
-        line += [", ".join(f"\x60{c.name}\x60" for c in constants)]
+        line += [", ".join(f"`{c.name}`" for c in constants)]
         lines.append(docs.comment(line, 2).rstrip())
         if info.options:
             value = f"Self(rawValue: {number})" if number else "[]"
@@ -394,7 +394,7 @@ def functions(call):
                 comment = docs.brief(call.source.doc)
                 if into:
                     comment += ["Reuses the destination's pixels when they are exclusive and the shape and type fit."]
-                comment.append(f"C++: \x60{cpp}\x60")
+                comment.append(f"C++: `{cpp}`")
             else:
                 comment = docs.function(call.source.doc, provided, outputs, label_, cpp)
             lines = [docs.comment(comment, 0).rstrip()]

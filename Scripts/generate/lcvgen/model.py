@@ -196,8 +196,8 @@ class Model:
             other = same or [(e, c) for e in self.headers.enums for c in e.constants if c.name == simple]
             if other:
                 names[word] = self._evaluate(*other[0])
-            elif simple in _MACROS:
-                names[word] = _MACROS[simple]
+            elif simple in self.headers.macros:
+                names[word] = self.headers.macros[simple]
             else:
                 raise Unsupported(f"the value of {constant.name} depends on {word}")
         for word in sorted(names, key=len, reverse=True):
@@ -462,6 +462,8 @@ class Model:
         if name in self.overrides.get("omit", function.name, []):
             if not argument.default:
                 raise SystemExit(f"error: {function.name} omits {name}, which has no default")
+            self.notes.append((function.module, f"`{function.name}` uses the default `{argument.default}` "
+                                                f"for `{name}` ({argument.type})"))
             return Param(name, None, "I", fixed=argument.default)
         declared, pointer = argument.type, False
         if function.name == "cv.MatShape.erase" and declared == "int*":
@@ -559,6 +561,11 @@ class Model:
                     self._accessor(c, p, field_type, item, "set")
         self._resolve_conflicts()
         self._resolve_inheritance()
+        for calls in self.calls.values():
+            for call in calls:
+                if call.internal:
+                    call.item.state = "excluded"
+                    call.item.reason = "OpenCV binding test helper. Available to LegoCV tests only"
 
     def _accessor(self, cls, prop, type_, item, operation):
         # A throwing Swift property cannot have a setter. Expose both operations as methods.
@@ -712,13 +719,6 @@ def _overlap(first, second):
 def _signature(function):
     return f"{function.name}({', '.join(naming.argument(a.name) for a in function.arguments)})"
 
-
-# Macros that enum values are made of. The generated static_asserts check the results.
-_MACROS = {
-    "INT_MAX": (1 << 31) - 1,
-    "CV_8U": 0, "CV_8S": 1, "CV_16U": 2, "CV_16S": 3, "CV_32S": 4, "CV_32F": 5, "CV_64F": 6,
-    "CV_16F": 7, "CV_16BF": 8, "CV_Bool": 9, "CV_64U": 10, "CV_64S": 11, "CV_32U": 12,
-}
 
 def _integer(node):
     """Only integer operations used by OpenCV constants are accepted."""

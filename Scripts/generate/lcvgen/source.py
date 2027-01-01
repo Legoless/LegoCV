@@ -43,7 +43,7 @@ def find_source(pin, path=None):
     commit = _git(path, "rev-parse", "HEAD")
     if commit != pin.commit:
         sys.exit(f"error: the OpenCV source is at {commit}, but opencv.conf pins {pin.commit}")
-    changed = _git(path, "status", "--porcelain", "--untracked-files=no", "--", "modules")
+    changed = _git(path, "status", "--porcelain", "--untracked-files=normal", "--", "modules", "LICENSE", "COPYRIGHT")
     if changed:
         sys.exit(f"error: the OpenCV source has local changes:\n{changed}")
     return path

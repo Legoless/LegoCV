@@ -1,12 +1,17 @@
 """Generator invariants, using the same pinned source as a real generation."""
 
+from collections import Counter
+import os
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import unittest
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 
+import generate
 from lcvgen import cpp, headers, model, source, swift
 
 
@@ -16,8 +21,64 @@ class GeneratorTests(unittest.TestCase):
         pin = source.Pin()
         src = source.find_source(pin)
         parsed = headers.Headers(source.load_header_parser(src), src, pin, pin.modules, source.module_headers)
+        cls.pin, cls.src, cls.parsed = pin, src, parsed
         cls.all = model.Model(parsed, model.Overrides(HERE / "overrides"), pin.modules)
         cls.api = model.Model(parsed, model.Overrides(HERE / "overrides"), ["core", "imgproc"])
+
+    def test_each_declaration_has_a_disposition(self):
+        for module in self.pin.modules:
+            expected = Counter()
+            for kind, declarations in (("class", self.parsed.classes), ("enum", self.parsed.enums),
+                                       ("function", self.parsed.functions)):
+                expected[kind] = sum(d.module == module for d in declarations)
+            actual = Counter(i.kind for i in self.all.items if i.module == module and i.kind != "property")
+            self.assertEqual(expected, actual, module)
+        for api in (self.api, self.all):
+            for item in api.items:
+                self.assertIn(item.state, ("available", "excluded", "missing"))
+                if item.state != "available":
+                    self.assertTrue(item.reason, item.name)
+        self.assertEqual([i.name for i in self.api.items if i.state == "missing"], [])
+
+    def test_excludes_only_the_window_part_of_ptcloud(self):
+        items = [i for i in self.all.items if i.module == "ptcloud"]
+        viz = [i for i in items if i.name.startswith("cv.viz3d.")]
+        self.assertTrue(viz)
+        self.assertTrue(all(i.state == "excluded" and "highgui" in i.reason for i in viz))
+        self.assertTrue(any(i.name == "cv.Octree" and i.state == "available" for i in items))
+        self.assertNotIn("viz3d.hpp", cpp.bridge(self.all, "ptcloud"))
+
+    def test_header_constants_and_approved_defaults(self):
+        self.assertEqual(self.api.enums["cv.ColorConversionCodes"].by_constant["COLOR_BGR2GRAY"], "bgr2gray")
+        self.assertIn("cv::COLOR_BGR2GRAY", cpp.definitions(self.api, "imgproc"))
+        self.assertEqual(self.api.swift_path("cv.Range"), "CV.Range")
+        self.assertEqual(self.all.swift_path("cv.aruco.Board"), "CV.aruco.Board")
+        self.assertEqual(self.all.classes["cv.ORB"].base.swift, "Feature2D")
+        self.assertEqual(self.all.classes["cv.ORB"].root.swift, "Algorithm")
+        self.assertIn("cv.DistanceTypes", self.api.enums)
+        self.assertIn("cv.utils.logging.LogLevel", self.api.enums)
+        for api in (self.api, self.all):
+            for calls in api.calls.values():
+                for call in calls:
+                    for raw, param in zip(call.source.arguments, call.params):
+                        if raw.default and param.mode == "I" and param.fixed is None:
+                            self.assertIsNotNone(param.default, (call.c, param.name, raw.default))
+
+    def test_c_symbols_and_swift_overloads(self):
+        for api in (self.api, self.all):
+            names, signatures = set(), set()
+            for calls in api.calls.values():
+                for call in calls:
+                    self.assertNotIn(call.c, names)
+                    names.add(call.c)
+                    self.assertTrue(call.c.startswith("lcv_"))
+                    scope = call.owner.swift if call.owner else api.swift_path(call.source.name.rsplit(".", 1)[0])
+                    for form in call.forms():
+                        signature = scope, call.static, call.name, tuple((label, t) for label, t, _ in form)
+                        self.assertNotIn(signature, signatures)
+                        signatures.add(signature)
+        self.assertTrue(model._overlap((("_", "Mat", False), ("mask", "Mat", True)), (("_", "Mat", False),)))
+        self.assertFalse(model._overlap((("_", "Mat", False),), (("mask", "Mat", True),)))
 
     def test_all_object_fields_have_accessors(self):
         for info in self.all.classes.values():
@@ -33,6 +94,71 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("cv::HoughCircles(", cpp.function(call))
         self.assertIn("std::vector<cv::Vec4f>", cpp.function(call))
         self.assertIn("method: HoughModes", swift.functions(call))
+
+
+class CommandTests(unittest.TestCase):
+    def setUp(self):
+        root = source.ROOT / "local"
+        root.mkdir(exist_ok=True, mode=0o700)
+        scratch = tempfile.TemporaryDirectory(dir=root)
+        self.addCleanup(scratch.cleanup)
+        self.scratch = Path(scratch.name)
+
+    def run_generator(self, *args, seed="1"):
+        return subprocess.run([sys.executable, str(HERE / "generate.py"), "--output", str(self.scratch), *args],
+                              cwd=self.scratch, env=dict(os.environ, PYTHONHASHSEED=seed),
+                              text=True, capture_output=True)
+
+    def test_deterministic_check_rejects_stale_missing_and_orphaned_files(self):
+        self.assertEqual(self.run_generator().returncode, 0)
+        first = {p: p.read_bytes() for p in self.scratch.rglob("*") if p.is_file()}
+        self.assertGreater(len(first), 10)
+        self.assertEqual(self.run_generator(seed="25").returncode, 0)
+        self.assertEqual(first, {p: p.read_bytes() for p in self.scratch.rglob("*") if p.is_file()})
+        self.assertEqual(self.run_generator("--check", seed="934").returncode, 0)
+        stale = self.scratch / generate.SWIFT / "Runtime.swift"
+        stale.write_text("// stale")
+        missing = self.scratch / generate.C / "include/Generated/lcv_generated.h"
+        missing.unlink()
+        orphan = stale.with_name("Orphan.swift")
+        orphan.write_text(generate.MARK + "\n")
+        result = self.run_generator("--check")
+        self.assertEqual(result.returncode, 1)
+        for path in (stale, missing, orphan):
+            self.assertIn(path.name, result.stderr)
+        self.assertEqual(stale.read_text(), "// stale")
+        self.assertFalse(missing.exists())
+        self.assertTrue(orphan.exists())
+        self.assertEqual(self.run_generator().returncode, 0)
+        self.assertFalse(orphan.exists())
+        self.assertEqual(self.run_generator("--check").returncode, 0)
+
+    def test_checks_the_commit_before_loading_a_parser(self):
+        pin = source.Pin()
+        pin.commit = "0" * 40
+        with self.assertRaisesRegex(SystemExit, "opencv.conf pins"):
+            source.find_source(pin)
+
+    def test_untracked_headers_do_not_enter_the_pin(self):
+        # A tiny repository gives this test a controlled dirty tree without editing OpenCV.
+        repo = self.scratch / "source"
+        repo.mkdir()
+
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
+
+        git("init", "--quiet")
+        header = repo / "modules/test/include/test.hpp"
+        header.parent.mkdir(parents=True)
+        header.write_text("// tracked\n")
+        git("add", "modules")
+        git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "Fixture")
+        pin = source.Pin()
+        pin.commit = git("rev-parse", "HEAD")
+        self.assertEqual(source.find_source(pin, repo), repo)
+        header.with_name("extra.hpp").write_text("// untracked\n")
+        with self.assertRaisesRegex(SystemExit, "local changes"):
+            source.find_source(pin, repo)
 
 
 if __name__ == "__main__":

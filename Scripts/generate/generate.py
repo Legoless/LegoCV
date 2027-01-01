@@ -5,7 +5,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from lcvgen import cpp, headers, model, notices, source, swift
+from lcvgen import coverage, cpp, headers, model, notices, source, swift
 
 HERE = Path(__file__).resolve().parent
 C = Path("Sources/CLegoCV")
@@ -31,6 +31,7 @@ def generate(api, pin, src):
     for path, data in files.items():
         files[path] = MARK + "\n\n" + data.rstrip() + "\n"
     files[Path("Scripts/generate/OpenCV-NOTICES.txt")] = licenses.full()
+    files[Path("Scripts/generate/Coverage.md")] = coverage.report(api, pin, HERE / "overrides")
     return files
 
 
