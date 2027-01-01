@@ -4,48 +4,52 @@ import CoreGraphics
 import ImageIO
 
 extension Mat {
-  /// Draws upright, 8-bit sRGB pixels with straight alpha. Opaque gray images default to one
-  /// channel, other images to BGRA. Fully transparent pixels become black.
+  /// Converts to upright 8-bit sRGB with straight alpha, defaulting to BGRA even for gray input.
+  /// Core Graphics premultiplies at 8 bits, so low alpha loses colour precision and zero gives black.
   public init(
-    copying image: CGImage, layout: PixelLayout? = nil, orientation: CGImagePropertyOrientation = .up
+    copying image: CGImage, layout: PixelLayout = .bgra, orientation: CGImagePropertyOrientation = .up
   ) throws(OpenCVError) {
-    guard let model = image.colorSpace?.model, [.rgb, .monochrome, .indexed].contains(model),
-      !image.isMask, image.bitsPerComponent <= 16
-    else { throw imageError("Expected a gray, indexed or RGB CGImage with at most 16 bits per component") }
+    self = try imageOperation { () throws(OpenCVError) in
+      guard let model = image.colorSpace?.model, [.rgb, .monochrome, .indexed].contains(model),
+        !image.isMask, image.bitsPerComponent <= 16
+      else { throw imageError("Expected a gray, indexed or RGB CGImage with at most 16 bits per component") }
 
-    let gray = model == .monochrome && [.none, .noneSkipFirst, .noneSkipLast].contains(image.alphaInfo)
-    let target = layout ?? (gray ? .gray : .bgra)
-    let order: PixelLayout = gray ? .gray : target.blueFirst ? .bgra : .rgba
-    let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
-    let transform = try orientation.uprightTransform(width: bounds.width, height: bounds.height)
-    let rotated = transform.a == 0
-    let width = rotated ? image.height : image.width
-    let height = rotated ? image.width : image.height
-    let result = try unsafe Mat(width: width, height: height, layout: order) { dst throws(OpenCVError) in
-      let context = try unsafe order.context(width: width, height: height, data: dst.data, stride: dst.rowBytes)
-      context.interpolationQuality = .none
-      context.setBlendMode(.copy)
-      context.concatenate(transform)
-      context.draw(image, in: bounds)
-      if order != .gray {
-        var src = unsafe dst
-        try unsafe checkImage(vImageUnpremultiplyData_RGBA8888(&src, &dst, 0))
+      // A separate mask can supply alpha even when alphaInfo says the bitmap has none.
+      let gray = layout == .gray && model == .monochrome && image.alphaInfo == .none
+      let order: PixelLayout = gray ? .gray : layout.blueFirst ? .bgra : .rgba
+      let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+      let transform = try orientation.uprightTransform(width: bounds.width, height: bounds.height)
+      let rotated = transform.a == 0
+      let width = rotated ? image.height : image.width
+      let height = rotated ? image.width : image.height
+      let result = try unsafe Mat(width: width, height: height, layout: order) { dst throws(OpenCVError) in
+        let context = try unsafe order.context(width: width, height: height, data: dst.data, stride: dst.rowBytes)
+        context.interpolationQuality = .none
+        context.setBlendMode(.copy)
+        context.concatenate(transform)
+        context.draw(image, in: bounds)
+        if order != .gray {
+          var src = unsafe dst
+          try unsafe checkImage(vImageUnpremultiplyData_RGBA8888(&src, &dst, 0))
+        }
       }
+      return try result.pixels(from: order, to: layout)
     }
-    self = try result.pixels(from: order, to: target)
   }
 
-  /// Copies an 8-bit gray or straight-alpha colour matrix to a gray or premultiplied sRGB image.
-  /// The default input order is gray, BGR or BGRA according to the channel count.
+  /// Copies 8-bit pixels to a gray or premultiplied colour image. Colour values are labelled
+  /// sRGB without a gamut conversion, even if the matrix came from a Display P3 camera frame.
   public func cgImage(layout: PixelLayout? = nil) throws(OpenCVError) -> CGImage {
-    let source = try imageLayout(layout)
-    let order: PixelLayout = source == .gray ? .gray : source.blueFirst ? .bgra : .rgba
-    let context = try unsafe order.context(width: cols, height: rows, data: nil, stride: 0)
-    guard let data = unsafe context.data else { throw imageError("Missing bitmap pixels") }
-    let dst = unsafe vImage_Buffer(data: data, height: UInt(rows), width: UInt(cols), rowBytes: context.bytesPerRow)
-    try unsafe pixels(from: source, to: order).copyPixels(to: dst, premultiply: order != .gray)
-    guard let image = context.makeImage() else { throw imageError("Could not create CGImage") }
-    return image
+    try imageOperation { () throws(OpenCVError) in
+      let source = try imageLayout(layout)
+      let order: PixelLayout = source == .gray ? .gray : source.blueFirst ? .bgra : .rgba
+      let context = try unsafe order.context(width: cols, height: rows, data: nil, stride: 0)
+      guard let data = unsafe context.data else { throw imageError("Missing bitmap pixels") }
+      let dst = unsafe vImage_Buffer(data: data, height: UInt(rows), width: UInt(cols), rowBytes: context.bytesPerRow)
+      try unsafe pixels(from: source, to: order).copyPixels(to: dst, premultiply: order != .gray)
+      guard let image = context.makeImage() else { throw imageError("Could not create CGImage") }
+      return image
+    }
   }
 }
 

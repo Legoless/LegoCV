@@ -1,4 +1,5 @@
 #if canImport(CoreVideo)
+import CoreGraphics
 import CoreVideo
 import Foundation
 import IOSurface
@@ -64,12 +65,81 @@ func testPixels(
 }
 
 @Suite(.checksKeptArguments) struct PixelBufferTests {
+  @Test func displayP3FrameKeepsItsNumbers() throws {
+    let buffer = try testBuffer(kCVPixelFormatType_32BGRA, width: 1, height: 1)
+    CVBufferSetAttachment(
+      buffer, kCVImageBufferColorPrimariesKey, kCVImageBufferColorPrimaries_P3_D65, .shouldPropagate)
+    // Same P3 colour as CGImageTests.displayP3BecomesSRGB, in BGRA order.
+    let bytes: [UInt8] = [120, 90, 180, 255]
+    try setTestPixels(buffer, bytes: bytes)
+    let mat = try Mat(copying: buffer)
+    #expect(try mat.elements(as: UInt8.self) == bytes)
+    let image = try mat.cgImage()
+    #expect(image.colorSpace?.name == CGColorSpace.sRGB)
+    #expect(try testImageBytes(image) == bytes)
+  }
+
+  @Test func newBuffersAdvertiseStraightAlpha() throws {
+    let image = try Mat(rows: 1, cols: 1, channels: 4, elements: [200, 100, 50, 128] as [UInt8])
+    let buffer = try image.pixelBuffer()
+    var propagation = CVAttachmentMode.shouldNotPropagate
+    let mode = try #require(CVBufferCopyAttachment(buffer, kCVImageBufferAlphaChannelModeKey, &propagation))
+    #expect(CFEqual(mode, kCVImageBufferAlphaChannelMode_StraightAlpha))
+    #expect(propagation == .shouldPropagate)
+    #expect(try testPixels(buffer, active: 4) == [200, 100, 50, 128])
+  }
+
+  @Test func writingTranslucentPixelsClearsOpaqueHint() throws {
+    let buffer = try testBuffer(kCVPixelFormatType_32BGRA, width: 1, height: 1)
+    CVBufferSetAttachment(buffer, kCVImageBufferAlphaChannelIsOpaque, kCFBooleanTrue, .shouldPropagate)
+    let image = try Mat(rows: 1, cols: 1, channels: 4, elements: [100, 50, 25, 128] as [UInt8])
+    try image.write(to: buffer)
+    #expect(CVBufferCopyAttachment(buffer, kCVImageBufferAlphaChannelIsOpaque, nil) == nil)
+    #expect(try testPixels(buffer, active: 4) == [100, 50, 25, 128])
+  }
+
+  @Test func writesBalanceLocksOnSuccessAndFailure() throws {
+    let image = try Mat(rows: 2, cols: 2, elements: [10, 20, 30, 40] as [UInt8])
+    let buffer = try Mat(rows: 2, cols: 2).pixelBuffer(pixelFormat: kCVPixelFormatType_420YpCbCr8BiPlanarFullRange)
+    let surface = try #require(CVPixelBufferGetIOSurface(buffer)).takeUnretainedValue()
+    // Fail after taking the write lock. The next write must acquire and release a fresh one.
+    CVBufferSetAttachment(buffer, kCVImageBufferYCbCrMatrixKey, kCVImageBufferYCbCrMatrix_ITU_R_2020, .shouldPropagate)
+    let failed = #expect(throws: OpenCVError.self) { try image.write(to: buffer) }
+    #expect(failed?.function == "Mat.write(to:layout:)")
+    CVBufferSetAttachment(buffer, kCVImageBufferYCbCrMatrixKey, kCVImageBufferYCbCrMatrix_ITU_R_709_2, .shouldPropagate)
+    let seed = IOSurfaceGetSeed(surface)
+    try image.write(to: buffer)
+    #expect(IOSurfaceGetSeed(surface) != seed)
+    #expect(try testPixels(buffer, plane: 0, active: 2) == [10, 20, 30, 40])
+  }
+
+  @Test func unsupportedFormatsNameTheOperationAndFourCC() throws {
+    let type = kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange
+    let input = try testBuffer(type, width: 4, height: 4)
+    let mat = try Mat(rows: 4, cols: 4)
+    let copying = #expect(throws: OpenCVError.self) { try Mat(copying: input) }
+    #expect(copying?.function == "Mat.init(copying:layout:)")
+    #expect(copying?.message.contains("x420") == true)
+    let wrapping = #expect(throws: OpenCVError.self) { try Mat(unsafelyWrapping: input) }
+    #expect(wrapping?.function == "Mat.init(unsafelyWrapping:)")
+    #expect(wrapping?.message.contains("x420") == true)
+    let planes = #expect(throws: OpenCVError.self) { try Mat.planes(unsafelyWrapping: input) }
+    #expect(planes?.function == "Mat.planes(unsafelyWrapping:)")
+    #expect(planes?.message.contains("x420") == true)
+    let writing = #expect(throws: OpenCVError.self) { try mat.write(to: input) }
+    #expect(writing?.function == "Mat.write(to:layout:)")
+    #expect(writing?.message.contains("x420") == true)
+    let creating = #expect(throws: OpenCVError.self) { try mat.pixelBuffer(pixelFormat: type) }
+    #expect(creating?.function == "Mat.pixelBuffer(layout:pixelFormat:)")
+    #expect(creating?.message.contains("x420") == true)
+  }
+
   @Test func paddedBGRAAndSharedWrites() throws {
     let buffer = try testBuffer(kCVPixelFormatType_32BGRA, width: 1, height: 2)
     let native: [UInt8] = [10, 20, 30, 128, 40, 50, 60, 255]
     try setTestPixels(buffer, bytes: native)
     let copy = try Mat(copying: buffer)
-    var view = try Mat(wrapping: buffer)
+    var view = try Mat(unsafelyWrapping: buffer)
     #expect(copy.bytesPerRow == 4)
     #expect(view.bytesPerRow == CVPixelBufferGetBytesPerRow(buffer))
     #expect(address(copy) != address(view))
@@ -114,7 +184,7 @@ func testPixels(
     #expect(try testPixels(buffer, active: 4, checkPadding: true) == [5, 6, 7, 8, 13, 14, 15, 16])
     // Taking a write lock advances the surface seed. Borrowing and detaching must only read.
     let seed = IOSurfaceGetSeed(surface)
-    var wrapped = try Mat(wrapping: buffer)
+    var wrapped = try Mat(unsafelyWrapping: buffer)
     try wrapped.setElement(UInt8(100), at: [1, 0])
     #expect(IOSurfaceGetSeed(surface) == seed)
     #expect(try testPixels(buffer, active: 4, checkPadding: true) == [5, 6, 7, 8, 13, 14, 15, 16])
@@ -130,7 +200,7 @@ func testPixels(
     let gray = try Mat(copying: buffer)
     #expect(gray.channels == 1)
     #expect(try gray.elements(as: UInt8.self) == [0, 100, 150, 255])
-    let view = try Mat(wrapping: buffer)
+    let view = try Mat(unsafelyWrapping: buffer)
     #expect(try view.elements(as: UInt8.self) == [0, 100, 150, 255])
     #expect(view.bytesPerRow == CVPixelBufferGetBytesPerRow(buffer))
     let output = try view.pixelBuffer()
@@ -151,7 +221,7 @@ func testPixels(
   @Test func openCVOutputDetachesFromWrappedPixels() throws {
     let buffer = try testBuffer(kCVPixelFormatType_OneComponent8, width: 2, height: 2)
     try setTestPixels(buffer, bytes: [1, 2, 3, 4])
-    var output = try Mat(wrapping: buffer)
+    var output = try Mat(unsafelyWrapping: buffer)
     let bgr = try Mat(
       rows: 2, cols: 2, channels: 3, elements: [0, 0, 255, 255, 0, 0, 0, 255, 0, 0, 0, 0] as [UInt8])
     try bgr.convert(.bgrToGray, into: &output)
@@ -176,7 +246,7 @@ func testPixels(
     let buffer = try mat.pixelBuffer(pixelFormat: type)
     let rgba: [UInt8] = [3, 2, 1, 4, 7, 6, 5, 8]
     #expect(try testPixels(buffer, active: 4) == rgba)
-    #expect(try Mat(wrapping: buffer).elements(as: UInt8.self) == rgba)
+    #expect(try Mat(unsafelyWrapping: buffer).elements(as: UInt8.self) == rgba)
     #expect(try Mat(copying: buffer, layout: .rgba).elements(as: UInt8.self) == rgba)
     #expect(try Mat(copying: buffer).elements(as: UInt8.self) == [1, 2, 3, 4, 5, 6, 7, 8])
     let pool = try testBuffer(type, width: 1, height: 2)
@@ -191,7 +261,7 @@ func testPixels(
       buffer, kCVImageBufferAlphaChannelModeKey, kCVImageBufferAlphaChannelMode_PremultipliedAlpha, .shouldPropagate)
     let bytes: [UInt8] = [128, 64, 32, 128, 0, 0, 0, 0]
     try setTestPixels(buffer, bytes: bytes)
-    #expect(try Mat(wrapping: buffer).elements(as: UInt8.self) == bytes)
+    #expect(try Mat(unsafelyWrapping: buffer).elements(as: UInt8.self) == bytes)
     let copy = try Mat(copying: buffer, layout: .rgba)
     #expect(try copy.elements(as: UInt8.self) == [64, 128, 255, 128, 0, 0, 0, 0])
     try setTestPixels(buffer, bytes: Array(repeating: 0, count: 8))
@@ -205,7 +275,7 @@ func testPixels(
       let buffer = try testBuffer(kCVPixelFormatType_32BGRA, width: 1, height: 2)
       try setTestPixels(buffer, bytes: [1, 2, 3, 4, 5, 6, 7, 8])
       original = buffer
-      return try Mat(wrapping: buffer).region(rows: 1..<2, cols: 0..<1)
+      return try Mat(unsafelyWrapping: buffer).region(rows: 1..<2, cols: 0..<1)
     }
     #expect(original != nil)
     #expect(try view.elements(as: UInt8.self) == [5, 6, 7, 8])
@@ -217,14 +287,14 @@ func testPixels(
   @Test func cannotWriteBackIntoBorrowedPixels() throws {
     let buffer = try testBuffer(kCVPixelFormatType_32BGRA, width: 1, height: 1)
     try setTestPixels(buffer, bytes: [1, 2, 3, 4])
-    let view = try Mat(wrapping: buffer)
+    let view = try Mat(unsafelyWrapping: buffer)
     #expect(throws: OpenCVError.self) { try view.write(to: buffer, layout: .rgba) }
     #expect(try view.elements(as: UInt8.self) == [1, 2, 3, 4])
     let camera = try testBuffer(kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange, width: 2, height: 2)
     CVBufferSetAttachment(camera, kCVImageBufferYCbCrMatrixKey, kCVImageBufferYCbCrMatrix_ITU_R_709_2, .shouldPropagate)
     try setTestPixels(camera, plane: 0, bytes: [16, 16, 235, 235])
     try setTestPixels(camera, plane: 1, bytes: [10, 20])
-    let planes = try Mat.wrappingPlanes(of: camera)
+    let planes = try Mat.planes(unsafelyWrapping: camera)
     #expect(throws: OpenCVError.self) { try planes.luma.write(to: camera) }
     #expect(try planes.luma.elements(as: UInt8.self) == [16, 16, 235, 235])
     #expect(try planes.chroma.elements(as: UInt8.self) == [10, 20])
@@ -234,7 +304,7 @@ func testPixels(
     let mat = try Mat(rows: 2, cols: 1)
     let argb = try testBuffer(kCVPixelFormatType_32ARGB, width: 1, height: 2)
     #expect(throws: OpenCVError.self) { try Mat(copying: argb) }
-    #expect(throws: OpenCVError.self) { try Mat(wrapping: argb) }
+    #expect(throws: OpenCVError.self) { try Mat(unsafelyWrapping: argb) }
     #expect(throws: OpenCVError.self) { try mat.write(to: argb) }
     #expect(throws: OpenCVError.self) { try mat.pixelBuffer(pixelFormat: kCVPixelFormatType_32ARGB) }
     #expect(throws: OpenCVError.self) { try mat.pixelBuffer(layout: .bgr) }
@@ -242,7 +312,7 @@ func testPixels(
     let buffer = try testBuffer(kCVPixelFormatType_32BGRA, width: 1, height: 2)
     let bytes: [UInt8] = [1, 2, 3, 4, 5, 6, 7, 8]
     try setTestPixels(buffer, bytes: bytes)
-    #expect(throws: OpenCVError.self) { try Mat.wrappingPlanes(of: buffer) }
+    #expect(throws: OpenCVError.self) { try Mat.planes(unsafelyWrapping: buffer) }
     #expect(throws: OpenCVError.self) { try Mat(rows: 2, cols: 2).write(to: buffer) }
     #expect(throws: OpenCVError.self) { try mat.write(to: buffer, layout: .rgba) }
     CVBufferSetAttachment(buffer, kCVImageBufferAlphaChannelModeKey, "unknown" as CFString, .shouldPropagate)

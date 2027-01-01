@@ -28,7 +28,7 @@ import Testing
           let video = try source.sampleBuffer(timing: timing)
           sample = video
           packed = video.imageBuffer
-          let view = try Mat(wrapping: video)
+          let view = try Mat(unsafelyWrapping: video)
           let copy = try Mat(copying: video)
           #expect(try copy.element(at: last) == value)
           let image = try view.cgImage()
@@ -37,7 +37,7 @@ import Testing
           #expect(try restored.element(at: last) == value)
           let camera = try restored.pixelBuffer(pixelFormat: kCVPixelFormatType_420YpCbCr8BiPlanarFullRange)
           planar = camera
-          let planes = try Mat.wrappingPlanes(of: camera)
+          let planes = try Mat.planes(unsafelyWrapping: camera)
           #expect(try planes.luma.element(at: last) == value)
           let decoded = try Mat(copying: camera)
           #expect(try decoded.element(at: last, channel: 2) == value)
@@ -51,7 +51,7 @@ import Testing
     let buffer = try testBuffer(kCVPixelFormatType_32BGRA, width: 1, height: 2)
     let expected: [UInt8] = [1, 2, 3, 4, 5, 6, 7, 8]
     try setTestPixels(buffer, bytes: expected)
-    let wrapped = try Mat(wrapping: buffer)
+    let wrapped = try Mat(unsafelyWrapping: buffer)
     try await withThrowingTaskGroup(of: Void.self) { group in
       for i in 0..<64 {
         group.addTask {

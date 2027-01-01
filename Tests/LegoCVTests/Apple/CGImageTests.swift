@@ -86,14 +86,15 @@ func expectUpright(_ mat: Mat, orientation: CGImagePropertyOrientation, reds: [U
     let image = try testImage(
       [0, 22, 111, 111, 128, 255, 111, 111], width: 2, height: 2, stride: 4,
       space: CGColorSpaceCreateDeviceGray(), channels: 1, info: 0)
-    let gray = try Mat(copying: image)
+    let gray = try Mat(copying: image, layout: .gray)
     #expect(gray.channels == 1)
     #expect(try gray.elements(as: UInt8.self) == [0, 22, 128, 255])
     let region = try gray.region(rows: 0..<2, cols: 1..<2)
     let copied = try region.cgImage()
     #expect(copied.bitsPerPixel == 8)
     #expect(try testImageBytes(copied) == [22, 255])
-    let bgra = try Mat(copying: image, layout: .bgra)
+    let bgra = try Mat(copying: image)
+    #expect(bgra.channels == 4)
     #expect(try bgra.elements(as: UInt8.self) == [
       0, 0, 0, 255, 22, 22, 22, 255, 128, 128, 128, 255, 255, 255, 255, 255,
     ])
@@ -102,6 +103,23 @@ func expectUpright(_ mat: Mat, orientation: CGImagePropertyOrientation, reds: [U
     let withAlpha = try testImage(
       [128, 128, 0, 0], width: 2, height: 1, stride: 4, space: CGColorSpaceCreateDeviceGray(), channels: 2)
     #expect(try Mat(copying: withAlpha).elements(as: UInt8.self) == [255, 255, 255, 128, 0, 0, 0, 0])
+  }
+
+  @Test func grayImageWithMaskKeepsAlpha() throws {
+    let space = CGColorSpaceCreateDeviceGray()
+    let gray = try testImage(
+      [200, 200, 200, 200], width: 4, height: 1, stride: 4, space: space, channels: 1, info: 0)
+    let opacity: [UInt8] = [0, 128, 255, 255]
+    let mask = try testImage(opacity, width: 4, height: 1, stride: 4, space: space, channels: 1, info: 0)
+    let image = try #require(gray.masking(mask))
+    // The mask controls opacity even though the underlying bitmap has no alpha channel.
+    for mat in [try Mat(copying: image, layout: .rgba), try Mat(copying: image)] {
+      try #require(mat.channels == 4)
+      let bytes = try mat.elements(as: UInt8.self)
+      let alpha = [bytes[3], bytes[7], bytes[11], bytes[15]]
+      #expect(alpha == opacity, "Mask produced alpha \(alpha)")
+      #expect(Array(bytes.prefix(4)) == [0, 0, 0, 0])
+    }
   }
 
   @Test func threeChannelExports() throws {

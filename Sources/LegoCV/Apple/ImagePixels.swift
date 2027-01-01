@@ -19,13 +19,24 @@ public enum PixelLayout: Sendable {
   var blueFirst: Bool { self == .bgr || self == .bgra }
 }
 
-func imageError(_ message: String, function: String = #function) -> OpenCVError {
-  OpenCVError(code: -5, name: "Bad argument", message: message, function: function)
+/// Report the public conversion the caller used, including when a helper or nested conversion fails.
+func imageOperation<R>(
+  _ function: String = #function, _ body: () throws(OpenCVError) -> R
+) throws(OpenCVError) -> R {
+  do {
+    return try body()
+  } catch {
+    throw OpenCVError(code: error.code, name: error.name, message: error.message, function: "Mat.\(function)")
+  }
 }
 
-func checkImage(_ status: vImage_Error, function: String = #function) throws(OpenCVError) {
+func imageError(_ message: String) -> OpenCVError {
+  OpenCVError(code: -5, name: "Bad argument", message: message, function: "")
+}
+
+func checkImage(_ status: vImage_Error) throws(OpenCVError) {
   guard status == kvImageNoError else {
-    throw OpenCVError(code: -2, name: "vImage error", message: "Status \(status)", function: function)
+    throw OpenCVError(code: -2, name: "vImage error", message: "Status \(status)", function: "")
   }
 }
 

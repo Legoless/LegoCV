@@ -1,105 +1,130 @@
-#if canImport(CoreVideo) && canImport(Accelerate)
+#if canImport(CoreVideo) && canImport(CoreMedia) && canImport(Accelerate)
 internal import Accelerate
+import CoreMedia
 import CoreVideo
 
 extension Mat {
-  /// Copies gray, BGRA, RGBA or bi-planar 8-bit 4:2:0 pixels. Defaults to gray for one component
-  /// and BGRA for colour. Packed RGB values keep their colour space. Alpha is straight on
-  /// output, including when the source is tagged premultiplied. 4:2:0 needs BT.601 or BT.709.
+  /// Copies 8-bit gray, BGRA, RGBA or bi-planar 4:2:0. Defaults to gray for one component and BGRA
+  /// for colour. Display P3 and camera frames keep their RGB values without conversion to sRGB.
+  /// Tagged premultiplied alpha becomes straight. Untagged alpha is assumed straight, although
+  /// Core Image can render premultiplied pixels without a tag.
+  ///
+  /// 4:2:0 requires even dimensions and BT.601 or BT.709. Each chroma pair repeats over a 2×2 block
+  /// without interpolation, ignoring the chroma position tag. `.gray` is computed from BGR and can
+  /// differ from Y. For much faster access to Y, use ``planes(unsafelyWrapping:)``.
   public init(copying buffer: CVPixelBuffer, layout: PixelLayout? = nil) throws(OpenCVError) {
-    let format = try BufferFormat(CVPixelBufferGetPixelFormatType(buffer))
-    switch format {
-    case .packed(let source):
-      let target = layout ?? (source == .gray ? .gray : .bgra)
-      let wrapped = try unsafe Mat(wrapping: buffer)
-      if source != .gray, try premultiplied(buffer) {
-        let straight = try unsafe Mat(width: wrapped.cols, height: wrapped.rows, layout: source) {
-          dst throws(OpenCVError) in
-          try unsafe wrapped.withImageBuffer { src throws(OpenCVError) in
-            try unsafe checkImage(vImageUnpremultiplyData_RGBA8888(&src, &dst, 0))
+    self = try imageOperation { () throws(OpenCVError) in
+      let format = try BufferFormat(CVPixelBufferGetPixelFormatType(buffer))
+      switch format {
+      case .packed(let source):
+        let target = layout ?? (source == .gray ? .gray : .bgra)
+        let wrapped = try ReadLock(buffer).wrap(channels: source.channels)
+        if source != .gray, try premultiplied(buffer) {
+          let straight = try unsafe Mat(width: wrapped.cols, height: wrapped.rows, layout: source) {
+            dst throws(OpenCVError) in
+            try unsafe wrapped.withImageBuffer { src throws(OpenCVError) in
+              try unsafe checkImage(vImageUnpremultiplyData_RGBA8888(&src, &dst, 0))
+            }
           }
+          return try straight.pixels(from: source, to: target)
+        } else {
+          return try source == target ? wrapped.copy() : wrapped.pixels(from: source, to: target)
         }
-        self = try straight.pixels(from: source, to: target)
-      } else {
-        self = try source == target ? wrapped.copy() : wrapped.pixels(from: source, to: target)
+      case .biPlanar:
+        let lock = try ReadLock(buffer)
+        defer { withExtendedLifetime(lock) {} }
+        var planes = try unsafe CameraPlanes(locked: buffer)
+        let bgra = try unsafe planes.bgra()
+        return try bgra.pixels(from: .bgra, to: layout ?? .bgra)
       }
-    case .biPlanar:
-      let lock = try ReadLock(buffer)
-      defer { withExtendedLifetime(lock) {} }
-      var planes = try unsafe CameraPlanes(locked: buffer)
-      let bgra = try unsafe planes.bgra()
-      self = try bgra.pixels(from: .bgra, to: layout ?? .bgra)
     }
   }
 
   /// Borrows packed pixels in their native order (gray, BGRA or RGBA), including the original
   /// alpha encoding. Never modify the buffer while any matrix shares it. A write to the matrix
-  /// makes a copy. Use ``wrappingPlanes(of:)`` for a bi-planar buffer. For 32RGBA, pass `.rgba`
+  /// makes a copy. Use ``planes(unsafelyWrapping:)`` for a bi-planar buffer. For 32RGBA, pass `.rgba`
   /// when exporting. Copy instead to normalize premultiplied alpha.
   @unsafe
-  public init(wrapping buffer: CVPixelBuffer) throws(OpenCVError) {
-    guard case .packed(let layout) = try BufferFormat(CVPixelBufferGetPixelFormatType(buffer)) else {
-      throw imageError("Use Mat.wrappingPlanes(of:) for a bi-planar pixel buffer")
+  public init(unsafelyWrapping buffer: CVPixelBuffer) throws(OpenCVError) {
+    self = try imageOperation { () throws(OpenCVError) in
+      guard case .packed(let layout) = try BufferFormat(CVPixelBufferGetPixelFormatType(buffer)) else {
+        throw imageError("Use Mat.planes(unsafelyWrapping:) for a bi-planar pixel buffer")
+      }
+      return try ReadLock(buffer).wrap(channels: layout.channels)
     }
-    self = try ReadLock(buffer).wrap(channels: layout.channels)
   }
 
   /// Borrows the raw Y and interleaved CbCr planes of a 420f or 420v buffer under one read lock.
   /// Never modify the buffer while either plane or a view of it is alive.
   @unsafe
-  public static func wrappingPlanes(of buffer: CVPixelBuffer) throws(OpenCVError) -> (luma: Mat, chroma: Mat) {
-    guard case .biPlanar = try BufferFormat(CVPixelBufferGetPixelFormatType(buffer)) else {
-      throw imageError("Expected a bi-planar 8-bit 4:2:0 pixel buffer")
+  public static func planes(unsafelyWrapping buffer: CVPixelBuffer) throws(OpenCVError) -> (luma: Mat, chroma: Mat) {
+    try imageOperation { () throws(OpenCVError) in
+      guard case .biPlanar = try BufferFormat(CVPixelBufferGetPixelFormatType(buffer)) else {
+        throw imageError("Expected a bi-planar 8-bit 4:2:0 pixel buffer")
+      }
+      let lock = try ReadLock(buffer)
+      return try (lock.wrap(plane: 0, channels: 1), lock.wrap(plane: 1, channels: 2))
     }
-    let lock = try ReadLock(buffer)
-    return try (lock.wrap(plane: 0, channels: 1), lock.wrap(plane: 1, channels: 2))
   }
 
-  /// Copies into a new buffer. The default format is one-component 8-bit for gray, 32BGRA
-  /// otherwise. Also accepts 32RGBA where registered, 420f and 420v. New 4:2:0 buffers use BT.709.
+  /// Copies into an IOSurface-backed buffer, defaulting to one-component 8-bit for gray and
+  /// 32BGRA for colour. Also accepts 32RGBA where registered, 420f and 420v. New 4:2:0 buffers
+  /// use BT.709 and require even dimensions.
   public func pixelBuffer(layout: PixelLayout? = nil, pixelFormat: OSType? = nil) throws(OpenCVError) -> CVPixelBuffer {
-    let source = try imageLayout(layout)
-    let type = pixelFormat ?? (source == .gray ? kCVPixelFormatType_OneComponent8 : kCVPixelFormatType_32BGRA)
-    let format = try BufferFormat(type)
-    var output: CVPixelBuffer?
-    let status = unsafe CVPixelBufferCreate(nil, cols, rows, type, nil, &output)
-    guard status == kCVReturnSuccess, let output else {
-      throw imageError("Could not create pixel buffer of type \(type) (Core Video status \(status))")
+    try imageOperation { () throws(OpenCVError) in
+      let source = try imageLayout(layout)
+      let type = pixelFormat ?? (source == .gray ? kCVPixelFormatType_OneComponent8 : kCVPixelFormatType_32BGRA)
+      let format = try BufferFormat(type)
+      // Metal texture caches need IOSurface-backed storage, including for sample buffers.
+      let attributes = [kCVPixelBufferIOSurfacePropertiesKey: [:] as [String: Any]] as CFDictionary
+      var output: CVPixelBuffer?
+      let status = unsafe CVPixelBufferCreate(nil, cols, rows, type, attributes, &output)
+      guard status == kCVReturnSuccess, let output else {
+        throw imageError("Could not create \(CMFormatDescription.MediaSubType(rawValue: type)) buffer (\(status))")
+      }
+      switch format {
+      case .biPlanar:
+        CVBufferSetAttachment(
+          output, kCVImageBufferYCbCrMatrixKey, kCVImageBufferYCbCrMatrix_ITU_R_709_2, .shouldPropagate)
+      case .packed(.gray): break
+      case .packed:
+        CVBufferSetAttachment(
+          output, kCVImageBufferAlphaChannelModeKey, kCVImageBufferAlphaChannelMode_StraightAlpha, .shouldPropagate)
+      }
+      try write(to: output, layout: source)
+      return output
     }
-    switch format {
-    case .biPlanar:
-      CVBufferSetAttachment(
-        output, kCVImageBufferYCbCrMatrixKey, kCVImageBufferYCbCrMatrix_ITU_R_709_2, .shouldPropagate)
-    case .packed(.gray): break
-    case .packed:
-      CVBufferSetAttachment(
-        output, kCVImageBufferAlphaChannelModeKey, kCVImageBufferAlphaChannelMode_StraightAlpha, .shouldPropagate)
-    }
-    try write(to: output, layout: source)
-    return output
   }
 
   /// Writes to a separate, exclusively held buffer of the same size, leaving row padding alone.
   /// Uses its alpha mode (straight if absent), or its 4:2:0 range and BT.601 or BT.709 matrix.
   public func write(to buffer: CVPixelBuffer, layout: PixelLayout? = nil) throws(OpenCVError) {
-    let source = try imageLayout(layout)
-    guard cols == CVPixelBufferGetWidth(buffer), rows == CVPixelBufferGetHeight(buffer) else {
-      throw imageError("The pixel buffer and matrix must have the same size")
-    }
-    let format = try BufferFormat(CVPixelBufferGetPixelFormatType(buffer))
-    let status = CVPixelBufferLockBaseAddress(buffer, [])
-    guard status == kCVReturnSuccess else { throw imageError("Could not lock pixel buffer (\(status))") }
-    defer { CVPixelBufferUnlockBaseAddress(buffer, []) }
-    switch format {
-    case .packed(let target):
-      let dst = try unsafe lockedPixels(buffer, channels: target.channels)
-      try unsafe checkDestination(dst, channels: target.channels)
-      let multiply = target == .gray ? false : try premultiplied(buffer)
-      try unsafe pixels(from: source, to: target).copyPixels(to: dst, premultiply: multiply)
-      if target != .gray { CVBufferRemoveAttachment(buffer, kCVImageBufferAlphaChannelIsOpaque) }
-    case .biPlanar:
-      var planes = try unsafe CameraPlanes(locked: buffer)
-      try unsafe planes.write(self, layout: source)
+    try imageOperation { () throws(OpenCVError) in
+      let source = try imageLayout(layout)
+      guard cols == CVPixelBufferGetWidth(buffer), rows == CVPixelBufferGetHeight(buffer) else {
+        throw imageError("The pixel buffer and matrix must have the same size")
+      }
+      let format = try BufferFormat(CVPixelBufferGetPixelFormatType(buffer))
+      let flags: CVPixelBufferLockFlags = []
+      let status = CVPixelBufferLockBaseAddress(buffer, flags)
+      guard status == kCVReturnSuccess else { throw imageError("Could not lock pixel buffer (\(status))") }
+      // Always unlock with the same flags, even on failure. A mismatched unlock can fail too.
+      let result = Result { () throws(OpenCVError) in
+        switch format {
+        case .packed(let target):
+          let dst = try unsafe lockedPixels(buffer, channels: target.channels)
+          try unsafe checkDestination(dst, channels: target.channels)
+          let multiply = target == .gray ? false : try premultiplied(buffer)
+          try unsafe pixels(from: source, to: target).copyPixels(to: dst, premultiply: multiply)
+          if target != .gray { CVBufferRemoveAttachment(buffer, kCVImageBufferAlphaChannelIsOpaque) }
+        case .biPlanar:
+          var planes = try unsafe CameraPlanes(locked: buffer)
+          try unsafe planes.write(self, layout: source)
+        }
+      }
+      let unlocked = CVPixelBufferUnlockBaseAddress(buffer, flags)
+      try result.get()
+      guard unlocked == kCVReturnSuccess else { throw imageError("Could not unlock pixel buffer (\(unlocked))") }
     }
   }
 
@@ -128,7 +153,7 @@ private enum BufferFormat {
     case kCVPixelFormatType_32RGBA: self = .packed(.rgba)
     case kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange, kCVPixelFormatType_420YpCbCr8BiPlanarFullRange:
       self = .biPlanar
-    default: throw imageError("Unsupported Core Video pixel format \(type)")
+    default: throw imageError("Unsupported Core Video pixel format \(CMFormatDescription.MediaSubType(rawValue: type))")
     }
   }
 }
