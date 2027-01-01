@@ -33,8 +33,8 @@ class AppleTests(unittest.TestCase):
         (self.root / "local").symlink_to(self.work.parent)
         self.link = self.root / "checkout"
         self.link.symlink_to(self.root)
-        self.env = dict(os.environ, PATH=f"{self.root}:{os.environ['PATH']}", JOBS="2", BLOCK="",
-                        LLVM_OBJCOPY=str(ROOT / "Scripts/apple/llvm-objcopy.sh"))
+        self.env = dict(os.environ, PATH=f"{self.root}:{os.environ['PATH']}", JOBS="2", BLOCK="")
+        self.env.setdefault("LLVM_OBJCOPY", str(ROOT / "Scripts/apple/llvm-objcopy.sh"))
         self.stub("cmake", """if [[ $1 == --fresh ]]; then
     printf '%s\\n' "$@" > "$5.args"
     mkdir -p "$5"

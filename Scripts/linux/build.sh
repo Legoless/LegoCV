@@ -167,6 +167,7 @@ python3 /scripts/opencv-notices.py --source "$src" \
     --headers "$bundle/include" --output "$licenses/OpenCV-source-notices.txt"
 cat > "$licenses/NOTICE" <<EOF
 OpenCV $OPENCV_VERSION ($OPENCV_COMMIT), built without ptcloud's viz3d window API.
+LegoCV prefixes the linker names of bundled dependencies.
 This software is based in part on the work of the Independent JPEG Group.
 OpenCV-source-notices.txt has the notices found in the compiled OpenCV sources.
 EOF

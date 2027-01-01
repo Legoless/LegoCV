@@ -90,7 +90,8 @@ def check(table, names):
     old = names & present
     if old:
         sys.exit(f"Unrenamed bundled symbol: {os.fsdecode(min(old))}")
-    missing = {PREFIX + name for name in names} - present
+    defined = {name for name, kind in table if kind not in (b"U", b"v", b"w")}
+    missing = {PREFIX + name for name in names} - defined
     if missing:
         sys.exit(f"Missing renamed symbol: {os.fsdecode(min(missing))}")
 

@@ -39,9 +39,11 @@ build() {
 }
 
 build zlib madler/zlib v1.3.1 51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf zlibstatic
+# Keep the public header beside this build's generated zconf.h.
+cp "$work/zlib-src/zlib.h" "$work/zlib/"
 build png pnggroup/libpng v1.6.56 d5515b5b8be3901aac04e5bd8bd5c89f287bcd33 png_static \
     -DPNG_SHARED=OFF -DPNG_TOOLS=OFF -DPNG_TESTS=OFF \
-    -DZLIB_LIBRARY="$work/zlib/libz.a" -DZLIB_INCLUDE_DIR="$work/zlib-src"
+    -DZLIB_LIBRARY="$work/zlib/libz.a" -DZLIB_INCLUDE_DIR="$work/zlib"
 build jpeg libjpeg-turbo/libjpeg-turbo 3.1.3 af9c1c268520a29adf98cad5138dafe612b3d318 jpeg-static \
     -DENABLE_SHARED=OFF -DWITH_SIMD=OFF -DWITH_TURBOJPEG=OFF -DWITH_TOOLS=OFF -DWITH_TESTS=OFF
 build webp webmproject/libwebp v1.5.0 a4d7a715337ded4451fec90ff8ce79728e04126c webp
@@ -56,7 +58,7 @@ if [[ $(uname -s) == Darwin ]]; then
 else
     link=(-Wl,--whole-archive "${libs[@]}" -Wl,--no-whole-archive -pthread -lm)
 fi
-"${CXX:-c++}" -std=c++17 -O2 -I"$headers" -I"$work/png-src" -I"$work/png" -I"$work/zlib-src" \
+"${CXX:-c++}" -std=c++17 -O2 -I"$headers" -I"$work/png-src" -I"$work/png" \
     -I"$work/zlib" -I"$work/jpeg-src/src" -I"$work/jpeg" -I"$work/webp-src/src" \
     Scripts/tests/codec-client.cpp "${link[@]}" -o "$work/client"
 "$work/client"
