@@ -317,6 +317,7 @@ extension CV {
 
 extension CV {
   /// C++: `cv::drawMatches`
+  @_disfavoredOverload
   public static func drawMatches(
     _ img1: Mat,
     keypoints1: [KeyPoint],

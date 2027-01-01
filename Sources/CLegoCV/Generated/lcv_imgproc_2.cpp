@@ -24,6 +24,15 @@ lcv_status lcv_imgproc_cornerSubPix(const lcv_mat *arg_image, lcv_array *arg_cor
   });
 }
 
+lcv_status lcv_imgproc_cornerSubPix_2(const lcv_mat *arg_image, lcv_mat *arg_corners, lcv_core_Size arg_winSize, lcv_core_Size arg_zeroZone, lcv_core_TermCriteria arg_criteria) noexcept {
+  return lcv::guard([&] {
+    auto value_winSize = lcv::in<cv::Size>(arg_winSize);
+    auto value_zeroZone = lcv::in<cv::Size>(arg_zeroZone);
+    auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
+    cv::cornerSubPix(lcv::mat(arg_image), arg_corners->m, value_winSize, value_zeroZone, value_criteria);
+  });
+}
+
 lcv_status lcv_imgproc_HoughLines(const lcv_mat *arg_image, lcv_array *arg_lines, double arg_rho, double arg_theta, int32_t arg_threshold, double arg_srn, double arg_stn, double arg_min_theta, double arg_max_theta, bool arg_use_edgeval) noexcept {
   return lcv::guard([&] {
     std::vector<cv::Vec2f> value_lines{};
@@ -696,13 +705,5 @@ lcv_status lcv_imgproc_ellipse2Poly(lcv_core_Point arg_center, lcv_core_Size arg
     auto out_arg_pts = lcv::out<std::vector<cv::Point>>(results, value_pts);
     results.commit();
     *arg_pts = out_arg_pts;
-  });
-}
-
-lcv_status lcv_imgproc_putText(lcv_mat *arg_img, lcv_array arg_text, lcv_core_Point arg_org, int32_t arg_fontFace, double arg_fontScale, lcv_core_Scalar arg_color, int32_t arg_thickness, int32_t arg_lineType, bool arg_bottomLeftOrigin) noexcept {
-  return lcv::guard([&] {
-    auto value_org = lcv::in<cv::Point>(arg_org);
-    auto value_color = lcv::in<cv::Scalar>(arg_color);
-    cv::putText(arg_img->m, lcv::in<std::string>(arg_text), value_org, arg_fontFace, arg_fontScale, value_color, arg_thickness, arg_lineType, arg_bottomLeftOrigin);
   });
 }

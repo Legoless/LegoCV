@@ -1250,6 +1250,7 @@ lcv_status lcv_imgproc_cornerHarris(const lcv_mat *arg_src, lcv_mat *arg_dst, in
 lcv_status lcv_imgproc_cornerEigenValsAndVecs(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_blockSize, int32_t arg_ksize, int32_t arg_borderType) LCV_NOEXCEPT;
 lcv_status lcv_imgproc_preCornerDetect(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_ksize, int32_t arg_borderType) LCV_NOEXCEPT;
 lcv_status lcv_imgproc_cornerSubPix(const lcv_mat *arg_image, lcv_array *arg_corners, lcv_core_Size arg_winSize, lcv_core_Size arg_zeroZone, lcv_core_TermCriteria arg_criteria) LCV_NOEXCEPT;
+lcv_status lcv_imgproc_cornerSubPix_2(const lcv_mat *arg_image, lcv_mat *arg_corners, lcv_core_Size arg_winSize, lcv_core_Size arg_zeroZone, lcv_core_TermCriteria arg_criteria) LCV_NOEXCEPT;
 lcv_status lcv_imgproc_HoughLines(const lcv_mat *arg_image, lcv_array *arg_lines, double arg_rho, double arg_theta, int32_t arg_threshold, double arg_srn, double arg_stn, double arg_min_theta, double arg_max_theta, bool arg_use_edgeval) LCV_NOEXCEPT;
 lcv_status lcv_imgproc_HoughLinesP(const lcv_mat *arg_image, lcv_array *arg_lines, double arg_rho, double arg_theta, int32_t arg_threshold, double arg_minLineLength, double arg_maxLineGap) LCV_NOEXCEPT;
 lcv_status lcv_imgproc_HoughLinesPointSet(lcv_array arg_point, lcv_array *arg_lines, int32_t arg_lines_max, int32_t arg_threshold, double arg_min_rho, double arg_max_rho, double arg_rho_step, double arg_min_theta, double arg_max_theta, double arg_theta_step) LCV_NOEXCEPT;
@@ -1394,7 +1395,9 @@ lcv_status lcv_geometry_getAffineTransform(const lcv_mat *arg_src, const lcv_mat
 lcv_status lcv_geometry_UsacParams_new(lcv_geometry_UsacParams *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_Rodrigues(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_mat *arg_jacobian) LCV_NOEXCEPT;
 lcv_status lcv_geometry_findHomography(const lcv_mat *arg_srcPoints, const lcv_mat *arg_dstPoints, const int32_t *arg_method, double arg_ransacReprojThreshold, lcv_mat *arg_mask, int32_t arg_maxIters, double arg_confidence, lcv_mat *result) LCV_NOEXCEPT;
-lcv_status lcv_geometry_findHomography_2(const lcv_mat *arg_srcPoints, const lcv_mat *arg_dstPoints, lcv_mat *arg_mask, lcv_geometry_UsacParams arg_params, lcv_mat *result) LCV_NOEXCEPT;
+lcv_status lcv_geometry_findHomography_2(lcv_array arg_srcPoints, lcv_array arg_dstPoints, const int32_t *arg_method, double arg_ransacReprojThreshold, lcv_mat *arg_mask, int32_t arg_maxIters, double arg_confidence, lcv_mat *result) LCV_NOEXCEPT;
+lcv_status lcv_geometry_findHomography_3(const lcv_mat *arg_srcPoints, const lcv_mat *arg_dstPoints, lcv_mat *arg_mask, lcv_geometry_UsacParams arg_params, lcv_mat *result) LCV_NOEXCEPT;
+lcv_status lcv_geometry_findHomography_4(lcv_array arg_srcPoints, lcv_array arg_dstPoints, lcv_mat *arg_mask, lcv_geometry_UsacParams arg_params, lcv_mat *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_RQDecomp3x3(const lcv_mat *arg_src, lcv_mat *arg_mtxR, lcv_mat *arg_mtxQ, lcv_mat *arg_Qx, lcv_mat *arg_Qy, lcv_mat *arg_Qz, lcv_core_Vec3d *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_decomposeProjectionMatrix(const lcv_mat *arg_projMatrix, lcv_mat *arg_cameraMatrix, lcv_mat *arg_rotMatrix, lcv_mat *arg_transVect, lcv_mat *arg_rotMatrixX, lcv_mat *arg_rotMatrixY, lcv_mat *arg_rotMatrixZ, lcv_mat *arg_eulerAngles) LCV_NOEXCEPT;
 lcv_status lcv_geometry_matMulDeriv(const lcv_mat *arg_A, const lcv_mat *arg_B, lcv_mat *arg_dABdA, lcv_mat *arg_dABdB) LCV_NOEXCEPT;
@@ -1879,11 +1882,13 @@ lcv_status lcv_dnn_dnn_Layer_preferableTarget_get(lcv_dnn_dnn_LayerInfo *instanc
 // MARK: objdetect
 
 lcv_status lcv_objdetect_aruco_Board_new(lcv_array arg_objPoints, lcv_objdetect_aruco_Dictionary arg_dictionary, const lcv_mat *arg_ids, lcv_objdetect_aruco_Board **result) LCV_NOEXCEPT;
+lcv_status lcv_objdetect_aruco_Board_new_2(lcv_array arg_objPoints, lcv_objdetect_aruco_Dictionary arg_dictionary, lcv_array arg_ids, lcv_objdetect_aruco_Board **result) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_aruco_Board_getDictionary(lcv_objdetect_aruco_Board *instance, lcv_objdetect_aruco_Dictionary *result) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_aruco_Board_getObjPoints(lcv_objdetect_aruco_Board *instance, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_aruco_Board_getIds(lcv_objdetect_aruco_Board *instance, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_aruco_Board_getRightBottomCorner(lcv_objdetect_aruco_Board *instance, lcv_core_Point3f *result) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_aruco_Board_matchImagePoints(lcv_objdetect_aruco_Board *instance, lcv_array arg_detectedCorners, const lcv_mat *arg_detectedIds, lcv_mat *arg_objPoints, lcv_mat *arg_imgPoints) LCV_NOEXCEPT;
+lcv_status lcv_objdetect_aruco_Board_matchImagePoints_2(lcv_objdetect_aruco_Board *instance, const lcv_mat *arg_detectedCorners, const lcv_mat *arg_detectedIds, lcv_mat *arg_objPoints, lcv_mat *arg_imgPoints) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_aruco_Board_generateImage(lcv_objdetect_aruco_Board *instance, lcv_core_Size arg_outSize, lcv_mat *arg_img, int32_t arg_marginSize, int32_t arg_borderBits) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_aruco_GridBoard_new(lcv_core_Size arg_size, float arg_markerLength, float arg_markerSeparation, lcv_objdetect_aruco_Dictionary arg_dictionary, const lcv_mat *arg_ids, lcv_objdetect_aruco_Board **result) LCV_NOEXCEPT;
 lcv_status lcv_objdetect_aruco_GridBoard_getGridSize(lcv_objdetect_aruco_Board *instance, lcv_core_Size *result) LCV_NOEXCEPT;

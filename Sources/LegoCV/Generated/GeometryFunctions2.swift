@@ -317,6 +317,50 @@ extension CV {
 }
 
 extension CV {
+  /// Finds a perspective transformation between two planes.
+  /// C++: `cv::findHomography`
+  public static func findHomography(
+    _ srcPoints: [Point2f],
+    dstPoints: [Point2f],
+    method: RobustEstimationMethod? = nil,
+    ransacReprojThreshold: Double = 3,
+    maxIters: Int = 2000,
+    confidence: Double = 0.995
+  ) throws(OpenCVError) -> (result: Mat, mask: Mat) {
+    var _out_result = Mat()
+    var _out_mask = Mat()
+    try Self.findHomography(srcPoints, dstPoints: dstPoints, method: method, ransacReprojThreshold: ransacReprojThreshold, maxIters: maxIters, confidence: confidence, into: &_out_result, mask: &_out_mask)
+    return (result: _out_result, mask: _out_mask)
+  }
+
+  /// Finds a perspective transformation between two planes.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::findHomography`
+  public static func findHomography(
+    _ srcPoints: [Point2f],
+    dstPoints: [Point2f],
+    method: RobustEstimationMethod? = nil,
+    ransacReprojThreshold: Double = 3,
+    maxIters: Int = 2000,
+    confidence: Double = 0.995,
+    into result: inout Mat,
+    mask: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_srcPoints = try unsafe _arena.lower(srcPoints)
+    let _arg_dstPoints = try unsafe _arena.lower(dstPoints)
+    let _arg_method = try unsafe _arena.lower(optional: method)
+    let _arg_maxIters = try maxIters.c
+    try result.withOutputHandle { _result throws(OpenCVError) in
+      try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
+        try unsafe check(lcv_geometry_findHomography_2(_arg_srcPoints, _arg_dstPoints, _arg_method, ransacReprojThreshold, _arg_mask, _arg_maxIters, confidence, _result))
+      }
+    }
+  }
+}
+
+extension CV {
   /// C++: `cv::findHomography`
   public static func findHomography(
     _ srcPoints: Mat,
@@ -343,9 +387,44 @@ extension CV {
       try dstPoints.withHandle { _arg_dstPoints throws(OpenCVError) in
         try result.withOutputHandle { _result throws(OpenCVError) in
           try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
-            try unsafe check(lcv_geometry_findHomography_2(_arg_srcPoints, _arg_dstPoints, _arg_mask, _arg_params, _result))
+            try unsafe check(lcv_geometry_findHomography_3(_arg_srcPoints, _arg_dstPoints, _arg_mask, _arg_params, _result))
           }
         }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// C++: `cv::findHomography`
+  public static func findHomography(
+    _ srcPoints: [Point2f],
+    dstPoints: [Point2f],
+    params: UsacParams
+  ) throws(OpenCVError) -> (result: Mat, mask: Mat) {
+    var _out_result = Mat()
+    var _out_mask = Mat()
+    try Self.findHomography(srcPoints, dstPoints: dstPoints, params: params, into: &_out_result, mask: &_out_mask)
+    return (result: _out_result, mask: _out_mask)
+  }
+
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::findHomography`
+  public static func findHomography(
+    _ srcPoints: [Point2f],
+    dstPoints: [Point2f],
+    params: UsacParams,
+    into result: inout Mat,
+    mask: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_srcPoints = try unsafe _arena.lower(srcPoints)
+    let _arg_dstPoints = try unsafe _arena.lower(dstPoints)
+    let _arg_params = try params.c
+    try result.withOutputHandle { _result throws(OpenCVError) in
+      try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
+        try unsafe check(lcv_geometry_findHomography_4(_arg_srcPoints, _arg_dstPoints, _arg_mask, _arg_params, _result))
       }
     }
   }
@@ -743,139 +822,6 @@ extension CV {
                     }
                   }
                 }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences:
-  ///
-  /// See also: `calib3d_solvePnP`
-  ///
-  /// This function returns the rotation and the translation vectors that transform a 3D point expressed in the object
-  /// coordinate frame to the camera coordinate frame, using different methods:
-  /// - P3P methods (`SOLVEPNP_P3P`, `SOLVEPNP_AP3P`): need 4 input points to return a unique solution.
-  /// - `SOLVEPNP_IPPE` Input points must be >= 4 and object points must be coplanar.
-  /// - `SOLVEPNP_IPPE_SQUARE` Special case suitable for marker pose estimation.
-  /// Number of input points must be 4. Object points must be defined in the following order:
-  ///   - point 0: [-squareLength / 2,  squareLength / 2, 0]
-  ///   - point 1: [ squareLength / 2,  squareLength / 2, 0]
-  ///   - point 2: [ squareLength / 2, -squareLength / 2, 0]
-  ///   - point 3: [-squareLength / 2, -squareLength / 2, 0]
-  /// - for all the other flags, number of input points must be >= 4 and object points can be in any configuration.
-  ///
-  /// More information about Perspective-n-Points is described in `calib3d_solvePnP`
-  ///
-  /// Note:
-  ///   -   An example of how to use solvePnP for planar augmented reality can be found at
-  ///   opencv_source_code/samples/python/plane_ar.py
-  ///   -   If you are using Python:
-  ///   - Numpy array slices won't work as input because solvePnP requires contiguous
-  ///   arrays (enforced by the assertion using cv::Mat::checkVector() around line 55 of
-  ///   modules/3d/src/solvepnp.cpp version 2.4.9)
-  ///   - The P3P algorithm requires image points to be in an array of shape (N,1,2) due
-  ///   to its calling of `undistortPoints` (around line 75 of modules/3d/src/solvepnp.cpp version 2.4.9)
-  ///   which requires 2-channel information.
-  ///   - Thus, given some data D = np.array(...) where D.shape = (N,M), in order to use a subset of
-  ///   it as, e.g., imagePoints, one must effectively copy it into a new array: imagePoints =
-  ///   np.ascontiguousarray(D[:,:2]).reshape((N,1,2))
-  ///   -   The minimum number of points is 4 in the general case. In the case of `SOLVEPNP_P3P` and `SOLVEPNP_AP3P`
-  ///   methods, it is required to use exactly 4 points (the first 3 points are used to estimate all the solutions
-  ///   of the P3P problem, the last one is used to retain the best solution that minimizes the reprojection error).
-  ///   -   With `SOLVEPNP_ITERATIVE` method and `useExtrinsicGuess=true`, the minimum number of points is 3 (3 points
-  ///   are sufficient to compute a pose but there are up to 4 solutions). The initial solution should be close to the
-  ///   global solution to converge. The function returns true if some solution is found. User code is responsible for
-  ///   solution quality assessment.
-  ///   -   With `SOLVEPNP_IPPE` input points must be >= 4 and object points must be coplanar.
-  ///   -   With `SOLVEPNP_IPPE_SQUARE` this is a special case suitable for marker pose estimation.
-  ///   Number of input points must be 4. Object points must be defined in the following order:
-  ///   - point 0: [-squareLength / 2,  squareLength / 2, 0]
-  ///   - point 1: [ squareLength / 2,  squareLength / 2, 0]
-  ///   - point 2: [ squareLength / 2, -squareLength / 2, 0]
-  ///   - point 3: [-squareLength / 2, -squareLength / 2, 0]
-  ///   -  With `SOLVEPNP_SQPNP` input points must be >= 3
-  ///
-  /// C++: `cv::solvePnP`
-  ///
-  /// - Parameters:
-  ///   - objectPoints: Array of object points in the object coordinate space, Nx3 1-channel or 1xN/Nx1 3-channel, where N is the number of points. vector\<Point3d\> can be also passed here.
-  ///   - imagePoints: Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel, where N is the number of points. vector\<Point2d\> can be also passed here.
-  ///   - cameraMatrix: Input camera intrinsic matrix `\cameramatrix{A}` .
-  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-  ///   - flags: Method for solving a PnP problem: see `calib3d_solvePnP_flags`
-  /// - Returns: `rvec`: Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. `tvec`: Output translation vector.
-  public static func solvePnP(
-    _ objectPoints: Mat,
-    imagePoints: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    flags: SolvePnPMethod = .iterative
-  ) throws(OpenCVError) -> (result: Bool, rvec: Mat, tvec: Mat) {
-    var _out_rvec = Mat()
-    var _out_tvec = Mat()
-    let _other = try Self.solvePnP(objectPoints, imagePoints: imagePoints, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, flags: flags, into: &_out_rvec, tvec: &_out_tvec)
-    return (result: _other, rvec: _out_rvec, tvec: _out_tvec)
-  }
-
-  /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences:
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::solvePnP`
-  public static func solvePnP(
-    _ objectPoints: Mat,
-    imagePoints: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    flags: SolvePnPMethod = .iterative,
-    into rvec: inout Mat,
-    tvec: inout Mat
-  ) throws(OpenCVError) -> Bool {
-    let _arg_flags = try flags.c
-    var _result = Bool()
-    return try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
-      return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
-        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
-          return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-            return try rvec.withOutputHandle { _arg_rvec throws(OpenCVError) in
-              return try tvec.withOutputHandle { _arg_tvec throws(OpenCVError) in
-                try unsafe check(lcv_geometry_solvePnP(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_flags, &_result))
-                return _result
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences:
-  /// Uses `rvec`, `tvec` as the initial estimate and replaces them with the solution.
-  /// C++: `cv::solvePnP`
-  public static func solvePnP(
-    _ objectPoints: Mat,
-    imagePoints: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    rvec: inout Mat,
-    tvec: inout Mat,
-    flags: SolvePnPMethod = .iterative
-  ) throws(OpenCVError) -> Bool {
-    let _arg_flags = try flags.c
-    var _result = Bool()
-    return try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
-      return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
-        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
-          return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-            return try rvec.withMutableHandle { _arg_rvec throws(OpenCVError) in
-              return try tvec.withMutableHandle { _arg_tvec throws(OpenCVError) in
-                try unsafe check(lcv_geometry_solvePnP_guess(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_flags, &_result))
-                return _result
               }
             }
           }

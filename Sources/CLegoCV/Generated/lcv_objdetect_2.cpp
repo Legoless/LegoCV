@@ -19,6 +19,35 @@
 #include "lcv_objdetect.hpp"
 
 
+lcv_status lcv_objdetect_aruco_CharucoDetector_detectBoard(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_mat *arg_charucoCorners, lcv_mat *arg_charucoIds, lcv_array *arg_markerCorners, lcv_mat *arg_markerIds) noexcept {
+  return lcv::guard([&] {
+    auto value_markerCorners = arg_markerCorners ? lcv::copies(*arg_markerCorners) : std::vector<cv::Mat>();
+    CV_Assert(lcv::ids(arg_markerIds));
+    CV_Assert(lcv::quads(value_markerCorners));
+    lcv::ref<cv::aruco::CharucoDetector>(instance).detectBoard(lcv::mat(arg_image), arg_charucoCorners->m, arg_charucoIds->m, (arg_markerCorners ? cv::_InputOutputArray(value_markerCorners) : cv::_InputOutputArray()), lcv::arrayOrNone(arg_markerIds));
+    lcv::Results results;
+    auto out_arg_markerCorners = arg_markerCorners ? lcv::take(results, std::move(value_markerCorners)) : std::decay_t<decltype(lcv::take(results, std::move(value_markerCorners)))>{};
+    results.commit();
+    if (arg_markerCorners) *arg_markerCorners = out_arg_markerCorners;
+  });
+}
+
+lcv_status lcv_objdetect_aruco_CharucoDetector_detectDiamonds(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_array *arg_diamondCorners, lcv_mat *arg_diamondIds, lcv_array *arg_markerCorners, lcv_mat *arg_markerIds) noexcept {
+  return lcv::guard([&] {
+    std::vector<cv::Mat> value_diamondCorners{};
+    auto value_markerCorners = arg_markerCorners ? lcv::copies(*arg_markerCorners) : std::vector<cv::Mat>();
+    CV_Assert(lcv::ids(arg_markerIds));
+    CV_Assert(lcv::quads(value_markerCorners));
+    lcv::ref<cv::aruco::CharucoDetector>(instance).detectDiamonds(lcv::mat(arg_image), value_diamondCorners, arg_diamondIds->m, (arg_markerCorners ? cv::_InputOutputArray(value_markerCorners) : cv::_InputOutputArray()), lcv::arrayOrNone(arg_markerIds));
+    lcv::Results results;
+    auto out_arg_diamondCorners = lcv::take(results, std::move(value_diamondCorners));
+    auto out_arg_markerCorners = arg_markerCorners ? lcv::take(results, std::move(value_markerCorners)) : std::decay_t<decltype(lcv::take(results, std::move(value_markerCorners)))>{};
+    results.commit();
+    *arg_diamondCorners = out_arg_diamondCorners;
+    if (arg_markerCorners) *arg_markerCorners = out_arg_markerCorners;
+  });
+}
+
 lcv_status lcv_objdetect_aruco_drawDetectedCornersCharuco(lcv_mat *arg_image, const lcv_mat *arg_charucoCorners, const lcv_mat *arg_charucoIds, lcv_core_Scalar arg_cornerColor) noexcept {
   return lcv::guard([&] {
     auto value_cornerColor = lcv::in<cv::Scalar>(arg_cornerColor);
@@ -712,26 +741,6 @@ lcv_status lcv_objdetect_findChessboardCornersSB(const lcv_mat *arg_image, lcv_c
     auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
     auto returned = cv::findChessboardCornersSB(lcv::mat(arg_image), value_patternSize, arg_corners->m, arg_flags, arg_meta->m);
     auto out_result = returned;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_objdetect_findChessboardCornersSB_2(const lcv_mat *arg_image, lcv_core_Size arg_patternSize, lcv_mat *arg_corners, int32_t arg_flags, bool *result) noexcept {
-  return lcv::guard([&] {
-    auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
-    auto returned = cv::findChessboardCornersSB(lcv::mat(arg_image), value_patternSize, arg_corners->m, arg_flags);
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_objdetect_estimateChessboardSharpness(const lcv_mat *arg_image, lcv_core_Size arg_patternSize, const lcv_mat *arg_corners, float arg_rise_distance, bool arg_vertical, lcv_mat *arg_sharpness, lcv_core_Scalar *result) noexcept {
-  return lcv::guard([&] {
-    auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
-    auto returned = cv::estimateChessboardSharpness(lcv::mat(arg_image), value_patternSize, lcv::mat(arg_corners), arg_rise_distance, arg_vertical, arg_sharpness->m);
-    lcv::Results results;
-    auto out_result = lcv::out<cv::Scalar>(results, returned);
-    results.commit();
     *result = out_result;
   });
 }

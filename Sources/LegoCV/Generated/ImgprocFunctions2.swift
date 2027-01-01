@@ -573,6 +573,27 @@ extension CV {
 }
 
 extension CV {
+  /// Refines the corner locations.
+  /// C++: `cv::cornerSubPix`
+  public static func cornerSubPix(
+    _ image: Mat,
+    corners: inout Mat,
+    winSize: Size,
+    zeroZone: Size,
+    criteria: TermCriteria
+  ) throws(OpenCVError) {
+    let _arg_winSize = try winSize.c
+    let _arg_zeroZone = try zeroZone.c
+    let _arg_criteria = try criteria.c
+    try image.withHandle { _arg_image throws(OpenCVError) in
+      try corners.withMutableHandle { _arg_corners throws(OpenCVError) in
+        try unsafe check(lcv_imgproc_cornerSubPix_2(_arg_image, _arg_corners, _arg_winSize, _arg_zeroZone, _arg_criteria))
+      }
+    }
+  }
+}
+
+extension CV {
   /// Finds lines in a binary image using the standard Hough transform.
   ///
   /// The function implements the standard or standard multi-scale Hough transform algorithm for line

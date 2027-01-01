@@ -305,6 +305,11 @@ class PlainTests(unittest.TestCase):
                     prototype = {key(n.removeprefix("arg_")): t for t, n in call.prototype}
                     if types[name] == "Mat" and "lcv_mat" not in prototype[key(name)]:
                         continue          # the same names in an overload for numbers
+                    if types[name] == "vector_Mat" and "std::vector<std::vector<cv::Point3f>>" in call.body:
+                        # Rebuilding a Board from getObjPoints() uses values instead of borrowed Mat headers.
+                        self.assertIn(f"lcv::in<std::vector<std::vector<cv::Point3f>>>(arg_{name})", call.body)
+                        self.assertIn(f"_arena.lower({name})", bodies)
+                        continue
                     with self.subTest(signature, argument=name):
                         checked += 1
                         mutable = re.findall(r"\.withMutableHandle\w* \{ _arg_(\w+)|&_arg_(\w+)", bodies)

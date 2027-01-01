@@ -81,3 +81,21 @@ class FeatureTests(unittest.TestCase):
                     self.assertIn("flannFeatures", cpp.function(call), call.name)
                     checked.append(call.name)
             self.assertEqual(len(checked), 3 if module == "flann" else 4)
+
+    def test_feature_results_feed_the_next_operation(self):
+        def inputs(module, name):
+            return {tuple(p.type.swift for p in call.inputs[:2]) for call in self.api.calls[module]
+                    if call.source.name == name}
+
+        self.assertIn(("[Point2f]", "[Point2f]"), inputs("geometry", "cv.findHomography"))
+        self.assertIn(("Mat", "Mat"), inputs("imgproc", "cv.cornerSubPix"))
+        self.assertIn(("Mat", "Mat"), inputs("objdetect", "cv.aruco.Board.matchImagePoints"))
+        ctors = [c for c in self.api.classes["cv.aruco.Board"].functions if c.constructor]
+        self.assertIn(["[[Point3f]]", "CV.aruco.Dictionary", "[Int]"], [[p.type.swift for p in c.inputs] for c in ctors])
+
+    def test_literal_matches_prefer_the_flat_overload(self):
+        draw = [c for c in self.api.calls["features"] if c.name == "drawMatches"]
+        self.assertEqual(len(draw), 3)
+        for call in draw:
+            nested = call.inputs[4].type.swift == "[[DMatch]]"
+            self.assertEqual("@_disfavoredOverload" in swift.functions(call), nested)

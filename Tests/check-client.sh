@@ -30,6 +30,9 @@ accept "_ = try CV.detail.BestOf2NearestMatcher(matchesConfidenceThresh: 3)"
 accept "_ = try CV.detail.BestOf2NearestRangeMatcher()"
 accept "_ = try CV.detail.AffineBestOf2NearestMatcher()"
 accept '_ = try CV.dnn.TextDetectionModel_DB(model: "")'
+accept 'let points = try KeyPoint.convert([]); let _: [Point2f] = points'
+accept 'var image = Mat(); try CV.drawMatches(Mat(), keypoints1: [], img2: Mat(), keypoints2: [], matches1to2: [], outImg: &image)'
+accept 'var image = Mat(); try CV.drawMatches(Mat(), keypoints1: [], img2: Mat(), keypoints2: [], matches1to2: [[]], outImg: &image)'
 
 reject "$let _ = try CV.aruco.CharucoBoard(objPoints: [], dictionary: dictionary, ids: Mat())" "$initializer"
 reject "$let _ = try CV.aruco.GridBoard(objPoints: [], dictionary: dictionary, ids: Mat())" "$initializer"

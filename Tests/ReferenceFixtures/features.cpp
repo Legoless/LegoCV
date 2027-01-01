@@ -32,4 +32,5 @@ void features(Fixtures &f) {
   f.write("features/ORB-keypoints", table);
   f.write("features/ORB-descriptors", sorted);
   generated::flann(f);
+  generated::featurePipeline(f);
 }

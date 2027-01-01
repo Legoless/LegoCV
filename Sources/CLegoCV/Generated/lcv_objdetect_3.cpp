@@ -19,6 +19,26 @@
 #include "lcv_objdetect.hpp"
 
 
+lcv_status lcv_objdetect_findChessboardCornersSB_2(const lcv_mat *arg_image, lcv_core_Size arg_patternSize, lcv_mat *arg_corners, int32_t arg_flags, bool *result) noexcept {
+  return lcv::guard([&] {
+    auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
+    auto returned = cv::findChessboardCornersSB(lcv::mat(arg_image), value_patternSize, arg_corners->m, arg_flags);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_objdetect_estimateChessboardSharpness(const lcv_mat *arg_image, lcv_core_Size arg_patternSize, const lcv_mat *arg_corners, float arg_rise_distance, bool arg_vertical, lcv_mat *arg_sharpness, lcv_core_Scalar *result) noexcept {
+  return lcv::guard([&] {
+    auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
+    auto returned = cv::estimateChessboardSharpness(lcv::mat(arg_image), value_patternSize, lcv::mat(arg_corners), arg_rise_distance, arg_vertical, arg_sharpness->m);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Scalar>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_objdetect_find4QuadCornerSubpix(const lcv_mat *arg_img, lcv_mat *arg_corners, lcv_core_Size arg_region_size, bool *result) noexcept {
   return lcv::guard([&] {
     auto value_region_size = lcv::in<cv::Size>(arg_region_size);

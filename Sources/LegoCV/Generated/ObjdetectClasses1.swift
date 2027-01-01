@@ -65,6 +65,19 @@ extension CV.aruco {
       unsafe self.init(adopting: _result!)
     }
 
+    /// Common Board constructor
+    /// C++: `cv::aruco::Board::Board`
+    public convenience init(objPoints: [[Point3f]], dictionary: CV.aruco.Dictionary, ids: [Int]) throws(OpenCVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _arg_objPoints = try unsafe _arena.lower(objPoints)
+      let _arg_dictionary = try unsafe _arena.lower(dictionary)
+      let _arg_ids = try unsafe _arena.lower(ids)
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_objdetect_aruco_Board_new_2(_arg_objPoints, _arg_dictionary, _arg_ids, &_result))
+      unsafe self.init(adopting: _result!)
+    }
+
     /// return the Dictionary of markers employed for this board
     ///
     /// C++: `cv::aruco::Board::getDictionary`
@@ -162,6 +175,43 @@ extension CV.aruco {
           try objPoints.withOutputHandle { _arg_objPoints throws(OpenCVError) in
             try imgPoints.withOutputHandle { _arg_imgPoints throws(OpenCVError) in
               try unsafe check(lcv_objdetect_aruco_Board_matchImagePoints(_instance, _arg_detectedCorners, _arg_detectedIds, _arg_objPoints, _arg_imgPoints))
+            }
+          }
+        }
+      }
+    }
+
+    /// Given a board configuration and a set of detected markers, returns the corresponding
+    /// image points and object points, can be used in solvePnP()
+    /// C++: `cv::aruco::Board::matchImagePoints`
+    public func matchImagePoints(
+      _ detectedCorners: Mat,
+      detectedIds: Mat
+    ) throws(OpenCVError) -> (objPoints: Mat, imgPoints: Mat) {
+      var _out_objPoints = Mat()
+      var _out_imgPoints = Mat()
+      try self.matchImagePoints(detectedCorners, detectedIds: detectedIds, into: &_out_objPoints, imgPoints: &_out_imgPoints)
+      return (objPoints: _out_objPoints, imgPoints: _out_imgPoints)
+    }
+
+    /// Given a board configuration and a set of detected markers, returns the corresponding
+    /// image points and object points, can be used in solvePnP()
+    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+    /// C++: `cv::aruco::Board::matchImagePoints`
+    public func matchImagePoints(
+      _ detectedCorners: Mat,
+      detectedIds: Mat,
+      into objPoints: inout Mat,
+      imgPoints: inout Mat
+    ) throws(OpenCVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      try detectedCorners.withArgumentHandle("aruco.Board.matchImagePoints", keeping: .no) { _arg_detectedCorners throws(OpenCVError) in
+        try detectedIds.withArgumentHandle("aruco.Board.matchImagePoints", keeping: .no) { _arg_detectedIds throws(OpenCVError) in
+          try objPoints.withOutputHandle { _arg_objPoints throws(OpenCVError) in
+            try imgPoints.withOutputHandle { _arg_imgPoints throws(OpenCVError) in
+              try unsafe check(lcv_objdetect_aruco_Board_matchImagePoints_2(_instance, _arg_detectedCorners, _arg_detectedIds, _arg_objPoints, _arg_imgPoints))
             }
           }
         }

@@ -11,6 +11,120 @@
 internal import CLegoCV
 
 extension CV {
+  /// Returns the default new camera matrix.
+  ///
+  /// The function returns the camera matrix that is either an exact copy of the input cameraMatrix (when
+  /// centerPrinicipalPoint=false ), or the modified one (when centerPrincipalPoint=true).
+  ///
+  /// In the latter case, the new camera matrix will be:
+  ///
+  /// ```tex
+  /// \begin{bmatrix} f_x && 0 && ( \texttt{imgSize.width} -1)*0.5  \\ 0 && f_y && ( \texttt{imgSize.height} -1)*0.5  \\ 0 && 0 && 1 \end{bmatrix} ,
+  /// ```
+  ///
+  /// where `f_x` and `f_y` are `(0,0)` and `(1,1)` elements of cameraMatrix, respectively.
+  ///
+  /// By default, the undistortion functions in OpenCV (see `initUndistortRectifyMap`, `undistort`) do not
+  /// move the principal point. However, when you work with stereo, it is important to move the principal
+  /// points in both views to the same y-coordinate (which is required by most of stereo correspondence
+  /// algorithms), and may be to the same x-coordinate too. So, you can form the new camera matrix for
+  /// each view where the principal points are located at the center.
+  ///
+  /// C++: `cv::getDefaultNewCameraMatrix`
+  ///
+  /// - Parameters:
+  ///   - cameraMatrix: Input camera matrix.
+  ///   - imgsize: Camera view image size in pixels.
+  ///   - centerPrincipalPoint: Location of the principal point in the new camera matrix. The parameter indicates whether this location should be at the image center or not.
+  public static func getDefaultNewCameraMatrix(
+    _ cameraMatrix: Mat,
+    imgsize: Size = Size(),
+    centerPrincipalPoint: Bool = false
+  ) throws(OpenCVError) -> Mat {
+    var _out_result = Mat()
+    try Self.getDefaultNewCameraMatrix(cameraMatrix, imgsize: imgsize, centerPrincipalPoint: centerPrincipalPoint, into: &_out_result)
+    return _out_result
+  }
+
+  /// Returns the default new camera matrix.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::getDefaultNewCameraMatrix`
+  public static func getDefaultNewCameraMatrix(
+    _ cameraMatrix: Mat,
+    imgsize: Size = Size(),
+    centerPrincipalPoint: Bool = false,
+    into result: inout Mat
+  ) throws(OpenCVError) {
+    let _arg_imgsize = try imgsize.c
+    try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+      try result.withOutputHandle { _result throws(OpenCVError) in
+        try unsafe check(lcv_geometry_getDefaultNewCameraMatrix(_arg_cameraMatrix, _arg_imgsize, centerPrincipalPoint, _result))
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Returns the new camera intrinsic matrix based on the free scaling parameter.
+  ///
+  /// The function computes and returns the optimal new camera intrinsic matrix based on the free scaling parameter.
+  /// By varying this parameter, you may retrieve only sensible pixels alpha=0 , keep all the original
+  /// image pixels if there is valuable information in the corners alpha=1 , or get something in between.
+  /// When alpha\>0 , the undistorted result is likely to have some black pixels corresponding to
+  /// "virtual" pixels outside of the captured distorted image. The original camera intrinsic matrix, distortion
+  /// coefficients, the computed new camera intrinsic matrix, and newImageSize should be passed to
+  /// `initUndistortRectifyMap` to produce the maps for `remap` .
+  ///
+  /// C++: `cv::getOptimalNewCameraMatrix`
+  ///
+  /// - Parameters:
+  ///   - cameraMatrix: Input camera intrinsic matrix.
+  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
+  ///   - imageSize: Original image size.
+  ///   - alpha: Free scaling parameter between 0 (when all the pixels in the undistorted image are valid) and 1 (when all the source image pixels are retained in the undistorted image). See `stereoRectify` for details.
+  ///   - newImgSize: Image size after rectification. By default, it is set to imageSize .
+  ///   - centerPrincipalPoint: Optional flag that indicates whether in the new camera intrinsic matrix the principal point should be at the image center or not. By default, the principal point is chosen to best fit a subset of the source image (determined by alpha) to the corrected image.
+  /// - Returns: `result`: new_camera_matrix Output new camera intrinsic matrix. `validPixROI`: Optional output rectangle that outlines all-good-pixels region in the undistorted image. See roi1, roi2 description in `stereoRectify` .
+  public static func getOptimalNewCameraMatrix(
+    _ cameraMatrix: Mat,
+    distCoeffs: Mat,
+    imageSize: Size,
+    alpha: Double,
+    newImgSize: Size = Size(),
+    centerPrincipalPoint: Bool = false
+  ) throws(OpenCVError) -> (result: Mat, validPixROI: Rect) {
+    var _out_result = Mat()
+    let _other = try Self.getOptimalNewCameraMatrix(cameraMatrix, distCoeffs: distCoeffs, imageSize: imageSize, alpha: alpha, newImgSize: newImgSize, centerPrincipalPoint: centerPrincipalPoint, into: &_out_result)
+    return (result: _out_result, validPixROI: _other)
+  }
+
+  /// Returns the new camera intrinsic matrix based on the free scaling parameter.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::getOptimalNewCameraMatrix`
+  public static func getOptimalNewCameraMatrix(
+    _ cameraMatrix: Mat,
+    distCoeffs: Mat,
+    imageSize: Size,
+    alpha: Double,
+    newImgSize: Size = Size(),
+    centerPrincipalPoint: Bool = false,
+    into result: inout Mat
+  ) throws(OpenCVError) -> Rect {
+    let _arg_imageSize = try imageSize.c
+    let _arg_newImgSize = try newImgSize.c
+    var _arg_validPixROI = lcv_core_Rect()
+    return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+      return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+        return try result.withOutputHandle { _result throws(OpenCVError) in
+          try unsafe check(lcv_geometry_getOptimalNewCameraMatrix(_arg_cameraMatrix, _arg_distCoeffs, _arg_imageSize, alpha, _arg_newImgSize, &_arg_validPixROI, centerPrincipalPoint, _result))
+          return Rect.lift(_arg_validPixROI)
+        }
+      }
+    }
+  }
+}
+
+extension CV {
   /// Computes the ideal point coordinates from the observed point coordinates.
   ///
   /// The function is similar to `undistort` and `initUndistortRectifyMap` but it operates on a

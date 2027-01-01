@@ -1,11 +1,15 @@
 {
+  "variants": {
+    "cv.aruco.Board.Board": [{}, {"objPoints": "vector_vector_Point3f", "ids": "vector_int"}],
+    "cv.aruco.Board.matchImagePoints": [{}, {"detectedCorners": "Mat"}]
+  },
   "checks": {
     "cv.aruco.CharucoBoard.checkCharucoCornersCollinear": [
       "lcv::indices(lcv::mat(arg_charucoIds), lcv::ref<cv::aruco::CharucoBoard>(instance).getChessboardCorners().size())"
     ],
     "cv.aruco.Board.matchImagePoints": [
       "lcv::ids(arg_detectedIds)",
-      "std::all_of(value_detectedCorners.begin(), value_detectedCorners.end(), [&](const cv::Mat &m) { return m.total() * m.channels() == value_detectedCorners[0].total() * value_detectedCorners[0].channels(); })"
+      "lcv::boardCorners(arg_detectedCorners)"
     ],
     "cv.aruco.GridBoard.GridBoard": ["value_size.width > 0 && value_size.height > 0"],
     "cv.aruco.ArucoDetector.ArucoDetector(dictionary, detectorParams, refineParams)": [

@@ -4,4 +4,5 @@
 
 namespace generated {
 void flann(Fixtures &f);
+void featurePipeline(Fixtures &f);
 }  // namespace generated

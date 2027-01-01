@@ -449,6 +449,8 @@ def functions(call):
             lines = [docs.comment(comment, 0).rstrip()]
             if call.fluent:
                 lines.append("@discardableResult")
+            if call.nested_overload:
+                lines.append("@_disfavoredOverload")
             if docs.is_deprecated(call.source.doc):
                 lines.append("@available(*, deprecated)")
             lines.append(_method(call, inputs, into) + " {")

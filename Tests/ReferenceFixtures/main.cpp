@@ -1,6 +1,7 @@
 #include "Fixtures.hpp"
 #include "Generated/Bindings.hpp"
 #include "Generated/Media.hpp"
+#include "Objdetect/Checks.hpp"
 
 #include <cstdio>
 #include <fstream>
@@ -98,6 +99,7 @@ int main(int argc, char **argv) {
     features(f);
     bindings(f);
     generated::media(f);
+    generated::boards(f);
   } catch (const std::exception &e) {
     std::fprintf(stderr, "%s\n", e.what());
     return 1;

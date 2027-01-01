@@ -96,6 +96,19 @@ lcv_status lcv_objdetect_aruco_Board_new(lcv_array arg_objPoints, lcv_objdetect_
   });
 }
 
+lcv_status lcv_objdetect_aruco_Board_new_2(lcv_array arg_objPoints, lcv_objdetect_aruco_Dictionary arg_dictionary, lcv_array arg_ids, lcv_objdetect_aruco_Board **result) noexcept {
+  return lcv::guard([&] {
+    auto value_objPoints = lcv::in<std::vector<std::vector<cv::Point3f>>>(arg_objPoints);
+    auto value_dictionary = lcv::in<cv::aruco::Dictionary>(arg_dictionary);
+    auto value_ids = lcv::in<std::vector<int>>(arg_ids);
+    auto returned = cv::makePtr<cv::aruco::Board>(value_objPoints, value_dictionary, value_ids);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::aruco::Board>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_objdetect_aruco_Board_getDictionary(lcv_objdetect_aruco_Board *instance, lcv_objdetect_aruco_Dictionary *result) noexcept {
   return lcv::guard([&] {
     auto returned = lcv::ref<cv::aruco::Board>(instance).getDictionary();
@@ -140,8 +153,16 @@ lcv_status lcv_objdetect_aruco_Board_matchImagePoints(lcv_objdetect_aruco_Board 
   return lcv::guard([&] {
     auto value_detectedCorners = lcv::in<std::vector<cv::Mat>>(arg_detectedCorners);
     CV_Assert(lcv::ids(arg_detectedIds));
-    CV_Assert(std::all_of(value_detectedCorners.begin(), value_detectedCorners.end(), [&](const cv::Mat &m) { return m.total() * m.channels() == value_detectedCorners[0].total() * value_detectedCorners[0].channels(); }));
+    CV_Assert(lcv::boardCorners(arg_detectedCorners));
     lcv::ref<cv::aruco::Board>(instance).matchImagePoints(value_detectedCorners, lcv::mat(arg_detectedIds), arg_objPoints->m, arg_imgPoints->m);
+  });
+}
+
+lcv_status lcv_objdetect_aruco_Board_matchImagePoints_2(lcv_objdetect_aruco_Board *instance, const lcv_mat *arg_detectedCorners, const lcv_mat *arg_detectedIds, lcv_mat *arg_objPoints, lcv_mat *arg_imgPoints) noexcept {
+  return lcv::guard([&] {
+    CV_Assert(lcv::ids(arg_detectedIds));
+    CV_Assert(lcv::boardCorners(arg_detectedCorners));
+    lcv::ref<cv::aruco::Board>(instance).matchImagePoints(lcv::mat(arg_detectedCorners), lcv::mat(arg_detectedIds), arg_objPoints->m, arg_imgPoints->m);
   });
 }
 
@@ -877,34 +898,5 @@ lcv_status lcv_objdetect_aruco_CharucoDetector_setRefineParameters(lcv_core_Algo
   return lcv::guard([&] {
     auto value_refineParameters = lcv::in<cv::aruco::RefineParameters>(arg_refineParameters);
     lcv::ref<cv::aruco::CharucoDetector>(instance).setRefineParameters(value_refineParameters);
-  });
-}
-
-lcv_status lcv_objdetect_aruco_CharucoDetector_detectBoard(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_mat *arg_charucoCorners, lcv_mat *arg_charucoIds, lcv_array *arg_markerCorners, lcv_mat *arg_markerIds) noexcept {
-  return lcv::guard([&] {
-    auto value_markerCorners = arg_markerCorners ? lcv::copies(*arg_markerCorners) : std::vector<cv::Mat>();
-    CV_Assert(lcv::ids(arg_markerIds));
-    CV_Assert(lcv::quads(value_markerCorners));
-    lcv::ref<cv::aruco::CharucoDetector>(instance).detectBoard(lcv::mat(arg_image), arg_charucoCorners->m, arg_charucoIds->m, (arg_markerCorners ? cv::_InputOutputArray(value_markerCorners) : cv::_InputOutputArray()), lcv::arrayOrNone(arg_markerIds));
-    lcv::Results results;
-    auto out_arg_markerCorners = arg_markerCorners ? lcv::take(results, std::move(value_markerCorners)) : std::decay_t<decltype(lcv::take(results, std::move(value_markerCorners)))>{};
-    results.commit();
-    if (arg_markerCorners) *arg_markerCorners = out_arg_markerCorners;
-  });
-}
-
-lcv_status lcv_objdetect_aruco_CharucoDetector_detectDiamonds(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_array *arg_diamondCorners, lcv_mat *arg_diamondIds, lcv_array *arg_markerCorners, lcv_mat *arg_markerIds) noexcept {
-  return lcv::guard([&] {
-    std::vector<cv::Mat> value_diamondCorners{};
-    auto value_markerCorners = arg_markerCorners ? lcv::copies(*arg_markerCorners) : std::vector<cv::Mat>();
-    CV_Assert(lcv::ids(arg_markerIds));
-    CV_Assert(lcv::quads(value_markerCorners));
-    lcv::ref<cv::aruco::CharucoDetector>(instance).detectDiamonds(lcv::mat(arg_image), value_diamondCorners, arg_diamondIds->m, (arg_markerCorners ? cv::_InputOutputArray(value_markerCorners) : cv::_InputOutputArray()), lcv::arrayOrNone(arg_markerIds));
-    lcv::Results results;
-    auto out_arg_diamondCorners = lcv::take(results, std::move(value_diamondCorners));
-    auto out_arg_markerCorners = arg_markerCorners ? lcv::take(results, std::move(value_markerCorners)) : std::decay_t<decltype(lcv::take(results, std::move(value_markerCorners)))>{};
-    results.commit();
-    *arg_diamondCorners = out_arg_diamondCorners;
-    if (arg_markerCorners) *arg_markerCorners = out_arg_markerCorners;
   });
 }

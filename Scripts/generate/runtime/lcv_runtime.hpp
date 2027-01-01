@@ -134,6 +134,25 @@ inline bool distancesFit(const cv::Mat &image, double rho) {
 inline bool ids(const lcv_mat *handle, int type = CV_32S) {
   return matOrEmpty(handle).empty() || matOrEmpty(handle).type() == type;
 }
+
+/// ChArUco returns a 1D vector of points. The list form has either a point
+/// or a whole marker in each matrix. OpenCV reads the points consecutively.
+inline bool boardCorners(const lcv_mat *handle) {
+  const auto &m = mat(handle);
+  return (m.dims == 1 || m.cols == 1) && m.type() == CV_32FC2 && m.isContinuous();
+}
+inline bool boardCorners(const lcv_array &corners) {
+  const auto *handles = static_cast<const lcv_mat *const *>(corners.data);
+  size_t width = 0;
+  for (size_t i = 0; i < corners.count; ++i) {
+    const auto &m = mat(handles[i]);
+    size_t n = m.total() * m.channels();
+    if (m.depth() != CV_32F || !m.isContinuous() || (n != 2 && n != 8) || (i && width != n)) return false;
+    width = n;
+  }
+  return true;
+}
+
 /// Whether every marker has four points.
 inline bool quads(const std::vector<cv::Mat> &corners) {
   return std::all_of(corners.begin(), corners.end(), [](const cv::Mat &m) { return m.total() * m.channels() == 8; });

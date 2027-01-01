@@ -1,4 +1,7 @@
 {
+  "variants": {
+    "cv.cornerSubPix": [{}, {"corners": "Mat"}]
+  },
   "checks": {
     "cv.wrapperEMD": [
       "!lcv::mat(arg_signature1).empty() && !lcv::mat(arg_signature2).empty()",

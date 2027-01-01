@@ -10,6 +10,14 @@
 #include "lcv_imgproc.hpp"
 
 
+lcv_status lcv_imgproc_putText(lcv_mat *arg_img, lcv_array arg_text, lcv_core_Point arg_org, int32_t arg_fontFace, double arg_fontScale, lcv_core_Scalar arg_color, int32_t arg_thickness, int32_t arg_lineType, bool arg_bottomLeftOrigin) noexcept {
+  return lcv::guard([&] {
+    auto value_org = lcv::in<cv::Point>(arg_org);
+    auto value_color = lcv::in<cv::Scalar>(arg_color);
+    cv::putText(arg_img->m, lcv::in<std::string>(arg_text), value_org, arg_fontFace, arg_fontScale, value_color, arg_thickness, arg_lineType, arg_bottomLeftOrigin);
+  });
+}
+
 lcv_status lcv_imgproc_getTextSize(lcv_array arg_text, int32_t arg_fontFace, double arg_fontScale, int32_t arg_thickness, int32_t *arg_baseLine, lcv_core_Size *result) noexcept {
   return lcv::guard([&] {
     int value_baseLine{};

@@ -11,6 +11,23 @@
 #include "lcv_geometry.hpp"
 
 
+lcv_status lcv_geometry_recoverPose_2(const lcv_mat *arg_E, const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix, lcv_mat *arg_R, lcv_mat *arg_t, lcv_mat *arg_mask, int32_t *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::recoverPose(lcv::mat(arg_E), lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix), arg_R->m, arg_t->m, lcv::arrayOrNone(arg_mask));
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_recoverPose_3(const lcv_mat *arg_E, const lcv_mat *arg_points1, const lcv_mat *arg_points2, lcv_mat *arg_R, lcv_mat *arg_t, double arg_focal, lcv_core_Point2d arg_pp, lcv_mat *arg_mask, int32_t *result) noexcept {
+  return lcv::guard([&] {
+    auto value_pp = lcv::in<cv::Point2d>(arg_pp);
+    auto returned = cv::recoverPose(lcv::mat(arg_E), lcv::mat(arg_points1), lcv::mat(arg_points2), arg_R->m, arg_t->m, arg_focal, value_pp, lcv::arrayOrNone(arg_mask));
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_geometry_recoverPose_4(const lcv_mat *arg_E, const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix, lcv_mat *arg_R, lcv_mat *arg_t, double arg_distanceThresh, lcv_mat *arg_mask, lcv_mat *arg_triangulatedPoints, int32_t *result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::recoverPose(lcv::mat(arg_E), lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix), arg_R->m, arg_t->m, arg_distanceThresh, lcv::arrayOrNone(arg_mask), arg_triangulatedPoints->m);

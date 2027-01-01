@@ -64,6 +64,7 @@ class Call:
     accessor: str = ""       # get or set for a CV_PROP field of a reference type
     item: object = None
     checks: tuple = ()       # preconditions not checked by the C++ implementation
+    nested_overload: bool = False  # [] also fits an overload taking flat arrays
 
     @property
     def static(self):
@@ -856,6 +857,15 @@ class Model:
                 scope = call.owner.swift if call.owner else self.swift_path(call.source.name.rsplit(".", 1)[0])
                 scopes.setdefault((scope, call.static, call.constructor), []).append(call)
         for (scope, _, _), calls in scopes.items():
+            # [] has no element type. Keep both spellings for typed arrays, but
+            # prefer [T] when a sibling takes [[T]] with the same labels.
+            forms = {(call.name, tuple(form)) for call in calls for form in call.forms()}
+            for call in calls:
+                for form in call.forms():
+                    flat = tuple((label, t[1:-1] if t.startswith("[[") else t, default)
+                                 for label, t, default in form)
+                    if flat != tuple(form) and (call.name, flat) in forms:
+                        call.nested_overload = True
             for _ in range(3):
                 clash = None
                 for i, first in enumerate(calls):

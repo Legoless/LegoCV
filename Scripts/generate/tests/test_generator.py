@@ -395,7 +395,11 @@ class GeneratorTests(unittest.TestCase):
                     continue
                 args = {p.name: p.ownership for p in call.inputs if p.ownership}
                 if args:
-                    decisions[model._signature(call.source, typed=True)] = args
+                    # Several Swift variants can share a declaration. A point
+                    # vector needs no ownership choice, but its Mat sibling does.
+                    choices = decisions.setdefault(model._signature(call.source, typed=True), {})
+                    for name, choice in args.items():
+                        self.assertEqual(choices.setdefault(name, choice), choice)
         self.assertEqual(self.all.overrides.mat_inputs, decisions)
 
     def test_object_inputs_use_the_shared_matrix_helpers(self):

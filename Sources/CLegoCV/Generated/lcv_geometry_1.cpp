@@ -556,10 +556,28 @@ lcv_status lcv_geometry_findHomography(const lcv_mat *arg_srcPoints, const lcv_m
   });
 }
 
-lcv_status lcv_geometry_findHomography_2(const lcv_mat *arg_srcPoints, const lcv_mat *arg_dstPoints, lcv_mat *arg_mask, lcv_geometry_UsacParams arg_params, lcv_mat *result) noexcept {
+lcv_status lcv_geometry_findHomography_2(lcv_array arg_srcPoints, lcv_array arg_dstPoints, const int32_t *arg_method, double arg_ransacReprojThreshold, lcv_mat *arg_mask, int32_t arg_maxIters, double arg_confidence, lcv_mat *result) noexcept {
+  return lcv::guard([&] {
+    using namespace cv;
+    auto value_srcPoints = lcv::in<std::vector<cv::Point2f>>(arg_srcPoints);
+    auto value_dstPoints = lcv::in<std::vector<cv::Point2f>>(arg_dstPoints);
+    lcv::assign(result, cv::findHomography(value_srcPoints, value_dstPoints, (arg_method ? *arg_method : 0), arg_ransacReprojThreshold, arg_mask->m, arg_maxIters, arg_confidence));
+  });
+}
+
+lcv_status lcv_geometry_findHomography_3(const lcv_mat *arg_srcPoints, const lcv_mat *arg_dstPoints, lcv_mat *arg_mask, lcv_geometry_UsacParams arg_params, lcv_mat *result) noexcept {
   return lcv::guard([&] {
     auto value_params = lcv::in<cv::UsacParams>(arg_params);
     lcv::assign(result, cv::findHomography(lcv::mat(arg_srcPoints), lcv::mat(arg_dstPoints), arg_mask->m, value_params));
+  });
+}
+
+lcv_status lcv_geometry_findHomography_4(lcv_array arg_srcPoints, lcv_array arg_dstPoints, lcv_mat *arg_mask, lcv_geometry_UsacParams arg_params, lcv_mat *result) noexcept {
+  return lcv::guard([&] {
+    auto value_srcPoints = lcv::in<std::vector<cv::Point2f>>(arg_srcPoints);
+    auto value_dstPoints = lcv::in<std::vector<cv::Point2f>>(arg_dstPoints);
+    auto value_params = lcv::in<cv::UsacParams>(arg_params);
+    lcv::assign(result, cv::findHomography(value_srcPoints, value_dstPoints, arg_mask->m, value_params));
   });
 }
 
@@ -771,23 +789,6 @@ lcv_status lcv_geometry_decomposeEssentialMat(const lcv_mat *arg_E, lcv_mat *arg
 lcv_status lcv_geometry_recoverPose(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix1, const lcv_mat *arg_distCoeffs1, const lcv_mat *arg_cameraMatrix2, const lcv_mat *arg_distCoeffs2, lcv_mat *arg_E, lcv_mat *arg_R, lcv_mat *arg_t, int32_t arg_method, double arg_prob, double arg_threshold, lcv_mat *arg_mask, int32_t *result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::recoverPose(lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix1), lcv::mat(arg_distCoeffs1), lcv::mat(arg_cameraMatrix2), lcv::mat(arg_distCoeffs2), arg_E->m, arg_R->m, arg_t->m, arg_method, arg_prob, arg_threshold, lcv::arrayOrNone(arg_mask));
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_geometry_recoverPose_2(const lcv_mat *arg_E, const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix, lcv_mat *arg_R, lcv_mat *arg_t, lcv_mat *arg_mask, int32_t *result) noexcept {
-  return lcv::guard([&] {
-    auto returned = cv::recoverPose(lcv::mat(arg_E), lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix), arg_R->m, arg_t->m, lcv::arrayOrNone(arg_mask));
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_geometry_recoverPose_3(const lcv_mat *arg_E, const lcv_mat *arg_points1, const lcv_mat *arg_points2, lcv_mat *arg_R, lcv_mat *arg_t, double arg_focal, lcv_core_Point2d arg_pp, lcv_mat *arg_mask, int32_t *result) noexcept {
-  return lcv::guard([&] {
-    auto value_pp = lcv::in<cv::Point2d>(arg_pp);
-    auto returned = cv::recoverPose(lcv::mat(arg_E), lcv::mat(arg_points1), lcv::mat(arg_points2), arg_R->m, arg_t->m, arg_focal, value_pp, lcv::arrayOrNone(arg_mask));
     auto out_result = returned;
     *result = out_result;
   });

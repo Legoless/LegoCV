@@ -41,6 +41,7 @@
   },
   "// scale": "A null scale pointer fixes the scale at one and changes the fitted translation. Expose both fits.",
   "variants": {
+    "cv.findHomography": [{}, {"srcPoints": "vector_Point2f", "dstPoints": "vector_Point2f"}],
     "cv.estimateAffine3D": [{}, {"scale": null, "$name": "estimateAffine3DWithoutScale"}]
   },
   "// pose": "OpenCV reads the initial rvec and tvec despite declaring both as OutputArray. The inout form supplies the guess.",
