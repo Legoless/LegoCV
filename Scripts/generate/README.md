@@ -172,8 +172,8 @@ pointer from `estimateAffine3D` fixes the scale at one and changes the translati
   on another argument, as with the settings for a hash volume.
 - `default_constructors` exposes reviewed public constructors that lack `CV_WRAP`.
 - A `Ptr_Type?` result allows a documented empty smart pointer.
-- `requires_filesystem` makes calls that only log a warning without filesystem support
-  throw `OpenCVError` with `stsNotImplemented` on the OpenCV 5.1.0 visionOS build.
+- `requires_filesystem` makes calls throw `OpenCVError` with `stsNotImplemented` if
+  OpenCV was built without filesystem support and would only log a warning.
 
 ## Updating OpenCV
 

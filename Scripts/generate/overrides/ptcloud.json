@@ -59,7 +59,7 @@
     "cv.Odometry.getNormalsComputer": "Ptr_RgbdNormals?",
     "cv.RgbdNormals.getDepth": "Depth"
   },
-  "// filesystem": "The OpenCV 5.1 visionOS build logs a warning and returns without reading or writing. Report the native filesystem error instead.",
+  "// filesystem": "OpenCV builds with filesystem support disabled log a warning and return without reading or writing. Report the native filesystem error instead.",
   "requires_filesystem": [
     "cv.loadPointCloud", "cv.savePointCloud", "cv.loadMesh", "cv.saveMesh", "cv.loadGaussianSplats"
   ],

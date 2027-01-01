@@ -5,26 +5,6 @@ import Testing
 @Suite(.checksKeptArguments) struct PtcloudFileTests {
   private func input(_ name: String) throws -> Mat { try fixture("Generated/ptcloud/\(name)") }
 
-  // Every operation runs on every target. OpenCV 5.1 enables its filesystem on
-  // Linux, macOS and iOS, but the visionOS binary provides only the stubs.
-  private func fileCall<T>(
-    _ operation: () throws -> T, verify: (T) throws -> Void, sourceLocation: SourceLocation = #_sourceLocation
-  ) throws {
-    #if os(visionOS)
-    let expectedError: Int? = CV.Error.Code.stsNotImplemented.rawValue
-    #else
-    let expectedError: Int? = nil
-    #endif
-    switch Result(catching: operation) {
-    case .success(let output):
-      try #require(expectedError == nil, "OpenCV unexpectedly accepted file I/O", sourceLocation: sourceLocation)
-      try verify(output)
-    case .failure(let error):
-      let cv = try #require(error as? OpenCVError, sourceLocation: sourceLocation)
-      #expect(cv.code == expectedError, "\(cv)", sourceLocation: sourceLocation)
-    }
-  }
-
   @Test func pointAndMeshFilesMatchNativeBytesAndDecodedValues() throws {
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
@@ -33,39 +13,28 @@ import Testing
     let ply = directory.appendingPathComponent("points.ply")
     let plyBytes = try Data(input("ply").elements(as: UInt8.self))
     try Data("previous file".utf8).write(to: ply)
-    try fileCall({ try CV.savePointCloud(ply.path, vertices: vertices, normals: normals, rgb: colors) }) {
-      let saved = try Data(contentsOf: ply)
-      #expect(saved == plyBytes)
-    }
-    // Read the native file independently of the writer, including on visionOS.
-    try plyBytes.write(to: ply)
-    try fileCall({ try CV.loadPointCloud(ply.path) }) { points in
-      try expect(points.vertices, matches: "Generated/ptcloud/plyVertices")
-      try expect(points.normals, matches: "Generated/ptcloud/plyNormals")
-      try expect(points.rgb, matches: "Generated/ptcloud/plyRGB")
-    }
+    try CV.savePointCloud(ply.path, vertices: vertices, normals: normals, rgb: colors)
+    #expect(try Data(contentsOf: ply) == plyBytes)
+    let points = try CV.loadPointCloud(ply.path)
+    try expect(points.vertices, matches: "Generated/ptcloud/plyVertices")
+    try expect(points.normals, matches: "Generated/ptcloud/plyNormals")
+    try expect(points.rgb, matches: "Generated/ptcloud/plyRGB")
 
     let obj = directory.appendingPathComponent("mesh.obj")
     let objBytes = try Data(input("obj").elements(as: UInt8.self))
     try Data("previous mesh".utf8).write(to: obj)
     let indices = [[0, 1, 4], [0, 3, 2, 1], [2, 3, 4]]
-    try fileCall({
-      try CV.saveMesh(obj.path, vertices: vertices, indices: indices, normals: normals,
-                      colors: colors, texCoords: input("fileUV"))
-    }) {
-      let saved = try Data(contentsOf: obj)
-      #expect(saved == objBytes)
-    }
-    try objBytes.write(to: obj)
-    try fileCall({ try CV.loadMesh(obj.path) }) { mesh in
-      try expect(mesh.vertices, matches: "Generated/ptcloud/objVertices")
-      try expect(mesh.normals, matches: "Generated/ptcloud/objNormals")
-      try expect(mesh.colors, matches: "Generated/ptcloud/objColors")
-      try expect(mesh.texCoords, matches: "Generated/ptcloud/objUV")
-      var faces = [mesh.indices.count]
-      for indices in mesh.indices { faces += [indices.count] + indices }
-      try expectNumbers(faces.map(Double.init), "ptcloud/faces")
-    }
+    try CV.saveMesh(obj.path, vertices: vertices, indices: indices, normals: normals,
+                    colors: colors, texCoords: input("fileUV"))
+    #expect(try Data(contentsOf: obj) == objBytes)
+    let mesh = try CV.loadMesh(obj.path)
+    try expect(mesh.vertices, matches: "Generated/ptcloud/objVertices")
+    try expect(mesh.normals, matches: "Generated/ptcloud/objNormals")
+    try expect(mesh.colors, matches: "Generated/ptcloud/objColors")
+    try expect(mesh.texCoords, matches: "Generated/ptcloud/objUV")
+    var faces = [mesh.indices.count]
+    for face in mesh.indices { faces += [face.count] + face }
+    try expectNumbers(faces.map(Double.init), "ptcloud/faces")
     #expect(throws: OpenCVError.self) {
       try CV.saveMesh(obj.path, vertices: vertices, indices: [[0, 1, Int.max]])
     }
@@ -152,9 +121,7 @@ import Testing
     let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".splat")
     defer { try? FileManager.default.removeItem(at: file) }
     try Data(bytes.elements(as: UInt8.self)).write(to: file)
-    try fileCall({ try CV.loadGaussianSplats(file.path) }) { splats in
-      try expect(splats, matches: "Generated/ptcloud/loadedSplats", rounding)
-    }
+    try expect(CV.loadGaussianSplats(file.path), matches: "Generated/ptcloud/loadedSplats", rounding)
     #expect(throws: OpenCVError.self) { try CV.decodeGaussianSplats(bytes) }
     #expect(throws: OpenCVError.self) { try CV.decodeGaussianSplatsPacked(bytes.region(rows: 0..<1, cols: 0..<31)) }
   }
