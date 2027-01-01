@@ -123,3 +123,17 @@ class MediaTests(unittest.TestCase):
                                ("MatchesInfo", ["src_img_idx: Int = -1", "dst_img_idx: Int = -1"])):
             for expected in defaults:
                 self.assertIn(expected, swift.value(self.api.values["cv.detail." + name]))
+
+    def test_stitching_checks_sizes_and_state_before_native_indexing(self):
+        for name, check in (
+            ("cv.detail.Blender.feed", "instance->prepared"),
+            ("cv.detail.GraphCutSeamFinder.find", "validMasks"),
+            ("cv.detail.SeamFinder.find", "validMasks"),
+            ("cv.detail.Estimator.operator ()", "value_pairwise_matches.size()"),
+            ("cv.detail.ExposureCompensator.feed", "validMasks"),
+            ("cv.detail.createLaplacePyr", "arg_num_levels >= 0"),
+            ("cv.Stitcher.estimateTransform", "validMasks"),
+        ):
+            self.assertIn(check, cpp.function(self.call("stitching", name)))
+        compose = self.call("stitching", "cv.Stitcher.composePanorama", "pano")
+        self.assertIn("instance->hasSeams", cpp.function(compose))

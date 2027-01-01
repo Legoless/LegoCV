@@ -166,6 +166,12 @@ def bridge(model, module):
             lifetime = ", lcv::NodeOwner"
         lines += [f"struct {cls.handle} : lcv::Counted{lifetime} {{",
                   f"  cv::Ptr<{cls.cpp}> object;"]
+        if cls.cpp == "cv::detail::Blender":
+            lines.append("  cv::Rect prepared;")
+        if cls.cpp == "cv::detail::Estimator":
+            lines.append("  bool suppliedFocals = false;")
+        if cls.cpp == "cv::Stitcher":
+            lines += ["  bool hasTransform = false;", "  bool hasSeams = false;"]
         if cls.cpp == "cv::Tracker":
             # MIL dereferences its model in update. Neural trackers leave their
             # score uninitialized until a prediction has completed.
@@ -293,6 +299,19 @@ def function(call):
     if source.name == "cv.Tracker.init":
         before.append("instance->initialized = instance->hasScore = false;")
     before.extend(f"CV_Assert({check});" for check in call.checks)
+    if source.name in ("cv.Stitcher.estimateTransform", "cv.Stitcher.stitch"):
+        before.append("instance->hasTransform = instance->hasSeams = false;")
+    if source.name == "cv.Stitcher.composePanorama":
+        # OpenCV consumes seam_est_imgs_. Only the overload with replacement
+        # images can replenish it without another call to estimateTransform.
+        if len(args) == 2:
+            before += ["if (!value_images.empty())",
+                       "  for (int i : instance->object->component()) CV_Assert(size_t(i) < value_images.size());"]
+        before.append("instance->hasSeams = false;")
+    if source.name == "cv.detail.ExposureCompensator.apply":
+        # Only the scalar implementation indexes gains without bounds checks.
+        before += ["if (auto *gain = dynamic_cast<cv::detail::GainCompensator *>(instance->object.get()))",
+                   "  CV_Assert(size_t(arg_index) < gain->gains().size());"]
     if source.name == "cv.MatShape.erase":
         before.append("CV_Assert(arg_index >= 0 && arg_index < self.dims);")
         args = ["self.begin() + arg_index"]
@@ -329,6 +348,15 @@ def function(call):
             outputs.append(("result", _output(call.result, "returned"), False))
     body = before
     body.append(expression + ";")
+    if source.name == "cv.detail.Blender.prepare":
+        roi = "value_dst_roi" if len(args) == 1 else "cv::detail::resultRoi(value_corners, value_sizes)"
+        body.append(f"instance->prepared = {roi};")
+    if source.name == "cv.detail.Blender.blend":
+        body.append("instance->prepared = {};")
+    if source.name in ("cv.Stitcher.estimateTransform", "cv.Stitcher.stitch"):
+        body.append("instance->hasTransform = returned == cv::Stitcher::OK;")
+        if source.name == "cv.Stitcher.estimateTransform":
+            body.append("instance->hasSeams = instance->hasTransform;")
     if source.name == "cv.Tracker.init":
         body.append("instance->initialized = true;")
     if source.name == "cv.Tracker.update":
@@ -341,6 +369,8 @@ def function(call):
             body.append(f"auto out_{p} = {p} ? {value} : std::decay_t<decltype({value})>{{}};")
         else:
             body.append(f"auto out_{p} = {value};")
+    if source.name == "cv.detail.HomographyBasedEstimator.HomographyBasedEstimator":
+        body.append("out_result->suppliedFocals = arg_is_focals_estimated;")
     if call.result and call.result.kind == "object" and call.result.of.keeps_alive:
         if owner.keeps_alive:
             body.append("static_cast<lcv::NodeOwner &>(*out_result) = *instance;")

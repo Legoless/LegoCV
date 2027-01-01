@@ -7,6 +7,7 @@
 #include "../Internal.hpp"
 #include "../include/Generated/lcv_runtime.h"
 
+#include <algorithm>
 #include <cstring>
 #include <limits>
 #include <memory>
@@ -285,6 +286,14 @@ template <> struct Bridge<cv::MatShape> {
     return result;
   }
 };
+
+/// Stitching indexes corresponding masks without checking the length or pixel layout.
+template <class Image> bool validMasks(const std::vector<Image> &images, const std::vector<Image> &masks) {
+  if (images.size() != masks.size()) return false;
+  for (size_t i = 0; i < images.size(); ++i)
+    if (images[i].empty() || masks[i].type() != CV_8U || masks[i].size() != images[i].size()) return false;
+  return true;
+}
 
 /// Matrices that a call changes. Swift may still share the pixels of the ones it passed.
 inline std::vector<cv::Mat> copies(const lcv_array &value) {

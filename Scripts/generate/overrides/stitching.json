@@ -28,6 +28,52 @@
     "cv.detail.GraphCutSeamFinder.GraphCutSeamFinder": [{}, {"cost_type": "GraphCutSeamFinderBase_CostType"}]
   },
   "checks": {
+    "cv.Stitcher.estimateTransform": ["value_masks.empty() || lcv::validMasks(value_images, value_masks)"],
+    "cv.Stitcher.stitch(images, masks, pano)": ["value_masks.empty() || lcv::validMasks(value_images, value_masks)"],
+    "cv.Stitcher.composePanorama(pano)": ["instance->hasSeams"],
+    "cv.Stitcher.composePanorama(images, pano)": ["instance->hasTransform && (!value_images.empty() || instance->hasSeams)"],
+    "cv.detail.createLaplacePyr": ["arg_num_levels >= 0", "!lcv::mat(arg_img).empty()"],
+    "cv.detail.normalizeUsingWeightMap": ["lcv::mat(arg_weight).size() == lcv::mat(arg_src).size()"],
+    "cv.detail.Blender.prepare(corners, sizes)": ["!value_corners.empty() && value_corners.size() == value_sizes.size()"],
+    "cv.detail.Blender.prepare(dst_roi)": ["!value_dst_roi.empty()"],
+    "cv.detail.Blender.feed": [
+      "lcv::mat(arg_img).size() == lcv::mat(arg_mask).size() && !lcv::mat(arg_img).empty()",
+      "(cv::Rect(value_tl, lcv::mat(arg_img).size()) & instance->prepared) == cv::Rect(value_tl, lcv::mat(arg_img).size())"
+    ],
+    "cv.detail.Blender.blend": ["!instance->prepared.empty()"],
+    "cv.detail.MultiBandBlender.MultiBandBlender": ["arg_num_bands >= 0"],
+    "cv.detail.MultiBandBlender.setNumBands": ["arg_val >= 0"],
+    "cv.detail.FeatherBlender.createWeightMaps": ["!value_masks.empty() && value_masks.size() == value_corners.size()"],
+    "cv.detail.Timelapser.initialize": ["!value_corners.empty() && value_corners.size() == value_sizes.size()"],
+    "cv.detail.SeamFinder.find": ["value_src.size() == value_corners.size() && lcv::validMasks(value_src, value_masks)"],
+    "cv.detail.GraphCutSeamFinder.find": [
+      "value_src.size() == value_corners.size() && lcv::validMasks(value_src, value_masks)",
+      "std::all_of(value_src.begin(), value_src.end(), [](const auto &image) { return image.type() == CV_32FC3; })"
+    ],
+    "cv.detail.ExposureCompensator.feed": [
+      "!value_images.empty() && value_images.size() == value_corners.size() && lcv::validMasks(value_images, value_masks)",
+      "(!dynamic_cast<cv::detail::ChannelsCompensator *>(instance->object.get()) && !dynamic_cast<cv::detail::BlocksChannelsCompensator *>(instance->object.get())) || std::all_of(value_images.begin(), value_images.end(), [](const auto &image) { return image.channels() == 3; })"
+    ],
+    "cv.detail.GainCompensator.GainCompensator(nr_feeds)": ["arg_nr_feeds > 0"],
+    "cv.detail.GainCompensator.setNrFeeds": ["arg_nr_feeds > 0"],
+    "cv.detail.ChannelsCompensator.ChannelsCompensator": ["arg_nr_feeds > 0"],
+    "cv.detail.ChannelsCompensator.setNrFeeds": ["arg_nr_feeds > 0"],
+    "cv.detail.BlocksCompensator.setNrFeeds": ["arg_nr_feeds > 0"],
+    "cv.detail.BlocksCompensator.setBlockSize(width, height)": ["arg_width > 0 && arg_height > 0"],
+    "cv.detail.BlocksCompensator.setBlockSize(size)": ["!value_size.empty()"],
+    "cv.detail.BlocksGainCompensator.BlocksGainCompensator(bl_width, bl_height)": ["arg_bl_width > 0 && arg_bl_height > 0"],
+    "cv.detail.BlocksGainCompensator.BlocksGainCompensator(bl_width, bl_height, nr_feeds)": ["arg_bl_width > 0 && arg_bl_height > 0 && arg_nr_feeds > 0"],
+    "cv.detail.BlocksChannelsCompensator.BlocksChannelsCompensator": ["arg_bl_width > 0 && arg_bl_height > 0 && arg_nr_feeds > 0"],
+    "cv.detail.computeImageFeatures(featuresFinder, images, features, masks)": ["value_masks.empty() || lcv::validMasks(value_images, value_masks)"],
+    "cv.detail.FeaturesMatcher.operator ()(features, pairwise_matches, mask)": [
+      "lcv::matOrEmpty(arg_mask).empty() || size_t(lcv::mat(arg_mask).rows) == value_features.size()"
+    ],
+    "cv.detail.Estimator.operator ()": [
+      "value_features.size() >= 2 && value_pairwise_matches.size() == value_features.size() * value_features.size()",
+      "(!instance->suppliedFocals && !dynamic_cast<cv::detail::BundleAdjusterBase *>(instance->object.get())) || value_cameras.size() == value_features.size()"
+    ],
+    "cv.detail.leaveBiggestComponent": ["!value_features.empty() && value_pairwise_matches.size() == value_features.size() * value_features.size()"],
+    "cv.detail.matchesGraphAsString": ["value_pairwise_matches.size() == value_paths.size() * value_paths.size()"],
     "cv.detail.SphericalProjector.SphericalProjector": ["arg_scale > 0"],
     "cv.PyRotationWarper.PyRotationWarper": ["arg_scale > 0"]
   },

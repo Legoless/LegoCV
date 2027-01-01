@@ -41,6 +41,7 @@
 
 struct lcv_stitching_detail_Blender : lcv::Counted {
   cv::Ptr<cv::detail::Blender> object;
+  cv::Rect prepared;
 };
 
 struct lcv_stitching_detail_ExposureCompensator : lcv::Counted {
@@ -53,6 +54,7 @@ struct lcv_stitching_detail_FeaturesMatcher : lcv::Counted {
 
 struct lcv_stitching_detail_Estimator : lcv::Counted {
   cv::Ptr<cv::detail::Estimator> object;
+  bool suppliedFocals = false;
 };
 
 struct lcv_stitching_detail_SeamFinder : lcv::Counted {
@@ -77,6 +79,8 @@ struct lcv_stitching_PyRotationWarper : lcv::Counted {
 
 struct lcv_stitching_Stitcher : lcv::Counted {
   cv::Ptr<cv::Stitcher> object;
+  bool hasTransform = false;
+  bool hasSeams = false;
 };
 
 namespace lcv {

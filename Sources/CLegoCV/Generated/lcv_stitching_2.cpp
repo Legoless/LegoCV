@@ -30,6 +30,7 @@ lcv_status lcv_stitching_detail_leaveBiggestComponent(lcv_array *arg_features, l
     for (auto &element0 : value_pairwise_matches) {
       element0.H = element0.H.clone();
     }
+    CV_Assert(!value_features.empty() && value_pairwise_matches.size() == value_features.size() * value_features.size());
     auto returned = cv::detail::leaveBiggestComponent(value_features, value_pairwise_matches, arg_conf_threshold);
     lcv::Results results;
     auto out_arg_features = lcv::take(results, std::move(value_features));
@@ -47,6 +48,7 @@ lcv_status lcv_stitching_detail_SeamFinder_find(lcv_stitching_detail_SeamFinder 
     auto value_src = lcv::in<std::vector<cv::UMat>>(arg_src);
     auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
     auto value_masks = lcv::in<std::vector<cv::UMat>>(*arg_masks);
+    CV_Assert(value_src.size() == value_corners.size() && lcv::validMasks(value_src, value_masks));
     lcv::ref<cv::detail::SeamFinder>(instance).find(value_src, value_corners, value_masks);
     lcv::Results results;
     auto out_arg_masks = lcv::take(results, std::move(value_masks));
@@ -122,6 +124,8 @@ lcv_status lcv_stitching_detail_GraphCutSeamFinder_find(lcv_stitching_detail_Gra
     auto value_src = lcv::in<std::vector<cv::UMat>>(arg_src);
     auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
     auto value_masks = lcv::in<std::vector<cv::UMat>>(*arg_masks);
+    CV_Assert(value_src.size() == value_corners.size() && lcv::validMasks(value_src, value_masks));
+    CV_Assert(std::all_of(value_src.begin(), value_src.end(), [](const auto &image) { return image.type() == CV_32FC3; }));
     lcv::ref<cv::detail::GraphCutSeamFinder>(instance).find(value_src, value_corners, value_masks);
     lcv::Results results;
     auto out_arg_masks = lcv::take(results, std::move(value_masks));
@@ -144,6 +148,7 @@ lcv_status lcv_stitching_detail_Timelapser_initialize(lcv_stitching_detail_Timel
   return lcv::guard([&] {
     auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
     auto value_sizes = lcv::in<std::vector<cv::Size>>(arg_sizes);
+    CV_Assert(!value_corners.empty() && value_corners.size() == value_sizes.size());
     lcv::ref<cv::detail::Timelapser>(instance).initialize(value_corners, value_sizes);
   });
 }
@@ -454,7 +459,11 @@ lcv_status lcv_stitching_Stitcher_estimateTransform(lcv_stitching_Stitcher *inst
   return lcv::guard([&] {
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
+    CV_Assert(value_masks.empty() || lcv::validMasks(value_images, value_masks));
+    instance->hasTransform = instance->hasSeams = false;
     auto returned = lcv::ref<cv::Stitcher>(instance).estimateTransform(value_images, value_masks);
+    instance->hasTransform = returned == cv::Stitcher::OK;
+    instance->hasSeams = instance->hasTransform;
     lcv::Results results;
     auto out_result = lcv::out<cv::Stitcher::Status>(results, returned);
     results.commit();
@@ -464,6 +473,8 @@ lcv_status lcv_stitching_Stitcher_estimateTransform(lcv_stitching_Stitcher *inst
 
 lcv_status lcv_stitching_Stitcher_composePanorama(lcv_stitching_Stitcher *instance, lcv_mat *arg_pano, int32_t *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(instance->hasSeams);
+    instance->hasSeams = false;
     auto returned = lcv::ref<cv::Stitcher>(instance).composePanorama(arg_pano->m);
     lcv::Results results;
     auto out_result = lcv::out<cv::Stitcher::Status>(results, returned);
@@ -475,6 +486,10 @@ lcv_status lcv_stitching_Stitcher_composePanorama(lcv_stitching_Stitcher *instan
 lcv_status lcv_stitching_Stitcher_composePanorama_2(lcv_stitching_Stitcher *instance, lcv_array arg_images, lcv_mat *arg_pano, int32_t *result) noexcept {
   return lcv::guard([&] {
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
+    CV_Assert(instance->hasTransform && (!value_images.empty() || instance->hasSeams));
+    if (!value_images.empty())
+      for (int i : instance->object->component()) CV_Assert(size_t(i) < value_images.size());
+    instance->hasSeams = false;
     auto returned = lcv::ref<cv::Stitcher>(instance).composePanorama(value_images, arg_pano->m);
     lcv::Results results;
     auto out_result = lcv::out<cv::Stitcher::Status>(results, returned);
@@ -486,7 +501,9 @@ lcv_status lcv_stitching_Stitcher_composePanorama_2(lcv_stitching_Stitcher *inst
 lcv_status lcv_stitching_Stitcher_stitch(lcv_stitching_Stitcher *instance, lcv_array arg_images, lcv_mat *arg_pano, int32_t *result) noexcept {
   return lcv::guard([&] {
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
+    instance->hasTransform = instance->hasSeams = false;
     auto returned = lcv::ref<cv::Stitcher>(instance).stitch(value_images, arg_pano->m);
+    instance->hasTransform = returned == cv::Stitcher::OK;
     lcv::Results results;
     auto out_result = lcv::out<cv::Stitcher::Status>(results, returned);
     results.commit();
@@ -498,7 +515,10 @@ lcv_status lcv_stitching_Stitcher_stitch_2(lcv_stitching_Stitcher *instance, lcv
   return lcv::guard([&] {
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
+    CV_Assert(value_masks.empty() || lcv::validMasks(value_images, value_masks));
+    instance->hasTransform = instance->hasSeams = false;
     auto returned = lcv::ref<cv::Stitcher>(instance).stitch(value_images, value_masks, arg_pano->m);
+    instance->hasTransform = returned == cv::Stitcher::OK;
     lcv::Results results;
     auto out_result = lcv::out<cv::Stitcher::Status>(results, returned);
     results.commit();

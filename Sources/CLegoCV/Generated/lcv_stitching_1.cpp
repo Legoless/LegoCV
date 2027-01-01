@@ -99,27 +99,35 @@ lcv_status lcv_stitching_detail_Blender_prepare(lcv_stitching_detail_Blender *in
   return lcv::guard([&] {
     auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
     auto value_sizes = lcv::in<std::vector<cv::Size>>(arg_sizes);
+    CV_Assert(!value_corners.empty() && value_corners.size() == value_sizes.size());
     lcv::ref<cv::detail::Blender>(instance).prepare(value_corners, value_sizes);
+    instance->prepared = cv::detail::resultRoi(value_corners, value_sizes);
   });
 }
 
 lcv_status lcv_stitching_detail_Blender_prepare_2(lcv_stitching_detail_Blender *instance, lcv_core_Rect arg_dst_roi) noexcept {
   return lcv::guard([&] {
     auto value_dst_roi = lcv::in<cv::Rect>(arg_dst_roi);
+    CV_Assert(!value_dst_roi.empty());
     lcv::ref<cv::detail::Blender>(instance).prepare(value_dst_roi);
+    instance->prepared = value_dst_roi;
   });
 }
 
 lcv_status lcv_stitching_detail_Blender_feed(lcv_stitching_detail_Blender *instance, const lcv_mat *arg_img, const lcv_mat *arg_mask, lcv_core_Point arg_tl) noexcept {
   return lcv::guard([&] {
     auto value_tl = lcv::in<cv::Point>(arg_tl);
+    CV_Assert(lcv::mat(arg_img).size() == lcv::mat(arg_mask).size() && !lcv::mat(arg_img).empty());
+    CV_Assert((cv::Rect(value_tl, lcv::mat(arg_img).size()) & instance->prepared) == cv::Rect(value_tl, lcv::mat(arg_img).size()));
     lcv::ref<cv::detail::Blender>(instance).feed(lcv::mat(arg_img), lcv::mat(arg_mask), value_tl);
   });
 }
 
 lcv_status lcv_stitching_detail_Blender_blend(lcv_stitching_detail_Blender *instance, lcv_mat *arg_dst, lcv_mat *arg_dst_mask) noexcept {
   return lcv::guard([&] {
+    CV_Assert(!instance->prepared.empty());
     lcv::ref<cv::detail::Blender>(instance).blend(arg_dst->m, arg_dst_mask->m);
+    instance->prepared = {};
   });
 }
 
@@ -152,6 +160,7 @@ lcv_status lcv_stitching_detail_FeatherBlender_createWeightMaps(lcv_stitching_de
     auto value_masks = lcv::in<std::vector<cv::UMat>>(arg_masks);
     auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
     std::vector<cv::UMat> value_weight_maps{};
+    CV_Assert(!value_masks.empty() && value_masks.size() == value_corners.size());
     auto returned = lcv::ref<cv::detail::FeatherBlender>(instance).createWeightMaps(value_masks, value_corners, value_weight_maps);
     lcv::Results results;
     auto out_arg_weight_maps = lcv::take(results, std::move(value_weight_maps));
@@ -164,6 +173,7 @@ lcv_status lcv_stitching_detail_FeatherBlender_createWeightMaps(lcv_stitching_de
 
 lcv_status lcv_stitching_detail_MultiBandBlender_new(bool arg_try_gpu, int32_t arg_num_bands, int32_t arg_weight_type, lcv_stitching_detail_Blender **result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_num_bands >= 0);
     auto returned = cv::makePtr<cv::detail::MultiBandBlender>(arg_try_gpu, arg_num_bands, lcv::depth(arg_weight_type));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::detail::MultiBandBlender>>(results, returned);
@@ -182,12 +192,14 @@ lcv_status lcv_stitching_detail_MultiBandBlender_numBands(lcv_stitching_detail_B
 
 lcv_status lcv_stitching_detail_MultiBandBlender_setNumBands(lcv_stitching_detail_Blender *instance, int32_t arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_val >= 0);
     lcv::ref<cv::detail::MultiBandBlender>(instance).setNumBands(arg_val);
   });
 }
 
 lcv_status lcv_stitching_detail_normalizeUsingWeightMap(const lcv_mat *arg_weight, lcv_mat *arg_src) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_weight).size() == lcv::mat(arg_src).size());
     cv::detail::normalizeUsingWeightMap(lcv::mat(arg_weight), arg_src->m);
   });
 }
@@ -201,6 +213,8 @@ lcv_status lcv_stitching_detail_createWeightMap(const lcv_mat *arg_mask, float a
 lcv_status lcv_stitching_detail_createLaplacePyr(const lcv_mat *arg_img, int32_t arg_num_levels, lcv_array *arg_pyr) noexcept {
   return lcv::guard([&] {
     std::vector<cv::UMat> value_pyr{};
+    CV_Assert(arg_num_levels >= 0);
+    CV_Assert(!lcv::mat(arg_img).empty());
     cv::detail::createLaplacePyr(lcv::mat(arg_img), arg_num_levels, value_pyr);
     lcv::Results results;
     auto out_arg_pyr = lcv::take(results, std::move(value_pyr));
@@ -242,6 +256,8 @@ lcv_status lcv_stitching_detail_ExposureCompensator_feed(lcv_stitching_detail_Ex
     auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
     auto value_images = lcv::in<std::vector<cv::UMat>>(arg_images);
     auto value_masks = lcv::in<std::vector<cv::UMat>>(arg_masks);
+    CV_Assert(!value_images.empty() && value_images.size() == value_corners.size() && lcv::validMasks(value_images, value_masks));
+    CV_Assert((!dynamic_cast<cv::detail::ChannelsCompensator *>(instance->object.get()) && !dynamic_cast<cv::detail::BlocksChannelsCompensator *>(instance->object.get())) || std::all_of(value_images.begin(), value_images.end(), [](const auto &image) { return image.channels() == 3; }));
     lcv::ref<cv::detail::ExposureCompensator>(instance).feed(value_corners, value_images, value_masks);
   });
 }
@@ -249,6 +265,8 @@ lcv_status lcv_stitching_detail_ExposureCompensator_feed(lcv_stitching_detail_Ex
 lcv_status lcv_stitching_detail_ExposureCompensator_apply(lcv_stitching_detail_ExposureCompensator *instance, int32_t arg_index, lcv_core_Point arg_corner, lcv_mat *arg_image, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
     auto value_corner = lcv::in<cv::Point>(arg_corner);
+    if (auto *gain = dynamic_cast<cv::detail::GainCompensator *>(instance->object.get()))
+      CV_Assert(size_t(arg_index) < gain->gains().size());
     lcv::ref<cv::detail::ExposureCompensator>(instance).apply(arg_index, value_corner, arg_image->m, lcv::mat(arg_mask));
   });
 }
@@ -297,6 +315,7 @@ lcv_status lcv_stitching_detail_GainCompensator_new(lcv_stitching_detail_Exposur
 
 lcv_status lcv_stitching_detail_GainCompensator_new_2(int32_t arg_nr_feeds, lcv_stitching_detail_ExposureCompensator **result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_nr_feeds > 0);
     auto returned = cv::makePtr<cv::detail::GainCompensator>(arg_nr_feeds);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::detail::GainCompensator>>(results, returned);
@@ -307,6 +326,7 @@ lcv_status lcv_stitching_detail_GainCompensator_new_2(int32_t arg_nr_feeds, lcv_
 
 lcv_status lcv_stitching_detail_GainCompensator_setNrFeeds(lcv_stitching_detail_ExposureCompensator *instance, int32_t arg_nr_feeds) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_nr_feeds > 0);
     lcv::ref<cv::detail::GainCompensator>(instance).setNrFeeds(arg_nr_feeds);
   });
 }
@@ -335,6 +355,7 @@ lcv_status lcv_stitching_detail_GainCompensator_getSimilarityThreshold(lcv_stitc
 
 lcv_status lcv_stitching_detail_ChannelsCompensator_new(int32_t arg_nr_feeds, lcv_stitching_detail_ExposureCompensator **result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_nr_feeds > 0);
     auto returned = cv::makePtr<cv::detail::ChannelsCompensator>(arg_nr_feeds);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::detail::ChannelsCompensator>>(results, returned);
@@ -345,6 +366,7 @@ lcv_status lcv_stitching_detail_ChannelsCompensator_new(int32_t arg_nr_feeds, lc
 
 lcv_status lcv_stitching_detail_ChannelsCompensator_setNrFeeds(lcv_stitching_detail_ExposureCompensator *instance, int32_t arg_nr_feeds) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_nr_feeds > 0);
     lcv::ref<cv::detail::ChannelsCompensator>(instance).setNrFeeds(arg_nr_feeds);
   });
 }
@@ -373,6 +395,7 @@ lcv_status lcv_stitching_detail_ChannelsCompensator_getSimilarityThreshold(lcv_s
 
 lcv_status lcv_stitching_detail_BlocksCompensator_setNrFeeds(lcv_stitching_detail_ExposureCompensator *instance, int32_t arg_nr_feeds) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_nr_feeds > 0);
     lcv::ref<cv::detail::BlocksCompensator>(instance).setNrFeeds(arg_nr_feeds);
   });
 }
@@ -401,6 +424,7 @@ lcv_status lcv_stitching_detail_BlocksCompensator_getSimilarityThreshold(lcv_sti
 
 lcv_status lcv_stitching_detail_BlocksCompensator_setBlockSize(lcv_stitching_detail_ExposureCompensator *instance, int32_t arg_width, int32_t arg_height) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_width > 0 && arg_height > 0);
     lcv::ref<cv::detail::BlocksCompensator>(instance).setBlockSize(arg_width, arg_height);
   });
 }
@@ -408,6 +432,7 @@ lcv_status lcv_stitching_detail_BlocksCompensator_setBlockSize(lcv_stitching_det
 lcv_status lcv_stitching_detail_BlocksCompensator_setBlockSize_2(lcv_stitching_detail_ExposureCompensator *instance, lcv_core_Size arg_size) noexcept {
   return lcv::guard([&] {
     auto value_size = lcv::in<cv::Size>(arg_size);
+    CV_Assert(!value_size.empty());
     lcv::ref<cv::detail::BlocksCompensator>(instance).setBlockSize(value_size);
   });
 }
@@ -438,6 +463,7 @@ lcv_status lcv_stitching_detail_BlocksCompensator_getNrGainsFilteringIterations(
 
 lcv_status lcv_stitching_detail_BlocksGainCompensator_new(int32_t arg_bl_width, int32_t arg_bl_height, lcv_stitching_detail_ExposureCompensator **result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_bl_width > 0 && arg_bl_height > 0);
     auto returned = cv::makePtr<cv::detail::BlocksGainCompensator>(arg_bl_width, arg_bl_height);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::detail::BlocksGainCompensator>>(results, returned);
@@ -448,6 +474,7 @@ lcv_status lcv_stitching_detail_BlocksGainCompensator_new(int32_t arg_bl_width, 
 
 lcv_status lcv_stitching_detail_BlocksGainCompensator_new_2(int32_t arg_bl_width, int32_t arg_bl_height, int32_t arg_nr_feeds, lcv_stitching_detail_ExposureCompensator **result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_bl_width > 0 && arg_bl_height > 0 && arg_nr_feeds > 0);
     auto returned = cv::makePtr<cv::detail::BlocksGainCompensator>(arg_bl_width, arg_bl_height, arg_nr_feeds);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::detail::BlocksGainCompensator>>(results, returned);
@@ -458,6 +485,7 @@ lcv_status lcv_stitching_detail_BlocksGainCompensator_new_2(int32_t arg_bl_width
 
 lcv_status lcv_stitching_detail_BlocksChannelsCompensator_new(int32_t arg_bl_width, int32_t arg_bl_height, int32_t arg_nr_feeds, lcv_stitching_detail_ExposureCompensator **result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_bl_width > 0 && arg_bl_height > 0 && arg_nr_feeds > 0);
     auto returned = cv::makePtr<cv::detail::BlocksChannelsCompensator>(arg_bl_width, arg_bl_height, arg_nr_feeds);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::detail::BlocksChannelsCompensator>>(results, returned);
@@ -482,6 +510,7 @@ lcv_status lcv_stitching_detail_computeImageFeatures(lcv_core_Algorithm *arg_fea
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
     std::vector<cv::detail::ImageFeatures> value_features{};
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
+    CV_Assert(value_masks.empty() || lcv::validMasks(value_images, value_masks));
     cv::detail::computeImageFeatures(lcv::ptr<cv::Feature2D>(arg_featuresFinder), value_images, value_features, value_masks);
     lcv::Results results;
     auto out_arg_features = lcv::take(results, std::move(value_features));
@@ -540,6 +569,7 @@ lcv_status lcv_stitching_detail_FeaturesMatcher_apply2(lcv_stitching_detail_Feat
   return lcv::guard([&] {
     auto value_features = lcv::in<std::vector<cv::detail::ImageFeatures>>(arg_features);
     std::vector<cv::detail::MatchesInfo> value_pairwise_matches{};
+    CV_Assert(lcv::matOrEmpty(arg_mask).empty() || size_t(lcv::mat(arg_mask).rows) == value_features.size());
     lcv::ref<cv::detail::FeaturesMatcher>(instance).operator ()(value_features, value_pairwise_matches, lcv::Bridge<cv::UMat>::in(arg_mask));
     lcv::Results results;
     auto out_arg_pairwise_matches = lcv::take(results, std::move(value_pairwise_matches));
@@ -627,6 +657,8 @@ lcv_status lcv_stitching_detail_Estimator_apply(lcv_stitching_detail_Estimator *
       element0.R = element0.R.clone();
       element0.t = element0.t.clone();
     }
+    CV_Assert(value_features.size() >= 2 && value_pairwise_matches.size() == value_features.size() * value_features.size());
+    CV_Assert((!instance->suppliedFocals && !dynamic_cast<cv::detail::BundleAdjusterBase *>(instance->object.get())) || value_cameras.size() == value_features.size());
     auto returned = lcv::ref<cv::detail::Estimator>(instance).operator ()(value_features, value_pairwise_matches, value_cameras);
     lcv::Results results;
     auto out_arg_cameras = lcv::take(results, std::move(value_cameras));
@@ -642,6 +674,7 @@ lcv_status lcv_stitching_detail_HomographyBasedEstimator_new(bool arg_is_focals_
     auto returned = cv::makePtr<cv::detail::HomographyBasedEstimator>(arg_is_focals_estimated);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::detail::HomographyBasedEstimator>>(results, returned);
+    out_result->suppliedFocals = arg_is_focals_estimated;
     results.commit();
     *result = out_result;
   });
@@ -765,6 +798,7 @@ lcv_status lcv_stitching_detail_matchesGraphAsString(lcv_array arg_paths, lcv_ar
   return lcv::guard([&] {
     auto value_paths = lcv::in<std::vector<std::string>>(arg_paths);
     auto value_pairwise_matches = lcv::in<std::vector<cv::detail::MatchesInfo>>(arg_pairwise_matches);
+    CV_Assert(value_pairwise_matches.size() == value_paths.size() * value_paths.size());
     auto returned = cv::detail::matchesGraphAsString(value_paths, value_pairwise_matches, arg_conf_threshold);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
