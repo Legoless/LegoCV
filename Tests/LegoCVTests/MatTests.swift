@@ -349,12 +349,12 @@ import Testing
   /// OpenCV functions can return a header that shares pixels with their input.
   @Test func sharedHeadersFromOpenCVAreNotWrittenThrough() throws {
     var a = try counting(rows: 2, cols: 2)
-    let alias = try a.withHandle { handle throws(CVError) in try Mat.makeView { lcvt_alias(handle, &$0) } }
+    let alias = try a.withHandle { handle throws(OpenCVError) in try Mat.makeView { lcvt_alias(handle, &$0) } }
     #expect(address(a) == address(alias))
     try a.setElement(9 as UInt8, at: [0, 0])
     #expect(try alias.elements() == [0, 1, 2, 3] as [UInt8])
     // A returned matrix gets pixels of its own right away.
-    let own = try a.withHandle { handle throws(CVError) in try Mat.make { lcvt_alias(handle, &$0) } }
+    let own = try a.withHandle { handle throws(OpenCVError) in try Mat.make { lcvt_alias(handle, &$0) } }
     #expect(address(own) != address(a))
     #expect(try own.elements() == [9, 1, 2, 3] as [UInt8])
   }
@@ -514,7 +514,7 @@ import Testing
 
 @Suite(.checksKeptArguments) struct ErrorTests {
   @Test func openCVError() throws {
-    let error = #expect(throws: CVError.self) { try Mat().converted(.bgrToGray) }
+    let error = #expect(throws: OpenCVError.self) { try Mat().converted(.bgrToGray) }
     #expect(error?.code == Code.assertion)
     #expect(error?.name == "Assertion failed")
     #expect(error?.message.contains("!_src.empty()") == true)
@@ -523,16 +523,17 @@ import Testing
   }
 
   @Test func otherExceptions() {
-    func error(_ exception: lcvt_exception) -> CVError? {
-      #expect(throws: CVError.self) { try check(lcvt_throw(exception)) }
+    func error(_ exception: lcvt_exception) -> OpenCVError? {
+      #expect(throws: OpenCVError.self) { try check(lcvt_throw(exception)) }
     }
     #expect(error(LCVT_BAD_ALLOC)?.code == Code.noMemory)
     #expect(error(LCVT_BAD_ALLOC)?.name == "Insufficient memory")
     #expect(
       error(LCVT_RUNTIME_ERROR)
-        == CVError(code: 1, name: "C++ exception", message: "something else failed", function: ""))
+        == OpenCVError(code: 1, name: "C++ exception", message: "something else failed", function: ""))
     #expect(error(LCVT_INT)?.code == 1)
-    #expect(error(LCVT_CV_ERROR) == CVError(code: -212, name: "Parsing error", message: "bad file", function: "parse"))
+    #expect(
+      error(LCVT_CV_ERROR) == OpenCVError(code: -212, name: "Parsing error", message: "bad file", function: "parse"))
     #expect(error(LCVT_CV_CODE_ZERO)?.code == -2)
   }
 
@@ -546,7 +547,7 @@ import Testing
 
   @Test func stillWorksAfterErrors() throws {
     let m = try counting(rows: 4, cols: 4, channels: 3)
-    for _ in 0..<100 { #expect(throws: CVError.self) { try m.gaussianBlurred(kernel: (4, 4), sigmaX: 1) } }
+    for _ in 0..<100 { #expect(throws: OpenCVError.self) { try m.gaussianBlurred(kernel: (4, 4), sigmaX: 1) } }
     #expect(try m.converted(.bgrToGray).shape == [4, 4])
   }
 
@@ -554,7 +555,7 @@ import Testing
     await withTaskGroup(of: Bool.self) { group in
       for i in 0..<200 {
         group.addTask {
-          do throws(CVError) {
+          do throws(OpenCVError) {
             if i.isMultiple(of: 2) { _ = try Mat(rows: -i - 1, cols: 1) } else { _ = try Mat().converted(.bgrToGray) }
             return false
           } catch {

@@ -23,9 +23,9 @@ import Testing
         _ = try gray.canny(low: 10, high: 20)
         _ = try Mat(shape: [2, 3, 4], depth: .float64)
         _ = try Mat(rows: 1, cols: 3, elements: [1, 2, 3] as [Float])
-        #expect(throws: CVError.self) { try Mat().converted(.bgrToGray) }
-        #expect(throws: CVError.self) { try image.region(rows: 0..<1000, cols: 0..<1) }
-        #expect(throws: CVError.self) { try gray.gaussianBlur(kernel: (2, 2), sigmaX: 1, into: &image) }
+        #expect(throws: OpenCVError.self) { try Mat().converted(.bgrToGray) }
+        #expect(throws: OpenCVError.self) { try image.region(rows: 0..<1000, cols: 0..<1) }
+        #expect(throws: OpenCVError.self) { try gray.gaussianBlur(kernel: (2, 2), sigmaX: 1, into: &image) }
       }
       for _ in 0..<5 { _ = try corners.orb(maxFeatures: 20) }
     }
@@ -50,7 +50,7 @@ import Testing
       if live.value != 1 { Issue.record("The owner is gone while it is needed") }
       try m.withUnsafeMutableBytes { bytes, _ in bytes[0] = 1 }
       withExtendedLifetime(region) {}
-      #expect(throws: CVError.self) { try Mat(wrapping: bytes, rows: 9, cols: 8, owner: Owner(live)) }
+      #expect(throws: OpenCVError.self) { try Mat(wrapping: bytes, rows: 9, cols: 8, owner: Owner(live)) }
     }
     #expect(live.value == 0)
     #expect(lcv_balance() == balance)
@@ -130,7 +130,7 @@ import Testing
       for _ in 0..<200 { group.addTask { try empty.elements() } }
       for try await result in group { #expect(result.isEmpty) }
     }
-    #expect(throws: CVError.self) { try empty.elements(as: Float.self) }
+    #expect(throws: OpenCVError.self) { try empty.elements(as: Float.self) }
   }
 
   /// The last owner writes in place, right after another task let go of the same pixels.

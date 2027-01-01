@@ -120,7 +120,7 @@ func counting(rows: Int, cols: Int, channels: Int = 1) throws -> Mat {
 func expectError(
   code: Int, containing text: String, sourceLocation: SourceLocation = #_sourceLocation, _ body: () throws -> Void
 ) {
-  let error = #expect(throws: CVError.self, sourceLocation: sourceLocation, performing: body)
+  let error = #expect(throws: OpenCVError.self, sourceLocation: sourceLocation, performing: body)
   #expect(error?.code == code, sourceLocation: sourceLocation)
   #expect(error?.message.contains(text) == true, "\(error?.message ?? "")", sourceLocation: sourceLocation)
 }

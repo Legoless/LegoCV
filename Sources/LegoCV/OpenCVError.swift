@@ -1,7 +1,7 @@
 internal import CLegoCV
 
 /// An error from OpenCV, or from LegoCV's own checks, which use OpenCV's codes.
-public struct CVError: Error, Equatable, CustomStringConvertible {
+public struct OpenCVError: Error, Equatable, CustomStringConvertible {
   /// OpenCV's code from `cv::Error::Code`, for example -215 for a failed assertion and -4 when
   /// memory runs out. 1 stands for a C++ exception that is not OpenCV's.
   public let code: Int
@@ -20,11 +20,11 @@ public struct CVError: Error, Equatable, CustomStringConvertible {
 /// Throws the error that the C function reported. Call it on the same thread, without an
 /// `await` in between.
 @inline(__always)
-func check(_ status: lcv_status) throws(CVError) {
-  if status != 0 { throw CVError(status: status) }
+func check(_ status: lcv_status) throws(OpenCVError) {
+  if status != 0 { throw OpenCVError(status: status) }
 }
 
-extension CVError {
+extension OpenCVError {
   @inline(never)
   init(status: lcv_status) {
     code = Int(status)
@@ -36,8 +36,8 @@ extension CVError {
 
 extension Int32 {
   /// For integer parameters. OpenCV uses 32 bits, and a plain conversion traps.
-  init(checking value: Int) throws(CVError) {
-    guard let exact = Int32(exactly: value) else { throw CVError(status: lcv_fail_int32(Int64(value))) }
+  init(checking value: Int) throws(OpenCVError) {
+    guard let exact = Int32(exactly: value) else { throw OpenCVError(status: lcv_fail_int32(Int64(value))) }
     self = exact
   }
 }

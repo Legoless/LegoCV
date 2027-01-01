@@ -12,37 +12,39 @@ final class Keeper {
   deinit { lcvt_keeper_free(handle) }
 
   var state: Mat {
-    get throws(CVError) { try Mat.make { lcvt_keeper_state(handle, &$0) } }
+    get throws(OpenCVError) { try Mat.make { lcvt_keeper_state(handle, &$0) } }
   }
-  func setState(_ value: Mat) throws(CVError) {
-    try value.withArgumentHandle("Keeper.state", keeping: .writing) { m throws(CVError) in
+  func setState(_ value: Mat) throws(OpenCVError) {
+    try value.withArgumentHandle("Keeper.state", keeping: .writing) { m throws(OpenCVError) in
       try check(lcvt_keeper_set_state(handle, m))
     }
   }
   /// A method that keeps its argument, declared in one of three ways.
-  func keep(_ value: Mat, keeping: Mat.Keeping) throws(CVError) {
-    try value.withArgumentHandle("Keeper.keep", keeping: keeping) { m throws(CVError) in
+  func keep(_ value: Mat, keeping: Mat.Keeping) throws(OpenCVError) {
+    try value.withArgumentHandle("Keeper.keep", keeping: keeping) { m throws(OpenCVError) in
       try check(lcvt_keeper_set_state(handle, m))
     }
   }
-  func sum(_ value: Mat) throws(CVError) -> Double {
+  func sum(_ value: Mat) throws(OpenCVError) -> Double {
     var result = 0.0
-    try value.withArgumentHandle("Keeper.sum") { m throws(CVError) in try check(lcvt_keeper_sum(handle, m, &result)) }
+    try value.withArgumentHandle("Keeper.sum") { m throws(OpenCVError) in
+      try check(lcvt_keeper_sum(handle, m, &result))
+    }
     return result
   }
-  func step() throws(CVError) -> Mat { try Mat.make { lcvt_keeper_step(handle, &$0) } }
-  func fill(into destination: inout Mat) throws(CVError) {
-    try destination.withOutputHandle { dst throws(CVError) in try check(lcvt_keeper_fill(handle, dst)) }
+  func step() throws(OpenCVError) -> Mat { try Mat.make { lcvt_keeper_step(handle, &$0) } }
+  func fill(into destination: inout Mat) throws(OpenCVError) {
+    try destination.withOutputHandle { dst throws(OpenCVError) in try check(lcvt_keeper_fill(handle, dst)) }
   }
-  func update(_ value: inout Mat) throws(CVError) {
-    try value.withMutableHandle { m throws(CVError) in try check(lcvt_keeper_update(handle, m)) }
+  func update(_ value: inout Mat) throws(OpenCVError) {
+    try value.withMutableHandle { m throws(OpenCVError) in try check(lcvt_keeper_update(handle, m)) }
   }
-  func keepAll(_ values: [Mat], keeping: Mat.Keeping) throws(CVError) {
-    try values.withArgumentHandles("Keeper.keepAll", keeping: keeping) { items, count throws(CVError) in
+  func keepAll(_ values: [Mat], keeping: Mat.Keeping) throws(OpenCVError) {
+    try values.withArgumentHandles("Keeper.keepAll", keeping: keeping) { items, count throws(OpenCVError) in
       try check(lcvt_keeper_set_all(handle, items, count))
     }
   }
-  func all() throws(CVError) -> [Mat] { try Mat.makeArray { lcvt_keeper_all(handle, &$0, &$1) } }
+  func all() throws(OpenCVError) -> [Mat] { try Mat.makeArray { lcvt_keeper_all(handle, &$0, &$1) } }
 }
 
 /// Collects the functions that kept an argument they were not expected to keep.
@@ -118,9 +120,9 @@ final class KeptArguments: Sendable {
     do {
       lcvt_fail_allocations(true)
       defer { lcvt_fail_allocations(false) }
-      let fill = #expect(throws: CVError.self) { try keeper.fill(into: &output) }
+      let fill = #expect(throws: OpenCVError.self) { try keeper.fill(into: &output) }
       #expect(fill?.code == Code.noMemory)
-      let update = #expect(throws: CVError.self) { try updater.update(&changed) }
+      let update = #expect(throws: OpenCVError.self) { try updater.update(&changed) }
       #expect(update?.code == Code.noMemory)
     }
     _ = try keeper.step()
@@ -170,14 +172,14 @@ final class KeptArguments: Sendable {
     let keeper = Keeper()
     let value = try counting(rows: 2, cols: 2)
     let reports = KeptArguments.check {
-      #expect(throws: CVError.self) {
-        try value.withArgumentHandle("Keeper.keep") { m throws(CVError) in
+      #expect(throws: OpenCVError.self) {
+        try value.withArgumentHandle("Keeper.keep") { m throws(OpenCVError) in
           try check(lcvt_keeper_set_state(keeper.handle, m))
           try check(lcvt_throw(LCVT_CV_ERROR))
         }
       }
-      #expect(throws: CVError.self) {
-        try [value].withArgumentHandles("Keeper.keepAll") { items, count throws(CVError) in
+      #expect(throws: OpenCVError.self) {
+        try [value].withArgumentHandles("Keeper.keepAll") { items, count throws(OpenCVError) in
           try check(lcvt_keeper_set_all(keeper.handle, items, count))
           try check(lcvt_throw(LCVT_CV_ERROR))
         }
@@ -205,8 +207,8 @@ final class KeptArguments: Sendable {
     let keeper = Keeper()
     try keeper.setState(counting(rows: 2, cols: 2))
     var (first, second) = (try counting(rows: 2, cols: 2), Mat())
-    let result = try first.withOutputHandle { a throws(CVError) in
-      try second.withOutputHandle { b throws(CVError) in
+    let result = try first.withOutputHandle { a throws(OpenCVError) in
+      try second.withOutputHandle { b throws(OpenCVError) in
         try check(lcvt_keeper_fill(keeper.handle, a))
         try check(lcvt_keeper_fill(keeper.handle, b))
         return 7
@@ -219,11 +221,11 @@ final class KeptArguments: Sendable {
     // Compare the two live results instead.
     #expect(address(second) != address(first))
     // An error from the inner body leaves both valid.
-    #expect(throws: CVError.self) {
-      try first.withOutputHandle { a throws(CVError) in
-        try second.withOutputHandle { _ throws(CVError) in
+    #expect(throws: OpenCVError.self) {
+      try first.withOutputHandle { a throws(OpenCVError) in
+        try second.withOutputHandle { _ throws(OpenCVError) in
           try check(lcvt_keeper_fill(keeper.handle, a))
-          throw CVError(code: -1, name: "Test", message: "stop", function: "")
+          throw OpenCVError(code: -1, name: "Test", message: "stop", function: "")
         }
       }
     }
@@ -239,9 +241,9 @@ final class KeptArguments: Sendable {
     var first = try Mat(rows: 2, cols: 2)
     var second = try Mat(rows: 2, cols: 2)
     let (a, b) = (address(first), address(second))
-    try first.withOutputHandle { dst throws(CVError) in
+    try first.withOutputHandle { dst throws(OpenCVError) in
       try source.convert(.bgrToGray, into: &second)
-      try source.withHandle { src throws(CVError) in try check(lcv_cvt_color(src, dst, LCV_COLOR_BGR_TO_GRAY)) }
+      try source.withHandle { src throws(OpenCVError) in try check(lcv_cvt_color(src, dst, LCV_COLOR_BGR_TO_GRAY)) }
     }
     #expect(address(first) == a)
     #expect(address(second) == b)
@@ -251,8 +253,8 @@ final class KeptArguments: Sendable {
   @Test func twoNewOutputsCanBeNested() throws {
     let keeper = Keeper()
     try keeper.setState(counting(rows: 2, cols: 2))
-    let (a, b): (Mat, Mat) = try Mat.output { first throws(CVError) in
-      try Mat.output { second throws(CVError) in
+    let (a, b): (Mat, Mat) = try Mat.output { first throws(OpenCVError) in
+      try Mat.output { second throws(OpenCVError) in
         try check(lcvt_keeper_fill(keeper.handle, first))
         try check(lcvt_keeper_fill(keeper.handle, second))
       }
@@ -268,7 +270,7 @@ final class KeptArguments: Sendable {
     let kalman = try #require(handle)
     defer { lcvt_kalman_free(kalman) }
     let start = try Mat(rows: 2, cols: 1, elements: [1, 2] as [Float])
-    try start.withArgumentHandle("KalmanFilter.statePost", keeping: .writing) { m throws(CVError) in
+    try start.withArgumentHandle("KalmanFilter.statePost", keeping: .writing) { m throws(OpenCVError) in
       try check(lcvt_kalman_set_state_post(kalman, m))
     }
     try body(kalman, start)
@@ -300,7 +302,7 @@ final class KeptArguments: Sendable {
     defer { lcvt_kalman_free(handle) }
     lcvt_fail_allocations(true)
     defer { lcvt_fail_allocations(false) }
-    let error = #expect(throws: CVError.self) { try check(lcvt_kalman_new(&handle)) }
+    let error = #expect(throws: OpenCVError.self) { try check(lcvt_kalman_new(&handle)) }
     #expect(error?.code == Code.noMemory && handle == nil)
   }
 }

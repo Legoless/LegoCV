@@ -88,9 +88,9 @@ import Testing
     expectError(code: Code.outOfRange, containing: "32-bit") { _ = try m.gaussianBlurred(kernel: (.min, 1), sigmaX: 1) }
     expectError(code: Code.outOfRange, containing: "32-bit") { _ = try m.canny(low: 1, high: 2, aperture: 1 << 32) }
     expectError(code: Code.outOfRange, containing: "32-bit") { _ = try m.orb(maxFeatures: 1 << 40) }
-    #expect(throws: CVError.self) { try m.resized(width: -1, height: 5) }
-    #expect(throws: CVError.self) { try m.canny(low: 1, high: 2, aperture: 4) }
-    #expect(throws: CVError.self) { try m.converted(.bgrToGray) }
+    #expect(throws: OpenCVError.self) { try m.resized(width: -1, height: 5) }
+    #expect(throws: OpenCVError.self) { try m.canny(low: 1, high: 2, aperture: 4) }
+    #expect(throws: OpenCVError.self) { try m.converted(.bgrToGray) }
   }
 
   @Test func destinationIsReused() throws {
@@ -161,7 +161,7 @@ import Testing
 
   @Test func failedOperationLeavesAValidDestination() throws {
     var destination = try counting(rows: 4, cols: 4)
-    #expect(throws: CVError.self) { try Mat().convert(.bgrToGray, into: &destination) }
+    #expect(throws: OpenCVError.self) { try Mat().convert(.bgrToGray, into: &destination) }
     try fixture("input/scene").convert(.bgrToRGB, into: &destination)
     try expect(destination, matches: "imgproc/cvtColor-bgr2rgb")
   }
