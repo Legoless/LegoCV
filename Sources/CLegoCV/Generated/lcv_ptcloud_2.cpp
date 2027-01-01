@@ -508,6 +508,7 @@ lcv_status lcv_ptcloud_TriangleRasterizeSettings_setGlCompatibleMode(lcv_ptcloud
 lcv_status lcv_ptcloud_triangleRasterize(const lcv_mat *arg_vertices, const lcv_mat *arg_indices, const lcv_mat *arg_colors, lcv_mat *arg_colorBuf, lcv_mat *arg_depthBuf, const lcv_mat *arg_world2cam, double arg_fovY, double arg_zNear, double arg_zFar, lcv_ptcloud_TriangleRasterizeSettings *arg_settings) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    CV_Assert(lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3));
     cv::triangleRasterize(lcv::mat(arg_vertices), lcv::mat(arg_indices), lcv::mat(arg_colors), arg_colorBuf->m, arg_depthBuf->m, lcv::mat(arg_world2cam), arg_fovY, arg_zNear, arg_zFar, (arg_settings ? lcv::ref<cv::TriangleRasterizeSettings>(arg_settings) : TriangleRasterizeSettings()));
   });
 }
@@ -515,6 +516,7 @@ lcv_status lcv_ptcloud_triangleRasterize(const lcv_mat *arg_vertices, const lcv_
 lcv_status lcv_ptcloud_triangleRasterizeDepth(const lcv_mat *arg_vertices, const lcv_mat *arg_indices, lcv_mat *arg_depthBuf, const lcv_mat *arg_world2cam, double arg_fovY, double arg_zNear, double arg_zFar, lcv_ptcloud_TriangleRasterizeSettings *arg_settings) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    CV_Assert(lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3));
     cv::triangleRasterizeDepth(lcv::mat(arg_vertices), lcv::mat(arg_indices), arg_depthBuf->m, lcv::mat(arg_world2cam), arg_fovY, arg_zNear, arg_zFar, (arg_settings ? lcv::ref<cv::TriangleRasterizeSettings>(arg_settings) : TriangleRasterizeSettings()));
   });
 }
@@ -522,6 +524,7 @@ lcv_status lcv_ptcloud_triangleRasterizeDepth(const lcv_mat *arg_vertices, const
 lcv_status lcv_ptcloud_triangleRasterizeColor(const lcv_mat *arg_vertices, const lcv_mat *arg_indices, const lcv_mat *arg_colors, lcv_mat *arg_colorBuf, const lcv_mat *arg_world2cam, double arg_fovY, double arg_zNear, double arg_zFar, lcv_ptcloud_TriangleRasterizeSettings *arg_settings) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    CV_Assert(lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3));
     cv::triangleRasterizeColor(lcv::mat(arg_vertices), lcv::mat(arg_indices), lcv::mat(arg_colors), arg_colorBuf->m, lcv::mat(arg_world2cam), arg_fovY, arg_zNear, arg_zFar, (arg_settings ? lcv::ref<cv::TriangleRasterizeSettings>(arg_settings) : TriangleRasterizeSettings()));
   });
 }

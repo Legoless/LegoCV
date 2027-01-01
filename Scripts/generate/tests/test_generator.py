@@ -128,6 +128,9 @@ class GeneratorTests(unittest.TestCase):
             ("ptcloud", "cv.Octree.KNNSearch", "arg_K > 0"),
             ("ptcloud", "cv.Octree.isPointInBound", "!lcv::ref<cv::Octree>(instance).empty()"),
             ("ptcloud", "cv.OdometryFrame.getPyramidAt", "arg_pyrType >= 0"),
+            ("ptcloud", "cv.triangleRasterize", "cv::checkRange("),
+            ("ptcloud", "cv.triangleRasterizeDepth", "cv::checkRange("),
+            ("ptcloud", "cv.triangleRasterizeColor", "cv::checkRange("),
         ]:
             calls = [c for c in self.all.calls[module] if c.source.name == name]
             self.assertTrue(calls)

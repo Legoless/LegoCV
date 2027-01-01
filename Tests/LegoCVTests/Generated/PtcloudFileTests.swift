@@ -1,0 +1,96 @@
+import Foundation
+import LegoCV
+import Testing
+
+@Suite(.checksKeptArguments) struct PtcloudFileTests {
+  private func input(_ name: String) throws -> Mat { try fixture("Generated/ptcloud/\(name)") }
+
+  @Test func pointAndMeshFilesMatchNativeBytesAndDecodedValues() throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let vertices = try input("fileVertices"), normals = try input("fileNormals"), colors = try input("fileColors")
+    let ply = directory.appendingPathComponent("points.ply")
+    try CV.savePointCloud(ply.path, vertices: vertices, normals: normals, rgb: colors)
+    #expect(try Data(contentsOf: ply) == Data(input("ply").elements(as: UInt8.self)))
+    let points = try CV.loadPointCloud(ply.path)
+    try expect(points.vertices, matches: "Generated/ptcloud/plyVertices")
+    try expect(points.normals, matches: "Generated/ptcloud/plyNormals")
+    try expect(points.rgb, matches: "Generated/ptcloud/plyRGB")
+
+    let obj = directory.appendingPathComponent("mesh.obj")
+    let indices = [[0, 1, 4], [0, 3, 2, 1], [2, 3, 4]]
+    try CV.saveMesh(obj.path, vertices: vertices, indices: indices, normals: normals,
+                    colors: colors, texCoords: input("fileUV"))
+    #expect(try Data(contentsOf: obj) == Data(input("obj").elements(as: UInt8.self)))
+    let mesh = try CV.loadMesh(obj.path)
+    try expect(mesh.vertices, matches: "Generated/ptcloud/objVertices")
+    try expect(mesh.normals, matches: "Generated/ptcloud/objNormals")
+    try expect(mesh.colors, matches: "Generated/ptcloud/objColors")
+    try expect(mesh.texCoords, matches: "Generated/ptcloud/objUV")
+    var faces = [mesh.indices.count]
+    for indices in mesh.indices { faces += [indices.count] + indices }
+    try expectNumbers(faces.map(Double.init), "ptcloud/faces")
+    #expect(throws: CVError.self) {
+      try CV.saveMesh(obj.path, vertices: vertices, indices: [[0, 1, Int.max]])
+    }
+  }
+
+  @Test func gaussianAttributesAndPackedRecords() throws {
+    let names = try CV.getGaussianSplatPlyPropNames()
+    #expect(try names.joined(separator: "\n") + "\n" == referenceString("ptcloud/properties"))
+    let layout: [GaussianSplatLayout] = [.stride, .pos, .cov, .rgb, .alpha]
+    try expectNumbers(layout.map { Double($0.rawValue) }, "ptcloud/layout")
+    for field in layout { #expect(GaussianSplatLayout(rawValue: field.rawValue) == field) }
+    // Covariance uses a normalized quaternion, and the attribute form uses exp and sigmoid, all in Float.
+    let rounding = Tolerance(maximum: 5e-7, share: 1)
+    try expect(CV.decodeGaussianSplats(input("attributes")), matches: "Generated/ptcloud/decoded", rounding)
+    let bytes = try input("packed")
+    try expect(CV.decodeGaussianSplatsPacked(bytes), matches: "Generated/ptcloud/unpacked", rounding)
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".splat")
+    defer { try? FileManager.default.removeItem(at: file) }
+    try Data(bytes.elements(as: UInt8.self)).write(to: file)
+    try expect(CV.loadGaussianSplats(file.path), matches: "Generated/ptcloud/loadedSplats", rounding)
+    #expect(throws: CVError.self) { try CV.decodeGaussianSplats(bytes) }
+    #expect(throws: CVError.self) { try CV.decodeGaussianSplatsPacked(bytes.region(rows: 0..<1, cols: 0..<31)) }
+  }
+
+  @Test func rasterizationPreservesTheBackgroundAndUsesTheSelectedModes() throws {
+    let vertices = try input("renderVertices"), indices = try input("renderIndices")
+    let colors = try input("renderColors"), camera = try input("cameraPose")
+    let background = try input("background"), original = try input("zBuffer")
+    var color = background, depth = original
+    try CV.triangleRasterize(vertices, indices: indices, colors: colors, colorBuf: &color, depthBuf: &depth,
+                             world2cam: camera, fovY: 1.4, zNear: 0.25, zFar: 8)
+    // Float barycentric interpolation can fuse operations. Converting back to linear
+    // depth magnifies rounding by the ratio of far to near clipping distances.
+    try expect(color, matches: "Generated/ptcloud/rendered", Tolerance(maximum: 1e-6, share: 1))
+    try expect(depth, matches: "Generated/ptcloud/renderedZ", Tolerance(maximum: 2e-5, share: 1))
+    try expect(background, matches: "Generated/ptcloud/background")
+    try expect(original, matches: "Generated/ptcloud/zBuffer")
+    let modes = try input("modes").elements(as: Double.self).map(Int.init)
+    #expect(TriangleShadingType(rawValue: modes[0]) == .flat)
+    #expect(TriangleCullingMode(rawValue: modes[1]) == .none)
+    #expect(TriangleGlCompatibleMode(rawValue: modes[2]) == .invdepth)
+    let settings = try TriangleRasterizeSettings()
+    let configured = try settings.setShadingType(.flat).setCullingMode(.none).setGlCompatibleMode(.invdepth)
+    #expect(configured === settings)
+    var z = try Mat(rows: 13, cols: 19, elements: [Float](repeating: 1, count: 13 * 19))
+    try CV.triangleRasterizeDepth(vertices, indices: indices, depthBuf: &z, world2cam: camera,
+                                  fovY: 1.4, zNear: 0.25, zFar: 8, settings: settings)
+    try expect(z, matches: "Generated/ptcloud/depthOnly", Tolerance(maximum: 1e-6, share: 1))
+    color = background
+    try CV.triangleRasterizeColor(vertices, indices: indices, colors: colors, colorBuf: &color, world2cam: camera,
+                                  fovY: 1.4, zNear: 0.25, zFar: 8, settings: settings)
+    try expect(color, matches: "Generated/ptcloud/colorOnly")
+    let invalid = try Mat(rows: 1, cols: 3, elements: [Int32(1), 2, 4])
+    #expect(throws: CVError.self) {
+      try CV.triangleRasterizeDepth(vertices, indices: invalid, depthBuf: &z, world2cam: camera,
+                                    fovY: 1.4, zNear: 0.25, zFar: 8)
+    }
+    #expect(throws: CVError.self) {
+      try CV.triangleRasterizeColor(vertices, indices: indices, colors: input("fileColors"),
+                                    colorBuf: &color, world2cam: camera, fovY: 1.4, zNear: 0.25, zFar: 8)
+    }
+  }
+}
