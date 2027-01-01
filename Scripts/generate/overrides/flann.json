@@ -1,4 +1,9 @@
 {
+  "enums": {
+    "cvflann.flann_algorithm_t": "enum",
+    "cvflann.flann_distance_t": "enum",
+    "cvflann.flann_centers_init_t": "enum"
+  },
   "prefixes": {
     "cvflann.flann_algorithm_t": ["FLANN_INDEX_"],
     "cvflann.flann_distance_t": ["FLANN_DIST_"],

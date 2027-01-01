@@ -51,6 +51,7 @@ class FeatureTests(unittest.TestCase):
             self.assertIn(constant, enum.by_constant)
             self.assertIn("cvflann::" + constant, cpp.definitions(self.api, "flann"))
             self.assertFalse(enum.options)
+            self.assertEqual(self.api.overrides.enums.get(enum.source.name), "enum")
 
     def test_flann_notice_ends_at_the_licence(self):
         from lcvgen import notices

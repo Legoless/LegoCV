@@ -47,7 +47,8 @@ void settings(Fixtures &f) {
   parameters(f, "search", SearchParams());
   parameters(f, "explore", SearchParams(19, 0.0625f, false, true));
   numbers(f, "flann/enums", {cvflann::FLANN_INDEX_KDTREE, cvflann::FLANN_CENTERS_KMEANSPP,
-                             cvflann::FLANN_DIST_HAMMING, FLANN_INDEX_TYPE_STRING});
+                             cvflann::FLANN_DIST_HAMMING, FLANN_INDEX_TYPE_STRING, cvflann::FLANN_DIST_CS,
+                             cvflann::FLANN_DIST_KL, cvflann::MAX_DIST});
 }
 
 void state(std::vector<double> &values, const Index &index) {

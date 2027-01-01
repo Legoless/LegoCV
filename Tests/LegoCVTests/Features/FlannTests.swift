@@ -46,7 +46,8 @@ import Testing
     try parameters(CV.flann.SearchParams(), "search")
     try parameters(CV.flann.SearchParams(checks: 19, eps: 0.0625, sorted: false, exploreAllTrees: true), "explore")
     try expectMediaEnums([CV.flann.Algorithm.kdtree, CV.flann.CentersInit.kmeanspp,
-                          CV.flann.Distance.hamming, CV.flann.FlannIndexType.string], "flann/enums")
+                          CV.flann.Distance.hamming, CV.flann.FlannIndexType.string, CV.flann.Distance.cs,
+                          CV.flann.Distance.kl, CV.flann.Distance.maxDist], "flann/enums")
   }
 
   @Test func rebuildAndRestoreAnIndex() throws {
