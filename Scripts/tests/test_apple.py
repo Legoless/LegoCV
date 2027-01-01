@@ -124,25 +124,36 @@ fi""")
                 with self.subTest(arch=arch, value=value):
                     self.assert_path_rejected(value, arch=arch, code=code)
 
-    def test_unfamiliar_paths_in_literals_and_debug_info(self):
+    def test_unfamiliar_paths(self):
         for arch in ("arm64", "x86_64"):
             for path in ("/custom-build/worktree/generated/a.cpp", "/runner/_work/LegoCV/deps/OpenCV",
                          "/Developer/Xcode.app/SDKs/MacOSX.sdk/usr/include/header.h"):
                 with self.subTest(arch=arch, path=path):
                     self.assert_path_rejected(path, arch=arch, code='#line 1 "PATH"\nconst char *f(void) { return __FILE__; }')
             self.assert_path_rejected("/unusual root/paths/constant.cc", arch=arch)
-            # DWARF 4 stores the directory of a #line directive in __debug_line.
-            self.assert_path_rejected("/staging/build", arch=arch,
-                                      code='#line 1 "PATH/unit.cc"\nint f(void) { return 1; }',
-                                      flags=("-g", "-gdwarf-4", "-isysroot", "/", "-fdebug-compilation-dir=."))
-            directory = "/Library/BuildAgent/work/7be4d2"
-            with self.subTest(arch=arch, directory=directory):
-                self.assert_path_rejected(directory, arch=arch, code="int f(void) { return 1; }",
-                                          flags=("-g", "-isysroot", "/", "-fdebug-compilation-dir=" + directory))
+            for code in ('const char *f(void) { return "/usr/lib/swift:PATH"; }',
+                         'const char *f(void) { return "-I/usr/lib/swift -IPATH"; }',
+                         'const char a[] = "-LPATH";', 'const char a[] = "-FPATH";',
+                         '__thread char a[] = "-F/System/Library/Frameworks -DROOT=PATH";'):
+                with self.subTest(arch=arch, code=code):
+                    self.assert_path_rejected("/Library/BuildAgent/work", arch=arch, code=code)
+
+    def test_release_sections(self):
+        for arch in ("arm64", "x86_64"):
+            for section, code, flags in [
+                ("__DWARF", "int f(void) { return 1; }", ("-g", "-isysroot", "/", "-fdebug-compilation-dir=.")),
+                ("__ustring", 'const unsigned short *f(void) { return u"hello"; }', ()),
+            ]:
+                with self.subTest(arch=arch, section=section):
+                    result = self.build_arch(arch=arch, code=code, flags=flags)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("last.o", result.stderr)
+                    self.assertIn(section, result.stderr)
 
     def test_allowed_paths(self):
         for arch in ("arm64", "x86_64"):
             for code in ('const char *f(void) { return "/tmp/"; }',
+                         'const char a[] = "/usr/lib/swift:/System/Library/Frameworks";',
                          r'const char a[] = "ok\0/tmp/\0/tmp/\0/tmp/__opencv_temp.XXXXXX";',
                          r'const char a[] = "/opencv/build\0/usr/lib/libz.1.dylib\0/System/Library/Frameworks/Foundation.framework";'):
                 with self.subTest(arch=arch, code=code):
@@ -263,13 +274,18 @@ echo "--     Configuration: Release"''')
         self.stub("mv", '/bin/mv "$@" || exit 1\nif [[ $2 == */previous ]]; then kill -INT "$PPID"; fi')
         old = self.root / "Artifacts/COpenCV.xcframework"
         (old.parent / "good").mkdir(parents=True)
-        old.symlink_to("good")
-        result = subprocess.run(self.driver(), env=self.env, preexec_fn=reset_signals, capture_output=True)
-        self.assertEqual(result.returncode, 130, result.stderr)
-        self.assertTrue(old.is_symlink())
-        self.assertEqual(os.readlink(old), "good")
-        self.assertTrue(old.is_dir())
-        self.assertEqual((self.work / "cleanups").read_text().splitlines(), ["cleanup"])
+        driver = self.driver()
+        for target in ("good", "missing"):
+            with self.subTest(target=target):
+                old.symlink_to(target)
+                result = subprocess.run(driver, env=self.env, preexec_fn=reset_signals, capture_output=True)
+                self.assertEqual(result.returncode, 130, result.stderr)
+                self.assertTrue(old.is_symlink())
+                self.assertEqual(os.readlink(old), target)
+                self.assertEqual(old.is_dir(), target == "good")
+                self.assertEqual((self.work / "cleanups").read_text().splitlines(), ["cleanup"])
+                old.unlink()
+                (self.work / "cleanups").unlink()
 
     def test_interrupted_install_restores_previous_framework(self):
         self.stub_packaging()
