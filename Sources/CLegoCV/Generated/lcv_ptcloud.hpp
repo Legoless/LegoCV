@@ -21,6 +21,7 @@
 #include "../include/Generated/lcv_generated.h"
 #include "lcv_core.hpp"
 #include "lcv_features.hpp"
+#include "lcv_point_cloud.hpp"
 
 #include <opencv2/core/utils/filesystem.hpp>
 #include <opencv2/ptcloud.hpp>

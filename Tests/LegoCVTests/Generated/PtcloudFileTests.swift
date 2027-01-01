@@ -32,6 +32,7 @@ import Testing
     let vertices = try input("fileVertices"), normals = try input("fileNormals"), colors = try input("fileColors")
     let ply = directory.appendingPathComponent("points.ply")
     let plyBytes = try Data(input("ply").elements(as: UInt8.self))
+    try Data("previous file".utf8).write(to: ply)
     try fileCall({ try CV.savePointCloud(ply.path, vertices: vertices, normals: normals, rgb: colors) }) {
       let saved = try Data(contentsOf: ply)
       #expect(saved == plyBytes)
@@ -46,6 +47,7 @@ import Testing
 
     let obj = directory.appendingPathComponent("mesh.obj")
     let objBytes = try Data(input("obj").elements(as: UInt8.self))
+    try Data("previous mesh".utf8).write(to: obj)
     let indices = [[0, 1, 4], [0, 3, 2, 1], [2, 3, 4]]
     try fileCall({
       try CV.saveMesh(obj.path, vertices: vertices, indices: indices, normals: normals,
@@ -88,6 +90,52 @@ import Testing
     }
     #expect(!FileManager.default.fileExists(atPath: obj.path))
     #expect(!FileManager.default.fileExists(atPath: ply.path))
+  }
+
+  @Test func invalidGeometryCannotTruncateAnExistingFile() throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let vertices = try input("fileVertices").region(rows: 0..<1, cols: 0..<3)
+    let oneChannel = try Mat(rows: 3, cols: 1, depth: .float32)
+    let doubles = try Mat(rows: 3, cols: 1, depth: .float64, channels: 3)
+    let faces = [[0, 1, 2]]
+    let original = Data("existing file".utf8)
+    for suffix in ["obj", "ply"] {
+      let file = directory.appendingPathComponent("existing.\(suffix)")
+      func rejected(_ write: () throws -> Void, sourceLocation: SourceLocation = #_sourceLocation) throws {
+        try original.write(to: file)
+        #expect(throws: OpenCVError.self, sourceLocation: sourceLocation) { try write() }
+        #expect(try Data(contentsOf: file) == original, sourceLocation: sourceLocation)
+      }
+      try rejected { try CV.saveMesh(file.path, vertices: vertices, indices: faces, texCoords: oneChannel) }
+      try rejected { try CV.saveMesh(file.path, vertices: vertices, indices: faces, texCoords: doubles) }
+      try rejected { try CV.saveMesh(file.path, vertices: vertices, indices: faces, colors: doubles) }
+      try rejected { try CV.saveMesh(file.path, vertices: vertices, indices: faces, normals: oneChannel) }
+      try rejected { try CV.saveMesh(file.path, vertices: doubles, indices: faces) }
+      try rejected { try CV.saveMesh(file.path, vertices: vertices, indices: [[0, 1, -1]]) }
+      try rejected { try CV.saveMesh(file.path, vertices: vertices, indices: [[0, 1, 3]]) }
+      try rejected { try CV.saveMesh(file.path, vertices: vertices, indices: [[0, 1]]) }
+      try rejected { try CV.savePointCloud(file.path, vertices: vertices, normals: doubles) }
+      try rejected { try CV.savePointCloud(file.path, vertices: vertices, rgb: oneChannel) }
+      try rejected { try CV.savePointCloud(file.path, vertices: doubles) }
+    }
+    #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted() == ["existing.obj", "existing.ply"])
+  }
+
+  @Test func writersRejectUnavailableAndUnsupportedDestinations() throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let vertices = try input("fileVertices")
+    let folder = directory.appendingPathComponent("folder.obj")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+    for name in ["missing/points.ply", "points.unsupported", "folder.obj"] {
+      let file = directory.appendingPathComponent(name)
+      #expect(throws: OpenCVError.self) { try CV.savePointCloud(file.path, vertices: vertices) }
+      #expect(throws: OpenCVError.self) { try CV.saveMesh(file.path, vertices: vertices, indices: [[0, 1, 2]]) }
+    }
+    #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path) == ["folder.obj"])
   }
 
   @Test func gaussianAttributesAndPackedRecords() throws {

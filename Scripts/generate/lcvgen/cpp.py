@@ -151,6 +151,8 @@ def bridge(model, module):
             for field in value.fields:
                 require(field.type)
     lines += [f'#include "lcv_{name}.hpp"' for name in sorted(used - {module})]
+    if module == "ptcloud":
+        lines.append('#include "lcv_point_cloud.hpp"')
     lines += [""] + [f"#include <{h}>" for h in _includes(model, module)] + [""]
     if module == "core":
         major, minor, revision = model.headers.version
@@ -299,6 +301,10 @@ def function(call):
         before.append('(void)cv::utils::fs::exists(".");')
     args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
     before.extend(f"CV_Assert({check});" for check in call.checks)
+    point_writer = source.name in ("cv.saveMesh", "cv.savePointCloud")
+    if point_writer:
+        before.append(f"lcv::PointCloudOutput value_filename({args[0]});")
+        args[0] = "value_filename.path()"
     if source.name == "cv.MatShape.erase":
         before.append("CV_Assert(arg_index >= 0 && arg_index < self.dims);")
         args = ["self.begin() + arg_index"]
@@ -328,6 +334,11 @@ def function(call):
             outputs.append(("result", _output(call.result, "returned"), False))
     body = before
     body.append(expression + ";")
+    if point_writer:
+        counts = ["lcv::mat(arg_vertices).total()", "lcv::matOrEmpty(arg_normals).total()"]
+        if source.name == "cv.saveMesh":
+            counts += ["value_indices.size()", "lcv::matOrEmpty(arg_texCoords).total()"]
+        body.append(f"value_filename.commit({', '.join(counts)});")
     if call.empty_on_failure:
         body.append("if (!returned) {")
         body.extend(f"  arg_{p.name}->m.release();" for p in call.empty_on_failure)

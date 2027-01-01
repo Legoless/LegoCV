@@ -244,6 +244,18 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(probed, names)
         self.assertIn("opencv2/core/utils/filesystem.hpp", cpp.bridge(self.all, "ptcloud"))
 
+    def test_point_writers_validate_before_opening_and_check_the_result(self):
+        for name in ("savePointCloud", "saveMesh"):
+            call = next(c for c in self.all.calls["ptcloud"] if c.name == name)
+            body = cpp.function(call)
+            opening = body.index("lcv::PointCloudOutput value_filename")
+            writing = body.index(f"cv::{name}(value_filename.path()")
+            self.assertLess(body.index("pointAttributesFit"), opening)
+            if name == "saveMesh":
+                self.assertLess(body.index("meshFacesFit"), opening)
+            self.assertLess(opening, writing)
+            self.assertLess(writing, body.index("value_filename.commit("))
+
     def test_odometry_can_have_no_normals_computer(self):
         getter = next(c for c in self.all.calls["ptcloud"] if c.source.name == "cv.Odometry.getNormalsComputer")
         self.assertIn("-> RgbdNormals?", swift.functions(getter))
