@@ -1,6 +1,9 @@
 {
-  "// contiguous": "inRange recognizes per-channel column bounds as scalars only when their rows are packed.",
-  "contiguous": {"cv.inRange": ["lowerb", "upperb"]},
+  "// contiguous": "inRange needs packed column bounds to recognize scalars. LUT requires one continuous lookup table.",
+  "contiguous": {
+    "cv.inRange": ["lowerb", "upperb"],
+    "cv.LUT": ["lut"]
+  },
   "checks": {
     "cv.reduce(src, dst, params)": ["lcv::mat(arg_src).dims > 0 || lcv::mat(arg_src).data"],
     "cv.borderInterpolate": ["arg_len > 0"],

@@ -102,4 +102,10 @@ struct PaddedInputTests {
     // The weighted sum of Float radiances can use fused multiply-add.
     try expect(merged, matches: "photo/linearCurveMerge", Tolerance(maximum: 1e-6, share: 1))
   }
+
+  @Test func lookupFromPaddedColumn() throws {
+    let codes = (0..<256).map { UInt8(truncatingIfNeeded: $0 * 97 + 11) }
+    let table = try Mat(rows: 256, cols: 1, elements: codes)
+    try expect(CV.LUT(fixture("Generated/patch"), lut: padded(table)), matches: "Generated/columnLookup")
+  }
 }

@@ -189,7 +189,9 @@ lcv_status lcv_core_convertScaleAbs(const lcv_mat *arg_src, lcv_mat *arg_dst, do
 
 lcv_status lcv_core_LUT(const lcv_mat *arg_src, const lcv_mat *arg_lut, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
-    cv::LUT(lcv::mat(arg_src), lcv::mat(arg_lut), arg_dst->m);
+    auto value_lut = lcv::mat(arg_lut);
+    if (!value_lut.isContinuous()) value_lut = value_lut.clone();
+    cv::LUT(lcv::mat(arg_src), value_lut, arg_dst->m);
   });
 }
 
