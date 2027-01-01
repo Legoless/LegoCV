@@ -217,7 +217,7 @@ extension CV.detail {
       let _instance = unsafe self.lower(&_arena)
       let _arg_corners = try unsafe _arena.lower(corners)
       var _arg_masks = try unsafe _arena.lower(masks)
-      try src.withArgumentHandles("detail.SeamFinder.find", keeping: .reading) { _arg_src_items, _arg_src_count throws(CVError) in
+      try src.withArgumentHandles("detail.SeamFinder.find", keeping: .no) { _arg_src_items, _arg_src_count throws(CVError) in
         let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
         try unsafe check(lcv_stitching_detail_SeamFinder_find(_instance, _arg_src, _arg_corners, &_arg_masks))
         masks = try unsafe Mat.liftArray(_arg_masks)
@@ -350,7 +350,7 @@ extension CV.detail {
       let _instance = unsafe self.lower(&_arena)
       let _arg_corners = try unsafe _arena.lower(corners)
       var _arg_masks = try unsafe _arena.lower(masks)
-      try src.withArgumentHandles("detail.GraphCutSeamFinder.find", keeping: .reading) { _arg_src_items, _arg_src_count throws(CVError) in
+      try src.withArgumentHandles("detail.GraphCutSeamFinder.find", keeping: .no) { _arg_src_items, _arg_src_count throws(CVError) in
         let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
         try unsafe check(lcv_stitching_detail_GraphCutSeamFinder_find(_instance, _arg_src, _arg_corners, &_arg_masks))
         masks = try unsafe Mat.liftArray(_arg_masks)

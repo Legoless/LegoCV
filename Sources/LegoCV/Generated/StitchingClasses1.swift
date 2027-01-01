@@ -246,7 +246,7 @@ extension CV.detail {
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_corners = try unsafe _arena.lower(corners)
-      try images.withArgumentHandles("detail.ExposureCompensator.feed", keeping: .writing) { _arg_images_items, _arg_images_count throws(CVError) in
+      try images.withArgumentHandles("detail.ExposureCompensator.feed", keeping: .no) { _arg_images_items, _arg_images_count throws(CVError) in
         let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
         try masks.withArgumentHandles("detail.ExposureCompensator.feed", keeping: .no) { _arg_masks_items, _arg_masks_count throws(CVError) in
           let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)

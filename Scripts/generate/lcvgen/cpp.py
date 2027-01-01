@@ -217,12 +217,16 @@ def definitions(model, module):
 
 def _clone_fields(t, variable, depth=0):
     """Clone pixel storage inside a struct or an array of structs before passing it on."""
-    if t.is_mat:
+    # Bridge<UMat>::in has already copied its pixels.
+    if t.cpp == "cv::Mat":
         yield f"{variable} = {variable}.clone();"
     elif t.kind == "list":
         item = f"element{depth}"
+        fields = list(_clone_fields(t.element, item, depth + 1))
+        if not fields:
+            return
         yield f"for (auto &{item} : {variable}) {{"
-        for line in _clone_fields(t.element, item, depth + 1):
+        for line in fields:
             yield "  " + line
         yield "}"
     elif t.kind == "value":

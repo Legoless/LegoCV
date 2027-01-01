@@ -53,6 +53,14 @@ class MediaTests(unittest.TestCase):
         self.assertIn(".R.clone()", cpp.function(estimate))
         self.assertIn(".t.clone()", cpp.function(estimate))
 
+    def test_umat_snapshots_are_not_cloned_again(self):
+        feed = self.call("stitching", "cv.detail.ExposureCompensator.feed")
+        self.assertIn("std::vector<cv::UMat>", cpp.function(feed))
+        self.assertNotIn("keeping: .writing", swift.functions(feed))
+        component = cpp.function(self.call("stitching", "cv.detail.leaveBiggestComponent"))
+        self.assertNotIn(".descriptors.clone()", component)
+        self.assertIn(".H.clone()", component)
+
     def test_wait_any_checks_every_capture_before_opencv_uses_its_backend(self):
         call = self.call("videoio", "cv.VideoCapture.waitAny")
         method = swift.functions(call)

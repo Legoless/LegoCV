@@ -302,6 +302,9 @@ def _borrow(call, p):
     method = "withHandle" + ("s" if p.type.is_mat_list else "")
     if p.ownership:
         keeping = {"borrow": "no", "retain": "reading", "clone": "writing"}[p.ownership]
+        # Bridge<UMat>::in copies every input, including those OpenCV keeps or edits.
+        if (p.type.element if p.type.is_mat_list else p.type).cpp == "cv::UMat":
+            keeping = "no"
         method = method.replace("with", "withArgument")
         method += f'("{call.source.name.removeprefix("cv.")}", keeping: .{keeping})'
     return escaped(p.name) + "." + method

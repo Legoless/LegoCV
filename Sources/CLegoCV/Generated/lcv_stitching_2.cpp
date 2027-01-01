@@ -23,9 +23,6 @@
 lcv_status lcv_stitching_detail_leaveBiggestComponent(lcv_array *arg_features, lcv_array *arg_pairwise_matches, float arg_conf_threshold, lcv_array *result) noexcept {
   return lcv::guard([&] {
     auto value_features = lcv::in<std::vector<cv::detail::ImageFeatures>>(*arg_features);
-    for (auto &element0 : value_features) {
-      element0.descriptors = element0.descriptors.clone();
-    }
     auto value_pairwise_matches = lcv::in<std::vector<cv::detail::MatchesInfo>>(*arg_pairwise_matches);
     for (auto &element0 : value_pairwise_matches) {
       element0.H = element0.H.clone();
