@@ -179,6 +179,10 @@ void registration(Fixtures &f, const Mat &a, const Mat &b) {
   scores.push_back(findTransformECCMultiScale(a, b, warp, params, first, second));
   f.write("video/multiscale", warp);
   numbers(f, "video/correlation", scores);
+  seed.convertTo(warp, CV_64F);
+  const double score = findTransformECCMultiScale(a, b, warp, params, first, second);
+  CV_Assert(score == scores.back());
+  f.write("Generated/layout/multiscale64", warp);
 }
 
 }  // namespace

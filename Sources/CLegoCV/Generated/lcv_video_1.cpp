@@ -390,6 +390,7 @@ lcv_status lcv_video_calcOpticalFlowPyrLK(const lcv_mat *arg_prevImg, const lcv_
     auto packed_prevImg = lcv::packShortRows(arg_prevImg);
     auto packed_nextImg = lcv::packShortRows(arg_nextImg);
     auto packed_prevPts = lcv::packShortRows(arg_prevPts);
+    lcv::packMutable(arg_nextPts);
     auto value_winSize = lcv::in<cv::Size>(arg_winSize);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     cv::calcOpticalFlowPyrLK(lcv::mat(arg_prevImg), lcv::mat(arg_nextImg), lcv::mat(arg_prevPts), arg_nextPts->m, arg_status->m, arg_err->m, value_winSize, arg_maxLevel, value_criteria, arg_flags, arg_minEigThreshold);
@@ -419,6 +420,7 @@ lcv_status lcv_video_findTransformECC(const lcv_mat *arg_templateImage, const lc
   return lcv::guard([&] {
     auto packed_templateImage = lcv::packShortRows(arg_templateImage);
     auto packed_inputImage = lcv::packShortRows(arg_inputImage);
+    lcv::packMutable(arg_warpMatrix);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     auto packed_inputMask = lcv::packShortRows(arg_inputMask);
     auto returned = cv::findTransformECC(lcv::mat(arg_templateImage), lcv::mat(arg_inputImage), arg_warpMatrix->m, arg_motionType, value_criteria, lcv::mat(arg_inputMask), arg_gaussFiltSize);
@@ -431,6 +433,7 @@ lcv_status lcv_video_findTransformECC_2(const lcv_mat *arg_templateImage, const 
   return lcv::guard([&] {
     auto packed_templateImage = lcv::packShortRows(arg_templateImage);
     auto packed_inputImage = lcv::packShortRows(arg_inputImage);
+    lcv::packMutable(arg_warpMatrix);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     auto packed_inputMask = lcv::packShortRows(arg_inputMask);
     auto returned = cv::findTransformECC(lcv::mat(arg_templateImage), lcv::mat(arg_inputImage), arg_warpMatrix->m, arg_motionType, value_criteria, lcv::matOrEmpty(arg_inputMask));
@@ -445,6 +448,7 @@ lcv_status lcv_video_findTransformECCWithMask(const lcv_mat *arg_templateImage, 
     auto packed_inputImage = lcv::packShortRows(arg_inputImage);
     auto packed_templateMask = lcv::packShortRows(arg_templateMask);
     auto packed_inputMask = lcv::packShortRows(arg_inputMask);
+    lcv::packMutable(arg_warpMatrix);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
     auto returned = cv::findTransformECCWithMask(lcv::mat(arg_templateImage), lcv::mat(arg_inputImage), lcv::mat(arg_templateMask), lcv::mat(arg_inputMask), arg_warpMatrix->m, arg_motionType, value_criteria, arg_gaussFiltSize);
     auto out_result = returned;
@@ -467,6 +471,7 @@ lcv_status lcv_video_findTransformECCMultiScale(const lcv_mat *arg_reference, co
     using namespace cv;
     auto packed_reference = lcv::packShortRows(arg_reference);
     auto packed_sample = lcv::packShortRows(arg_sample);
+    lcv::packMutable(arg_warpMatrix);
     auto value_eccParams = (arg_eccParams ? lcv::in<cv::ECCParameters>(*arg_eccParams) : ECCParameters());
     auto packed_referenceMask = lcv::packShortRows(arg_referenceMask);
     auto packed_sampleMask = lcv::packShortRows(arg_sampleMask);
@@ -547,6 +552,7 @@ lcv_status lcv_video_SparseOpticalFlow_calc(lcv_core_Algorithm *instance, const 
     auto packed_prevImg = lcv::packShortRows(arg_prevImg);
     auto packed_nextImg = lcv::packShortRows(arg_nextImg);
     auto packed_prevPts = lcv::packShortRows(arg_prevPts);
+    lcv::packMutable(arg_nextPts);
     lcv::ref<cv::SparseOpticalFlow>(instance).calc(lcv::mat(arg_prevImg), lcv::mat(arg_nextImg), lcv::mat(arg_prevPts), arg_nextPts->m, arg_status->m, arg_err->m);
   });
 }
