@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import shutil
 import signal
+import struct
 import subprocess
 import tempfile
 import time
@@ -11,6 +12,12 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def reset_signals():
+    # A test runner launched with & can pass an ignored SIGINT to the driver.
+    for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, signal.SIG_DFL)
 
 
 class AppleTests(unittest.TestCase):
@@ -27,15 +34,15 @@ class AppleTests(unittest.TestCase):
         self.link = self.root / "checkout"
         self.link.symlink_to(self.root)
         self.env = dict(os.environ, PATH=f"{self.root}:{os.environ['PATH']}", JOBS="2", BLOCK="")
-        # Stand in for configuration and installation. All Apple tools run normally.
-        cmake = self.root / "cmake"
-        cmake.write_text("""#!/bin/bash
-if [[ $1 == --fresh ]]; then
+        self.stub("cmake", """if [[ $1 == --fresh ]]; then
     printf '%s\\n' "$@" > "$5.args"
     if [[ -n $BLOCK ]]; then echo "$$ $PPID" > "$5.pid"; exec sleep 30; fi
-fi
-""")
-        cmake.chmod(0o700)
+fi""")
+
+    def stub(self, name, body):
+        tool = self.root / name
+        tool.write_text("#!/bin/bash\n" + body + "\n")
+        tool.chmod(0o700)
 
     def test_changed_ptcloud_header(self):
         include = self.root / "include/opencv2"
@@ -47,17 +54,19 @@ fi
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(b"viz3d", result.stderr)
 
-    def build_arch(self, target="macos15.0", value="ok"):
+    def build_arch(self, target="macos15.0", value="ok", arch="x86_64", function=False):
         lib = self.root / "install/lib"
         for folder, name, triple in [(lib, "first", "macos15.0"), (lib / "opencv5/3rdparty", "last", target)]:
             folder.mkdir(parents=True, exist_ok=True)
             # A named array can be placed in __const instead of __cstring.
             source = f'const char {name}[] = "{value if name == "last" else "ok"}";'
+            if function and name == "last":
+                source = f'const char *f(void) {{ return "{value}"; }}'
             sdk = "iphonesimulator" if triple.endswith("-simulator") else "macosx"
-            subprocess.run(["xcrun", "--sdk", sdk, "clang", "-target", "x86_64-apple-" + triple, "-xc", "-c", "-",
+            subprocess.run(["xcrun", "--sdk", sdk, "clang", "-O2", "-target", arch + "-apple-" + triple, "-xc", "-c", "-",
                             "-o", name + ".o"], input=source, cwd=self.root, text=True, check=True)
             subprocess.run(["xcrun", "ar", "rcs", folder / (name + ".a"), name + ".o"], cwd=self.root, check=True)
-        return subprocess.run([self.link / "Scripts/apple/build-arch.sh", "macosx", "x86_64", "1",
+        return subprocess.run([self.link / "Scripts/apple/build-arch.sh", "macosx", arch, "1",
                                self.root / "install"], env=self.env, capture_output=True, text=True)
 
     def test_every_member(self):
@@ -68,16 +77,41 @@ fi
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("last.o", result.stderr)
 
+    def test_member_without_load_commands(self):
+        self.assertEqual(self.build_arch().returncode, 0)
+        # A valid x86_64 MH_OBJECT header with ncmds and sizeofcmds both zero.
+        empty = self.root / "empty.o"
+        empty.write_bytes(struct.pack("<8I", 0xfeedfacf, 0x01000007, 3, 1, 0, 0, 0, 0))
+        lib = self.root / "install/libCOpenCV.a"
+        subprocess.run(["xcrun", "ar", "rcs", lib, empty], check=True)
+        result = subprocess.run(["xcrun", "python3", self.root / "Scripts/apple/check-archive.py",
+                                 lib, "macosx", "15.0"], capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("expected 3 Mach-O objects, inspected 2", result.stderr)
+
     def test_paths(self):
         self.assertEqual(self.build_arch(value="opencv2/core/private/cuda_stubs.hpp").returncode, 0)
         for value in ["/Volumes/example/foo.cpp", "/private/tmp/hello.cpp", "/buildfarm/job/source.cc"]:
             with self.subTest(value=value):
-                self.assertNotEqual(self.build_arch(value=value).returncode, 0)
+                self.assert_path_rejected(value)
 
-    def test_no_optional_nasm(self):
-        self.assertEqual(self.build_arch().returncode, 0)
-        args = (self.work / "macosx-x86_64.args").read_text().splitlines()
-        self.assertIn("-DENABLE_LIBJPEG_TURBO_SIMD=OFF", args)
+    def assert_path_rejected(self, value, **kwargs):
+        result = self.build_arch(value=value, **kwargs)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("last.o", result.stderr)
+        self.assertIn(value, result.stderr)
+
+    def test_first_literal_after_code(self):
+        for arch in ("arm64", "x86_64"):
+            for value in ("/buildfarm/job/source.cc", "/tmp/build.x/job/source.cc"):
+                with self.subTest(arch=arch, value=value):
+                    self.assert_path_rejected(value, arch=arch, function=True)
+
+    def test_jpeg_simd(self):
+        for arch, setting in [("arm64", "ON"), ("x86_64", "OFF")]:
+            self.assertEqual(self.build_arch(arch=arch).returncode, 0)
+            args = (self.work / f"macosx-{arch}.args").read_text().splitlines()
+            self.assertIn("-DENABLE_LIBJPEG_TURBO_SIMD=" + setting, args)
 
     def test_physical_paths(self):
         self.assertEqual(self.build_arch().returncode, 0)
@@ -89,35 +123,112 @@ fi
         # Local fixture repository, including a build product hidden by Git.
         subprocess.run(["git", "init", "-q", self.src], check=True)
         (self.src / ".git/info/exclude").write_text("*.junk\n.cache/\n")
-        (self.src / ".cache").mkdir()
+        (self.src / ".cache").mkdir(exist_ok=True)
         (self.src / ".cache/data").touch()
         # Only the release pin is synthetic. Git itself checks the working tree.
-        git = self.root / "git"
-        git.write_text(f'''#!/bin/bash
-source "{self.root}/Scripts/opencv.conf"
-if [[ $3 == rev-parse ]]; then echo "$OPENCV_COMMIT"; else exec /usr/bin/git "$@"; fi
-''')
-        git.chmod(0o700)
+        self.stub("git", '''source Scripts/opencv.conf
+if [[ $3 == rev-parse ]]; then echo "$OPENCV_COMMIT"; else exec /usr/bin/git "$@"; fi''')
         return [self.link / "Scripts/build-opencv-apple.sh", "--macos-only"]
 
     def test_ignored_source(self):
-        (self.src / "extra.junk").touch()
+        (self.src / "extra.junk").mkdir()
+        (self.src / "extra.junk/hidden.cpp").touch()
         result = subprocess.run(self.driver(), env=self.env, capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("clean checkout", result.stderr)
+        self.assertIn("extra.junk/hidden.cpp", result.stderr)
+        self.assertNotIn(".cache/", result.stderr)
         self.assertFalse(list(self.work.glob("*.args")))
 
-    def test_reports_detected_options(self):
+    def test_reports_options_without_closing_the_interactive_shell(self):
         # Stop at packaging with no libraries. The driver should have reported
         # the actual configuration from each builder's log by then.
-        (self.root / "Scripts/apple/build-arch.sh").write_text(
-            "#!/bin/bash\necho '--     Configuration: Debug'\necho '--     AVFoundation: NO'\n")
+        self.stub("Scripts/apple/build-arch.sh", "echo '--     Configuration: Debug'\necho '--     AVFoundation: NO'")
+        env = dict(self.env, DRIVER=str(self.driver()[0]), HISTFILE="/dev/null", PROMPT_COMMAND="")
+        # A private pseudo-terminal lets Bash exercise real job control.
+        with subprocess.Popen(["/usr/bin/script", "-q", "/dev/null", "/bin/bash", "--noprofile", "--norc", "-i"],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              env=env, text=True) as shell:
+            shell.stdin.write('"$DRIVER" --macos-only &\n')
+            shell.stdin.flush()
+            for _ in range(100):
+                if (self.work / "macosx-x86_64.log").exists() and not list(self.work.glob("stage.*")):
+                    break
+                time.sleep(0.05)
+            output, _ = shell.communicate('printf "%s%s\\n" SHELL SURVIVED; exit 0\n', timeout=5)
+        self.assertIn("SHELLSURVIVED", output)
+        self.assertEqual(output.count("Configuration: Debug"), 2)
+        self.assertEqual(output.count("AVFoundation: NO"), 2)
+
+    def test_missing_configuration(self):
+        self.stub("Scripts/apple/build-arch.sh", "exit 0")
         result = subprocess.run(self.driver(), env=self.env, capture_output=True, text=True)
-        self.assertEqual(result.stdout.count("Configuration: Debug"), 2)
-        self.assertEqual(result.stdout.count("AVFoundation: NO"), 2)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("configuration", result.stderr.lower())
+        self.assertIn("macosx-arm64.log", result.stderr)
+
+    def test_failing_builder_stops_peer_and_prints_only_its_log(self):
+        driver = self.driver()
+        self.stub("Scripts/apple/build-arch.sh", """echo "log for $2"
+if [[ $2 != "$FAIL" ]]; then echo $$ > local/apple/peer; exec sleep 12; fi
+while [[ $JOBS == 2 && ! -s local/apple/peer ]]; do sleep .02; done
+exit 23""")
+        for arch, jobs in [("x86_64", "2"), ("arm64", "2"), ("arm64", "1")]:
+            with self.subTest(arch=arch, jobs=jobs):
+                (self.work / "macosx-x86_64.log").write_text("stale output\n")
+                with subprocess.Popen(driver, env=dict(self.env, FAIL=arch, JOBS=jobs),
+                                      stderr=subprocess.PIPE, stdout=subprocess.DEVNULL, text=True) as build:
+                    try:
+                        _, errors = build.communicate(timeout=4)
+                    finally:
+                        if build.poll() is None:
+                            build.terminate()
+                self.assertNotEqual(build.returncode, 0)
+                self.assertIn("log for " + arch, errors)
+                self.assertEqual(errors.count("log for "), 1)
+                self.assertNotIn("stale output", errors)
+                peer = self.work / "peer"
+                if jobs == "2":
+                    pid = int(peer.read_text())
+                    peer.unlink()
+                    with self.assertRaises(ProcessLookupError):
+                        os.kill(pid, 0)
+                self.assertFalse(peer.exists())
+
+    def test_interrupted_install_restores_previous_framework(self):
+        self.stub("Scripts/apple/build-arch.sh", 'echo "--     Configuration: Release"\nmkdir -p "$4/include/opencv5"')
+        self.stub("xcrun", """case "$1" in
+    lipo) if [[ $2 == -create ]]; then touch "${@: -1}"; fi ;;
+    python3) if [[ $2 != - && $2 != Scripts/opencv-notices.py ]]; then exec /usr/bin/xcrun "$@"; fi ;;
+esac""")
+        self.stub("xcodebuild", 'mkdir -p "${@: -1}"')
+        self.stub("cp", "exit 0")
+        # Simulate a partially copied destination, then another Ctrl-C during rollback.
+        self.stub("mv", '''case "$1" in
+    /*/COpenCV.xcframework) mkdir -p Artifacts/COpenCV.xcframework/partial
+                           kill -INT "$PPID"; exit 1 ;;
+    */previous) kill -INT "$PPID" "$$" ;;
+esac
+exec /bin/mv "$@"''')
+        old = self.root / "Artifacts/COpenCV.xcframework"
+        old.mkdir(parents=True)
+        (old / "original").touch()
+        result = subprocess.run(self.driver(), env=self.env, preexec_fn=reset_signals, capture_output=True)
+        self.assertEqual(result.returncode, 130, result.stderr)
+        self.assertEqual(list(old.iterdir()), [old / "original"])
+        self.assertFalse(list(self.work.glob("stage.*")))
+        self.assertFalse(list(old.parent.glob(".opencv.*")))
 
     def test_interrupt_stops_both_configurations(self):
-        with subprocess.Popen(self.driver(), env=dict(self.env, BLOCK="1"), start_new_session=True,
+        driver = self.driver()
+        for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            with self.subTest(signal=sig):
+                self.check_interrupt(driver, sig)
+
+    def check_interrupt(self, driver, sig):
+        for f in self.work.glob("*.pid"):
+            f.unlink()
+        with subprocess.Popen(driver, env=dict(self.env, BLOCK="1"), preexec_fn=reset_signals, start_new_session=True,
                               stdout=subprocess.DEVNULL) as build:
             try:
                 for _ in range(100):
@@ -126,8 +237,8 @@ if [[ $3 == rev-parse ]]; then echo "$OPENCV_COMMIT"; else exec /usr/bin/git "$@
                     time.sleep(0.05)
                 files = list(self.work.glob("*.pid"))
                 self.assertEqual(len(files), 2)
-                build.send_signal(signal.SIGINT)
-                self.assertEqual(build.wait(timeout=5), 130)
+                build.send_signal(sig)
+                self.assertEqual(build.wait(timeout=5), 128 + sig)
                 for f in files:
                     for pid in f.read_text().split():
                         with self.assertRaises(ProcessLookupError):

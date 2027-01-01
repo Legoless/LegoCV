@@ -3,7 +3,7 @@
 # Both modes replace Artifacts/COpenCV.xcframework. JOBS sets the total job limit.
 set -euo pipefail
 umask 077
-cd -P "$(dirname "$0")/.."
+cd "$(dirname "$0")/.."
 source Scripts/opencv.conf
 
 case "${1:-}" in
@@ -17,32 +17,41 @@ if (( $# > 1 )) || ! [[ $jobs =~ ^([1-9]|1[0-2])$ ]]; then
     exit 2
 fi
 
-mkdir -p local/apple Artifacts
-work=$(cd local/apple && pwd -P)
+work="$PWD/local/apple"
+mkdir -p "$work" Artifacts
 src="$work/opencv"
 if [[ ! -d "$src" ]]; then
     git clone --depth 1 --branch "$OPENCV_VERSION" --single-branch "$OPENCV_REPOSITORY" "$src"
 fi
 # OpenCV creates .cache/ during configuration. Other ignored files can change
 # the sources picked up by its recursive globs.
-changes=$(git -C "$src" status --porcelain --ignored --untracked-files=normal)
+changes=$(git -C "$src" status --porcelain --ignored --untracked-files=all | sed '/^!! \.cache\//d')
 if [[ $(git -C "$src" rev-parse HEAD) != "$OPENCV_COMMIT" ||
       $(git -C "$src" rev-parse "refs/tags/$OPENCV_VERSION^{commit}") != "$OPENCV_COMMIT" ||
-      ( -n $changes && $changes != '!! .cache/' ) ]]; then
+      -n $changes ]]; then
     echo "Expected a clean checkout of OpenCV $OPENCV_VERSION at $OPENCV_COMMIT in local/apple/opencv" >&2
+    if [[ -n $changes ]]; then printf '%s\n' "$changes" >&2; fi
     exit 1
 fi
 
 echo "OpenCV $OPENCV_VERSION ($OPENCV_COMMIT), $jobs jobs"
 framework=COpenCV.xcframework
 stage=$(mktemp -d "$work/stage.XXXXXXXX")
-builders=
+runner=
+output=
+installed=0
 cleanup_stage() {
-    local pid
-    for pid in $builders; do kill -TERM -- "-$pid" 2>/dev/null || true; done
-    for pid in $builders; do wait "$pid" 2>/dev/null || true; done
-    if [[ -d "$stage/previous" && ! -e "Artifacts/$framework" ]]; then
-        mv "$stage/previous" "Artifacts/$framework" || return 1
+    trap '' INT TERM HUP
+    if [[ -n $runner ]]; then
+        kill -TERM "$runner" 2>/dev/null || true
+        wait "$runner" 2>/dev/null || true
+    fi
+    if [[ -n $output ]]; then
+        if [[ $installed == 0 && -d "$output/previous" ]]; then
+            rm -rf "Artifacts/$framework"
+            mv "$output/previous" "Artifacts/$framework" || return 1
+        fi
+        rm -rf "$output"
     fi
     rm -rf "$stage"
 }
@@ -50,21 +59,6 @@ trap cleanup_stage EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 trap 'exit 129' HUP
-
-build_arch() {
-    local log="$work/$1-$2.log"
-    echo "Building $1 $2 ($3 jobs), see local/apple/$1-$2.log"
-    nice Scripts/apple/build-arch.sh "$1" "$2" "$3" "$stage/$1-$2" > "$log" 2>&1 &
-    builders="$builders $!"
-}
-
-wait_for_builders() {
-    local pid
-    for pid in $builders; do
-        wait "$pid" || { tail -n 50 "$work/$sdk-"*.log >&2; exit 1; }
-    done
-    builders=
-}
 
 inputs=()
 notice_inputs=(--source "$src")
@@ -75,25 +69,17 @@ for sdk in "${sdks[@]}"; do
         *) archs=(arm64) ;;
     esac
 
-    # Give each builder its own process group so a signal also stops CMake.
-    set -m
-    if (( ${#archs[@]} == 2 && jobs > 1 )); then
-        build_arch "$sdk" arm64 "$((jobs / 2))"
-        build_arch "$sdk" x86_64 "$((jobs - jobs / 2))"
-        wait_for_builders
-    else
-        for arch in "${archs[@]}"; do
-            build_arch "$sdk" "$arch" "$jobs"
-            wait_for_builders
-        done
-    fi
-    set +m
+    xcrun python3 Scripts/apple/run-builders.py "$sdk" "$stage" "$jobs" "${archs[@]}" &
+    runner=$!
+    wait "$runner"
+    runner=
 
     # Show OpenCV's configuration report after feature detection.
     for arch in "${archs[@]}"; do
         echo "$sdk $arch"
+        log="$work/$sdk-$arch.log"
         grep -E '^-- +(Configuration|Built as dynamic libs\?|3rdparty dependencies|To be built|Disabled|Applications|JPEG|PNG|SIMD Support( Request)?|AVFoundation|Intel IPP|Lapack):' \
-            "$work/$sdk-$arch.log"
+            "$log" || { echo "No OpenCV configuration found in $log" >&2; exit 1; }
     done
 
     headers="$stage/$sdk-arm64/include/opencv5"
@@ -114,9 +100,11 @@ for sdk in "${sdks[@]}"; do
     echo "$sdk: $(xcrun lipo -archs "$library"), $(stat -f %z "$library") bytes"
 done
 
-xcodebuild -create-xcframework "${inputs[@]}" -output "$stage/$framework"
+# Keep both renames on the destination volume even when local/ is a symlink.
+output=$(mktemp -d "$PWD/Artifacts/.opencv.XXXXXXXX")
+xcodebuild -create-xcframework "${inputs[@]}" -output "$output/$framework"
 # Xcode emits the same slices in a different order between invocations.
-xcrun python3 - "$stage/$framework/Info.plist" <<'PY'
+xcrun python3 - "$output/$framework/Info.plist" <<'PY'
 import plistlib
 import sys
 from pathlib import Path
@@ -128,7 +116,7 @@ path.write_bytes(plistlib.dumps(plist))
 PY
 
 # OpenCV's licenses component omits its own notices, libwebp and vendored MLAS.
-licenses="$stage/$framework/Licenses"
+licenses="$output/$framework/Licenses"
 mkdir "$licenses"
 for notices in "$stage"/*/share/licenses/opencv5; do
     cp "$notices/"* "$licenses/"
@@ -147,7 +135,8 @@ nice xcrun python3 Scripts/opencv-notices.py "${notice_inputs[@]}" \
     --output "$licenses/OpenCV-source-notices.txt"
 
 if [[ -e Artifacts/$framework ]]; then
-    mv "Artifacts/$framework" "$stage/previous"
+    mv "Artifacts/$framework" "$output/previous"
 fi
-mv "$stage/$framework" Artifacts/
+mv "$output/$framework" "Artifacts/$framework"
+installed=1
 echo "Built Artifacts/$framework"

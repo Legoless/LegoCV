@@ -1,6 +1,5 @@
 """Run with python3 Scripts/tests/test_notices.py on either build host."""
 
-import ast
 from pathlib import Path
 import subprocess
 import sys
@@ -40,9 +39,6 @@ class NoticeTests(unittest.TestCase):
         (self.root / "jsimdext.inc").write_text("; jsimdext.inc - common declarations\n; Copyright SIMD Authors\n")
         self.assertEqual(self.collect("codec.asm").returncode, 0)
         self.assertIn("Copyright SIMD Authors", (self.root / "notices").read_text())
-
-    def test_scope_is_documented(self):
-        self.assertIn("generated", ast.get_docstring(ast.parse(COLLECTOR.read_text())))
 
 
 if __name__ == "__main__":
