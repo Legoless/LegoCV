@@ -1,0 +1,155 @@
+import Testing
+@testable import LegoCV
+
+/// Results compared with C++. See Tests/ReferenceFixtures for the calls.
+@Suite struct ReferenceTests {
+  @Test func cvtColor() throws {
+    let scene = try fixture("input/scene")
+    // Rounding: the weighted sum uses other fixed-point factors on some CPUs.
+    try expect(scene.converted(.bgrToGray), matches: "imgproc/cvtColor-bgr2gray", .rounding)
+    try expect(fixture("imgproc/cvtColor-bgr2gray").converted(.grayToBGR), matches: "imgproc/cvtColor-gray2bgr")
+    try expect(scene.converted(.bgrToRGB), matches: "imgproc/cvtColor-bgr2rgb")
+  }
+
+  @Test func resize() throws {
+    let scene = try fixture("input/scene")
+    try expect(scene.resized(width: 33, height: 25, interpolation: .nearest), matches: "imgproc/resize-nearest")
+    // Rounding: the vector code for each CPU uses its own fixed-point or float arithmetic.
+    try expect(scene.resized(width: 33, height: 25), matches: "imgproc/resize-linear", .rounding)
+    try expect(scene.resized(width: 101, height: 70, interpolation: .cubic), matches: "imgproc/resize-cubic", .rounding)
+    try expect(scene.resized(width: 33, height: 25, interpolation: .area), matches: "imgproc/resize-area", .rounding)
+  }
+
+  @Test func gaussianBlur() throws {
+    let scene = try fixture("input/scene")
+    // Rounding: KleidiCV and Carotene on ARM round differently from OpenCV's own code.
+    try expect(scene.gaussianBlurred(kernel: (5, 5), sigmaX: 1.2), matches: "imgproc/GaussianBlur-5x5", .rounding)
+    try expect(scene.gaussianBlurred(kernel: (7, 3), sigmaX: 1.5, sigmaY: 0.8), matches: "imgproc/GaussianBlur-7x3", .rounding)
+  }
+
+  /// Equal values give equal results: the pixels around a region have no influence.
+  @Test func gaussianBlurOfARegion() throws {
+    let region = try fixture("input/scene").region(rows: 8..<38, cols: 10..<50)
+    let blurred = try region.gaussianBlurred(kernel: (5, 5), sigmaX: 1.2)
+    try expect(blurred, matches: "imgproc/GaussianBlur-region", .rounding)
+    let blurredCopy = try region.copy().gaussianBlurred(kernel: (5, 5), sigmaX: 1.2)
+    #expect(try blurred.elements() == blurredCopy.elements(as: UInt8.self))
+  }
+
+  @Test func canny() throws {
+    // The input is the reference, so a difference in cvtColor has no influence. Canny uses only integers.
+    let gray = try fixture("imgproc/cvtColor-bgr2gray")
+    try expect(gray.canny(low: 50, high: 150), matches: "imgproc/Canny")
+    try expect(gray.canny(low: 400, high: 900, aperture: 5, l2Gradient: true), matches: "imgproc/Canny-5-l2")
+  }
+
+  @Test func orb() throws {
+    let (points, descriptors) = try fixture("input/corners").orb(maxFeatures: 60)
+    let table = points.flatMap { [$0.x, $0.y, $0.size, $0.angle, $0.response, Float($0.octave), Float($0.classID)] }
+    let reference = try fixture("features/ORB-keypoints")
+    #expect(reference.rows > 40)
+    try #require(points.count == reference.rows)
+    // The order is part of the result. Angles and responses are 32-bit floats, and the compiler
+    // may fuse their multiplications and additions.
+    for (actual, expected) in zip(table, try reference.elements(as: Float.self)) {
+      #expect(abs(actual - expected) <= 1e-4 * max(1, abs(expected)))
+    }
+    // 1 %: a slightly different angle or blur can flip a comparison between two pixels.
+    let expected = try fixture("features/ORB-descriptors")
+    try #require(descriptors.shape == expected.shape)
+    let bits = zip(try descriptors.elements(as: UInt8.self), try expected.elements(as: UInt8.self))
+      .reduce(0) { $0 + ($1.0 ^ $1.1).nonzeroBitCount }
+    #expect(Double(bits) <= 0.01 * Double(expected.elementCount * 8))
+  }
+}
+
+@Suite struct OperationTests {
+  @Test func orbWithoutFeatures() throws {
+    let (points, descriptors) = try Mat(rows: 100, cols: 100).orb()
+    #expect(points.isEmpty && descriptors.isEmpty)
+  }
+
+  @Test func argumentsThatDoNotFit() throws {
+    let m = try counting(rows: 8, cols: 8)
+    expectError(code: Code.outOfRange, containing: "32-bit") { _ = try m.resized(width: .max, height: 1) }
+    expectError(code: Code.outOfRange, containing: "32-bit") { _ = try m.gaussianBlurred(kernel: (.min, 1), sigmaX: 1) }
+    expectError(code: Code.outOfRange, containing: "32-bit") { _ = try m.canny(low: 1, high: 2, aperture: 1 << 32) }
+    expectError(code: Code.outOfRange, containing: "32-bit") { _ = try m.orb(maxFeatures: 1 << 40) }
+    #expect(throws: CVError.self) { try m.resized(width: -1, height: 5) }
+    #expect(throws: CVError.self) { try m.canny(low: 1, high: 2, aperture: 4) }
+    #expect(throws: CVError.self) { try m.converted(.bgrToGray) }
+  }
+
+  @Test func destinationIsReused() throws {
+    let source = try fixture("input/scene")
+    var destination = try source.converted(.bgrToGray)
+    let before = address(destination)
+    try source.convert(.bgrToGray, into: &destination)
+    #expect(address(destination) == before)
+    try expect(destination, matches: "imgproc/cvtColor-bgr2gray", .rounding)
+
+    // A shape or type that doesn't fit gets new memory.
+    try source.convert(.bgrToRGB, into: &destination)
+    #expect(destination.channels == 3)
+    try expect(destination, matches: "imgproc/cvtColor-bgr2rgb")
+  }
+
+  @Test func everyOperationReusesItsDestination() throws {
+    let gray = try fixture("imgproc/cvtColor-bgr2gray")
+    func check(_ operation: (inout Mat) throws -> Void) throws {
+      var destination = Mat()
+      try operation(&destination)
+      let (first, values) = (address(destination), try destination.elements(as: UInt8.self))
+      try operation(&destination)
+      #expect(address(destination) == first)
+      #expect(try destination.elements() == values)
+    }
+    try check { try gray.convert(.grayToBGR, into: &$0) }
+    try check { try gray.resize(width: 20, height: 30, into: &$0) }
+    try check { try gray.gaussianBlur(kernel: (3, 3), sigmaX: 1, into: &$0) }
+    try check { try gray.canny(low: 50, high: 150, into: &$0) }
+  }
+
+  @Test func sharedDestinationIsNotOverwritten() throws {
+    let source = try Mat(rows: 8, cols: 8, channels: 3)
+    var destination = try counting(rows: 8, cols: 8)
+    let copy = destination
+    try source.convert(.bgrToGray, into: &destination)
+    #expect(try copy.elements() == (0..<64).map { UInt8($0) })
+    #expect(try destination.elements() == [UInt8](repeating: 0, count: 64))
+
+    // A region has the right size too, and its pixels belong to a larger image.
+    let whole = try counting(rows: 10, cols: 10)
+    var region = try whole.region(rows: 1..<9, cols: 1..<9)
+    try source.convert(.bgrToGray, into: &region)
+    #expect(try whole.elements() == (0..<100).map { UInt8($0) })
+    #expect(try region.elements() == [UInt8](repeating: 0, count: 64))
+  }
+
+  @Test func destinationCanBeTheSource() throws {
+    let gray = try fixture("imgproc/cvtColor-bgr2gray")
+    let expected = try gray.gaussianBlurred(kernel: (5, 5), sigmaX: 1.2).elements(as: UInt8.self)
+
+    var image = try gray.copy()
+    try image.gaussianBlur(kernel: (5, 5), sigmaX: 1.2, into: &image)
+    #expect(try image.elements() == expected)
+
+    // Same value under another name, and a region of the destination.
+    image = try gray.copy()
+    let same = image
+    try same.gaussianBlur(kernel: (5, 5), sigmaX: 1.2, into: &image)
+    #expect(try image.elements() == expected)
+    #expect(try same.elements() == gray.elements(as: UInt8.self))
+
+    image = try gray.copy()
+    try image.region(rows: 0..<64, cols: 0..<80).gaussianBlur(kernel: (5, 5), sigmaX: 1.2, into: &image)
+    #expect(try image.elements() == expected)
+  }
+
+  @Test func failedOperationLeavesAValidDestination() throws {
+    var destination = try counting(rows: 4, cols: 4)
+    #expect(throws: CVError.self) { try Mat().convert(.bgrToGray, into: &destination) }
+    try fixture("input/scene").convert(.bgrToRGB, into: &destination)
+    try expect(destination, matches: "imgproc/cvtColor-bgr2rgb")
+  }
+}

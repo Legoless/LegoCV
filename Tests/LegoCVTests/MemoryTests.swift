@@ -1,0 +1,121 @@
+import CLegoCV
+import CLegoCVTesting
+import Testing
+@testable import LegoCV
+
+@Suite struct MemoryTests {
+  /// Every way to create a matrix, and every function that makes one or fails.
+  @Test func everythingIsReleased() throws {
+    let scene = try fixture("input/scene")
+    let corners = try fixture("input/corners")
+    try expectNoLeaks {
+      for i in 0..<200 {
+        var image = try scene.copy()
+        let region = try image.region(rows: 5..<50, cols: 5..<50)
+        try image.setElement(UInt8(i), at: [0, 0])
+        _ = try region.reshaped(to: [45 * 45], channels: 3)
+        let shared = image
+        try image.withMutableRow(3, as: UInt8.self) { $0[0] = 1 }
+        var gray = try shared.converted(.bgrToGray)
+        try image.convert(.bgrToGray, into: &gray)
+        let small = try gray.resized(width: 20, height: 20)
+        try small.gaussianBlur(kernel: (3, 3), sigmaX: 1, into: &gray)
+        _ = try gray.canny(low: 10, high: 20)
+        _ = try Mat(shape: [2, 3, 4], depth: .float64)
+        _ = try Mat(rows: 1, cols: 3, elements: [1, 2, 3] as [Float])
+        #expect(throws: CVError.self) { try Mat().converted(.bgrToGray) }
+        #expect(throws: CVError.self) { try image.region(rows: 0..<1000, cols: 0..<1) }
+        #expect(throws: CVError.self) { try gray.gaussianBlur(kernel: (2, 2), sigmaX: 1, into: &image) }
+      }
+      for _ in 0..<5 { _ = try corners.orb(maxFeatures: 20) }
+    }
+  }
+
+  @Test func wrappedMemoryIsReleased() throws {
+    final class Owner: Sendable {
+      let count: Counter
+      init(_ count: Counter) { self.count = count; count.value += 1 }
+      deinit { count.value -= 1 }
+    }
+    final class Counter: @unchecked Sendable { var value = 0 }
+    let live = Counter()
+    let memory = UnsafeMutableRawBufferPointer.allocate(byteCount: 64, alignment: 16)
+    defer { memory.deallocate() }
+    memory.initializeMemory(as: UInt8.self, repeating: 0)
+    let bytes = UnsafeRawBufferPointer(memory)
+    let handles = lcv_mat_balance()
+    for _ in 0..<1000 {
+      var m = try Mat(wrapping: bytes, rows: 8, cols: 8, owner: Owner(live))
+      let region = try m.region(rows: 1..<2, cols: 1..<2)
+      if live.value != 1 { Issue.record("The owner is gone while it is needed") }
+      try m.withUnsafeMutableBytes { bytes, _ in bytes[0] = 1 }
+      withExtendedLifetime(region) {}
+      #expect(throws: CVError.self) { try Mat(wrapping: bytes, rows: 9, cols: 8, owner: Owner(live)) }
+    }
+    #expect(live.value == 0)
+    #expect(lcv_mat_balance() == handles)
+  }
+
+  /// Proves that `expectNoLeaks` sees a matrix whose release is missing.
+  @Test func aMissingReleaseIsNoticed() throws {
+    lcvt_start_tracking()
+    defer { lcvt_stop_tracking() }
+    let handles = lcv_mat_balance()
+    var leaked: OpaquePointer?
+    try check(lcv_mat_new([4, 4], 2, LCV_DEPTH_UINT8, 1, nil, 0, 0, &leaked))
+    #expect(lcvt_live_buffers() == 1 && lcv_mat_balance() == handles + 1)
+    lcv_mat_free(leaked)
+    #expect(lcvt_live_buffers() == 0 && lcv_mat_balance() == handles)
+  }
+}
+
+@Suite struct ConcurrencyTests {
+  @Test func manyReaders() async throws {
+    let scene = try fixture("input/scene")
+    let expected = try scene.converted(.bgrToGray).canny(low: 50, high: 150).elements(as: UInt8.self)
+    try await withThrowingTaskGroup(of: [UInt8].self) { group in
+      for _ in 0..<64 {
+        group.addTask { try scene.converted(.bgrToGray).canny(low: 50, high: 150).elements() }
+      }
+      for try await result in group { #expect(result == expected) }
+    }
+  }
+
+  /// Tasks write to their own copy and to their own region of one image, while others read it.
+  @Test func writersDoNotDisturbEachOther() async throws {
+    let original = try counting(rows: 16, cols: 16)
+    let region = try original.region(rows: 4..<8, cols: 4..<8)
+    try await withThrowingTaskGroup(of: Void.self) { group in
+      for i in 0..<200 {
+        group.addTask {
+          var mine = i.isMultiple(of: 2) ? original : region
+          for row in 0..<mine.rows {
+            try mine.withMutableRow(row, as: UInt8.self) { pixels in
+              for c in pixels.indices { pixels[c] = UInt8(i) }
+            }
+          }
+          #expect(try mine.elements(as: UInt8.self).allSatisfy { $0 == UInt8(i) })
+          #expect(try region.element(at: [0, 0]) == 68 as UInt8)
+        }
+      }
+      try await group.waitForAll()
+    }
+    #expect(try original.elements() == (0..<256).map { UInt8($0) })
+  }
+
+  /// The last owner writes in place, right after another task let go of the same pixels.
+  @Test func ownershipMovesBetweenTasks() async throws {
+    for _ in 0..<200 {
+      var image = try counting(rows: 8, cols: 8)
+      let region = try image.region(rows: 2..<4, cols: 2..<4)
+      let task = Task {
+        var region = region
+        try region.setElement(1 as UInt8, at: [0, 0])
+        return try region.elements(as: UInt8.self)
+      }
+      try image.withUnsafeMutableBytes { bytes, _ in for i in bytes.indices { bytes[i] = 200 } }
+      #expect(try await task.value == [1, 19, 26, 27])
+      #expect(try image.elements(as: UInt8.self).allSatisfy { $0 == 200 })
+    }
+  }
+}
