@@ -412,7 +412,7 @@ extension CV.fisheye {
   ///   - flags: Operation flags that may be zero or `cv::CALIB_ZERO_DISPARITY` . If the flag is set, the function makes the principal points of each camera have the same pixel coordinates in the rectified views. And if the flag is not set, the function may still shift the images in the horizontal or vertical direction (depending on the orientation of epipolar lines) to maximize the useful image area.
   ///   - newImageSize: New image resolution after rectification. The same size should be passed to `initUndistortRectifyMap` (see the stereo_calib.cpp sample in OpenCV samples directory). When (0,0) is passed (default), it is set to the original imageSize . Setting it to larger value can help you preserve details in the original image, especially when there is a big radial distortion.
   ///   - balance: Sets the new focal length in range between the min focal length and the max focal length. Balance is in range of [0, 1].
-  ///   - fov_scale: Divisor for new focal length.
+  ///   - fovScale: Divisor for new focal length.
   /// - Returns: `R1`: Output 3x3 rectification transform (rotation matrix) for the first camera. `R2`: Output 3x3 rectification transform (rotation matrix) for the second camera. `P1`: Output 3x4 projection matrix in the new (rectified) coordinate systems for the first camera. `P2`: Output 3x4 projection matrix in the new (rectified) coordinate systems for the second camera. `Q`: Output `4 \times 4` disparity-to-depth mapping matrix (see reprojectImageTo3D ).
   public static func stereoRectify(
     _ K1: Mat,
@@ -425,14 +425,14 @@ extension CV.fisheye {
     flags: StereoRectifyFlags,
     newImageSize: Size = Size(),
     balance: Double = 0.0,
-    fov_scale: Double = 1.0
+    fovScale: Double = 1.0
   ) throws(OpenCVError) -> (R1: Mat, R2: Mat, P1: Mat, P2: Mat, Q: Mat) {
     var _out_R1 = Mat()
     var _out_R2 = Mat()
     var _out_P1 = Mat()
     var _out_P2 = Mat()
     var _out_Q = Mat()
-    try Self.stereoRectify(K1, D1: D1, K2: K2, D2: D2, imageSize: imageSize, R: R, tvec: tvec, flags: flags, newImageSize: newImageSize, balance: balance, fov_scale: fov_scale, into: &_out_R1, R2: &_out_R2, P1: &_out_P1, P2: &_out_P2, Q: &_out_Q)
+    try Self.stereoRectify(K1, D1: D1, K2: K2, D2: D2, imageSize: imageSize, R: R, tvec: tvec, flags: flags, newImageSize: newImageSize, balance: balance, fovScale: fovScale, into: &_out_R1, R2: &_out_R2, P1: &_out_P1, P2: &_out_P2, Q: &_out_Q)
     return (R1: _out_R1, R2: _out_R2, P1: _out_P1, P2: _out_P2, Q: _out_Q)
   }
 
@@ -450,7 +450,7 @@ extension CV.fisheye {
     flags: StereoRectifyFlags,
     newImageSize: Size = Size(),
     balance: Double = 0.0,
-    fov_scale: Double = 1.0,
+    fovScale: Double = 1.0,
     into R1: inout Mat,
     R2: inout Mat,
     P1: inout Mat,
@@ -471,7 +471,7 @@ extension CV.fisheye {
                     try P1.withOutputHandle { _arg_P1 throws(OpenCVError) in
                       try P2.withOutputHandle { _arg_P2 throws(OpenCVError) in
                         try Q.withOutputHandle { _arg_Q throws(OpenCVError) in
-                          try unsafe check(lcv_stereo_fisheye_stereoRectify(_arg_K1, _arg_D1, _arg_K2, _arg_D2, _arg_imageSize, _arg_R, _arg_tvec, _arg_R1, _arg_R2, _arg_P1, _arg_P2, _arg_Q, _arg_flags, _arg_newImageSize, balance, fov_scale))
+                          try unsafe check(lcv_stereo_fisheye_stereoRectify(_arg_K1, _arg_D1, _arg_K2, _arg_D2, _arg_imageSize, _arg_R, _arg_tvec, _arg_R1, _arg_R2, _arg_P1, _arg_P2, _arg_Q, _arg_flags, _arg_newImageSize, balance, fovScale))
                         }
                       }
                     }

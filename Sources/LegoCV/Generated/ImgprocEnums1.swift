@@ -629,8 +629,6 @@ public enum ConnectedComponentsTypes: OpenCVEnum, Bridged {
   /// Max enumeration value. Used internally only for memory allocation
   /// `CC_STAT_AREA`
   case area
-  /// `CC_STAT_MAX`
-  case max
   /// A raw value not named by these headers.
   case other(Int)
 
@@ -641,7 +639,6 @@ public enum ConnectedComponentsTypes: OpenCVEnum, Bridged {
     case 2: self = .width
     case 3: self = .height
     case 4: self = .area
-    case 5: self = .max
     default: self = .other(rawValue)
     }
   }
@@ -653,7 +650,6 @@ public enum ConnectedComponentsTypes: OpenCVEnum, Bridged {
     case .width: 2
     case .height: 3
     case .area: 4
-    case .max: 5
     case .other(let value): value
     }
   }

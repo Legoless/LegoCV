@@ -534,16 +534,16 @@ extension CV {
   /// - Parameters:
   ///   - gamma: gamma value for gamma correction. See createTonemap
   ///   - intensity: result intensity in [-8, 8] range. Greater intensity produces brighter results.
-  ///   - light_adapt: light adaptation in [0, 1] range. If 1 adaptation is based only on pixel value, if 0 it's global, otherwise it's a weighted mean of this two cases.
-  ///   - color_adapt: chromatic adaptation in [0, 1] range. If 1 channels are treated independently, if 0 adaptation level is the same for each channel.
+  ///   - lightAdapt: light adaptation in [0, 1] range. If 1 adaptation is based only on pixel value, if 0 it's global, otherwise it's a weighted mean of this two cases.
+  ///   - colorAdapt: chromatic adaptation in [0, 1] range. If 1 channels are treated independently, if 0 adaptation level is the same for each channel.
   public static func createTonemapReinhard(
     gamma: Float = 1.0,
     intensity: Float = 0.0,
-    light_adapt: Float = 1.0,
-    color_adapt: Float = 0.0
+    lightAdapt: Float = 1.0,
+    colorAdapt: Float = 0.0
   ) throws(OpenCVError) -> TonemapReinhard {
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_photo_createTonemapReinhard(gamma, intensity, light_adapt, color_adapt, &_result))
+    try unsafe check(lcv_photo_createTonemapReinhard(gamma, intensity, lightAdapt, colorAdapt, &_result))
     return unsafe TonemapReinhard.lift(_result)
   }
 }
@@ -574,18 +574,18 @@ extension CV {
   /// C++: `cv::createAlignMTB`
   ///
   /// - Parameters:
-  ///   - max_bits: logarithm to the base 2 of maximal shift in each dimension. Values of 5 and 6 are usually good enough (31 and 63 pixels shift respectively).
-  ///   - exclude_range: range for exclusion bitmap that is constructed to suppress noise around the median value.
+  ///   - maxBits: logarithm to the base 2 of maximal shift in each dimension. Values of 5 and 6 are usually good enough (31 and 63 pixels shift respectively).
+  ///   - excludeRange: range for exclusion bitmap that is constructed to suppress noise around the median value.
   ///   - cut: if true cuts images, otherwise fills the new regions with zeros.
   public static func createAlignMTB(
-    max_bits: Int = 6,
-    exclude_range: Int = 4,
+    maxBits: Int = 6,
+    excludeRange: Int = 4,
     cut: Bool = true
   ) throws(OpenCVError) -> AlignMTB {
-    let _arg_max_bits = try max_bits.c
-    let _arg_exclude_range = try exclude_range.c
+    let _arg_maxBits = try maxBits.c
+    let _arg_excludeRange = try excludeRange.c
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_photo_createAlignMTB(_arg_max_bits, _arg_exclude_range, cut, &_result))
+    try unsafe check(lcv_photo_createAlignMTB(_arg_maxBits, _arg_excludeRange, cut, &_result))
     return unsafe AlignMTB.lift(_result)
   }
 }
@@ -617,15 +617,15 @@ extension CV {
   /// C++: `cv::createCalibrateRobertson`
   ///
   /// - Parameters:
-  ///   - max_iter: maximal number of Gauss-Seidel solver iterations.
+  ///   - maxIter: maximal number of Gauss-Seidel solver iterations.
   ///   - threshold: target difference between results of two successive steps of the minimization.
   public static func createCalibrateRobertson(
-    max_iter: Int = 30,
+    maxIter: Int = 30,
     threshold: Float = 0.01
   ) throws(OpenCVError) -> CalibrateRobertson {
-    let _arg_max_iter = try max_iter.c
+    let _arg_maxIter = try maxIter.c
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_photo_createCalibrateRobertson(_arg_max_iter, threshold, &_result))
+    try unsafe check(lcv_photo_createCalibrateRobertson(_arg_maxIter, threshold, &_result))
     return unsafe CalibrateRobertson.lift(_result)
   }
 }
@@ -647,16 +647,16 @@ extension CV {
   /// C++: `cv::createMergeMertens`
   ///
   /// - Parameters:
-  ///   - contrast_weight: contrast measure weight. See MergeMertens.
-  ///   - saturation_weight: saturation measure weight
-  ///   - exposure_weight: well-exposedness measure weight
+  ///   - contrastWeight: contrast measure weight. See MergeMertens.
+  ///   - saturationWeight: saturation measure weight
+  ///   - exposureWeight: well-exposedness measure weight
   public static func createMergeMertens(
-    contrast_weight: Float = 1.0,
-    saturation_weight: Float = 1.0,
-    exposure_weight: Float = 0.0
+    contrastWeight: Float = 1.0,
+    saturationWeight: Float = 1.0,
+    exposureWeight: Float = 0.0
   ) throws(OpenCVError) -> MergeMertens {
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_photo_createMergeMertens(contrast_weight, saturation_weight, exposure_weight, &_result))
+    try unsafe check(lcv_photo_createMergeMertens(contrastWeight, saturationWeight, exposureWeight, &_result))
     return unsafe MergeMertens.lift(_result)
   }
 }
@@ -682,23 +682,23 @@ extension CV {
   ///
   /// - Parameters:
   ///   - src: Input 8-bit 3-channel image.
-  /// - Returns: `grayscale`: Output 8-bit 1-channel image. `color_boost`: Output 8-bit 3-channel image.
-  public static func decolor(_ src: Mat) throws(OpenCVError) -> (grayscale: Mat, color_boost: Mat) {
+  /// - Returns: `grayscale`: Output 8-bit 1-channel image. `colorBoost`: Output 8-bit 3-channel image.
+  public static func decolor(_ src: Mat) throws(OpenCVError) -> (grayscale: Mat, colorBoost: Mat) {
     var _out_grayscale = Mat()
-    var _out_color_boost = Mat()
-    try Self.decolor(src, into: &_out_grayscale, color_boost: &_out_color_boost)
-    return (grayscale: _out_grayscale, color_boost: _out_color_boost)
+    var _out_colorBoost = Mat()
+    try Self.decolor(src, into: &_out_grayscale, colorBoost: &_out_colorBoost)
+    return (grayscale: _out_grayscale, colorBoost: _out_colorBoost)
   }
 
   /// Transforms a color image to a grayscale image. It is a basic tool in digital printing, stylized
   /// black-and-white photograph rendering, and in many single channel image processing applications (CL12) .
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::decolor`
-  public static func decolor(_ src: Mat, into grayscale: inout Mat, color_boost: inout Mat) throws(OpenCVError) {
+  public static func decolor(_ src: Mat, into grayscale: inout Mat, colorBoost: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try grayscale.withOutputHandle { _arg_grayscale throws(OpenCVError) in
-        try color_boost.withOutputHandle { _arg_color_boost throws(OpenCVError) in
-          try unsafe check(lcv_photo_decolor(_arg_src, _arg_grayscale, _arg_color_boost))
+        try colorBoost.withOutputHandle { _arg_colorBoost throws(OpenCVError) in
+          try unsafe check(lcv_photo_decolor(_arg_src, _arg_grayscale, _arg_colorBoost))
         }
       }
     }
@@ -771,19 +771,19 @@ extension CV {
   /// - Parameters:
   ///   - src: Input 8-bit 3-channel image.
   ///   - mask: Input 8-bit 1 or 3-channel image.
-  ///   - red_mul: R-channel multiply factor.
-  ///   - green_mul: G-channel multiply factor.
-  ///   - blue_mul: B-channel multiply factor.
+  ///   - redMul: R-channel multiply factor.
+  ///   - greenMul: G-channel multiply factor.
+  ///   - blueMul: B-channel multiply factor.
   /// - Returns: Output image with the same size and type as src .
   public static func colorChange(
     _ src: Mat,
     mask: Mat,
-    red_mul: Float = 1.0,
-    green_mul: Float = 1.0,
-    blue_mul: Float = 1.0
+    redMul: Float = 1.0,
+    greenMul: Float = 1.0,
+    blueMul: Float = 1.0
   ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
-    try Self.colorChange(src, mask: mask, red_mul: red_mul, green_mul: green_mul, blue_mul: blue_mul, into: &_out_dst)
+    try Self.colorChange(src, mask: mask, redMul: redMul, greenMul: greenMul, blueMul: blueMul, into: &_out_dst)
     return _out_dst
   }
 
@@ -794,15 +794,15 @@ extension CV {
   public static func colorChange(
     _ src: Mat,
     mask: Mat,
-    red_mul: Float = 1.0,
-    green_mul: Float = 1.0,
-    blue_mul: Float = 1.0,
+    redMul: Float = 1.0,
+    greenMul: Float = 1.0,
+    blueMul: Float = 1.0,
     into dst: inout Mat
   ) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try mask.withHandle { _arg_mask throws(OpenCVError) in
         try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
-          try unsafe check(lcv_photo_colorChange(_arg_src, _arg_mask, _arg_dst, red_mul, green_mul, blue_mul))
+          try unsafe check(lcv_photo_colorChange(_arg_src, _arg_mask, _arg_dst, redMul, greenMul, blueMul))
         }
       }
     }
@@ -869,19 +869,19 @@ extension CV {
   /// - Parameters:
   ///   - src: Input 8-bit 3-channel image.
   ///   - mask: Input 8-bit 1 or 3-channel image.
-  ///   - low_threshold: %Range from 0 to 100.
-  ///   - high_threshold: Value \> 100.
-  ///   - kernel_size: The size of the Sobel kernel to be used.
+  ///   - lowThreshold: %Range from 0 to 100.
+  ///   - highThreshold: Value \> 100.
+  ///   - kernelSize: The size of the Sobel kernel to be used.
   /// - Returns: Output image with the same size and type as src.
   public static func textureFlattening(
     _ src: Mat,
     mask: Mat,
-    low_threshold: Float = 30,
-    high_threshold: Float = 45,
-    kernel_size: Int = 3
+    lowThreshold: Float = 30,
+    highThreshold: Float = 45,
+    kernelSize: Int = 3
   ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
-    try Self.textureFlattening(src, mask: mask, low_threshold: low_threshold, high_threshold: high_threshold, kernel_size: kernel_size, into: &_out_dst)
+    try Self.textureFlattening(src, mask: mask, lowThreshold: lowThreshold, highThreshold: highThreshold, kernelSize: kernelSize, into: &_out_dst)
     return _out_dst
   }
 
@@ -892,16 +892,16 @@ extension CV {
   public static func textureFlattening(
     _ src: Mat,
     mask: Mat,
-    low_threshold: Float = 30,
-    high_threshold: Float = 45,
-    kernel_size: Int = 3,
+    lowThreshold: Float = 30,
+    highThreshold: Float = 45,
+    kernelSize: Int = 3,
     into dst: inout Mat
   ) throws(OpenCVError) {
-    let _arg_kernel_size = try kernel_size.c
+    let _arg_kernelSize = try kernelSize.c
     try src.withHandle { _arg_src throws(OpenCVError) in
       try mask.withHandle { _arg_mask throws(OpenCVError) in
         try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
-          try unsafe check(lcv_photo_textureFlattening(_arg_src, _arg_mask, _arg_dst, low_threshold, high_threshold, _arg_kernel_size))
+          try unsafe check(lcv_photo_textureFlattening(_arg_src, _arg_mask, _arg_dst, lowThreshold, highThreshold, _arg_kernelSize))
         }
       }
     }

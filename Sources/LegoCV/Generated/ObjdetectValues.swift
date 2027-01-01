@@ -433,7 +433,7 @@ extension CV.mcc {
     /// width of the padding used to pass the inital neural network detection in the succeeding system.(default 0)
     public var borderWidth: Int
     /// distance between two neighboring squares of the same chart as a ratio of the large dimension of a square (default 1.25).
-    public var B0factor: Float
+    public var b0factor: Float
     /// maximum allowed error in the detection of a chart (default 0.1).
     public var maxError: Float
     /// minimum points in a detected contour (default 4).
@@ -474,7 +474,7 @@ extension CV.mcc.DetectorParametersMCC: Bridged {
       value.minContourSolidity = minContourSolidity
       value.findCandidatesApproxPolyDPEpsMultiplier = findCandidatesApproxPolyDPEpsMultiplier
       value.borderWidth = try borderWidth.c
-      value.B0factor = B0factor
+      value.b0factor = b0factor
       value.maxError = maxError
       value.minContourPointsAllowed = try minContourPointsAllowed.c
       value.minContourLengthAllowed = try minContourLengthAllowed.c
@@ -499,7 +499,7 @@ extension CV.mcc.DetectorParametersMCC: Bridged {
     self.minContourSolidity = value.minContourSolidity
     self.findCandidatesApproxPolyDPEpsMultiplier = value.findCandidatesApproxPolyDPEpsMultiplier
     self.borderWidth = Int(value.borderWidth)
-    self.B0factor = value.B0factor
+    self.b0factor = value.b0factor
     self.maxError = value.maxError
     self.minContourPointsAllowed = Int(value.minContourPointsAllowed)
     self.minContourLengthAllowed = Int(value.minContourLengthAllowed)
@@ -518,11 +518,11 @@ extension QRCodeEncoder {
     /// The optional version of QR code (by default - maximum possible depending on the length of the string).
     public var version: Int
     /// The optional level of error correction (by default - the lowest).
-    public var correction_level: QRCodeEncoder.CorrectionLevel
+    public var correctionLevel: QRCodeEncoder.CorrectionLevel
     /// The optional encoding mode - Numeric, Alphanumeric, Byte, Kanji, ECI or Structured Append.
     public var mode: QRCodeEncoder.EncodeMode
     /// The optional number of QR codes to generate in Structured Append mode.
-    public var structure_number: Int
+    public var structureNumber: Int
 
     /// C++: `cv::QRCodeEncoder::Params::Params`
     public init() throws(OpenCVError) {
@@ -540,9 +540,9 @@ extension QRCodeEncoder.Params: Bridged {
     get throws(OpenCVError) {
       var value = lcv_objdetect_QRCodeEncoder_Params()
       value.version = try version.c
-      value.correction_level = try correction_level.c
+      value.correctionLevel = try correctionLevel.c
       value.mode = try mode.c
-      value.structure_number = try structure_number.c
+      value.structureNumber = try structureNumber.c
       return value
     }
   }
@@ -551,9 +551,9 @@ extension QRCodeEncoder.Params: Bridged {
 
   private init(lifting value: lcv_objdetect_QRCodeEncoder_Params) {
     self.version = Int(value.version)
-    self.correction_level = QRCodeEncoder.CorrectionLevel(rawValue: Int(value.correction_level))
+    self.correctionLevel = QRCodeEncoder.CorrectionLevel(rawValue: Int(value.correctionLevel))
     self.mode = QRCodeEncoder.EncodeMode(rawValue: Int(value.mode))
-    self.structure_number = Int(value.structure_number)
+    self.structureNumber = Int(value.structureNumber)
   }
 }
 

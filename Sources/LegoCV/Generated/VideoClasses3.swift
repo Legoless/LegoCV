@@ -28,15 +28,15 @@ internal import CLegoCV
   /// (to avoid extra splits/merges)
   ///
   /// C++: `cv::VariationalRefinement::calcUV`
-  public func calcUV(_ I0: Mat, I1: Mat, flow_u: inout Mat, flow_v: inout Mat) throws(OpenCVError) {
+  public func calcUV(_ I0: Mat, I1: Mat, flowU: inout Mat, flowV: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     try I0.withArgumentHandle("VariationalRefinement.calcUV", keeping: .no) { _arg_I0 throws(OpenCVError) in
       try I1.withArgumentHandle("VariationalRefinement.calcUV", keeping: .no) { _arg_I1 throws(OpenCVError) in
-        try flow_u.withMutableHandle { _arg_flow_u throws(OpenCVError) in
-          try flow_v.withMutableHandle { _arg_flow_v throws(OpenCVError) in
-            try unsafe check(lcv_video_VariationalRefinement_calcUV(_instance, _arg_I0, _arg_I1, _arg_flow_u, _arg_flow_v))
+        try flowU.withMutableHandle { _arg_flowU throws(OpenCVError) in
+          try flowV.withMutableHandle { _arg_flowV throws(OpenCVError) in
+            try unsafe check(lcv_video_VariationalRefinement_calcUV(_instance, _arg_I0, _arg_I1, _arg_flowU, _arg_flowV))
           }
         }
       }
@@ -795,21 +795,21 @@ internal import CLegoCV
   /// C++: `cv::TrackerDaSiamRPN::create`
   ///
   /// - Parameters:
-  ///   - siam_rpn: pre-loaded SiamRPN model
-  ///   - kernel_cls1: pre-loaded CLS model
-  ///   - kernel_r1: pre-loaded R1 model
+  ///   - siamRpn: pre-loaded SiamRPN model
+  ///   - kernelCls1: pre-loaded CLS model
+  ///   - kernelR1: pre-loaded R1 model
   public static func create(
-    _ siam_rpn: CV.dnn.Net,
-    kernel_cls1: CV.dnn.Net,
-    kernel_r1: CV.dnn.Net
+    _ siamRpn: CV.dnn.Net,
+    kernelCls1: CV.dnn.Net,
+    kernelR1: CV.dnn.Net
   ) throws(OpenCVError) -> TrackerDaSiamRPN {
     var _arena = Arena()
     defer { _arena.end() }
-    let _arg_siam_rpn = unsafe siam_rpn.lower(&_arena)
-    let _arg_kernel_cls1 = unsafe kernel_cls1.lower(&_arena)
-    let _arg_kernel_r1 = unsafe kernel_r1.lower(&_arena)
+    let _arg_siamRpn = unsafe siamRpn.lower(&_arena)
+    let _arg_kernelCls1 = unsafe kernelCls1.lower(&_arena)
+    let _arg_kernelR1 = unsafe kernelR1.lower(&_arena)
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_video_TrackerDaSiamRPN_create_2(_arg_siam_rpn, _arg_kernel_cls1, _arg_kernel_r1, &_result))
+    try unsafe check(lcv_video_TrackerDaSiamRPN_create_2(_arg_siamRpn, _arg_kernelCls1, _arg_kernelR1, &_result))
     return unsafe TrackerDaSiamRPN.lift(_result)
   }
 }
@@ -888,12 +888,12 @@ internal import CLegoCV
   ///   - model: pre-loaded DNN model
   ///   - meanvalue: mean value for image preprocessing
   ///   - stdvalue: std value for image preprocessing
-  ///   - tracking_score_threshold: threshold for tracking score
+  ///   - trackingScoreThreshold: threshold for tracking score
   public static func create(
     _ model: CV.dnn.Net,
     meanvalue: Scalar = Scalar(0.485, 0.456, 0.406),
     stdvalue: Scalar = Scalar(0.229, 0.224, 0.225),
-    tracking_score_threshold: Float = 0.20
+    trackingScoreThreshold: Float = 0.20
   ) throws(OpenCVError) -> TrackerVit {
     var _arena = Arena()
     defer { _arena.end() }
@@ -901,7 +901,7 @@ internal import CLegoCV
     let _arg_meanvalue = try meanvalue.c
     let _arg_stdvalue = try stdvalue.c
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_video_TrackerVit_create_2(_arg_model, _arg_meanvalue, _arg_stdvalue, tracking_score_threshold, &_result))
+    try unsafe check(lcv_video_TrackerVit_create_2(_arg_model, _arg_meanvalue, _arg_stdvalue, trackingScoreThreshold, &_result))
     return unsafe TrackerVit.lift(_result)
   }
 }

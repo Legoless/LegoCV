@@ -163,12 +163,12 @@ internal import CLegoCV
   }
 
   /// C++: `cv::AlignMTB::setMaxBits`
-  public func setMaxBits(_ max_bits: Int) throws(OpenCVError) {
+  public func setMaxBits(_ maxBits: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_max_bits = try max_bits.c
-    try unsafe check(lcv_photo_AlignMTB_setMaxBits(_instance, _arg_max_bits))
+    let _arg_maxBits = try maxBits.c
+    try unsafe check(lcv_photo_AlignMTB_setMaxBits(_instance, _arg_maxBits))
   }
 
   /// C++: `cv::AlignMTB::getExcludeRange`
@@ -182,12 +182,12 @@ internal import CLegoCV
   }
 
   /// C++: `cv::AlignMTB::setExcludeRange`
-  public func setExcludeRange(_ exclude_range: Int) throws(OpenCVError) {
+  public func setExcludeRange(_ excludeRange: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_exclude_range = try exclude_range.c
-    try unsafe check(lcv_photo_AlignMTB_setExcludeRange(_instance, _arg_exclude_range))
+    let _arg_excludeRange = try excludeRange.c
+    try unsafe check(lcv_photo_AlignMTB_setExcludeRange(_instance, _arg_excludeRange))
   }
 
   /// C++: `cv::AlignMTB::getCut`
@@ -330,12 +330,12 @@ internal import CLegoCV
   }
 
   /// C++: `cv::CalibrateRobertson::setMaxIter`
-  public func setMaxIter(_ max_iter: Int) throws(OpenCVError) {
+  public func setMaxIter(_ maxIter: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_max_iter = try max_iter.c
-    try unsafe check(lcv_photo_CalibrateRobertson_setMaxIter(_instance, _arg_max_iter))
+    let _arg_maxIter = try maxIter.c
+    try unsafe check(lcv_photo_CalibrateRobertson_setMaxIter(_instance, _arg_maxIter))
   }
 
   /// C++: `cv::CalibrateRobertson::getThreshold`
@@ -500,11 +500,11 @@ internal import CLegoCV
   }
 
   /// C++: `cv::MergeMertens::setContrastWeight`
-  public func setContrastWeight(_ contrast_weiht: Float) throws(OpenCVError) {
+  public func setContrastWeight(_ contrastWeiht: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_photo_MergeMertens_setContrastWeight(_instance, contrast_weiht))
+    try unsafe check(lcv_photo_MergeMertens_setContrastWeight(_instance, contrastWeiht))
   }
 
   /// C++: `cv::MergeMertens::getSaturationWeight`
@@ -518,11 +518,11 @@ internal import CLegoCV
   }
 
   /// C++: `cv::MergeMertens::setSaturationWeight`
-  public func setSaturationWeight(_ saturation_weight: Float) throws(OpenCVError) {
+  public func setSaturationWeight(_ saturationWeight: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_photo_MergeMertens_setSaturationWeight(_instance, saturation_weight))
+    try unsafe check(lcv_photo_MergeMertens_setSaturationWeight(_instance, saturationWeight))
   }
 
   /// C++: `cv::MergeMertens::getExposureWeight`
@@ -536,11 +536,11 @@ internal import CLegoCV
   }
 
   /// C++: `cv::MergeMertens::setExposureWeight`
-  public func setExposureWeight(_ exposure_weight: Float) throws(OpenCVError) {
+  public func setExposureWeight(_ exposureWeight: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_photo_MergeMertens_setExposureWeight(_instance, exposure_weight))
+    try unsafe check(lcv_photo_MergeMertens_setExposureWeight(_instance, exposureWeight))
   }
 }
 

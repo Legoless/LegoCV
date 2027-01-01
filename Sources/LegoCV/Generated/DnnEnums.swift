@@ -231,7 +231,7 @@ extension CV.dnn {
 
 extension CV.dnn.NaryEltwiseLayer {
   /// C++: `cv::dnn::NaryEltwiseLayer::OPERATION`
-  public enum OPERATION: OpenCVEnum, Bridged {
+  public enum Operation: OpenCVEnum, Bridged {
     /// `AND`
     case and
     /// `EQUAL`

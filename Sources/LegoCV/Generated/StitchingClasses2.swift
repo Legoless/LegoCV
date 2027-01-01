@@ -156,15 +156,15 @@ extension CV.detail {
 
     /// C++: `cv::detail::GraphCutSeamFinder::GraphCutSeamFinder`
     public convenience init(
-      cost_type: String,
-      terminal_cost: Float = 10000.0,
-      bad_region_penalty: Float = 1000.0
+      costType: String,
+      terminalCost: Float = 10000.0,
+      badRegionPenalty: Float = 1000.0
     ) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
-      let _arg_cost_type = try unsafe _arena.lower(cost_type)
+      let _arg_costType = try unsafe _arena.lower(costType)
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_GraphCutSeamFinder_new(_arg_cost_type, terminal_cost, bad_region_penalty, &_result))
+      try unsafe check(lcv_stitching_detail_GraphCutSeamFinder_new(_arg_costType, terminalCost, badRegionPenalty, &_result))
       unsafe self.init(adopting: _result!)
     }
   }
@@ -350,18 +350,14 @@ extension CV.detail {
   /// C++: `cv::PyRotationWarper::buildMaps`
   ///
   /// - Parameters:
-  ///   - src_size: Source image size
+  ///   - srcSize: Source image size
   ///   - K: Camera intrinsic parameters
   ///   - R: Camera rotation matrix
   /// - Returns: `result`: Projected image minimum bounding box. `xmap`: Projection map for the x axis. `ymap`: Projection map for the y axis.
-  public func buildMaps(
-    _ src_size: Size,
-    K: Mat,
-    R: Mat
-  ) throws(OpenCVError) -> (result: Rect, xmap: Mat, ymap: Mat) {
+  public func buildMaps(_ srcSize: Size, K: Mat, R: Mat) throws(OpenCVError) -> (result: Rect, xmap: Mat, ymap: Mat) {
     var _out_xmap = Mat()
     var _out_ymap = Mat()
-    let _other = try self.buildMaps(src_size, K: K, R: R, into: &_out_xmap, ymap: &_out_ymap)
+    let _other = try self.buildMaps(srcSize, K: K, R: R, into: &_out_xmap, ymap: &_out_ymap)
     return (result: _other, xmap: _out_xmap, ymap: _out_ymap)
   }
 
@@ -369,7 +365,7 @@ extension CV.detail {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::PyRotationWarper::buildMaps`
   public func buildMaps(
-    _ src_size: Size,
+    _ srcSize: Size,
     K: Mat,
     R: Mat,
     into xmap: inout Mat,
@@ -378,13 +374,13 @@ extension CV.detail {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_src_size = try src_size.c
+    let _arg_srcSize = try srcSize.c
     var _result = lcv_core_Rect()
     return try K.withArgumentHandle("PyRotationWarper.buildMaps", keeping: .no) { _arg_K throws(OpenCVError) in
       return try R.withArgumentHandle("PyRotationWarper.buildMaps", keeping: .no) { _arg_R throws(OpenCVError) in
         return try xmap.withOutputHandle { _arg_xmap throws(OpenCVError) in
           return try ymap.withOutputHandle { _arg_ymap throws(OpenCVError) in
-            try unsafe check(lcv_stitching_PyRotationWarper_buildMaps(_instance, _arg_src_size, _arg_K, _arg_R, _arg_xmap, _arg_ymap, &_result))
+            try unsafe check(lcv_stitching_PyRotationWarper_buildMaps(_instance, _arg_srcSize, _arg_K, _arg_R, _arg_xmap, _arg_ymap, &_result))
             return Rect.lift(_result)
           }
         }
@@ -401,18 +397,18 @@ extension CV.detail {
   ///   - src: Source image
   ///   - K: Camera intrinsic parameters
   ///   - R: Camera rotation matrix
-  ///   - interp_mode: Interpolation mode
-  ///   - border_mode: Border extrapolation mode
+  ///   - interpMode: Interpolation mode
+  ///   - borderMode: Border extrapolation mode
   /// - Returns: `result`: Project image top-left corner. `dst`: Projected image.
   public func warp(
     _ src: Mat,
     K: Mat,
     R: Mat,
-    interp_mode: InterpolationFlags,
-    border_mode: BorderTypes
+    interpMode: InterpolationFlags,
+    borderMode: BorderTypes
   ) throws(OpenCVError) -> (result: Point, dst: Mat) {
     var _out_dst = Mat()
-    let _other = try self.warp(src, K: K, R: R, interp_mode: interp_mode, border_mode: border_mode, into: &_out_dst)
+    let _other = try self.warp(src, K: K, R: R, interpMode: interpMode, borderMode: borderMode, into: &_out_dst)
     return (result: _other, dst: _out_dst)
   }
 
@@ -424,21 +420,21 @@ extension CV.detail {
     _ src: Mat,
     K: Mat,
     R: Mat,
-    interp_mode: InterpolationFlags,
-    border_mode: BorderTypes,
+    interpMode: InterpolationFlags,
+    borderMode: BorderTypes,
     into dst: inout Mat
   ) throws(OpenCVError) -> Point {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_interp_mode = try interp_mode.c
-    let _arg_border_mode = try border_mode.c
+    let _arg_interpMode = try interpMode.c
+    let _arg_borderMode = try borderMode.c
     var _result = lcv_core_Point()
     return try src.withArgumentHandle("PyRotationWarper.warp", keeping: .no) { _arg_src throws(OpenCVError) in
       return try K.withArgumentHandle("PyRotationWarper.warp", keeping: .no) { _arg_K throws(OpenCVError) in
         return try R.withArgumentHandle("PyRotationWarper.warp", keeping: .no) { _arg_R throws(OpenCVError) in
           return try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
-            try unsafe check(lcv_stitching_PyRotationWarper_warp(_instance, _arg_src, _arg_K, _arg_R, _arg_interp_mode, _arg_border_mode, _arg_dst, &_result))
+            try unsafe check(lcv_stitching_PyRotationWarper_warp(_instance, _arg_src, _arg_K, _arg_R, _arg_interpMode, _arg_borderMode, _arg_dst, &_result))
             return Point.lift(_result)
           }
         }
@@ -455,20 +451,20 @@ extension CV.detail {
   ///   - src: Projected image
   ///   - K: Camera intrinsic parameters
   ///   - R: Camera rotation matrix
-  ///   - interp_mode: Interpolation mode
-  ///   - border_mode: Border extrapolation mode
-  ///   - dst_size: Backward-projected image size
+  ///   - interpMode: Interpolation mode
+  ///   - borderMode: Border extrapolation mode
+  ///   - dstSize: Backward-projected image size
   /// - Returns: Backward-projected image
   public func warpBackward(
     _ src: Mat,
     K: Mat,
     R: Mat,
-    interp_mode: InterpolationFlags,
-    border_mode: BorderTypes,
-    dst_size: Size
+    interpMode: InterpolationFlags,
+    borderMode: BorderTypes,
+    dstSize: Size
   ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
-    try self.warpBackward(src, K: K, R: R, interp_mode: interp_mode, border_mode: border_mode, dst_size: dst_size, into: &_out_dst)
+    try self.warpBackward(src, K: K, R: R, interpMode: interpMode, borderMode: borderMode, dstSize: dstSize, into: &_out_dst)
     return _out_dst
   }
 
@@ -480,22 +476,22 @@ extension CV.detail {
     _ src: Mat,
     K: Mat,
     R: Mat,
-    interp_mode: InterpolationFlags,
-    border_mode: BorderTypes,
-    dst_size: Size,
+    interpMode: InterpolationFlags,
+    borderMode: BorderTypes,
+    dstSize: Size,
     into dst: inout Mat
   ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_interp_mode = try interp_mode.c
-    let _arg_border_mode = try border_mode.c
-    let _arg_dst_size = try dst_size.c
+    let _arg_interpMode = try interpMode.c
+    let _arg_borderMode = try borderMode.c
+    let _arg_dstSize = try dstSize.c
     try src.withArgumentHandle("PyRotationWarper.warpBackward", keeping: .no) { _arg_src throws(OpenCVError) in
       try K.withArgumentHandle("PyRotationWarper.warpBackward", keeping: .no) { _arg_K throws(OpenCVError) in
         try R.withArgumentHandle("PyRotationWarper.warpBackward", keeping: .no) { _arg_R throws(OpenCVError) in
           try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
-            try unsafe check(lcv_stitching_PyRotationWarper_warpBackward(_instance, _arg_src, _arg_K, _arg_R, _arg_interp_mode, _arg_border_mode, _arg_dst_size, _arg_dst))
+            try unsafe check(lcv_stitching_PyRotationWarper_warpBackward(_instance, _arg_src, _arg_K, _arg_R, _arg_interpMode, _arg_borderMode, _arg_dstSize, _arg_dst))
           }
         }
       }
@@ -505,19 +501,19 @@ extension CV.detail {
   /// C++: `cv::PyRotationWarper::warpRoi`
   ///
   /// - Parameters:
-  ///   - src_size: Source image bounding box
+  ///   - srcSize: Source image bounding box
   ///   - K: Camera intrinsic parameters
   ///   - R: Camera rotation matrix
   /// - Returns: Projected image minimum bounding box
-  public func warpRoi(_ src_size: Size, K: Mat, R: Mat) throws(OpenCVError) -> Rect {
+  public func warpRoi(_ srcSize: Size, K: Mat, R: Mat) throws(OpenCVError) -> Rect {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_src_size = try src_size.c
+    let _arg_srcSize = try srcSize.c
     var _result = lcv_core_Rect()
     return try K.withArgumentHandle("PyRotationWarper.warpRoi", keeping: .no) { _arg_K throws(OpenCVError) in
       return try R.withArgumentHandle("PyRotationWarper.warpRoi", keeping: .no) { _arg_R throws(OpenCVError) in
-        try unsafe check(lcv_stitching_PyRotationWarper_warpRoi(_instance, _arg_src_size, _arg_K, _arg_R, &_result))
+        try unsafe check(lcv_stitching_PyRotationWarper_warpRoi(_instance, _arg_srcSize, _arg_K, _arg_R, &_result))
         return Rect.lift(_result)
       }
     }
@@ -608,11 +604,11 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::setRegistrationResol`
-  public func setRegistrationResol(_ resol_mpx: Double) throws(OpenCVError) {
+  public func setRegistrationResol(_ resolMpx: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_stitching_Stitcher_setRegistrationResol(_instance, resol_mpx))
+    try unsafe check(lcv_stitching_Stitcher_setRegistrationResol(_instance, resolMpx))
   }
 
   /// C++: `cv::Stitcher::seamEstimationResol`
@@ -626,11 +622,11 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::setSeamEstimationResol`
-  public func setSeamEstimationResol(_ resol_mpx: Double) throws(OpenCVError) {
+  public func setSeamEstimationResol(_ resolMpx: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_stitching_Stitcher_setSeamEstimationResol(_instance, resol_mpx))
+    try unsafe check(lcv_stitching_Stitcher_setSeamEstimationResol(_instance, resolMpx))
   }
 
   /// C++: `cv::Stitcher::compositingResol`
@@ -644,11 +640,11 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::setCompositingResol`
-  public func setCompositingResol(_ resol_mpx: Double) throws(OpenCVError) {
+  public func setCompositingResol(_ resolMpx: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_stitching_Stitcher_setCompositingResol(_instance, resol_mpx))
+    try unsafe check(lcv_stitching_Stitcher_setCompositingResol(_instance, resolMpx))
   }
 
   /// C++: `cv::Stitcher::panoConfidenceThresh`
@@ -662,11 +658,11 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::setPanoConfidenceThresh`
-  public func setPanoConfidenceThresh(_ conf_thresh: Double) throws(OpenCVError) {
+  public func setPanoConfidenceThresh(_ confThresh: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_stitching_Stitcher_setPanoConfidenceThresh(_instance, conf_thresh))
+    try unsafe check(lcv_stitching_Stitcher_setPanoConfidenceThresh(_instance, confThresh))
   }
 
   /// C++: `cv::Stitcher::waveCorrection`
@@ -698,12 +694,12 @@ extension CV.detail {
   }
 
   /// C++: `cv::Stitcher::setInterpolationFlags`
-  public func setInterpolationFlags(_ interp_flags: InterpolationFlags) throws(OpenCVError) {
+  public func setInterpolationFlags(_ interpFlags: InterpolationFlags) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_interp_flags = try interp_flags.c
-    try unsafe check(lcv_stitching_Stitcher_setInterpolationFlags(_instance, _arg_interp_flags))
+    let _arg_interpFlags = try interpFlags.c
+    try unsafe check(lcv_stitching_Stitcher_setInterpolationFlags(_instance, _arg_interpFlags))
   }
 
   /// These functions try to match the given images and to estimate rotations of each camera.

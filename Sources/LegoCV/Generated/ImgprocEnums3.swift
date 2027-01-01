@@ -844,8 +844,6 @@ public enum ColorConversionCodes: OpenCVEnum, Bridged {
   /// [8U/32F]
   /// `COLOR_Oklab2RGB`
   case oklab2rgb
-  /// `COLOR_COLORCVT_MAX`
-  case colorcvtMax
   /// A raw value not named by these headers.
   case other(Int)
 
@@ -1004,7 +1002,6 @@ public enum ColorConversionCodes: OpenCVEnum, Bridged {
     case 156: self = .rgb2oklab
     case 157: self = .oklab2bgr
     case 158: self = .oklab2rgb
-    case 159: self = .colorcvtMax
     default: self = .other(rawValue)
     }
   }
@@ -1164,7 +1161,6 @@ public enum ColorConversionCodes: OpenCVEnum, Bridged {
     case .rgb2oklab: 156
     case .oklab2bgr: 157
     case .oklab2rgb: 158
-    case .colorcvtMax: 159
     case .other(let value): value
     }
   }

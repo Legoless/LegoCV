@@ -23,8 +23,8 @@ public struct UsacParams: Sendable, Hashable {
   public var sampler: SamplingMethod
   public var score: ScoreMethod
   public var threshold: Double
-  public var final_polisher: PolishingMethod
-  public var final_polisher_iterations: Int
+  public var finalPolisher: PolishingMethod
+  public var finalPolisherIterations: Int
 
   /// C++: `cv::UsacParams::UsacParams`
   public init() throws(OpenCVError) {
@@ -51,8 +51,8 @@ extension UsacParams: Bridged {
       value.sampler = try sampler.c
       value.score = try score.c
       value.threshold = threshold
-      value.final_polisher = try final_polisher.c
-      value.final_polisher_iterations = try final_polisher_iterations.c
+      value.finalPolisher = try finalPolisher.c
+      value.finalPolisherIterations = try finalPolisherIterations.c
       return value
     }
   }
@@ -71,8 +71,8 @@ extension UsacParams: Bridged {
     self.sampler = SamplingMethod(rawValue: Int(value.sampler))
     self.score = ScoreMethod(rawValue: Int(value.score))
     self.threshold = value.threshold
-    self.final_polisher = PolishingMethod(rawValue: Int(value.final_polisher))
-    self.final_polisher_iterations = Int(value.final_polisher_iterations)
+    self.finalPolisher = PolishingMethod(rawValue: Int(value.finalPolisher))
+    self.finalPolisherIterations = Int(value.finalPolisherIterations)
   }
 }
 

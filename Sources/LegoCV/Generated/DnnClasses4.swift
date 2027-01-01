@@ -281,14 +281,14 @@ extension CV.dnn {
     /// C++: `cv::dnn::Tokenizer::load`
     ///
     /// - Parameters:
-    ///   - model_config: Model directory, or the path to its config.json.
+    ///   - modelConfig: Model directory, or the path to its config.json.
     /// - Returns: A Tokenizer ready for use. Throws cv::Exception if files are missing or `method` is unsupported.
-    public static func load(_ model_config: String) throws(OpenCVError) -> CV.dnn.Tokenizer {
+    public static func load(_ modelConfig: String) throws(OpenCVError) -> CV.dnn.Tokenizer {
       var _arena = Arena()
       defer { _arena.end() }
-      let _arg_model_config = try unsafe _arena.lower(model_config)
+      let _arg_modelConfig = try unsafe _arena.lower(modelConfig)
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_dnn_dnn_Tokenizer_load(_arg_model_config, &_result))
+      try unsafe check(lcv_dnn_dnn_Tokenizer_load(_arg_modelConfig, &_result))
       return unsafe CV.dnn.Tokenizer.lift(_result)
     }
 

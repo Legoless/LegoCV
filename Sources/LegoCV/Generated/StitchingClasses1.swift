@@ -39,11 +39,11 @@ extension CV.detail {
     /// C++: `cv::detail::Blender::createDefault`
     public static func createDefault(
       _ type: CV.detail.Blender.Kind,
-      try_gpu: Bool = false
+      tryGpu: Bool = false
     ) throws(OpenCVError) -> CV.detail.Blender {
       let _arg_type = try type.c
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_Blender_createDefault(_arg_type, try_gpu, &_result))
+      try unsafe check(lcv_stitching_detail_Blender_createDefault(_arg_type, tryGpu, &_result))
       return unsafe CV.detail.Blender.lift(_result)
     }
 
@@ -64,12 +64,12 @@ extension CV.detail {
     }
 
     /// C++: `cv::detail::Blender::prepare`
-    public func prepare(_ dst_roi: Rect) throws(OpenCVError) {
+    public func prepare(_ dstRoi: Rect) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      let _arg_dst_roi = try dst_roi.c
-      try unsafe check(lcv_stitching_detail_Blender_prepare_2(_instance, _arg_dst_roi))
+      let _arg_dstRoi = try dstRoi.c
+      try unsafe check(lcv_stitching_detail_Blender_prepare_2(_instance, _arg_dstRoi))
     }
 
     /// Processes the image.
@@ -98,14 +98,14 @@ extension CV.detail {
     ///
     /// - Parameters:
     ///   - dst: Final pano
-    ///   - dst_mask: Final pano mask
-    public func blend(_ dst: inout Mat, dst_mask: inout Mat) throws(OpenCVError) {
+    ///   - dstMask: Final pano mask
+    public func blend(_ dst: inout Mat, dstMask: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       try dst.withMutableHandle { _arg_dst throws(OpenCVError) in
-        try dst_mask.withMutableHandle { _arg_dst_mask throws(OpenCVError) in
-          try unsafe check(lcv_stitching_detail_Blender_blend(_instance, _arg_dst, _arg_dst_mask))
+        try dstMask.withMutableHandle { _arg_dstMask throws(OpenCVError) in
+          try unsafe check(lcv_stitching_detail_Blender_blend(_instance, _arg_dst, _arg_dstMask))
         }
       }
     }
@@ -152,14 +152,14 @@ extension CV.detail {
   @safe public final class MultiBandBlender: CV.detail.Blender {
 
     /// C++: `cv::detail::MultiBandBlender::MultiBandBlender`
-    public convenience init(try_gpu: Int? = nil, num_bands: Int = 5, weight_type: Int? = nil) throws(OpenCVError) {
+    public convenience init(tryGpu: Int? = nil, numBands: Int = 5, weightType: Int? = nil) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
-      let _arg_try_gpu = try unsafe _arena.lower(optional: try_gpu)
-      let _arg_num_bands = try num_bands.c
-      let _arg_weight_type = try unsafe _arena.lower(optional: weight_type)
+      let _arg_tryGpu = try unsafe _arena.lower(optional: tryGpu)
+      let _arg_numBands = try numBands.c
+      let _arg_weightType = try unsafe _arena.lower(optional: weightType)
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_MultiBandBlender_new(_arg_try_gpu, _arg_num_bands, _arg_weight_type, &_result))
+      try unsafe check(lcv_stitching_detail_MultiBandBlender_new(_arg_tryGpu, _arg_numBands, _arg_weightType, &_result))
       unsafe self.init(adopting: _result!)
     }
 
@@ -309,20 +309,20 @@ extension CV.detail {
     }
 
     /// C++: `cv::detail::GainCompensator::GainCompensator`
-    public convenience init(nr_feeds: Int) throws(OpenCVError) {
-      let _arg_nr_feeds = try nr_feeds.c
+    public convenience init(nrFeeds: Int) throws(OpenCVError) {
+      let _arg_nrFeeds = try nrFeeds.c
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_GainCompensator_new_2(_arg_nr_feeds, &_result))
+      try unsafe check(lcv_stitching_detail_GainCompensator_new_2(_arg_nrFeeds, &_result))
       unsafe self.init(adopting: _result!)
     }
 
     /// C++: `cv::detail::GainCompensator::setNrFeeds`
-    public func setNrFeeds(_ nr_feeds: Int) throws(OpenCVError) {
+    public func setNrFeeds(_ nrFeeds: Int) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      let _arg_nr_feeds = try nr_feeds.c
-      try unsafe check(lcv_stitching_detail_GainCompensator_setNrFeeds(_instance, _arg_nr_feeds))
+      let _arg_nrFeeds = try nrFeeds.c
+      try unsafe check(lcv_stitching_detail_GainCompensator_setNrFeeds(_instance, _arg_nrFeeds))
     }
 
     /// C++: `cv::detail::GainCompensator::getNrFeeds`
@@ -336,11 +336,11 @@ extension CV.detail {
     }
 
     /// C++: `cv::detail::GainCompensator::setSimilarityThreshold`
-    public func setSimilarityThreshold(_ similarity_threshold: Double) throws(OpenCVError) {
+    public func setSimilarityThreshold(_ similarityThreshold: Double) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try unsafe check(lcv_stitching_detail_GainCompensator_setSimilarityThreshold(_instance, similarity_threshold))
+      try unsafe check(lcv_stitching_detail_GainCompensator_setSimilarityThreshold(_instance, similarityThreshold))
     }
 
     /// C++: `cv::detail::GainCompensator::getSimilarityThreshold`
@@ -363,20 +363,20 @@ extension CV.detail {
   @safe public final class ChannelsCompensator: CV.detail.ExposureCompensator {
 
     /// C++: `cv::detail::ChannelsCompensator::ChannelsCompensator`
-    public convenience init(nr_feeds: Int = 1) throws(OpenCVError) {
-      let _arg_nr_feeds = try nr_feeds.c
+    public convenience init(nrFeeds: Int = 1) throws(OpenCVError) {
+      let _arg_nrFeeds = try nrFeeds.c
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_ChannelsCompensator_new(_arg_nr_feeds, &_result))
+      try unsafe check(lcv_stitching_detail_ChannelsCompensator_new(_arg_nrFeeds, &_result))
       unsafe self.init(adopting: _result!)
     }
 
     /// C++: `cv::detail::ChannelsCompensator::setNrFeeds`
-    public func setNrFeeds(_ nr_feeds: Int) throws(OpenCVError) {
+    public func setNrFeeds(_ nrFeeds: Int) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      let _arg_nr_feeds = try nr_feeds.c
-      try unsafe check(lcv_stitching_detail_ChannelsCompensator_setNrFeeds(_instance, _arg_nr_feeds))
+      let _arg_nrFeeds = try nrFeeds.c
+      try unsafe check(lcv_stitching_detail_ChannelsCompensator_setNrFeeds(_instance, _arg_nrFeeds))
     }
 
     /// C++: `cv::detail::ChannelsCompensator::getNrFeeds`
@@ -390,11 +390,11 @@ extension CV.detail {
     }
 
     /// C++: `cv::detail::ChannelsCompensator::setSimilarityThreshold`
-    public func setSimilarityThreshold(_ similarity_threshold: Double) throws(OpenCVError) {
+    public func setSimilarityThreshold(_ similarityThreshold: Double) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try unsafe check(lcv_stitching_detail_ChannelsCompensator_setSimilarityThreshold(_instance, similarity_threshold))
+      try unsafe check(lcv_stitching_detail_ChannelsCompensator_setSimilarityThreshold(_instance, similarityThreshold))
     }
 
     /// C++: `cv::detail::ChannelsCompensator::getSimilarityThreshold`
@@ -416,12 +416,12 @@ extension CV.detail {
   @safe public class BlocksCompensator: CV.detail.ExposureCompensator {
 
     /// C++: `cv::detail::BlocksCompensator::setNrFeeds`
-    public func setNrFeeds(_ nr_feeds: Int) throws(OpenCVError) {
+    public func setNrFeeds(_ nrFeeds: Int) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      let _arg_nr_feeds = try nr_feeds.c
-      try unsafe check(lcv_stitching_detail_BlocksCompensator_setNrFeeds(_instance, _arg_nr_feeds))
+      let _arg_nrFeeds = try nrFeeds.c
+      try unsafe check(lcv_stitching_detail_BlocksCompensator_setNrFeeds(_instance, _arg_nrFeeds))
     }
 
     /// C++: `cv::detail::BlocksCompensator::getNrFeeds`
@@ -435,11 +435,11 @@ extension CV.detail {
     }
 
     /// C++: `cv::detail::BlocksCompensator::setSimilarityThreshold`
-    public func setSimilarityThreshold(_ similarity_threshold: Double) throws(OpenCVError) {
+    public func setSimilarityThreshold(_ similarityThreshold: Double) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try unsafe check(lcv_stitching_detail_BlocksCompensator_setSimilarityThreshold(_instance, similarity_threshold))
+      try unsafe check(lcv_stitching_detail_BlocksCompensator_setSimilarityThreshold(_instance, similarityThreshold))
     }
 
     /// C++: `cv::detail::BlocksCompensator::getSimilarityThreshold`
@@ -482,12 +482,12 @@ extension CV.detail {
     }
 
     /// C++: `cv::detail::BlocksCompensator::setNrGainsFilteringIterations`
-    public func setNrGainsFilteringIterations(_ nr_iterations: Int) throws(OpenCVError) {
+    public func setNrGainsFilteringIterations(_ nrIterations: Int) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      let _arg_nr_iterations = try nr_iterations.c
-      try unsafe check(lcv_stitching_detail_BlocksCompensator_setNrGainsFilteringIterations(_instance, _arg_nr_iterations))
+      let _arg_nrIterations = try nrIterations.c
+      try unsafe check(lcv_stitching_detail_BlocksCompensator_setNrGainsFilteringIterations(_instance, _arg_nrIterations))
     }
 
     /// C++: `cv::detail::BlocksCompensator::getNrGainsFilteringIterations`
@@ -510,21 +510,21 @@ extension CV.detail {
   @safe public final class BlocksGainCompensator: CV.detail.BlocksCompensator {
 
     /// C++: `cv::detail::BlocksGainCompensator::BlocksGainCompensator`
-    public convenience init(bl_width: Int = 32, bl_height: Int = 32) throws(OpenCVError) {
-      let _arg_bl_width = try bl_width.c
-      let _arg_bl_height = try bl_height.c
+    public convenience init(blWidth: Int = 32, blHeight: Int = 32) throws(OpenCVError) {
+      let _arg_blWidth = try blWidth.c
+      let _arg_blHeight = try blHeight.c
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_BlocksGainCompensator_new(_arg_bl_width, _arg_bl_height, &_result))
+      try unsafe check(lcv_stitching_detail_BlocksGainCompensator_new(_arg_blWidth, _arg_blHeight, &_result))
       unsafe self.init(adopting: _result!)
     }
 
     /// C++: `cv::detail::BlocksGainCompensator::BlocksGainCompensator`
-    public convenience init(bl_width: Int, bl_height: Int, nr_feeds: Int) throws(OpenCVError) {
-      let _arg_bl_width = try bl_width.c
-      let _arg_bl_height = try bl_height.c
-      let _arg_nr_feeds = try nr_feeds.c
+    public convenience init(blWidth: Int, blHeight: Int, nrFeeds: Int) throws(OpenCVError) {
+      let _arg_blWidth = try blWidth.c
+      let _arg_blHeight = try blHeight.c
+      let _arg_nrFeeds = try nrFeeds.c
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_BlocksGainCompensator_new_2(_arg_bl_width, _arg_bl_height, _arg_nr_feeds, &_result))
+      try unsafe check(lcv_stitching_detail_BlocksGainCompensator_new_2(_arg_blWidth, _arg_blHeight, _arg_nrFeeds, &_result))
       unsafe self.init(adopting: _result!)
     }
   }
@@ -538,12 +538,12 @@ extension CV.detail {
   @safe public final class BlocksChannelsCompensator: CV.detail.BlocksCompensator {
 
     /// C++: `cv::detail::BlocksChannelsCompensator::BlocksChannelsCompensator`
-    public convenience init(bl_width: Int = 32, bl_height: Int = 32, nr_feeds: Int = 1) throws(OpenCVError) {
-      let _arg_bl_width = try bl_width.c
-      let _arg_bl_height = try bl_height.c
-      let _arg_nr_feeds = try nr_feeds.c
+    public convenience init(blWidth: Int = 32, blHeight: Int = 32, nrFeeds: Int = 1) throws(OpenCVError) {
+      let _arg_blWidth = try blWidth.c
+      let _arg_blHeight = try blHeight.c
+      let _arg_nrFeeds = try nrFeeds.c
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_BlocksChannelsCompensator_new(_arg_bl_width, _arg_bl_height, _arg_nr_feeds, &_result))
+      try unsafe check(lcv_stitching_detail_BlocksChannelsCompensator_new(_arg_blWidth, _arg_blHeight, _arg_nrFeeds, &_result))
       unsafe self.init(adopting: _result!)
     }
   }
@@ -604,37 +604,37 @@ extension CV.detail {
     /// C++: `cv::detail::BestOf2NearestMatcher::BestOf2NearestMatcher`
     ///
     /// - Parameters:
-    ///   - try_use_gpu: Should try to use GPU or not
-    ///   - match_conf: Match distances ration threshold
-    ///   - num_matches_thresh1: Minimum number of matches required for the 2D projective transform estimation used in the inliers classification step
-    ///   - num_matches_thresh2: Minimum number of matches required for the 2D projective transform re-estimation on inliers
-    ///   - matches_confidence_thresh: Matching confidence threshold to take the match into account. The threshold was determined experimentally and set to 3 by default.
+    ///   - tryUseGpu: Should try to use GPU or not
+    ///   - matchConf: Match distances ration threshold
+    ///   - numMatchesThresh1: Minimum number of matches required for the 2D projective transform estimation used in the inliers classification step
+    ///   - numMatchesThresh2: Minimum number of matches required for the 2D projective transform re-estimation on inliers
+    ///   - matchesConfidenceThresh: Matching confidence threshold to take the match into account. The threshold was determined experimentally and set to 3 by default.
     public convenience init(
-      try_use_gpu: Bool = false,
-      match_conf: Float = 0.3,
-      num_matches_thresh1: Int = 6,
-      num_matches_thresh2: Int = 6,
-      matches_confidence_thresh: Double = 3.0
+      tryUseGpu: Bool = false,
+      matchConf: Float = 0.3,
+      numMatchesThresh1: Int = 6,
+      numMatchesThresh2: Int = 6,
+      matchesConfidenceThresh: Double = 3.0
     ) throws(OpenCVError) {
-      let _arg_num_matches_thresh1 = try num_matches_thresh1.c
-      let _arg_num_matches_thresh2 = try num_matches_thresh2.c
+      let _arg_numMatchesThresh1 = try numMatchesThresh1.c
+      let _arg_numMatchesThresh2 = try numMatchesThresh2.c
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_BestOf2NearestMatcher_new(try_use_gpu, match_conf, _arg_num_matches_thresh1, _arg_num_matches_thresh2, matches_confidence_thresh, &_result))
+      try unsafe check(lcv_stitching_detail_BestOf2NearestMatcher_new(tryUseGpu, matchConf, _arg_numMatchesThresh1, _arg_numMatchesThresh2, matchesConfidenceThresh, &_result))
       unsafe self.init(adopting: _result!)
     }
 
     /// C++: `cv::detail::BestOf2NearestMatcher::create`
     public static func create(
-      try_use_gpu: Bool = false,
-      match_conf: Float = 0.3,
-      num_matches_thresh1: Int = 6,
-      num_matches_thresh2: Int = 6,
-      matches_confidence_thresh: Double = 3.0
+      tryUseGpu: Bool = false,
+      matchConf: Float = 0.3,
+      numMatchesThresh1: Int = 6,
+      numMatchesThresh2: Int = 6,
+      matchesConfidenceThresh: Double = 3.0
     ) throws(OpenCVError) -> CV.detail.BestOf2NearestMatcher {
-      let _arg_num_matches_thresh1 = try num_matches_thresh1.c
-      let _arg_num_matches_thresh2 = try num_matches_thresh2.c
+      let _arg_numMatchesThresh1 = try numMatchesThresh1.c
+      let _arg_numMatchesThresh2 = try numMatchesThresh2.c
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_BestOf2NearestMatcher_create(try_use_gpu, match_conf, _arg_num_matches_thresh1, _arg_num_matches_thresh2, matches_confidence_thresh, &_result))
+      try unsafe check(lcv_stitching_detail_BestOf2NearestMatcher_create(tryUseGpu, matchConf, _arg_numMatchesThresh1, _arg_numMatchesThresh2, matchesConfidenceThresh, &_result))
       return unsafe CV.detail.BestOf2NearestMatcher.lift(_result)
     }
   }
@@ -647,17 +647,17 @@ extension CV.detail {
 
     /// C++: `cv::detail::BestOf2NearestRangeMatcher::BestOf2NearestRangeMatcher`
     public convenience init(
-      range_width: Int = 5,
-      try_use_gpu: Bool = false,
-      match_conf: Float = 0.3,
-      num_matches_thresh1: Int = 6,
-      num_matches_thresh2: Int = 6
+      rangeWidth: Int = 5,
+      tryUseGpu: Bool = false,
+      matchConf: Float = 0.3,
+      numMatchesThresh1: Int = 6,
+      numMatchesThresh2: Int = 6
     ) throws(OpenCVError) {
-      let _arg_range_width = try range_width.c
-      let _arg_num_matches_thresh1 = try num_matches_thresh1.c
-      let _arg_num_matches_thresh2 = try num_matches_thresh2.c
+      let _arg_rangeWidth = try rangeWidth.c
+      let _arg_numMatchesThresh1 = try numMatchesThresh1.c
+      let _arg_numMatchesThresh2 = try numMatchesThresh2.c
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_BestOf2NearestRangeMatcher_new(_arg_range_width, try_use_gpu, match_conf, _arg_num_matches_thresh1, _arg_num_matches_thresh2, &_result))
+      try unsafe check(lcv_stitching_detail_BestOf2NearestRangeMatcher_new(_arg_rangeWidth, tryUseGpu, matchConf, _arg_numMatchesThresh1, _arg_numMatchesThresh2, &_result))
       unsafe self.init(adopting: _result!)
     }
   }
@@ -685,19 +685,19 @@ extension CV.detail {
     /// C++: `cv::detail::AffineBestOf2NearestMatcher::AffineBestOf2NearestMatcher`
     ///
     /// - Parameters:
-    ///   - full_affine: whether to use full affine transformation with 6 degress of freedom or reduced transformation with 4 degrees of freedom using only rotation, translation and uniform scaling
-    ///   - try_use_gpu: Should try to use GPU or not
-    ///   - match_conf: Match distances ration threshold
-    ///   - num_matches_thresh1: Minimum number of matches required for the 2D affine transform estimation used in the inliers classification step
+    ///   - fullAffine: whether to use full affine transformation with 6 degress of freedom or reduced transformation with 4 degrees of freedom using only rotation, translation and uniform scaling
+    ///   - tryUseGpu: Should try to use GPU or not
+    ///   - matchConf: Match distances ration threshold
+    ///   - numMatchesThresh1: Minimum number of matches required for the 2D affine transform estimation used in the inliers classification step
     public convenience init(
-      full_affine: Bool = false,
-      try_use_gpu: Bool = false,
-      match_conf: Float = 0.3,
-      num_matches_thresh1: Int = 6
+      fullAffine: Bool = false,
+      tryUseGpu: Bool = false,
+      matchConf: Float = 0.3,
+      numMatchesThresh1: Int = 6
     ) throws(OpenCVError) {
-      let _arg_num_matches_thresh1 = try num_matches_thresh1.c
+      let _arg_numMatchesThresh1 = try numMatchesThresh1.c
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_AffineBestOf2NearestMatcher_new(full_affine, try_use_gpu, match_conf, _arg_num_matches_thresh1, &_result))
+      try unsafe check(lcv_stitching_detail_AffineBestOf2NearestMatcher_new(fullAffine, tryUseGpu, matchConf, _arg_numMatchesThresh1, &_result))
       unsafe self.init(adopting: _result!)
     }
   }
@@ -723,22 +723,22 @@ extension CV.detail {
     ///
     /// - Parameters:
     ///   - lgMatcher: LightGlueMatcher instance for DNN-based matching
-    ///   - num_matches_thresh1: Minimum number of matches required for the 2D projective transform estimation used in the inliers classification step
-    ///   - num_matches_thresh2: Minimum number of matches required for the 2D projective transform re-estimation on inliers
-    ///   - matches_confidence_thresh: Matching confidence threshold to take the match into account.
+    ///   - numMatchesThresh1: Minimum number of matches required for the 2D projective transform estimation used in the inliers classification step
+    ///   - numMatchesThresh2: Minimum number of matches required for the 2D projective transform re-estimation on inliers
+    ///   - matchesConfidenceThresh: Matching confidence threshold to take the match into account.
     public convenience init(
       lgMatcher: LightGlueMatcher,
-      num_matches_thresh1: Int = 6,
-      num_matches_thresh2: Int = 6,
-      matches_confidence_thresh: Double = 3.0
+      numMatchesThresh1: Int = 6,
+      numMatchesThresh2: Int = 6,
+      matchesConfidenceThresh: Double = 3.0
     ) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _arg_lgMatcher = unsafe lgMatcher.lower(&_arena)
-      let _arg_num_matches_thresh1 = try num_matches_thresh1.c
-      let _arg_num_matches_thresh2 = try num_matches_thresh2.c
+      let _arg_numMatchesThresh1 = try numMatchesThresh1.c
+      let _arg_numMatchesThresh2 = try numMatchesThresh2.c
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_LightGlueFeaturesMatcher_new(_arg_lgMatcher, _arg_num_matches_thresh1, _arg_num_matches_thresh2, matches_confidence_thresh, &_result))
+      try unsafe check(lcv_stitching_detail_LightGlueFeaturesMatcher_new(_arg_lgMatcher, _arg_numMatchesThresh1, _arg_numMatchesThresh2, matchesConfidenceThresh, &_result))
       unsafe self.init(adopting: _result!)
     }
 
@@ -784,9 +784,9 @@ extension CV.detail {
   @safe public final class HomographyBasedEstimator: CV.detail.Estimator {
 
     /// C++: `cv::detail::HomographyBasedEstimator::HomographyBasedEstimator`
-    public convenience init(is_focals_estimated: Bool = false) throws(OpenCVError) {
+    public convenience init(isFocalsEstimated: Bool = false) throws(OpenCVError) {
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_HomographyBasedEstimator_new(is_focals_estimated, &_result))
+      try unsafe check(lcv_stitching_detail_HomographyBasedEstimator_new(isFocalsEstimated, &_result))
       unsafe self.init(adopting: _result!)
     }
   }
@@ -857,11 +857,11 @@ extension CV.detail {
     }
 
     /// C++: `cv::detail::BundleAdjusterBase::setConfThresh`
-    public func setConfThresh(_ conf_thresh: Double) throws(OpenCVError) {
+    public func setConfThresh(_ confThresh: Double) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try unsafe check(lcv_stitching_detail_BundleAdjusterBase_setConfThresh(_instance, conf_thresh))
+      try unsafe check(lcv_stitching_detail_BundleAdjusterBase_setConfThresh(_instance, confThresh))
     }
 
     /// C++: `cv::detail::BundleAdjusterBase::termCriteria`
@@ -875,12 +875,12 @@ extension CV.detail {
     }
 
     /// C++: `cv::detail::BundleAdjusterBase::setTermCriteria`
-    public func setTermCriteria(_ term_criteria: TermCriteria) throws(OpenCVError) {
+    public func setTermCriteria(_ termCriteria: TermCriteria) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      let _arg_term_criteria = try term_criteria.c
-      try unsafe check(lcv_stitching_detail_BundleAdjusterBase_setTermCriteria(_instance, _arg_term_criteria))
+      let _arg_termCriteria = try termCriteria.c
+      try unsafe check(lcv_stitching_detail_BundleAdjusterBase_setTermCriteria(_instance, _arg_termCriteria))
     }
   }
 }

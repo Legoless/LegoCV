@@ -34,15 +34,15 @@ template <> struct Bridge<cv::VideoDeviceInfo> {
   using C = lcv_videoio_VideoDeviceInfo;
   static cv::VideoDeviceInfo in(const C &value) {
     cv::VideoDeviceInfo result{};
-    result.cam_idx = value.cam_idx;
-    result.cam_name = lcv::in<std::string>(value.cam_name);
+    result.cam_idx = value.camIdx;
+    result.cam_name = lcv::in<std::string>(value.camName);
     result.backend = lcv::in<cv::VideoCaptureAPIs>(value.backend);
     return result;
   }
   static C out(Results &results, const cv::VideoDeviceInfo &value) {
     C result{};
-    result.cam_idx = value.cam_idx;
-    result.cam_name = lcv::out<std::string>(results, value.cam_name);
+    result.camIdx = value.cam_idx;
+    result.camName = lcv::out<std::string>(results, value.cam_name);
     result.backend = lcv::out<cv::VideoCaptureAPIs>(results, value.backend);
     return result;
   }

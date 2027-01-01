@@ -744,15 +744,15 @@ extension CV.utils {
 extension CV.utils {
   /// C++: `cv::utils::testReservedKeywordConversion`
   static func testReservedKeywordConversion(
-    _ positional_argument: Int,
+    _ positionalArgument: Int,
     lambda: Int = 2,
     from: Int = 3
   ) throws(OpenCVError) -> String {
-    let _arg_positional_argument = try positional_argument.c
+    let _arg_positionalArgument = try positionalArgument.c
     let _arg_lambda = try lambda.c
     let _arg_from = try from.c
     var _result = unsafe lcv_array()
-    try unsafe check(lcv_core_utils_testReservedKeywordConversion(_arg_positional_argument, _arg_lambda, _arg_from, &_result))
+    try unsafe check(lcv_core_utils_testReservedKeywordConversion(_arg_positionalArgument, _arg_lambda, _arg_from, &_result))
     return try unsafe String.lift(_result)
   }
 }

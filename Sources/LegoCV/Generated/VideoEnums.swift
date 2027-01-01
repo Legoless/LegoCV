@@ -13,7 +13,7 @@ internal import CLegoCV
 
 extension CV.detail.TrackerSamplerCSC {
   /// C++: `cv::detail::TrackerSamplerCSC::MODE`
-  public enum MODE: OpenCVEnum, Bridged {
+  public enum Mode: OpenCVEnum, Bridged {
     /// mode for init positive samples
     /// `MODE_INIT_POS`
     case initPos

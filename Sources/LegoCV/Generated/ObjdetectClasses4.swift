@@ -83,25 +83,25 @@ internal import CLegoCV
   /// - Parameters:
   ///   - img: grayscale or color (BGR) image containing QR code.
   ///   - points: Quadrangle vertices found by detect() method (or some other algorithm).
-  /// - Returns: `straight_qrcode`: The optional output image containing rectified and binarized QR code.
-  public func decodeCurved(_ img: Mat, points: Mat) throws(OpenCVError) -> (result: String, straight_qrcode: Mat) {
-    var _out_straight_qrcode = Mat()
-    let _other = try self.decodeCurved(img, points: points, into: &_out_straight_qrcode)
-    return (result: _other, straight_qrcode: _out_straight_qrcode)
+  /// - Returns: `straightQrcode`: The optional output image containing rectified and binarized QR code.
+  public func decodeCurved(_ img: Mat, points: Mat) throws(OpenCVError) -> (result: String, straightQrcode: Mat) {
+    var _out_straightQrcode = Mat()
+    let _other = try self.decodeCurved(img, points: points, into: &_out_straightQrcode)
+    return (result: _other, straightQrcode: _out_straightQrcode)
   }
 
   /// Decodes QR code on a curved surface in image once it's found by the detect() method.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::QRCodeDetector::decodeCurved`
-  public func decodeCurved(_ img: Mat, points: Mat, into straight_qrcode: inout Mat) throws(OpenCVError) -> String {
+  public func decodeCurved(_ img: Mat, points: Mat, into straightQrcode: inout Mat) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = unsafe lcv_array()
     return try img.withArgumentHandle("QRCodeDetector.decodeCurved", keeping: .no) { _arg_img throws(OpenCVError) in
       return try points.withArgumentHandle("QRCodeDetector.decodeCurved", keeping: .no) { _arg_points throws(OpenCVError) in
-        return try straight_qrcode.withOutputHandle { _arg_straight_qrcode throws(OpenCVError) in
-          try unsafe check(lcv_objdetect_QRCodeDetector_decodeCurved(_instance, _arg_img, _arg_points, _arg_straight_qrcode, &_result))
+        return try straightQrcode.withOutputHandle { _arg_straightQrcode throws(OpenCVError) in
+          try unsafe check(lcv_objdetect_QRCodeDetector_decodeCurved(_instance, _arg_img, _arg_points, _arg_straightQrcode, &_result))
           return try unsafe String.lift(_result)
         }
       }
@@ -114,14 +114,14 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - img: grayscale or color (BGR) image containing QR code.
-  /// - Returns: `points`: optional output array of vertices of the found QR code quadrangle. Will be empty if not found. `straight_qrcode`: The optional output image containing rectified and binarized QR code.
+  /// - Returns: `points`: optional output array of vertices of the found QR code quadrangle. Will be empty if not found. `straightQrcode`: The optional output image containing rectified and binarized QR code.
   public func detectAndDecodeCurved(
     _ img: Mat
-  ) throws(OpenCVError) -> (result: String, points: Mat, straight_qrcode: Mat) {
+  ) throws(OpenCVError) -> (result: String, points: Mat, straightQrcode: Mat) {
     var _out_points = Mat()
-    var _out_straight_qrcode = Mat()
-    let _other = try self.detectAndDecodeCurved(img, into: &_out_points, straight_qrcode: &_out_straight_qrcode)
-    return (result: _other, points: _out_points, straight_qrcode: _out_straight_qrcode)
+    var _out_straightQrcode = Mat()
+    let _other = try self.detectAndDecodeCurved(img, into: &_out_points, straightQrcode: &_out_straightQrcode)
+    return (result: _other, points: _out_points, straightQrcode: _out_straightQrcode)
   }
 
   /// Both detects and decodes QR code on a curved surface
@@ -130,7 +130,7 @@ internal import CLegoCV
   public func detectAndDecodeCurved(
     _ img: Mat,
     into points: inout Mat,
-    straight_qrcode: inout Mat
+    straightQrcode: inout Mat
   ) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
@@ -138,8 +138,8 @@ internal import CLegoCV
     var _result = unsafe lcv_array()
     return try img.withArgumentHandle("QRCodeDetector.detectAndDecodeCurved", keeping: .no) { _arg_img throws(OpenCVError) in
       return try points.withOutputHandle { _arg_points throws(OpenCVError) in
-        return try straight_qrcode.withOutputHandle { _arg_straight_qrcode throws(OpenCVError) in
-          try unsafe check(lcv_objdetect_QRCodeDetector_detectAndDecodeCurved(_instance, _arg_img, _arg_points, _arg_straight_qrcode, &_result))
+        return try straightQrcode.withOutputHandle { _arg_straightQrcode throws(OpenCVError) in
+          try unsafe check(lcv_objdetect_QRCodeDetector_detectAndDecodeCurved(_instance, _arg_img, _arg_points, _arg_straightQrcode, &_result))
           return try unsafe String.lift(_result)
         }
       }

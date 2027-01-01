@@ -1,6 +1,5 @@
 #include "Internal.hpp"
 
-#include <opencv2/features.hpp>
 #include <opencv2/imgproc.hpp>
 
 namespace {
@@ -43,13 +42,4 @@ lcv_status lcv_gaussian_blur(const lcv_mat *src, lcv_mat *dst, int32_t kernel_wi
 lcv_status lcv_canny(const lcv_mat *src, lcv_mat *dst, double low, double high, int32_t aperture,
                      bool l2_gradient) noexcept {
   return lcv::guard([&] { cv::Canny(src->m, dst->m, low, high, aperture, l2_gradient); });
-}
-
-lcv_status lcv_orb(const lcv_mat *image, int32_t max_features, lcv_keypoint **keypoints, size_t *count,
-                   lcv_mat *descriptors) noexcept {
-  return lcv::guard([&] {
-    std::vector<cv::KeyPoint> found;
-    cv::ORB::create(max_features)->detectAndCompute(image->m, cv::noArray(), found, descriptors->m);
-    lcv::copyOut(found, keypoints, count, lcv::toC);
-  });
 }

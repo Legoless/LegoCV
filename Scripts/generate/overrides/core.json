@@ -122,6 +122,7 @@
   },
   "prefixes": {"cv.DataLayout": ["DATA_LAYOUT_", "DNN_LAYOUT_"]},
   "exclude": {
+    "cv.utils.logging.LogLevel.ENUM_LOG_LEVEL_FORCE_INT": "only makes the C++ enum as wide as an int",
     "cv.cuda.*": "CUDA is not enabled in the OpenCV builds",
     "cv.ogl.*": "OpenGL interop needs a build with OpenGL, which we don't ship",
     "cv.instr.*": "OpenCV's own instrumentation, off in release builds",

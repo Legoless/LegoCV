@@ -30,17 +30,17 @@ extension CV.detail {
   ///
   /// - Parameters:
   ///   - H: Homography.
-  /// - Returns: `f0`: Estimated focal length along X axis. `f1`: Estimated focal length along Y axis. `f0_ok`: True, if f0 was estimated successfully, false otherwise. `f1_ok`: True, if f1 was estimated successfully, false otherwise.
+  /// - Returns: `f0`: Estimated focal length along X axis. `f1`: Estimated focal length along Y axis. `f0Ok`: True, if f0 was estimated successfully, false otherwise. `f1Ok`: True, if f1 was estimated successfully, false otherwise.
   public static func focalsFromHomography(
     _ H: Mat
-  ) throws(OpenCVError) -> (f0: Double, f1: Double, f0_ok: Bool, f1_ok: Bool) {
+  ) throws(OpenCVError) -> (f0: Double, f1: Double, f0Ok: Bool, f1Ok: Bool) {
     var _arg_f0 = Double()
     var _arg_f1 = Double()
-    var _arg_f0_ok = Bool()
-    var _arg_f1_ok = Bool()
+    var _arg_f0Ok = Bool()
+    var _arg_f1Ok = Bool()
     return try H.withHandle { _arg_H throws(OpenCVError) in
-      try unsafe check(lcv_stitching_detail_focalsFromHomography(_arg_H, &_arg_f0, &_arg_f1, &_arg_f0_ok, &_arg_f1_ok))
-      return (f0: _arg_f0, f1: _arg_f1, f0_ok: _arg_f0_ok, f1_ok: _arg_f1_ok)
+      try unsafe check(lcv_stitching_detail_focalsFromHomography(_arg_H, &_arg_f0, &_arg_f1, &_arg_f0Ok, &_arg_f1Ok))
+      return (f0: _arg_f0, f1: _arg_f1, f0Ok: _arg_f0Ok, f1Ok: _arg_f1Ok)
     }
   }
 }
@@ -49,21 +49,21 @@ extension CV.detail {
   /// Estimates focal lengths for each given camera.
   ///
   /// C++: `cv::detail::calibrateRotatingCamera`
-  public static func calibrateRotatingCamera(_ Hs: [Mat]) throws(OpenCVError) -> (result: Bool, K: Mat) {
+  public static func calibrateRotatingCamera(_ hs: [Mat]) throws(OpenCVError) -> (result: Bool, K: Mat) {
     var _out_K = Mat()
-    let _other = try Self.calibrateRotatingCamera(Hs, into: &_out_K)
+    let _other = try Self.calibrateRotatingCamera(hs, into: &_out_K)
     return (result: _other, K: _out_K)
   }
 
   /// Estimates focal lengths for each given camera.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::detail::calibrateRotatingCamera`
-  public static func calibrateRotatingCamera(_ Hs: [Mat], into K: inout Mat) throws(OpenCVError) -> Bool {
+  public static func calibrateRotatingCamera(_ hs: [Mat], into K: inout Mat) throws(OpenCVError) -> Bool {
     var _result = Bool()
-    return try Hs.withHandles { _arg_Hs_items, _arg_Hs_count throws(OpenCVError) in
-      let _arg_Hs = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_Hs_items), count: _arg_Hs_count)
+    return try hs.withHandles { _arg_hs_items, _arg_hs_count throws(OpenCVError) in
+      let _arg_hs = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_hs_items), count: _arg_hs_count)
       return try K.withOutputHandle { _arg_K throws(OpenCVError) in
-        try unsafe check(lcv_stitching_detail_calibrateRotatingCamera(_arg_Hs, _arg_K, &_result))
+        try unsafe check(lcv_stitching_detail_calibrateRotatingCamera(_arg_hs, _arg_K, &_result))
         return _result
       }
     }
@@ -114,15 +114,15 @@ extension CV.detail {
   /// C++: `cv::detail::matchesGraphAsString`
   public static func matchesGraphAsString(
     _ paths: [String],
-    pairwise_matches: [CV.detail.MatchesInfo],
-    conf_threshold: Float
+    pairwiseMatches: [CV.detail.MatchesInfo],
+    confThreshold: Float
   ) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_paths = try unsafe _arena.lower(paths)
-    let _arg_pairwise_matches = try unsafe _arena.lower(pairwise_matches)
+    let _arg_pairwiseMatches = try unsafe _arena.lower(pairwiseMatches)
     var _result = unsafe lcv_array()
-    try unsafe check(lcv_stitching_detail_matchesGraphAsString(_arg_paths, _arg_pairwise_matches, conf_threshold, &_result))
+    try unsafe check(lcv_stitching_detail_matchesGraphAsString(_arg_paths, _arg_pairwiseMatches, confThreshold, &_result))
     return try unsafe String.lift(_result)
   }
 }

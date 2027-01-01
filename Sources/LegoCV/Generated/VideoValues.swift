@@ -115,8 +115,8 @@ extension TrackerDaSiamRPN {
   /// C++: `cv::TrackerDaSiamRPN::Params`
   public struct Params: Sendable, Hashable {
     public var model: String
-    public var kernel_cls1: String
-    public var kernel_r1: String
+    public var kernelCls1: String
+    public var kernelR1: String
     public var backend: Int
     public var target: Int
 
@@ -133,8 +133,8 @@ extension TrackerDaSiamRPN.Params: @unsafe Bridged {
   func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_video_TrackerDaSiamRPN_Params {
     var value = unsafe lcv_video_TrackerDaSiamRPN_Params()
     unsafe value.model = try unsafe arena.lower(model)
-    unsafe value.kernel_cls1 = try unsafe arena.lower(kernel_cls1)
-    unsafe value.kernel_r1 = try unsafe arena.lower(kernel_r1)
+    unsafe value.kernelCls1 = try unsafe arena.lower(kernelCls1)
+    unsafe value.kernelR1 = try unsafe arena.lower(kernelR1)
     unsafe value.backend = try backend.c
     unsafe value.target = try target.c
     return unsafe value
@@ -144,8 +144,8 @@ extension TrackerDaSiamRPN.Params: @unsafe Bridged {
 
   private init(lifting value: lcv_video_TrackerDaSiamRPN_Params) throws(OpenCVError) {
     self.model = try unsafe String.lift(value.model)
-    self.kernel_cls1 = try unsafe String.lift(value.kernel_cls1)
-    self.kernel_r1 = try unsafe String.lift(value.kernel_r1)
+    self.kernelCls1 = try unsafe String.lift(value.kernelCls1)
+    self.kernelR1 = try unsafe String.lift(value.kernelR1)
     self.backend = unsafe Int(value.backend)
     self.target = unsafe Int(value.target)
   }
@@ -196,7 +196,7 @@ extension TrackerVit {
     public var target: Int
     public var meanvalue: Scalar
     public var stdvalue: Scalar
-    public var tracking_score_threshold: Float
+    public var trackingScoreThreshold: Float
 
     /// C++: `cv::TrackerVit::Params::Params`
     public init() throws(OpenCVError) {
@@ -215,7 +215,7 @@ extension TrackerVit.Params: @unsafe Bridged {
     unsafe value.target = try target.c
     unsafe value.meanvalue = try meanvalue.c
     unsafe value.stdvalue = try stdvalue.c
-    unsafe value.tracking_score_threshold = tracking_score_threshold
+    unsafe value.trackingScoreThreshold = trackingScoreThreshold
     return unsafe value
   }
 
@@ -227,6 +227,6 @@ extension TrackerVit.Params: @unsafe Bridged {
     self.target = unsafe Int(value.target)
     self.meanvalue = unsafe Scalar.lift(value.meanvalue)
     self.stdvalue = unsafe Scalar.lift(value.stdvalue)
-    self.tracking_score_threshold = unsafe value.tracking_score_threshold
+    self.trackingScoreThreshold = unsafe value.trackingScoreThreshold
   }
 }

@@ -68,25 +68,25 @@ internal import CLegoCV
   /// - Parameters:
   ///   - img: grayscale or color (BGR) image containing graphical code.
   ///   - points: Quadrangle vertices found by detect() method (or some other algorithm).
-  /// - Returns: `straight_code`: The optional output image containing binarized code, will be empty if not found.
-  public func decode(_ img: Mat, points: Mat) throws(OpenCVError) -> (result: String, straight_code: Mat) {
-    var _out_straight_code = Mat()
-    let _other = try self.decode(img, points: points, into: &_out_straight_code)
-    return (result: _other, straight_code: _out_straight_code)
+  /// - Returns: `straightCode`: The optional output image containing binarized code, will be empty if not found.
+  public func decode(_ img: Mat, points: Mat) throws(OpenCVError) -> (result: String, straightCode: Mat) {
+    var _out_straightCode = Mat()
+    let _other = try self.decode(img, points: points, into: &_out_straightCode)
+    return (result: _other, straightCode: _out_straightCode)
   }
 
   /// Decodes graphical code in image once it's found by the detect() method.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::GraphicalCodeDetector::decode`
-  public func decode(_ img: Mat, points: Mat, into straight_code: inout Mat) throws(OpenCVError) -> String {
+  public func decode(_ img: Mat, points: Mat, into straightCode: inout Mat) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = unsafe lcv_array()
     return try img.withArgumentHandle("GraphicalCodeDetector.decode", keeping: .no) { _arg_img throws(OpenCVError) in
       return try points.withArgumentHandle("GraphicalCodeDetector.decode", keeping: .no) { _arg_points throws(OpenCVError) in
-        return try straight_code.withOutputHandle { _arg_straight_code throws(OpenCVError) in
-          try unsafe check(lcv_objdetect_GraphicalCodeDetector_decode(_instance, _arg_img, _arg_points, _arg_straight_code, &_result))
+        return try straightCode.withOutputHandle { _arg_straightCode throws(OpenCVError) in
+          try unsafe check(lcv_objdetect_GraphicalCodeDetector_decode(_instance, _arg_img, _arg_points, _arg_straightCode, &_result))
           return try unsafe String.lift(_result)
         }
       }
@@ -99,12 +99,12 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - img: grayscale or color (BGR) image containing graphical code.
-  /// - Returns: `points`: optional output array of vertices of the found graphical code quadrangle, will be empty if not found. `straight_code`: The optional output image containing binarized code.
-  public func detectAndDecode(_ img: Mat) throws(OpenCVError) -> (result: String, points: Mat, straight_code: Mat) {
+  /// - Returns: `points`: optional output array of vertices of the found graphical code quadrangle, will be empty if not found. `straightCode`: The optional output image containing binarized code.
+  public func detectAndDecode(_ img: Mat) throws(OpenCVError) -> (result: String, points: Mat, straightCode: Mat) {
     var _out_points = Mat()
-    var _out_straight_code = Mat()
-    let _other = try self.detectAndDecode(img, into: &_out_points, straight_code: &_out_straight_code)
-    return (result: _other, points: _out_points, straight_code: _out_straight_code)
+    var _out_straightCode = Mat()
+    let _other = try self.detectAndDecode(img, into: &_out_points, straightCode: &_out_straightCode)
+    return (result: _other, points: _out_points, straightCode: _out_straightCode)
   }
 
   /// Both detects and decodes graphical code
@@ -113,7 +113,7 @@ internal import CLegoCV
   public func detectAndDecode(
     _ img: Mat,
     into points: inout Mat,
-    straight_code: inout Mat
+    straightCode: inout Mat
   ) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
@@ -121,8 +121,8 @@ internal import CLegoCV
     var _result = unsafe lcv_array()
     return try img.withArgumentHandle("GraphicalCodeDetector.detectAndDecode", keeping: .no) { _arg_img throws(OpenCVError) in
       return try points.withOutputHandle { _arg_points throws(OpenCVError) in
-        return try straight_code.withOutputHandle { _arg_straight_code throws(OpenCVError) in
-          try unsafe check(lcv_objdetect_GraphicalCodeDetector_detectAndDecode(_instance, _arg_img, _arg_points, _arg_straight_code, &_result))
+        return try straightCode.withOutputHandle { _arg_straightCode throws(OpenCVError) in
+          try unsafe check(lcv_objdetect_GraphicalCodeDetector_detectAndDecode(_instance, _arg_img, _arg_points, _arg_straightCode, &_result))
           return try unsafe String.lift(_result)
         }
       }
@@ -165,21 +165,21 @@ internal import CLegoCV
   /// - Parameters:
   ///   - img: grayscale or color (BGR) image containing graphical codes.
   ///   - points: vector of Quadrangle vertices found by detect() method (or some other algorithm).
-  /// - Returns: `decoded_info`: UTF8-encoded output vector of string or empty vector of string if the codes cannot be decoded. `straight_code`: The optional output vector of images containing binarized codes.
+  /// - Returns: `decodedInfo`: UTF8-encoded output vector of string or empty vector of string if the codes cannot be decoded. `straightCode`: The optional output vector of images containing binarized codes.
   public func decodeMulti(
     _ img: Mat,
     points: Mat
-  ) throws(OpenCVError) -> (result: Bool, decoded_info: [String], straight_code: [Mat]) {
+  ) throws(OpenCVError) -> (result: Bool, decodedInfo: [String], straightCode: [Mat]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    var _arg_decoded_info = unsafe lcv_array()
-    var _arg_straight_code = unsafe lcv_array()
+    var _arg_decodedInfo = unsafe lcv_array()
+    var _arg_straightCode = unsafe lcv_array()
     var _result = Bool()
     return try img.withArgumentHandle("GraphicalCodeDetector.decodeMulti", keeping: .no) { _arg_img throws(OpenCVError) in
       return try points.withArgumentHandle("GraphicalCodeDetector.decodeMulti", keeping: .no) { _arg_points throws(OpenCVError) in
-        try unsafe check(lcv_objdetect_GraphicalCodeDetector_decodeMulti(_instance, _arg_img, _arg_points, &_arg_decoded_info, &_arg_straight_code, &_result))
-        return (result: _result, decoded_info: try unsafe [String].lift(_arg_decoded_info), straight_code: try unsafe Mat.liftArray(_arg_straight_code))
+        try unsafe check(lcv_objdetect_GraphicalCodeDetector_decodeMulti(_instance, _arg_img, _arg_points, &_arg_decodedInfo, &_arg_straightCode, &_result))
+        return (result: _result, decodedInfo: try unsafe [String].lift(_arg_decodedInfo), straightCode: try unsafe Mat.liftArray(_arg_straightCode))
       }
     }
   }
@@ -194,13 +194,13 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - img: grayscale or color (BGR) image containing graphical codes.
-  /// - Returns: `decoded_info`: UTF8-encoded output vector of string or empty vector of string if the codes cannot be decoded. `points`: optional output vector of vertices of the found graphical code quadrangles. Will be empty if not found. `straight_code`: The optional vector of images containing binarized codes.
+  /// - Returns: `decodedInfo`: UTF8-encoded output vector of string or empty vector of string if the codes cannot be decoded. `points`: optional output vector of vertices of the found graphical code quadrangles. Will be empty if not found. `straightCode`: The optional vector of images containing binarized codes.
   public func detectAndDecodeMulti(
     _ img: Mat
-  ) throws(OpenCVError) -> (result: Bool, decoded_info: [String], points: Mat, straight_code: [Mat]) {
+  ) throws(OpenCVError) -> (result: Bool, decodedInfo: [String], points: Mat, straightCode: [Mat]) {
     var _out_points = Mat()
     let _other = try self.detectAndDecodeMulti(img, into: &_out_points)
-    return (result: _other.result, decoded_info: _other.decoded_info, points: _out_points, straight_code: _other.straight_code)
+    return (result: _other.result, decodedInfo: _other.decodedInfo, points: _out_points, straightCode: _other.straightCode)
   }
 
   /// Both detects and decodes graphical codes
@@ -209,17 +209,17 @@ internal import CLegoCV
   public func detectAndDecodeMulti(
     _ img: Mat,
     into points: inout Mat
-  ) throws(OpenCVError) -> (result: Bool, decoded_info: [String], straight_code: [Mat]) {
+  ) throws(OpenCVError) -> (result: Bool, decodedInfo: [String], straightCode: [Mat]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    var _arg_decoded_info = unsafe lcv_array()
-    var _arg_straight_code = unsafe lcv_array()
+    var _arg_decodedInfo = unsafe lcv_array()
+    var _arg_straightCode = unsafe lcv_array()
     var _result = Bool()
     return try img.withArgumentHandle("GraphicalCodeDetector.detectAndDecodeMulti", keeping: .no) { _arg_img throws(OpenCVError) in
       return try points.withOutputHandle { _arg_points throws(OpenCVError) in
-        try unsafe check(lcv_objdetect_GraphicalCodeDetector_detectAndDecodeMulti(_instance, _arg_img, &_arg_decoded_info, _arg_points, &_arg_straight_code, &_result))
-        return (result: _result, decoded_info: try unsafe [String].lift(_arg_decoded_info), straight_code: try unsafe Mat.liftArray(_arg_straight_code))
+        try unsafe check(lcv_objdetect_GraphicalCodeDetector_detectAndDecodeMulti(_instance, _arg_img, &_arg_decodedInfo, _arg_points, &_arg_straightCode, &_result))
+        return (result: _result, decodedInfo: try unsafe [String].lift(_arg_decodedInfo), straightCode: try unsafe Mat.liftArray(_arg_straightCode))
       }
     }
   }
@@ -227,11 +227,11 @@ internal import CLegoCV
   /// C++: `cv::GraphicalCodeDetector::detectAndDecode`
   public func detectAndDecodeBytes(
     _ img: Mat
-  ) throws(OpenCVError) -> (result: [UInt8], points: Mat, straight_code: Mat) {
+  ) throws(OpenCVError) -> (result: [UInt8], points: Mat, straightCode: Mat) {
     var _out_points = Mat()
-    var _out_straight_code = Mat()
-    let _other = try self.detectAndDecodeBytes(img, into: &_out_points, straight_code: &_out_straight_code)
-    return (result: _other, points: _out_points, straight_code: _out_straight_code)
+    var _out_straightCode = Mat()
+    let _other = try self.detectAndDecodeBytes(img, into: &_out_points, straightCode: &_out_straightCode)
+    return (result: _other, points: _out_points, straightCode: _out_straightCode)
   }
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
@@ -239,7 +239,7 @@ internal import CLegoCV
   public func detectAndDecodeBytes(
     _ img: Mat,
     into points: inout Mat,
-    straight_code: inout Mat
+    straightCode: inout Mat
   ) throws(OpenCVError) -> [UInt8] {
     var _arena = Arena()
     defer { _arena.end() }
@@ -247,8 +247,8 @@ internal import CLegoCV
     var _result = unsafe lcv_array()
     return try img.withArgumentHandle("GraphicalCodeDetector.detectAndDecode", keeping: .no) { _arg_img throws(OpenCVError) in
       return try points.withOutputHandle { _arg_points throws(OpenCVError) in
-        return try straight_code.withOutputHandle { _arg_straight_code throws(OpenCVError) in
-          try unsafe check(lcv_objdetect_GraphicalCodeDetector_detectAndDecode_2(_instance, _arg_img, _arg_points, _arg_straight_code, &_result))
+        return try straightCode.withOutputHandle { _arg_straightCode throws(OpenCVError) in
+          try unsafe check(lcv_objdetect_GraphicalCodeDetector_detectAndDecode_2(_instance, _arg_img, _arg_points, _arg_straightCode, &_result))
           return try unsafe [UInt8].lift(_result)
         }
       }
@@ -256,23 +256,23 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GraphicalCodeDetector::decode`
-  public func decodeBytes(_ img: Mat, points: Mat) throws(OpenCVError) -> (result: [UInt8], straight_code: Mat) {
-    var _out_straight_code = Mat()
-    let _other = try self.decodeBytes(img, points: points, into: &_out_straight_code)
-    return (result: _other, straight_code: _out_straight_code)
+  public func decodeBytes(_ img: Mat, points: Mat) throws(OpenCVError) -> (result: [UInt8], straightCode: Mat) {
+    var _out_straightCode = Mat()
+    let _other = try self.decodeBytes(img, points: points, into: &_out_straightCode)
+    return (result: _other, straightCode: _out_straightCode)
   }
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::GraphicalCodeDetector::decode`
-  public func decodeBytes(_ img: Mat, points: Mat, into straight_code: inout Mat) throws(OpenCVError) -> [UInt8] {
+  public func decodeBytes(_ img: Mat, points: Mat, into straightCode: inout Mat) throws(OpenCVError) -> [UInt8] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = unsafe lcv_array()
     return try img.withArgumentHandle("GraphicalCodeDetector.decode", keeping: .no) { _arg_img throws(OpenCVError) in
       return try points.withArgumentHandle("GraphicalCodeDetector.decode", keeping: .no) { _arg_points throws(OpenCVError) in
-        return try straight_code.withOutputHandle { _arg_straight_code throws(OpenCVError) in
-          try unsafe check(lcv_objdetect_GraphicalCodeDetector_decode_2(_instance, _arg_img, _arg_points, _arg_straight_code, &_result))
+        return try straightCode.withOutputHandle { _arg_straightCode throws(OpenCVError) in
+          try unsafe check(lcv_objdetect_GraphicalCodeDetector_decode_2(_instance, _arg_img, _arg_points, _arg_straightCode, &_result))
           return try unsafe [UInt8].lift(_result)
         }
       }
@@ -283,17 +283,17 @@ internal import CLegoCV
   public func decodeBytesMulti(
     _ img: Mat,
     points: Mat
-  ) throws(OpenCVError) -> (result: Bool, decoded_info: [[UInt8]], straight_code: [Mat]) {
+  ) throws(OpenCVError) -> (result: Bool, decodedInfo: [[UInt8]], straightCode: [Mat]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    var _arg_decoded_info = unsafe lcv_array()
-    var _arg_straight_code = unsafe lcv_array()
+    var _arg_decodedInfo = unsafe lcv_array()
+    var _arg_straightCode = unsafe lcv_array()
     var _result = Bool()
     return try img.withArgumentHandle("GraphicalCodeDetector.decodeMulti", keeping: .no) { _arg_img throws(OpenCVError) in
       return try points.withArgumentHandle("GraphicalCodeDetector.decodeMulti", keeping: .no) { _arg_points throws(OpenCVError) in
-        try unsafe check(lcv_objdetect_GraphicalCodeDetector_decodeMulti_2(_instance, _arg_img, _arg_points, &_arg_decoded_info, &_arg_straight_code, &_result))
-        return (result: _result, decoded_info: try unsafe [[UInt8]].lift(_arg_decoded_info), straight_code: try unsafe Mat.liftArray(_arg_straight_code))
+        try unsafe check(lcv_objdetect_GraphicalCodeDetector_decodeMulti_2(_instance, _arg_img, _arg_points, &_arg_decodedInfo, &_arg_straightCode, &_result))
+        return (result: _result, decodedInfo: try unsafe [[UInt8]].lift(_arg_decodedInfo), straightCode: try unsafe Mat.liftArray(_arg_straightCode))
       }
     }
   }
@@ -301,10 +301,10 @@ internal import CLegoCV
   /// C++: `cv::GraphicalCodeDetector::detectAndDecodeMulti`
   public func detectAndDecodeBytesMulti(
     _ img: Mat
-  ) throws(OpenCVError) -> (result: Bool, decoded_info: [[UInt8]], points: Mat, straight_code: [Mat]) {
+  ) throws(OpenCVError) -> (result: Bool, decodedInfo: [[UInt8]], points: Mat, straightCode: [Mat]) {
     var _out_points = Mat()
     let _other = try self.detectAndDecodeBytesMulti(img, into: &_out_points)
-    return (result: _other.result, decoded_info: _other.decoded_info, points: _out_points, straight_code: _other.straight_code)
+    return (result: _other.result, decodedInfo: _other.decodedInfo, points: _out_points, straightCode: _other.straightCode)
   }
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
@@ -312,17 +312,17 @@ internal import CLegoCV
   public func detectAndDecodeBytesMulti(
     _ img: Mat,
     into points: inout Mat
-  ) throws(OpenCVError) -> (result: Bool, decoded_info: [[UInt8]], straight_code: [Mat]) {
+  ) throws(OpenCVError) -> (result: Bool, decodedInfo: [[UInt8]], straightCode: [Mat]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    var _arg_decoded_info = unsafe lcv_array()
-    var _arg_straight_code = unsafe lcv_array()
+    var _arg_decodedInfo = unsafe lcv_array()
+    var _arg_straightCode = unsafe lcv_array()
     var _result = Bool()
     return try img.withArgumentHandle("GraphicalCodeDetector.detectAndDecodeMulti", keeping: .no) { _arg_img throws(OpenCVError) in
       return try points.withOutputHandle { _arg_points throws(OpenCVError) in
-        try unsafe check(lcv_objdetect_GraphicalCodeDetector_detectAndDecodeMulti_2(_instance, _arg_img, &_arg_decoded_info, _arg_points, &_arg_straight_code, &_result))
-        return (result: _result, decoded_info: try unsafe [[UInt8]].lift(_arg_decoded_info), straight_code: try unsafe Mat.liftArray(_arg_straight_code))
+        try unsafe check(lcv_objdetect_GraphicalCodeDetector_detectAndDecodeMulti_2(_instance, _arg_img, &_arg_decodedInfo, _arg_points, &_arg_straightCode, &_result))
+        return (result: _result, decodedInfo: try unsafe [[UInt8]].lift(_arg_decodedInfo), straightCode: try unsafe Mat.liftArray(_arg_straightCode))
       }
     }
   }
@@ -768,24 +768,24 @@ extension CV.mcc {
   /// C++: `cv::QRCodeEncoder::encode`
   ///
   /// - Parameters:
-  ///   - encoded_info: Input string to encode.
+  ///   - encodedInfo: Input string to encode.
   /// - Returns: Generated QR code.
-  public func encode(_ encoded_info: String) throws(OpenCVError) -> Mat {
+  public func encode(_ encodedInfo: String) throws(OpenCVError) -> Mat {
     var _out_qrcode = Mat()
-    try self.encode(encoded_info, into: &_out_qrcode)
+    try self.encode(encodedInfo, into: &_out_qrcode)
     return _out_qrcode
   }
 
   /// Generates QR code from input string.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::QRCodeEncoder::encode`
-  public func encode(_ encoded_info: String, into qrcode: inout Mat) throws(OpenCVError) {
+  public func encode(_ encodedInfo: String, into qrcode: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_encoded_info = try unsafe _arena.lower(encoded_info)
+    let _arg_encodedInfo = try unsafe _arena.lower(encodedInfo)
     try qrcode.withOutputHandle { _arg_qrcode throws(OpenCVError) in
-      try unsafe check(lcv_objdetect_QRCodeEncoder_encode(_instance, _arg_encoded_info, _arg_qrcode))
+      try unsafe check(lcv_objdetect_QRCodeEncoder_encode(_instance, _arg_encodedInfo, _arg_qrcode))
     }
   }
 
@@ -794,15 +794,15 @@ extension CV.mcc {
   /// C++: `cv::QRCodeEncoder::encodeStructuredAppend`
   ///
   /// - Parameters:
-  ///   - encoded_info: Input string to encode.
+  ///   - encodedInfo: Input string to encode.
   /// - Returns: Vector of generated QR codes.
-  public func encodeStructuredAppend(_ encoded_info: String) throws(OpenCVError) -> [Mat] {
+  public func encodeStructuredAppend(_ encodedInfo: String) throws(OpenCVError) -> [Mat] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_encoded_info = try unsafe _arena.lower(encoded_info)
+    let _arg_encodedInfo = try unsafe _arena.lower(encodedInfo)
     var _arg_qrcodes = unsafe lcv_array()
-    try unsafe check(lcv_objdetect_QRCodeEncoder_encodeStructuredAppend(_instance, _arg_encoded_info, &_arg_qrcodes))
+    try unsafe check(lcv_objdetect_QRCodeEncoder_encodeStructuredAppend(_instance, _arg_encodedInfo, &_arg_qrcodes))
     return try unsafe Mat.liftArray(_arg_qrcodes)
   }
 }

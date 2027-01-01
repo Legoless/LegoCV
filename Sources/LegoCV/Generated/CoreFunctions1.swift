@@ -91,17 +91,17 @@ extension CV {
   /// C++: `cv::solveLP`
   ///
   /// - Parameters:
-  ///   - Func: This row-vector corresponds to `c` in the LP problem formulation (see above). It should contain 32- or 64-bit floating point numbers. As a convenience, column-vector may be also submitted, in the latter case it is understood to correspond to `c^T`.
-  ///   - Constr: `m`-by-`n+1` matrix, whose rightmost column corresponds to `b` in formulation above and the remaining to `A`. It should contain 32- or 64-bit floating point numbers.
-  ///   - constr_eps: allowed numeric disparity for constraints
+  ///   - func: This row-vector corresponds to `c` in the LP problem formulation (see above). It should contain 32- or 64-bit floating point numbers. As a convenience, column-vector may be also submitted, in the latter case it is understood to correspond to `c^T`.
+  ///   - constr: `m`-by-`n+1` matrix, whose rightmost column corresponds to `b` in formulation above and the remaining to `A`. It should contain 32- or 64-bit floating point numbers.
+  ///   - constrEps: allowed numeric disparity for constraints
   /// - Returns: `result`: One of cv::SolveLPResult. `z`: The solution will be returned here as a column-vector - it corresponds to `c` in the formulation above. It will contain 64-bit floating point numbers.
   public static func solveLP(
-    _ Func: Mat,
-    Constr: Mat,
-    constr_eps: Double
+    _ `func`: Mat,
+    constr: Mat,
+    constrEps: Double
   ) throws(OpenCVError) -> (result: SolveLPResult, z: Mat) {
     var _out_z = Mat()
-    let _other = try Self.solveLP(Func, Constr: Constr, constr_eps: constr_eps, into: &_out_z)
+    let _other = try Self.solveLP(`func`, constr: constr, constrEps: constrEps, into: &_out_z)
     return (result: _other, z: _out_z)
   }
 
@@ -109,16 +109,16 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::solveLP`
   public static func solveLP(
-    _ Func: Mat,
-    Constr: Mat,
-    constr_eps: Double,
+    _ `func`: Mat,
+    constr: Mat,
+    constrEps: Double,
     into z: inout Mat
   ) throws(OpenCVError) -> SolveLPResult {
     var _result = Int32()
-    return try Func.withHandle { _arg_Func throws(OpenCVError) in
-      return try Constr.withHandle { _arg_Constr throws(OpenCVError) in
+    return try `func`.withHandle { _arg_func throws(OpenCVError) in
+      return try constr.withHandle { _arg_constr throws(OpenCVError) in
         return try z.withOutputHandle { _arg_z throws(OpenCVError) in
-          try unsafe check(lcv_core_solveLP(_arg_Func, _arg_Constr, _arg_z, constr_eps, &_result))
+          try unsafe check(lcv_core_solveLP(_arg_func, _arg_constr, _arg_z, constrEps, &_result))
           return SolveLPResult(rawValue: Int(_result))
         }
       }
@@ -128,20 +128,20 @@ extension CV {
 
 extension CV {
   /// C++: `cv::solveLP`
-  public static func solveLP(_ Func: Mat, Constr: Mat) throws(OpenCVError) -> (result: SolveLPResult, z: Mat) {
+  public static func solveLP(_ `func`: Mat, constr: Mat) throws(OpenCVError) -> (result: SolveLPResult, z: Mat) {
     var _out_z = Mat()
-    let _other = try Self.solveLP(Func, Constr: Constr, into: &_out_z)
+    let _other = try Self.solveLP(`func`, constr: constr, into: &_out_z)
     return (result: _other, z: _out_z)
   }
 
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::solveLP`
-  public static func solveLP(_ Func: Mat, Constr: Mat, into z: inout Mat) throws(OpenCVError) -> SolveLPResult {
+  public static func solveLP(_ `func`: Mat, constr: Mat, into z: inout Mat) throws(OpenCVError) -> SolveLPResult {
     var _result = Int32()
-    return try Func.withHandle { _arg_Func throws(OpenCVError) in
-      return try Constr.withHandle { _arg_Constr throws(OpenCVError) in
+    return try `func`.withHandle { _arg_func throws(OpenCVError) in
+      return try constr.withHandle { _arg_constr throws(OpenCVError) in
         return try z.withOutputHandle { _arg_z throws(OpenCVError) in
-          try unsafe check(lcv_core_solveLP_2(_arg_Func, _arg_Constr, _arg_z, &_result))
+          try unsafe check(lcv_core_solveLP_2(_arg_func, _arg_constr, _arg_z, &_result))
           return SolveLPResult(rawValue: Int(_result))
         }
       }

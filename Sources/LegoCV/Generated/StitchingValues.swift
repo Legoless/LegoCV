@@ -78,25 +78,25 @@ extension CV.detail {
   ///
   /// C++: `cv::detail::MatchesInfo`
   public struct MatchesInfo: Sendable {
-    public var src_img_idx: Int
+    public var srcImgIdx: Int
     /// Images indices (optional)
-    public var dst_img_idx: Int
+    public var dstImgIdx: Int
     public var matches: [DMatch]
     /// Geometrically consistent matches mask
-    public var inliers_mask: [UInt8]
+    public var inliersMask: [UInt8]
     /// Number of geometrically consistent matches
-    public var num_inliers: Int
+    public var numInliers: Int
     /// Estimated transformation
     public var H: Mat
     /// Confidence two images are from the same panorama
     public var confidence: Double
 
-    public init(src_img_idx: Int = 0, dst_img_idx: Int = 0, matches: [DMatch], inliers_mask: [UInt8], num_inliers: Int = 0, H: Mat, confidence: Double = 0) {
-      self.src_img_idx = src_img_idx
-      self.dst_img_idx = dst_img_idx
+    public init(srcImgIdx: Int = 0, dstImgIdx: Int = 0, matches: [DMatch], inliersMask: [UInt8], numInliers: Int = 0, H: Mat, confidence: Double = 0) {
+      self.srcImgIdx = srcImgIdx
+      self.dstImgIdx = dstImgIdx
       self.matches = matches
-      self.inliers_mask = inliers_mask
-      self.num_inliers = num_inliers
+      self.inliersMask = inliersMask
+      self.numInliers = numInliers
       self.H = H
       self.confidence = confidence
     }
@@ -106,11 +106,11 @@ extension CV.detail {
 extension CV.detail.MatchesInfo: @unsafe Bridged {
   func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_stitching_detail_MatchesInfo {
     var value = unsafe lcv_stitching_detail_MatchesInfo()
-    unsafe value.src_img_idx = try src_img_idx.c
-    unsafe value.dst_img_idx = try dst_img_idx.c
+    unsafe value.srcImgIdx = try srcImgIdx.c
+    unsafe value.dstImgIdx = try dstImgIdx.c
     unsafe value.matches = try unsafe arena.lower(matches)
-    unsafe value.inliers_mask = try unsafe arena.lower(inliers_mask)
-    unsafe value.num_inliers = try num_inliers.c
+    unsafe value.inliersMask = try unsafe arena.lower(inliersMask)
+    unsafe value.numInliers = try numInliers.c
     unsafe value.H = unsafe H.lower(&arena)
     unsafe value.confidence = confidence
     return unsafe value
@@ -119,11 +119,11 @@ extension CV.detail.MatchesInfo: @unsafe Bridged {
   static func lift(_ value: lcv_stitching_detail_MatchesInfo) throws(OpenCVError) -> Self { try unsafe Self(lifting: value) }
 
   private init(lifting value: lcv_stitching_detail_MatchesInfo) throws(OpenCVError) {
-    self.src_img_idx = unsafe Int(value.src_img_idx)
-    self.dst_img_idx = unsafe Int(value.dst_img_idx)
+    self.srcImgIdx = unsafe Int(value.srcImgIdx)
+    self.dstImgIdx = unsafe Int(value.dstImgIdx)
     self.matches = try unsafe [DMatch].lift(value.matches)
-    self.inliers_mask = try unsafe [UInt8].lift(value.inliers_mask)
-    self.num_inliers = unsafe Int(value.num_inliers)
+    self.inliersMask = try unsafe [UInt8].lift(value.inliersMask)
+    self.numInliers = unsafe Int(value.numInliers)
     self.H = try unsafe Mat.lift(value.H)
     self.confidence = unsafe value.confidence
   }

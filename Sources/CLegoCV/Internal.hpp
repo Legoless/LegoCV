@@ -80,21 +80,6 @@ inline void copyOut(const std::vector<cv::Mat> &from, lcv_mat ***out, size_t *co
   *count = from.size();
 }
 
-/// Copies a vector to memory that `lcv_free` releases. `convert` must not throw.
-template <class C, class T, class Convert>
-void copyOut(const std::vector<T> &from, C **out, size_t *count, Convert &&convert) {
-  C *items = static_cast<C *>(std::malloc(sizeof(C) * (from.empty() ? 1 : from.size())));
-  if (!items) throw std::bad_alloc();
-  ++balance;
-  for (size_t i = 0; i < from.size(); ++i) items[i] = convert(from[i]);
-  *out = items;
-  *count = from.size();
-}
-
-inline lcv_keypoint toC(const cv::KeyPoint &k) noexcept {
-  return {k.pt.x, k.pt.y, k.size, k.angle, k.response, k.octave, k.class_id};
-}
-
 }  // namespace lcv
 
 #endif

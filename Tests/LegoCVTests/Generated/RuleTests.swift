@@ -33,7 +33,7 @@ import Testing
     for (sign, name) in [(1.0, "focals"), (-1.0, "focalsMirrored")] {
       let homography = try Mat(rows: 3, cols: 3, elements: [0.9, -0.1 * sign, 20, 0.2, 1.1, -35, 1e-4, 2e-4, 1])
       let focals = try CV.detail.focalsFromHomography(homography)
-      try expectNumbers([focals.f0, focals.f1, focals.f0_ok ? 1 : 0, focals.f1_ok ? 1 : 0], name)
+      try expectNumbers([focals.f0, focals.f1, focals.f0Ok ? 1 : 0, focals.f1Ok ? 1 : 0], name)
     }
 
     let (overlap, roi) = try CV.detail.overlapRoi(Point(x: 3, y: 4), Point(x: 10, y: -2),
@@ -88,9 +88,9 @@ import Testing
     try expectKept("bitwiseNot", filled) { d throws(OpenCVError) in try CV.bitwise_not(input, mask: mask, into: &d) }
       returning: { () throws(OpenCVError) in try CV.bitwise_not(input, mask: mask) }
     try expectKept("normalize", filled) { d throws(OpenCVError) in
-      try CV.normalize(input, alpha: 10, beta: 200, norm_type: .minmax, mask: mask, into: &d)
+      try CV.normalize(input, alpha: 10, beta: 200, normType: .minmax, mask: mask, into: &d)
     } returning: { () throws(OpenCVError) in
-      try CV.normalize(input, alpha: 10, beta: 200, norm_type: .minmax, mask: mask)
+      try CV.normalize(input, alpha: 10, beta: 200, normType: .minmax, mask: mask)
     }
   }
 
@@ -131,15 +131,15 @@ import Testing
     let canvas = try Mat(rows: warped.rows, cols: warped.cols,
                          elements: [UInt8](repeating: 77, count: warped.rows * warped.cols))
     try expectKept("rotationWarper", canvas) { d throws(OpenCVError) in
-      _ = try warper.warp(input, K: K, R: R, interp_mode: .nearest, border_mode: .transparent, into: &d)
+      _ = try warper.warp(input, K: K, R: R, interpMode: .nearest, borderMode: .transparent, into: &d)
     } returning: { () throws(OpenCVError) in
-      try warper.warp(input, K: K, R: R, interp_mode: .nearest, border_mode: .transparent).dst
+      try warper.warp(input, K: K, R: R, interpMode: .nearest, borderMode: .transparent).dst
     }
-    let flat = try warper.warp(input, K: K, R: R, interp_mode: .nearest, border_mode: .constant).dst
+    let flat = try warper.warp(input, K: K, R: R, interpMode: .nearest, borderMode: .constant).dst
     try expectKept("rotationWarperBackward", filled) { d throws(OpenCVError) in
-      try warper.warpBackward(flat, K: K, R: R, interp_mode: .nearest, border_mode: .transparent, dst_size: size, into: &d)
+      try warper.warpBackward(flat, K: K, R: R, interpMode: .nearest, borderMode: .transparent, dstSize: size, into: &d)
     } returning: { () throws(OpenCVError) in
-      try warper.warpBackward(flat, K: K, R: R, interp_mode: .nearest, border_mode: .transparent, dst_size: size)
+      try warper.warpBackward(flat, K: K, R: R, interpMode: .nearest, borderMode: .transparent, dstSize: size)
     }
   }
 

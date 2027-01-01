@@ -156,6 +156,18 @@ class GeneratorTests(unittest.TestCase):
         self.assertTrue(model._overlap((("_", "Mat", False), ("mask", "Mat", True)), (("_", "Mat", False),)))
         self.assertFalse(model._overlap((("_", "Mat", False),), (("mask", "Mat", True),)))
 
+    def test_count_markers_are_not_operations(self):
+        for enum, marker in [("cv.SolvePnPMethod", "SOLVEPNP_MAX_COUNT"),
+                             ("cv.OdometryFramePyramidType", "N_PYRAMIDS"),
+                             ("cv.utils.logging.LogLevel", "ENUM_LOG_LEVEL_FORCE_INT"),
+                             ("cv.flann.FlannIndexType", "LAST_VALUE_FLANN_INDEX_TYPE"),
+                             ("cv.ColorConversionCodes", "COLOR_COLORCVT_MAX"),
+                             ("cv.ConnectedComponentsTypes", "CC_STAT_MAX")]:
+            info = self.all.enums[enum]
+            self.assertNotIn(marker, info.by_constant)
+            self.assertNotIn(marker, swift.enum(info))
+            self.assertTrue(self.all.overrides.excluded(enum + "." + marker))
+
     def test_initializers_of_a_base_class_are_not_inherited(self):
         files = "".join(data for path, data in swift.files(self.all) if "Classes" in path)
         declared = {m[0]: m[1] for m in re.findall(r"class (\w+): [\w. @]+\{\n(.*?)\n *}\n(?=\n|})", files, re.S)}
@@ -236,8 +248,8 @@ class GeneratorTests(unittest.TestCase):
 
         # FaceRecognizerSF normalizes its nominal inputs in place.
         match = function("objdetect", "cv.FaceRecognizerSF.match")
-        self.assertIn('face_feature1.withArgumentHandle("FaceRecognizerSF.match", keeping: .writing)', match)
-        self.assertIn('face_feature2.withArgumentHandle("FaceRecognizerSF.match", keeping: .writing)', match)
+        self.assertIn('faceFeature1.withArgumentHandle("FaceRecognizerSF.match", keeping: .writing)', match)
+        self.assertIn('faceFeature2.withArgumentHandle("FaceRecognizerSF.match", keeping: .writing)', match)
         self.assertIn('inputs.withArgumentHandles("dnn.Layer.finalize", keeping: .writing)',
                       function("dnn", "cv.dnn.Layer.finalize"))
         self.assertIn('descriptors.withArgumentHandles("DescriptorMatcher.add", keeping: .reading)',
@@ -260,6 +272,26 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("cv::HoughCircles(", cpp.function(call))
         self.assertIn("std::vector<cv::Vec4f>", cpp.function(call))
         self.assertIn("method: HoughModes", swift.functions(call))
+
+    def test_labels_and_fields_use_lower_camel_case(self):
+        for name, expected in {"try_use_gpu": "tryUseGpu", "f0_ok": "f0Ok", "version_ABI": "versionABI", "Func": "func",
+                               "R_cam2gripper": "rCam2gripper", "L2gradient": "l2gradient", "K": "K", "P1": "P1",
+                               "size_2_3": "size2_3", "ksize": "ksize", "_3dImage": "_3dImage"}.items():
+            self.assertEqual(naming.parameter(name), expected)
+        pattern = re.compile(r"_|[a-z][A-Za-z0-9]*|[A-Z][0-9]*|_3dImage|size[0-9_]*")
+        for calls in self.all.calls.values():
+            for call in calls:
+                names = [p.swift for p in call.params if p.fixed is None]
+                self.assertEqual(len(names), len(set(names)), call.source.name)
+                labels = [label for form in call.forms() for label, _, _ in form] + names
+                self.assertEqual([n for n in labels if not pattern.fullmatch(n)], [], call.source.name)
+        for info in self.all.values.values():
+            self.assertEqual([f.name for f in info.fields if not pattern.fullmatch(f.name)], [], info.name)
+
+    def test_types_in_capitals_become_words(self):
+        names = {info.swift for info in self.all.enums.values()}
+        self.assertLessEqual({"CV.dnn.NaryEltwiseLayer.Operation", "CV.detail.TrackerSamplerCSC.Mode", "LDR"}, names)
+        self.assertEqual([n for n in names if "." in n and n.rsplit(".", 1)[1].isupper()], [])
 
     def test_digits_of_neighbouring_words_stay_apart(self):
         names = naming.constant_names(["DICT_4X4_50", "DICT_4X4_100", "DICT_ARUCO_ORIGINAL"])

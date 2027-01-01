@@ -47,6 +47,9 @@ returned anything else, and every declaration it returned is generated or listed
   Top-level types keep their names unless they collide with Swift, Foundation or SwiftUI,
   in which case they also go under CV, as in CV.Range. A nested Type gets its owner's name
   as a prefix. A required first argument and paired inputs such as src1 and src2 omit labels.
+  Labels, result names and fields are in lower camel case, such as tryUseGpu for try_use_gpu. Symbols
+  such as K, R and P1 stay, because the formulas in the documentation tell R from r. The comments
+  name the C++ function, and the overrides use the C++ argument names.
   Overloads that collapse to the same Swift call use the binding alias or an explicit rename.
 - Enum cases drop shared prefixes and use lower camel case. Two numbers next to each other
   keep their underscore, as in dict4x4_50. Duplicate values are aliases,
@@ -125,5 +128,5 @@ The header reader and model run before either emitter. Keep module-specific exce
 `overrides/*.json`. Use `arguments` or `returns` for information lost to int or
 InputArray, `modes` for a missing direction, `variants` for valid alternative argument
 types and `rename` for an overload. `omit` requires a C++ default. `exclude` requires
-a reason. Review the coverage diff, build both configurations, regenerate the independent
+a reason. It also accepts an individual `cv.Enum.CONSTANT`, for example a count sentinel. Review the coverage diff, build both configurations, regenerate the independent
 fixtures and rerun the tests. Never patch the generated sources.

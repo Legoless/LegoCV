@@ -63,17 +63,17 @@ extension CV {
   /// - Parameters:
   ///   - curve: Input vector of a 2D points stored in std::vector or Mat, points must be float or integer.
   ///   - nsides: The parameter defines the number of sides of the result polygon.
-  ///   - epsilon_percentage: defines the percentage of the maximum of additional area. If it equals -1, it is not used. Otherwise algorithm stops if additional area is greater than contourArea(_curve) * percentage. If additional area exceeds the limit, algorithm returns as many vertices as there were at the moment the limit was exceeded.
-  ///   - ensure_convex: If it is true, algorithm creates a convex hull of input contour. Otherwise input vector should be convex.
+  ///   - epsilonPercentage: defines the percentage of the maximum of additional area. If it equals -1, it is not used. Otherwise algorithm stops if additional area is greater than contourArea(_curve) * percentage. If additional area exceeds the limit, algorithm returns as many vertices as there were at the moment the limit was exceeded.
+  ///   - ensureConvex: If it is true, algorithm creates a convex hull of input contour. Otherwise input vector should be convex.
   /// - Returns: Result of the approximation. The type is vector of a 2D point (Point2f or Point) in std::vector or Mat.
   public static func approxPolyN(
     _ curve: Mat,
     nsides: Int,
-    epsilon_percentage: Float = -1.0,
-    ensure_convex: Bool = true
+    epsilonPercentage: Float = -1.0,
+    ensureConvex: Bool = true
   ) throws(OpenCVError) -> Mat {
     var _out_approxCurve = Mat()
-    try Self.approxPolyN(curve, nsides: nsides, epsilon_percentage: epsilon_percentage, ensure_convex: ensure_convex, into: &_out_approxCurve)
+    try Self.approxPolyN(curve, nsides: nsides, epsilonPercentage: epsilonPercentage, ensureConvex: ensureConvex, into: &_out_approxCurve)
     return _out_approxCurve
   }
 
@@ -83,14 +83,14 @@ extension CV {
   public static func approxPolyN(
     _ curve: Mat,
     nsides: Int,
-    epsilon_percentage: Float = -1.0,
-    ensure_convex: Bool = true,
+    epsilonPercentage: Float = -1.0,
+    ensureConvex: Bool = true,
     into approxCurve: inout Mat
   ) throws(OpenCVError) {
     let _arg_nsides = try nsides.c
     try curve.withHandle { _arg_curve throws(OpenCVError) in
       try approxCurve.withOutputHandle { _arg_approxCurve throws(OpenCVError) in
-        try unsafe check(lcv_geometry_approxPolyN(_arg_curve, _arg_approxCurve, _arg_nsides, epsilon_percentage, ensure_convex))
+        try unsafe check(lcv_geometry_approxPolyN(_arg_curve, _arg_approxCurve, _arg_nsides, epsilonPercentage, ensureConvex))
       }
     }
   }
@@ -639,27 +639,27 @@ extension CV {
   /// C++: `cv::getClosestEllipsePoints`
   ///
   /// - Parameters:
-  ///   - ellipse_params: Ellipse parameters
+  ///   - ellipseParams: Ellipse parameters
   ///   - points: Input 2d points
   /// - Returns: For each 2d point, their corresponding closest 2d point located on a given ellipse
-  public static func getClosestEllipsePoints(_ ellipse_params: RotatedRect, points: Mat) throws(OpenCVError) -> Mat {
-    var _out_closest_pts = Mat()
-    try Self.getClosestEllipsePoints(ellipse_params, points: points, into: &_out_closest_pts)
-    return _out_closest_pts
+  public static func getClosestEllipsePoints(_ ellipseParams: RotatedRect, points: Mat) throws(OpenCVError) -> Mat {
+    var _out_closestPts = Mat()
+    try Self.getClosestEllipsePoints(ellipseParams, points: points, into: &_out_closestPts)
+    return _out_closestPts
   }
 
   /// Compute for each 2d point the nearest 2d point located on a given ellipse.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::getClosestEllipsePoints`
   public static func getClosestEllipsePoints(
-    _ ellipse_params: RotatedRect,
+    _ ellipseParams: RotatedRect,
     points: Mat,
-    into closest_pts: inout Mat
+    into closestPts: inout Mat
   ) throws(OpenCVError) {
-    let _arg_ellipse_params = try ellipse_params.c
+    let _arg_ellipseParams = try ellipseParams.c
     try points.withHandle { _arg_points throws(OpenCVError) in
-      try closest_pts.withOutputHandle { _arg_closest_pts throws(OpenCVError) in
-        try unsafe check(lcv_geometry_getClosestEllipsePoints(_arg_ellipse_params, _arg_points, _arg_closest_pts))
+      try closestPts.withOutputHandle { _arg_closestPts throws(OpenCVError) in
+        try unsafe check(lcv_geometry_getClosestEllipsePoints(_arg_ellipseParams, _arg_points, _arg_closestPts))
       }
     }
   }

@@ -74,7 +74,7 @@ def enum(info):
 
 def _default(info, f):
     if info.source:
-        member = next((p for p in info.source.properties if p.name == f.name), None)
+        member = next((p for p in info.source.properties if "." + p.name == f.access), None)
         if member and member.default:
             return defaults.translate(member.default, f.type)
         if any(c.constructor for c in info.functions):
@@ -105,22 +105,6 @@ def _memberwise(info):
     return lines
 
 
-def _keypoint():
-    # Keep the x, y and classID API of Mat's feature detector.
-    return """extension KeyPoint {
-  /// OpenCV's point, using the same coordinates as x and y.
-  public var pt: Point2f {
-    get { Point2f(x: x, y: y) }
-    set { x = newValue.x; y = newValue.y }
-  }
-  public var class_id: Int {
-    get { classID }
-    set { classID = newValue }
-  }
-}
-"""
-
-
 def _unsafe(t):
     return t.kind == "mat" or not t.plain and not (t.kind == "value" and t.of.style == "handwritten")
 
@@ -137,23 +121,20 @@ def _lower_field(f):
 
 
 def value(info):
-    if info.name == "cv.KeyPoint":
-        result = _keypoint()
+    simple = info.swift.rsplit(".", 1)[-1]
+    conformances = "Sendable" if any(f.type.is_mat or f.type.is_mat_list for f in info.fields) else "Sendable, Hashable"
+    lines = [f"public struct {simple}: {conformances} {{"]
+    for field in info.fields:
+        lines += docs.comment(docs.text(field.doc), 2).splitlines()
+        lines.append(f"  public var {escaped(field.name)}: {field.type.swift}")
+    constructors = [c for c in info.functions if c.constructor]
+    if constructors:
+        for c in constructors:
+            lines += ["", textwrap.indent(functions(c).rstrip(), "  ")]
     else:
-        simple = info.swift.rsplit(".", 1)[-1]
-        conformances = "Sendable" if any(f.type.is_mat or f.type.is_mat_list for f in info.fields) else "Sendable, Hashable"
-        lines = [f"public struct {simple}: {conformances} {{"]
-        for field in info.fields:
-            lines += docs.comment(docs.text(field.doc), 2).splitlines()
-            lines.append(f"  public var {escaped(field.name)}: {field.type.swift}")
-        constructors = [c for c in info.functions if c.constructor]
-        if constructors:
-            for c in constructors:
-                lines += ["", textwrap.indent(functions(c).rstrip(), "  ")]
-        else:
-            lines += [""] + _memberwise(info)
-        lines += ["}", ""]
-        result = nested(info.swift, _comment(info.doc, info.cpp) + "\n".join(lines))
+        lines += [""] + _memberwise(info)
+    lines += ["}", ""]
+    result = nested(info.swift, _comment(info.doc, info.cpp) + "\n".join(lines))
     unsafe = "" if info.plain else "@unsafe "
     lines = [f"extension {info.swift}: {unsafe}Bridged {{"]
     if info.plain:
@@ -170,23 +151,17 @@ def value(info):
     if info.plain:
         lines.append("    }")
     lines += ["  }", ""]
-    if info.name == "cv.KeyPoint":
-        lines += [f"  static func lift(_ value: {info.c}) -> KeyPoint {{",
-                  "    KeyPoint(lcv_keypoint(x: value.pt.x, y: value.pt.y, size: value.size, angle: value.angle,",
-                  "                          response: value.response, octave: value.octave, class_id: value.class_id))",
-                  "  }"]
-    else:
-        effect = "" if info.plain else " throws(OpenCVError)"
-        attempt = "" if info.plain else "try "
-        attempt += "" if info.plain else "unsafe "
-        lines += [f"  static func lift(_ value: {info.c}){effect} -> Self {{ {attempt}Self(lifting: value) }}", "",
-                  f"  private init(lifting value: {info.c}){effect} {{"]
-        for f in info.fields:
-            expr = _lift(f.type, "value." + f.name)
-            if not info.plain and not _unsafe(f.type):
-                expr = "unsafe " + expr
-            lines.append(f"    self.{f.name} = {expr}")
-        lines += ["  }"]
+    effect = "" if info.plain else " throws(OpenCVError)"
+    attempt = "" if info.plain else "try "
+    attempt += "" if info.plain else "unsafe "
+    lines += [f"  static func lift(_ value: {info.c}){effect} -> Self {{ {attempt}Self(lifting: value) }}", "",
+              f"  private init(lifting value: {info.c}){effect} {{"]
+    for f in info.fields:
+        expr = _lift(f.type, "value." + f.name)
+        if not info.plain and not _unsafe(f.type):
+            expr = "unsafe " + expr
+        lines.append(f"    self.{f.name} = {expr}")
+    lines += ["  }"]
     return result + "\n" + "\n".join(lines + ["}", ""])
 
 
@@ -229,7 +204,7 @@ def _items(call, into):
     outputs = []
     if call.result and not (call.fluent or (into and call.result.is_mat)):
         outputs.append(("result", call.result))
-    outputs += [(p.name, p.type) for p in call.outputs if not into or not p.type.is_mat]
+    outputs += [(p.swift, p.type) for p in call.outputs if not into or not p.type.is_mat]
     return outputs
 
 
@@ -246,7 +221,7 @@ def _inputs(call, omit):
 def _arguments(call, inputs, into, forward=False):
     args = []
     for p in inputs:
-        name = escaped(p.name)
+        name = escaped(p.swift)
         if forward:
             args.append(("" if p.label == "_" else label(p.label) + ": ") +
                         ("&" if p.mode == "IO" else "") + name)
@@ -256,9 +231,9 @@ def _arguments(call, inputs, into, forward=False):
                         (" = " + p.default if p.default is not None else ""))
     if into:
         for i, p in enumerate(call.mats):
-            key = "into" if i == 0 else label(p.name)
-            args.append(f"{key}: &_out_{p.name}" if forward else
-                        ("into " if i == 0 else "") + escaped(p.name) + ": inout Mat")
+            key = "into" if i == 0 else label(p.swift)
+            args.append(f"{key}: &_out_{p.swift}" if forward else
+                        ("into " if i == 0 else "") + escaped(p.swift) + ": inout Mat")
     return args
 
 
@@ -288,7 +263,7 @@ def _method(call, inputs, into):
 
 def _forward(call, inputs):
     """Make fresh matrices and call the overload accepting inout destinations."""
-    body = [f"var _out_{p.name} = Mat()" for p in call.mats]
+    body = [f"var _out_{p.swift} = Mat()" for p in call.mats]
     other = _items(call, True)
     args = _arguments(call, inputs, True, forward=True)
     prefix = "let _other = " if other else ""
@@ -322,7 +297,7 @@ def _borrow(call, p):
         keeping = {"borrow": "no", "retain": "reading", "clone": "writing"}[p.ownership]
         method = method.replace("with", "withArgument")
         method += f'("{call.source.name.removeprefix("cv.")}", keeping: .{keeping})'
-    return escaped(p.name) + "." + method
+    return escaped(p.swift) + "." + method
 
 
 def _body(call, inputs):
@@ -336,8 +311,8 @@ def _body(call, inputs):
     for p in call.params:
         if p.fixed is not None:
             continue
-        name, t = escaped(p.name), p.type
-        arg = "_arg_" + p.name
+        name, t = escaped(p.swift), p.type
+        arg = "_arg_" + p.swift
         if p.mode == "IO" and p not in inputs:
             args.append("nil")
             continue
@@ -382,9 +357,9 @@ def _body(call, inputs):
     if any("_arena" in line for line in before):
         before = ["var _arena = Arena()", "defer { _arena.end() }"] + before
     for p in call.mats:
-        arg = "_result" if p.name == "result" and result and result.is_mat else "_arg_" + p.name
+        arg = "_result" if p.name == "result" and result and result.is_mat else "_arg_" + p.swift
         handle = {"updates": ".withUpdatedHandle", "zeroed": ".withZeroedHandle"}.get(p.unwritten, ".withOutputHandle")
-        mutable.append((escaped(p.name) + handle, arg, False))
+        mutable.append((escaped(p.swift) + handle, arg, False))
     operation = f"{call.c}({', '.join(args)})"
     scopes = borrowed + mutable
     unsafe = "unsafe " if scopes or any(a.startswith(("&", "nil")) for a in args) or any(
@@ -397,7 +372,7 @@ def _body(call, inputs):
         after.append("return self")
     else:
         returns = [("result", _lift(result, "_result"))] if result and not result.is_mat else []
-        returns += [(p.name, _lift(p.type, "_arg_" + p.name)) for p in call.outputs if not p.type.is_mat]
+        returns += [(p.swift, _lift(p.type, "_arg_" + p.swift)) for p in call.outputs if not p.type.is_mat]
         if returns:
             after.append("return " + _tuple(returns))
     # Adopt owned results before a mutable handle's final exclusivity check can throw.
@@ -418,7 +393,7 @@ def _body(call, inputs):
 
 def _unwritten(call, returned=False):
     """What the caller gets where OpenCV does not write, for example outside a mask."""
-    updated = " and ".join(f"`{p.name}`" for p in call.mats if p.unwritten == "updates")
+    updated = " and ".join(f"`{p.swift}`" for p in call.mats if p.unwritten == "updates")
     if not updated:
         return []
     if returned:
@@ -435,10 +410,10 @@ def functions(call):
     for omit in ([True, False] if optional else [False]):
         inputs = _inputs(call, omit)
         for into in ([False, True] if call.mats else [False]):
-            provided = [(names[p.name], p.name) for p in inputs]
+            provided = [(names[p.name], p.swift) for p in inputs]
             if into:
-                provided += [(names.get(p.name, p.name), p.name) for p in call.mats]
-            outputs = [(names[p.name], p.name) for p in call.outputs if not (into and p.type.is_mat)]
+                provided += [(names.get(p.name, p.swift), p.swift) for p in call.mats]
+            outputs = [(names[p.name], p.swift) for p in call.outputs if not (into and p.type.is_mat)]
             label_ = "result" if call.result and not (into and call.result.is_mat) else None
             if into or call.variant:
                 comment = docs.brief(call.source.doc)
@@ -493,7 +468,7 @@ def files(model):
         yield from _chunks(name + "Classes", classes)
         free = defaultdict(list)
         for call in calls:
-            if isinstance(call.owner, ValueInfo) and call.constructor and call.owner.name != "cv.KeyPoint":
+            if isinstance(call.owner, ValueInfo) and call.constructor:
                 continue
             if not isinstance(call.owner, ClassInfo):
                 scope = call.owner.swift if call.owner else model.swift_path(call.source.name.rsplit(".", 1)[0])

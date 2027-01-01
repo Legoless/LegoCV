@@ -309,14 +309,14 @@ extension CV.utils.FunctionParams: Bridged {
 extension CV.utils.nested.OriginalClassName {
   /// C++: `cv::utils::nested::OriginalClassName::Params`
   public struct Params: Sendable, Hashable {
-    public var int_value: Int
-    public var float_value: Float
+    public var intValue: Int
+    public var floatValue: Float
 
     /// C++: `cv::utils::nested::OriginalClassName::Params::Params`
-    init(int_param: Int = 123, float_param: Float = 3.5) throws(OpenCVError) {
-      let _arg_int_param = try int_param.c
+    init(intParam: Int = 123, floatParam: Float = 3.5) throws(OpenCVError) {
+      let _arg_intParam = try intParam.c
       var _result = lcv_core_utils_nested_OriginalClassName_Params()
-      try unsafe check(lcv_core_utils_nested_OriginalClassName_Params_new(_arg_int_param, float_param, &_result))
+      try unsafe check(lcv_core_utils_nested_OriginalClassName_Params_new(_arg_intParam, floatParam, &_result))
       self = CV.utils.nested.OriginalClassName.Params.lift(_result)
     }
   }
@@ -328,8 +328,8 @@ extension CV.utils.nested.OriginalClassName.Params: Bridged {
   var c: lcv_core_utils_nested_OriginalClassName_Params {
     get throws(OpenCVError) {
       var value = lcv_core_utils_nested_OriginalClassName_Params()
-      value.int_value = try int_value.c
-      value.float_value = float_value
+      value.intValue = try intValue.c
+      value.floatValue = floatValue
       return value
     }
   }
@@ -337,8 +337,8 @@ extension CV.utils.nested.OriginalClassName.Params: Bridged {
   static func lift(_ value: lcv_core_utils_nested_OriginalClassName_Params) -> Self { Self(lifting: value) }
 
   private init(lifting value: lcv_core_utils_nested_OriginalClassName_Params) {
-    self.int_value = Int(value.int_value)
-    self.float_value = value.float_value
+    self.intValue = Int(value.intValue)
+    self.floatValue = value.floatValue
   }
 }
 
@@ -419,15 +419,65 @@ extension RotatedRect: Bridged {
   }
 }
 
-extension KeyPoint {
-  /// OpenCV's point, using the same coordinates as x and y.
-  public var pt: Point2f {
-    get { Point2f(x: x, y: y) }
-    set { x = newValue.x; y = newValue.y }
+/// Data structure for salient point detectors.
+///
+/// The class instance stores a keypoint, i.e. a point feature found by one of many available keypoint
+/// detectors, such as Harris corner detector, `FAST`, %StarDetector, %SURF, %SIFT etc.
+///
+/// The keypoint is characterized by the 2D position, scale (proportional to the diameter of the
+/// neighborhood that needs to be taken into account), orientation and some other parameters. The
+/// keypoint neighborhood is then analyzed by another algorithm that builds a descriptor (usually
+/// represented as a feature vector). The keypoints representing the same object in different images
+/// can then be matched using %KDTree or another method.
+///
+/// C++: `cv::KeyPoint`
+public struct KeyPoint: Sendable, Hashable {
+  /// coordinates of the keypoints
+  public var pt: Point2f
+  /// diameter of the meaningful keypoint neighborhood
+  public var size: Float
+  /// computed orientation of the keypoint (-1 if not applicable);
+  /// it's in [0,360) degrees and measured relative to
+  /// image coordinate system, ie in clockwise.
+  public var angle: Float
+  /// the response by which the most strong keypoints have been selected. Can be used for the further sorting or subsampling
+  public var response: Float
+  /// octave (pyramid layer) from which the keypoint has been extracted
+  public var octave: Int
+  /// object class (if the keypoints need to be clustered by an object they belong to)
+  public var classId: Int
+
+  /// C++: `cv::KeyPoint::KeyPoint`
+  public init() throws(OpenCVError) {
+    var _result = lcv_core_KeyPoint()
+    try unsafe check(lcv_core_KeyPoint_new(&_result))
+    self = KeyPoint.lift(_result)
   }
-  public var class_id: Int {
-    get { classID }
-    set { classID = newValue }
+
+  /// C++: `cv::KeyPoint::KeyPoint`
+  ///
+  /// - Parameters:
+  ///   - x: x-coordinate of the keypoint
+  ///   - y: y-coordinate of the keypoint
+  ///   - size: keypoint diameter
+  ///   - angle: keypoint orientation
+  ///   - response: keypoint detector response on the keypoint (that is, strength of the keypoint)
+  ///   - octave: pyramid octave in which the keypoint has been detected
+  ///   - classId: object id
+  public init(
+    x: Float,
+    y: Float,
+    size: Float,
+    angle: Float = -1,
+    response: Float = 0,
+    octave: Int = 0,
+    classId: Int = -1
+  ) throws(OpenCVError) {
+    let _arg_octave = try octave.c
+    let _arg_classId = try classId.c
+    var _result = lcv_core_KeyPoint()
+    try unsafe check(lcv_core_KeyPoint_new_2(x, y, size, angle, response, _arg_octave, _arg_classId, &_result))
+    self = KeyPoint.lift(_result)
   }
 }
 
@@ -442,14 +492,20 @@ extension KeyPoint: Bridged {
       value.angle = angle
       value.response = response
       value.octave = try octave.c
-      value.class_id = try class_id.c
+      value.classId = try classId.c
       return value
     }
   }
 
-  static func lift(_ value: lcv_core_KeyPoint) -> KeyPoint {
-    KeyPoint(lcv_keypoint(x: value.pt.x, y: value.pt.y, size: value.size, angle: value.angle,
-                          response: value.response, octave: value.octave, class_id: value.class_id))
+  static func lift(_ value: lcv_core_KeyPoint) -> Self { Self(lifting: value) }
+
+  private init(lifting value: lcv_core_KeyPoint) {
+    self.pt = Point2f.lift(value.pt)
+    self.size = value.size
+    self.angle = value.angle
+    self.response = value.response
+    self.octave = Int(value.octave)
+    self.classId = Int(value.classId)
   }
 }
 

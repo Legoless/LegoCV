@@ -358,21 +358,21 @@ extension CV {
   /// - Parameters:
   ///   - src1: Source floating point array (CV_32FC1 or CV_64FC1)
   ///   - src2: Source floating point array (CV_32FC1 or CV_64FC1)
-  ///   - L2size: The size of the correlation neighborhood used by the iterative shift refinement algorithm.
+  ///   - l2size: The size of the correlation neighborhood used by the iterative shift refinement algorithm.
   ///   - maxIters: The maximum number of iterations the iterative refinement algorithm will run.
   /// - Returns: detected sub-pixel shift between the two arrays.
   public static func phaseCorrelateIterative(
     _ src1: Mat,
     _ src2: Mat,
-    L2size: Int = 7,
+    l2size: Int = 7,
     maxIters: Int = 10
   ) throws(OpenCVError) -> Point2d {
-    let _arg_L2size = try L2size.c
+    let _arg_l2size = try l2size.c
     let _arg_maxIters = try maxIters.c
     var _result = lcv_core_Point2d()
     return try src1.withHandle { _arg_src1 throws(OpenCVError) in
       return try src2.withHandle { _arg_src2 throws(OpenCVError) in
-        try unsafe check(lcv_imgproc_phaseCorrelateIterative(_arg_src1, _arg_src2, _arg_L2size, _arg_maxIters, &_result))
+        try unsafe check(lcv_imgproc_phaseCorrelateIterative(_arg_src1, _arg_src2, _arg_l2size, _arg_maxIters, &_result))
         return Point2d.lift(_result)
       }
     }

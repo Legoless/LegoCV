@@ -44,7 +44,8 @@ import Testing
   }
 
   @Test func orb() throws {
-    let (points, descriptors) = try fixture("input/corners").orb(maxFeatures: 60)
+    let (points, descriptors) = try ORB.create(nfeatures: 60)
+      .detectAndCompute(fixture("input/corners"), mask: Mat())
     let reference = try fixture("features/ORB-keypoints")
     #expect(reference.rows > 40)
     try #require(points.count == reference.rows)
@@ -54,10 +55,10 @@ import Testing
     // each descriptor with its point.
     let order = points.indices.sorted { a, b in
       let (p, q) = (points[a], points[b])
-      return (p.octave, p.y, p.x) < (q.octave, q.y, q.x)
+      return (p.octave, p.pt.y, p.pt.x) < (q.octave, q.pt.y, q.pt.x)
     }
     let table = order.map { points[$0] }.flatMap {
-      [$0.x, $0.y, $0.size, $0.angle, $0.response, Float($0.octave), Float($0.classID)]
+      [$0.pt.x, $0.pt.y, $0.size, $0.angle, $0.response, Float($0.octave), Float($0.classId)]
     }
     let rows = try descriptors.elements(as: UInt8.self)
     let sortedDescriptors = order.flatMap { rows[($0 * 32)..<($0 * 32 + 32)] }
@@ -78,7 +79,7 @@ import Testing
 
 @Suite(.checksKeptArguments) struct OperationTests {
   @Test func orbWithoutFeatures() throws {
-    let (points, descriptors) = try Mat(rows: 100, cols: 100).orb()
+    let (points, descriptors) = try ORB.create().detectAndCompute(Mat(rows: 100, cols: 100), mask: Mat())
     #expect(points.isEmpty && descriptors.isEmpty)
   }
 
@@ -87,7 +88,7 @@ import Testing
     expectError(code: Code.outOfRange, containing: "32-bit") { _ = try m.resized(width: .max, height: 1) }
     expectError(code: Code.outOfRange, containing: "32-bit") { _ = try m.gaussianBlurred(kernel: (.min, 1), sigmaX: 1) }
     expectError(code: Code.outOfRange, containing: "32-bit") { _ = try m.canny(low: 1, high: 2, aperture: 1 << 32) }
-    expectError(code: Code.outOfRange, containing: "32-bit") { _ = try m.orb(maxFeatures: 1 << 40) }
+    expectError(code: Code.outOfRange, containing: "32-bit") { _ = try ORB.create(nfeatures: 1 << 40) }
     #expect(throws: OpenCVError.self) { try m.resized(width: -1, height: 5) }
     #expect(throws: OpenCVError.self) { try m.canny(low: 1, high: 2, aperture: 4) }
     #expect(throws: OpenCVError.self) { try m.converted(.bgrToGray) }

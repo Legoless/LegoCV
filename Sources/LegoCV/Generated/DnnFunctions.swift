@@ -487,13 +487,13 @@ extension CV.dnn {
   /// C++: `cv::dnn::imagesFromBlob`
   ///
   /// - Parameters:
-  ///   - blob_: 4 dimensional array (images, channels, height, width) in floating point precision (CV_32F) from which you would like to extract the images.
+  ///   - blob: 4 dimensional array (images, channels, height, width) in floating point precision (CV_32F) from which you would like to extract the images.
   /// - Returns: array of 2D Mat containing the images extracted from the blob in floating point precision (CV_32F). They are non normalized neither mean added. The number of returned images equals the first dimension of the blob (batch size). Every image has a number of channels equals to the second dimension of the blob (depth).
-  public static func imagesFromBlob(_ blob_: Mat) throws(OpenCVError) -> [Mat] {
-    var _arg_images_ = unsafe lcv_array()
-    return try blob_.withHandle { _arg_blob_ throws(OpenCVError) in
-      try unsafe check(lcv_dnn_dnn_imagesFromBlob(_arg_blob_, &_arg_images_))
-      return try unsafe Mat.liftArray(_arg_images_)
+  public static func imagesFromBlob(_ blob: Mat) throws(OpenCVError) -> [Mat] {
+    var _arg_images = unsafe lcv_array()
+    return try blob.withHandle { _arg_blob throws(OpenCVError) in
+      try unsafe check(lcv_dnn_dnn_imagesFromBlob(_arg_blob, &_arg_images))
+      return try unsafe Mat.liftArray(_arg_images)
     }
   }
 }
@@ -506,26 +506,26 @@ extension CV.dnn {
   /// - Parameters:
   ///   - bboxes: a set of bounding boxes to apply NMS.
   ///   - scores: a set of corresponding confidences.
-  ///   - score_threshold: a threshold used to filter boxes by score.
-  ///   - nms_threshold: a threshold used in non maximum suppression.
+  ///   - scoreThreshold: a threshold used to filter boxes by score.
+  ///   - nmsThreshold: a threshold used in non maximum suppression.
   ///   - eta: a coefficient in adaptive threshold formula: `nms\_threshold_{i+1}=eta\cdot nms\_threshold_i`.
-  ///   - top_k: if `>0`, keep at most `top_k` picked indices.
+  ///   - topK: if `>0`, keep at most `top_k` picked indices.
   /// - Returns: the kept indices of bboxes after NMS.
   public static func NMSBoxes(
     _ bboxes: [Rect2d],
     scores: [Float],
-    score_threshold: Float,
-    nms_threshold: Float,
+    scoreThreshold: Float,
+    nmsThreshold: Float,
     eta: Float = 1.0,
-    top_k: Int = 0
+    topK: Int = 0
   ) throws(OpenCVError) -> [Int] {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_bboxes = try unsafe _arena.lower(bboxes)
     let _arg_scores = try unsafe _arena.lower(scores)
     var _arg_indices = unsafe lcv_array()
-    let _arg_top_k = try top_k.c
-    try unsafe check(lcv_dnn_dnn_NMSBoxes(_arg_bboxes, _arg_scores, score_threshold, nms_threshold, &_arg_indices, eta, _arg_top_k))
+    let _arg_topK = try topK.c
+    try unsafe check(lcv_dnn_dnn_NMSBoxes(_arg_bboxes, _arg_scores, scoreThreshold, nmsThreshold, &_arg_indices, eta, _arg_topK))
     return try unsafe [Int].lift(_arg_indices)
   }
 }
@@ -535,18 +535,18 @@ extension CV.dnn {
   public static func NMSBoxes(
     _ bboxes: [RotatedRect],
     scores: [Float],
-    score_threshold: Float,
-    nms_threshold: Float,
+    scoreThreshold: Float,
+    nmsThreshold: Float,
     eta: Float = 1.0,
-    top_k: Int = 0
+    topK: Int = 0
   ) throws(OpenCVError) -> [Int] {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_bboxes = try unsafe _arena.lower(bboxes)
     let _arg_scores = try unsafe _arena.lower(scores)
     var _arg_indices = unsafe lcv_array()
-    let _arg_top_k = try top_k.c
-    try unsafe check(lcv_dnn_dnn_NMSBoxes_2(_arg_bboxes, _arg_scores, score_threshold, nms_threshold, &_arg_indices, eta, _arg_top_k))
+    let _arg_topK = try topK.c
+    try unsafe check(lcv_dnn_dnn_NMSBoxes_2(_arg_bboxes, _arg_scores, scoreThreshold, nmsThreshold, &_arg_indices, eta, _arg_topK))
     return try unsafe [Int].lift(_arg_indices)
   }
 }
@@ -559,29 +559,29 @@ extension CV.dnn {
   /// - Parameters:
   ///   - bboxes: a set of bounding boxes to apply NMS.
   ///   - scores: a set of corresponding confidences.
-  ///   - class_ids: a set of corresponding class ids. Ids are integer and usually start from 0.
-  ///   - score_threshold: a threshold used to filter boxes by score.
-  ///   - nms_threshold: a threshold used in non maximum suppression.
+  ///   - classIds: a set of corresponding class ids. Ids are integer and usually start from 0.
+  ///   - scoreThreshold: a threshold used to filter boxes by score.
+  ///   - nmsThreshold: a threshold used in non maximum suppression.
   ///   - eta: a coefficient in adaptive threshold formula: `nms\_threshold_{i+1}=eta\cdot nms\_threshold_i`.
-  ///   - top_k: if `>0`, keep at most `top_k` picked indices.
+  ///   - topK: if `>0`, keep at most `top_k` picked indices.
   /// - Returns: the kept indices of bboxes after NMS.
   public static func NMSBoxesBatched(
     _ bboxes: [Rect2d],
     scores: [Float],
-    class_ids: [Int],
-    score_threshold: Float,
-    nms_threshold: Float,
+    classIds: [Int],
+    scoreThreshold: Float,
+    nmsThreshold: Float,
     eta: Float = 1.0,
-    top_k: Int = 0
+    topK: Int = 0
   ) throws(OpenCVError) -> [Int] {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_bboxes = try unsafe _arena.lower(bboxes)
     let _arg_scores = try unsafe _arena.lower(scores)
-    let _arg_class_ids = try unsafe _arena.lower(class_ids)
+    let _arg_classIds = try unsafe _arena.lower(classIds)
     var _arg_indices = unsafe lcv_array()
-    let _arg_top_k = try top_k.c
-    try unsafe check(lcv_dnn_dnn_NMSBoxesBatched(_arg_bboxes, _arg_scores, _arg_class_ids, score_threshold, nms_threshold, &_arg_indices, eta, _arg_top_k))
+    let _arg_topK = try topK.c
+    try unsafe check(lcv_dnn_dnn_NMSBoxesBatched(_arg_bboxes, _arg_scores, _arg_classIds, scoreThreshold, nmsThreshold, &_arg_indices, eta, _arg_topK))
     return try unsafe [Int].lift(_arg_indices)
   }
 }
@@ -597,31 +597,31 @@ extension CV.dnn {
   /// - Parameters:
   ///   - bboxes: a set of bounding boxes to apply Soft NMS.
   ///   - scores: a set of corresponding confidences.
-  ///   - score_threshold: a threshold used to filter boxes by score.
-  ///   - nms_threshold: a threshold used in non maximum suppression.
-  ///   - top_k: keep at most `top_k` picked indices.
+  ///   - scoreThreshold: a threshold used to filter boxes by score.
+  ///   - nmsThreshold: a threshold used in non maximum suppression.
+  ///   - topK: keep at most `top_k` picked indices.
   ///   - sigma: parameter of Gaussian weighting.
   ///   - method: Gaussian or linear.
-  /// - Returns: `updated_scores`: a set of corresponding updated confidences. `indices`: the kept indices of bboxes after NMS.
+  /// - Returns: `updatedScores`: a set of corresponding updated confidences. `indices`: the kept indices of bboxes after NMS.
   public static func softNMSBoxes(
     _ bboxes: [Rect],
     scores: [Float],
-    score_threshold: Float,
-    nms_threshold: Float,
-    top_k: Int = 0,
+    scoreThreshold: Float,
+    nmsThreshold: Float,
+    topK: Int = 0,
     sigma: Float = 0.5,
     method: CV.dnn.SoftNMSMethod = .gaussian
-  ) throws(OpenCVError) -> (updated_scores: [Float], indices: [Int]) {
+  ) throws(OpenCVError) -> (updatedScores: [Float], indices: [Int]) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_bboxes = try unsafe _arena.lower(bboxes)
     let _arg_scores = try unsafe _arena.lower(scores)
-    var _arg_updated_scores = unsafe lcv_array()
+    var _arg_updatedScores = unsafe lcv_array()
     var _arg_indices = unsafe lcv_array()
-    let _arg_top_k = try top_k.size
+    let _arg_topK = try topK.size
     let _arg_method = try method.c
-    try unsafe check(lcv_dnn_dnn_softNMSBoxes(_arg_bboxes, _arg_scores, &_arg_updated_scores, score_threshold, nms_threshold, &_arg_indices, _arg_top_k, sigma, _arg_method))
-    return (updated_scores: try unsafe [Float].lift(_arg_updated_scores), indices: try unsafe [Int].lift(_arg_indices))
+    try unsafe check(lcv_dnn_dnn_softNMSBoxes(_arg_bboxes, _arg_scores, &_arg_updatedScores, scoreThreshold, nmsThreshold, &_arg_indices, _arg_topK, sigma, _arg_method))
+    return (updatedScores: try unsafe [Float].lift(_arg_updatedScores), indices: try unsafe [Int].lift(_arg_indices))
   }
 }
 

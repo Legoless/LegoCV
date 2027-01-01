@@ -152,7 +152,7 @@ extension CV {
   ///   - src: input array.
   ///   - alpha: norm value to normalize to or the lower range boundary in case of the range normalization.
   ///   - beta: upper range boundary in case of the range normalization; it is not used for the norm normalization.
-  ///   - norm_type: normalization type (see cv::NormTypes).
+  ///   - normType: normalization type (see cv::NormTypes).
   ///   - dtype: when negative, the output array has the same type as src; otherwise, it has the same number of channels as src and the depth =CV_MAT_DEPTH(dtype).
   ///   - mask: optional operation mask of type CV_8U, CV_8S or CV_Bool.
   /// - Returns: output array of the same size as src .
@@ -160,12 +160,12 @@ extension CV {
     _ src: Mat,
     alpha: Double = 1,
     beta: Double = 0,
-    norm_type: NormTypes = .l2,
+    normType: NormTypes = .l2,
     dtype: Mat.Depth? = nil,
     mask: Mat? = nil
   ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
-    try Self.normalize(src, alpha: alpha, beta: beta, norm_type: norm_type, dtype: dtype, mask: mask, into: &_out_dst)
+    try Self.normalize(src, alpha: alpha, beta: beta, normType: normType, dtype: dtype, mask: mask, into: &_out_dst)
     return _out_dst
   }
 
@@ -177,17 +177,17 @@ extension CV {
     _ src: Mat,
     alpha: Double = 1,
     beta: Double = 0,
-    norm_type: NormTypes = .l2,
+    normType: NormTypes = .l2,
     dtype: Mat.Depth? = nil,
     mask: Mat? = nil,
     into dst: inout Mat
   ) throws(OpenCVError) {
-    let _arg_norm_type = try norm_type.c
+    let _arg_normType = try normType.c
     let _arg_dtype = dtype.c
     try src.withHandle { _arg_src throws(OpenCVError) in
       try mask.withHandle { _arg_mask throws(OpenCVError) in
         try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
-          try unsafe check(lcv_core_normalize(_arg_src, _arg_dst, alpha, beta, _arg_norm_type, _arg_dtype, _arg_mask))
+          try unsafe check(lcv_core_normalize(_arg_src, _arg_dst, alpha, beta, _arg_normType, _arg_dtype, _arg_mask))
         }
       }
     }

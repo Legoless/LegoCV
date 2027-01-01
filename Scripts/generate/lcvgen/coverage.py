@@ -64,6 +64,10 @@ def report(api, pin, override_directory):
         for name, reason in sorted(fields["missing"] + fields["excluded"]):
             lines.append(f"- `{name}` — {reason}")
         lines.append("")
+    if full.excluded_constants:
+        lines += ["## Excluded enum constants", "",
+                  "Each enum counts once in the table above regardless of how many constants it has.", ""]
+        lines += [f"- `{name}` — {reason}" for name, reason in sorted(full.excluded_constants)] + [""]
     for state, title in (("excluded", "Excluded from the public API"), ("missing", "Missing in the all-module plan")):
         lines += ["## " + title, "", "| Module | Declaration | Reason |", "|---|---|---|"]
         items = [i for i in full.items if i.state == state and i.kind != "property"]

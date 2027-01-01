@@ -19,7 +19,7 @@ MODULE_ORDER = ["core", "flann", "imgproc", "geometry", "features", "imgcodecs",
 
 @dataclass
 class Param:
-    name: str                 # argument name in C, C++ and Swift
+    name: str                 # argument name in C, C++ and the overrides
     type: Type
     mode: str                 # I, O or IO
     label: str = ""           # "_" when the argument has no label
@@ -30,6 +30,10 @@ class Param:
     ownership: str = ""       # borrow, retain, clone or inout for an object's matrix input
     fixed: str = None         # C++ expression for an argument that Swift does not have
     unwritten: str = ""       # an output that OpenCV can fill only in part: "updates" or "zeroed"
+
+    @property
+    def swift(self):
+        return naming.parameter(self.name)
 
     @property
     def swift_type(self):
@@ -86,7 +90,7 @@ class Call:
                          if not (without and p in optional)]
             yield arguments
             if self.mats:
-                yield arguments + [("into" if i == 0 else p.name, "inout Mat", False)
+                yield arguments + [("into" if i == 0 else p.swift, "inout Mat", False)
                                    for i, p in enumerate(self.mats)]
 
 
@@ -145,6 +149,7 @@ class Model:
         self.headers, self.overrides = headers, overrides
         self.generated = [m for m in MODULE_ORDER if m in generated]
         self.items = []
+        self.excluded_constants = []
         self.notes = []              # (module, text) about declarations that are only partly covered
         self.inferred = []           # (module, function, argument, enum, where it was found)
         self.enums, self.classes, self.values = {}, {}, {}
@@ -169,6 +174,7 @@ class Model:
                 if given:
                     enum = replace(enum, name=f"{scope}.{given}", named_here=True)
             self.input_enums.append(enum)
+        self.enum_names = {e.name for e in self.input_enums}
         exported = {c.name for c in self.headers.classes}
         self.spaces = {n for n in self.headers.namespaces if n.startswith("cv") and "<" not in n}
         self.exported = exported
@@ -180,6 +186,8 @@ class Model:
         while space < len(parts) and ".".join(parts[:space + 1]) in self.spaces:
             space += 1
         names = parts[space:]
+        if len(names) > 1 and dotted in self.enum_names and names[-1].isupper():
+            names[-1] = names[-1].capitalize()     # NaryEltwiseLayer.OPERATION
         for i, name in enumerate(names):
             if name in ("Type", "Protocol"):     # X.Type means something else in Swift
                 names[i] = (names[i - 1] if i else "") + name
@@ -229,6 +237,17 @@ class Model:
             if enum.name.endswith("<unnamed>"):
                 item.state, item.reason = "missing", f"choose a Swift enum name for {first} in unnamed"
                 continue
+            # Keep count sentinels in the parsed headers for expression evaluation,
+            # but do not present them as valid choices to Swift callers.
+            constants = []
+            for constant in enum.constants:
+                key = f"{enum.name}.{constant.name}"
+                reason = self.overrides.excluded(key)
+                if reason:
+                    self.excluded_constants.append((key, reason))
+                else:
+                    constants.append(constant)
+            enum = replace(enum, constants=constants)
             existing = self.enums.get(enum.name)
             if existing:
                 # The fisheye header declares each flag as a separate anonymous enum.
@@ -398,7 +417,7 @@ class Model:
         for c, info, item in planned:
             if isinstance(info, ValueInfo):
                 try:
-                    info.fields = [ValueField(p.name, self._argument_type(c, p, c.name), f".{p.name}", p.doc)
+                    info.fields = [ValueField(naming.parameter(p.name), self._argument_type(c, p, c.name), f".{p.name}", p.doc)
                                    for p in c.properties]
                 except Unsupported as error:
                     item.state, item.reason = "missing", f"a field needs {error}"
@@ -678,7 +697,7 @@ class Model:
         inputs = call.inputs
         for index, param in enumerate(inputs):
             bare = index == 0 and param.default is None and not call.constructor
-            param.label = "_" if bare else param.name
+            param.label = "_" if bare else param.swift
         if len(inputs) > 1 and not call.constructor and inputs[1].default is None:
             first, second = re.match(r"(\w*?)1$", inputs[0].name), re.match(r"(\w*?)2$", inputs[1].name)
             if first and second and first.group(1) == second.group(1) and inputs[0].mode == inputs[1].mode == "I":

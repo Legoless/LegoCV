@@ -9,6 +9,10 @@
     "cv.LineSegmentDetector.detect(Mat image, Mat lines, Mat width, Mat prec, Mat nfa)": {"image": "retain"},
     "cv.LineSegmentDetector.drawSegments(Mat image, Mat lines)": {"image": "inout"}
   },
+  "exclude": {
+    "cv.ColorConversionCodes.COLOR_COLORCVT_MAX": "counts the conversion codes",
+    "cv.ConnectedComponentsTypes.CC_STAT_MAX": "counts the statistics"
+  },
   "updates": {
     "cv.calcHist": ["hist"],
     "cv.remap": ["dst"],

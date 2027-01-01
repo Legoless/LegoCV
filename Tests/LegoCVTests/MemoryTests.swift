@@ -27,7 +27,7 @@ import Testing
         #expect(throws: OpenCVError.self) { try image.region(rows: 0..<1000, cols: 0..<1) }
         #expect(throws: OpenCVError.self) { try gray.gaussianBlur(kernel: (2, 2), sigmaX: 1, into: &image) }
       }
-      for _ in 0..<5 { _ = try corners.orb(maxFeatures: 20) }
+      for _ in 0..<5 { _ = try ORB.create(nfeatures: 20).detectAndCompute(corners, mask: Mat()) }
     }
   }
 

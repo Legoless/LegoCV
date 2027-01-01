@@ -612,16 +612,12 @@ internal import CLegoCV
   /// - Parameters:
   ///   - query: The query vector(s).
   ///   - knn: Number of nearest neighbors to search for.
-  ///   - search_k: The maximum number of nodes to inspect, which defaults to trees x knn if not provided.
+  ///   - searchK: The maximum number of nodes to inspect, which defaults to trees x knn if not provided.
   /// - Returns: `indices`: Matrix that will contain the indices of the K-nearest neighbors found, optional. `dists`: Matrix that will contain the distances to the K-nearest neighbors found, optional.
-  public func knnSearch(
-    _ query: Mat,
-    knn: Int,
-    search_k: Int = -1
-  ) throws(OpenCVError) -> (indices: Mat, dists: Mat) {
+  public func knnSearch(_ query: Mat, knn: Int, searchK: Int = -1) throws(OpenCVError) -> (indices: Mat, dists: Mat) {
     var _out_indices = Mat()
     var _out_dists = Mat()
-    try self.knnSearch(query, knn: knn, search_k: search_k, into: &_out_indices, dists: &_out_dists)
+    try self.knnSearch(query, knn: knn, searchK: searchK, into: &_out_indices, dists: &_out_dists)
     return (indices: _out_indices, dists: _out_dists)
   }
 
@@ -632,7 +628,7 @@ internal import CLegoCV
   public func knnSearch(
     _ query: Mat,
     knn: Int,
-    search_k: Int = -1,
+    searchK: Int = -1,
     into indices: inout Mat,
     dists: inout Mat
   ) throws(OpenCVError) {
@@ -640,11 +636,11 @@ internal import CLegoCV
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_knn = try knn.c
-    let _arg_search_k = try search_k.c
+    let _arg_searchK = try searchK.c
     try query.withArgumentHandle("ANNIndex.knnSearch", keeping: .no) { _arg_query throws(OpenCVError) in
       try indices.withUpdatedHandle { _arg_indices throws(OpenCVError) in
         try dists.withUpdatedHandle { _arg_dists throws(OpenCVError) in
-          try unsafe check(lcv_features_ANNIndex_knnSearch(_instance, _arg_query, _arg_indices, _arg_dists, _arg_knn, _arg_search_k))
+          try unsafe check(lcv_features_ANNIndex_knnSearch(_instance, _arg_query, _arg_indices, _arg_dists, _arg_knn, _arg_searchK))
         }
       }
     }

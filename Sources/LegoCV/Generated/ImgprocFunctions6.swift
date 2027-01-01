@@ -353,7 +353,7 @@ extension CV {
   ///   - pt2: The point the arrow points to.
   ///   - color: Line color.
   ///   - thickness: Line thickness.
-  ///   - line_type: Type of the line. See `LineTypes`
+  ///   - lineType: Type of the line. See `LineTypes`
   ///   - shift: Number of fractional bits in the point coordinates.
   ///   - tipLength: The length of the arrow tip in relation to the arrow length
   public static func arrowedLine(
@@ -362,7 +362,7 @@ extension CV {
     pt2: Point,
     color: Scalar,
     thickness: Int = 1,
-    line_type: LineTypes = .line8,
+    lineType: LineTypes = .line8,
     shift: Int = 0,
     tipLength: Double = 0.1
   ) throws(OpenCVError) {
@@ -370,10 +370,10 @@ extension CV {
     let _arg_pt2 = try pt2.c
     let _arg_color = try color.c
     let _arg_thickness = try thickness.c
-    let _arg_line_type = try line_type.c
+    let _arg_lineType = try lineType.c
     let _arg_shift = try shift.c
     try img.withMutableHandle { _arg_img throws(OpenCVError) in
-      try unsafe check(lcv_imgproc_arrowedLine(_arg_img, _arg_pt1, _arg_pt2, _arg_color, _arg_thickness, _arg_line_type, _arg_shift, tipLength))
+      try unsafe check(lcv_imgproc_arrowedLine(_arg_img, _arg_pt1, _arg_pt2, _arg_color, _arg_thickness, _arg_lineType, _arg_shift, tipLength))
     }
   }
 }
@@ -605,7 +605,7 @@ extension CV {
   ///   - markerType: The specific type of marker you want to use, see `MarkerTypes`
   ///   - markerSize: The length of the marker axis [default = 20 pixels]
   ///   - thickness: Line thickness.
-  ///   - line_type: Type of the line, See `LineTypes`
+  ///   - lineType: Type of the line, See `LineTypes`
   public static func drawMarker(
     _ img: inout Mat,
     position: Point,
@@ -613,16 +613,16 @@ extension CV {
     markerType: MarkerTypes = .cross,
     markerSize: Int = 20,
     thickness: Int = 1,
-    line_type: LineTypes = .line8
+    lineType: LineTypes = .line8
   ) throws(OpenCVError) {
     let _arg_position = try position.c
     let _arg_color = try color.c
     let _arg_markerType = try markerType.c
     let _arg_markerSize = try markerSize.c
     let _arg_thickness = try thickness.c
-    let _arg_line_type = try line_type.c
+    let _arg_lineType = try lineType.c
     try img.withMutableHandle { _arg_img throws(OpenCVError) in
-      try unsafe check(lcv_imgproc_drawMarker(_arg_img, _arg_position, _arg_color, _arg_markerType, _arg_markerSize, _arg_thickness, _arg_line_type))
+      try unsafe check(lcv_imgproc_drawMarker(_arg_img, _arg_position, _arg_color, _arg_markerType, _arg_markerSize, _arg_thickness, _arg_lineType))
     }
   }
 }

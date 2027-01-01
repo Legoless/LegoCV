@@ -269,7 +269,7 @@ extension CV {
   ///   - rvec: Input/Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. Input values are used as an initial solution.
   ///   - tvec: Input/Output translation vector. Input values are used as an initial solution.
   ///   - criteria: Criteria when to stop the Levenberg-Marquard iterative algorithm.
-  ///   - VVSlambda: Gain for the virtual visual servoing control law, equivalent to the `\alpha` gain in the Damped Gauss-Newton formulation.
+  ///   - vVSlambda: Gain for the virtual visual servoing control law, equivalent to the `\alpha` gain in the Damped Gauss-Newton formulation.
   public static func solvePnPRefineVVS(
     _ objectPoints: Mat,
     imagePoints: Mat,
@@ -278,7 +278,7 @@ extension CV {
     rvec: inout Mat,
     tvec: inout Mat,
     criteria: TermCriteria? = nil,
-    VVSlambda: Double = 1
+    vVSlambda: Double = 1
   ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -289,7 +289,7 @@ extension CV {
           try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
             try rvec.withMutableHandle { _arg_rvec throws(OpenCVError) in
               try tvec.withMutableHandle { _arg_tvec throws(OpenCVError) in
-                try unsafe check(lcv_geometry_solvePnPRefineVVS(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_criteria, VVSlambda))
+                try unsafe check(lcv_geometry_solvePnPRefineVVS(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_criteria, vVSlambda))
               }
             }
           }
@@ -872,13 +872,13 @@ extension CV {
     _ points2: Mat,
     cameraMatrix1: Mat,
     cameraMatrix2: Mat,
-    dist_coeff1: Mat,
-    dist_coeff2: Mat,
+    distCoeff1: Mat,
+    distCoeff2: Mat,
     params: UsacParams
   ) throws(OpenCVError) -> (result: Mat, mask: Mat) {
     var _out_result = Mat()
     var _out_mask = Mat()
-    try Self.findEssentialMat(points1, points2, cameraMatrix1: cameraMatrix1, cameraMatrix2: cameraMatrix2, dist_coeff1: dist_coeff1, dist_coeff2: dist_coeff2, params: params, into: &_out_result, mask: &_out_mask)
+    try Self.findEssentialMat(points1, points2, cameraMatrix1: cameraMatrix1, cameraMatrix2: cameraMatrix2, distCoeff1: distCoeff1, distCoeff2: distCoeff2, params: params, into: &_out_result, mask: &_out_mask)
     return (result: _out_result, mask: _out_mask)
   }
 
@@ -889,8 +889,8 @@ extension CV {
     _ points2: Mat,
     cameraMatrix1: Mat,
     cameraMatrix2: Mat,
-    dist_coeff1: Mat,
-    dist_coeff2: Mat,
+    distCoeff1: Mat,
+    distCoeff2: Mat,
     params: UsacParams,
     into result: inout Mat,
     mask: inout Mat
@@ -900,11 +900,11 @@ extension CV {
       try points2.withHandle { _arg_points2 throws(OpenCVError) in
         try cameraMatrix1.withHandle { _arg_cameraMatrix1 throws(OpenCVError) in
           try cameraMatrix2.withHandle { _arg_cameraMatrix2 throws(OpenCVError) in
-            try dist_coeff1.withHandle { _arg_dist_coeff1 throws(OpenCVError) in
-              try dist_coeff2.withHandle { _arg_dist_coeff2 throws(OpenCVError) in
+            try distCoeff1.withHandle { _arg_distCoeff1 throws(OpenCVError) in
+              try distCoeff2.withHandle { _arg_distCoeff2 throws(OpenCVError) in
                 try result.withOutputHandle { _result throws(OpenCVError) in
                   try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
-                    try unsafe check(lcv_geometry_findEssentialMat_4(_arg_points1, _arg_points2, _arg_cameraMatrix1, _arg_cameraMatrix2, _arg_dist_coeff1, _arg_dist_coeff2, _arg_mask, _arg_params, _result))
+                    try unsafe check(lcv_geometry_findEssentialMat_4(_arg_points1, _arg_points2, _arg_cameraMatrix1, _arg_cameraMatrix2, _arg_distCoeff1, _arg_distCoeff2, _arg_mask, _arg_params, _result))
                   }
                 }
               }

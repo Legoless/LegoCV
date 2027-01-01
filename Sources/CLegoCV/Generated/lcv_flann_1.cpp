@@ -19,7 +19,6 @@ static_assert(static_cast<int64_t>(cv::flann::FLANN_INDEX_TYPE_64F) == 6);
 static_assert(static_cast<int64_t>(cv::flann::FLANN_INDEX_TYPE_STRING) == 7);
 static_assert(static_cast<int64_t>(cv::flann::FLANN_INDEX_TYPE_BOOL) == 8);
 static_assert(static_cast<int64_t>(cv::flann::FLANN_INDEX_TYPE_ALGORITHM) == 9);
-static_assert(static_cast<int64_t>(cv::flann::LAST_VALUE_FLANN_INDEX_TYPE) == 9);
 
 void lcv_flann_flann_Index_free(lcv_flann_flann_Index *instance) noexcept { delete instance; }
 

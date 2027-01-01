@@ -146,11 +146,6 @@ lcv_status lcv_mat_copy_elements(const lcv_mat *m, lcv_depth depth, size_t eleme
 
 // MARK: Operations
 
-typedef struct lcv_keypoint {
-  float x, y, size, angle, response;
-  int32_t octave, class_id;
-} lcv_keypoint;
-
 typedef enum lcv_color_conversion : int32_t {
   LCV_COLOR_BGR_TO_GRAY,
   LCV_COLOR_GRAY_TO_BGR,
@@ -171,9 +166,6 @@ lcv_status lcv_gaussian_blur(const lcv_mat *src, lcv_mat *dst, int32_t kernel_wi
                              double sigma_x, double sigma_y) LCV_NOEXCEPT;
 lcv_status lcv_canny(const lcv_mat *src, lcv_mat *dst, double low, double high, int32_t aperture,
                      bool l2_gradient) LCV_NOEXCEPT;
-/// `*keypoints` is released with `lcv_free`.
-lcv_status lcv_orb(const lcv_mat *image, int32_t max_features, lcv_keypoint **keypoints, size_t *count,
-                   lcv_mat *descriptors) LCV_NOEXCEPT;
 
 #ifdef __cplusplus
 }

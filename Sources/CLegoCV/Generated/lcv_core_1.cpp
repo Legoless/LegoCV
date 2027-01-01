@@ -214,7 +214,6 @@ static_assert(static_cast<int64_t>(cv::utils::logging::LOG_LEVEL_WARNING) == 3);
 static_assert(static_cast<int64_t>(cv::utils::logging::LOG_LEVEL_INFO) == 4);
 static_assert(static_cast<int64_t>(cv::utils::logging::LOG_LEVEL_DEBUG) == 5);
 static_assert(static_cast<int64_t>(cv::utils::logging::LOG_LEVEL_VERBOSE) == 6);
-static_assert(static_cast<int64_t>(cv::utils::logging::ENUM_LOG_LEVEL_FORCE_INT) == 2147483647);
 static_assert(static_cast<int64_t>(cv::SORT_EVERY_ROW) == 0);
 static_assert(static_cast<int64_t>(cv::SORT_EVERY_COLUMN) == 1);
 static_assert(static_cast<int64_t>(cv::SORT_ASCENDING) == 0);

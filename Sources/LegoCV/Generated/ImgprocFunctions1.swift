@@ -24,14 +24,14 @@ extension CV {
     threshold: Int,
     srn: Double = 0,
     stn: Double = 0,
-    min_theta: Double = 0,
-    max_theta: Double = Double.pi,
-    use_edgeval: Bool = false
+    minTheta: Double = 0,
+    maxTheta: Double = Double.pi,
+    useEdgeval: Bool = false
   ) throws(OpenCVError) -> [Vec3f] {
     var _arg_lines = unsafe lcv_array()
     let _arg_threshold = try threshold.c
     return try image.withHandle { _arg_image throws(OpenCVError) in
-      try unsafe check(lcv_imgproc_HoughLinesWithAccumulator(_arg_image, &_arg_lines, rho, theta, _arg_threshold, srn, stn, min_theta, max_theta, use_edgeval))
+      try unsafe check(lcv_imgproc_HoughLinesWithAccumulator(_arg_image, &_arg_lines, rho, theta, _arg_threshold, srn, stn, minTheta, maxTheta, useEdgeval))
       return try unsafe [Vec3f].lift(_arg_lines)
     }
   }
@@ -77,26 +77,26 @@ extension CV {
   /// - Parameters:
   ///   - refine: The way found lines will be refined, see `LineSegmentDetectorModes`
   ///   - scale: The scale of the image that will be used to find the lines. Range (0..1].
-  ///   - sigma_scale: Sigma for Gaussian filter. It is computed as sigma = sigma_scale/scale.
+  ///   - sigmaScale: Sigma for Gaussian filter. It is computed as sigma = sigma_scale/scale.
   ///   - quant: Bound to the quantization error on the gradient norm.
-  ///   - ang_th: Gradient angle tolerance in degrees.
-  ///   - log_eps: Detection threshold: -log10(NFA) \> log_eps. Used only when advance refinement is chosen.
-  ///   - density_th: Minimal density of aligned region points in the enclosing rectangle.
-  ///   - n_bins: Number of bins in pseudo-ordering of gradient modulus.
+  ///   - angTh: Gradient angle tolerance in degrees.
+  ///   - logEps: Detection threshold: -log10(NFA) \> log_eps. Used only when advance refinement is chosen.
+  ///   - densityTh: Minimal density of aligned region points in the enclosing rectangle.
+  ///   - nBins: Number of bins in pseudo-ordering of gradient modulus.
   public static func createLineSegmentDetector(
     refine: LineSegmentDetectorModes = .std,
     scale: Double = 0.8,
-    sigma_scale: Double = 0.6,
+    sigmaScale: Double = 0.6,
     quant: Double = 2.0,
-    ang_th: Double = 22.5,
-    log_eps: Double = 0,
-    density_th: Double = 0.7,
-    n_bins: Int = 1024
+    angTh: Double = 22.5,
+    logEps: Double = 0,
+    densityTh: Double = 0.7,
+    nBins: Int = 1024
   ) throws(OpenCVError) -> LineSegmentDetector {
     let _arg_refine = try refine.c
-    let _arg_n_bins = try n_bins.c
+    let _arg_nBins = try nBins.c
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_imgproc_createLineSegmentDetector(_arg_refine, scale, sigma_scale, quant, ang_th, log_eps, density_th, _arg_n_bins, &_result))
+    try unsafe check(lcv_imgproc_createLineSegmentDetector(_arg_refine, scale, sigmaScale, quant, angTh, logEps, densityTh, _arg_nBins, &_result))
     return unsafe LineSegmentDetector.lift(_result)
   }
 }

@@ -21,7 +21,7 @@ extension CV {
     ///  - (GIF) See https://issues.chromium.org/issues/40459899
     ///   And animated GIF with loop is extended with the Netscape Application Block(NAB), which it not a part of GIF89a specification. See https://en.wikipedia.org/wiki/GIF#Animated_GIF .
     ///  - (WebP) See https://issues.chromium.org/issues/41276895
-    public var loop_count: Int
+    public var loopCount: Int
     /// Background color of the animation in BGRA format.
     public var bgcolor: Scalar
     /// Duration for each frame in milliseconds.
@@ -34,7 +34,7 @@ extension CV {
     /// Vector of frames, where each Mat represents a single frame.
     public var frames: [Mat]
     /// image that can be used for the format in addition to the animation or if animation is not supported in the reader (like in PNG).
-    public var still_image: Mat
+    public var stillImage: Mat
 
     /// Constructs an Animation object with optional loop count and background color.
     ///
@@ -56,21 +56,21 @@ extension CV {
 extension CV.Animation: @unsafe Bridged {
   func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_imgcodecs_Animation {
     var value = unsafe lcv_imgcodecs_Animation()
-    unsafe value.loop_count = try loop_count.c
+    unsafe value.loopCount = try loopCount.c
     unsafe value.bgcolor = try bgcolor.c
     unsafe value.durations = try unsafe arena.lower(durations)
     unsafe value.frames = try unsafe arena.lower(frames)
-    unsafe value.still_image = unsafe still_image.lower(&arena)
+    unsafe value.stillImage = unsafe stillImage.lower(&arena)
     return unsafe value
   }
 
   static func lift(_ value: lcv_imgcodecs_Animation) throws(OpenCVError) -> Self { try unsafe Self(lifting: value) }
 
   private init(lifting value: lcv_imgcodecs_Animation) throws(OpenCVError) {
-    self.loop_count = unsafe Int(value.loop_count)
+    self.loopCount = unsafe Int(value.loopCount)
     self.bgcolor = unsafe Scalar.lift(value.bgcolor)
     self.durations = try unsafe [Int].lift(value.durations)
     self.frames = try unsafe Mat.liftArray(value.frames)
-    self.still_image = try unsafe Mat.lift(value.still_image)
+    self.stillImage = try unsafe Mat.lift(value.stillImage)
   }
 }

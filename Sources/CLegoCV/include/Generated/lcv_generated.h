@@ -390,8 +390,8 @@ typedef struct lcv_core_utils_FunctionParams {
 } lcv_core_utils_FunctionParams;
 
 typedef struct lcv_core_utils_nested_OriginalClassName_Params {
-  int32_t int_value;
-  float float_value;
+  int32_t intValue;
+  float floatValue;
 } lcv_core_utils_nested_OriginalClassName_Params;
 
 typedef struct lcv_core_RotatedRect {
@@ -406,7 +406,7 @@ typedef struct lcv_core_KeyPoint {
   float angle;
   float response;
   int32_t octave;
-  int32_t class_id;
+  int32_t classId;
 } lcv_core_KeyPoint;
 
 typedef struct lcv_core_DMatch {
@@ -505,8 +505,8 @@ typedef struct lcv_geometry_UsacParams {
   int32_t sampler;
   int32_t score;
   double threshold;
-  int32_t final_polisher;
-  int32_t final_polisher_iterations;
+  int32_t finalPolisher;
+  int32_t finalPolisherIterations;
 } lcv_geometry_UsacParams;
 
 typedef struct lcv_geometry_MSTEdge {
@@ -516,11 +516,11 @@ typedef struct lcv_geometry_MSTEdge {
 } lcv_geometry_MSTEdge;
 
 typedef struct lcv_imgcodecs_Animation {
-  int32_t loop_count;
+  int32_t loopCount;
   lcv_core_Scalar bgcolor;
   lcv_array durations;
   lcv_array frames;
-  lcv_mat *still_image;
+  lcv_mat *stillImage;
 } lcv_imgcodecs_Animation;
 
 typedef struct lcv_imgproc_Filter2DParams {
@@ -602,7 +602,7 @@ typedef struct lcv_objdetect_mcc_DetectorParametersMCC {
   double minContourSolidity;
   double findCandidatesApproxPolyDPEpsMultiplier;
   int32_t borderWidth;
-  float B0factor;
+  float b0factor;
   float maxError;
   int32_t minContourPointsAllowed;
   int32_t minContourLengthAllowed;
@@ -614,9 +614,9 @@ typedef struct lcv_objdetect_mcc_DetectorParametersMCC {
 
 typedef struct lcv_objdetect_QRCodeEncoder_Params {
   int32_t version;
-  int32_t correction_level;
+  int32_t correctionLevel;
   int32_t mode;
-  int32_t structure_number;
+  int32_t structureNumber;
 } lcv_objdetect_QRCodeEncoder_Params;
 
 typedef struct lcv_objdetect_QRCodeDetectorAruco_Params {
@@ -686,11 +686,11 @@ typedef struct lcv_stitching_detail_CameraParams {
 } lcv_stitching_detail_CameraParams;
 
 typedef struct lcv_stitching_detail_MatchesInfo {
-  int32_t src_img_idx;
-  int32_t dst_img_idx;
+  int32_t srcImgIdx;
+  int32_t dstImgIdx;
   lcv_array matches;
-  lcv_array inliers_mask;
-  int32_t num_inliers;
+  lcv_array inliersMask;
+  int32_t numInliers;
   lcv_mat *H;
   double confidence;
 } lcv_stitching_detail_MatchesInfo;
@@ -716,8 +716,8 @@ typedef struct lcv_video_TrackerMIL_Params {
 
 typedef struct lcv_video_TrackerDaSiamRPN_Params {
   lcv_array model;
-  lcv_array kernel_cls1;
-  lcv_array kernel_r1;
+  lcv_array kernelCls1;
+  lcv_array kernelR1;
   int32_t backend;
   int32_t target;
 } lcv_video_TrackerDaSiamRPN_Params;
@@ -735,12 +735,12 @@ typedef struct lcv_video_TrackerVit_Params {
   int32_t target;
   lcv_core_Scalar meanvalue;
   lcv_core_Scalar stdvalue;
-  float tracking_score_threshold;
+  float trackingScoreThreshold;
 } lcv_video_TrackerVit_Params;
 
 typedef struct lcv_videoio_VideoDeviceInfo {
-  int32_t cam_idx;
-  lcv_array cam_name;
+  int32_t camIdx;
+  lcv_array camName;
   int32_t backend;
 } lcv_videoio_VideoDeviceInfo;
 

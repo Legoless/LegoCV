@@ -33,7 +33,7 @@ extension CV {
   ///   - unregisteredCameraMatrix: the camera matrix of the depth camera
   ///   - registeredCameraMatrix: the camera matrix of the external camera
   ///   - registeredDistCoeffs: the distortion coefficients of the external camera
-  ///   - Rt: the rigid body transform between the cameras. Transforms points from depth camera frame to external camera frame.
+  ///   - rt: the rigid body transform between the cameras. Transforms points from depth camera frame to external camera frame.
   ///   - unregisteredDepth: the input depth data
   ///   - outputImagePlaneSize: the image plane dimensions of the external camera (width, height)
   ///   - depthDilation: whether or not the depth is dilated to avoid holes and occlusion errors (optional)
@@ -42,13 +42,13 @@ extension CV {
     _ unregisteredCameraMatrix: Mat,
     registeredCameraMatrix: Mat,
     registeredDistCoeffs: Mat,
-    Rt: Mat,
+    rt: Mat,
     unregisteredDepth: Mat,
     outputImagePlaneSize: Size,
     depthDilation: Bool = false
   ) throws(OpenCVError) -> Mat {
     var _out_registeredDepth = Mat()
-    try Self.registerDepth(unregisteredCameraMatrix, registeredCameraMatrix: registeredCameraMatrix, registeredDistCoeffs: registeredDistCoeffs, Rt: Rt, unregisteredDepth: unregisteredDepth, outputImagePlaneSize: outputImagePlaneSize, depthDilation: depthDilation, into: &_out_registeredDepth)
+    try Self.registerDepth(unregisteredCameraMatrix, registeredCameraMatrix: registeredCameraMatrix, registeredDistCoeffs: registeredDistCoeffs, rt: rt, unregisteredDepth: unregisteredDepth, outputImagePlaneSize: outputImagePlaneSize, depthDilation: depthDilation, into: &_out_registeredDepth)
     return _out_registeredDepth
   }
 
@@ -62,7 +62,7 @@ extension CV {
     _ unregisteredCameraMatrix: Mat,
     registeredCameraMatrix: Mat,
     registeredDistCoeffs: Mat,
-    Rt: Mat,
+    rt: Mat,
     unregisteredDepth: Mat,
     outputImagePlaneSize: Size,
     depthDilation: Bool = false,
@@ -72,10 +72,10 @@ extension CV {
     try unregisteredCameraMatrix.withHandle { _arg_unregisteredCameraMatrix throws(OpenCVError) in
       try registeredCameraMatrix.withHandle { _arg_registeredCameraMatrix throws(OpenCVError) in
         try registeredDistCoeffs.withHandle { _arg_registeredDistCoeffs throws(OpenCVError) in
-          try Rt.withHandle { _arg_Rt throws(OpenCVError) in
+          try rt.withHandle { _arg_rt throws(OpenCVError) in
             try unregisteredDepth.withHandle { _arg_unregisteredDepth throws(OpenCVError) in
               try registeredDepth.withOutputHandle { _arg_registeredDepth throws(OpenCVError) in
-                try unsafe check(lcv_ptcloud_registerDepth(_arg_unregisteredCameraMatrix, _arg_registeredCameraMatrix, _arg_registeredDistCoeffs, _arg_Rt, _arg_unregisteredDepth, _arg_outputImagePlaneSize, _arg_registeredDepth, depthDilation))
+                try unsafe check(lcv_ptcloud_registerDepth(_arg_unregisteredCameraMatrix, _arg_registeredCameraMatrix, _arg_registeredDistCoeffs, _arg_rt, _arg_unregisteredDepth, _arg_outputImagePlaneSize, _arg_registeredDepth, depthDilation))
               }
             }
           }
@@ -90,11 +90,11 @@ extension CV {
   ///
   /// - Parameters:
   ///   - depth: the depth image
-  ///   - in_points: the list of xy coordinates
+  ///   - inPoints: the list of xy coordinates
   /// - Returns: the resulting 3d points (point is represented by 4 chanels value [x, y, z, 0])
-  public static func depthTo3dSparse(_ depth: Mat, in_K: Mat, in_points: Mat) throws(OpenCVError) -> Mat {
+  public static func depthTo3dSparse(_ depth: Mat, inK: Mat, inPoints: Mat) throws(OpenCVError) -> Mat {
     var _out_points3d = Mat()
-    try Self.depthTo3dSparse(depth, in_K: in_K, in_points: in_points, into: &_out_points3d)
+    try Self.depthTo3dSparse(depth, inK: inK, inPoints: inPoints, into: &_out_points3d)
     return _out_points3d
   }
 
@@ -102,15 +102,15 @@ extension CV {
   /// C++: `cv::depthTo3dSparse`
   public static func depthTo3dSparse(
     _ depth: Mat,
-    in_K: Mat,
-    in_points: Mat,
+    inK: Mat,
+    inPoints: Mat,
     into points3d: inout Mat
   ) throws(OpenCVError) {
     try depth.withHandle { _arg_depth throws(OpenCVError) in
-      try in_K.withHandle { _arg_in_K throws(OpenCVError) in
-        try in_points.withHandle { _arg_in_points throws(OpenCVError) in
+      try inK.withHandle { _arg_inK throws(OpenCVError) in
+        try inPoints.withHandle { _arg_inPoints throws(OpenCVError) in
           try points3d.withOutputHandle { _arg_points3d throws(OpenCVError) in
-            try unsafe check(lcv_ptcloud_depthTo3dSparse(_arg_depth, _arg_in_K, _arg_in_points, _arg_points3d))
+            try unsafe check(lcv_ptcloud_depthTo3dSparse(_arg_depth, _arg_inK, _arg_inPoints, _arg_points3d))
           }
         }
       }
@@ -164,11 +164,11 @@ extension CV {
   /// - Parameters:
   ///   - in: the depth image (if given as short int CV_U, it is assumed to be the depth in millimeters (as done with the Microsoft Kinect), it is assumed in meters)
   ///   - type: the desired output depth (CV_32F or CV_64F)
-  ///   - depth_factor: (optional) factor by which depth is converted to distance (by default = 1000.0 for Kinect sensor)
+  ///   - depthFactor: (optional) factor by which depth is converted to distance (by default = 1000.0 for Kinect sensor)
   /// - Returns: The rescaled float depth image
-  public static func rescaleDepth(_ `in`: Mat, type: Int, depth_factor: Double = 1000.0) throws(OpenCVError) -> Mat {
+  public static func rescaleDepth(_ `in`: Mat, type: Int, depthFactor: Double = 1000.0) throws(OpenCVError) -> Mat {
     var _out_out = Mat()
-    try Self.rescaleDepth(`in`, type: type, depth_factor: depth_factor, into: &_out_out)
+    try Self.rescaleDepth(`in`, type: type, depthFactor: depthFactor, into: &_out_out)
     return _out_out
   }
 
@@ -180,13 +180,13 @@ extension CV {
   public static func rescaleDepth(
     _ `in`: Mat,
     type: Int,
-    depth_factor: Double = 1000.0,
+    depthFactor: Double = 1000.0,
     into out: inout Mat
   ) throws(OpenCVError) {
     let _arg_type = try type.c
     try `in`.withHandle { _arg_in throws(OpenCVError) in
       try out.withOutputHandle { _arg_out throws(OpenCVError) in
-        try unsafe check(lcv_ptcloud_rescaleDepth(_arg_in, _arg_type, _arg_out, depth_factor))
+        try unsafe check(lcv_ptcloud_rescaleDepth(_arg_in, _arg_type, _arg_out, depthFactor))
       }
     }
   }
@@ -203,20 +203,20 @@ extension CV {
   ///   - depth: Depth data, should be 1-channel CV_16U, CV_16S, CV_32F or CV_64F
   ///   - image: RGB image (optional), should be 1-, 3- or 4-channel CV_8U
   ///   - mask: Mask of used pixels (optional), should be CV_8UC1, CV_8SC1 or CV_BoolC1
-  ///   - Rt: Rotation+translation matrix (3x4 or 4x4) to be applied to depth points
+  ///   - rt: Rotation+translation matrix (3x4 or 4x4) to be applied to depth points
   ///   - cameraMatrix: Camera intrinsics matrix (3x3)
   /// - Returns: `warpedDepth`: The warped depth data (optional). `warpedImage`: The warped RGB image (optional). `warpedMask`: The mask of valid pixels in warped image (optional).
   public static func warpFrame(
     _ depth: Mat,
     image: Mat,
     mask: Mat,
-    Rt: Mat,
+    rt: Mat,
     cameraMatrix: Mat
   ) throws(OpenCVError) -> (warpedDepth: Mat, warpedImage: Mat, warpedMask: Mat) {
     var _out_warpedDepth = Mat()
     var _out_warpedImage = Mat()
     var _out_warpedMask = Mat()
-    try Self.warpFrame(depth, image: image, mask: mask, Rt: Rt, cameraMatrix: cameraMatrix, into: &_out_warpedDepth, warpedImage: &_out_warpedImage, warpedMask: &_out_warpedMask)
+    try Self.warpFrame(depth, image: image, mask: mask, rt: rt, cameraMatrix: cameraMatrix, into: &_out_warpedDepth, warpedImage: &_out_warpedImage, warpedMask: &_out_warpedMask)
     return (warpedDepth: _out_warpedDepth, warpedImage: _out_warpedImage, warpedMask: _out_warpedMask)
   }
 
@@ -229,7 +229,7 @@ extension CV {
     _ depth: Mat,
     image: Mat,
     mask: Mat,
-    Rt: Mat,
+    rt: Mat,
     cameraMatrix: Mat,
     into warpedDepth: inout Mat,
     warpedImage: inout Mat,
@@ -238,12 +238,12 @@ extension CV {
     try depth.withHandle { _arg_depth throws(OpenCVError) in
       try image.withHandle { _arg_image throws(OpenCVError) in
         try mask.withHandle { _arg_mask throws(OpenCVError) in
-          try Rt.withHandle { _arg_Rt throws(OpenCVError) in
+          try rt.withHandle { _arg_rt throws(OpenCVError) in
             try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
               try warpedDepth.withOutputHandle { _arg_warpedDepth throws(OpenCVError) in
                 try warpedImage.withOutputHandle { _arg_warpedImage throws(OpenCVError) in
                   try warpedMask.withOutputHandle { _arg_warpedMask throws(OpenCVError) in
-                    try unsafe check(lcv_ptcloud_warpFrame(_arg_depth, _arg_image, _arg_mask, _arg_Rt, _arg_cameraMatrix, _arg_warpedDepth, _arg_warpedImage, _arg_warpedMask))
+                    try unsafe check(lcv_ptcloud_warpFrame(_arg_depth, _arg_image, _arg_mask, _arg_rt, _arg_cameraMatrix, _arg_warpedDepth, _arg_warpedImage, _arg_warpedMask))
                   }
                 }
               }
@@ -263,29 +263,29 @@ extension CV {
   /// - Parameters:
   ///   - points3d: the 3d points organized like the depth image: rows x cols with 3 channels
   ///   - normals: the normals for every point in the depth image; optional, can be empty
-  ///   - block_size: The size of the blocks to look at for a stable MSE
-  ///   - min_size: The minimum size of a cluster to be considered a plane
+  ///   - blockSize: The size of the blocks to look at for a stable MSE
+  ///   - minSize: The minimum size of a cluster to be considered a plane
   ///   - threshold: The maximum distance of a point from a plane to belong to it (in meters)
-  ///   - sensor_error_a: coefficient of the sensor error. 0 by default, use 0.0075 for a Kinect
-  ///   - sensor_error_b: coefficient of the sensor error. 0 by default
-  ///   - sensor_error_c: coefficient of the sensor error. 0 by default
+  ///   - sensorErrorA: coefficient of the sensor error. 0 by default, use 0.0075 for a Kinect
+  ///   - sensorErrorB: coefficient of the sensor error. 0 by default
+  ///   - sensorErrorC: coefficient of the sensor error. 0 by default
   ///   - method: The method to use to compute the planes.
-  /// - Returns: `mask`: An image where each pixel is labeled with the plane it belongs to and 255 if it does not belong to any plane. `plane_coefficients`: the coefficients of the corresponding planes (a,b,c,d) such that ax+by+cz+d=0, norm(a,b,c)=1 and c < 0 (so that the normal points towards the camera).
+  /// - Returns: `mask`: An image where each pixel is labeled with the plane it belongs to and 255 if it does not belong to any plane. `planeCoefficients`: the coefficients of the corresponding planes (a,b,c,d) such that ax+by+cz+d=0, norm(a,b,c)=1 and c < 0 (so that the normal points towards the camera).
   public static func findPlanes(
     _ points3d: Mat,
     normals: Mat,
-    block_size: Int = 40,
-    min_size: Int? = nil,
+    blockSize: Int = 40,
+    minSize: Int? = nil,
     threshold: Double = 0.01,
-    sensor_error_a: Double = 0,
-    sensor_error_b: Double = 0,
-    sensor_error_c: Double = 0,
+    sensorErrorA: Double = 0,
+    sensorErrorB: Double = 0,
+    sensorErrorC: Double = 0,
     method: RgbdPlaneMethod = .planeMethodDefault
-  ) throws(OpenCVError) -> (mask: Mat, plane_coefficients: Mat) {
+  ) throws(OpenCVError) -> (mask: Mat, planeCoefficients: Mat) {
     var _out_mask = Mat()
-    var _out_plane_coefficients = Mat()
-    try Self.findPlanes(points3d, normals: normals, block_size: block_size, min_size: min_size, threshold: threshold, sensor_error_a: sensor_error_a, sensor_error_b: sensor_error_b, sensor_error_c: sensor_error_c, method: method, into: &_out_mask, plane_coefficients: &_out_plane_coefficients)
-    return (mask: _out_mask, plane_coefficients: _out_plane_coefficients)
+    var _out_planeCoefficients = Mat()
+    try Self.findPlanes(points3d, normals: normals, blockSize: blockSize, minSize: minSize, threshold: threshold, sensorErrorA: sensorErrorA, sensorErrorB: sensorErrorB, sensorErrorC: sensorErrorC, method: method, into: &_out_mask, planeCoefficients: &_out_planeCoefficients)
+    return (mask: _out_mask, planeCoefficients: _out_planeCoefficients)
   }
 
   /// Find the planes in a depth image
@@ -294,26 +294,26 @@ extension CV {
   public static func findPlanes(
     _ points3d: Mat,
     normals: Mat,
-    block_size: Int = 40,
-    min_size: Int? = nil,
+    blockSize: Int = 40,
+    minSize: Int? = nil,
     threshold: Double = 0.01,
-    sensor_error_a: Double = 0,
-    sensor_error_b: Double = 0,
-    sensor_error_c: Double = 0,
+    sensorErrorA: Double = 0,
+    sensorErrorB: Double = 0,
+    sensorErrorC: Double = 0,
     method: RgbdPlaneMethod = .planeMethodDefault,
     into mask: inout Mat,
-    plane_coefficients: inout Mat
+    planeCoefficients: inout Mat
   ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
-    let _arg_block_size = try block_size.c
-    let _arg_min_size = try unsafe _arena.lower(optional: min_size)
+    let _arg_blockSize = try blockSize.c
+    let _arg_minSize = try unsafe _arena.lower(optional: minSize)
     let _arg_method = try method.c
     try points3d.withHandle { _arg_points3d throws(OpenCVError) in
       try normals.withHandle { _arg_normals throws(OpenCVError) in
         try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
-          try plane_coefficients.withOutputHandle { _arg_plane_coefficients throws(OpenCVError) in
-            try unsafe check(lcv_ptcloud_findPlanes(_arg_points3d, _arg_normals, _arg_mask, _arg_plane_coefficients, _arg_block_size, _arg_min_size, threshold, sensor_error_a, sensor_error_b, sensor_error_c, _arg_method))
+          try planeCoefficients.withOutputHandle { _arg_planeCoefficients throws(OpenCVError) in
+            try unsafe check(lcv_ptcloud_findPlanes(_arg_points3d, _arg_normals, _arg_mask, _arg_planeCoefficients, _arg_blockSize, _arg_minSize, threshold, sensorErrorA, sensorErrorB, sensorErrorC, _arg_method))
           }
         }
       }
@@ -811,14 +811,11 @@ extension CV {
   ///
   /// - Parameters:
   ///   - filename: Name of the file, the format is chosen from its extension.
-  ///   - ply_properties: Vertex property names to read from a PLY file, in the column order of cv::getGaussianSplatPlyPropNames. Empty selects that default list. Unused for `.splat` files.
+  ///   - plyProperties: Vertex property names to read from a PLY file, in the column order of cv::getGaussianSplatPlyPropNames. Empty selects that default list. Unused for `.splat` files.
   /// - Returns: Decoded scene in the layout cv::viz3d::showGaussianSplats expects, see `GaussianSplatLayout`, or empty on failure.
-  public static func loadGaussianSplats(
-    _ filename: String,
-    ply_properties: [String] = []
-  ) throws(OpenCVError) -> Mat {
+  public static func loadGaussianSplats(_ filename: String, plyProperties: [String] = []) throws(OpenCVError) -> Mat {
     var _out_splats = Mat()
-    try Self.loadGaussianSplats(filename, ply_properties: ply_properties, into: &_out_splats)
+    try Self.loadGaussianSplats(filename, plyProperties: plyProperties, into: &_out_splats)
     return _out_splats
   }
 
@@ -827,15 +824,15 @@ extension CV {
   /// C++: `cv::loadGaussianSplats`
   public static func loadGaussianSplats(
     _ filename: String,
-    ply_properties: [String] = [],
+    plyProperties: [String] = [],
     into splats: inout Mat
   ) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
-    let _arg_ply_properties = try unsafe _arena.lower(ply_properties)
+    let _arg_plyProperties = try unsafe _arena.lower(plyProperties)
     try splats.withOutputHandle { _arg_splats throws(OpenCVError) in
-      try unsafe check(lcv_ptcloud_loadGaussianSplats(_arg_filename, _arg_splats, _arg_ply_properties))
+      try unsafe check(lcv_ptcloud_loadGaussianSplats(_arg_filename, _arg_splats, _arg_plyProperties))
     }
   }
 }

@@ -275,18 +275,18 @@ extension CV.fisheye {
   ///   - distorted: image with fisheye lens distortion.
   ///   - K: Camera intrinsic matrix `cameramatrix{K}`.
   ///   - D: Input vector of distortion coefficients `\distcoeffsfisheye`.
-  ///   - Knew: Camera intrinsic matrix of the distorted image. By default, it is the identity matrix but you may additionally scale and shift the result by using a different matrix.
-  ///   - new_size: the new size
+  ///   - knew: Camera intrinsic matrix of the distorted image. By default, it is the identity matrix but you may additionally scale and shift the result by using a different matrix.
+  ///   - newSize: the new size
   /// - Returns: Output image with compensated fisheye lens distortion.
   public static func undistortImage(
     _ distorted: Mat,
     K: Mat,
     D: Mat,
-    Knew: Mat? = nil,
-    new_size: Size = Size()
+    knew: Mat? = nil,
+    newSize: Size = Size()
   ) throws(OpenCVError) -> Mat {
     var _out_undistorted = Mat()
-    try Self.undistortImage(distorted, K: K, D: D, Knew: Knew, new_size: new_size, into: &_out_undistorted)
+    try Self.undistortImage(distorted, K: K, D: D, knew: knew, newSize: newSize, into: &_out_undistorted)
     return _out_undistorted
   }
 
@@ -297,17 +297,17 @@ extension CV.fisheye {
     _ distorted: Mat,
     K: Mat,
     D: Mat,
-    Knew: Mat? = nil,
-    new_size: Size = Size(),
+    knew: Mat? = nil,
+    newSize: Size = Size(),
     into undistorted: inout Mat
   ) throws(OpenCVError) {
-    let _arg_new_size = try new_size.c
+    let _arg_newSize = try newSize.c
     try distorted.withHandle { _arg_distorted throws(OpenCVError) in
       try K.withHandle { _arg_K throws(OpenCVError) in
         try D.withHandle { _arg_D throws(OpenCVError) in
-          try Knew.withHandle { _arg_Knew throws(OpenCVError) in
+          try knew.withHandle { _arg_knew throws(OpenCVError) in
             try undistorted.withOutputHandle { _arg_undistorted throws(OpenCVError) in
-              try unsafe check(lcv_imgproc_fisheye_undistortImage(_arg_distorted, _arg_undistorted, _arg_K, _arg_D, _arg_Knew, _arg_new_size))
+              try unsafe check(lcv_imgproc_fisheye_undistortImage(_arg_distorted, _arg_undistorted, _arg_K, _arg_D, _arg_knew, _arg_newSize))
             }
           }
         }

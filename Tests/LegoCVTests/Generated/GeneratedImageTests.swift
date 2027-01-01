@@ -157,8 +157,8 @@ import Testing
     let lines = try CV.HoughLines(image, rho: 1, theta: .pi / 180, threshold: 24)
     let votes = try CV.HoughLinesWithAccumulator(image, rho: 1, theta: .pi / 180, threshold: 24)
     let points = (1...5).map { Point2f(x: 4, y: Float($0)) }
-    let sets = try CV.HoughLinesPointSet(points, lines_max: 2, threshold: 3, min_rho: 0, max_rho: 12, rho_step: 1,
-                                         min_theta: 0, max_theta: .pi, theta_step: .pi / 90)
+    let sets = try CV.HoughLinesPointSet(points, linesMax: 2, threshold: 3, minRho: 0, maxRho: 12, rhoStep: 1,
+                                         minTheta: 0, maxTheta: .pi, thetaStep: .pi / 90)
     let line = try #require(lines.first)
     let vote = try #require(votes.first)
     let set = try #require(sets.first)

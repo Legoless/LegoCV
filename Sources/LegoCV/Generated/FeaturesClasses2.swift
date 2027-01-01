@@ -199,12 +199,12 @@ internal import CLegoCV
   }
 
   /// C++: `cv::GFTTDetector::setGradientSize`
-  public func setGradientSize(_ gradientSize_: Int) throws(OpenCVError) {
+  public func setGradientSize(_ gradientSize: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_gradientSize_ = try gradientSize_.c
-    try unsafe check(lcv_features_GFTTDetector_setGradientSize(_instance, _arg_gradientSize_))
+    let _arg_gradientSize = try gradientSize.c
+    try unsafe check(lcv_features_GFTTDetector_setGradientSize(_instance, _arg_gradientSize))
   }
 
   /// C++: `cv::GFTTDetector::getGradientSize`

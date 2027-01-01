@@ -762,18 +762,18 @@ extension CV {
   ///   - image: Gray image used to find chessboard corners
   ///   - patternSize: Size of a found chessboard pattern
   ///   - corners: Corners found by `findChessboardCornersSB`
-  ///   - rise_distance: Rise distance 0.8 means 10% ... 90% of the final signal strength
+  ///   - riseDistance: Rise distance 0.8 means 10% ... 90% of the final signal strength
   ///   - vertical: By default edge responses for horizontal lines are calculated
   /// - Returns: `result`: Scalar(average sharpness, average min brightness, average max brightness,0). `sharpness`: Optional output array with a sharpness value for calculated edge responses (see description).
   public static func estimateChessboardSharpness(
     _ image: Mat,
     patternSize: Size,
     corners: Mat,
-    rise_distance: Float = 0.8,
+    riseDistance: Float = 0.8,
     vertical: Bool = false
   ) throws(OpenCVError) -> (result: Scalar, sharpness: Mat) {
     var _out_sharpness = Mat()
-    let _other = try Self.estimateChessboardSharpness(image, patternSize: patternSize, corners: corners, rise_distance: rise_distance, vertical: vertical, into: &_out_sharpness)
+    let _other = try Self.estimateChessboardSharpness(image, patternSize: patternSize, corners: corners, riseDistance: riseDistance, vertical: vertical, into: &_out_sharpness)
     return (result: _other, sharpness: _out_sharpness)
   }
 
@@ -784,7 +784,7 @@ extension CV {
     _ image: Mat,
     patternSize: Size,
     corners: Mat,
-    rise_distance: Float = 0.8,
+    riseDistance: Float = 0.8,
     vertical: Bool = false,
     into sharpness: inout Mat
   ) throws(OpenCVError) -> Scalar {
@@ -793,7 +793,7 @@ extension CV {
     return try image.withHandle { _arg_image throws(OpenCVError) in
       return try corners.withHandle { _arg_corners throws(OpenCVError) in
         return try sharpness.withOutputHandle { _arg_sharpness throws(OpenCVError) in
-          try unsafe check(lcv_objdetect_estimateChessboardSharpness(_arg_image, _arg_patternSize, _arg_corners, rise_distance, vertical, _arg_sharpness, &_result))
+          try unsafe check(lcv_objdetect_estimateChessboardSharpness(_arg_image, _arg_patternSize, _arg_corners, riseDistance, vertical, _arg_sharpness, &_result))
           return Scalar.lift(_result)
         }
       }
@@ -806,13 +806,13 @@ extension CV {
   public static func find4QuadCornerSubpix(
     _ img: Mat,
     corners: inout Mat,
-    region_size: Size
+    regionSize: Size
   ) throws(OpenCVError) -> Bool {
-    let _arg_region_size = try region_size.c
+    let _arg_regionSize = try regionSize.c
     var _result = Bool()
     return try img.withHandle { _arg_img throws(OpenCVError) in
       return try corners.withMutableHandle { _arg_corners throws(OpenCVError) in
-        try unsafe check(lcv_objdetect_find4QuadCornerSubpix(_arg_img, _arg_corners, _arg_region_size, &_result))
+        try unsafe check(lcv_objdetect_find4QuadCornerSubpix(_arg_img, _arg_corners, _arg_regionSize, &_result))
         return _result
       }
     }

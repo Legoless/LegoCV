@@ -368,17 +368,17 @@ extension CV {
   ///
   /// - Parameters:
   ///   - src: 3x3 input matrix.
-  /// - Returns: `mtxR`: Output 3x3 upper-triangular matrix. `mtxQ`: Output 3x3 orthogonal matrix. `Qx`: Optional output 3x3 rotation matrix around x-axis. `Qy`: Optional output 3x3 rotation matrix around y-axis. `Qz`: Optional output 3x3 rotation matrix around z-axis.
+  /// - Returns: `mtxR`: Output 3x3 upper-triangular matrix. `mtxQ`: Output 3x3 orthogonal matrix. `qx`: Optional output 3x3 rotation matrix around x-axis. `qy`: Optional output 3x3 rotation matrix around y-axis. `qz`: Optional output 3x3 rotation matrix around z-axis.
   public static func RQDecomp3x3(
     _ src: Mat
-  ) throws(OpenCVError) -> (result: Vec3d, mtxR: Mat, mtxQ: Mat, Qx: Mat, Qy: Mat, Qz: Mat) {
+  ) throws(OpenCVError) -> (result: Vec3d, mtxR: Mat, mtxQ: Mat, qx: Mat, qy: Mat, qz: Mat) {
     var _out_mtxR = Mat()
     var _out_mtxQ = Mat()
-    var _out_Qx = Mat()
-    var _out_Qy = Mat()
-    var _out_Qz = Mat()
-    let _other = try Self.RQDecomp3x3(src, into: &_out_mtxR, mtxQ: &_out_mtxQ, Qx: &_out_Qx, Qy: &_out_Qy, Qz: &_out_Qz)
-    return (result: _other, mtxR: _out_mtxR, mtxQ: _out_mtxQ, Qx: _out_Qx, Qy: _out_Qy, Qz: _out_Qz)
+    var _out_qx = Mat()
+    var _out_qy = Mat()
+    var _out_qz = Mat()
+    let _other = try Self.RQDecomp3x3(src, into: &_out_mtxR, mtxQ: &_out_mtxQ, qx: &_out_qx, qy: &_out_qy, qz: &_out_qz)
+    return (result: _other, mtxR: _out_mtxR, mtxQ: _out_mtxQ, qx: _out_qx, qy: _out_qy, qz: _out_qz)
   }
 
   /// Computes an RQ decomposition of 3x3 matrices.
@@ -388,18 +388,18 @@ extension CV {
     _ src: Mat,
     into mtxR: inout Mat,
     mtxQ: inout Mat,
-    Qx: inout Mat,
-    Qy: inout Mat,
-    Qz: inout Mat
+    qx: inout Mat,
+    qy: inout Mat,
+    qz: inout Mat
   ) throws(OpenCVError) -> Vec3d {
     var _result = lcv_core_Vec3d()
     return try src.withHandle { _arg_src throws(OpenCVError) in
       return try mtxR.withOutputHandle { _arg_mtxR throws(OpenCVError) in
         return try mtxQ.withOutputHandle { _arg_mtxQ throws(OpenCVError) in
-          return try Qx.withOutputHandle { _arg_Qx throws(OpenCVError) in
-            return try Qy.withOutputHandle { _arg_Qy throws(OpenCVError) in
-              return try Qz.withOutputHandle { _arg_Qz throws(OpenCVError) in
-                try unsafe check(lcv_geometry_RQDecomp3x3(_arg_src, _arg_mtxR, _arg_mtxQ, _arg_Qx, _arg_Qy, _arg_Qz, &_result))
+          return try qx.withOutputHandle { _arg_qx throws(OpenCVError) in
+            return try qy.withOutputHandle { _arg_qy throws(OpenCVError) in
+              return try qz.withOutputHandle { _arg_qz throws(OpenCVError) in
+                try unsafe check(lcv_geometry_RQDecomp3x3(_arg_src, _arg_mtxR, _arg_mtxQ, _arg_qx, _arg_qy, _arg_qz, &_result))
                 return Vec3d.lift(_result)
               }
             }

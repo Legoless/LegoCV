@@ -273,19 +273,19 @@ internal import CLegoCV
   ///   - contrastThreshold: The contrast threshold used to filter out weak features in semi-uniform (low-contrast) regions. The larger the threshold, the less features are produced by the detector.
   ///   - edgeThreshold: The threshold used to filter out edge-like features. Note that the its meaning is different from the contrastThreshold, i.e. the larger the edgeThreshold, the less features are filtered out (more features are retained).
   ///   - sigma: The sigma of the Gaussian applied to the input image at the octave \#0. If your image is captured with a weak camera with soft lenses, you might want to reduce the number.
-  ///   - enable_precise_upscale: Whether to enable precise upscaling in the scale pyramid, which maps index `\texttt{x}` to `\texttt{2x}`. This prevents localization bias. The option is disabled by default.
+  ///   - enablePreciseUpscale: Whether to enable precise upscaling in the scale pyramid, which maps index `\texttt{x}` to `\texttt{2x}`. This prevents localization bias. The option is disabled by default.
   public static func create(
     nfeatures: Int = 0,
     nOctaveLayers: Int = 3,
     contrastThreshold: Double = 0.04,
     edgeThreshold: Double = 10,
     sigma: Double = 1.6,
-    enable_precise_upscale: Bool = false
+    enablePreciseUpscale: Bool = false
   ) throws(OpenCVError) -> SIFT {
     let _arg_nfeatures = try nfeatures.c
     let _arg_nOctaveLayers = try nOctaveLayers.c
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_features_SIFT_create(_arg_nfeatures, _arg_nOctaveLayers, contrastThreshold, edgeThreshold, sigma, enable_precise_upscale, &_result))
+    try unsafe check(lcv_features_SIFT_create(_arg_nfeatures, _arg_nOctaveLayers, contrastThreshold, edgeThreshold, sigma, enablePreciseUpscale, &_result))
     return unsafe SIFT.lift(_result)
   }
 
@@ -304,7 +304,7 @@ internal import CLegoCV
   ///   - edgeThreshold: The threshold used to filter out edge-like features. Note that the its meaning is different from the contrastThreshold, i.e. the larger the edgeThreshold, the less features are filtered out (more features are retained).
   ///   - sigma: The sigma of the Gaussian applied to the input image at the octave \#0. If your image is captured with a weak camera with soft lenses, you might want to reduce the number.
   ///   - descriptorType: The type of descriptors. Only CV_32F and CV_8U are supported.
-  ///   - enable_precise_upscale: Whether to enable precise upscaling in the scale pyramid, which maps index `\texttt{x}` to `\texttt{2x}`. This prevents localization bias. The option is disabled by default.
+  ///   - enablePreciseUpscale: Whether to enable precise upscaling in the scale pyramid, which maps index `\texttt{x}` to `\texttt{2x}`. This prevents localization bias. The option is disabled by default.
   public static func create(
     _ nfeatures: Int,
     nOctaveLayers: Int,
@@ -312,13 +312,13 @@ internal import CLegoCV
     edgeThreshold: Double,
     sigma: Double,
     descriptorType: Int,
-    enable_precise_upscale: Bool = false
+    enablePreciseUpscale: Bool = false
   ) throws(OpenCVError) -> SIFT {
     let _arg_nfeatures = try nfeatures.c
     let _arg_nOctaveLayers = try nOctaveLayers.c
     let _arg_descriptorType = try descriptorType.c
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_features_SIFT_create_2(_arg_nfeatures, _arg_nOctaveLayers, contrastThreshold, edgeThreshold, sigma, _arg_descriptorType, enable_precise_upscale, &_result))
+    try unsafe check(lcv_features_SIFT_create_2(_arg_nfeatures, _arg_nOctaveLayers, contrastThreshold, edgeThreshold, sigma, _arg_descriptorType, enablePreciseUpscale, &_result))
     return unsafe SIFT.lift(_result)
   }
 
@@ -435,7 +435,7 @@ internal import CLegoCV
   ///   - nlevels: The number of pyramid levels. The smallest level will have linear size equal to input_image_linear_size/pow(scaleFactor, nlevels - firstLevel).
   ///   - edgeThreshold: This is size of the border where the features are not detected. It should roughly match the patchSize parameter.
   ///   - firstLevel: The level of pyramid to put source image to. Previous layers are filled with upscaled source image.
-  ///   - WTA_K: The number of points that produce each element of the oriented BRIEF descriptor. The default value 2 means the BRIEF where we take a random point pair and compare their brightnesses, so we get 0/1 response. Other possible values are 3 and 4. For example, 3 means that we take 3 random points (of course, those point coordinates are random, but they are generated from the pre-defined seed, so each element of BRIEF descriptor is computed deterministically from the pixel rectangle), find point of maximum brightness and output index of the winner (0, 1 or 2). Such output will occupy 2 bits, and therefore it will need a special variant of Hamming distance, denoted as NORM_HAMMING2 (2 bits per bin). When WTA_K=4, we take 4 random points to compute each bin (that will also occupy 2 bits with possible values 0, 1, 2 or 3).
+  ///   - wTAK: The number of points that produce each element of the oriented BRIEF descriptor. The default value 2 means the BRIEF where we take a random point pair and compare their brightnesses, so we get 0/1 response. Other possible values are 3 and 4. For example, 3 means that we take 3 random points (of course, those point coordinates are random, but they are generated from the pre-defined seed, so each element of BRIEF descriptor is computed deterministically from the pixel rectangle), find point of maximum brightness and output index of the winner (0, 1 or 2). Such output will occupy 2 bits, and therefore it will need a special variant of Hamming distance, denoted as NORM_HAMMING2 (2 bits per bin). When WTA_K=4, we take 4 random points to compute each bin (that will also occupy 2 bits with possible values 0, 1, 2 or 3).
   ///   - scoreType: The default HARRIS_SCORE means that Harris algorithm is used to rank features (the score is written to KeyPoint::score and is used to retain best nfeatures features); FAST_SCORE is alternative value of the parameter that produces slightly less stable keypoints, but it is a little faster to compute.
   ///   - patchSize: size of the patch used by the oriented BRIEF descriptor. Of course, on smaller pyramid layers the perceived image area covered by a feature will be larger.
   ///   - fastThreshold: the fast threshold
@@ -445,7 +445,7 @@ internal import CLegoCV
     nlevels: Int = 8,
     edgeThreshold: Int = 31,
     firstLevel: Int = 0,
-    WTA_K: Int = 2,
+    wTAK: Int = 2,
     scoreType: ORB.ScoreType = .harrisScore,
     patchSize: Int = 31,
     fastThreshold: Int = 20
@@ -454,12 +454,12 @@ internal import CLegoCV
     let _arg_nlevels = try nlevels.c
     let _arg_edgeThreshold = try edgeThreshold.c
     let _arg_firstLevel = try firstLevel.c
-    let _arg_WTA_K = try WTA_K.c
+    let _arg_wTAK = try wTAK.c
     let _arg_scoreType = try scoreType.c
     let _arg_patchSize = try patchSize.c
     let _arg_fastThreshold = try fastThreshold.c
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_features_ORB_create(_arg_nfeatures, scaleFactor, _arg_nlevels, _arg_edgeThreshold, _arg_firstLevel, _arg_WTA_K, _arg_scoreType, _arg_patchSize, _arg_fastThreshold, &_result))
+    try unsafe check(lcv_features_ORB_create(_arg_nfeatures, scaleFactor, _arg_nlevels, _arg_edgeThreshold, _arg_firstLevel, _arg_wTAK, _arg_scoreType, _arg_patchSize, _arg_fastThreshold, &_result))
     return unsafe ORB.lift(_result)
   }
 
@@ -558,12 +558,12 @@ internal import CLegoCV
   }
 
   /// C++: `cv::ORB::setWTA_K`
-  public func setWTA_K(_ wta_k: Int) throws(OpenCVError) {
+  public func setWTA_K(_ wtaK: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_wta_k = try wta_k.c
-    try unsafe check(lcv_features_ORB_setWTA_K(_instance, _arg_wta_k))
+    let _arg_wtaK = try wtaK.c
+    try unsafe check(lcv_features_ORB_setWTA_K(_instance, _arg_wtaK))
   }
 
   /// C++: `cv::ORB::getWTA_K`
@@ -658,32 +658,32 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - delta: it compares `(size_{i}-size_{i-delta})/size_{i-delta}`
-  ///   - min_area: prune the area which smaller than minArea
-  ///   - max_area: prune the area which bigger than maxArea
-  ///   - max_variation: prune the area have similar size to its children
-  ///   - min_diversity: for color image, trace back to cut off mser with diversity less than min_diversity
-  ///   - max_evolution: for color image, the evolution steps
-  ///   - area_threshold: for color image, the area threshold to cause re-initialize
-  ///   - min_margin: for color image, ignore too small margin
-  ///   - edge_blur_size: for color image, the aperture size for edge blur
+  ///   - minArea: prune the area which smaller than minArea
+  ///   - maxArea: prune the area which bigger than maxArea
+  ///   - maxVariation: prune the area have similar size to its children
+  ///   - minDiversity: for color image, trace back to cut off mser with diversity less than min_diversity
+  ///   - maxEvolution: for color image, the evolution steps
+  ///   - areaThreshold: for color image, the area threshold to cause re-initialize
+  ///   - minMargin: for color image, ignore too small margin
+  ///   - edgeBlurSize: for color image, the aperture size for edge blur
   public static func create(
     delta: Int = 5,
-    min_area: Int = 60,
-    max_area: Int = 14400,
-    max_variation: Double = 0.25,
-    min_diversity: Double = 0.2,
-    max_evolution: Int = 200,
-    area_threshold: Double = 1.01,
-    min_margin: Double = 0.003,
-    edge_blur_size: Int = 5
+    minArea: Int = 60,
+    maxArea: Int = 14400,
+    maxVariation: Double = 0.25,
+    minDiversity: Double = 0.2,
+    maxEvolution: Int = 200,
+    areaThreshold: Double = 1.01,
+    minMargin: Double = 0.003,
+    edgeBlurSize: Int = 5
   ) throws(OpenCVError) -> MSER {
     let _arg_delta = try delta.c
-    let _arg_min_area = try min_area.c
-    let _arg_max_area = try max_area.c
-    let _arg_max_evolution = try max_evolution.c
-    let _arg_edge_blur_size = try edge_blur_size.c
+    let _arg_minArea = try minArea.c
+    let _arg_maxArea = try maxArea.c
+    let _arg_maxEvolution = try maxEvolution.c
+    let _arg_edgeBlurSize = try edgeBlurSize.c
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_features_MSER_create(_arg_delta, _arg_min_area, _arg_max_area, max_variation, min_diversity, _arg_max_evolution, area_threshold, min_margin, _arg_edge_blur_size, &_result))
+    try unsafe check(lcv_features_MSER_create(_arg_delta, _arg_minArea, _arg_maxArea, maxVariation, minDiversity, _arg_maxEvolution, areaThreshold, minMargin, _arg_edgeBlurSize, &_result))
     return unsafe MSER.lift(_result)
   }
 
@@ -837,11 +837,11 @@ internal import CLegoCV
   }
 
   /// C++: `cv::MSER::setMinMargin`
-  public func setMinMargin(_ min_margin: Double) throws(OpenCVError) {
+  public func setMinMargin(_ minMargin: Double) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_features_MSER_setMinMargin(_instance, min_margin))
+    try unsafe check(lcv_features_MSER_setMinMargin(_instance, minMargin))
   }
 
   /// C++: `cv::MSER::getMinMargin`
@@ -855,12 +855,12 @@ internal import CLegoCV
   }
 
   /// C++: `cv::MSER::setEdgeBlurSize`
-  public func setEdgeBlurSize(_ edge_blur_size: Int) throws(OpenCVError) {
+  public func setEdgeBlurSize(_ edgeBlurSize: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_edge_blur_size = try edge_blur_size.c
-    try unsafe check(lcv_features_MSER_setEdgeBlurSize(_instance, _arg_edge_blur_size))
+    let _arg_edgeBlurSize = try edgeBlurSize.c
+    try unsafe check(lcv_features_MSER_setEdgeBlurSize(_instance, _arg_edgeBlurSize))
   }
 
   /// C++: `cv::MSER::getEdgeBlurSize`

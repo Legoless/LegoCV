@@ -27,32 +27,6 @@ public enum Interpolation: Sendable {
   }
 }
 
-/// A point that a feature detector found, like `cv::KeyPoint`.
-public struct KeyPoint: Sendable, Equatable {
-  /// The position in pixels.
-  public var x, y: Float
-  /// The diameter of the area the feature describes.
-  public var size: Float
-  /// The direction in degrees, clockwise from the x axis, or -1.
-  public var angle: Float
-  /// The strength. Larger is better.
-  public var response: Float
-  /// The level of the image pyramid.
-  public var octave: Int
-  /// A number for grouping points, or -1.
-  public var classID: Int
-
-  init(_ point: lcv_keypoint) {
-    x = point.x
-    y = point.y
-    size = point.size
-    angle = point.angle
-    response = point.response
-    octave = Int(point.octave)
-    classID = Int(point.class_id)
-  }
-}
-
 /// The forms with `into:` give the same shape, type and values as a new result. They can reuse
 /// the memory of a uniquely owned image of the same byte count. The destination may be the source.
 /// If they throw, the destination may be empty. A shared Swift value can remain unchanged.
@@ -144,20 +118,5 @@ extension Mat {
         try check(unsafe lcv_canny(src, dst, low, high, aperture, l2Gradient))
       }
     }
-  }
-
-  /// Finds and describes features, like `cv::ORB` with its default settings.
-  ///
-  /// Row `i` of `descriptors` has the 32 bytes that describe `keyPoints[i]`. Features closer than
-  /// 31 pixels to the border are not found.
-  public func orb(maxFeatures: Int = 500) throws(OpenCVError) -> (keyPoints: [KeyPoint], descriptors: Mat) {
-    let maxFeatures = try Int32(checking: maxFeatures)
-    var points: UnsafeMutablePointer<lcv_keypoint>?
-    defer { unsafe lcv_free(points) }
-    var count = 0
-    let descriptors = try withHandle { image throws(OpenCVError) in
-      try Mat.output { dst throws(OpenCVError) in try check(unsafe lcv_orb(image, maxFeatures, &points, &count, dst)) }
-    }
-    return (unsafe UnsafeBufferPointer(start: points, count: count).map(KeyPoint.init), descriptors)
   }
 }

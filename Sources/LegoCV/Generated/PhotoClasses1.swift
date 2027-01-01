@@ -513,19 +513,19 @@ extension CV.segmentation {
     /// C++: `cv::segmentation::IntelligentScissorsMB::setWeights`
     ///
     /// - Parameters:
-    ///   - weight_non_edge: Specify cost of non-edge pixels (default: 0.43f)
-    ///   - weight_gradient_direction: Specify cost of gradient direction function (default: 0.43f)
-    ///   - weight_gradient_magnitude: Specify cost of gradient magnitude function (default: 0.14f)
+    ///   - weightNonEdge: Specify cost of non-edge pixels (default: 0.43f)
+    ///   - weightGradientDirection: Specify cost of gradient direction function (default: 0.43f)
+    ///   - weightGradientMagnitude: Specify cost of gradient magnitude function (default: 0.14f)
     @discardableResult
     public func setWeights(
-      _ weight_non_edge: Float,
-      weight_gradient_direction: Float,
-      weight_gradient_magnitude: Float
+      _ weightNonEdge: Float,
+      weightGradientDirection: Float,
+      weightGradientMagnitude: Float
     ) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_setWeights(_instance, weight_non_edge, weight_gradient_direction, weight_gradient_magnitude))
+      try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_setWeights(_instance, weightNonEdge, weightGradientDirection, weightGradientMagnitude))
       return self
     }
 
@@ -539,15 +539,13 @@ extension CV.segmentation {
     /// C++: `cv::segmentation::IntelligentScissorsMB::setGradientMagnitudeMaxLimit`
     ///
     /// - Parameters:
-    ///   - gradient_magnitude_threshold_max: Specify gradient magnitude max value threshold (default: 0, disabled)
+    ///   - gradientMagnitudeThresholdMax: Specify gradient magnitude max value threshold (default: 0, disabled)
     @discardableResult
-    public func setGradientMagnitudeMaxLimit(
-      gradient_magnitude_threshold_max: Float = 0.0
-    ) throws(OpenCVError) -> Self {
+    public func setGradientMagnitudeMaxLimit(gradientMagnitudeThresholdMax: Float = 0.0) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_setGradientMagnitudeMaxLimit(_instance, gradient_magnitude_threshold_max))
+      try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_setGradientMagnitudeMaxLimit(_instance, gradientMagnitudeThresholdMax))
       return self
     }
 
@@ -565,15 +563,15 @@ extension CV.segmentation {
     /// C++: `cv::segmentation::IntelligentScissorsMB::setEdgeFeatureZeroCrossingParameters`
     ///
     /// - Parameters:
-    ///   - gradient_magnitude_min_value: Minimal gradient magnitude value for edge pixels (default: 0, check is disabled)
+    ///   - gradientMagnitudeMinValue: Minimal gradient magnitude value for edge pixels (default: 0, check is disabled)
     @discardableResult
     public func setEdgeFeatureZeroCrossingParameters(
-      gradient_magnitude_min_value: Float = 0.0
+      gradientMagnitudeMinValue: Float = 0.0
     ) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_setEdgeFeatureZeroCrossingParameters(_instance, gradient_magnitude_min_value))
+      try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_setEdgeFeatureZeroCrossingParameters(_instance, gradientMagnitudeMinValue))
       return self
     }
 
@@ -589,13 +587,13 @@ extension CV.segmentation {
       _ threshold1: Double,
       _ threshold2: Double,
       apertureSize: Int = 3,
-      L2gradient: Bool = false
+      l2gradient: Bool = false
     ) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       let _arg_apertureSize = try apertureSize.c
-      try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_setEdgeFeatureCannyParameters(_instance, threshold1, threshold2, _arg_apertureSize, L2gradient))
+      try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_setEdgeFeatureCannyParameters(_instance, threshold1, threshold2, _arg_apertureSize, l2gradient))
       return self
     }
 
@@ -623,25 +621,25 @@ extension CV.segmentation {
     /// C++: `cv::segmentation::IntelligentScissorsMB::applyImageFeatures`
     ///
     /// - Parameters:
-    ///   - non_edge: Specify cost of non-edge pixels. Type is CV_8UC1. Expected values are `{0, 1}`.
-    ///   - gradient_direction: Specify gradient direction feature. Type is CV_32FC2. Values are expected to be normalized: `x^2 + y^2 == 1`
-    ///   - gradient_magnitude: Specify cost of gradient magnitude function: Type is CV_32FC1. Values should be in range `[0, 1]`.
+    ///   - nonEdge: Specify cost of non-edge pixels. Type is CV_8UC1. Expected values are `{0, 1}`.
+    ///   - gradientDirection: Specify gradient direction feature. Type is CV_32FC2. Values are expected to be normalized: `x^2 + y^2 == 1`
+    ///   - gradientMagnitude: Specify cost of gradient magnitude function: Type is CV_32FC1. Values should be in range `[0, 1]`.
     ///   - image: **Optional parameter**. Must be specified if subset of features is specified (non-specified features are calculated internally)
     @discardableResult
     public func applyImageFeatures(
-      _ non_edge: Mat,
-      gradient_direction: Mat,
-      gradient_magnitude: Mat,
+      _ nonEdge: Mat,
+      gradientDirection: Mat,
+      gradientMagnitude: Mat,
       image: Mat? = nil
     ) throws(OpenCVError) -> Self {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      return try non_edge.withArgumentHandle("segmentation.IntelligentScissorsMB.applyImageFeatures", keeping: .reading) { _arg_non_edge throws(OpenCVError) in
-        return try gradient_direction.withArgumentHandle("segmentation.IntelligentScissorsMB.applyImageFeatures", keeping: .reading) { _arg_gradient_direction throws(OpenCVError) in
-          return try gradient_magnitude.withArgumentHandle("segmentation.IntelligentScissorsMB.applyImageFeatures", keeping: .reading) { _arg_gradient_magnitude throws(OpenCVError) in
+      return try nonEdge.withArgumentHandle("segmentation.IntelligentScissorsMB.applyImageFeatures", keeping: .reading) { _arg_nonEdge throws(OpenCVError) in
+        return try gradientDirection.withArgumentHandle("segmentation.IntelligentScissorsMB.applyImageFeatures", keeping: .reading) { _arg_gradientDirection throws(OpenCVError) in
+          return try gradientMagnitude.withArgumentHandle("segmentation.IntelligentScissorsMB.applyImageFeatures", keeping: .reading) { _arg_gradientMagnitude throws(OpenCVError) in
             return try image.withArgumentHandle("segmentation.IntelligentScissorsMB.applyImageFeatures", keeping: .no) { _arg_image throws(OpenCVError) in
-              try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_applyImageFeatures(_instance, _arg_non_edge, _arg_gradient_direction, _arg_gradient_magnitude, _arg_image))
+              try unsafe check(lcv_photo_segmentation_IntelligentScissorsMB_applyImageFeatures(_instance, _arg_nonEdge, _arg_gradientDirection, _arg_gradientMagnitude, _arg_image))
               return self
             }
           }
@@ -836,11 +834,11 @@ extension CV.segmentation {
   }
 
   /// C++: `cv::TonemapReinhard::setLightAdaptation`
-  public func setLightAdaptation(_ light_adapt: Float) throws(OpenCVError) {
+  public func setLightAdaptation(_ lightAdapt: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_photo_TonemapReinhard_setLightAdaptation(_instance, light_adapt))
+    try unsafe check(lcv_photo_TonemapReinhard_setLightAdaptation(_instance, lightAdapt))
   }
 
   /// C++: `cv::TonemapReinhard::getColorAdaptation`
@@ -854,11 +852,11 @@ extension CV.segmentation {
   }
 
   /// C++: `cv::TonemapReinhard::setColorAdaptation`
-  public func setColorAdaptation(_ color_adapt: Float) throws(OpenCVError) {
+  public func setColorAdaptation(_ colorAdapt: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_photo_TonemapReinhard_setColorAdaptation(_instance, color_adapt))
+    try unsafe check(lcv_photo_TonemapReinhard_setColorAdaptation(_instance, colorAdapt))
   }
 }
 

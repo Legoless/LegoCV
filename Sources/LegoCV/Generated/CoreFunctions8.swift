@@ -175,43 +175,6 @@ extension RotatedRect {
 }
 
 extension KeyPoint {
-  /// C++: `cv::KeyPoint::KeyPoint`
-  public init() throws(OpenCVError) {
-    var _result = lcv_core_KeyPoint()
-    try unsafe check(lcv_core_KeyPoint_new(&_result))
-    self = KeyPoint.lift(_result)
-  }
-}
-
-extension KeyPoint {
-  /// C++: `cv::KeyPoint::KeyPoint`
-  ///
-  /// - Parameters:
-  ///   - x: x-coordinate of the keypoint
-  ///   - y: y-coordinate of the keypoint
-  ///   - size: keypoint diameter
-  ///   - angle: keypoint orientation
-  ///   - response: keypoint detector response on the keypoint (that is, strength of the keypoint)
-  ///   - octave: pyramid octave in which the keypoint has been detected
-  ///   - class_id: object id
-  public init(
-    x: Float,
-    y: Float,
-    size: Float,
-    angle: Float = -1,
-    response: Float = 0,
-    octave: Int = 0,
-    class_id: Int = -1
-  ) throws(OpenCVError) {
-    let _arg_octave = try octave.c
-    let _arg_class_id = try class_id.c
-    var _result = lcv_core_KeyPoint()
-    try unsafe check(lcv_core_KeyPoint_new_2(x, y, size, angle, response, _arg_octave, _arg_class_id, &_result))
-    self = KeyPoint.lift(_result)
-  }
-}
-
-extension KeyPoint {
   /// This method converts vector of keypoints to vector of points or the reverse, where each keypoint is
   ///   assigned the same size and the same orientation.
   ///
@@ -240,22 +203,22 @@ extension KeyPoint {
   ///   - size: keypoint diameter
   ///   - response: keypoint detector response on the keypoint (that is, strength of the keypoint)
   ///   - octave: pyramid octave in which the keypoint has been detected
-  ///   - class_id: object id
+  ///   - classId: object id
   /// - Returns: Keypoints obtained from any feature detection algorithm like SIFT/SURF/ORB
   public static func convert(
     _ points2f: [Point2f],
     size: Float = 1,
     response: Float = 1,
     octave: Int = 0,
-    class_id: Int = -1
+    classId: Int = -1
   ) throws(OpenCVError) -> [KeyPoint] {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_points2f = try unsafe _arena.lower(points2f)
     var _arg_keypoints = unsafe lcv_array()
     let _arg_octave = try octave.c
-    let _arg_class_id = try class_id.c
-    try unsafe check(lcv_core_KeyPoint_convert_2(_arg_points2f, &_arg_keypoints, size, response, _arg_octave, _arg_class_id))
+    let _arg_classId = try classId.c
+    try unsafe check(lcv_core_KeyPoint_convert_2(_arg_points2f, &_arg_keypoints, size, response, _arg_octave, _arg_classId))
     return try unsafe [KeyPoint].lift(_arg_keypoints)
   }
 }
@@ -299,32 +262,32 @@ extension CV.samples {
   /// C++: `cv::samples::findFile`
   ///
   /// - Parameters:
-  ///   - relative_path: Relative path to data file
+  ///   - relativePath: Relative path to data file
   ///   - required: Specify "file not found" handling. If true, function prints information message and raises cv::Exception. If false, function returns empty result
   ///   - silentMode: Disables messages
   /// - Returns: Returns path (absolute or relative to the current directory) or empty string if file is not found
   public static func findFile(
-    _ relative_path: String,
+    _ relativePath: String,
     required: Bool = true,
     silentMode: Bool = false
   ) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
-    let _arg_relative_path = try unsafe _arena.lower(relative_path)
+    let _arg_relativePath = try unsafe _arena.lower(relativePath)
     var _result = unsafe lcv_array()
-    try unsafe check(lcv_core_samples_findFile(_arg_relative_path, required, silentMode, &_result))
+    try unsafe check(lcv_core_samples_findFile(_arg_relativePath, required, silentMode, &_result))
     return try unsafe String.lift(_result)
   }
 }
 
 extension CV.samples {
   /// C++: `cv::samples::findFileOrKeep`
-  public static func findFileOrKeep(_ relative_path: String, silentMode: Bool = false) throws(OpenCVError) -> String {
+  public static func findFileOrKeep(_ relativePath: String, silentMode: Bool = false) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
-    let _arg_relative_path = try unsafe _arena.lower(relative_path)
+    let _arg_relativePath = try unsafe _arena.lower(relativePath)
     var _result = unsafe lcv_array()
-    try unsafe check(lcv_core_samples_findFileOrKeep(_arg_relative_path, silentMode, &_result))
+    try unsafe check(lcv_core_samples_findFileOrKeep(_arg_relativePath, silentMode, &_result))
     return try unsafe String.lift(_result)
   }
 }

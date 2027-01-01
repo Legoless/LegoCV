@@ -16,9 +16,9 @@ public struct VideoDeviceInfo: Sendable, Hashable {
   /// Index to pass to cv::VideoCapture together with VideoDeviceInfo::backend to open this device.
   /// Under `CAP_ANY`, an index of 100 or more is reinterpreted as a backend selector (see cv::VideoCapture::open),
   /// so cam_idx alone does not reliably identify the device.
-  public var cam_idx: Int
+  public var camIdx: Int
   /// Device name reported by the backend, or "cam: <index>" if unavailable
-  public var cam_name: String
+  public var camName: String
   /// Backend that reported this device
   public var backend: VideoCaptureAPIs
 
@@ -33,8 +33,8 @@ public struct VideoDeviceInfo: Sendable, Hashable {
 extension VideoDeviceInfo: @unsafe Bridged {
   func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_videoio_VideoDeviceInfo {
     var value = unsafe lcv_videoio_VideoDeviceInfo()
-    unsafe value.cam_idx = try cam_idx.c
-    unsafe value.cam_name = try unsafe arena.lower(cam_name)
+    unsafe value.camIdx = try camIdx.c
+    unsafe value.camName = try unsafe arena.lower(camName)
     unsafe value.backend = try backend.c
     return unsafe value
   }
@@ -42,8 +42,8 @@ extension VideoDeviceInfo: @unsafe Bridged {
   static func lift(_ value: lcv_videoio_VideoDeviceInfo) throws(OpenCVError) -> Self { try unsafe Self(lifting: value) }
 
   private init(lifting value: lcv_videoio_VideoDeviceInfo) throws(OpenCVError) {
-    self.cam_idx = unsafe Int(value.cam_idx)
-    self.cam_name = try unsafe String.lift(value.cam_name)
+    self.camIdx = unsafe Int(value.camIdx)
+    self.camName = try unsafe String.lift(value.camName)
     self.backend = unsafe VideoCaptureAPIs(rawValue: Int(value.backend))
   }
 }

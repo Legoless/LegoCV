@@ -43,13 +43,13 @@ extension CV.barcode {
     /// C++: `cv::barcode::BarcodeDetector::BarcodeDetector`
     ///
     /// - Parameters:
-    ///   - super_resolution_model_path: path to a single-file ONNX Super Resolution model.
-    public convenience init(super_resolution_model_path: String) throws(OpenCVError) {
+    ///   - superResolutionModelPath: path to a single-file ONNX Super Resolution model.
+    public convenience init(superResolutionModelPath: String) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
-      let _arg_super_resolution_model_path = try unsafe _arena.lower(super_resolution_model_path)
+      let _arg_superResolutionModelPath = try unsafe _arena.lower(superResolutionModelPath)
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_objdetect_barcode_BarcodeDetector_new_2(_arg_super_resolution_model_path, &_result))
+      try unsafe check(lcv_objdetect_barcode_BarcodeDetector_new_2(_arg_superResolutionModelPath, &_result))
       unsafe self.init(adopting: _result!)
     }
 
@@ -60,21 +60,21 @@ extension CV.barcode {
     /// - Parameters:
     ///   - img: grayscale or color (BGR) image containing bar code.
     ///   - points: vector of rotated rectangle vertices found by detect() method (or some other algorithm). For N detected barcodes, the dimensions of this array should be [N][4]. Order of four points in vector<Point2f> is bottomLeft, topLeft, topRight, bottomRight.
-    /// - Returns: `result`: true if at least one valid barcode have been found. `decoded_info`: UTF8-encoded output vector of string or empty vector of string if the codes cannot be decoded. `decoded_type`: vector strings, specifies the type of these barcodes.
+    /// - Returns: `result`: true if at least one valid barcode have been found. `decodedInfo`: UTF8-encoded output vector of string or empty vector of string if the codes cannot be decoded. `decodedType`: vector strings, specifies the type of these barcodes.
     public func decodeWithType(
       _ img: Mat,
       points: Mat
-    ) throws(OpenCVError) -> (result: Bool, decoded_info: [String], decoded_type: [String]) {
+    ) throws(OpenCVError) -> (result: Bool, decodedInfo: [String], decodedType: [String]) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      var _arg_decoded_info = unsafe lcv_array()
-      var _arg_decoded_type = unsafe lcv_array()
+      var _arg_decodedInfo = unsafe lcv_array()
+      var _arg_decodedType = unsafe lcv_array()
       var _result = Bool()
       return try img.withArgumentHandle("barcode.BarcodeDetector.decodeWithType", keeping: .no) { _arg_img throws(OpenCVError) in
         return try points.withArgumentHandle("barcode.BarcodeDetector.decodeWithType", keeping: .no) { _arg_points throws(OpenCVError) in
-          try unsafe check(lcv_objdetect_barcode_BarcodeDetector_decodeWithType(_instance, _arg_img, _arg_points, &_arg_decoded_info, &_arg_decoded_type, &_result))
-          return (result: _result, decoded_info: try unsafe [String].lift(_arg_decoded_info), decoded_type: try unsafe [String].lift(_arg_decoded_type))
+          try unsafe check(lcv_objdetect_barcode_BarcodeDetector_decodeWithType(_instance, _arg_img, _arg_points, &_arg_decodedInfo, &_arg_decodedType, &_result))
+          return (result: _result, decodedInfo: try unsafe [String].lift(_arg_decodedInfo), decodedType: try unsafe [String].lift(_arg_decodedType))
         }
       }
     }
@@ -85,13 +85,13 @@ extension CV.barcode {
     ///
     /// - Parameters:
     ///   - img: grayscale or color (BGR) image containing barcode.
-    /// - Returns: `result`: true if at least one valid barcode have been found. `decoded_info`: UTF8-encoded output vector of string(s) or empty vector of string if the codes cannot be decoded. `decoded_type`: vector of strings, specifies the type of these barcodes. `points`: optional output vector of vertices of the found barcode rectangle. Will be empty if not found.
+    /// - Returns: `result`: true if at least one valid barcode have been found. `decodedInfo`: UTF8-encoded output vector of string(s) or empty vector of string if the codes cannot be decoded. `decodedType`: vector of strings, specifies the type of these barcodes. `points`: optional output vector of vertices of the found barcode rectangle. Will be empty if not found.
     public func detectAndDecodeWithType(
       _ img: Mat
-    ) throws(OpenCVError) -> (result: Bool, decoded_info: [String], decoded_type: [String], points: Mat) {
+    ) throws(OpenCVError) -> (result: Bool, decodedInfo: [String], decodedType: [String], points: Mat) {
       var _out_points = Mat()
       let _other = try self.detectAndDecodeWithType(img, into: &_out_points)
-      return (result: _other.result, decoded_info: _other.decoded_info, decoded_type: _other.decoded_type, points: _out_points)
+      return (result: _other.result, decodedInfo: _other.decodedInfo, decodedType: _other.decodedType, points: _out_points)
     }
 
     /// Both detects and decodes barcode
@@ -100,17 +100,17 @@ extension CV.barcode {
     public func detectAndDecodeWithType(
       _ img: Mat,
       into points: inout Mat
-    ) throws(OpenCVError) -> (result: Bool, decoded_info: [String], decoded_type: [String]) {
+    ) throws(OpenCVError) -> (result: Bool, decodedInfo: [String], decodedType: [String]) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      var _arg_decoded_info = unsafe lcv_array()
-      var _arg_decoded_type = unsafe lcv_array()
+      var _arg_decodedInfo = unsafe lcv_array()
+      var _arg_decodedType = unsafe lcv_array()
       var _result = Bool()
       return try img.withArgumentHandle("barcode.BarcodeDetector.detectAndDecodeWithType", keeping: .no) { _arg_img throws(OpenCVError) in
         return try points.withOutputHandle { _arg_points throws(OpenCVError) in
-          try unsafe check(lcv_objdetect_barcode_BarcodeDetector_detectAndDecodeWithType(_instance, _arg_img, &_arg_decoded_info, &_arg_decoded_type, _arg_points, &_result))
-          return (result: _result, decoded_info: try unsafe [String].lift(_arg_decoded_info), decoded_type: try unsafe [String].lift(_arg_decoded_type))
+          try unsafe check(lcv_objdetect_barcode_BarcodeDetector_detectAndDecodeWithType(_instance, _arg_img, &_arg_decodedInfo, &_arg_decodedType, _arg_points, &_result))
+          return (result: _result, decodedInfo: try unsafe [String].lift(_arg_decodedInfo), decodedType: try unsafe [String].lift(_arg_decodedType))
         }
       }
     }
@@ -538,13 +538,13 @@ extension CV.aruco {
   /// C++: `cv::FaceDetectorYN::setInputSize`
   ///
   /// - Parameters:
-  ///   - input_size: the size of the input image
-  public func setInputSize(_ input_size: Size) throws(OpenCVError) {
+  ///   - inputSize: the size of the input image
+  public func setInputSize(_ inputSize: Size) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_input_size = try input_size.c
-    try unsafe check(lcv_objdetect_FaceDetectorYN_setInputSize(_instance, _arg_input_size))
+    let _arg_inputSize = try inputSize.c
+    try unsafe check(lcv_objdetect_FaceDetectorYN_setInputSize(_instance, _arg_inputSize))
   }
 
   /// C++: `cv::FaceDetectorYN::getInputSize`
@@ -562,12 +562,12 @@ extension CV.aruco {
   /// C++: `cv::FaceDetectorYN::setScoreThreshold`
   ///
   /// - Parameters:
-  ///   - score_threshold: threshold for filtering out bounding boxes
-  public func setScoreThreshold(_ score_threshold: Float) throws(OpenCVError) {
+  ///   - scoreThreshold: threshold for filtering out bounding boxes
+  public func setScoreThreshold(_ scoreThreshold: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_objdetect_FaceDetectorYN_setScoreThreshold(_instance, score_threshold))
+    try unsafe check(lcv_objdetect_FaceDetectorYN_setScoreThreshold(_instance, scoreThreshold))
   }
 
   /// C++: `cv::FaceDetectorYN::getScoreThreshold`
@@ -585,12 +585,12 @@ extension CV.aruco {
   /// C++: `cv::FaceDetectorYN::setNMSThreshold`
   ///
   /// - Parameters:
-  ///   - nms_threshold: threshold for NMS operation
-  public func setNMSThreshold(_ nms_threshold: Float) throws(OpenCVError) {
+  ///   - nmsThreshold: threshold for NMS operation
+  public func setNMSThreshold(_ nmsThreshold: Float) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_objdetect_FaceDetectorYN_setNMSThreshold(_instance, nms_threshold))
+    try unsafe check(lcv_objdetect_FaceDetectorYN_setNMSThreshold(_instance, nmsThreshold))
   }
 
   /// C++: `cv::FaceDetectorYN::getNMSThreshold`
@@ -608,13 +608,13 @@ extension CV.aruco {
   /// C++: `cv::FaceDetectorYN::setTopK`
   ///
   /// - Parameters:
-  ///   - top_k: the number of bounding boxes to preserve from top rank based on score
-  public func setTopK(_ top_k: Int) throws(OpenCVError) {
+  ///   - topK: the number of bounding boxes to preserve from top rank based on score
+  public func setTopK(_ topK: Int) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_top_k = try top_k.c
-    try unsafe check(lcv_objdetect_FaceDetectorYN_setTopK(_instance, _arg_top_k))
+    let _arg_topK = try topK.c
+    try unsafe check(lcv_objdetect_FaceDetectorYN_setTopK(_instance, _arg_topK))
   }
 
   /// C++: `cv::FaceDetectorYN::getTopK`
@@ -663,32 +663,32 @@ extension CV.aruco {
   /// - Parameters:
   ///   - model: the path to the requested model
   ///   - config: the path to the config file for compatibility, which is not requested for ONNX models
-  ///   - input_size: the size of the input image
-  ///   - score_threshold: the threshold to filter out bounding boxes of score smaller than the given value
-  ///   - nms_threshold: the threshold to suppress bounding boxes of IoU bigger than the given value
-  ///   - top_k: keep top K bboxes before NMS
-  ///   - backend_id: the id of backend
-  ///   - target_id: the id of target device
+  ///   - inputSize: the size of the input image
+  ///   - scoreThreshold: the threshold to filter out bounding boxes of score smaller than the given value
+  ///   - nmsThreshold: the threshold to suppress bounding boxes of IoU bigger than the given value
+  ///   - topK: keep top K bboxes before NMS
+  ///   - backendId: the id of backend
+  ///   - targetId: the id of target device
   public static func create(
     _ model: String,
     config: String,
-    input_size: Size,
-    score_threshold: Float = 0.9,
-    nms_threshold: Float = 0.3,
-    top_k: Int = 5000,
-    backend_id: Int = 0,
-    target_id: Int = 0
+    inputSize: Size,
+    scoreThreshold: Float = 0.9,
+    nmsThreshold: Float = 0.3,
+    topK: Int = 5000,
+    backendId: Int = 0,
+    targetId: Int = 0
   ) throws(OpenCVError) -> FaceDetectorYN {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_model = try unsafe _arena.lower(model)
     let _arg_config = try unsafe _arena.lower(config)
-    let _arg_input_size = try input_size.c
-    let _arg_top_k = try top_k.c
-    let _arg_backend_id = try backend_id.c
-    let _arg_target_id = try target_id.c
+    let _arg_inputSize = try inputSize.c
+    let _arg_topK = try topK.c
+    let _arg_backendId = try backendId.c
+    let _arg_targetId = try targetId.c
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_objdetect_FaceDetectorYN_create(_arg_model, _arg_config, _arg_input_size, score_threshold, nms_threshold, _arg_top_k, _arg_backend_id, _arg_target_id, &_result))
+    try unsafe check(lcv_objdetect_FaceDetectorYN_create(_arg_model, _arg_config, _arg_inputSize, scoreThreshold, nmsThreshold, _arg_topK, _arg_backendId, _arg_targetId, &_result))
     return unsafe FaceDetectorYN.lift(_result)
   }
 
@@ -698,34 +698,34 @@ extension CV.aruco {
   ///   - framework: Name of origin framework
   ///   - bufferModel: A buffer with a content of binary file with weights
   ///   - bufferConfig: A buffer with a content of text file contains network configuration
-  ///   - input_size: the size of the input image
-  ///   - score_threshold: the threshold to filter out bounding boxes of score smaller than the given value
-  ///   - nms_threshold: the threshold to suppress bounding boxes of IoU bigger than the given value
-  ///   - top_k: keep top K bboxes before NMS
-  ///   - backend_id: the id of backend
-  ///   - target_id: the id of target device
+  ///   - inputSize: the size of the input image
+  ///   - scoreThreshold: the threshold to filter out bounding boxes of score smaller than the given value
+  ///   - nmsThreshold: the threshold to suppress bounding boxes of IoU bigger than the given value
+  ///   - topK: keep top K bboxes before NMS
+  ///   - backendId: the id of backend
+  ///   - targetId: the id of target device
   public static func create(
     _ framework: String,
     bufferModel: [UInt8],
     bufferConfig: [UInt8],
-    input_size: Size,
-    score_threshold: Float = 0.9,
-    nms_threshold: Float = 0.3,
-    top_k: Int = 5000,
-    backend_id: Int = 0,
-    target_id: Int = 0
+    inputSize: Size,
+    scoreThreshold: Float = 0.9,
+    nmsThreshold: Float = 0.3,
+    topK: Int = 5000,
+    backendId: Int = 0,
+    targetId: Int = 0
   ) throws(OpenCVError) -> FaceDetectorYN {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_framework = try unsafe _arena.lower(framework)
     let _arg_bufferModel = try unsafe _arena.lower(bufferModel)
     let _arg_bufferConfig = try unsafe _arena.lower(bufferConfig)
-    let _arg_input_size = try input_size.c
-    let _arg_top_k = try top_k.c
-    let _arg_backend_id = try backend_id.c
-    let _arg_target_id = try target_id.c
+    let _arg_inputSize = try inputSize.c
+    let _arg_topK = try topK.c
+    let _arg_backendId = try backendId.c
+    let _arg_targetId = try targetId.c
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_objdetect_FaceDetectorYN_create_2(_arg_framework, _arg_bufferModel, _arg_bufferConfig, _arg_input_size, score_threshold, nms_threshold, _arg_top_k, _arg_backend_id, _arg_target_id, &_result))
+    try unsafe check(lcv_objdetect_FaceDetectorYN_create_2(_arg_framework, _arg_bufferModel, _arg_bufferConfig, _arg_inputSize, scoreThreshold, nmsThreshold, _arg_topK, _arg_backendId, _arg_targetId, &_result))
     return unsafe FaceDetectorYN.lift(_result)
   }
 }
@@ -751,26 +751,26 @@ extension CV.aruco {
   /// C++: `cv::FaceRecognizerSF::alignCrop`
   ///
   /// - Parameters:
-  ///   - src_img: input image
-  ///   - face_box: the detected face result from the input image
+  ///   - srcImg: input image
+  ///   - faceBox: the detected face result from the input image
   /// - Returns: output aligned image
-  public func alignCrop(_ src_img: Mat, face_box: Mat) throws(OpenCVError) -> Mat {
-    var _out_aligned_img = Mat()
-    try self.alignCrop(src_img, face_box: face_box, into: &_out_aligned_img)
-    return _out_aligned_img
+  public func alignCrop(_ srcImg: Mat, faceBox: Mat) throws(OpenCVError) -> Mat {
+    var _out_alignedImg = Mat()
+    try self.alignCrop(srcImg, faceBox: faceBox, into: &_out_alignedImg)
+    return _out_alignedImg
   }
 
   /// Aligns detected face with the source input image and crops it
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::FaceRecognizerSF::alignCrop`
-  public func alignCrop(_ src_img: Mat, face_box: Mat, into aligned_img: inout Mat) throws(OpenCVError) {
+  public func alignCrop(_ srcImg: Mat, faceBox: Mat, into alignedImg: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try src_img.withArgumentHandle("FaceRecognizerSF.alignCrop", keeping: .no) { _arg_src_img throws(OpenCVError) in
-      try face_box.withArgumentHandle("FaceRecognizerSF.alignCrop", keeping: .no) { _arg_face_box throws(OpenCVError) in
-        try aligned_img.withOutputHandle { _arg_aligned_img throws(OpenCVError) in
-          try unsafe check(lcv_objdetect_FaceRecognizerSF_alignCrop(_instance, _arg_src_img, _arg_face_box, _arg_aligned_img))
+    try srcImg.withArgumentHandle("FaceRecognizerSF.alignCrop", keeping: .no) { _arg_srcImg throws(OpenCVError) in
+      try faceBox.withArgumentHandle("FaceRecognizerSF.alignCrop", keeping: .no) { _arg_faceBox throws(OpenCVError) in
+        try alignedImg.withOutputHandle { _arg_alignedImg throws(OpenCVError) in
+          try unsafe check(lcv_objdetect_FaceRecognizerSF_alignCrop(_instance, _arg_srcImg, _arg_faceBox, _arg_alignedImg))
         }
       }
     }
@@ -781,24 +781,24 @@ extension CV.aruco {
   /// C++: `cv::FaceRecognizerSF::feature`
   ///
   /// - Parameters:
-  ///   - aligned_img: input aligned image
+  ///   - alignedImg: input aligned image
   /// - Returns: output face feature
-  public func feature(_ aligned_img: Mat) throws(OpenCVError) -> Mat {
-    var _out_face_feature = Mat()
-    try self.feature(aligned_img, into: &_out_face_feature)
-    return _out_face_feature
+  public func feature(_ alignedImg: Mat) throws(OpenCVError) -> Mat {
+    var _out_faceFeature = Mat()
+    try self.feature(alignedImg, into: &_out_faceFeature)
+    return _out_faceFeature
   }
 
   /// Extracts face feature from aligned image
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::FaceRecognizerSF::feature`
-  public func feature(_ aligned_img: Mat, into face_feature: inout Mat) throws(OpenCVError) {
+  public func feature(_ alignedImg: Mat, into faceFeature: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try aligned_img.withArgumentHandle("FaceRecognizerSF.feature", keeping: .no) { _arg_aligned_img throws(OpenCVError) in
-      try face_feature.withOutputHandle { _arg_face_feature throws(OpenCVError) in
-        try unsafe check(lcv_objdetect_FaceRecognizerSF_feature(_instance, _arg_aligned_img, _arg_face_feature))
+    try alignedImg.withArgumentHandle("FaceRecognizerSF.feature", keeping: .no) { _arg_alignedImg throws(OpenCVError) in
+      try faceFeature.withOutputHandle { _arg_faceFeature throws(OpenCVError) in
+        try unsafe check(lcv_objdetect_FaceRecognizerSF_feature(_instance, _arg_alignedImg, _arg_faceFeature))
       }
     }
   }
@@ -808,22 +808,22 @@ extension CV.aruco {
   /// C++: `cv::FaceRecognizerSF::match`
   ///
   /// - Parameters:
-  ///   - face_feature1: the first input feature
-  ///   - face_feature2: the second input feature of the same size and the same type as face_feature1
-  ///   - dis_type: defines how to calculate the distance between two face features with optional values "FR_COSINE" or "FR_NORM_L2"
+  ///   - faceFeature1: the first input feature
+  ///   - faceFeature2: the second input feature of the same size and the same type as face_feature1
+  ///   - disType: defines how to calculate the distance between two face features with optional values "FR_COSINE" or "FR_NORM_L2"
   public func match(
-    _ face_feature1: Mat,
-    _ face_feature2: Mat,
-    dis_type: FaceRecognizerSF.DisType = .cosine
+    _ faceFeature1: Mat,
+    _ faceFeature2: Mat,
+    disType: FaceRecognizerSF.DisType = .cosine
   ) throws(OpenCVError) -> Double {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_dis_type = try dis_type.c
+    let _arg_disType = try disType.c
     var _result = Double()
-    return try face_feature1.withArgumentHandle("FaceRecognizerSF.match", keeping: .writing) { _arg_face_feature1 throws(OpenCVError) in
-      return try face_feature2.withArgumentHandle("FaceRecognizerSF.match", keeping: .writing) { _arg_face_feature2 throws(OpenCVError) in
-        try unsafe check(lcv_objdetect_FaceRecognizerSF_match(_instance, _arg_face_feature1, _arg_face_feature2, _arg_dis_type, &_result))
+    return try faceFeature1.withArgumentHandle("FaceRecognizerSF.match", keeping: .writing) { _arg_faceFeature1 throws(OpenCVError) in
+      return try faceFeature2.withArgumentHandle("FaceRecognizerSF.match", keeping: .writing) { _arg_faceFeature2 throws(OpenCVError) in
+        try unsafe check(lcv_objdetect_FaceRecognizerSF_match(_instance, _arg_faceFeature1, _arg_faceFeature2, _arg_disType, &_result))
         return _result
       }
     }
@@ -836,22 +836,22 @@ extension CV.aruco {
   /// - Parameters:
   ///   - model: the path of the onnx model used for face recognition
   ///   - config: the path to the config file for compatibility, which is not requested for ONNX models
-  ///   - backend_id: the id of backend
-  ///   - target_id: the id of target device
+  ///   - backendId: the id of backend
+  ///   - targetId: the id of target device
   public static func create(
     _ model: String,
     config: String,
-    backend_id: Int = 0,
-    target_id: Int = 0
+    backendId: Int = 0,
+    targetId: Int = 0
   ) throws(OpenCVError) -> FaceRecognizerSF {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_model = try unsafe _arena.lower(model)
     let _arg_config = try unsafe _arena.lower(config)
-    let _arg_backend_id = try backend_id.c
-    let _arg_target_id = try target_id.c
+    let _arg_backendId = try backendId.c
+    let _arg_targetId = try targetId.c
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_objdetect_FaceRecognizerSF_create(_arg_model, _arg_config, _arg_backend_id, _arg_target_id, &_result))
+    try unsafe check(lcv_objdetect_FaceRecognizerSF_create(_arg_model, _arg_config, _arg_backendId, _arg_targetId, &_result))
     return unsafe FaceRecognizerSF.lift(_result)
   }
 
@@ -863,25 +863,25 @@ extension CV.aruco {
   ///   - framework: Name of the framework (ONNX, etc.)
   ///   - bufferModel: A buffer containing the binary model weights.
   ///   - bufferConfig: A buffer containing the network configuration.
-  ///   - backend_id: The id of the backend.
-  ///   - target_id: The id of the target device.
+  ///   - backendId: The id of the backend.
+  ///   - targetId: The id of the target device.
   /// - Returns: A pointer to the created instance of FaceRecognizerSF.
   public static func create(
     _ framework: String,
     bufferModel: [UInt8],
     bufferConfig: [UInt8],
-    backend_id: Int = 0,
-    target_id: Int = 0
+    backendId: Int = 0,
+    targetId: Int = 0
   ) throws(OpenCVError) -> FaceRecognizerSF {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_framework = try unsafe _arena.lower(framework)
     let _arg_bufferModel = try unsafe _arena.lower(bufferModel)
     let _arg_bufferConfig = try unsafe _arena.lower(bufferConfig)
-    let _arg_backend_id = try backend_id.c
-    let _arg_target_id = try target_id.c
+    let _arg_backendId = try backendId.c
+    let _arg_targetId = try targetId.c
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_objdetect_FaceRecognizerSF_create_2(_arg_framework, _arg_bufferModel, _arg_bufferConfig, _arg_backend_id, _arg_target_id, &_result))
+    try unsafe check(lcv_objdetect_FaceRecognizerSF_create_2(_arg_framework, _arg_bufferModel, _arg_bufferConfig, _arg_backendId, _arg_targetId, &_result))
     return unsafe FaceRecognizerSF.lift(_result)
   }
 }

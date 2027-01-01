@@ -30,7 +30,7 @@ import Testing
   @Test func nestedTypesAndArrayOfStructs() throws {
     typealias Nested = CV.utils.nested.OriginalClassName
     let defaults = try Nested.create()
-    let explicit = try Nested.create(params: Nested.Params(int_param: 29, float_param: 1.25))
+    let explicit = try Nested.create(params: Nested.Params(intParam: 29, floatParam: 1.25))
     var values = try [Double(defaults.getIntParam()), Double(defaults.getFloatParam()),
                       Double(explicit.getIntParam()), Double(explicit.getFloatParam())]
     for box in try CV.utils.testRotatedRectVector(1, y: 2, w: 3, h: 4, angle: 5) {

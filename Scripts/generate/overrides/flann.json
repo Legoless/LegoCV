@@ -1,4 +1,7 @@
 {
+  "exclude": {
+    "cv.flann.FlannIndexType.LAST_VALUE_FLANN_INDEX_TYPE": "repeats the last index type"
+  },
   "updates": {"cv.flann.Index.knnSearch": ["indices", "dists"]},
   "mat_inputs": {
     "cv.flann.Index.knnSearch(Mat query, Mat indices, Mat dists, int knn, SearchParams params)": {"query": "borrow"},

@@ -249,34 +249,34 @@ extension CV {
   ///   - prev: first 8-bit single-channel input image.
   ///   - next: second input image of the same size and the same type as prev.
   ///   - flow: computed flow image that has the same size as prev and type CV_32FC2.
-  ///   - pyr_scale: parameter, specifying the image scale (\<1) to build pyramids for each image; pyr_scale=0.5 means a classical pyramid, where each next layer is twice smaller than the previous one.
+  ///   - pyrScale: parameter, specifying the image scale (\<1) to build pyramids for each image; pyr_scale=0.5 means a classical pyramid, where each next layer is twice smaller than the previous one.
   ///   - levels: number of pyramid layers including the initial image; levels=1 means that no extra layers are created and only the original images are used.
   ///   - winsize: averaging window size; larger values increase the algorithm robustness to image noise and give more chances for fast motion detection, but yield more blurred motion field.
   ///   - iterations: number of iterations the algorithm does at each pyramid level.
-  ///   - poly_n: size of the pixel neighborhood used to find polynomial expansion in each pixel; larger values mean that the image will be approximated with smoother surfaces, yielding more robust algorithm and more blurred motion field, typically poly_n =5 or 7.
-  ///   - poly_sigma: standard deviation of the Gaussian that is used to smooth derivatives used as a basis for the polynomial expansion; for poly_n=5, you can set poly_sigma=1.1, for poly_n=7, a good value would be poly_sigma=1.5.
+  ///   - polyN: size of the pixel neighborhood used to find polynomial expansion in each pixel; larger values mean that the image will be approximated with smoother surfaces, yielding more robust algorithm and more blurred motion field, typically poly_n =5 or 7.
+  ///   - polySigma: standard deviation of the Gaussian that is used to smooth derivatives used as a basis for the polynomial expansion; for poly_n=5, you can set poly_sigma=1.1, for poly_n=7, a good value would be poly_sigma=1.5.
   ///   - flags: operation flags that can be a combination of the following: - **OPTFLOW_USE_INITIAL_FLOW** uses the input flow as an initial flow approximation. - **OPTFLOW_FARNEBACK_GAUSSIAN** uses the Gaussian `\texttt{winsize}\times\texttt{winsize}` filter instead of a box filter of the same size for optical flow estimation; usually, this option gives z more accurate flow than with a box filter, at the cost of lower speed; normally, winsize for a Gaussian window should be set to a larger value to achieve the same level of robustness.
   public static func calcOpticalFlowFarneback(
     _ prev: Mat,
     next: Mat,
     flow: inout Mat,
-    pyr_scale: Double,
+    pyrScale: Double,
     levels: Int,
     winsize: Int,
     iterations: Int,
-    poly_n: Int,
-    poly_sigma: Double,
+    polyN: Int,
+    polySigma: Double,
     flags: OpticalFlowFlags
   ) throws(OpenCVError) {
     let _arg_levels = try levels.c
     let _arg_winsize = try winsize.c
     let _arg_iterations = try iterations.c
-    let _arg_poly_n = try poly_n.c
+    let _arg_polyN = try polyN.c
     let _arg_flags = try flags.c
     try prev.withHandle { _arg_prev throws(OpenCVError) in
       try next.withHandle { _arg_next throws(OpenCVError) in
         try flow.withMutableHandle { _arg_flow throws(OpenCVError) in
-          try unsafe check(lcv_video_calcOpticalFlowFarneback(_arg_prev, _arg_next, _arg_flow, pyr_scale, _arg_levels, _arg_winsize, _arg_iterations, _arg_poly_n, poly_sigma, _arg_flags))
+          try unsafe check(lcv_video_calcOpticalFlowFarneback(_arg_prev, _arg_next, _arg_flow, pyrScale, _arg_levels, _arg_winsize, _arg_iterations, _arg_polyN, polySigma, _arg_flags))
         }
       }
     }

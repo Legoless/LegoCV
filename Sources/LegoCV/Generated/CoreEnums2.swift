@@ -164,8 +164,6 @@ extension CV.utils.logging {
     /// Verbose (trace) messages. Requires verbosity level. Disabled in the "Release" build.
     /// `LOG_LEVEL_VERBOSE`
     case verbose
-    /// `ENUM_LOG_LEVEL_FORCE_INT`
-    case enumLogLevelForceInt
     /// A raw value not named by these headers.
     case other(Int)
 
@@ -178,7 +176,6 @@ extension CV.utils.logging {
       case 4: self = .info
       case 5: self = .debug
       case 6: self = .verbose
-      case 2147483647: self = .enumLogLevelForceInt
       default: self = .other(rawValue)
       }
     }
@@ -192,7 +189,6 @@ extension CV.utils.logging {
       case .info: 4
       case .debug: 5
       case .verbose: 6
-      case .enumLogLevelForceInt: 2147483647
       case .other(let value): value
       }
     }
