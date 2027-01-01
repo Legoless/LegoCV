@@ -62,6 +62,13 @@ lcv_status lcv_geometry_estimateAffine3D_2(const lcv_mat *arg_src, const lcv_mat
   });
 }
 
+lcv_status lcv_geometry_estimateAffine3D_3(const lcv_mat *arg_src, const lcv_mat *arg_dst, bool arg_force_rotation, lcv_mat *result) noexcept {
+  return lcv::guard([&] {
+    using namespace cv;
+    lcv::assign(result, cv::estimateAffine3D(lcv::mat(arg_src), lcv::mat(arg_dst), nullptr, arg_force_rotation));
+  });
+}
+
 lcv_status lcv_geometry_estimateTranslation3D(const lcv_mat *arg_src, const lcv_mat *arg_dst, lcv_mat *arg_out, lcv_mat *arg_inliers, double arg_ransacThreshold, double arg_confidence, bool *result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::estimateTranslation3D(lcv::mat(arg_src), lcv::mat(arg_dst), arg_out->m, arg_inliers->m, arg_ransacThreshold, arg_confidence);

@@ -11,6 +11,104 @@
 internal import CLegoCV
 
 extension CV {
+  /// Computes the ideal point coordinates from the observed point coordinates.
+  ///
+  /// The function is similar to `undistort` and `initUndistortRectifyMap` but it operates on a
+  /// sparse set of points instead of a raster image. Also the function performs a reverse transformation
+  /// to  `projectPoints`. In case of a 3D object, it does not reconstruct its 3D coordinates, but for a
+  /// planar object, it does, up to a translation vector, if the proper R is specified.
+  ///
+  /// For each observed point coordinate `(u, v)` the function computes:
+  /// ```tex
+  /// \begin{array}{l}
+  /// x^{"}  \leftarrow (u - c_x)/f_x  \\
+  /// y^{"}  \leftarrow (v - c_y)/f_y  \\
+  /// (x',y') = undistort(x^{"},y^{"}, \texttt{distCoeffs}) \\
+  /// {[X\,Y\,W]} ^T  \leftarrow R*[x' \, y' \, 1]^T  \\
+  /// x  \leftarrow X/W  \\
+  /// y  \leftarrow Y/W  \\
+  /// \text{only performed if P is specified:} \\
+  /// u'  \leftarrow x {f'}_x + {c'}_x  \\
+  /// v'  \leftarrow y {f'}_y + {c'}_y
+  /// \end{array}
+  /// ```
+  ///
+  /// where *undistort* is an approximate iterative algorithm that estimates the normalized original
+  /// point coordinates out of the normalized distorted point coordinates ("normalized" means that the
+  /// coordinates do not depend on the camera matrix).
+  ///
+  /// The function can be used for both a stereo camera head or a monocular camera (when R is empty).
+  ///
+  /// Note: By default the function runs exactly 5 iterations and does not check convergence: the
+  /// error is computed only when TermCriteria::EPS is set, so the 0.01 in the default criteria is not
+  /// used. With strong distortion this leaves a visible error towards the image corners. To iterate
+  /// until convergence, pass for example `TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 20, 1e-6)`.
+  /// `fisheye::undistortPoints` uses `TermCriteria(TermCriteria::MAX_ITER + TermCriteria::EPS, 10, 1e-8)`
+  /// by default; note that its epsilon is a threshold on the angle `\theta` (radians), not a pixel
+  /// reprojection error like this function's, so the two numbers are not directly comparable.
+  ///
+  /// Note: **Coordinate Systems:**
+  /// - **Input (`src`)**: Points are expected in **pixel coordinates** of the distorted image, i.e.,
+  ///   coordinates `(u, v)` measured in pixels from the top-left corner of the image.
+  /// - **Output (`dst`)**: The coordinate system of output points depends on parameter `P`:
+  ///   - If `P` is provided (not empty): Output points are in **pixel coordinates** of the rectified/undistorted image plane, using the camera matrix `P`.
+  ///   - If `P` is empty or identity: Output points are in **normalized camera coordinates** (also called "normalized image coordinates"),
+  ///   which are dimensionless coordinates `(x, y)` in the camera's focal plane, related to pixel coordinates by:
+  ///   `x = (u - c_x) / f_x` and `y = (v - c_y) / f_y`. These normalized coordinates are independent of the camera's intrinsic parameters and are useful for 3D reconstruction or epipolar geometry.
+  ///
+  /// C++: `cv::undistortPoints`
+  ///
+  /// - Parameters:
+  ///   - src: Observed point coordinates in **pixel coordinates** of the distorted image, 2xN/Nx2 1-channel or 1xN/Nx1 2-channel (CV_32FC2 or CV_64FC2) (or vector\<Point2f\> ).
+  ///   - cameraMatrix: Camera matrix `\vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}` .
+  ///   - distCoeffs: Input vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])` of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
+  ///   - R: Rectification transformation in the object space (3x3 matrix). R1 or R2 computed by `stereoRectify` can be passed here. If the matrix is empty, the identity transformation is used.
+  ///   - P: New camera matrix (3x3) or new projection matrix (3x4) `\begin{bmatrix} {f'}_x & 0 & {c'}_x & t_x \\ 0 & {f'}_y & {c'}_y & t_y \\ 0 & 0 & 1 & t_z \end{bmatrix}`. P1 or P2 computed by `stereoRectify` can be passed here. If the matrix is empty, the identity new camera matrix is used and output will be in normalized coordinates.
+  ///   - criteria: Termination criteria for the iterative point undistortion algorithm. The default runs a fixed 5 iterations, see the note above. Keep TermCriteria::COUNT in the type when using TermCriteria::EPS: with EPS alone there is no iteration limit.
+  /// - Returns: Output ideal point coordinates (1xN/Nx1 2-channel or vector\<Point2f\> ) after undistortion and reverse perspective transformation. If matrix P is identity or omitted, dst will contain normalized point coordinates.
+  public static func undistortPoints(
+    _ src: Mat,
+    cameraMatrix: Mat,
+    distCoeffs: Mat,
+    R: Mat? = nil,
+    P: Mat? = nil,
+    criteria: TermCriteria = TermCriteria(type: .maxIter, maxCount: 5, epsilon: 0.01)
+  ) throws(CVError) -> Mat {
+    var _out_dst = Mat()
+    try Self.undistortPoints(src, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, R: R, P: P, criteria: criteria, into: &_out_dst)
+    return _out_dst
+  }
+
+  /// Computes the ideal point coordinates from the observed point coordinates.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::undistortPoints`
+  public static func undistortPoints(
+    _ src: Mat,
+    cameraMatrix: Mat,
+    distCoeffs: Mat,
+    R: Mat? = nil,
+    P: Mat? = nil,
+    criteria: TermCriteria = TermCriteria(type: .maxIter, maxCount: 5, epsilon: 0.01),
+    into dst: inout Mat
+  ) throws(CVError) {
+    let _arg_criteria = try criteria.c
+    try src.withHandle { _arg_src throws(CVError) in
+      try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
+        try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
+          try R.withHandle { _arg_R throws(CVError) in
+            try P.withHandle { _arg_P throws(CVError) in
+              try dst.withOutputHandle { _arg_dst throws(CVError) in
+                try unsafe check(lcv_geometry_undistortPoints(_arg_src, _arg_dst, _arg_cameraMatrix, _arg_distCoeffs, _arg_R, _arg_P, _arg_criteria))
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
   /// Compute undistorted image points position
   ///
   /// C++: `cv::undistortImagePoints`

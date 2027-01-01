@@ -1396,6 +1396,7 @@ lcv_status lcv_geometry_correctMatches(const lcv_mat *arg_F, const lcv_mat *arg_
 lcv_status lcv_geometry_sampsonDistance(const lcv_mat *arg_pt1, const lcv_mat *arg_pt2, const lcv_mat *arg_F, double *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_estimateAffine3D(const lcv_mat *arg_src, const lcv_mat *arg_dst, lcv_mat *arg_out, lcv_mat *arg_inliers, double arg_ransacThreshold, double arg_confidence, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_estimateAffine3D_2(const lcv_mat *arg_src, const lcv_mat *arg_dst, double *arg_scale, bool arg_force_rotation, lcv_mat *result) LCV_NOEXCEPT;
+lcv_status lcv_geometry_estimateAffine3D_3(const lcv_mat *arg_src, const lcv_mat *arg_dst, bool arg_force_rotation, lcv_mat *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_estimateTranslation3D(const lcv_mat *arg_src, const lcv_mat *arg_dst, lcv_mat *arg_out, lcv_mat *arg_inliers, double arg_ransacThreshold, double arg_confidence, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_estimateAffine2D(const lcv_mat *arg_from, const lcv_mat *arg_to, lcv_mat *arg_inliers, int32_t arg_method, double arg_ransacReprojThreshold, size_t arg_maxIters, double arg_confidence, size_t arg_refineIters, lcv_mat *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_estimateAffine2D_2(const lcv_mat *arg_pts1, const lcv_mat *arg_pts2, lcv_mat *arg_inliers, lcv_geometry_UsacParams arg_params, lcv_mat *result) LCV_NOEXCEPT;

@@ -475,11 +475,13 @@ class Model:
     def _param(self, function, argument, scope, docs, variant):
         name = naming.argument(argument.name)
         mode = self.overrides.get("modes", function.name, {}).get(name, argument.mode)
-        if name in self.overrides.get("omit", function.name, []):
+        use_default = name in variant and variant[name] is None
+        if use_default or name in self.overrides.get("omit", function.name, []):
             if not argument.default:
                 raise SystemExit(f"error: {function.name} omits {name}, which has no default")
-            self.notes.append((function.module, f"`{function.name}` uses the default `{argument.default}` "
-                                                f"for `{name}` ({argument.type})"))
+            if not use_default:  # Other variants still expose the parameter.
+                self.notes.append((function.module, f"`{function.name}` uses the default `{argument.default}` "
+                                                    f"for `{name}` ({argument.type})"))
             return Param(name, None, "I", fixed=argument.default)
         declared, pointer = argument.type, False
         if function.name == "cv.MatShape.erase" and declared == "int*":
@@ -650,13 +652,14 @@ class Model:
                     variants.append({"src1": "Scalar"})
         known = {naming.argument(a.name) for a in function.arguments}
         result, plans = [], set()
-        for index, variant in enumerate(variants):
+        for variant in variants:
+            name = variant.get("$name") or self._name(function)
             variant = {k: v for k, v in variant.items() if k in known}
             if tuple(sorted(variant.items())) in plans:
                 continue        # written for another overload
             plans.add(tuple(sorted(variant.items())))
             params = [self._param(function, a, scope, docs, variant) for a in function.arguments]
-            call = Call(function, owner, self._name(function), "", params, variant=len(result))
+            call = Call(function, owner, name, "", params, variant=len(result))
             call.checks = tuple(self.overrides.get("checks", function.name, ()))
             call.requires_filesystem = function.name in self.overrides.requires_filesystem
             call.internal = any(fnmatch.fnmatchcase(function.name, p) for p in self.overrides.internal)

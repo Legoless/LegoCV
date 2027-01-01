@@ -109,6 +109,13 @@ class GeneratorTests(unittest.TestCase):
         self.assertTrue(model._overlap((("_", "Mat", False), ("mask", "Mat", True)), (("_", "Mat", False),)))
         self.assertFalse(model._overlap((("_", "Mat", False),), (("mask", "Mat", True),)))
 
+    def test_scale_pointer_changes_the_affine_fit(self):
+        calls = {c.name: c for c in self.all.calls["geometry"] if c.source.name == "cv.estimateAffine3D"}
+        self.assertEqual(set(calls), {"estimateAffine3D", "estimateAffine3DWithScale", "estimateAffine3DWithoutScale"})
+        self.assertIn("&value_scale", cpp.function(calls["estimateAffine3DWithScale"]))
+        self.assertIn("nullptr, arg_force_rotation", cpp.function(calls["estimateAffine3DWithoutScale"]))
+        self.assertEqual(calls["estimateAffine3DWithoutScale"].outputs, [])
+
     def test_initial_pose_selects_the_read_write_overload(self):
         for name in ("cv.solvePnP", "cv.solvePnPRansac", "cv.fisheye.solvePnP", "cv.fisheye.solvePnPRansac"):
             pair = [c for c in self.all.calls["geometry"] if c.source.name == name

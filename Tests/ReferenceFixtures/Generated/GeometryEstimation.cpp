@@ -85,6 +85,8 @@ static void spatial(const CameraFixtures &out) {
   cv::Mat fit, inliers;
   double scale;
   out.write("similarity", cv::estimateAffine3D(src, dst, &scale, false));
+  out.write("unitScale", cv::estimateAffine3D(src, dst, nullptr, false));
+  out.write("properRotation", cv::estimateAffine3D(src, dst));
   cv::setRNGSeed(469);
   const bool affine = cv::estimateAffine3D(src, dst, fit, inliers, 0.3, 0.95);
   out.write("fit3D", fit);

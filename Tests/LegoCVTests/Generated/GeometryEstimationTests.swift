@@ -65,7 +65,11 @@ import Testing
     let reflected = try fixture("Generated/geometry/reflected")
     let similarity = try CV.estimateAffine3DWithScale(source, dst: reflected, force_rotation: false)
     // Umeyama's double-precision SVD permits reflection here and estimates a non-unit scale.
-    try expect(similarity.result, matches: "Generated/geometry/similarity", Tolerance(maximum: 1e-11, share: 1))
+    let svd = Tolerance(maximum: 1e-11, share: 1)
+    try expect(similarity.result, matches: "Generated/geometry/similarity", svd)
+    let unit = try CV.estimateAffine3DWithoutScale(source, dst: reflected, force_rotation: false)
+    try expect(unit, matches: "Generated/geometry/unitScale", svd)
+    try expect(CV.estimateAffine3DWithoutScale(source, dst: reflected), matches: "Generated/geometry/properRotation", svd)
     try CV.setRNGSeed(469)
     let affine = try CV.estimateAffine3D(source, dst: reflected, ransacThreshold: 0.3, confidence: 0.95)
     let shift = try CV.estimateTranslation3D(source, dst: fixture("Generated/geometry/shifted3D"))

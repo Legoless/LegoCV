@@ -3,6 +3,10 @@
   "rename": {
     "cv.estimateAffine3D(src, dst, scale, force_rotation)": "estimateAffine3DWithScale"
   },
+  "// scale": "A null scale pointer fixes the scale at one and changes the fitted translation. Expose both fits.",
+  "variants": {
+    "cv.estimateAffine3D": [{}, {"scale": null, "$name": "estimateAffine3DWithoutScale"}]
+  },
   "// pose": "OpenCV reads the initial rvec and tvec despite declaring both as OutputArray. The inout form supplies the guess.",
   "initial_guesses": {
     "cv.solvePnP": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"]},
