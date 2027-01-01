@@ -23,11 +23,11 @@ Usage:
                       appears in a scanned file. The built-in list is below.
   --output            The text file to write.
 
-Every OpenCV header that a compiled file includes, directly or through other
-headers, is read as well. Includes are resolved with the -I/-isystem/-iquote
-paths of each compile command, without evaluating #if, so conditional headers
-are read too. The output is the same for the same input. The script only uses
-the Python 3 standard library and needs no network.
+Includes and literal header names in macro definitions are resolved with the
+-I/-isystem/-iquote paths of each compile command, without evaluating #if.
+Only files in the source tree and installed headers are read. Headers generated
+in the build tree are not followed. The output is the same for the same input.
+The script only uses the Python 3 standard library and needs no network.
 
 A notice is a comment that mentions a copyright, licence, permission or
 modification of other code. Only exact copies of OpenCV's short headers are
@@ -57,10 +57,11 @@ REQUIRED = {
     "StackBlur (Klingemann)": r"Klingemann",
     "ZXing": r"\bZXing\b",
     "Microsoft": r"\bMicrosoft\b",
+    "libjpeg-turbo SIMD": r"jsimdext\.inc - common declarations",
 }
 
 SOURCE_SUFFIXES = {".c", ".cc", ".cpp", ".cxx", ".m", ".mm", ".s", ".S", ".asm"}
-INCLUDE = re.compile(r'^[ \t]*([#%])[ \t]*include[ \t]*([<"])([^>"\n]+)[>"]', re.M)
+INCLUDE = re.compile(r'^[ \t]*([#%])[ \t]*(?:include|define[ \t]+\w+)[ \t]*([<"])([^>"\n]+)[>"]', re.M)
 NOTICE = re.compile(
     r"copyright|\(c\)\s*\d|©|licen|permission|redistribution and use|all rights reserved|public domain",
     re.I)
@@ -371,6 +372,9 @@ def main():
     for label, pattern in sorted(required.items()):
         expression = re.compile(pattern, re.I)
         present = sorted(labels[p] for p in files if expression.search(files[p]))
+        if label == "libjpeg-turbo SIMD" and not present:
+            # A missing include path must not make the entire NASM licence disappear.
+            present = sorted(labels[p] for p in nasm if "jsimdext.inc" in files[p])
         if present and not expression.search(notice_text):
             missing.append("%s (in %s)" % (label, ", ".join(present[:3])))
         elif not present:
