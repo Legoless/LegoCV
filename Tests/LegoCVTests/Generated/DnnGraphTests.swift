@@ -26,7 +26,6 @@ private func dnnError<T>(
       let bytes = try dnnBytes("branches.onnx")
       let nets = try [
         CV.dnn.readNetFromONNX(path), CV.dnn.readNet(path),
-        CV.dnn.readNetFromONNX(path, engine: .opencv, mapExternalData: true),
         CV.dnn.readNetFromONNX(buffer: bytes, engine: .opencv),
         CV.dnn.readNet("onnx", bufferModel: bytes),
       ]
@@ -40,6 +39,16 @@ private func dnnError<T>(
       var destination = try Mat(rows: 1, cols: 2)
       try CV.dnn.readTensorFromONNX(tensor, into: &destination)
       try expect(destination, matches: "dnn/tensor")
+    }
+  }
+
+  @Test func onnxInitializersCanUseASeparateWeightsFile() throws {
+    try withMediaDirectory { directory in
+      _ = try dnnFile(directory, "bias.bin")
+      let path = try dnnFile(directory, "external.onnx")
+      let net = try CV.dnn.readNetFromONNX(path, engine: .opencv, mapExternalData: true)
+      try net.setInput(fixture("dnn/left"), name: "values")
+      try expect(net.forward(), matches: "dnn/shifted")
     }
   }
 
@@ -152,12 +161,34 @@ private func dnnError<T>(
     #expect(disabled.names.isEmpty && disabled.timeMs.isEmpty && disabled.counts.isEmpty)
   }
 
+  @Test func attentionUsesThePreviousTokenUntilReset() throws {
+    let net = try CV.dnn.readNetFromONNX(buffer: dnnBytes("attention.onnx"))
+    try net.enableKVCache()
+    try net.reserveKVCache(8)
+    func token(_ key: [Float], _ value: [Float]) throws -> Mat {
+      let shape = [1, 1, 1, 4]
+      try net.setInput(Mat(shape: shape, elements: [Float(1), -2, 0, 1]), name: "query")
+      try net.setInput(Mat(shape: shape, elements: key), name: "key")
+      try net.setInput(Mat(shape: shape, elements: value), name: "value")
+      return try net.forward()
+    }
+    let k1: [Float] = [1, 1, 0, 1], k2: [Float] = [0, -1, 1, 0]
+    let v1: [Float] = [1, 2, -3, 4], v2: [Float] = [5, -1, 3, 7]
+    try expect(token(k1, v1), matches: "dnn/prefill")
+    // Different Float exponential and multiply-add paths can round the two-token weighted sum.
+    try expect(token(k2, v2), matches: "dnn/weighted", Tolerance(maximum: 1e-6, share: 1))
+    try net.resetKVCache()
+    try expect(token(k2, v2), matches: "dnn/reset")
+    try net.disableKVCache()
+    try expect(token(k1, v1), matches: "dnn/prefill")
+    try expect(token(k2, v2), matches: "dnn/reset")
+  }
+
   @Test func cacheRoutesTheLastOutputToTheNextInput() throws {
     let net = try CV.dnn.readNetFromONNX(buffer: dnnBytes("cache.onnx"))
     let first = try Mat(rows: 1, cols: 3, elements: [Float(1), -3, 5])
     let second = try Mat(rows: 1, cols: 3, elements: [Float(-2), 4, 7])
     try net.enableKVCache()
-    try net.reserveKVCache(8)
     try net.setInput(first, name: "step")
     try expect(net.forward(), matches: "dnn/cacheFirst")
     try net.setInput(second, name: "step")

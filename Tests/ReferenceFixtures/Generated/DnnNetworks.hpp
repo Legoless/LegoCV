@@ -27,6 +27,19 @@ inline std::vector<uchar> branches() {
   return model(graph);
 }
 
+inline std::vector<uchar> external() {
+  // Six floats between two sentinels in a separate file. TensorProto
+  // external_data entries are key-value pairs. DataLocation.EXTERNAL is 1.
+  Bytes graph = message(2, "external") + message(11, tensor("values", {1, 6}));
+  Bytes bias = integer(1, 1) + integer(1, 6) + integer(2, 1) + message(8, "bias") + integer(14, 1);
+  bias += message(13, message(1, "location") + message(2, "bias.bin"));
+  bias += message(13, message(1, "offset") + message(2, "4"));
+  bias += message(13, message(1, "length") + message(2, "24"));
+  graph += message(5, bias) + node("Add", {"values", "bias"}, "shifted");
+  graph += message(12, tensor("shifted", {1, 6}));
+  return model(graph);
+}
+
 inline std::vector<uchar> quantized() {
   // An unsigned 8-bit tensor with a nonzero zero point. Expose both the
   // quantized codes and their reconstruction, including saturation at each end.
@@ -37,6 +50,16 @@ inline std::vector<uchar> quantized() {
   graph += node("DequantizeLinear", {"codes", "scale", "zero"}, "reconstructed");
   graph += message(12, tensor("codes", {1, 6}, 2)) + message(12, tensor("reconstructed", {1, 6}));
   return model(graph);
+}
+
+inline std::vector<uchar> attention() {
+  // ONNX added Attention in opset 23. Feed a single four-element token at a time.
+  Bytes graph = message(2, "attention");
+  for (auto input : {"query", "key", "value"}) graph += message(11, tensor(input, {1, 1, 1, 4}));
+  graph += node("Attention", {"query", "key", "value"}, "weighted", attribute("is_causal", 1));
+  graph += message(12, tensor("weighted", {1, 1, 1, 4}));
+  const Bytes bytes = integer(1, 11) + message(8, integer(2, 23)) + message(7, graph);
+  return {bytes.begin(), bytes.end()};
 }
 
 inline std::vector<uchar> cache() {
@@ -66,6 +89,7 @@ inline std::vector<uchar> detector() {
   graph += message(5, floats("priors", {1, 1, 8}, {0.125f, 0.25f, 0.5f, 0.75f, 0.625f, 0, 0.875f, 0.5f}));
   const float threshold = 0.5f;
   const Bytes raw(reinterpret_cast<const char *>(&threshold), sizeof(float));
+  // A float in AttributeProto uses field 2 with fixed32 wire type 5 (key 21).
   const auto options = message(3, "boxes") + attribute("num_classes", 3) + attribute("keep_top_k", 2) +
                        attribute("background_label_id", 0) + attribute("share_location", 1) +
                        attribute("variance_encoded_in_target", 1) + attribute("code_type", 1) +

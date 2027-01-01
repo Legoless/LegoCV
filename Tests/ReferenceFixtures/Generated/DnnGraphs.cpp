@@ -86,7 +86,6 @@ void branches(Fixtures &f, const MediaDirectory &directory, const Mat &a, const 
     CV_Assert(norm(other.forward(), all[0]) == 0);
   };
   check(readNet(path));
-  check(readNetFromONNX(path, ENGINE_OPENCV, true));
   check(readNetFromONNX(bytes, ENGINE_OPENCV));
   check(readNet("onnx", bytes));
 
@@ -111,6 +110,14 @@ void formats(Fixtures &f, const MediaDirectory &directory, const Mat &a) {
   const auto tensor = dnnFile(f, directory, "tensor.pb", {bytes.begin(), bytes.end()});
   f.write("dnn/tensor", readTensorFromONNX(tensor));
 
+  const float bias[] = {99, 2, -3, 5, 7, 11, -1, 101};
+  const auto *raw = reinterpret_cast<const uchar *>(bias);
+  dnnFile(f, directory, "bias.bin", {raw, raw + sizeof(bias)});
+  const auto file = dnnFile(f, directory, "external.onnx", network::external());
+  auto mapped = readNetFromONNX(file, ENGINE_OPENCV, true);
+  mapped.setInput(a, "values");
+  f.write("dnn/shifted", mapped.forward());
+
   const auto quantized = network::quantized();
   f.write("dnn/quantized.onnx", Mat(quantized, true));
   Net net = readNetFromONNX(quantized);
@@ -123,13 +130,35 @@ void formats(Fixtures &f, const MediaDirectory &directory, const Mat &a) {
   numbers(f, "dnn/formats", {double(fromFile.getModelFormat()), double(net.getModelFormat())});
 }
 
+void attention(Fixtures &f) {
+  const auto model = network::attention();
+  f.write("dnn/attention.onnx", Mat(model, true));
+  auto net = readNetFromONNX(model);
+  net.enableKVCache();
+  net.reserveKVCache(8);
+  const Mat query = Mat_<float>({1, 1, 1, 4}, {1, -2, 0, 1});
+  const Mat k1 = Mat_<float>({1, 1, 1, 4}, {1, 1, 0, 1}), k2 = Mat_<float>({1, 1, 1, 4}, {0, -1, 1, 0});
+  const Mat v1 = Mat_<float>({1, 1, 1, 4}, {1, 2, -3, 4}), v2 = Mat_<float>({1, 1, 1, 4}, {5, -1, 3, 7});
+  auto token = [&](const Mat &key, const Mat &value) {
+    net.setInput(query, "query");
+    net.setInput(key, "key");
+    net.setInput(value, "value");
+    return net.forward();
+  };
+  f.write("dnn/prefill", token(k1, v1));
+  f.write("dnn/weighted", token(k2, v2));
+  net.resetKVCache();
+  f.write("dnn/reset", token(k2, v2));
+  net.disableKVCache();
+  CV_Assert(norm(token(k1, v1), v1) == 0 && norm(token(k2, v2), v2) == 0);
+}
+
 void cache(Fixtures &f) {
   const auto model = network::cache();
   f.write("dnn/cache.onnx", Mat(model, true));
   auto net = readNetFromONNX(model);
   const Mat first = Mat_<float>({1, 3}, {1, -3, 5}), second = Mat_<float>({1, 3}, {-2, 4, 7});
   net.enableKVCache();
-  net.reserveKVCache(8);
   net.setInput(first, "step");
   f.write("dnn/cacheFirst", net.forward());
   net.setInput(second, "step");
@@ -191,6 +220,7 @@ void dnnGraphs(Fixtures &f) {
   f.write("dnn/right", b);
   branches(f, directory, a, b);
   formats(f, directory, a);
+  attention(f);
   cache(f);
   errors(f, directory, a);
 }

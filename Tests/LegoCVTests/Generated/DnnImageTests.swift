@@ -15,6 +15,7 @@ import Testing
     try expect(single, matches: "dnn/nhwc")
     try expect(batch, matches: "dnn/repeated")
   }
+
   @Test func preprocessingAndImageOrder() throws {
     let a = try fixture("dnn/a"), b = try fixture("dnn/b")
     try expect(CV.dnn.blobFromImage(a), matches: "dnn/default")
