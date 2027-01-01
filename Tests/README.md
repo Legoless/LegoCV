@@ -6,7 +6,9 @@ Scripts/test.sh debug             # one of them
 swift run ReferenceFixtures Tests/LegoCVTests/Fixtures   # regenerate every expected result
 ```
 
-The OpenCV library has to be in `Artifacts/`, see `Scripts/`.
+The OpenCV library has to be in `Artifacts/`, see `Scripts/`: `COpenCV.xcframework` on Apple
+platforms and `COpenCV.artifactbundle` on Linux, where `swift test` runs in the official `swift`
+image. For iOS and visionOS use `xcodebuild -scheme LegoCV-Package` with a simulator destination.
 
 ## Expected results
 
