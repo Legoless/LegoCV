@@ -72,8 +72,8 @@ internal import CLegoCV
 
   /// Computes the descriptors for a set of keypoints detected in an image (first variant) or image set
   ///   (second variant).
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Feature2D::compute`
+  /// - Parameter descriptors: Computed descriptors. In the second variant of the method descriptors[i] are descriptors computed for a keypoints[i]. Row j is the keypoints (or keypoints[i]) is the descriptor for keypoint j-th keypoint. Its contents are replaced. Unwritten elements are zero.
   public func compute(_ image: Mat, keypoints: inout [KeyPoint], into descriptors: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -121,8 +121,8 @@ internal import CLegoCV
   }
 
   /// Detects keypoints and computes the descriptors
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Feature2D::detectAndCompute`
+  /// - Parameter descriptors: The destination matrix. Its contents are replaced. Unwritten elements are zero.
   public func detectAndCompute(
     _ image: Mat,
     mask: Mat,
@@ -636,10 +636,10 @@ internal import CLegoCV
 
 /// Maximally stable extremal region extractor
 ///
-/// The class encapsulates all the parameters of the %MSER extraction algorithm (see [wiki
+/// The class encapsulates all the parameters of the MSER extraction algorithm (see [wiki
 /// article](http://en.wikipedia.org/wiki/Maximally_stable_extremal_regions)).
 ///
-/// - there are two different implementation of %MSER: one for grey image, one for color image
+/// - there are two different implementation of MSER: one for grey image, one for color image
 ///
 /// - the grey image algorithm is taken from: (nister2008linear) ;  the paper claims to be faster
 /// than union-find method; it actually get 1.5~2m/s on my centrino L7200 1.2GHz laptop.
@@ -647,12 +647,12 @@ internal import CLegoCV
 /// - the color image algorithm is taken from: (forssen2007maximally) ; it should be much slower
 /// than grey image method ( 3~4 times )
 ///
-/// - (Python) A complete example showing the use of the %MSER detector can be found at samples/python/mser.py
+/// - (Python) A complete example showing the use of the MSER detector can be found at samples/python/mser.py
 ///
 /// C++: `cv::MSER`
 @safe public final class MSER: Feature2D {
 
-  /// Full constructor for %MSER detector
+  /// Full constructor for MSER detector
   ///
   /// C++: `cv::MSER::create`
   ///
@@ -687,7 +687,7 @@ internal import CLegoCV
     return unsafe MSER.lift(_result)
   }
 
-  /// Detect %MSER regions
+  /// Detect MSER regions
   ///
   /// C++: `cv::MSER::detectRegions`
   ///

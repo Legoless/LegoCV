@@ -246,8 +246,9 @@ internal import CLegoCV
   }
 
   /// restore point cloud data from Octree.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Octree::getPointCloudByOctree`
+  /// - Parameter restoredPointCloud: The output point cloud data, can be replaced by noArray() if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter restoredColor: The color attribute of point cloud data, can be omitted if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getPointCloudByOctree(
     into restoredPointCloud: inout Mat,
     restoredColor: inout Mat
@@ -284,8 +285,9 @@ internal import CLegoCV
   }
 
   /// Radius Nearest Neighbor Search in Octree.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Octree::radiusNNSearch`
+  /// - Parameter points: Point output. Contains searched points in 3-float format, and output vector is not in order, can be replaced by noArray() if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter squareDists: Dist output. Contains searched squared distance in floats, and output vector is not in order, can be omitted if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func radiusNNSearch(
     _ query: Point3f,
     radius: Float,
@@ -323,8 +325,9 @@ internal import CLegoCV
   }
 
   /// K Nearest Neighbor Search in Octree.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Octree::KNNSearch`
+  /// - Parameter points: Point output. Contains K points in 3-float format, arranged in order of distance from near to far, can be replaced by noArray() if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter squareDists: Dist output. Contains K squared distance in floats, arranged in order of distance from near to far, can be omitted if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func KNNSearch(
     _ query: Point3f,
     K: Int,

@@ -259,8 +259,8 @@ extension Subdiv2D {
 
 /// C++: `cv::SolvePnPMethod`
 @nonexhaustive public enum SolvePnPMethod: OpenCVEnum, Bridged {
-  /// Pose refinement using non-linear Levenberg-Marquardt minimization scheme (Madsen04) (Eade13) \n
-  /// Initial solution for non-planar "objectPoints" needs at least 6 points and uses the DLT algorithm. \n
+  /// Pose refinement using non-linear Levenberg-Marquardt minimization scheme (Madsen04) (Eade13) \
+  /// Initial solution for non-planar "objectPoints" needs at least 6 points and uses the DLT algorithm. \
   /// Initial solution for planar "objectPoints" needs at least 4 points and uses pose from homography decomposition.
   /// `SOLVEPNP_ITERATIVE`
   case iterative
@@ -273,12 +273,12 @@ extension Subdiv2D {
   /// An Efficient Algebraic Solution to the Perspective-Three-Point Problem (Ke17)
   /// `SOLVEPNP_AP3P`
   case ap3p
-  /// Infinitesimal Plane-Based Pose Estimation (Collins14) \n
+  /// Infinitesimal Plane-Based Pose Estimation (Collins14) \
   /// Object points must be coplanar.
   /// `SOLVEPNP_IPPE`
   case ippe
-  /// Infinitesimal Plane-Based Pose Estimation (Collins14) \n
-  /// This is a special case suitable for marker pose estimation.\n
+  /// Infinitesimal Plane-Based Pose Estimation (Collins14) \
+  /// This is a special case suitable for marker pose estimation. \
   /// 4 coplanar object points must be defined in the following order:
   /// - point 0: [-squareLength / 2,  squareLength / 2, 0]
   /// - point 1: [ squareLength / 2,  squareLength / 2, 0]

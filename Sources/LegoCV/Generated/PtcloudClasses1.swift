@@ -86,8 +86,8 @@ internal import CLegoCV
   }
 
   /// Given a set of 3d points in a depth image, compute the normals at each point.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::RgbdNormals::apply`
+  /// - Parameter normals: a rows x cols x 3 matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func apply(_ points: Mat, into normals: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -184,8 +184,8 @@ internal import CLegoCV
     return _out_val
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::RgbdNormals::getK`
+  /// - Parameter val: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getK(into val: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -324,8 +324,8 @@ extension CV.detail {
 
   /// Compute Rigid Transformation between two frames so that Rt * src = dst
   /// Both frames, source and destination, should have been prepared by calling prepareFrame() first
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Odometry::compute`
+  /// - Parameter rt: Rigid transformation, which will be calculated, in form: { R_11 R_12 R_13 t_1 R_21 R_22 R_23 t_2 R_31 R_32 R_33 t_3 0 0 0 1 }. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func compute(
     _ srcFrame: OdometryFrame,
     dstFrame: OdometryFrame,
@@ -358,8 +358,8 @@ extension CV.detail {
   }
 
   /// Compute Rigid Transformation between two frames so that Rt * src = dst
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Odometry::compute`
+  /// - Parameter rt: Rigid transformation, which will be calculated, in form: { R_11 R_12 R_13 t_1 R_21 R_22 R_23 t_2 R_31 R_32 R_33 t_3 0 0 0 1 }. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func compute(_ srcDepth: Mat, dstDepth: Mat, into rt: inout Mat) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
@@ -397,8 +397,8 @@ extension CV.detail {
   }
 
   /// Compute Rigid Transformation between two frames so that Rt * src = dst
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Odometry::compute`
+  /// - Parameter rt: Rigid transformation, which will be calculated, in form: { R_11 R_12 R_13 t_1 R_21 R_22 R_23 t_2 R_31 R_32 R_33 t_3 0 0 0 1 }. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func compute(
     _ srcDepth: Mat,
     srcRGB: Mat,
@@ -496,8 +496,8 @@ extension CV.detail {
   }
 
   /// Get the original user-provided BGR/Gray image
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::OdometryFrame::getImage`
+  /// - Parameter image: Output image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getImage(into image: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -518,8 +518,8 @@ extension CV.detail {
   }
 
   /// Get the gray image generated from the user-provided BGR/Gray image
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::OdometryFrame::getGrayImage`
+  /// - Parameter image: Output image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getGrayImage(into image: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -540,8 +540,8 @@ extension CV.detail {
   }
 
   /// Get the original user-provided depth image
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::OdometryFrame::getDepth`
+  /// - Parameter depth: Output image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getDepth(into depth: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -562,8 +562,8 @@ extension CV.detail {
   }
 
   /// Get the depth image generated from the user-provided one after conversion, rescale or filtering for ICP algorithm needs
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::OdometryFrame::getProcessedDepth`
+  /// - Parameter depth: Output image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getProcessedDepth(into depth: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -584,8 +584,8 @@ extension CV.detail {
   }
 
   /// Get the valid pixels mask generated for the ICP calculations intersected with the user-provided mask
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::OdometryFrame::getMask`
+  /// - Parameter mask: Output image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getMask(into mask: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -606,8 +606,8 @@ extension CV.detail {
   }
 
   /// Get the normals image either generated for the ICP calculations or user-provided
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::OdometryFrame::getNormals`
+  /// - Parameter normals: Output image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getNormals(into normals: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -647,8 +647,8 @@ extension CV.detail {
 
   /// Get the image generated for the ICP calculations from one of the pyramids specified by pyrType. Returns empty image if
   /// the pyramid is empty or there's no such pyramid level
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::OdometryFrame::getPyramidAt`
+  /// - Parameter img: Output image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getPyramidAt(_ pyrType: OdometryFramePyramidType, level: Int, into img: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }

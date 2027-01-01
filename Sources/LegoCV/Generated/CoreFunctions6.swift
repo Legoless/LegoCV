@@ -63,8 +63,8 @@ extension CV {
   }
 
   /// Finds the inverse or pseudo-inverse of a matrix.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::invert`
+  /// - Parameter dst: output matrix of N x M size and the same type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func invert(_ src: Mat, flags: DecompTypes = .lu, into dst: inout Mat) throws(OpenCVError) -> Double {
     let _arg_flags = try flags.c
     var _result = Double()
@@ -116,8 +116,8 @@ extension CV {
   }
 
   /// Solves one or more linear systems or least-squares problems.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::solve`
+  /// - Parameter dst: output solution. Its contents are replaced. Unwritten elements are zero.
   public static func solve(
     _ src1: Mat,
     _ src2: Mat,
@@ -161,8 +161,8 @@ extension CV {
   }
 
   /// Sorts each row or each column of a matrix.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::sort`
+  /// - Parameter dst: output array of the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func sort(_ src: Mat, flags: SortFlags, into dst: inout Mat) throws(OpenCVError) {
     let _arg_flags = try flags.c
     try src.withHandle { _arg_src throws(OpenCVError) in
@@ -203,8 +203,8 @@ extension CV {
   }
 
   /// Sorts each row or each column of a matrix.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::sortIdx`
+  /// - Parameter dst: output integer array of the same size as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func sortIdx(_ src: Mat, flags: SortFlags, into dst: inout Mat) throws(OpenCVError) {
     let _arg_flags = try flags.c
     try src.withHandle { _arg_src throws(OpenCVError) in
@@ -243,8 +243,8 @@ extension CV {
   }
 
   /// Finds the real roots of a cubic equation.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::solveCubic`
+  /// - Parameter roots: output array of real roots that has 0, 1, 2 or 3 elements. Its contents are replaced. Unwritten elements are zero.
   public static func solveCubic(_ coeffs: Mat, into roots: inout Mat) throws(OpenCVError) -> Int {
     var _result = Int32()
     return try coeffs.withHandle { _arg_coeffs throws(OpenCVError) in
@@ -280,8 +280,8 @@ extension CV {
   }
 
   /// Finds the real or complex roots of a polynomial equation.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::solvePoly`
+  /// - Parameter roots: output (complex) array of roots. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func solvePoly(
     _ coeffs: Mat,
     maxIters: Int = 300,
@@ -324,8 +324,9 @@ extension CV {
   }
 
   /// Calculates eigenvalues and eigenvectors of a symmetric matrix.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::eigen`
+  /// - Parameter eigenvalues: output vector of eigenvalues of the same type as src; the eigenvalues are stored in the descending order. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter eigenvectors: output matrix of eigenvectors; it has the same size and type as src; the eigenvectors are stored as subsequent matrix rows, in the same order as the corresponding eigenvalues. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func eigen(
     _ src: Mat,
     into eigenvalues: inout Mat,
@@ -368,8 +369,9 @@ extension CV {
   }
 
   /// Calculates eigenvalues and eigenvectors of a non-symmetric matrix (real eigenvalues only).
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::eigenNonSymmetric`
+  /// - Parameter eigenvalues: output vector of eigenvalues (type is the same type as src). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter eigenvectors: output matrix of eigenvectors (type is the same type as src). The eigenvectors are stored as subsequent matrix rows, in the same order as the corresponding eigenvalues. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func eigenNonSymmetric(
     _ src: Mat,
     into eigenvalues: inout Mat,
@@ -408,8 +410,8 @@ extension CV {
   }
 
   /// Note: use `COVAR_ROWS` or `COVAR_COLS` flag
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::calcCovarMatrix`
+  /// - Parameter covar: output covariance matrix of the type ctype and square size. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func calcCovarMatrix(
     _ samples: Mat,
     mean: inout Mat,
@@ -440,8 +442,8 @@ extension CV {
   }
 
   /// wrap PCA::operator()
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::PCACompute`
+  /// - Parameter eigenvectors: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func PCACompute(
     _ data: Mat,
     mean: inout Mat,
@@ -475,8 +477,9 @@ extension CV {
   }
 
   /// wrap PCA::operator() and add eigenvalues output parameter
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::PCACompute`
+  /// - Parameter eigenvectors: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter eigenvalues: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func PCACompute2(
     _ data: Mat,
     mean: inout Mat,
@@ -508,8 +511,8 @@ extension CV {
   }
 
   /// wrap PCA::operator()
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::PCACompute`
+  /// - Parameter eigenvectors: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func PCACompute(
     _ data: Mat,
     mean: inout Mat,
@@ -542,8 +545,9 @@ extension CV {
   }
 
   /// wrap PCA::operator() and add eigenvalues output parameter
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::PCACompute`
+  /// - Parameter eigenvectors: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter eigenvalues: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func PCACompute2(
     _ data: Mat,
     mean: inout Mat,
@@ -574,8 +578,8 @@ extension CV {
   }
 
   /// wrap PCA::project
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::PCAProject`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func PCAProject(
     _ data: Mat,
     mean: Mat,
@@ -605,8 +609,8 @@ extension CV {
   }
 
   /// wrap PCA::backProject
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::PCABackProject`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func PCABackProject(
     _ data: Mat,
     mean: Mat,
@@ -638,8 +642,10 @@ extension CV {
   }
 
   /// wrap SVD::compute
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::SVDecomp`
+  /// - Parameter w: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter u: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter vt: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func SVDecomp(
     _ src: Mat,
     flags: SVD.Flags = [],
@@ -671,8 +677,8 @@ extension CV {
   }
 
   /// wrap SVD::backSubst
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::SVBackSubst`
+  /// - Parameter dst: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func SVBackSubst(_ w: Mat, u: Mat, vt: Mat, rhs: Mat, into dst: inout Mat) throws(OpenCVError) {
     try w.withHandle { _arg_w throws(OpenCVError) in
       try u.withHandle { _arg_u throws(OpenCVError) in
@@ -749,7 +755,7 @@ extension CV {
   /// (complex-conjugate-symmetrical). It was borrowed from IPL (Intel\* Image Processing Library). Here
   /// is how 2D *CCS* spectrum looks:
   /// ```tex
-  /// \begin{bmatrix} Re Y_{0,0} & Re Y_{0,1} & Im Y_{0,1} & Re Y_{0,2} & Im Y_{0,2} &  \cdots & Re Y_{0,N/2-1} & Im Y_{0,N/2-1} & Re Y_{0,N/2}  \\ Re Y_{1,0} & Re Y_{1,1} & Im Y_{1,1} & Re Y_{1,2} & Im Y_{1,2} &  \cdots & Re Y_{1,N/2-1} & Im Y_{1,N/2-1} & Re Y_{1,N/2}  \\ Im Y_{1,0} & Re Y_{2,1} & Im Y_{2,1} & Re Y_{2,2} & Im Y_{2,2} &  \cdots & Re Y_{2,N/2-1} & Im Y_{2,N/2-1} & Im Y_{1,N/2}  \\ \hdotsfor{9} \\ Re Y_{M/2-1,0} &  Re Y_{M-3,1}  & Im Y_{M-3,1} &  \hdotsfor{3} & Re Y_{M-3,N/2-1} & Im Y_{M-3,N/2-1}& Re Y_{M/2-1,N/2}  \\ Im Y_{M/2-1,0} &  Re Y_{M-2,1}  & Im Y_{M-2,1} &  \hdotsfor{3} & Re Y_{M-2,N/2-1} & Im Y_{M-2,N/2-1}& Im Y_{M/2-1,N/2}  \\ Re Y_{M/2,0}  &  Re Y_{M-1,1} &  Im Y_{M-1,1} &  \hdotsfor{3} & Re Y_{M-1,N/2-1} & Im Y_{M-1,N/2-1}& Re Y_{M/2,N/2} \end{bmatrix}
+  /// \begin{bmatrix} Re Y_{0,0} & Re Y_{0,1} & Im Y_{0,1} & Re Y_{0,2} & Im Y_{0,2} &  \cdots & Re Y_{0,N/2-1} & Im Y_{0,N/2-1} & Re Y_{0,N/2}  \\ Re Y_{1,0} & Re Y_{1,1} & Im Y_{1,1} & Re Y_{1,2} & Im Y_{1,2} &  \cdots & Re Y_{1,N/2-1} & Im Y_{1,N/2-1} & Re Y_{1,N/2}  \\ Im Y_{1,0} & Re Y_{2,1} & Im Y_{2,1} & Re Y_{2,2} & Im Y_{2,2} &  \cdots & Re Y_{2,N/2-1} & Im Y_{2,N/2-1} & Im Y_{1,N/2}  \\ \dots \\ Re Y_{M/2-1,0} &  Re Y_{M-3,1}  & Im Y_{M-3,1} &  \dots & Re Y_{M-3,N/2-1} & Im Y_{M-3,N/2-1}& Re Y_{M/2-1,N/2}  \\ Im Y_{M/2-1,0} &  Re Y_{M-2,1}  & Im Y_{M-2,1} &  \dots & Re Y_{M-2,N/2-1} & Im Y_{M-2,N/2-1}& Im Y_{M/2-1,N/2}  \\ Re Y_{M/2,0}  &  Re Y_{M-1,1} &  Im Y_{M-1,1} &  \dots & Re Y_{M-1,N/2-1} & Im Y_{M-1,N/2-1}& Re Y_{M/2,N/2} \end{bmatrix}
   /// ```
   ///
   /// In case of 1D transform of a real vector, the output looks like the first row of the matrix above.
@@ -833,8 +839,8 @@ extension CV {
   }
 
   /// Performs a forward or inverse Discrete Fourier transform of a 1D or 2D floating-point array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::dft`
+  /// - Parameter dst: output array whose size and type depends on the flags . Its contents are replaced. Unwritten elements are zero.
   public static func dft(
     _ src: Mat,
     flags: DftFlags = [],
@@ -875,8 +881,8 @@ extension CV {
   }
 
   /// Calculates the inverse Discrete Fourier Transform of a 1D or 2D array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::idft`
+  /// - Parameter dst: output array whose size and type depend on the flags. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func idft(
     _ src: Mat,
     flags: DftFlags = [],

@@ -55,8 +55,8 @@ extension CV {
     return (result: _other, centers: _out_centers)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::findCirclesGrid`
+  /// - Parameter centers: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func findCirclesGrid(
     _ image: Mat,
     patternSize: Size,

@@ -561,7 +561,6 @@ internal import CLegoCV
 
 /// **************************************************************************************\
 ///   Approximate Nearest Neighbors                              *
-/// \***************************************************************************************
 ///
 /// C++: `cv::ANNIndex`
 @safe public final class ANNIndex: @unsafe Bridged {
@@ -622,9 +621,10 @@ internal import CLegoCV
   }
 
   /// Performs a K-nearest neighbor search for given query vector(s) using the index.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `indices` and `dists` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::ANNIndex::knnSearch`
+  /// Elements of `indices` and `dists` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter indices: Matrix that will contain the indices of the K-nearest neighbors found, optional. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dists: Matrix that will contain the distances to the K-nearest neighbors found, optional. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func knnSearch(
     _ query: Mat,
     knn: Int,

@@ -55,8 +55,8 @@ extension CV {
   }
 
   /// Calculates per-element maximum of two arrays or an array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::max`
+  /// - Parameter dst: output array of the same size and type as src1. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func max(_ src1: Mat, _ src2: Mat, into dst: inout Mat) throws(OpenCVError) {
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
       try src2.withHandle { _arg_src2 throws(OpenCVError) in
@@ -78,8 +78,8 @@ extension CV {
   }
 
   /// Calculates per-element maximum of two arrays or an array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::max`
+  /// - Parameter dst: output array of the same size and type as src1. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func max(_ src1: Mat, _ src2: Scalar, into dst: inout Mat) throws(OpenCVError) {
     let _arg_src2 = try src2.c
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
@@ -110,8 +110,8 @@ extension CV {
   }
 
   /// Calculates a square root of array elements.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::sqrt`
+  /// - Parameter dst: output array of the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func sqrt(_ src: Mat, into dst: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
@@ -126,7 +126,7 @@ extension CV {
   ///
   /// The function cv::pow raises every element of the input array to power :
   /// ```tex
-  /// \texttt{dst} (I) =  \fork{\texttt{src}(I)^{power}}{if \(\texttt{power}\) is integer}{|\texttt{src}(I)|^{power}}{otherwise}
+  /// \texttt{dst} (I) =  \begin{cases} \texttt{src}(I)^{power} & \text{if \(\texttt{power}\) is integer}\\ |\texttt{src}(I)|^{power} & \text{otherwise} \end{cases}
   /// ```
   ///
   /// So, for a non-integer power exponent, the absolute values of input array
@@ -159,8 +159,8 @@ extension CV {
   }
 
   /// Raises every array element to a power.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::pow`
+  /// - Parameter dst: output array of the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func pow(_ src: Mat, power: Double, into dst: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
@@ -198,8 +198,8 @@ extension CV {
   }
 
   /// Calculates the exponent of every array element.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::exp`
+  /// - Parameter dst: output array of the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func exp(_ src: Mat, into dst: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
@@ -233,8 +233,8 @@ extension CV {
   }
 
   /// Calculates the natural logarithm of every array element.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::log`
+  /// - Parameter dst: output array of the same size and type as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func log(_ src: Mat, into dst: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
@@ -276,8 +276,9 @@ extension CV {
   }
 
   /// Calculates x and y coordinates of 2D vectors from their magnitude and angle.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::polarToCart`
+  /// - Parameter x: output array of x-coordinates of 2D vectors; it has the same size and type as angle. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter y: output array of y-coordinates of 2D vectors; it has the same size and type as angle. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func polarToCart(
     _ magnitude: Mat,
     angle: Mat,
@@ -330,8 +331,9 @@ extension CV {
   }
 
   /// Calculates the magnitude and angle of 2D vectors.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::cartToPolar`
+  /// - Parameter magnitude: output array of magnitudes of the same size and type as x. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter angle: output array of angles that has the same size and type as x; the angles are measured in radians (from 0 to 2\*Pi) or in degrees (0 to 360 degrees). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func cartToPolar(
     _ x: Mat,
     y: Mat,
@@ -377,8 +379,8 @@ extension CV {
   }
 
   /// Calculates the rotation angle of 2D vectors.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::phase`
+  /// - Parameter angle: output array of vector angles; it has the same size and same type as x . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func phase(
     _ x: Mat,
     y: Mat,
@@ -419,8 +421,8 @@ extension CV {
   }
 
   /// Calculates the magnitude of 2D vectors.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::magnitude`
+  /// - Parameter magnitude: output array of the same size and type as x. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func magnitude(_ x: Mat, y: Mat, into magnitude: inout Mat) throws(OpenCVError) {
     try x.withHandle { _arg_x throws(OpenCVError) in
       try y.withHandle { _arg_y throws(OpenCVError) in
@@ -499,8 +501,8 @@ extension CV {
   }
 
   /// Generates a mask of finite float values, i.e. not NaNs nor Infs.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::finiteMask`
+  /// - Parameter mask: Output matrix of the same size as input of type CV_8UC1. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func finiteMask(_ src: Mat, into mask: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
@@ -556,8 +558,8 @@ extension CV {
   }
 
   /// Performs generalized matrix multiplication.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::gemm`
+  /// - Parameter dst: output matrix; it has the proper size and the same type as input matrices. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func gemm(
     _ src1: Mat,
     _ src2: Mat,
@@ -622,8 +624,8 @@ extension CV {
   }
 
   /// Calculates the product of a matrix and its transposition.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::mulTransposed`
+  /// - Parameter dst: output square matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func mulTransposed(
     _ src: Mat,
     aTa: Bool,
@@ -666,8 +668,8 @@ extension CV {
   }
 
   /// Transposes a matrix.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::transpose`
+  /// - Parameter dst: output array of the same type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func transpose(_ src: Mat, into dst: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
@@ -696,8 +698,8 @@ extension CV {
   }
 
   /// Transpose for n-dimensional matrices.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::transpose`
+  /// - Parameter dst: output array of the same type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func transpose(_ src: Mat, order: [Int], into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -722,8 +724,8 @@ extension CV {
   }
 
   /// Deprecated: Use transpose(InputArray, const std::vector<int>&, OutputArray) instead.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::transposeND`
+  /// - Parameter dst: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   @available(*, deprecated)
   public static func transposeND(_ src: Mat, order: [Int], into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
@@ -777,8 +779,8 @@ extension CV {
   }
 
   /// Performs the matrix transformation of every array element.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::transform`
+  /// - Parameter dst: output array of the same size and depth as src; it has as many channels as m.rows. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func transform(_ src: Mat, m: Mat, into dst: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try m.withHandle { _arg_m throws(OpenCVError) in
@@ -806,7 +808,7 @@ extension CV {
   ///
   /// and
   /// ```tex
-  /// w =  \fork{w'}{if \(w' \ne 0\)}{\infty}{otherwise}
+  /// w =  \begin{cases} w' & \text{if \(w' \ne 0\)}\\ \infty & \text{otherwise} \end{cases}
   /// ```
   ///
   /// Here a 3D vector transformation is shown. In case of a 2D vector
@@ -834,8 +836,8 @@ extension CV {
   }
 
   /// Performs the perspective matrix transformation of vectors.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::perspectiveTransform`
+  /// - Parameter dst: output array of the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func perspectiveTransform(_ src: Mat, m: Mat, into dst: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try m.withHandle { _arg_m throws(OpenCVError) in
@@ -876,7 +878,7 @@ extension CV {
   ///
   /// The function cv::setIdentity initializes a scaled identity matrix:
   /// ```tex
-  /// \texttt{mtx} (i,j)= \fork{\texttt{value}}{ if \(i=j\)}{0}{otherwise}
+  /// \texttt{mtx} (i,j)= \begin{cases} \texttt{value} & \text{if \(i=j\)}\\ 0 & \text{otherwise} \end{cases}
   /// ```
   ///
   /// The function can also be emulated using the matrix initializers and the

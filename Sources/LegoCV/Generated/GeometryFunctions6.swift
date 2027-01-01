@@ -43,8 +43,9 @@ extension CV {
   }
 
   /// Estimate the normal and curvature of each point in point cloud from NN results.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::normalEstimate`
+  /// - Parameter normals: Normal of each point, support vector<Point3f> and Mat of size Nx3. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter curvatures: Curvature of each point, support vector<float> and Mat. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func normalEstimate(
     _ inputPts: Mat,
     nnIdx: [Mat],
@@ -82,8 +83,9 @@ extension CV.fisheye {
     return (imagePoints: _out_imagePoints, jacobian: _out_jacobian)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fisheye::projectPoints`
+  /// - Parameter imagePoints: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter jacobian: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func projectPoints(
     _ objectPoints: Mat,
     rvec: Mat,
@@ -124,7 +126,7 @@ extension CV.fisheye {
   /// - Parameters:
   ///   - undistorted: Array of object points, 1xN/Nx1 2-channel (or vector\<Point2f\> ), where N is the number of points in the view.
   ///   - K: Camera intrinsic matrix `cameramatrix{K}`.
-  ///   - D: Input vector of distortion coefficients `\distcoeffsfisheye`.
+  ///   - D: Input vector of distortion coefficients `(k_1, k_2, k_3, k_4)`.
   ///   - alpha: The skew coefficient.
   /// - Returns: Output array of image points, 1xN/Nx1 2-channel, or vector\<Point2f\> .
   public static func distortPoints(_ undistorted: Mat, K: Mat, D: Mat, alpha: Double = 0) throws(OpenCVError) -> Mat {
@@ -134,8 +136,8 @@ extension CV.fisheye {
   }
 
   /// Distorts 2D points using fisheye model.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fisheye::distortPoints`
+  /// - Parameter distorted: Output array of image points, 1xN/Nx1 2-channel, or vector\<Point2f\> . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func distortPoints(
     _ undistorted: Mat,
     K: Mat,
@@ -167,7 +169,7 @@ extension CV.fisheye {
   ///   - undistorted: Array of object points, 1xN/Nx1 2-channel (or vector\<Point2f\> ), where N is the number of points in the view.
   ///   - kundistorted: Camera intrinsic matrix used as new camera matrix for undistortion.
   ///   - K: Camera intrinsic matrix `cameramatrix{K}`.
-  ///   - D: Input vector of distortion coefficients `\distcoeffsfisheye`.
+  ///   - D: Input vector of distortion coefficients `(k_1, k_2, k_3, k_4)`.
   ///   - alpha: The skew coefficient.
   /// - Returns: Output array of image points, 1xN/Nx1 2-channel, or vector\<Point2f\> .
   public static func distortPoints(
@@ -184,8 +186,8 @@ extension CV.fisheye {
 
   /// Overload of distortPoints function to handle cases when undistorted points are got with non-identity
   /// camera matrix, e.g. output of `estimateNewCameraMatrixForUndistortRectify`.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fisheye::distortPoints`
+  /// - Parameter distorted: Output array of image points, 1xN/Nx1 2-channel, or vector\<Point2f\> . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func distortPoints(
     _ undistorted: Mat,
     kundistorted: Mat,
@@ -236,8 +238,8 @@ extension CV.fisheye {
   ///
   /// - Parameters:
   ///   - distorted: Array of distorted point coordinates in **pixel coordinates** of the fisheye image, 1xN/Nx1 2-channel (or vector\<Point2f\> ), where N is the number of points in the view.
-  ///   - K: Camera intrinsic matrix `\cameramatrix{K}` of the fisheye camera.
-  ///   - D: Input vector of fisheye distortion coefficients `\distcoeffsfisheye` (must contain exactly 4 coefficients).
+  ///   - K: Camera intrinsic matrix `K = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` of the fisheye camera.
+  ///   - D: Input vector of fisheye distortion coefficients `(k_1, k_2, k_3, k_4)` (must contain exactly 4 coefficients).
   ///   - R: Rectification transformation in the object space: 3x3 1-channel, or vector: 3x1/1x3 1-channel or 1x1 3-channel. If empty, the identity transformation is used.
   ///   - P: New camera intrinsic matrix (3x3) or new projection matrix (3x4). If empty or identity, output will be in normalized camera coordinates.
   ///   - criteria: Termination criteria for the iterative undistortion algorithm.
@@ -256,8 +258,8 @@ extension CV.fisheye {
   }
 
   /// Undistorts 2D points using fisheye camera model
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fisheye::undistortPoints`
+  /// - Parameter undistorted: Output array of undistorted image points, 1xN/Nx1 2-channel, or vector\<Point2f\> . The coordinate system depends on parameter P (see above). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func undistortPoints(
     _ distorted: Mat,
     K: Mat,
@@ -291,7 +293,7 @@ extension CV.fisheye {
   ///
   /// - Parameters:
   ///   - K: Camera intrinsic matrix `cameramatrix{K}`.
-  ///   - D: Input vector of distortion coefficients `\distcoeffsfisheye`.
+  ///   - D: Input vector of distortion coefficients `(k_1, k_2, k_3, k_4)`.
   ///   - imageSize: Size of the image
   ///   - R: Rectification transformation in the object space: 3x3 1-channel, or vector: 3x1/1x3 1-channel or 1x1 3-channel
   ///   - balance: Sets the new focal length in range between the min focal length and the max focal length. Balance is in range of [0, 1].
@@ -313,8 +315,8 @@ extension CV.fisheye {
   }
 
   /// Estimates new camera intrinsic matrix for undistortion or rectification.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fisheye::estimateNewCameraMatrixForUndistortRectify`
+  /// - Parameter P: New camera intrinsic matrix (3x3) or new projection matrix (3x4). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func estimateNewCameraMatrixForUndistortRectify(
     _ K: Mat,
     D: Mat,
@@ -347,7 +349,7 @@ extension CV.fisheye {
   /// - Parameters:
   ///   - objectPoints: Array of object points in the object coordinate space, Nx3 1-channel or 1xN/Nx1 3-channel, where N is the number of points. vector\<Point3d\> can also be passed here.
   ///   - imagePoints: Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel, where N is the number of points. vector\<Point2d\> can also be passed here.
-  ///   - cameraMatrix: Input camera intrinsic matrix `\cameramatrix{A}` .
+  ///   - cameraMatrix: Input camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
   ///   - distCoeffs: Input vector of distortion coefficients (4x1/1x4).
   ///   - useExtrinsicGuess: Parameter used for `SOLVEPNP_ITERATIVE`. If true (1), the function uses the provided rvec and tvec values as initial approximations of the rotation and translation vectors, respectively, and further optimizes them.
   ///   - flags: Method for solving a PnP problem: see `calib3d_solvePnP_flags` This function returns the rotation and the translation vectors that transform a 3D point expressed in the object coordinate frame to the camera coordinate frame, using different methods: - P3P methods (`SOLVEPNP_P3P`, `SOLVEPNP_AP3P`): need 4 input points to return a unique solution. - `SOLVEPNP_IPPE` Input points must be >= 4 and object points must be coplanar. - `SOLVEPNP_IPPE_SQUARE` Special case suitable for marker pose estimation. Number of input points must be 4. Object points must be defined in the following order: - point 0: [-squareLength / 2, squareLength / 2, 0] - point 1: [ squareLength / 2, squareLength / 2, 0] - point 2: [ squareLength / 2, -squareLength / 2, 0] - point 3: [-squareLength / 2, -squareLength / 2, 0] - for all the other flags, number of input points must be >= 4 and object points can be in any configuration.
@@ -369,8 +371,9 @@ extension CV.fisheye {
   }
 
   /// Finds an object pose from 3D-2D point correspondences for fisheye camera model.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fisheye::solvePnP`
+  /// - Parameter rvec: Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter tvec: Output translation vector. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func solvePnP(
     _ objectPoints: Mat,
     imagePoints: Mat,
@@ -410,7 +413,7 @@ extension CV.fisheye {
   /// - Parameters:
   ///   - objectPoints: Array of object points in the object coordinate space, Nx3 1-channel or 1xN/Nx1 3-channel, where N is the number of points. vector\<Point3d\> can be also passed here.
   ///   - imagePoints: Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel, where N is the number of points. vector\<Point2d\> can be also passed here.
-  ///   - cameraMatrix: Input camera intrinsic matrix `\cameramatrix{A}` .
+  ///   - cameraMatrix: Input camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
   ///   - distCoeffs: Input vector of distortion coefficients (4x1/1x4).
   ///   - useExtrinsicGuess: Parameter used for `SOLVEPNP_ITERATIVE`. If true (1), the function uses the provided rvec and tvec values as initial approximations of the rotation and translation vectors, respectively, and further optimizes them.
   ///   - iterationsCount: Number of iterations.
@@ -439,8 +442,10 @@ extension CV.fisheye {
   }
 
   /// Finds an object pose from 3D-2D point correspondences using the RANSAC scheme for fisheye camera moodel.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fisheye::solvePnPRansac`
+  /// - Parameter rvec: Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter tvec: Output translation vector. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter inliers: Output vector that contains indices of inliers in objectPoints and imagePoints . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func solvePnPRansac(
     _ objectPoints: Mat,
     imagePoints: Mat,

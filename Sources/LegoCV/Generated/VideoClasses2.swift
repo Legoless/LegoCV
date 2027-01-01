@@ -73,8 +73,8 @@ internal import CLegoCV
   }
 
   /// Computes a predicted state.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::predict`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func predict(control: Mat? = nil, into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -99,8 +99,8 @@ internal import CLegoCV
   }
 
   /// Updates the predicted state from the measurement.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::correct`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func correct(_ measurement: Mat, into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -122,8 +122,8 @@ internal import CLegoCV
   }
 
   /// predicted state (x'(k)): x(k)=A*x(k-1)+B*u(k)
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::statePre`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getStatePre(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -155,8 +155,8 @@ internal import CLegoCV
   }
 
   /// corrected state (x(k)): x(k)=x'(k)+K(k)*(z(k)-H*x'(k))
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::statePost`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getStatePost(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -188,8 +188,8 @@ internal import CLegoCV
   }
 
   /// state transition matrix (A)
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::transitionMatrix`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getTransitionMatrix(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -221,8 +221,8 @@ internal import CLegoCV
   }
 
   /// control matrix (B) (not used if there is no control)
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::controlMatrix`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getControlMatrix(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -254,8 +254,8 @@ internal import CLegoCV
   }
 
   /// measurement matrix (H)
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::measurementMatrix`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getMeasurementMatrix(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -287,8 +287,8 @@ internal import CLegoCV
   }
 
   /// process noise covariance matrix (Q)
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::processNoiseCov`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getProcessNoiseCov(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -320,8 +320,8 @@ internal import CLegoCV
   }
 
   /// measurement noise covariance matrix (R)
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::measurementNoiseCov`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getMeasurementNoiseCov(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -353,8 +353,8 @@ internal import CLegoCV
   }
 
   /// priori error estimate covariance matrix (P'(k)): P'(k)=A*P(k-1)*At + Q)
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::errorCovPre`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getErrorCovPre(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -386,8 +386,8 @@ internal import CLegoCV
   }
 
   /// Kalman gain matrix (K(k)): K(k)=P'(k)*Ht*inv(H*P'(k)*Ht+R)
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::gain`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getGain(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -419,8 +419,8 @@ internal import CLegoCV
   }
 
   /// posteriori error estimate covariance matrix (P(k)): P(k)=(I-K(k)*H)*P'(k)
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::KalmanFilter::errorCovPost`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getErrorCovPost(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -508,8 +508,9 @@ internal import CLegoCV
   }
 
   /// Calculates a sparse optical flow.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::SparseOpticalFlow::calc`
+  /// - Parameter status: Output status vector. Each element of the vector is set to 1 if the flow for the corresponding features has been found. Otherwise, it is set to 0. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter err: Optional output vector that contains error response for each point (inverse confidence). Its contents are replaced. Unwritten elements are zero.
   public func calc(
     _ prevImg: Mat,
     nextImg: Mat,

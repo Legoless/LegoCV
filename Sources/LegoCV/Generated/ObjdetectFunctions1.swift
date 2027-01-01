@@ -165,8 +165,8 @@ extension CV.aruco {
   }
 
   /// Generate a canonical marker image
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::aruco::generateImageMarker`
+  /// - Parameter img: output image with the marker. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func generateImageMarker(
     _ dictionary: CV.aruco.Dictionary,
     id: Int,
@@ -298,12 +298,12 @@ extension CV.aruco {
 extension CV.aruco.Dictionary {
   /// Read a new dictionary from FileNode.
   ///
-  /// Dictionary example in YAML format:\n
-  /// nmarkers: 35\n
-  /// markersize: 6\n
-  /// maxCorrectionBits: 5\n
-  /// marker_0: "101011111011111001001001101100000000"\n
-  /// ...\n
+  /// Dictionary example in YAML format: \
+  /// nmarkers: 35 \
+  /// markersize: 6 \
+  /// maxCorrectionBits: 5 \
+  /// marker_0: "101011111011111001001001101100000000" \
+  /// ... \
   /// marker_34: "011111010000111011111110110101100101"
   ///
   /// C++: `cv::aruco::Dictionary::readDictionary`
@@ -443,8 +443,8 @@ extension CV.aruco.Dictionary {
   }
 
   /// Generate a canonical marker image
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::aruco::Dictionary::generateImageMarker`
+  /// - Parameter img: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func generateImageMarker(
     _ id: Int,
     sidePixels: Int,
@@ -474,8 +474,8 @@ extension CV.aruco.Dictionary {
   }
 
   /// Transform matrix of bits to list of bytes with 4 marker rotations
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::aruco::Dictionary::getByteListFromBits`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func getByteListFromBits(_ bits: Mat, into result: inout Mat) throws(OpenCVError) {
     try bits.withArgumentHandle("aruco.Dictionary.getByteListFromBits", keeping: .no) { _arg_bits throws(OpenCVError) in
       try result.withOutputHandle { _result throws(OpenCVError) in
@@ -500,8 +500,8 @@ extension CV.aruco.Dictionary {
   }
 
   /// Transform list of bytes to matrix of bits
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::aruco::Dictionary::getBitsFromByteList`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func getBitsFromByteList(
     _ byteList: Mat,
     markerSize: Int,
@@ -529,8 +529,8 @@ extension CV.aruco.Dictionary {
   }
 
   /// Get ground truth bits float
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::aruco::Dictionary::getMarkerBits`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getMarkerBits(_ markerId: Int, rotationId: Int = 0, into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -617,8 +617,8 @@ extension CV {
   }
 
   /// Finds the positions of internal corners of the chessboard.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::findChessboardCorners`
+  /// - Parameter corners: Output array of detected corners. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func findChessboardCorners(
     _ image: Mat,
     patternSize: Size,
@@ -706,8 +706,9 @@ extension CV {
   }
 
   /// Finds the positions of internal corners of the chessboard using a sector based approach.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::findChessboardCornersSB`
+  /// - Parameter corners: Output array of detected corners. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter meta: Optional output array of detected corners (CV_8UC1 and size = cv::Size(columns,rows)). Each entry stands for one corner of the pattern and can have one of the following values: - 0 = no meta data attached - 1 = left-top corner of a black cell - 2 = left-top corner of a white cell - 3 = left-top corner of a black cell with a white marker dot - 4 = left-top corner of a white cell with a black marker dot (pattern origin in case of markers otherwise first corner). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func findChessboardCornersSBWithMeta(
     _ image: Mat,
     patternSize: Size,
@@ -741,8 +742,8 @@ extension CV {
     return (result: _other, corners: _out_corners)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::findChessboardCornersSB`
+  /// - Parameter corners: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func findChessboardCornersSB(
     _ image: Mat,
     patternSize: Size,
@@ -802,8 +803,8 @@ extension CV {
   }
 
   /// Estimates the sharpness of a detected chessboard.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::estimateChessboardSharpness`
+  /// - Parameter sharpness: Optional output array with a sharpness value for calculated edge responses (see description). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func estimateChessboardSharpness(
     _ image: Mat,
     patternSize: Size,
@@ -933,8 +934,8 @@ extension CV {
   }
 
   /// Finds centers in the grid of circles.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::findCirclesGrid`
+  /// - Parameter centers: output array of detected centers. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func findCirclesGrid(
     _ image: Mat,
     patternSize: Size,

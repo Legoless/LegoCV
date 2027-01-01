@@ -481,8 +481,8 @@ extension CV.dnn {
     }
 
     /// Given the `input` frame, create input blob, run net
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::dnn::SegmentationModel::segment`
+    /// - Parameter mask: Allocated class prediction for each pixel. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func segment(_ frame: Mat, into mask: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }

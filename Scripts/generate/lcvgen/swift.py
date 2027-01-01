@@ -420,16 +420,15 @@ def functions(call):
         inputs = _inputs(call, omit)
         for into in ([False, True] if call.mats else [False]):
             provided = [(names[p.name], p.swift) for p in inputs]
-            if into:
-                provided += [(names.get(p.name, p.swift), p.swift) for p in call.mats]
             outputs = [(names[p.name], p.swift) for p in call.outputs if not (into and p.type.is_mat)]
             label_ = "result" if call.result and not (into and call.result.is_mat) else None
             if into or call.variant:
                 comment = docs.brief(call.source.doc)
-                if into:
-                    comment += ["Reuses the destination's pixels when they are exclusive and the shape and type fit."]
-                    comment += _unwritten(call)
                 comment.append(f"C++: `{cpp}`")
+                if into:
+                    comment += _unwritten(call)
+                    comment += [docs.destination(call.source.doc, names.get(p.name, p.name), p.swift,
+                                                 p.unwritten == "zeroed") for p in call.mats]
             else:
                 comment = docs.function(call.source.doc, provided, outputs, label_, cpp,
                                         _unwritten(call, returned=True))
@@ -448,7 +447,8 @@ def functions(call):
 def _chunks(prefix, parts, limit=900):
     chunks, chunk, size = [], [], 0
     for part in parts:
-        lines = part.count("\n")
+        # Count each list of destinations once so documenting a second output doesn't move later calls.
+        lines = part.count("\n") - len(re.findall(r"/// - Parameter .*\n(?= */// - Parameter )", part))
         if chunk and size + lines > limit:
             chunks.append(chunk)
             chunk, size = [], 0

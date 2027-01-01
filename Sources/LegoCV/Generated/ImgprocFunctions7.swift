@@ -198,7 +198,7 @@ extension CV.fisheye {
   ///
   /// - Parameters:
   ///   - K: Camera intrinsic matrix `cameramatrix{K}`.
-  ///   - D: Input vector of distortion coefficients `\distcoeffsfisheye`.
+  ///   - D: Input vector of distortion coefficients `(k_1, k_2, k_3, k_4)`.
   ///   - R: Rectification transformation in the object space: 3x3 1-channel, or vector: 3x1/1x3 1-channel or 1x1 3-channel
   ///   - P: New camera intrinsic matrix (3x3) or new projection matrix (3x4)
   ///   - size: Undistorted image size.
@@ -220,8 +220,9 @@ extension CV.fisheye {
 
   /// Computes undistortion and rectification maps for image transform by cv::remap(). If D is empty zero
   /// distortion is used, if R or P is empty identity matrixes are used.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fisheye::initUndistortRectifyMap`
+  /// - Parameter map1: The first output map. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter map2: The second output map. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func initUndistortRectifyMap(
     _ K: Mat,
     D: Mat,
@@ -274,7 +275,7 @@ extension CV.fisheye {
   /// - Parameters:
   ///   - distorted: image with fisheye lens distortion.
   ///   - K: Camera intrinsic matrix `cameramatrix{K}`.
-  ///   - D: Input vector of distortion coefficients `\distcoeffsfisheye`.
+  ///   - D: Input vector of distortion coefficients `(k_1, k_2, k_3, k_4)`.
   ///   - knew: Camera intrinsic matrix of the distorted image. By default, it is the identity matrix but you may additionally scale and shift the result by using a different matrix.
   ///   - newSize: the new size
   /// - Returns: Output image with compensated fisheye lens distortion.
@@ -291,8 +292,8 @@ extension CV.fisheye {
   }
 
   /// Transforms an image to compensate for fisheye lens distortion.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fisheye::undistortImage`
+  /// - Parameter undistorted: Output image with compensated fisheye lens distortion. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func undistortImage(
     _ distorted: Mat,
     K: Mat,

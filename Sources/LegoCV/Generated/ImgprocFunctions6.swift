@@ -27,8 +27,8 @@ extension CV {
     return (result: _other, labels: _out_labels)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::connectedComponents`
+  /// - Parameter labels: destination labeled image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func connectedComponents(
     _ image: Mat,
     connectivity: Int = 8,
@@ -82,8 +82,10 @@ extension CV {
   }
 
   /// computes the connected components labeled image of boolean image and also produces a statistics output for each label
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::connectedComponentsWithStats`
+  /// - Parameter labels: destination labeled image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter stats: statistics output for each label, including the background label. Statistics are accessed via stats(label, COLUMN) where COLUMN is one of `ConnectedComponentsTypes`, selecting the statistic. The data type is CV_32S. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter centroids: centroid output for each label, including the background label. Centroids are accessed via centroids(label, 0) for x and centroids(label, 1) for y. The data type CV_64F. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func connectedComponentsWithStats(
     _ image: Mat,
     connectivity: Int,
@@ -130,8 +132,10 @@ extension CV {
     return (result: _other, labels: _out_labels, stats: _out_stats, centroids: _out_centroids)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::connectedComponentsWithStats`
+  /// - Parameter labels: destination labeled image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter stats: statistics output for each label, including the background label. Statistics are accessed via stats(label, COLUMN) where COLUMN is one of `ConnectedComponentsTypes`, selecting the statistic. The data type is CV_32S. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter centroids: centroid output for each label, including the background label. Centroids are accessed via centroids(label, 0) for x and centroids(label, 1) for y. The data type CV_64F. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func connectedComponentsWithStats(
     _ image: Mat,
     connectivity: Int = 8,
@@ -260,8 +264,8 @@ extension CV {
   }
 
   /// Applies a GNU Octave/MATLAB equivalent colormap on a given image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::applyColorMap`
+  /// - Parameter dst: The result is the colormapped source image. Note: Mat::create is called on dst. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func applyColorMap(_ src: Mat, colormap: ColormapTypes, into dst: inout Mat) throws(OpenCVError) {
     let _arg_colormap = try colormap.c
     try src.withHandle { _arg_src throws(OpenCVError) in
@@ -288,8 +292,8 @@ extension CV {
   }
 
   /// Applies a user colormap on a given image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::applyColorMap`
+  /// - Parameter dst: The result is the colormapped source image of the same number of channels as userColor. Note: Mat::create is called on dst. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func applyColorMap(_ src: Mat, userColor: Mat, into dst: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try userColor.withHandle { _arg_userColor throws(OpenCVError) in
@@ -379,7 +383,7 @@ extension CV {
 }
 
 extension CV {
-  /// Draw axes of the world/object coordinate system from pose estimation. @sa solvePnP
+  /// Draw axes of the world/object coordinate system from pose estimation. See also: solvePnP
   ///
   /// This function draws the axes of the world/object coordinate system w.r.t. to the camera frame.
   /// OX is drawn in red, OY in green and OZ in blue.
@@ -388,8 +392,8 @@ extension CV {
   ///
   /// - Parameters:
   ///   - image: Input/output image. It must have 1 or 3 channels. The number of channels is not altered.
-  ///   - cameraMatrix: Input 3x3 floating-point matrix of camera intrinsic parameters. `\cameramatrix{A}`
-  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs`. If the vector is empty, the zero distortion coefficients are assumed.
+  ///   - cameraMatrix: Input 3x3 floating-point matrix of camera intrinsic parameters. `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}`
+  ///   - distCoeffs: Input vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\text{ of 4, 5, 8, 12 or 14 elements}`. If the vector is empty, the zero distortion coefficients are assumed.
   ///   - rvec: Rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system.
   ///   - tvec: Translation vector.
   ///   - length: Length of the painted axes in the same unit than tvec (usually in meters).

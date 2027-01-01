@@ -362,8 +362,9 @@ extension CV.detail {
   }
 
   /// Builds the projection maps according to the given camera data.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::PyRotationWarper::buildMaps`
+  /// - Parameter xmap: Projection map for the x axis. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter ymap: Projection map for the y axis. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func buildMaps(
     _ srcSize: Size,
     K: Mat,
@@ -413,9 +414,9 @@ extension CV.detail {
   }
 
   /// Projects the image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::PyRotationWarper::warp`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: Projected image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func warp(
     _ src: Mat,
     K: Mat,
@@ -469,9 +470,9 @@ extension CV.detail {
   }
 
   /// Projects the image backward.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::PyRotationWarper::warpBackward`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: Backward-projected image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func warpBackward(
     _ src: Mat,
     K: Mat,
@@ -735,8 +736,8 @@ extension CV.detail {
     return (result: _other, pano: _out_pano)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Stitcher::composePanorama`
+  /// - Parameter pano: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func composePanorama(into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
@@ -769,8 +770,8 @@ extension CV.detail {
   /// These functions try to compose the given images (or images stored internally from the other function
   ///   calls) into the final pano under the assumption that the image transformations were estimated
   ///   before.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Stitcher::composePanorama`
+  /// - Parameter pano: Final pano. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func composePanorama(_ images: [Mat], into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
@@ -792,8 +793,8 @@ extension CV.detail {
     return (result: _other, pano: _out_pano)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Stitcher::stitch`
+  /// - Parameter pano: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func stitch(_ images: [Mat], into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }
@@ -823,8 +824,8 @@ extension CV.detail {
   }
 
   /// These functions try to stitch the given images.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Stitcher::stitch`
+  /// - Parameter pano: Final pano. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func stitch(_ images: [Mat], masks: [Mat], into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
     var _arena = Arena()
     defer { _arena.end() }

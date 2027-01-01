@@ -40,8 +40,9 @@ extension CV {
   }
 
   /// Calculates the first order image derivative in both x and y using a Sobel operator
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::spatialGradient`
+  /// - Parameter dx: output image with first-order derivative in x. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dy: output image with first-order derivative in y. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func spatialGradient(
     _ src: Mat,
     ksize: Int = 3,
@@ -105,8 +106,8 @@ extension CV {
   }
 
   /// Calculates the first x- or y- image derivative using Scharr operator.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Scharr`
+  /// - Parameter dst: output image of the same size and the same number of channels as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func Scharr(
     _ src: Mat,
     ddepth: Mat.Depth,
@@ -143,7 +144,7 @@ extension CV {
   /// with the following `3 \times 3` aperture:
   ///
   /// ```tex
-  /// \vecthreethree {0}{1}{0}{1}{-4}{1}{0}{1}{0}
+  /// \begin{bmatrix} 0 & 1 & 0\\ 1 & -4 & 1\\ 0 & 1 & 0 \end{bmatrix}
   /// ```
   ///
   /// See also: Sobel, Scharr
@@ -172,8 +173,8 @@ extension CV {
   }
 
   /// Calculates the Laplacian of an image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Laplacian`
+  /// - Parameter dst: Destination image of the same size and the same number of channels as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func Laplacian(
     _ src: Mat,
     ddepth: Mat.Depth,
@@ -224,8 +225,8 @@ extension CV {
   }
 
   /// Finds edges in an image using the Canny algorithm (Canny86) .
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Canny`
+  /// - Parameter edges: output edge map; single channels 8-bit image, which has the same size as image . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func Canny(
     _ image: Mat,
     threshold1: Double,
@@ -268,8 +269,8 @@ extension CV {
   }
 
   /// Finds edges in an image using the Canny algorithm with custom image gradient.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Canny`
+  /// - Parameter edges: output edge map; single channels 8-bit image, which has the same size as image . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func Canny(
     _ dx: Mat,
     dy: Mat,
@@ -315,8 +316,8 @@ extension CV {
   }
 
   /// Calculates the minimal eigenvalue of gradient matrices for corner detection.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::cornerMinEigenVal`
+  /// - Parameter dst: Image to store the minimal eigenvalues. It has the type CV_32FC1 and the same size as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func cornerMinEigenVal(
     _ src: Mat,
     blockSize: Int,
@@ -371,8 +372,8 @@ extension CV {
   }
 
   /// Harris corner detector.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::cornerHarris`
+  /// - Parameter dst: Image to store the Harris detector responses. It has the type CV_32FC1 and the same size as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func cornerHarris(
     _ src: Mat,
     blockSize: Int,
@@ -435,8 +436,8 @@ extension CV {
   }
 
   /// Calculates eigenvalues and eigenvectors of image blocks for corner detection.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::cornerEigenValsAndVecs`
+  /// - Parameter dst: Image to store the results. It has the same size as src and the type CV_32FC(6) . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func cornerEigenValsAndVecs(
     _ src: Mat,
     blockSize: Int,
@@ -480,7 +481,7 @@ extension CV {
   ///
   /// - Parameters:
   ///   - src: Source single-channel 8-bit of floating-point image.
-  ///   - ksize: %Aperture size of the Sobel .
+  ///   - ksize: Aperture size of the Sobel .
   ///   - borderType: Pixel extrapolation method. See `BorderTypes`. `BORDER_WRAP` is not supported.
   /// - Returns: Output image that has the type CV_32F and the same size as src .
   public static func preCornerDetect(
@@ -494,8 +495,8 @@ extension CV {
   }
 
   /// Calculates a feature map for corner detection.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::preCornerDetect`
+  /// - Parameter dst: Output image that has the type CV_32F and the same size as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func preCornerDetect(
     _ src: Mat,
     ksize: Int,
@@ -585,7 +586,7 @@ extension CV {
   ///   - image: 8-bit, single-channel binary source image. The image may be modified by the function.
   ///   - rho: Distance resolution of the accumulator in pixels.
   ///   - theta: Angle resolution of the accumulator in radians.
-  ///   - threshold: %Accumulator threshold parameter. Only those lines are returned that get enough votes ( `>\texttt{threshold}` ).
+  ///   - threshold: Accumulator threshold parameter. Only those lines are returned that get enough votes ( `>\texttt{threshold}` ).
   ///   - srn: For the multi-scale Hough transform, it is a divisor for the distance resolution rho. The coarse accumulator distance resolution is rho and the accurate accumulator resolution is rho/srn. If both srn=0 and stn=0, the classical Hough transform is used. Otherwise, both these parameters should be positive.
   ///   - stn: For the multi-scale Hough transform, it is a divisor for the distance resolution theta.
   ///   - minTheta: For standard and multi-scale Hough transform, minimum angle to check for lines. Must fall between 0 and max_theta.
@@ -631,7 +632,7 @@ extension CV {
   ///   - image: 8-bit, single-channel binary source image. The image may be modified by the function.
   ///   - rho: Distance resolution of the accumulator in pixels.
   ///   - theta: Angle resolution of the accumulator in radians.
-  ///   - threshold: %Accumulator threshold parameter. Only those lines are returned that get enough votes ( `>\texttt{threshold}` ).
+  ///   - threshold: Accumulator threshold parameter. Only those lines are returned that get enough votes ( `>\texttt{threshold}` ).
   ///   - minLineLength: Minimum line length. Line segments shorter than that are rejected.
   ///   - maxLineGap: Maximum allowed gap between points on the same line to link them.
   /// - Returns: Output vector of lines. Each line is represented by a 4-element vector `(x_1, y_1, x_2, y_2)` , where `(x_1,y_1)` and `(x_2, y_2)` are the ending points of each detected line segment.
@@ -662,7 +663,7 @@ extension CV {
   /// - Parameters:
   ///   - point: Input vector of points. Each vector must be encoded as a Point vector `(x,y)`. Type must be CV_32FC2 or CV_32SC2.
   ///   - linesMax: Max count of Hough lines.
-  ///   - threshold: %Accumulator threshold parameter. Only those lines are returned that get enough votes ( `>\texttt{threshold}` ).
+  ///   - threshold: Accumulator threshold parameter. Only those lines are returned that get enough votes ( `>\texttt{threshold}` ).
   ///   - minRho: Minimum value for `\rho` for the accumulator (Note: `\rho` can be negative. The absolute value `|\rho|` is the distance of a line to the origin.).
   ///   - maxRho: Maximum value for `\rho` for the accumulator.
   ///   - rhoStep: Distance resolution of the accumulator.
@@ -781,8 +782,8 @@ extension CV {
   }
 
   /// Erodes an image by using a specific structuring element.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::erode`
+  /// - Parameter dst: output image of the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func erode(
     _ src: Mat,
     kernel: Mat,
@@ -846,8 +847,8 @@ extension CV {
   }
 
   /// Dilates an image by using a specific structuring element.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::dilate`
+  /// - Parameter dst: output image of the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func dilate(
     _ src: Mat,
     kernel: Mat,

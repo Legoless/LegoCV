@@ -119,8 +119,8 @@ extension CV.barcode {
     }
 
     /// Both detects and decodes barcode
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::barcode::BarcodeDetector::detectAndDecodeWithType`
+    /// - Parameter points: optional output vector of vertices of the found barcode rectangle. Will be empty if not found. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func detectAndDecodeWithType(
       _ img: Mat,
       into points: inout Mat
@@ -378,8 +378,9 @@ extension CV.aruco {
     }
 
     /// detect aruco markers and interpolate position of ChArUco board corners
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::aruco::CharucoDetector::detectBoard`
+    /// - Parameter charucoCorners: interpolated chessboard corners. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+    /// - Parameter charucoIds: interpolated chessboard corners identifiers. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func detectBoard(_ image: Mat, into charucoCorners: inout Mat, charucoIds: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -431,8 +432,9 @@ extension CV.aruco {
     }
 
     /// detect aruco markers and interpolate position of ChArUco board corners
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::aruco::CharucoDetector::detectBoard`
+    /// - Parameter charucoCorners: interpolated chessboard corners. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+    /// - Parameter charucoIds: interpolated chessboard corners identifiers. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func detectBoard(
       _ image: Mat,
       markerCorners: inout [Mat],
@@ -475,8 +477,8 @@ extension CV.aruco {
     }
 
     /// Detect ChArUco Diamond markers
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::aruco::CharucoDetector::detectDiamonds`
+    /// - Parameter diamondIds: ids of the diamonds in diamondCorners. The id of each diamond is in fact of type Vec4i, so each diamond has 4 ids, which are the ids of the aruco markers composing the diamond. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func detectDiamonds(_ image: Mat, into diamondIds: inout Mat) throws(OpenCVError) -> [Mat] {
       var _arena = Arena()
       defer { _arena.end() }
@@ -515,8 +517,8 @@ extension CV.aruco {
     }
 
     /// Detect ChArUco Diamond markers
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::aruco::CharucoDetector::detectDiamonds`
+    /// - Parameter diamondIds: ids of the diamonds in diamondCorners. The id of each diamond is in fact of type Vec4i, so each diamond has 4 ids, which are the ids of the aruco markers composing the diamond. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func detectDiamonds(
       _ image: Mat,
       markerCorners: inout [Mat],
@@ -665,8 +667,8 @@ extension CV.aruco {
   }
 
   /// Detects faces in the input image. Following is an example output.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::FaceDetectorYN::detect`
+  /// - Parameter faces: detection results stored in a 2D cv::Mat of shape [num_faces, 15] - 0-1: x, y of bbox top left corner - 2-3: width, height of bbox - 4-5: x, y of right eye (blue point in the example image) - 6-7: x, y of left eye (red point in the example image) - 8-9: x, y of nose tip (green point in the example image) - 10-11: x, y of right corner of mouth (pink point in the example image) - 12-13: x, y of left corner of mouth (yellow point in the example image) - 14: face score. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func detect(_ image: Mat, into faces: inout Mat) throws(OpenCVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
@@ -785,8 +787,8 @@ extension CV.aruco {
   }
 
   /// Aligns detected face with the source input image and crops it
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::FaceRecognizerSF::alignCrop`
+  /// - Parameter alignedImg: output aligned image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func alignCrop(_ srcImg: Mat, faceBox: Mat, into alignedImg: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -814,8 +816,8 @@ extension CV.aruco {
   }
 
   /// Extracts face feature from aligned image
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::FaceRecognizerSF::feature`
+  /// - Parameter faceFeature: output face feature. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func feature(_ alignedImg: Mat, into faceFeature: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }

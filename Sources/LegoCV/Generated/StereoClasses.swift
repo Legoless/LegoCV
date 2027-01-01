@@ -26,8 +26,8 @@ internal import CLegoCV
   }
 
   /// Computes disparity map for the specified stereo pair
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::StereoMatcher::compute`
+  /// - Parameter disparity: Output disparity map. It has the same size as the input images. Some algorithms, like StereoBM or StereoSGBM compute 16-bit fixed-point disparity map (where each disparity value has 4 fractional bits), whereas other algorithms output 32-bit floating-point disparity map. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func compute(_ left: Mat, right: Mat, into disparity: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }

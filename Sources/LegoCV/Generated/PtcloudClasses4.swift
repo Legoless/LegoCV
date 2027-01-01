@@ -380,8 +380,8 @@ internal import CLegoCV
   }
 
   /// Sets volume pose.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::VolumeSettings::getVolumePose`
+  /// - Parameter val: output value. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getVolumePose(into val: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -426,8 +426,8 @@ internal import CLegoCV
   ///   Number of voxels in each dimension.
   ///   Applicable only for TSDF and ColorTSDF volumes.
   ///   HashTSDF and ColorHashTSDF volumes only support equal resolution in all three dimensions.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::VolumeSettings::getVolumeResolution`
+  /// - Parameter val: output value. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getVolumeResolution(into val: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -450,8 +450,8 @@ internal import CLegoCV
 
   /// Returns 3 integers representing strides by x, y and z dimension.
   ///   Can be used to iterate over raw volume unit data.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::VolumeSettings::getVolumeStrides`
+  /// - Parameter val: output value. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getVolumeStrides(into val: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -502,8 +502,8 @@ internal import CLegoCV
   /// [  0 fy cy ]
   /// [  0  0  1 ]
   /// where fx and fy are focus points of Ox and Oy axises, and cx and cy are central points of Ox and Oy axises.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::VolumeSettings::getCameraIntegrateIntrinsics`
+  /// - Parameter val: output value. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getCameraIntegrateIntrinsics(into val: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -554,8 +554,8 @@ internal import CLegoCV
   /// [  0 fy cy ]
   /// [  0  0  1 ]
   /// where fx and fy are focus points of Ox and Oy axises, and cx and cy are central points of Ox and Oy axises.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::VolumeSettings::getCameraRaycastIntrinsics`
+  /// - Parameter val: output value. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getCameraRaycastIntrinsics(into val: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }

@@ -40,8 +40,8 @@ extension CV {
   }
 
   /// Computes the "minimal work" distance between two weighted point configurations.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::wrapperEMD`
+  /// - Parameter flow: Resultant `\texttt{size1} \times \texttt{size2}` flow matrix: `\texttt{flow}_{i,j}` is a flow from `i` -th point of signature1 to `j` -th point of signature2 . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func EMD(
     _ signature1: Mat,
     _ signature2: Mat,
@@ -95,8 +95,8 @@ extension CV {
   }
 
   /// Computes the "minimal work" distance between two weighted point configurations.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::wrapperEMD`
+  /// - Parameter flow: Resultant `\texttt{size1} \times \texttt{size2}` flow matrix: `\texttt{flow}_{i,j}` is a flow from `i` -th point of signature1 to `j` -th point of signature2 . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func EMD(
     _ signature1: Mat,
     _ signature2: Mat,
@@ -215,8 +215,8 @@ extension CV {
   }
 
   /// Performs initial step of meanshift segmentation of an image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::pyrMeanShiftFiltering`
+  /// - Parameter dst: The destination image of the same format and the same size as the source. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func pyrMeanShiftFiltering(
     _ src: Mat,
     sp: Double,
@@ -337,8 +337,9 @@ extension CV {
   }
 
   /// Calculates the distance to the closest zero pixel for each pixel of the source image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::distanceTransform`
+  /// - Parameter dst: Output image with calculated distances. It is a 8-bit or 32-bit floating-point, single-channel image of the same size as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter labels: Output 2D array of labels (the discrete Voronoi diagram). It has the type CV_32SC1 and the same size as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func distanceTransformWithLabels(
     _ src: Mat,
     distanceType: DistanceTypes,
@@ -380,8 +381,8 @@ extension CV {
     return _out_dst
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::distanceTransform`
+  /// - Parameter dst: Output image with calculated distances. It is a 8-bit or 32-bit floating-point, single-channel image of the same size as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func distanceTransform(
     _ src: Mat,
     distanceType: DistanceTypes,
@@ -509,8 +510,8 @@ extension CV {
   }
 
   /// variant without `mask` parameter
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::blendLinear`
+  /// - Parameter dst: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func blendLinear(
     _ src1: Mat,
     _ src2: Mat,
@@ -581,8 +582,8 @@ extension CV {
   }
 
   /// Composites two images according to their alpha channels, using a Porter-Duff operator.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::alphaComposite`
+  /// - Parameter dst: output image, created with the same size and type as background. It may be the same array as background. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func alphaComposite(
     _ overlay: Mat,
     background: Mat,
@@ -659,8 +660,8 @@ extension CV {
   }
 
   /// Converts an image from one color space to another.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::cvtColor`
+  /// - Parameter dst: output image of the same size and depth as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func cvtColor(
     _ src: Mat,
     code: ColorConversionCodes,
@@ -706,8 +707,8 @@ extension CV {
 
   /// Converts an image from one color space to another where the source image is
   /// stored in two planes.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::cvtColorTwoPlane`
+  /// - Parameter dst: output image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func cvtColorTwoPlane(
     _ src1: Mat,
     _ src2: Mat,
@@ -768,8 +769,8 @@ extension CV {
   }
 
   /// main function for all demosaicing processes
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::demosaicing`
+  /// - Parameter dst: output image of the same size and depth as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func demosaicing(
     _ src: Mat,
     code: ColorConversionCodes,
@@ -822,8 +823,8 @@ extension CV {
   }
 
   /// Compares a template against overlapped image regions.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::matchTemplate`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func matchTemplate(
     _ image: Mat,
     templ: Mat,
@@ -877,8 +878,8 @@ extension CV {
   }
 
   /// computes the connected components labeled image of boolean image
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::connectedComponents`
+  /// - Parameter labels: destination labeled image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func connectedComponents(
     _ image: Mat,
     connectivity: Int,

@@ -56,8 +56,8 @@ extension CV {
   /// Registration is performed by creating a depth cloud, transforming the cloud by
   /// the rigid body transformation between the cameras, and then projecting the
   /// transformed points into the RGB camera.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::registerDepth`
+  /// - Parameter registeredDepth: the result of transforming the depth into the external camera. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func registerDepth(
     _ unregisteredCameraMatrix: Mat,
     registeredCameraMatrix: Mat,
@@ -98,8 +98,8 @@ extension CV {
     return _out_points3d
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::depthTo3dSparse`
+  /// - Parameter points3d: the resulting 3d points (point is represented by 4 chanels value [x, y, z, 0]). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func depthTo3dSparse(
     _ depth: Mat,
     inK: Mat,
@@ -139,8 +139,8 @@ extension CV {
   /// Converts a depth image to 3d points. If the mask is empty then the resulting array has the same dimensions as `depth`,
   /// otherwise it is 1d vector containing mask-enabled values only.
   /// The coordinate system is x pointing left, y down and z away from the camera
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::depthTo3d`
+  /// - Parameter points3d: the resulting 3d points (point is represented by 4 channels value [x, y, z, 0]). They are of the same depth as `depth` if it is CV_32F or CV_64F, and the depth of `K` if `depth` is of depth CV_16U or CV_16S. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func depthTo3d(_ depth: Mat, K: Mat, mask: Mat? = nil, into points3d: inout Mat) throws(OpenCVError) {
     try depth.withHandle { _arg_depth throws(OpenCVError) in
       try K.withHandle { _arg_K throws(OpenCVError) in
@@ -175,8 +175,8 @@ extension CV {
   /// If the input image is of type CV_16UC1 (like the Kinect one), the image is converted to floats, divided
   /// by depth_factor to get a depth in meters, and the values 0 are converted to std::numeric_limits<float>::quiet_NaN()
   /// Otherwise, the image is simply converted to floats
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::rescaleDepth`
+  /// - Parameter out: The rescaled float depth image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func rescaleDepth(
     _ `in`: Mat,
     type: Int,
@@ -223,8 +223,10 @@ extension CV {
   /// Warps depth or RGB-D image by reprojecting it in 3d, applying Rt transformation
   /// and then projecting it back onto the image plane.
   /// This function can be used to visualize the results of the Odometry algorithm.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::warpFrame`
+  /// - Parameter warpedDepth: The warped depth data (optional). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter warpedImage: The warped RGB image (optional). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter warpedMask: The mask of valid pixels in warped image (optional). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func warpFrame(
     _ depth: Mat,
     image: Mat,
@@ -289,8 +291,9 @@ extension CV {
   }
 
   /// Find the planes in a depth image
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::findPlanes`
+  /// - Parameter mask: An image where each pixel is labeled with the plane it belongs to and 255 if it does not belong to any plane. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter planeCoefficients: the coefficients of the corresponding planes (a,b,c,d) such that ax+by+cz+d=0, norm(a,b,c)=1 and c < 0 (so that the normal points towards the camera). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func findPlanes(
     _ points3d: Mat,
     normals: Mat,
@@ -350,8 +353,10 @@ extension CV {
   }
 
   /// Loads a point cloud from a file.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::loadPointCloud`
+  /// - Parameter vertices: vertex coordinates, each value contains 3 floats. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter normals: per-vertex normals, each value contains 3 floats. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter rgb: per-vertex colors, each value contains 3 floats. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func loadPointCloud(
     _ filename: String,
     into vertices: inout Mat,
@@ -429,8 +434,9 @@ extension CV {
   }
 
   /// Removes statistical outliers from a point cloud.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::removeStatisticalOutliers`
+  /// - Parameter outputCloud: Output filtered point cloud, Nx1 CV_32FC3. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter keptIndices: Optional output, indices (CV_32S) into the input cloud of the points that were kept. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func removeStatisticalOutliers(
     _ inputCloud: Mat,
     meanK: Int = 20,
@@ -474,8 +480,9 @@ extension CV {
   }
 
   /// Removes radius outliers from a point cloud.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::removeRadiusOutliers`
+  /// - Parameter outputCloud: Output filtered point cloud, Nx1 CV_32FC3. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter keptIndices: Optional output, indices (CV_32S) into the input cloud of the points that were kept. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func removeRadiusOutliers(
     _ inputCloud: Mat,
     radius: Double,
@@ -588,8 +595,9 @@ extension CV {
   }
 
   /// Reconstructs a triangle mesh from an oriented point cloud using Ball-Pivoting.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::createMeshBPA`
+  /// - Parameter vertices: Output mesh vertices (a copy of the input points), Nx1 CV_32FC3. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter triangles: Output triangle vertex indices, Mx3 CV_32S. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func createMeshBPA(
     _ inputCloud: Mat,
     normals: Mat,
@@ -627,8 +635,9 @@ extension CV {
   }
 
   /// Computes the axis-aligned bounding box (AABB) of a point cloud.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::boundingBox3D`
+  /// - Parameter minBound: Output minimum corner (x,y,z), 3x1 CV_32F. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter maxBound: Output maximum corner (x,y,z), 3x1 CV_32F. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func boundingBox3D(
     _ inputCloud: Mat,
     into minBound: inout Mat,
@@ -667,8 +676,10 @@ extension CV {
   }
 
   /// Computes a PCA-based oriented bounding box (OBB) of a point cloud.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::orientedBoundingBox3D`
+  /// - Parameter center: Output box center (x,y,z), 3x1 CV_32F. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter axes: Output 3x3 CV_32F; each row is a unit box axis. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter halfExtents: Output half-size along each axis, 3x1 CV_32F. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func orientedBoundingBox3D(
     _ inputCloud: Mat,
     into center: inout Mat,
@@ -702,8 +713,8 @@ extension CV {
   }
 
   /// Computes an approximate minimum enclosing sphere of a point cloud (Ritter's algorithm).
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::approxEnclosingSphere3D`
+  /// - Parameter center: Output sphere center (x,y,z), 3x1 CV_32F. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func approxEnclosingSphere3D(
     _ inputCloud: Mat,
     into center: inout Mat
@@ -755,8 +766,8 @@ extension CV {
   }
 
   /// Decodes 3D Gaussian Splatting attributes into a renderable scene.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::decodeGaussianSplats`
+  /// - Parameter splats: Decoded scene, see `GaussianSplatLayout`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func decodeGaussianSplats(_ attributes: Mat, into splats: inout Mat) throws(OpenCVError) {
     try attributes.withHandle { _arg_attributes throws(OpenCVError) in
       try splats.withOutputHandle { _arg_splats throws(OpenCVError) in
@@ -786,8 +797,8 @@ extension CV {
   }
 
   /// Decodes the contents of a `.splat` file into a renderable scene.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::decodeGaussianSplatsPacked`
+  /// - Parameter splats: Decoded scene, see `GaussianSplatLayout`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func decodeGaussianSplatsPacked(_ buf: Mat, into splats: inout Mat) throws(OpenCVError) {
     try buf.withHandle { _arg_buf throws(OpenCVError) in
       try splats.withOutputHandle { _arg_splats throws(OpenCVError) in
@@ -820,8 +831,8 @@ extension CV {
   }
 
   /// Loads a 3D Gaussian Splatting scene from a PLY or `.splat` file.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::loadGaussianSplats`
+  /// - Parameter splats: Decoded scene in the layout cv::viz3d::showGaussianSplats expects, see `GaussianSplatLayout`, or empty on failure. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func loadGaussianSplats(
     _ filename: String,
     plyProperties: [String] = [],
@@ -868,8 +879,11 @@ extension CV {
   }
 
   /// Loads a mesh from a file.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::loadMesh`
+  /// - Parameter vertices: vertex coordinates, each value contains 3 floats. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter normals: per-vertex normals, each value contains 3 floats. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter colors: per-vertex colors, each value contains 3 floats. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter texCoords: per-vertex texture coordinates, each value contains 2 or 3 floats. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func loadMesh(
     _ filename: String,
     into vertices: inout Mat,

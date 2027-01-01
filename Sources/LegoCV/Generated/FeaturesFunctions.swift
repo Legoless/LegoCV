@@ -60,8 +60,8 @@ extension CV {
   }
 
   /// Determines strong corners on an image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::goodFeaturesToTrack`
+  /// - Parameter corners: Output vector of detected corners. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func goodFeaturesToTrack(
     _ image: Mat,
     maxCorners: Int,
@@ -103,8 +103,8 @@ extension CV {
     return _out_corners
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::goodFeaturesToTrack`
+  /// - Parameter corners: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func goodFeaturesToTrack(
     _ image: Mat,
     maxCorners: Int,
@@ -164,8 +164,9 @@ extension CV {
   }
 
   /// Same as above, but returns also quality measure of the detected corners.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::goodFeaturesToTrack`
+  /// - Parameter corners: Output vector of detected corners. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter cornersQuality: Output vector of quality measure of the detected corners. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func goodFeaturesToTrackWithQuality(
     _ image: Mat,
     maxCorners: Int,

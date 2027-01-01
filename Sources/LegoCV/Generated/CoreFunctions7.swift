@@ -92,8 +92,8 @@ extension CV {
   }
 
   /// Performs a forward or inverse discrete Cosine transform of 1D or 2D array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::dct`
+  /// - Parameter dst: output array of the same size and type as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func dct(_ src: Mat, flags: DftFlags = [], into dst: inout Mat) throws(OpenCVError) {
     let _arg_flags = try flags.c
     try src.withHandle { _arg_src throws(OpenCVError) in
@@ -124,8 +124,8 @@ extension CV {
   }
 
   /// Calculates the inverse Discrete Cosine Transform of a 1D or 2D array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::idct`
+  /// - Parameter dst: output array of the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func idct(_ src: Mat, flags: DftFlags = [], into dst: inout Mat) throws(OpenCVError) {
     let _arg_flags = try flags.c
     try src.withHandle { _arg_src throws(OpenCVError) in
@@ -162,8 +162,8 @@ extension CV {
   }
 
   /// Performs the per-element multiplication of two Fourier spectrums.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::mulSpectrums`
+  /// - Parameter c: output array of the same size and type as src1 . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func mulSpectrums(
     _ a: Mat,
     b: Mat,
@@ -203,8 +203,8 @@ extension CV {
   }
 
   /// Performs the per-element division of the first Fourier spectrum by the second Fourier spectrum.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::divSpectrums`
+  /// - Parameter c: output array of the same size and type as src1 . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func divSpectrums(
     _ a: Mat,
     b: Mat,
@@ -407,8 +407,8 @@ extension CV {
   }
 
   /// Finds centers of clusters and groups input samples around the clusters.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::kmeans`
+  /// - Parameter centers: Output matrix of the cluster centers, one row per each cluster center. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func kmeans(
     _ data: Mat,
     K: Int,
@@ -838,8 +838,8 @@ extension CV.utils {
     return (result: _other, dst: _out_dst)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::utils::copyMatAndDumpNamedArguments`
+  /// - Parameter dst: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   static func copyMatAndDumpNamedArguments(
     _ src: Mat,
     params: CV.utils.FunctionParams = CV.utils.FunctionParams(),

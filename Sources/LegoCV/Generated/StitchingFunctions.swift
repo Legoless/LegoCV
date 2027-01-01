@@ -56,8 +56,8 @@ extension CV.detail {
   }
 
   /// Estimates focal lengths for each given camera.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::detail::calibrateRotatingCamera`
+  /// - Parameter K: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func calibrateRotatingCamera(_ hs: [Mat], into K: inout Mat) throws(OpenCVError) -> Bool {
     var _result = Bool()
     return try hs.withHandles { _arg_hs_items, _arg_hs_count throws(OpenCVError) in
@@ -212,8 +212,8 @@ extension CV.detail.CameraParams {
     return _out_result
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::detail::CameraParams::K`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func K(into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }

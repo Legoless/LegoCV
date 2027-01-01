@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 
 import generate
-from lcvgen import cpp, headers, inventory, model, naming, source, swift
+from lcvgen import cpp, docs, headers, inventory, model, naming, source, swift
 
 
 class GeneratorTests(unittest.TestCase):
@@ -190,6 +190,54 @@ class GeneratorTests(unittest.TestCase):
             self.assertNotIn(marker, info.by_constant)
             self.assertNotIn(marker, swift.enum(info))
             self.assertTrue(self.all.overrides.excluded(enum + "." + marker))
+
+    def test_no_markup_of_the_headers_is_left_in_the_documentation(self):
+        macros = r"\\(?:fork\w*|vecthree\w*|cameramatrix|distcoeffs\w*|hdotsfor|mathbbm|bordermatrix|matTT)\b"
+        for path, data in swift.files(self.all):
+            comments = "\n".join(re.findall(r"^ *///(.*)$", data, re.M))
+            self.assertEqual(re.findall(macros, comments), [], path)
+            words = re.sub(r"```.*?```|`[^`]*`", "", comments, flags=re.S)
+            self.assertEqual(re.findall(r".*(?:[@\\][a-zA-Z]|\[(?:in|out|in, ?out)\]|(?<!\w)%[A-Z]).*", words), [], path)
+
+    def test_parameters_and_copied_texts_are_found(self):
+        doc = """@brief Reads. @details Slowly.
+            @param [out] image the frame \\f$\\vecthree{a}{b{c}}{d}\\f$
+            @param[in,out] flag a switch. @see other \\n
+            @returns a value"""
+        self.assertEqual(docs.parameter_docs(doc).keys(), {"image", "flag"})
+        text = "\n".join(docs.function(doc, [("flag", "flag")], [("image", "image")], None, "cv::read"))
+        for part in ("Reads.", "Slowly.", "flag: a switch.",
+                     r"- Returns: the frame `\begin{bmatrix} a\\ b{c}\\ d \end{bmatrix}`"):
+            self.assertIn(part, text)
+        self.assertNotIn("@", text)
+        setter = next(f for f in self.parsed.functions if f.name == "cv.VariationalRefinement.setOmega")
+        self.assertIn("Relaxation factor in SOR", docs.text(setter.doc)[0])
+
+    def test_details_after_a_parameter_describe_the_function(self):
+        doc = "@param [out] image Output pixels.\n@details Handles grayscale images."
+        self.assertEqual(docs.parameter_docs(doc), {"image": "Output pixels."})
+        self.assertEqual(docs.text(doc), ["Handles grayscale images."])
+
+    def test_destination_documentation_matches_the_handle(self):
+        zeroed = set()
+        for calls in self.all.calls.values():
+            for call in calls:
+                if not call.mats:
+                    continue
+                methods = swift.functions(call).split("\n}\n")
+                for method in methods:
+                    if not re.search(r"\binto \w+: inout Mat", method):
+                        continue
+                    comment = method.partition("func ")[0]
+                    for p in call.mats:
+                        description = next((line for line in comment.splitlines()
+                                            if f"- Parameter {p.swift}:" in line), "")
+                        self.assertTrue(description, (call.c, p.swift))
+                        if f"{p.swift}.withZeroedHandle" in method:
+                            zeroed.add(call.c)
+                            self.assertIn("replaced", description)
+                            self.assertNotIn("reuse", description.lower())
+        self.assertGreaterEqual(len(zeroed), 7)
 
     def test_initializers_of_a_base_class_are_not_inherited(self):
         files = "".join(data for path, data in swift.files(self.all) if "Classes" in path)

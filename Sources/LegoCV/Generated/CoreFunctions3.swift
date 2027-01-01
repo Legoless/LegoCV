@@ -53,9 +53,10 @@ extension CV {
   }
 
   /// naive nearest neighbor finder
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dist` and `nidx` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::batchDistance`
+  /// Elements of `dist` and `nidx` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dist: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter nidx: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func batchDistance(
     _ src1: Mat,
     _ src2: Mat,
@@ -170,9 +171,9 @@ extension CV {
   }
 
   /// Normalizes the norm or value range of an array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::normalize`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: output array of the same size as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func normalize(
     _ src: Mat,
     alpha: Double = 1,
@@ -262,8 +263,8 @@ extension CV {
   }
 
   /// Finds indices of min elements along provided axis
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::reduceArgMin`
+  /// - Parameter dst: output array of type CV_32SC1 with the same dimensionality as src, except for axis being reduced - it should be set to 1. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func reduceArgMin(
     _ src: Mat,
     axis: Int,
@@ -303,8 +304,8 @@ extension CV {
   }
 
   /// Finds indices of max elements along provided axis
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::reduceArgMax`
+  /// - Parameter dst: output array of type CV_32SC1 with the same dimensionality as src, except for axis being reduced - it should be set to 1. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func reduceArgMax(
     _ src: Mat,
     axis: Int,
@@ -356,8 +357,8 @@ extension CV {
   }
 
   /// Reduces a matrix to a vector.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::reduce`
+  /// - Parameter dst: output vector. Its size and type is defined by dim and dtype parameters. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func reduce(
     _ src: Mat,
     dim: Int,
@@ -407,8 +408,8 @@ extension CV {
   }
 
   /// Reduces an n-dimensional array over the given axes.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::reduce`
+  /// - Parameter dst: output array. With ReduceParams::keepdims, it has the shape of src with the reduced axes set to 1; otherwise the reduced axes are removed (reducing all the axes then gives a 0-dimensional array). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func reduce(_ src: Mat, params: ReduceParams, into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -433,8 +434,8 @@ extension CV {
     return _out_dst
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::merge`
+  /// - Parameter dst: output array of the same size and the same depth as mv[0]; The number of channels will be the total number of channels in the matrix array. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func merge(_ mv: [Mat], into dst: inout Mat) throws(OpenCVError) {
     try mv.withHandles { _arg_mv_items, _arg_mv_count throws(OpenCVError) in
       let _arg_mv = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_mv_items), count: _arg_mv_count)
@@ -498,8 +499,8 @@ extension CV {
   }
 
   /// Extracts a single channel from src (coi is 0-based index)
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::extractChannel`
+  /// - Parameter dst: output array. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func extractChannel(_ src: Mat, coi: Int, into dst: inout Mat) throws(OpenCVError) {
     let _arg_coi = try coi.c
     try src.withHandle { _arg_src throws(OpenCVError) in
@@ -575,8 +576,8 @@ extension CV {
   }
 
   /// Flips a 2D array around vertical, horizontal, or both axes.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::flip`
+  /// - Parameter dst: output array of the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func flip(_ src: Mat, flipCode: Int, into dst: inout Mat) throws(OpenCVError) {
     let _arg_flipCode = try flipCode.c
     try src.withHandle { _arg_src throws(OpenCVError) in
@@ -606,8 +607,8 @@ extension CV {
   }
 
   /// Flips a n-dimensional at given axis
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::flipND`
+  /// - Parameter dst: output array that has the same shape of src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func flipND(_ src: Mat, axis: Int, into dst: inout Mat) throws(OpenCVError) {
     let _arg_axis = try axis.c
     try src.withHandle { _arg_src throws(OpenCVError) in
@@ -641,8 +642,8 @@ extension CV {
   }
 
   /// Removes axes of size 1 from an n-dimensional array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::squeeze`
+  /// - Parameter dst: output array. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func squeeze(_ src: Mat, axes: [Int] = [], into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -673,8 +674,8 @@ extension CV {
   }
 
   /// Inserts axes of size 1 into an n-dimensional array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::unsqueeze`
+  /// - Parameter dst: output array with src.dims + axes.size() dimensions. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func unsqueeze(_ src: Mat, axes: [Int], into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -708,8 +709,8 @@ extension CV {
   }
 
   /// Merges consecutive axes of an n-dimensional array into one.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::flatten`
+  /// - Parameter dst: output array. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func flatten(
     _ src: Mat,
     startAxis: Int = 0,
@@ -749,8 +750,8 @@ extension CV {
   }
 
   /// Changes the shape of an n-dimensional array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::reshape`
+  /// - Parameter dst: output array. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func reshape(
     _ src: Mat,
     newShape: [Int],
@@ -791,8 +792,8 @@ extension CV {
   }
 
   /// Concatenates n-dimensional arrays along the given axis.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::concat`
+  /// - Parameter dst: output array. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func concat(_ src: [Mat], axis: Int, into dst: inout Mat) throws(OpenCVError) {
     let _arg_axis = try axis.c
     try src.withHandles { _arg_src_items, _arg_src_count throws(OpenCVError) in
@@ -857,8 +858,8 @@ extension CV {
   }
 
   /// Copies a strided slice of an n-dimensional array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::slice`
+  /// - Parameter dst: output array of the same type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func slice(
     _ src: Mat,
     starts: [Int],
@@ -895,8 +896,8 @@ extension CV {
   }
 
   /// Broadcast the given Mat to the given shape.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::broadcast`
+  /// - Parameter dst: output array that has the given shape. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func broadcast(_ src: Mat, shape: Mat, into dst: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try shape.withHandle { _arg_shape throws(OpenCVError) in

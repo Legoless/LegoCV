@@ -37,8 +37,8 @@ extension CV {
   /// - Parameters:
   ///   - objectPoints: Array of object points in the object coordinate space, Nx3 1-channel or 1xN/Nx1 3-channel, where N is the number of points. vector\<Point3d\> can be also passed here.
   ///   - imagePoints: Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel, where N is the number of points. vector\<Point2d\> can be also passed here.
-  ///   - cameraMatrix: Input camera intrinsic matrix `\cameramatrix{A}` .
-  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
+  ///   - cameraMatrix: Input camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
+  ///   - distCoeffs: Input vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\text{ of 4, 5, 8, 12 or 14 elements}`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
   ///   - useExtrinsicGuess: Parameter used for `SOLVEPNP_ITERATIVE`. If true (1), the function uses the provided rvec and tvec values as initial approximations of the rotation and translation vectors, respectively, and further optimizes them.
   ///   - iterationsCount: Number of iterations.
   ///   - reprojectionError: Inlier threshold value used by the RANSAC procedure. The parameter value is the maximum allowed distance between the observed and computed point projections to consider it an inlier.
@@ -64,8 +64,10 @@ extension CV {
   }
 
   /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences using the RANSAC scheme to deal with bad matches.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::solvePnPRansac`
+  /// - Parameter rvec: Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter tvec: Output translation vector. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter inliers: Output vector that contains indices of inliers in objectPoints and imagePoints . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func solvePnPRansac(
     _ objectPoints: Mat,
     imagePoints: Mat,
@@ -118,8 +120,10 @@ extension CV {
     return (result: _other, rvec: _out_rvec, tvec: _out_tvec, inliers: _out_inliers)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::solvePnPRansac`
+  /// - Parameter rvec: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter tvec: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter inliers: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func solvePnPRansac(
     _ objectPoints: Mat,
     imagePoints: Mat,
@@ -169,8 +173,8 @@ extension CV {
   /// - Parameters:
   ///   - objectPoints: Array of object points in the object coordinate space, 3x3 1-channel or 1x3/3x1 3-channel. vector\<Point3f\> can be also passed here.
   ///   - imagePoints: Array of corresponding image points, 3x2 1-channel or 1x3/3x1 2-channel. vector\<Point2f\> can be also passed here.
-  ///   - cameraMatrix: Input camera intrinsic matrix `\cameramatrix{A}` .
-  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
+  ///   - cameraMatrix: Input camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
+  ///   - distCoeffs: Input vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\text{ of 4, 5, 8, 12 or 14 elements}`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
   ///   - flags: Method for solving a P3P problem: - `SOLVEPNP_P3P` Method is based on the paper of Ding, Y., Yang, J., Larsson, V., Olsson, C., & Åstrom, K. "Revisiting the P3P Problem" ( (ding2023revisiting)). - `SOLVEPNP_AP3P` Method is based on the paper of T. Ke and S. Roumeliotis. "An Efficient Algebraic Solution to the Perspective-Three-Point Problem" ( (Ke17)).
   /// - Returns: `rvecs`: Output rotation vectors (see `Rodrigues` ) that, together with tvecs, brings points from the model coordinate system to the camera coordinate system. A P3P problem has up to 4 solutions. `tvecs`: Output translation vectors.
   public static func solveP3P(
@@ -214,8 +218,8 @@ extension CV {
   /// - Parameters:
   ///   - objectPoints: Array of object points in the object coordinate space, Nx3 1-channel or 1xN/Nx1 3-channel, where N is the number of points. vector\<Point3d\> can also be passed here.
   ///   - imagePoints: Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel, where N is the number of points. vector\<Point2d\> can also be passed here.
-  ///   - cameraMatrix: Input camera intrinsic matrix `\cameramatrix{A}` .
-  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
+  ///   - cameraMatrix: Input camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
+  ///   - distCoeffs: Input vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\text{ of 4, 5, 8, 12 or 14 elements}`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
   ///   - rvec: Input/Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. Input values are used as an initial solution.
   ///   - tvec: Input/Output translation vector. Input values are used as an initial solution.
   ///   - criteria: Criteria when to stop the Levenberg-Marquard iterative algorithm.
@@ -264,8 +268,8 @@ extension CV {
   /// - Parameters:
   ///   - objectPoints: Array of object points in the object coordinate space, Nx3 1-channel or 1xN/Nx1 3-channel, where N is the number of points. vector\<Point3d\> can also be passed here.
   ///   - imagePoints: Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel, where N is the number of points. vector\<Point2d\> can also be passed here.
-  ///   - cameraMatrix: Input camera intrinsic matrix `\cameramatrix{A}` .
-  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
+  ///   - cameraMatrix: Input camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
+  ///   - distCoeffs: Input vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\text{ of 4, 5, 8, 12 or 14 elements}`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
   ///   - rvec: Input/Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. Input values are used as an initial solution.
   ///   - tvec: Input/Output translation vector. Input values are used as an initial solution.
   ///   - criteria: Criteria when to stop the Levenberg-Marquard iterative algorithm.
@@ -352,8 +356,8 @@ extension CV {
   /// - Parameters:
   ///   - objectPoints: Array of object points in the object coordinate space, Nx3 1-channel or 1xN/Nx1 3-channel, where N is the number of points. vector\<Point3d\> can be also passed here.
   ///   - imagePoints: Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel, where N is the number of points. vector\<Point2d\> can be also passed here.
-  ///   - cameraMatrix: Input camera intrinsic matrix `\cameramatrix{A}` .
-  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
+  ///   - cameraMatrix: Input camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
+  ///   - distCoeffs: Input vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\text{ of 4, 5, 8, 12 or 14 elements}`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
   ///   - useExtrinsicGuess: Parameter used for `SOLVEPNP_ITERATIVE`. If true (1), the function uses the provided rvec and tvec values as initial approximations of the rotation and translation vectors, respectively, and further optimizes them.
   ///   - flags: Method for solving a PnP problem: see `calib3d_solvePnP_flags`
   ///   - rvec: Rotation vector used to initialize an iterative PnP refinement algorithm, when flag is `SOLVEPNP_ITERATIVE` and useExtrinsicGuess is set to true.
@@ -375,8 +379,8 @@ extension CV {
   }
 
   /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::solvePnPGeneric`
+  /// - Parameter reprojectionError: Optional vector of reprojection error, that is the RMS error (`\text{RMSE} = \sqrt{\frac{\sum_{i}^{N} \left ( \hat{y_i} - y_i \right )^2}{N}}`) between the input image points and the 3D object points projected with the estimated pose. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func solvePnPGeneric(
     _ objectPoints: Mat,
     imagePoints: Mat,
@@ -430,8 +434,8 @@ extension CV {
   }
 
   /// Converts points from Euclidean to homogeneous space.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::convertPointsToHomogeneous`
+  /// - Parameter dst: Output vector of N+1-dimensional points. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func convertPointsToHomogeneous(
     _ src: Mat,
     dtype: Mat.Depth? = nil,
@@ -466,8 +470,8 @@ extension CV {
   }
 
   /// Converts points from homogeneous to Euclidean space.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::convertPointsFromHomogeneous`
+  /// - Parameter dst: Output vector of N-1-dimensional points. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func convertPointsFromHomogeneous(
     _ src: Mat,
     dtype: Mat.Depth? = nil,
@@ -544,8 +548,9 @@ extension CV {
   }
 
   /// Calculates a fundamental matrix from the corresponding points in two images.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::findFundamentalMat`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter mask: optional output mask. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func findFundamentalMat(
     _ points1: Mat,
     _ points2: Mat,
@@ -585,8 +590,9 @@ extension CV {
     return (result: _out_result, mask: _out_mask)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::findFundamentalMat`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter mask: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func findFundamentalMat(
     _ points1: Mat,
     _ points2: Mat,
@@ -622,8 +628,9 @@ extension CV {
     return (result: _out_result, mask: _out_mask)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::findFundamentalMat`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter mask: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func findFundamentalMat(
     _ points1: Mat,
     _ points2: Mat,
@@ -662,7 +669,7 @@ extension CV {
   /// - Parameters:
   ///   - points1: Array of N (N \>= 5) 2D points from the first image. The point coordinates should be floating-point (single or double precision).
   ///   - points2: Array of the second image points of the same size and format as points1.
-  ///   - cameraMatrix: Camera intrinsic matrix `\cameramatrix{A}` . Note that this function assumes that points1 and points2 are feature points from cameras with the same camera intrinsic matrix. If this assumption does not hold for your use case, use another function overload or `undistortPoints` with `P = cv::NoArray()` for both cameras to transform image points to normalized image coordinates, which are valid for the identity camera intrinsic matrix. When passing these coordinates, pass the identity matrix for this parameter.
+  ///   - cameraMatrix: Camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` . Note that this function assumes that points1 and points2 are feature points from cameras with the same camera intrinsic matrix. If this assumption does not hold for your use case, use another function overload or `undistortPoints` with `P = cv::NoArray()` for both cameras to transform image points to normalized image coordinates, which are valid for the identity camera intrinsic matrix. When passing these coordinates, pass the identity matrix for this parameter.
   ///   - method: Method for computing an essential matrix. - `RANSAC` for the RANSAC algorithm. - `LMEDS` for the LMedS algorithm.
   ///   - prob: Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of confidence (probability) that the estimated matrix is correct.
   ///   - threshold: Parameter used for RANSAC. It is the maximum distance from a point to an epipolar line in pixels, beyond which the point is considered an outlier and is not used for computing the final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the point localization, image resolution, and the image noise.
@@ -684,8 +691,9 @@ extension CV {
   }
 
   /// Calculates an essential matrix from the corresponding points in two images.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::findEssentialMat`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter mask: Output array of N elements, every element of which is set to 0 for outliers and to 1 for the other points. The array is computed only in the RANSAC and LMedS methods. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func findEssentialMat(
     _ points1: Mat,
     _ points2: Mat,
@@ -756,8 +764,9 @@ extension CV {
 
   /// This function differs from the one above that it computes camera intrinsic matrix from focal length and
   /// principal point:
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::findEssentialMat`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter mask: Output array of N elements, every element of which is set to 0 for outliers and to 1 for the other points. The array is computed only in the RANSAC and LMedS methods. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func findEssentialMat(
     _ points1: Mat,
     _ points2: Mat,
@@ -803,9 +812,9 @@ extension CV {
   /// - Parameters:
   ///   - points1: Array of N (N \>= 5) 2D points from the first image. The point coordinates should be floating-point (single or double precision).
   ///   - points2: Array of the second image points of the same size and format as points1.
-  ///   - cameraMatrix1: Camera matrix for the first camera `K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}` .
+  ///   - cameraMatrix1: Camera matrix for the first camera `K = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
   ///   - distCoeffs1: Input vector of distortion coefficients for the first camera `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])` of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-  ///   - cameraMatrix2: Camera matrix for the second camera `K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}` .
+  ///   - cameraMatrix2: Camera matrix for the second camera `K = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
   ///   - distCoeffs2: Input vector of distortion coefficients for the second camera `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])` of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
   ///   - method: Method for computing an essential matrix. - `RANSAC` for the RANSAC algorithm. - `LMEDS` for the LMedS algorithm.
   ///   - prob: Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of confidence (probability) that the estimated matrix is correct.
@@ -829,8 +838,9 @@ extension CV {
   }
 
   /// Calculates an essential matrix from the corresponding points in two images from potentially two different cameras.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::findEssentialMat`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter mask: Output array of N elements, every element of which is set to 0 for outliers and to 1 for the other points. The array is computed only in the RANSAC and LMedS methods. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func findEssentialMat(
     _ points1: Mat,
     _ points2: Mat,
@@ -882,8 +892,9 @@ extension CV {
     return (result: _out_result, mask: _out_mask)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::findEssentialMat`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter mask: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func findEssentialMat(
     _ points1: Mat,
     _ points2: Mat,

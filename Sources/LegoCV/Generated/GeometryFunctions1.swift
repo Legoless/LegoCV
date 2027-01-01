@@ -31,8 +31,8 @@ extension CV {
   }
 
   /// Approximates a polygonal curve(s) with the specified precision.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::approxPolyDP`
+  /// - Parameter approxCurve: Result of the approximation. The type should match the type of the input curve. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func approxPolyDP(
     _ curve: Mat,
     epsilon: Double,
@@ -78,8 +78,8 @@ extension CV {
   }
 
   /// Approximates a polygon with a convex hull with a specified accuracy and number of sides.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::approxPolyN`
+  /// - Parameter approxCurve: Result of the approximation. The type is vector of a 2D point (Point2f or Point) in std::vector or Mat. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func approxPolyN(
     _ curve: Mat,
     nsides: Int,
@@ -142,8 +142,8 @@ extension CV {
   }
 
   /// Finds the four vertices of a rotated rect. Useful to draw the rotated rectangle.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::boxPoints`
+  /// - Parameter points: The output array of four vertices of rectangles. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func boxPoints(_ box: RotatedRect, into points: inout Mat) throws(OpenCVError) {
     let _arg_box = try box.c
     try points.withOutputHandle { _arg_points throws(OpenCVError) in
@@ -197,8 +197,8 @@ extension CV {
   }
 
   /// Finds a triangle of minimum area enclosing a 2D point set and returns its area.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::minEnclosingTriangle`
+  /// - Parameter triangle: Output vector of three 2D points defining the vertices of the triangle. The depth of the OutputArray must be CV_32F. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func minEnclosingTriangle(_ points: Mat, into triangle: inout Mat) throws(OpenCVError) -> Double {
     var _result = Double()
     return try points.withHandle { _arg_points throws(OpenCVError) in
@@ -241,8 +241,8 @@ extension CV {
   }
 
   /// Finds a convex polygon of minimum area enclosing a 2D point set and returns its area.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::minEnclosingConvexPolygon`
+  /// - Parameter polygon: Output vector of 2D points defining the vertices of the enclosing polygon. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func minEnclosingConvexPolygon(
     _ points: Mat,
     k: Int,
@@ -305,8 +305,8 @@ extension CV {
     return _out_hu
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::HuMoments`
+  /// - Parameter hu: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func HuMoments(_ m: Moments, into hu: inout Mat) throws(OpenCVError) {
     let _arg_m = try m.c
     try hu.withOutputHandle { _arg_hu throws(OpenCVError) in
@@ -376,8 +376,8 @@ extension CV {
   }
 
   /// Finds the convex hull of a point set.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::convexHull`
+  /// - Parameter hull: Output convex hull. It is either an integer vector of indices or vector of points. In the first case, the hull elements are 0-based indices of the convex hull points in the original array (since the set of convex hull points is a subset of the original point set). In the second case, hull elements are the convex hull points themselves. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func convexHull(
     _ points: Mat,
     clockwise: Bool = false,
@@ -410,8 +410,8 @@ extension CV {
   }
 
   /// Finds the convexity defects of a contour.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::convexityDefects`
+  /// - Parameter convexityDefects: The output vector of convexity defects. In C++ and the new Python/Java interface each convexity defect is represented as 4-element integer vector (a.k.a. `Vec4i`): (start_index, end_index, farthest_pt_index, fixpt_depth), where indices are 0-based indices in the original contour of the convexity defect beginning, end and the farthest point, and fixpt_depth is fixed-point approximation (with 8 fractional bits) of the distance between the farthest contour point and the hull. That is, to get the floating-point value of the depth will be fixpt_depth/256.0. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func convexityDefects(
     _ contour: Mat,
     convexhull: Mat,
@@ -469,8 +469,8 @@ extension CV {
   }
 
   /// Finds intersection of two convex polygons
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::intersectConvexConvex`
+  /// - Parameter p12: Output polygon describing the intersecting area. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func intersectConvexConvex(
     _ p1: Mat,
     _ p2: Mat,
@@ -649,8 +649,8 @@ extension CV {
   }
 
   /// Compute for each 2d point the nearest 2d point located on a given ellipse.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::getClosestEllipsePoints`
+  /// - Parameter closestPts: For each 2d point, their corresponding closest 2d point located on a given ellipse. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func getClosestEllipsePoints(
     _ ellipseParams: RotatedRect,
     points: Mat,
@@ -698,7 +698,7 @@ extension CV {
   ///
   /// - DIST_HUBER
   /// ```tex
-  /// \rho (r) =  \fork{r^2/2}{if \(r < C\)}{C \cdot (r-C/2)}{otherwise} \quad \text{where} \quad C=1.345
+  /// \rho (r) =  \begin{cases} r^2/2 & \text{if \(r < C\)}\\ C \cdot (r-C/2) & \text{otherwise} \end{cases} \quad \text{where} \quad C=1.345
   /// ```
   ///
   /// The algorithm is based on the M-estimator ( <https://en.wikipedia.org/wiki/M-estimator> ) technique
@@ -727,8 +727,8 @@ extension CV {
   }
 
   /// Fits a line to a 2D or 3D point set.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fitLine`
+  /// - Parameter line: Output line parameters. In case of 2D fitting, it should be a vector of 4 elements (like Vec4f) - (vx, vy, x0, y0), where (vx, vy) is a normalized vector collinear to the line and (x0, y0) is a point on the line. In case of 3D fitting, it should be a vector of 6 elements (like Vec6f) - (vx, vy, vz, x0, y0, z0), where (vx, vy, vz) is a normalized vector collinear to the line and (x0, y0, z0) is a point on the line. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func fitLine(
     _ points: Mat,
     distType: DistanceTypes,
@@ -796,8 +796,8 @@ extension CV {
   }
 
   /// Finds out if there is any intersection between two rotated rectangles.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::rotatedRectangleIntersection`
+  /// - Parameter intersectingRegion: The output array of the vertices of the intersecting region. It returns at most 8 vertices. Stored as std::vector\<cv::Point2f\> or cv::Mat as Mx1 of type CV_32FC2. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func rotatedRectangleIntersection(
     _ rect1: RotatedRect,
     _ rect2: RotatedRect,

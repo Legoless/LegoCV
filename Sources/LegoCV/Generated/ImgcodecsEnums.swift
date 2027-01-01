@@ -313,7 +313,7 @@ public struct ImwriteTiffCompressionFlags: OpenCVOptions, Bridged {
   /// !6.0 JPEG
   /// `IMWRITE_TIFF_COMPRESSION_OJPEG`
   public static let ojpeg: Self = Self(rawValue: 6)
-  /// %JPEG DCT compression
+  /// JPEG DCT compression
   /// `IMWRITE_TIFF_COMPRESSION_JPEG`
   public static let jpeg: Self = Self(rawValue: 7)
   /// !TIFF/FX T.85 JBIG compression

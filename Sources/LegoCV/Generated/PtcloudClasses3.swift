@@ -125,8 +125,9 @@ internal import CLegoCV
   }
 
   /// Renders the volume contents into an image. The resulting points and normals are in camera's coordinate system.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Volume::raycast`
+  /// - Parameter points: image to store rendered points. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter normals: image to store rendered normals corresponding to points. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func raycast(_ cameraPose: Mat, into points: inout Mat, normals: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -158,8 +159,10 @@ internal import CLegoCV
   }
 
   /// Renders the volume contents into an image. The resulting points and normals are in camera's coordinate system.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Volume::raycast`
+  /// - Parameter points: image to store rendered points. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter normals: image to store rendered normals corresponding to points. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter colors: image to store rendered colors corresponding to points (only for ColorTSDF and ColorHashTSDF). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func raycastColor(
     _ cameraPose: Mat,
     into points: inout Mat,
@@ -205,8 +208,9 @@ internal import CLegoCV
   }
 
   /// Renders the volume contents into an image. The resulting points and normals are in camera's coordinate system.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Volume::raycast`
+  /// - Parameter points: image to store rendered points. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter normals: image to store rendered normals corresponding to points. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func raycastEx(
     _ cameraPose: Mat,
     height: Int,
@@ -257,8 +261,10 @@ internal import CLegoCV
   }
 
   /// Renders the volume contents into an image. The resulting points and normals are in camera's coordinate system.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Volume::raycast`
+  /// - Parameter points: image to store rendered points. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter normals: image to store rendered normals corresponding to points. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter colors: image to store rendered colors corresponding to points (only for ColorTSDF and ColorHashTSDF). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func raycast(
     _ cameraPose: Mat,
     height: Int,
@@ -300,8 +306,8 @@ internal import CLegoCV
   }
 
   /// Extract the all data from volume.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Volume::fetchNormals`
+  /// - Parameter normals: the storage of normals (corresponding to input points) in the image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func fetchNormals(_ points: Mat, into normals: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -325,8 +331,9 @@ internal import CLegoCV
   }
 
   /// Extract the all data from volume.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Volume::fetchPointsNormals`
+  /// - Parameter points: the storage of all points. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter normals: the storage of all normals, corresponding to points. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func fetchPointsNormals(into points: inout Mat, normals: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -351,8 +358,10 @@ internal import CLegoCV
   }
 
   /// Extract the all data from volume.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Volume::fetchPointsNormalsColors`
+  /// - Parameter points: the storage of all points. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter normals: the storage of all normals, corresponding to points. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter colors: the storage of all colors, corresponding to points (only for ColorTSDF and ColorHashTSDF). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func fetchPointsNormalsColors(
     into points: inout Mat,
     normals: inout Mat,
@@ -422,8 +431,8 @@ internal import CLegoCV
   /// Gets bounding box in volume coordinates with given precision:
   /// VOLUME_UNIT - up to volume unit
   /// VOXEL - up to voxel (currently not supported)
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Volume::getBoundingBox`
+  /// - Parameter bb: 6-float 1d array containing (min_x, min_y, min_z, max_x, max_y, max_z) in volume coordinates. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getBoundingBox(_ precision: Int, into bb: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }

@@ -311,8 +311,8 @@ extension CV.ccm {
     }
 
     /// make color correction
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::ccm::ColorCorrectionModel::compute`
+    /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func compute(into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -329,8 +329,8 @@ extension CV.ccm {
       return _out_result
     }
 
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::ccm::ColorCorrectionModel::getColorCorrectionMatrix`
+    /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func getColorCorrectionMatrix(into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -357,8 +357,8 @@ extension CV.ccm {
       return _out_result
     }
 
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::ccm::ColorCorrectionModel::getSrcLinearRGB`
+    /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func getSrcLinearRGB(into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -375,8 +375,8 @@ extension CV.ccm {
       return _out_result
     }
 
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::ccm::ColorCorrectionModel::getRefLinearRGB`
+    /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func getRefLinearRGB(into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -393,8 +393,8 @@ extension CV.ccm {
       return _out_result
     }
 
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::ccm::ColorCorrectionModel::getMask`
+    /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func getMask(into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -411,8 +411,8 @@ extension CV.ccm {
       return _out_result
     }
 
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::ccm::ColorCorrectionModel::getWeights`
+    /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func getWeights(into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -442,8 +442,8 @@ extension CV.ccm {
     }
 
     /// Applies color correction to the input image using a fitted color correction matrix.
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::ccm::ColorCorrectionModel::correctImage`
+    /// - Parameter dst: Output image of the same size and datatype as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func correctImage(_ src: Mat, islinear: Bool = false, into dst: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -680,8 +680,8 @@ extension CV.segmentation {
     }
 
     /// Extracts optimal contour for the given target point on the image
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::segmentation::IntelligentScissorsMB::getContour`
+    /// - Parameter contour: The list of pixels which contains optimal path between the source and the target points of the image. Type is CV_32SC2 (compatible with `std::vector<Point>`). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func getContour(_ targetPt: Point, backward: Bool = false, into contour: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -713,8 +713,8 @@ extension CV.segmentation {
   }
 
   /// Tonemaps image
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Tonemap::process`
+  /// - Parameter dst: destination image - CV_32FC3 Mat with values in [0, 1] range. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func process(_ src: Mat, into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
