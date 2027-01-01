@@ -159,6 +159,9 @@ class MediaTests(unittest.TestCase):
         for name in ("imencodeanimation", "imwriteanimation"):
             call = self.call("imgcodecs", "cv." + name)
             self.assertIn("prepareFrames(value_animation.frames)", cpp.function(call))
+        for name in ("imencodemulti", "imwritemulti"):
+            call = self.call("imgcodecs", "cv." + name)
+            self.assertIn("preparePages(", cpp.function(call))
         for name in ("buildMap", "getContour"):
             call = self.call("photo", "cv.segmentation.IntelligentScissorsMB." + name)
             self.assertIn("instance->bounds.contains", cpp.function(call))

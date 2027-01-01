@@ -11,6 +11,8 @@ The builds include JPEG, PNG, WebP, TIFF, GIF, BMP, Sun raster, PXM (PBM, PGM, P
 PAM, PFM and Radiance HDR. The suite compares the encoded bytes and decoded pixels and
 checks multipage TIFF, GIF, animated PNG, animated WebP and PNG metadata.
 All four decoders accept the `[UInt8]` buffer from an encoder or a `Mat`.
+Multipage GIF, PNG and WebP files use the animation encoders. Supply frames of the
+same size and type. TIFF pages can have different dimensions.
 
 `CV.imread(path, dst: &pixels)` passes an existing allocation to OpenCV, which checks
 its size, type and continuity. In the 5.1.0 PNG reader, a missing file or broken

@@ -312,6 +312,8 @@ def function(call):
     args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
     if source.name in ("cv.imencodeanimation", "cv.imwriteanimation"):
         before.append("lcv::prepareFrames(value_animation.frames);")
+    if source.name in ("cv.imencodemulti", "cv.imwritemulti"):
+        before.append(f"lcv::preparePages({args[0]}, {args[1]});")
     if source.name in ("cv.segmentation.IntelligentScissorsMB.applyImage",
                        "cv.segmentation.IntelligentScissorsMB.applyImageFeatures"):
         before.append("instance->bounds = {};")

@@ -80,6 +80,30 @@ void pages(Fixtures &f, const MediaDirectory &dir, const std::vector<Mat> &image
     f.write("imgcodecs/page" + std::to_string(i), all[i]);
   }
   numbers(f, "imgcodecs/count", {double(imcount(path))});
+
+  // TIFF gives each page its own directory. Page sizes can differ.
+  const std::vector<Mat> mixed{images[0], images[1](Rect(1, 2, 6, 5)).clone()};
+  CV_Assert(imencodemulti(".tiff", mixed, encoded, params));
+  decoded.clear();
+  CV_Assert(imdecodemulti(encoded, IMREAD_UNCHANGED, decoded) && decoded.size() == mixed.size());
+  same(decoded[0], mixed[0]);
+  same(decoded[1], mixed[1]);
+  f.write("imgcodecs/smallPage", decoded[1]);
+
+  // The multipage WebP path delegates to the animation encoder with 1 s per frame.
+  const std::vector<int> lossless{IMWRITE_WEBP_QUALITY, 101};
+  const auto webp = dir.file("pages.WEBP");
+  CV_Assert(imencodemulti(".WEBP", images, encoded, lossless) && imwritemulti(webp, images, lossless));
+  f.write("imgcodecs/webpPages", Mat(encoded, true));
+  Animation movie;
+  CV_Assert(imreadanimation(webp, movie) && movie.frames.size() == images.size());
+  CV_Assert(movie.still_image.empty() && movie.durations.size() == images.size());
+  numbers(f, "imgcodecs/webpPageInfo", {double(movie.loop_count), movie.bgcolor[0], movie.bgcolor[1],
+                                        movie.bgcolor[2], movie.bgcolor[3]});
+  for (size_t i = 0; i < images.size(); ++i) {
+    CV_Assert(movie.durations.at(i) == 1000);
+    f.write("imgcodecs/webpPage" + std::to_string(i), movie.frames[i]);
+  }
 }
 
 void animation(Fixtures &f, const MediaDirectory &dir, const std::vector<Mat> &images, const std::string &format) {

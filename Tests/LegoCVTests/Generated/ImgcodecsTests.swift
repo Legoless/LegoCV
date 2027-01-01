@@ -107,6 +107,53 @@ import Testing
     }
   }
 
+  @Test func tiffPagesCanHaveDifferentSizes() throws {
+    let images = try frames()
+    let small = try images[1].region(rows: 2..<7, cols: 1..<7)
+    let params = [ImwriteFlags.tiffCompression.rawValue, ImwriteTiffCompressionFlags.none.rawValue]
+    let bytes = try CV.imencodemulti(".tiff", imgs: [images[0], small], params: params)
+    try #require(bytes.result)
+    let pages = try CV.imdecodemulti(bytes.buf, flags: .unchanged)
+    try #require(pages.result && pages.mats.count == 2)
+    try expect(pages.mats[0], matches: "imgcodecs/page0")
+    try expect(pages.mats[1], matches: "imgcodecs/smallPage")
+  }
+
+  private func paddedFrames(_ images: [Mat]) throws -> [Mat] {
+    try images.map { image in
+      let bgra = try CV.cvtColor(image, code: .bgr2bgra)
+      let padded = try CV.copyMakeBorder(bgra, top: 0, bottom: 0, left: 1, right: 2, borderType: .replicate)
+      return try padded.region(rows: 0..<8, cols: 1..<9)
+    }
+  }
+
+  @Test func multipageWebPUsesTheAnimationLayout() throws {
+    let images = try frames()
+    let pages = try paddedFrames(images)
+    let params = [ImwriteFlags.webpQuality.rawValue, 101]
+    let encoded = try CV.imencodemulti(".WEBP", imgs: pages, params: params)
+    try #require(encoded.result)
+    #expect(try encoded.buf == referenceBytes("webpPages"))
+    try withMediaDirectory { directory throws in
+      let url = directory.appendingPathComponent("pages.WeBp")
+      try #require(try CV.imwritemulti(url.path, img: pages, params: params))
+      #expect(try Data(contentsOf: url) == Data(referenceBytes("webpPages")))
+      let movie = try CV.imreadanimation(url.path)
+      try #require(movie.result && movie.animation.frames.count == 3)
+      let a = movie.animation
+      try expectNumbers([Double(a.loop_count), a.bgcolor.v0, a.bgcolor.v1, a.bgcolor.v2, a.bgcolor.v3],
+                        "imgcodecs/webpPageInfo")
+      #expect(a.still_image.isEmpty)
+      #expect(movie.animation.durations == [1000, 1000, 1000])
+      for i in pages.indices {
+        try expect(movie.animation.frames[i], matches: "imgcodecs/webpPage\(i)")
+      }
+      let mixed = [images[0], pages[1]]
+      #expect(throws: CVError.self) { try CV.imwritemulti(url.path, img: mixed) }
+      #expect(throws: CVError.self) { try CV.imencodemulti(".webp", imgs: mixed) }
+    }
+  }
+
   @Test(arguments: ["gif", "png", "webp"])
   func animatedFilesAndFrameRanges(_ format: String) throws {
     let name = "imgcodecs/animation-" + format
@@ -143,11 +190,7 @@ import Testing
   @Test func webpPacksPaddedRowsAndRejectsMismatchedFrames() throws {
     var animation = try CV.Animation(loopCount: 3, bgColor: Scalar(10, 20, 30, 255))
     animation.durations = [40, 120, 70]
-    animation.frames = try frames().map { image in
-      let bgra = try CV.cvtColor(image, code: .bgr2bgra)
-      let padded = try CV.copyMakeBorder(bgra, top: 0, bottom: 0, left: 1, right: 2, borderType: .replicate)
-      return try padded.region(rows: 0..<8, cols: 1..<9)
-    }
+    animation.frames = try paddedFrames(frames())
     #expect(animation.frames[0].bytesPerRow > 8 * 4)
     let params = [ImwriteFlags.webpQuality.rawValue, 101]
     let encoded = try CV.imencodeanimation(".webp", animation: animation, params: params)

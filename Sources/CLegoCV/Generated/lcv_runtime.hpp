@@ -298,6 +298,17 @@ inline void prepareFrames(std::vector<cv::Mat> &frames) {
   }
 }
 
+/// OpenCV forwards multiple GIF, PNG and WebP pages to its animation encoder.
+/// TIFF handles each page separately and permits different shapes and types.
+inline void preparePages(const std::string &name, std::vector<cv::Mat> &pages) {
+  const auto dot = name.find_last_of('.');
+  if (pages.size() < 2 || dot == std::string::npos) return;
+  const auto suffix = cv::toLowerCase(name.substr(dot + 1));
+  // findEncoder stops at the first non-alphanumeric character in the suffix.
+  const auto ext = suffix.substr(0, suffix.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789"));
+  if (ext == "gif" || ext == "png" || ext == "apng" || ext == "webp") prepareFrames(pages);
+}
+
 /// One descriptor row per keypoint. The matcher uses row indices as unchecked
 /// offsets into the keypoint vector when estimating the homography.
 template <class Features> bool validDescriptors(const Features &image) {
