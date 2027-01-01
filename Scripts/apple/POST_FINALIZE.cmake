@@ -1,7 +1,5 @@
-# viz3d_private.hpp includes highgui.hpp, which also includes videoio.hpp.
-target_include_directories(opencv_ptcloud PRIVATE
-    "${OpenCV_SOURCE_DIR}/modules/highgui/include"
-    "${OpenCV_SOURCE_DIR}/modules/videoio/include")
+# Prefer the generated ptcloud.hpp over the upstream umbrella header.
+target_include_directories(opencv_ptcloud BEFORE PRIVATE "${OPENCV_MODULE_opencv_ptcloud_BINARY_DIR}/include")
 
 string(REPLACE "," ";" requested "${BUILD_LIST}")
 list(SORT requested)

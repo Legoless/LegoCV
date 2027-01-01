@@ -27,7 +27,7 @@ cmake -S "$work/opencv" -B "$build" -G Ninja -DXROS="$xros" \
     -DCMAKE_OSX_ARCHITECTURES="$arch" -DCMAKE_OSX_SYSROOT="$sdk" \
     -DCMAKE_OSX_DEPLOYMENT_TARGET="$minimum" \
     -DCMAKE_C_COMPILER="$(xcrun --find clang)" -DCMAKE_CXX_COMPILER="$(xcrun --find clang++)" \
-    -DCMAKE_C_FLAGS="$flags" -DCMAKE_CXX_FLAGS="$flags" \
+    -DCMAKE_C_FLAGS="$flags" -DCMAKE_CXX_FLAGS="$flags" -DCMAKE_ASM_FLAGS="$flags -g0" \
     -DOPENCV_CMAKE_HOOKS_DIR="$PWD/Scripts/apple" \
     -DBUILD_INFO_SKIP_TIMESTAMP=ON -DBUILD_INFO_SKIP_SYSTEM_VERSION=ON \
     -DBUILD_LIST="$OPENCV_MODULES" -DBUILD_SHARED_LIBS=OFF -DBUILD_opencv_apps=OFF \

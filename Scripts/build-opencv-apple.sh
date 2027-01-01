@@ -33,7 +33,7 @@ fi
 echo "OpenCV $OPENCV_VERSION ($OPENCV_COMMIT), static Release, $jobs jobs"
 echo "Modules: $OPENCV_MODULES"
 echo "Bundled JPEG, PNG, WebP, TIFF, zlib. Apple Accelerate and AVFoundation."
-echo "No highgui, OpenCL, IPP, FFmpeg, GStreamer, OpenEXR, JPEG 2000, AVIF or bindings."
+echo "No highgui, viz3d, OpenCL, IPP, FFmpeg, GStreamer, OpenEXR, JPEG 2000, AVIF or bindings."
 stage=$(mktemp -d "$work/stage.XXXXXXXX")
 trap 'rm -rf "$stage"' EXIT
 

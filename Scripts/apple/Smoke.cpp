@@ -4,8 +4,8 @@
 #include <opencv2/videoio/registry.hpp>
 #include <cstdio>
 
-#ifdef HAVE_OPENCV_HIGHGUI
-#error The Apple package must not depend on highgui
+#if defined(HAVE_OPENCV_HIGHGUI) || __has_include(<opencv2/ptcloud/viz3d.hpp>) || __has_include(<opencv2/highgui.hpp>)
+#error The Apple package must not expose window APIs
 #endif
 
 extern "C" int checkAppleOpenCV() noexcept {
