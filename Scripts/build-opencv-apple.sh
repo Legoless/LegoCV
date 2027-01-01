@@ -34,8 +34,15 @@ echo "OpenCV $OPENCV_VERSION ($OPENCV_COMMIT), static Release, $jobs jobs"
 echo "Modules: $OPENCV_MODULES"
 echo "Bundled JPEG, PNG, WebP, TIFF, zlib. Apple Accelerate and AVFoundation."
 echo "No highgui, viz3d, OpenCL, IPP, FFmpeg, GStreamer, OpenEXR, JPEG 2000, AVIF or bindings."
+framework=COpenCV.xcframework
 stage=$(mktemp -d "$work/stage.XXXXXXXX")
-trap 'rm -rf "$stage"' EXIT
+cleanup_stage() {
+    if [[ -d "$stage/previous" && ! -e "Artifacts/$framework" ]]; then
+        mv "$stage/previous" "Artifacts/$framework" || return 1
+    fi
+    rm -rf "$stage"
+}
+trap cleanup_stage EXIT
 
 build_arch() {
     local log="$work/$1-$2.log"
@@ -79,12 +86,25 @@ for sdk in "${sdks[@]}"; do
     echo "$sdk: $(xcrun lipo -archs "$library"), $(stat -f %z "$library") bytes"
 done
 
-framework=COpenCV.xcframework
 xcodebuild -create-xcframework "${inputs[@]}" -output "$stage/$framework"
+# Xcode emits the same slices in a different order between invocations.
+xcrun python3 - "$stage/$framework/Info.plist" <<'PY'
+import plistlib
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+plist = plistlib.loads(path.read_bytes())
+plist["AvailableLibraries"].sort(key=lambda entry: entry["LibraryIdentifier"])
+path.write_bytes(plistlib.dumps(plist))
+PY
+
 # OpenCV's licenses component omits its own notices, libwebp and vendored MLAS.
 licenses="$stage/$framework/Licenses"
 mkdir "$licenses"
-cp "$stage/macosx-arm64/share/licenses/opencv5/"* "$licenses/"
+for notices in "$stage"/*/share/licenses/opencv5; do
+    cp "$notices/"* "$licenses/"
+done
 cp "$src/LICENSE" "$src/COPYRIGHT" "$licenses/"
 cp "$src/3rdparty/libwebp/COPYING" "$licenses/libwebp-COPYING"
 cp "$src/3rdparty/mlas/LICENSE" "$licenses/mlas-LICENSE"

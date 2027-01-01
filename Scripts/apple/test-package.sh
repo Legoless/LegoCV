@@ -12,14 +12,14 @@ mkdir -p local
 package=$(mktemp -d "$PWD/local/apple-tests.XXXXXXXX")
 git archive "$revision" Package.swift Sources Tests | tar -xf - -C "$package"
 mkdir "$package/Artifacts"
-cp -R Artifacts/COpenCV.xcframework "$package/Artifacts/"
+cp -cR Artifacts/COpenCV.xcframework "$package/Artifacts/"
 cp Scripts/apple/Smoke.cpp "$package/Sources/CLegoCV/"
 cat >> "$package/Sources/CLegoCV/include/CLegoCV.h" <<'EOF'
 
 #ifdef __cplusplus
 extern "C"
 #endif
-int checkAppleOpenCV(void);
+int checkAppleOpenCV(void) LCV_NOEXCEPT;
 EOF
 cat > "$package/Tests/LegoCVTests/AppleSmoke.swift" <<'EOF'
 import CLegoCV
@@ -35,6 +35,8 @@ cd "$package"
 scheme=LegoCV
 schemes=$(nice xcodebuild -list -json -scheme "$scheme" -derivedDataPath "$package/dd")
 if [[ $schemes == *'"LegoCV-Package"'* ]]; then scheme=LegoCV-Package; fi
+# The package's out-of-memory test expects allocation failure to reach OpenCV.
+export TEST_RUNNER_ASAN_OPTIONS="allocator_may_return_null=1${TEST_RUNNER_ASAN_OPTIONS:+:$TEST_RUNNER_ASAN_OPTIONS}"
 # The package uses @testable even in Release. The registry check pulls in AVFoundation.
 nice xcodebuild -scheme "$scheme" -derivedDataPath "$package/dd" -jobs 4 \
     -parallel-testing-enabled NO ENABLE_TESTABILITY=YES \

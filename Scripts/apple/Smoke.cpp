@@ -1,4 +1,5 @@
 // Extra checks for the XCFramework, run from a disposable copy of the Swift package.
+#include "CLegoCV.h"
 #include <opencv2/opencv.hpp>
 #include <opencv2/ptcloud.hpp>
 #include <opencv2/videoio/registry.hpp>

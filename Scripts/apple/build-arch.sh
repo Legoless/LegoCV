@@ -19,9 +19,11 @@ case "$sdk" in
     *) echo "Unknown SDK: $sdk" >&2; exit 1 ;;
 esac
 
-# OpenCV uses XROS for its UIKit and mobile AVFoundation implementations.
-# Its LAPACK probe needs Accelerate on the executable link line, too.
-cmake -S "$work/opencv" -B "$build" -G Ninja -DXROS="$xros" \
+# Reusing OpenCV's CMake cache changes the JPEG feature checks and the embedded
+# module report. Refresh the configuration while letting Ninja reuse objects.
+# XROS selects the mobile UIKit and AVFoundation implementations. The LAPACK
+# probe also needs Accelerate on its executable link line.
+cmake --fresh -S "$work/opencv" -B "$build" -G Ninja -DXROS="$xros" \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opencv \
     -DCMAKE_SYSTEM_NAME="$system" -DCMAKE_SYSTEM_PROCESSOR="$arch" \
     -DCMAKE_OSX_ARCHITECTURES="$arch" -DCMAKE_OSX_SYSROOT="$sdk" \
@@ -48,10 +50,11 @@ cmake --install "$build" --prefix "$install" --component dev
 cmake --install "$build" --prefix "$install" --component licenses
 xcrun libtool -static -D -no_warning_for_no_symbols -o "$install/libCOpenCV.a" \
     "$install/lib/"*.a "$install/lib/opencv5/3rdparty/"*.a
+xcrun lipo -verify_arch "$arch" "$install/libCOpenCV.a"
 
 # Check each thin archive so the host architecture cannot hide an offending slice.
 xcrun strings -a "$install/libCOpenCV.a" > "$install/strings.txt"
-if LC_ALL=C grep -F -e "$PWD/" -e "$HOME/" -e /Users/ -e /Applications/ -e /opt/homebrew/ \
+if LC_ALL=C grep -Fq -e "$PWD/" -e "$HOME/" -e /Users/ -e /Applications/ -e /opt/homebrew/ \
     -e /private/var/ -e /var/folders/ -e /Library/Developer/ "$install/strings.txt"; then
     echo "Found a build-machine path in $sdk $arch" >&2
     exit 1
