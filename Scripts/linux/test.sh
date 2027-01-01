@@ -44,10 +44,23 @@ let package = Package(
 )
 EOF
 
+# The test binary only pulls in the objects it uses. Linking the whole archive
+# into a shared object checks that every symbol resolves against this image's
+# C and C++ runtimes, and shows the newest symbol versions it binds to there.
+cat > "$work/check.sh" <<'EOF'
+set -euo pipefail
+arch=$1
+swift test -j 2 --scratch-path ".build-$arch"
+clang++ -shared -Wl,-z,defs -Wl,--whole-archive "COpenCV.artifactbundle/$(uname -m)/libCOpenCV.a" \
+    -Wl,--no-whole-archive -lm -o ".build-$arch/audit.so"
+readelf -W --version-info ".build-$arch/audit.so" | grep -oE '(GLIBCXX|GLIBC|CXXABI)_[0-9.]+' |
+    sort -Vu | awk -F_ '{ max[$1]=$0 } END { print "Whole archive needs", max["GLIBC"], max["GLIBCXX"], max["CXXABI"] }'
+EOF
+
 for arch in arm64 amd64; do
     echo "Testing linux/$arch"
     docker run --rm --network none --platform "linux/$arch" \
         --user "$(id -u):$(id -g)" -e HOME=/package -w /package \
         -v "$work:/package" -v "$bundle:/package/COpenCV.artifactbundle:ro" \
-        "swift:${SWIFT_TAG:-6.4.4-jammy}" swift test -j 2 --scratch-path ".build-$arch"
+        "swift:${SWIFT_TAG:-6.4.4-jammy}" bash check.sh "$arch"
 done
