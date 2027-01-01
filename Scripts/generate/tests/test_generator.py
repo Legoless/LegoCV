@@ -94,6 +94,41 @@ class GeneratorTests(unittest.TestCase):
                 self.assertIn("get" + stem, names)
                 self.assertEqual("set" + stem in names, field.writable)
 
+    def test_an_unreviewed_object_input_stops_generation(self):
+        overrides = model.Overrides(HERE / "overrides")
+        key = next(k for k in overrides.mat_inputs if k.startswith("cv.DescriptorMatcher.add("))
+        del overrides.mat_inputs[key]
+        with self.assertRaisesRegex(SystemExit, "DescriptorMatcher.add.*descriptors"):
+            model.Model(self.parsed, overrides, self.pin.modules)
+
+    def test_ownership_decisions_match_the_exact_input_lists(self):
+        decisions = {}
+        for calls in self.all.calls.values():
+            for call in calls:
+                if call.accessor:
+                    continue
+                args = {p.name: p.ownership for p in call.inputs if p.ownership}
+                if args:
+                    decisions[model._signature(call.source, typed=True)] = args
+        self.assertEqual(self.all.overrides.mat_inputs, decisions)
+
+    def test_writable_inputs_are_copied_before_the_native_call(self):
+        def function(module, name):
+            return cpp.function(next(c for c in self.all.calls[module] if c.source.name == name))
+
+        # FaceRecognizerSF normalizes its nominal inputs in place.
+        match = function("objdetect", "cv.FaceRecognizerSF.match")
+        self.assertIn("mat(arg_face_feature1).clone()", match)
+        self.assertIn("mat(arg_face_feature2).clone()", match)
+        self.assertIn("copies(arg_inputs)", function("dnn", "cv.dnn.Layer.finalize"))
+        # DescriptorMatcher retains the training matrices but only reads their pixels.
+        self.assertNotIn("copies(arg_descriptors)", function("features", "cv.DescriptorMatcher.add"))
+
+    def test_exposure_alignment_returns_the_matrices_it_fills(self):
+        for call in self.all.calls["photo"]:
+            if call.source.name in ("cv.AlignExposures.process", "cv.AlignMTB.process"):
+                self.assertEqual([p.name for p in call.outputs], ["dst"])
+
     def test_scored_circles_use_the_vector_overload(self):
         # The Python convenience wrapper takes &circles_acc.front() even for no detections.
         call = next(c for c in self.api.calls["imgproc"] if c.name == "HoughCirclesWithAccumulator")

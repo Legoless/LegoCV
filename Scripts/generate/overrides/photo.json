@@ -1,3 +1,27 @@
 {
-  "modes": {"cv.denoise_TVL1": {"result": "O"}}
+  "mat_inputs": {
+    "cv.AlignExposures.process(vector_Mat src, vector_Mat dst, Mat times, Mat response)": {"response": "borrow", "src": "borrow", "times": "borrow"},
+    "cv.AlignMTB.calculateShift(Mat img0, Mat img1)": {"img0": "borrow", "img1": "borrow"},
+    "cv.AlignMTB.computeBitmaps(Mat img, Mat tb, Mat eb)": {"img": "borrow"},
+    "cv.AlignMTB.process(vector_Mat src, vector_Mat dst)": {"src": "borrow"},
+    "cv.AlignMTB.shiftMat(Mat src, Mat dst, Point shift)": {"src": "borrow"},
+    "cv.CalibrateCRF.process(vector_Mat src, Mat dst, Mat times)": {"src": "borrow", "times": "borrow"},
+    "cv.MergeDebevec.process(vector_Mat src, Mat dst, Mat times)": {"src": "borrow", "times": "borrow"},
+    "cv.MergeExposures.process(vector_Mat src, Mat dst, Mat times, Mat response)": {"response": "borrow", "src": "borrow", "times": "borrow"},
+    "cv.MergeMertens.process(vector_Mat src, Mat dst)": {"src": "borrow"},
+    "cv.MergeRobertson.process(vector_Mat src, Mat dst, Mat times)": {"src": "borrow", "times": "borrow"},
+    "cv.Tonemap.process(Mat src, Mat dst)": {"src": "borrow"},
+    "cv.ccm.ColorCorrectionModel.ColorCorrectionModel(Mat src, Mat colors, ColorSpace refColorSpace)": {"colors": "clone", "src": "clone"},
+    "cv.ccm.ColorCorrectionModel.ColorCorrectionModel(Mat src, Mat colors, ColorSpace refColorSpace, Mat coloredPatchesMask)": {"coloredPatchesMask": "clone", "colors": "clone", "src": "clone"},
+    "cv.ccm.ColorCorrectionModel.ColorCorrectionModel(Mat src, int constColor)": {"src": "clone"},
+    "cv.ccm.ColorCorrectionModel.correctImage(Mat src, Mat dst, bool islinear)": {"src": "borrow"},
+    "cv.ccm.ColorCorrectionModel.setWeightsList(Mat weightsList)": {"weightsList": "clone"},
+    "cv.segmentation.IntelligentScissorsMB.applyImage(Mat image)": {"image": "borrow"},
+    "cv.segmentation.IntelligentScissorsMB.applyImageFeatures(Mat non_edge, Mat gradient_direction, Mat gradient_magnitude, Mat image)": {"gradient_direction": "retain", "gradient_magnitude": "retain", "image": "borrow", "non_edge": "retain"}
+  },
+  "modes": {
+    "cv.denoise_TVL1": {"result": "O"},
+    "cv.AlignExposures.process": {"dst": "O"},
+    "cv.AlignMTB.process": {"dst": "O"}
+  }
 }

@@ -27,6 +27,7 @@ class Param:
     fallback: str = None      # C++ expression used when Swift passes nil
     nullable: bool = False    # an array or object that may be left out
     pointer: bool = False     # the C++ output is a pointer
+    ownership: str = ""       # borrow, retain, clone or inout for an object's matrix input
     fixed: str = None         # C++ expression for an argument that Swift does not have
 
     @property
@@ -102,7 +103,7 @@ class Overrides:
     """The decisions that the headers cannot answer. README.md describes the keys."""
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
-               "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums")
+               "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs")
     _LISTS = ("memberwise", "keeps_alive", "internal")
 
     def __init__(self, folder):
@@ -563,9 +564,28 @@ class Model:
         self._resolve_inheritance()
         for calls in self.calls.values():
             for call in calls:
+                self._matrix_inputs(call)
                 if call.internal:
                     call.item.state = "excluded"
                     call.item.reason = "OpenCV binding test helper. Available to LegoCV tests only"
+
+    def _matrix_inputs(self, call):
+        """Require a decision for each overload. Even an InputArray can be written by OpenCV."""
+        if not call.owner and not (call.result and call.result.kind in ("object", "pointer")):
+            return
+        signature = _signature(call.source, typed=True)
+        for p in call.inputs:
+            if not p.type.contains_mat:
+                continue
+            if call.accessor == "set":
+                p.ownership = "clone"
+                continue
+            choices = self.overrides.get("mat_inputs", signature, {})
+            p.ownership = choices.get(p.name)
+            allowed = ("inout",) if p.mode == "IO" else ("borrow", "retain", "clone")
+            if p.ownership not in allowed:
+                raise SystemExit(f"error: review {signature} argument {p.name} in "
+                                 f"overrides/{call.source.module}.json (mat_inputs, choose {', '.join(allowed)})")
 
     def _accessor(self, cls, prop, type_, item, operation):
         # A throwing Swift property cannot have a setter. Expose both operations as methods.

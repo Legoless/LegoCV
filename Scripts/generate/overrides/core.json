@@ -1,4 +1,8 @@
 {
+  "mat_inputs": {
+    "cv.FileStorage.write(String name, Mat val)": {"val": "borrow"},
+    "cv.utils.testAsyncArray(Mat argument)": {"argument": "borrow"}
+  },
   "values": {
     "Point": {"style": "memberwise", "fields": [["x", "int"], ["y", "int"]], "doc": "A point with integer coordinates."},
     "Point2f": {"style": "memberwise", "fields": [["x", "float"], ["y", "float"]], "doc": "A point with `Float` coordinates."},

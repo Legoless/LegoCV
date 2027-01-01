@@ -1,4 +1,31 @@
 {
+  "mat_inputs": {
+    "cv.Octree.createWithDepth(int maxDepth, Mat pointCloud, Mat colors)": {"colors": "borrow", "pointCloud": "borrow"},
+    "cv.Octree.createWithResolution(double resolution, Mat pointCloud, Mat colors)": {"colors": "borrow", "pointCloud": "borrow"},
+    "cv.Odometry.compute(Mat srcDepth, Mat dstDepth, Mat Rt)": {"dstDepth": "borrow", "srcDepth": "borrow"},
+    "cv.Odometry.compute(Mat srcDepth, Mat srcRGB, Mat dstDepth, Mat dstRGB, Mat Rt)": {"dstDepth": "borrow", "dstRGB": "borrow", "srcDepth": "borrow", "srcRGB": "borrow"},
+    "cv.OdometryFrame.OdometryFrame(Mat depth, Mat image, Mat mask, Mat normals)": {"depth": "borrow", "image": "borrow", "mask": "borrow", "normals": "borrow"},
+    "cv.OdometrySettings.setCameraMatrix(Mat val)": {"val": "borrow"},
+    "cv.OdometrySettings.setIterCounts(Mat val)": {"val": "borrow"},
+    "cv.OdometrySettings.setMinGradientMagnitudes(Mat val)": {"val": "borrow"},
+    "cv.RgbdNormals.apply(Mat points, Mat normals)": {"points": "borrow"},
+    "cv.RgbdNormals.create(int rows, int cols, int depth, Mat K, int window_size, float diff_threshold, RgbdNormals_RgbdNormalsMethod method)": {"K": "retain"},
+    "cv.RgbdNormals.setK(Mat val)": {"val": "retain"},
+    "cv.Volume.fetchNormals(Mat points, Mat normals)": {"points": "borrow"},
+    "cv.Volume.integrate(Mat depth, Mat image, Mat pose)": {"depth": "borrow", "image": "borrow", "pose": "borrow"},
+    "cv.Volume.integrate(Mat depth, Mat pose)": {"depth": "borrow", "pose": "borrow"},
+    "cv.Volume.integrate(OdometryFrame frame, Mat pose)": {"pose": "borrow"},
+    "cv.Volume.raycast(Mat cameraPose, Mat points, Mat normals)": {"cameraPose": "borrow"},
+    "cv.Volume.raycast(Mat cameraPose, Mat points, Mat normals, Mat colors)": {"cameraPose": "borrow"},
+    "cv.Volume.raycast(Mat cameraPose, int height, int width, Mat K, Mat points, Mat normals)": {"K": "borrow", "cameraPose": "borrow"},
+    "cv.Volume.raycast(Mat cameraPose, int height, int width, Mat K, Mat points, Mat normals, Mat colors)": {"K": "borrow", "cameraPose": "borrow"},
+    "cv.VolumeSettings.setCameraIntegrateIntrinsics(Mat val)": {"val": "borrow"},
+    "cv.VolumeSettings.setCameraRaycastIntrinsics(Mat val)": {"val": "borrow"},
+    "cv.VolumeSettings.setVolumePose(Mat val)": {"val": "borrow"},
+    "cv.VolumeSettings.setVolumeResolution(Mat val)": {"val": "borrow"},
+    "cv.slam.VisualOdometry.create(Ptr_Feature2D detector, Ptr_DescriptorMatcher matcher, Mat cameraMatrix, Mat distCoeffs, OdometryParams params)": {"cameraMatrix": "borrow", "distCoeffs": "borrow"},
+    "cv.slam.VisualOdometry.processFrame(Mat image)": {"image": "borrow"}
+  },
   "exclude": {
     "cv.viz3d.*": "window API that requires highgui. The build omits its source and header on every platform"
   }

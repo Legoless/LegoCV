@@ -1,3 +1,22 @@
 {
+  "mat_inputs": {
+    "cv.PyRotationWarper.buildMaps(Size src_size, Mat K, Mat R, Mat xmap, Mat ymap)": {"K": "borrow", "R": "borrow"},
+    "cv.PyRotationWarper.warp(Mat src, Mat K, Mat R, int interp_mode, int border_mode, Mat dst)": {"K": "borrow", "R": "borrow", "src": "borrow"},
+    "cv.PyRotationWarper.warpBackward(Mat src, Mat K, Mat R, int interp_mode, int border_mode, Size dst_size, Mat dst)": {"K": "borrow", "R": "borrow", "src": "borrow"},
+    "cv.PyRotationWarper.warpPoint(Point2f pt, Mat K, Mat R)": {"K": "borrow", "R": "borrow"},
+    "cv.PyRotationWarper.warpPointBackward(Point2f pt, Mat K, Mat R)": {"K": "borrow", "R": "borrow"},
+    "cv.PyRotationWarper.warpRoi(Size src_size, Mat K, Mat R)": {"K": "borrow", "R": "borrow"},
+    "cv.Stitcher.composePanorama(vector_Mat images, Mat pano)": {"images": "clone"},
+    "cv.Stitcher.estimateTransform(vector_Mat images, vector_Mat masks)": {"images": "clone", "masks": "clone"},
+    "cv.Stitcher.stitch(vector_Mat images, Mat pano)": {"images": "clone"},
+    "cv.Stitcher.stitch(vector_Mat images, vector_Mat masks, Mat pano)": {"images": "clone", "masks": "clone"},
+    "cv.detail.Blender.blend(Mat dst, Mat dst_mask)": {"dst": "inout", "dst_mask": "inout"},
+    "cv.detail.Blender.feed(Mat img, Mat mask, Point tl)": {"img": "borrow", "mask": "borrow"},
+    "cv.detail.BundleAdjusterBase.setRefinementMask(Mat mask)": {"mask": "borrow"},
+    "cv.detail.ExposureCompensator.apply(int index, Point corner, Mat image, Mat mask)": {"image": "inout", "mask": "borrow"},
+    "cv.detail.ExposureCompensator.setMatGains(vector_Mat arg1)": {"arg1": "borrow"},
+    "cv.detail.NoExposureCompensator.apply(int arg1, Point arg2, Mat arg3, Mat arg4)": {"arg3": "inout", "arg4": "borrow"},
+    "cv.detail.Timelapser.process(Mat img, Mat mask, Point tl)": {"img": "borrow", "mask": "borrow"}
+  },
   "modes": {"cv.detail.selectRandomSubset": {"subset": "O"}}
 }

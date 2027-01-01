@@ -2,6 +2,8 @@
 
 #include <opencv2/core/bindings_utils.hpp>
 #include <opencv2/core/ocl.hpp>
+#include <opencv2/features.hpp>
+#include <opencv2/video/tracking.hpp>
 
 namespace generated {
 
@@ -41,6 +43,26 @@ void conversions(Fixtures &f) {
   cv::Mat fetched;
   cv::utils::testAsyncArray(input).get(fetched);
   f.write("Generated/async", fetched);
+
+  // KalmanFilter::predict returns a reference to the same working matrix on each call.
+  cv::KalmanFilter filter(2, 1);
+  filter.transitionMatrix = cv::Mat_<float>({2, 2}, {1, 1, 0, 1});
+  filter.statePost = cv::Mat_<float>({2, 1}, {2, 3});
+  f.write("Generated/initialState", filter.statePost);
+  cv::Mat first = filter.predict().clone();
+  cv::Mat second = filter.predict().clone();
+  f.write("Generated/firstPrediction", first);
+  f.write("Generated/secondPrediction", second);
+
+  cv::Mat train = cv::Mat_<float>({2, 2}, {0, 0, 3, 4});
+  cv::Mat query = cv::Mat_<float>({1, 2}, {3, 4});
+  auto matcher = cv::BFMatcher::create(cv::NORM_L2);
+  matcher->add(std::vector<cv::Mat>{train});
+  std::vector<cv::DMatch> matches;
+  matcher->match(query, matches);
+  f.write("Generated/trainingData", matcher->getTrainDescriptors().at(0));
+  const auto &match = matches.at(0);
+  numbers(f, "match", {double(match.queryIdx), double(match.trainIdx), double(match.imgIdx), match.distance});
 
   // The disabled OpenCL backend throws for hardware properties, except for localMemType.
   // Empty devices have no hardware properties in the enabled backend either.

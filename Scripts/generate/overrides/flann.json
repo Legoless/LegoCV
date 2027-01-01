@@ -1,0 +1,7 @@
+{
+  "mat_inputs": {
+    "cv.flann.Index.knnSearch(Mat query, Mat indices, Mat dists, int knn, SearchParams params)": {"query": "borrow"},
+    "cv.flann.Index.load(Mat features, String filename)": {"features": "borrow"},
+    "cv.flann.Index.radiusSearch(Mat query, Mat indices, Mat dists, double radius, int maxResults, SearchParams params)": {"query": "borrow"}
+  }
+}

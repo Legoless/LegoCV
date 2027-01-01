@@ -69,6 +69,25 @@ output without replacing the selected bindings, use the following command.
 Scripts/generate/generate.py --modules all --output local/preview
 ```
 
+## Matrices kept by an object
+
+For each constructor, factory and method taking matrices, the owning module's
+`mat_inputs` table records a decision per argument and overload. The same check applies
+to a list or value containing matrices. Generation fails on an unreviewed input.
+Read the implementation before choosing a rule.
+
+- `borrow` means OpenCV reads the input during the call or makes its own copy.
+- `retain` means the object can keep a header for reading. A later Swift write detaches.
+  DescriptorMatcher.add is an example.
+- `clone` gives the object its own pixels before the call. Use this for possible writes,
+  including nominal inputs that OpenCV modifies, such as both features in FaceRecognizerSF.match.
+- `inout` requires an actual input/output parameter. The bridge isolates mutable pixels
+  before the call and takes independent ownership of any results that an object also keeps.
+
+Matrix property setters always store clones. A getter or method result must stay unchanged
+when the next operation changes the object's buffers. The all-module suite checks both
+directions with KalmanFilter and checks stored training descriptors with BFMatcher.
+
 ## Updating OpenCV
 
 Update the pin one upstream release at a time and use a clean checkout of that tag.

@@ -74,8 +74,9 @@ lcv_status lcv_imgproc_erode(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv
   return lcv::guard([&] {
     using namespace cv;
     auto value_anchor = lcv::in<cv::Point>(arg_anchor);
+    auto value_borderValue = (arg_borderValue ? lcv::in<cv::Scalar>(*arg_borderValue) : morphologyDefaultBorderValue());
     lcv::Output value_dst(arg_dst);
-    cv::erode(lcv::mat(arg_src), value_dst.m, lcv::mat(arg_kernel), value_anchor, arg_iterations, arg_borderType, (arg_borderValue ? lcv::in<cv::Scalar>(*arg_borderValue) : morphologyDefaultBorderValue()));
+    cv::erode(lcv::mat(arg_src), value_dst.m, lcv::mat(arg_kernel), value_anchor, arg_iterations, arg_borderType, value_borderValue);
     value_dst.prepare();
     value_dst.commit();
   });
@@ -85,8 +86,9 @@ lcv_status lcv_imgproc_dilate(const lcv_mat *arg_src, lcv_mat *arg_dst, const lc
   return lcv::guard([&] {
     using namespace cv;
     auto value_anchor = lcv::in<cv::Point>(arg_anchor);
+    auto value_borderValue = (arg_borderValue ? lcv::in<cv::Scalar>(*arg_borderValue) : morphologyDefaultBorderValue());
     lcv::Output value_dst(arg_dst);
-    cv::dilate(lcv::mat(arg_src), value_dst.m, lcv::mat(arg_kernel), value_anchor, arg_iterations, arg_borderType, (arg_borderValue ? lcv::in<cv::Scalar>(*arg_borderValue) : morphologyDefaultBorderValue()));
+    cv::dilate(lcv::mat(arg_src), value_dst.m, lcv::mat(arg_kernel), value_anchor, arg_iterations, arg_borderType, value_borderValue);
     value_dst.prepare();
     value_dst.commit();
   });
@@ -96,8 +98,9 @@ lcv_status lcv_imgproc_morphologyEx(const lcv_mat *arg_src, lcv_mat *arg_dst, in
   return lcv::guard([&] {
     using namespace cv;
     auto value_anchor = lcv::in<cv::Point>(arg_anchor);
+    auto value_borderValue = (arg_borderValue ? lcv::in<cv::Scalar>(*arg_borderValue) : morphologyDefaultBorderValue());
     lcv::Output value_dst(arg_dst);
-    cv::morphologyEx(lcv::mat(arg_src), value_dst.m, arg_op, lcv::mat(arg_kernel), value_anchor, arg_iterations, arg_borderType, (arg_borderValue ? lcv::in<cv::Scalar>(*arg_borderValue) : morphologyDefaultBorderValue()));
+    cv::morphologyEx(lcv::mat(arg_src), value_dst.m, arg_op, lcv::mat(arg_kernel), value_anchor, arg_iterations, arg_borderType, value_borderValue);
     value_dst.prepare();
     value_dst.commit();
   });

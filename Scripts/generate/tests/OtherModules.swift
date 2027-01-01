@@ -43,4 +43,51 @@ import Testing
     #expect(try snapshot.elements(as: Float.self) == [1, 2])
     #expect(try filter.getStatePre().elements(as: Float.self) == [1, 0])
   }
+
+  private func movingPoint() throws -> KalmanFilter {
+    let filter = try KalmanFilter(dynamParams: 2, measureParams: 1)
+    try filter.setTransitionMatrix(Mat(rows: 2, cols: 2, elements: [Float(1), 1, 0, 1]))
+    return filter
+  }
+
+  @Test func aPredictionSurvivesTheNextPrediction() throws {
+    let filter = try movingPoint()
+    try filter.setStatePost(fixture("Generated/initialState"))
+    let first = try filter.predict()
+    let snapshot = try filter.getStatePre()
+    let second = try filter.predict()
+    try expect(first, matches: "Generated/firstPrediction")
+    try expect(snapshot, matches: "Generated/firstPrediction")
+    try expect(second, matches: "Generated/secondPrediction")
+    #expect(address(first) != address(snapshot))
+  }
+
+  @Test func predictingNeverWritesThroughAPropertySetter() throws {
+    let filter = try movingPoint()
+    let initial = try fixture("Generated/initialState")
+    try filter.setStatePost(initial)
+    let before = try filter.getStatePost()
+    var scratch = Mat()
+    try filter.predict(into: &scratch)
+    try expect(scratch, matches: "Generated/firstPrediction")
+    try expect(initial, matches: "Generated/initialState")
+    try expect(before, matches: "Generated/initialState")
+    try expect(filter.getStatePost(), matches: "Generated/firstPrediction")
+  }
+
+  @Test func matcherRetainsReadOnlyTrainingDataAndReturnsIndependentArrays() throws {
+    let matcher = try BFMatcher.create(normType: .l2)
+    var training = try Mat(rows: 2, cols: 2, elements: [Float(0), 0, 3, 4])
+    try matcher.add([training])
+    let snapshot = try #require(matcher.getTrainDescriptors().first)
+    #expect(address(snapshot) != address(training))
+    try CV.setIdentity(&training)
+    let query = try Mat(rows: 1, cols: 2, elements: [Float(3), 4])
+    let match = try #require(matcher.match(query).first)
+    try expectNumbers([Double(match.queryIdx), Double(match.trainIdx), Double(match.imgIdx), Double(match.distance)], "match")
+    let stored = try #require(matcher.getTrainDescriptors().first)
+    try matcher.clear()
+    try expect(snapshot, matches: "Generated/trainingData")
+    try expect(stored, matches: "Generated/trainingData")
+  }
 }

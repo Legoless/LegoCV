@@ -1,4 +1,7 @@
 {
+  "mat_inputs": {
+    "cv.VideoWriter.write(Mat image)": {"image": "borrow"}
+  },
   "exclude": {
     "cv.IStreamReader": "a user callback with a writable char buffer. This needs a Swift callback adapter",
     "cv.VideoCapture.VideoCapture(source, apiPreference, params)": "requires the IStreamReader callback adapter",

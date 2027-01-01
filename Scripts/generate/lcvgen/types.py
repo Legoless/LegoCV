@@ -29,6 +29,12 @@ class Type:
     def is_mat_list(self):
         return self.kind == "list" and self.element.kind == "mat"
 
+    @property
+    def contains_mat(self):
+        if self.kind == "value":
+            return any(f.type.contains_mat for f in self.of.fields)
+        return self.is_mat or (self.kind == "list" and self.element.contains_mat)
+
     def lower(self, value):
         """Swift expression for the C value of a Swift value."""
         if self.kind == "floatref":

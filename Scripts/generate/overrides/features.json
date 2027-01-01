@@ -1,0 +1,20 @@
+{
+  "mat_inputs": {
+    "cv.ANNIndex.addItems(Mat features)": {"features": "borrow"},
+    "cv.ANNIndex.knnSearch(Mat query, Mat indices, Mat dists, int knn, int search_k)": {"query": "borrow"},
+    "cv.DescriptorMatcher.add(vector_Mat descriptors)": {"descriptors": "retain"},
+    "cv.DescriptorMatcher.knnMatch(Mat queryDescriptors, Mat trainDescriptors, vector_vector_DMatch matches, int k, Mat mask, bool compactResult)": {"mask": "borrow", "queryDescriptors": "borrow", "trainDescriptors": "borrow"},
+    "cv.DescriptorMatcher.knnMatch(Mat queryDescriptors, vector_vector_DMatch matches, int k, vector_Mat masks, bool compactResult)": {"masks": "borrow", "queryDescriptors": "borrow"},
+    "cv.DescriptorMatcher.match(Mat queryDescriptors, Mat trainDescriptors, vector_DMatch matches, Mat mask)": {"mask": "borrow", "queryDescriptors": "borrow", "trainDescriptors": "borrow"},
+    "cv.DescriptorMatcher.match(Mat queryDescriptors, vector_DMatch matches, vector_Mat masks)": {"masks": "borrow", "queryDescriptors": "borrow"},
+    "cv.DescriptorMatcher.radiusMatch(Mat queryDescriptors, Mat trainDescriptors, vector_vector_DMatch matches, float maxDistance, Mat mask, bool compactResult)": {"mask": "borrow", "queryDescriptors": "borrow", "trainDescriptors": "borrow"},
+    "cv.DescriptorMatcher.radiusMatch(Mat queryDescriptors, vector_vector_DMatch matches, float maxDistance, vector_Mat masks, bool compactResult)": {"masks": "borrow", "queryDescriptors": "borrow"},
+    "cv.Feature2D.compute(Mat image, vector_KeyPoint keypoints, Mat descriptors)": {"image": "borrow"},
+    "cv.Feature2D.compute(vector_Mat images, vector_vector_KeyPoint keypoints, vector_Mat descriptors)": {"images": "borrow"},
+    "cv.Feature2D.detect(Mat image, vector_KeyPoint keypoints, Mat mask)": {"image": "borrow", "mask": "borrow"},
+    "cv.Feature2D.detect(vector_Mat images, vector_vector_KeyPoint keypoints, vector_Mat masks)": {"images": "borrow", "masks": "borrow"},
+    "cv.Feature2D.detectAndCompute(Mat image, Mat mask, vector_KeyPoint keypoints, Mat descriptors, bool useProvidedKeypoints)": {"image": "borrow", "mask": "borrow"},
+    "cv.LightGlueMatcher.setPairInfo(Mat queryKpts, Mat trainKpts, Size queryImageSize, Size trainImageSize)": {"queryKpts": "borrow", "trainKpts": "borrow"},
+    "cv.MSER.detectRegions(Mat image, vector_vector_Point msers, vector_Rect bboxes)": {"image": "borrow"}
+  }
+}

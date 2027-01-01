@@ -764,7 +764,8 @@ lcv_status lcv_core_utils_nested_OriginalClassName_create(const lcv_core_utils_n
   return lcv::guard([&] {
     using namespace cv;
     using namespace cv::utils::nested;
-    auto returned = cv::utils::nested::OriginalClassName::create((arg_params ? lcv::in<cv::utils::nested::OriginalClassName::Params>(*arg_params) : OriginalClassName::Params()));
+    auto value_params = (arg_params ? lcv::in<cv::utils::nested::OriginalClassName::Params>(*arg_params) : OriginalClassName::Params());
+    auto returned = cv::utils::nested::OriginalClassName::create(value_params);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::utils::nested::OriginalClassName>>(results, returned);
     results.commit();

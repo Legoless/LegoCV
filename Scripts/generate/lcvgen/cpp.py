@@ -189,6 +189,22 @@ def definitions(model, module):
     return "\n".join(lines) + "\n"
 
 
+def _clone_fields(t, variable, depth=0):
+    """Clone pixel storage inside a struct or an array of structs before passing it on."""
+    if t.is_mat:
+        yield f"{variable} = {variable}.clone();"
+    elif t.kind == "list":
+        item = f"element{depth}"
+        yield f"for (auto &{item} : {variable}) {{"
+        for line in _clone_fields(t.element, item, depth + 1):
+            yield "  " + line
+        yield "}"
+    elif t.kind == "value":
+        for field in t.of.fields:
+            if field.type.contains_mat:
+                yield from _clone_fields(field.type, variable + field.access, depth)
+
+
 def _argument(p, declared, before, outputs, matrices):
     if p.fixed is not None:
         return p.fixed
@@ -216,13 +232,21 @@ def _argument(p, declared, before, outputs, matrices):
     if p.fallback is not None:
         value = _input(t, name if t.kind in ("pointer", "object") else "*" + name)
         fallback = f"{t.cpp}({p.fallback})" if t.kind == "pointer" else p.fallback
-        return f"({name} ? {value} : {fallback})"
-    if p.nullable and t.is_mat:
-        return f"lcv::matOrEmpty({name})"
-    value = _input(t, name)
+        value = f"({name} ? {value} : {fallback})"
+    elif p.nullable and t.is_mat:
+        value = f"lcv::matOrEmpty({name})"
+    else:
+        value = _input(t, name)
+    if p.ownership == "clone":
+        if t.is_mat:
+            return value + ".clone()"
+        if t.is_mat_list and not p.fallback:
+            return f"lcv::copies({name})"
     if t.kind in ("value", "list"):
         # Some setters receive a non-const reference even though it is an input.
         before.append(f"auto {local} = {value};")
+        if p.ownership == "clone":
+            before.extend(_clone_fields(t, local))
         return local
     return value + ".c_str()" if declared.type == "c_string" else value
 
@@ -269,13 +293,7 @@ def function(call):
     if call.accessor == "get":
         expression = name
     elif call.accessor == "set":
-        t = call.params[0].type
-        value = args[0]
-        if t.is_mat:
-            value += ".clone()"
-        elif t.is_mat_list:
-            before.append(f"for (auto &mat : {value}) mat = mat.clone();")
-        expression = name + " = " + value
+        expression = name + " = " + args[0]
     if call.constructor:
         expression = "auto returned = " + expression
         t = owner.type(True) if isinstance(owner, ClassInfo) else owner.type()

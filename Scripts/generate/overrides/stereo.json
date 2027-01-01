@@ -1,0 +1,5 @@
+{
+  "mat_inputs": {
+    "cv.StereoMatcher.compute(Mat left, Mat right, Mat disparity)": {"left": "borrow", "right": "borrow"}
+  }
+}

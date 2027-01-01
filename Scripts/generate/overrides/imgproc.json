@@ -1,4 +1,14 @@
 {
+  "mat_inputs": {
+    "cv.CLAHE.apply(Mat src, Mat dst)": {"src": "borrow"},
+    "cv.GeneralizedHough.detect(Mat edges, Mat dx, Mat dy, Mat positions, Mat votes)": {"dx": "borrow", "dy": "borrow", "edges": "borrow"},
+    "cv.GeneralizedHough.detect(Mat image, Mat positions, Mat votes)": {"image": "borrow"},
+    "cv.GeneralizedHough.setTemplate(Mat edges, Mat dx, Mat dy, Point templCenter)": {"dx": "borrow", "dy": "borrow", "edges": "borrow"},
+    "cv.GeneralizedHough.setTemplate(Mat templ, Point templCenter)": {"templ": "borrow"},
+    "cv.LineSegmentDetector.compareSegments(Size size, Mat lines1, Mat lines2, Mat image)": {"image": "inout"},
+    "cv.LineSegmentDetector.detect(Mat image, Mat lines, Mat width, Mat prec, Mat nfa)": {"image": "retain"},
+    "cv.LineSegmentDetector.drawSegments(Mat image, Mat lines)": {"image": "inout"}
+  },
   "rename": {
     "cv.wrapperEMD": "EMD",
     "cv.findContoursLinkRuns(image, contours, hierarchy)": "findContoursLinkRunsWithHierarchy"
