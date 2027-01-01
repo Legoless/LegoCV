@@ -177,14 +177,15 @@ extension CV.detail {
   @safe public final class MultiBandBlender: CV.detail.Blender {
 
     /// C++: `cv::detail::MultiBandBlender::MultiBandBlender`
-    public convenience init(try_gpu: Int? = nil, num_bands: Int = 5, weight_type: Int? = nil) throws(CVError) {
-      var _arena = Arena()
-      defer { _arena.end() }
-      let _arg_try_gpu = try unsafe _arena.lower(optional: try_gpu)
+    public convenience init(
+      try_gpu: Bool = false,
+      num_bands: Int = 5,
+      weight_type: Mat.Depth = .float32
+    ) throws(CVError) {
       let _arg_num_bands = try num_bands.c
-      let _arg_weight_type = try unsafe _arena.lower(optional: weight_type)
+      let _arg_weight_type = weight_type.c
       var _result = unsafe OpaquePointer?.none
-      try unsafe check(lcv_stitching_detail_MultiBandBlender_new(_arg_try_gpu, _arg_num_bands, _arg_weight_type, &_result))
+      try unsafe check(lcv_stitching_detail_MultiBandBlender_new(try_gpu, _arg_num_bands, _arg_weight_type, &_result))
       unsafe self.init(adopting: _result!)
     }
 
@@ -322,20 +323,6 @@ extension CV.detail {
   ///
   /// C++: `cv::detail::NoExposureCompensator`
   @safe public final class NoExposureCompensator: CV.detail.ExposureCompensator {
-
-    /// C++: `cv::detail::NoExposureCompensator::apply`
-    public func apply(_ arg1: Int, _ arg2: Point, arg3: inout Mat, arg4: Mat) throws(CVError) {
-      var _arena = Arena()
-      defer { _arena.end() }
-      let _instance = unsafe self.lower(&_arena)
-      let _arg_arg1 = try arg1.c
-      let _arg_arg2 = try arg2.c
-      try arg4.withArgumentHandle("detail.NoExposureCompensator.apply", keeping: .no) { _arg_arg4 throws(CVError) in
-        try arg3.withMutableHandle { _arg_arg3 throws(CVError) in
-          try unsafe check(lcv_stitching_detail_NoExposureCompensator_apply(_instance, _arg_arg1, _arg_arg2, _arg_arg3, _arg_arg4))
-        }
-      }
-    }
   }
 }
 
@@ -641,7 +628,7 @@ extension CV.detail {
     ///   - features: Features of the source images
     ///   - mask: Mask indicating which image pairs must be matched
     /// - Returns: Found pairwise matches
-    public func apply2(
+    public func apply(
       _ features: [CV.detail.ImageFeatures],
       mask: Mat? = nil
     ) throws(CVError) -> [CV.detail.MatchesInfo] {

@@ -75,10 +75,6 @@ struct lcv_stitching_PyRotationWarper : lcv::Counted {
   cv::Ptr<cv::PyRotationWarper> object;
 };
 
-struct lcv_stitching_WarperCreator : lcv::Counted {
-  cv::Ptr<cv::WarperCreator> object;
-};
-
 struct lcv_stitching_Stitcher : lcv::Counted {
   cv::Ptr<cv::Stitcher> object;
 };
@@ -120,7 +116,6 @@ template <> struct Handle<cv::detail::TimelapserCrop> { using type = lcv_stitchi
 template <> struct Handle<cv::detail::ProjectorBase> { using type = lcv_stitching_detail_ProjectorBase; };
 template <> struct Handle<cv::detail::SphericalProjector> { using type = lcv_stitching_detail_ProjectorBase; };
 template <> struct Handle<cv::PyRotationWarper> { using type = lcv_stitching_PyRotationWarper; };
-template <> struct Handle<cv::WarperCreator> { using type = lcv_stitching_WarperCreator; };
 template <> struct Handle<cv::Stitcher> { using type = lcv_stitching_Stitcher; };
 
 template <> struct Bridge<cv::detail::CameraParams> {

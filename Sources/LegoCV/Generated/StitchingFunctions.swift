@@ -333,39 +333,36 @@ extension CV.detail.CameraParams {
 
 extension CV.detail.ImageFeatures {
   /// C++: `cv::detail::ImageFeatures::getKeypoints`
-  public mutating func getKeypoints() throws(CVError) -> [KeyPoint] {
+  public func getKeypoints() throws(CVError) -> [KeyPoint] {
     var _arena = Arena()
     defer { _arena.end() }
-    var _instance = try unsafe _arena.lower(self)
+    let _instance = try unsafe _arena.lower(self)
     var _result = unsafe lcv_array()
-    try unsafe check(lcv_stitching_detail_ImageFeatures_getKeypoints(&_instance, &_result))
-    self = try unsafe CV.detail.ImageFeatures.lift(_instance)
+    try unsafe check(lcv_stitching_detail_ImageFeatures_getKeypoints(_instance, &_result))
     return try unsafe [KeyPoint].lift(_result)
   }
 }
 
 extension CV.detail.MatchesInfo {
   /// C++: `cv::detail::MatchesInfo::getMatches`
-  public mutating func getMatches() throws(CVError) -> [DMatch] {
+  public func getMatches() throws(CVError) -> [DMatch] {
     var _arena = Arena()
     defer { _arena.end() }
-    var _instance = try unsafe _arena.lower(self)
+    let _instance = try unsafe _arena.lower(self)
     var _result = unsafe lcv_array()
-    try unsafe check(lcv_stitching_detail_MatchesInfo_getMatches(&_instance, &_result))
-    self = try unsafe CV.detail.MatchesInfo.lift(_instance)
+    try unsafe check(lcv_stitching_detail_MatchesInfo_getMatches(_instance, &_result))
     return try unsafe [DMatch].lift(_result)
   }
 }
 
 extension CV.detail.MatchesInfo {
   /// C++: `cv::detail::MatchesInfo::getInliers`
-  public mutating func getInliers() throws(CVError) -> [UInt8] {
+  public func getInliers() throws(CVError) -> [UInt8] {
     var _arena = Arena()
     defer { _arena.end() }
-    var _instance = try unsafe _arena.lower(self)
+    let _instance = try unsafe _arena.lower(self)
     var _result = unsafe lcv_array()
-    try unsafe check(lcv_stitching_detail_MatchesInfo_getInliers(&_instance, &_result))
-    self = try unsafe CV.detail.MatchesInfo.lift(_instance)
+    try unsafe check(lcv_stitching_detail_MatchesInfo_getInliers(_instance, &_result))
     return try unsafe [UInt8].lift(_result)
   }
 }

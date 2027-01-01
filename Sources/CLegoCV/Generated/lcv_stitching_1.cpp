@@ -56,7 +56,6 @@ void lcv_stitching_detail_GraphCutSeamFinder_free(lcv_stitching_detail_GraphCutS
 void lcv_stitching_detail_Timelapser_free(lcv_stitching_detail_Timelapser *instance) noexcept { delete instance; }
 void lcv_stitching_detail_ProjectorBase_free(lcv_stitching_detail_ProjectorBase *instance) noexcept { delete instance; }
 void lcv_stitching_PyRotationWarper_free(lcv_stitching_PyRotationWarper *instance) noexcept { delete instance; }
-void lcv_stitching_WarperCreator_free(lcv_stitching_WarperCreator *instance) noexcept { delete instance; }
 void lcv_stitching_Stitcher_free(lcv_stitching_Stitcher *instance) noexcept { delete instance; }
 
 lcv_status lcv_stitching_detail_focalsFromHomography(const lcv_mat *arg_H, double *arg_f0, double *arg_f1, bool *arg_f0_ok, bool *arg_f1_ok) noexcept {
@@ -163,11 +162,9 @@ lcv_status lcv_stitching_detail_FeatherBlender_createWeightMaps(lcv_stitching_de
   });
 }
 
-lcv_status lcv_stitching_detail_MultiBandBlender_new(const int32_t *arg_try_gpu, int32_t arg_num_bands, const int32_t *arg_weight_type, lcv_stitching_detail_Blender **result) noexcept {
+lcv_status lcv_stitching_detail_MultiBandBlender_new(bool arg_try_gpu, int32_t arg_num_bands, int32_t arg_weight_type, lcv_stitching_detail_Blender **result) noexcept {
   return lcv::guard([&] {
-    using namespace cv;
-    using namespace cv::detail;
-    auto returned = cv::makePtr<cv::detail::MultiBandBlender>((arg_try_gpu ? *arg_try_gpu : false), arg_num_bands, (arg_weight_type ? *arg_weight_type : CV_32F));
+    auto returned = cv::makePtr<cv::detail::MultiBandBlender>(arg_try_gpu, arg_num_bands, lcv::depth(arg_weight_type));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::detail::MultiBandBlender>>(results, returned);
     results.commit();
@@ -285,13 +282,6 @@ lcv_status lcv_stitching_detail_ExposureCompensator_getUpdateGain(lcv_stitching_
     auto returned = lcv::ref<cv::detail::ExposureCompensator>(instance).getUpdateGain();
     auto out_result = returned;
     *result = out_result;
-  });
-}
-
-lcv_status lcv_stitching_detail_NoExposureCompensator_apply(lcv_stitching_detail_ExposureCompensator *instance, int32_t arg_arg1, lcv_core_Point arg_arg2, lcv_mat *arg_arg3, const lcv_mat *arg_arg4) noexcept {
-  return lcv::guard([&] {
-    auto value_arg2 = lcv::in<cv::Point>(arg_arg2);
-    lcv::ref<cv::detail::NoExposureCompensator>(instance).apply(arg_arg1, value_arg2, arg_arg3->m, lcv::mat(arg_arg4));
   });
 }
 
@@ -476,15 +466,13 @@ lcv_status lcv_stitching_detail_BlocksChannelsCompensator_new(int32_t arg_bl_wid
   });
 }
 
-lcv_status lcv_stitching_detail_ImageFeatures_getKeypoints(lcv_stitching_detail_ImageFeatures *instance, lcv_array *result) noexcept {
+lcv_status lcv_stitching_detail_ImageFeatures_getKeypoints(lcv_stitching_detail_ImageFeatures instance, lcv_array *result) noexcept {
   return lcv::guard([&] {
-    auto self = lcv::in<cv::detail::ImageFeatures>(*instance);
+    auto self = lcv::in<cv::detail::ImageFeatures>(instance);
     auto returned = self.getKeypoints();
     lcv::Results results;
-    auto out_instance = lcv::take(results, std::move(self));
     auto out_result = lcv::out<std::vector<cv::KeyPoint>>(results, returned);
     results.commit();
-    *instance = out_instance;
     *result = out_result;
   });
 }
@@ -513,28 +501,24 @@ lcv_status lcv_stitching_detail_computeImageFeatures_2(lcv_core_Algorithm *arg_f
   });
 }
 
-lcv_status lcv_stitching_detail_MatchesInfo_getMatches(lcv_stitching_detail_MatchesInfo *instance, lcv_array *result) noexcept {
+lcv_status lcv_stitching_detail_MatchesInfo_getMatches(lcv_stitching_detail_MatchesInfo instance, lcv_array *result) noexcept {
   return lcv::guard([&] {
-    auto self = lcv::in<cv::detail::MatchesInfo>(*instance);
+    auto self = lcv::in<cv::detail::MatchesInfo>(instance);
     auto returned = self.getMatches();
     lcv::Results results;
-    auto out_instance = lcv::take(results, std::move(self));
     auto out_result = lcv::out<std::vector<cv::DMatch>>(results, returned);
     results.commit();
-    *instance = out_instance;
     *result = out_result;
   });
 }
 
-lcv_status lcv_stitching_detail_MatchesInfo_getInliers(lcv_stitching_detail_MatchesInfo *instance, lcv_array *result) noexcept {
+lcv_status lcv_stitching_detail_MatchesInfo_getInliers(lcv_stitching_detail_MatchesInfo instance, lcv_array *result) noexcept {
   return lcv::guard([&] {
-    auto self = lcv::in<cv::detail::MatchesInfo>(*instance);
+    auto self = lcv::in<cv::detail::MatchesInfo>(instance);
     auto returned = self.getInliers();
     lcv::Results results;
-    auto out_instance = lcv::take(results, std::move(self));
     auto out_result = lcv::out<std::vector<uchar>>(results, returned);
     results.commit();
-    *instance = out_instance;
     *result = out_result;
   });
 }
@@ -774,5 +758,17 @@ lcv_status lcv_stitching_detail_waveCorrect(lcv_array *arg_rmats, int32_t arg_ki
     auto out_arg_rmats = lcv::take(results, std::move(value_rmats));
     results.commit();
     *arg_rmats = out_arg_rmats;
+  });
+}
+
+lcv_status lcv_stitching_detail_matchesGraphAsString(lcv_array arg_paths, lcv_array arg_pairwise_matches, float arg_conf_threshold, lcv_array *result) noexcept {
+  return lcv::guard([&] {
+    auto value_paths = lcv::in<std::vector<std::string>>(arg_paths);
+    auto value_pairwise_matches = lcv::in<std::vector<cv::detail::MatchesInfo>>(arg_pairwise_matches);
+    auto returned = cv::detail::matchesGraphAsString(value_paths, value_pairwise_matches, arg_conf_threshold);
+    lcv::Results results;
+    auto out_result = lcv::out<std::string>(results, returned);
+    results.commit();
+    *result = out_result;
   });
 }

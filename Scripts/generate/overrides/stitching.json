@@ -1,9 +1,40 @@
 {
   "exclude": {
+    "cv.PyRotationWarper.PyRotationWarper()": "leaves the native warper null. Construct it with a type and scale before mapping points",
+    "cv.WarperCreator": "abstract factory without a wrapped constructor or methods. PyRotationWarper selects the concrete warper",
     "cv.detail.createLaplacePyrGpu": "requires CUDA, which is not enabled. Use createLaplacePyr",
     "cv.detail.restoreImageFromLaplacePyrGpu": "requires CUDA, which is not enabled. Use restoreImageFromLaplacePyr"
   },
+  "rename": {
+    "cv.detail.FeaturesMatcher.operator ()(features, pairwise_matches, mask)": "apply"
+  },
+  "readonly": [
+    "cv.detail.ImageFeatures.getKeypoints",
+    "cv.detail.MatchesInfo.getMatches",
+    "cv.detail.MatchesInfo.getInliers"
+  ],
+  "parameter_names": {
+    "cv.detail.NoSeamFinder.find": {"arg1": "src", "arg2": "corners", "arg3": "masks"},
+    "cv.detail.NoExposureCompensator.apply": {"arg1": "index", "arg2": "corner", "arg3": "image", "arg4": "mask"},
+    "cv.PyRotationWarper.setScale": {"arg1": "scale"}
+  },
+  "field_defaults": {
+    "cv.detail.CameraParams": {"focal": "1", "aspect": "1"},
+    "cv.detail.MatchesInfo": {"src_img_idx": "-1", "dst_img_idx": "-1"}
+  },
+  "variants": {
+    "cv.detail.DpSeamFinder.DpSeamFinder": [{}, {"costFunc": "DpSeamFinder_CostFunction"}],
+    "cv.detail.DpSeamFinder.setCostFunction": [{}, {"val": "DpSeamFinder_CostFunction"}],
+    "cv.detail.GraphCutSeamFinder.GraphCutSeamFinder": [{}, {"cost_type": "GraphCutSeamFinderBase_CostType"}]
+  },
+  "checks": {
+    "cv.detail.SphericalProjector.SphericalProjector": ["arg_scale > 0"],
+    "cv.PyRotationWarper.PyRotationWarper": ["arg_scale > 0"]
+  },
   "arguments": {
+    "cv.PyRotationWarper.warp": {"interp_mode": "InterpolationFlags", "border_mode": "BorderTypes"},
+    "cv.PyRotationWarper.warpBackward": {"interp_mode": "InterpolationFlags", "border_mode": "BorderTypes"},
+    "cv.detail.MultiBandBlender.MultiBandBlender": {"try_gpu": "bool", "weight_type": "Depth"},
     "cv.detail.Blender.createDefault": {"type": "Blender_Kind"},
     "cv.detail.ExposureCompensator.createDefault": {"type": "ExposureCompensator_Kind"},
     "cv.detail.SeamFinder.createDefault": {"type": "SeamFinder_Kind"},
@@ -16,6 +47,7 @@
     "cv.detail.Timelapser.AS_IS": "Kind"
   },
   "mat_inputs": {
+    "cv.detail.SphericalProjector.SphericalProjector(float scale, Mat K, Mat R)": {"K": "borrow", "R": "borrow"},
     "cv.detail.createLaplacePyr(Mat img, int num_levels, vector_UMat pyr)": {"img": "clone"},
     "cv.detail.Estimator.operator ()(vector_ImageFeatures features, vector_MatchesInfo pairwise_matches, vector_CameraParams cameras)": {"features": "borrow", "pairwise_matches": "borrow", "cameras": "inout"},
     "cv.detail.ExposureCompensator.feed(vector_Point corners, vector_UMat images, vector_UMat masks)": {"images": "clone", "masks": "borrow"},
@@ -24,7 +56,6 @@
     "cv.detail.FeaturesMatcher.operator ()(vector_ImageFeatures features, vector_MatchesInfo pairwise_matches, UMat mask)": {"features": "borrow", "mask": "borrow"},
     "cv.detail.GraphCutSeamFinder.find(vector_UMat src, vector_Point corners, vector_UMat masks)": {"src": "retain", "masks": "inout"},
     "cv.detail.SeamFinder.find(vector_UMat src, vector_Point corners, vector_UMat masks)": {"src": "retain", "masks": "inout"},
-    "cv.detail.NoSeamFinder.find(vector_UMat arg1, vector_Point arg2, vector_UMat arg3)": {"arg1": "borrow", "arg3": "inout"},
     "cv.PyRotationWarper.buildMaps(Size src_size, Mat K, Mat R, Mat xmap, Mat ymap)": {"K": "borrow", "R": "borrow"},
     "cv.PyRotationWarper.warp(Mat src, Mat K, Mat R, int interp_mode, int border_mode, Mat dst)": {"K": "borrow", "R": "borrow", "src": "borrow"},
     "cv.PyRotationWarper.warpBackward(Mat src, Mat K, Mat R, int interp_mode, int border_mode, Size dst_size, Mat dst)": {"K": "borrow", "R": "borrow", "src": "borrow"},
@@ -39,10 +70,11 @@
     "cv.detail.BundleAdjusterBase.setRefinementMask(Mat mask)": {"mask": "borrow"},
     "cv.detail.ExposureCompensator.apply(int index, Point corner, Mat image, Mat mask)": {"image": "inout", "mask": "borrow"},
     "cv.detail.ExposureCompensator.setMatGains(vector_Mat arg1)": {"arg1": "borrow"},
-    "cv.detail.NoExposureCompensator.apply(int arg1, Point arg2, Mat arg3, Mat arg4)": {"arg3": "inout", "arg4": "borrow"},
     "cv.detail.Timelapser.process(Mat img, Mat mask, Point tl)": {"img": "borrow", "mask": "borrow"}
   },
   "modes": {
+    "cv.detail.SphericalProjector.mapForward": {"u": "O", "v": "O"},
+    "cv.detail.SphericalProjector.mapBackward": {"x": "O", "y": "O"},
     "cv.detail.Blender.blend": {"dst": "O", "dst_mask": "O"},
     "cv.detail.FeatherBlender.blend": {"dst": "O", "dst_mask": "O"},
     "cv.detail.MultiBandBlender.blend": {"dst": "O", "dst_mask": "O"},

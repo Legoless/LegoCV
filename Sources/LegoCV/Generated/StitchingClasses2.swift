@@ -239,20 +239,6 @@ extension CV.detail {
   ///
   /// C++: `cv::detail::NoSeamFinder`
   @safe public final class NoSeamFinder: CV.detail.SeamFinder {
-
-    /// C++: `cv::detail::NoSeamFinder::find`
-    public func find(_ arg1: [Mat], _ arg2: [Point], arg3: inout [Mat]) throws(CVError) {
-      var _arena = Arena()
-      defer { _arena.end() }
-      let _instance = unsafe self.lower(&_arena)
-      let _arg_arg2 = try unsafe _arena.lower(arg2)
-      var _arg_arg3 = try unsafe _arena.lower(arg3)
-      try arg1.withArgumentHandles("detail.NoSeamFinder.find", keeping: .no) { _arg_arg1_items, _arg_arg1_count throws(CVError) in
-        let _arg_arg1 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_arg1_items), count: _arg_arg1_count)
-        try unsafe check(lcv_stitching_detail_NoSeamFinder_find(_instance, _arg_arg1, _arg_arg2, &_arg_arg3))
-        arg3 = try unsafe Mat.liftArray(_arg_arg3)
-      }
-    }
   }
 }
 
@@ -288,6 +274,14 @@ extension CV.detail {
       unsafe self.init(adopting: _result!)
     }
 
+    /// C++: `cv::detail::DpSeamFinder::DpSeamFinder`
+    public convenience init(costFunc: CV.detail.DpSeamFinder.CostFunction) throws(CVError) {
+      let _arg_costFunc = try costFunc.c
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_stitching_detail_DpSeamFinder_new_2(_arg_costFunc, &_result))
+      unsafe self.init(adopting: _result!)
+    }
+
     /// C++: `cv::detail::DpSeamFinder::setCostFunction`
     public func setCostFunction(_ val: String) throws(CVError) {
       var _arena = Arena()
@@ -295,6 +289,15 @@ extension CV.detail {
       let _instance = unsafe self.lower(&_arena)
       let _arg_val = try unsafe _arena.lower(val)
       try unsafe check(lcv_stitching_detail_DpSeamFinder_setCostFunction(_instance, _arg_val))
+    }
+
+    /// C++: `cv::detail::DpSeamFinder::setCostFunction`
+    public func setCostFunction(_ val: CV.detail.DpSeamFinder.CostFunction) throws(CVError) {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      let _arg_val = try val.c
+      try unsafe check(lcv_stitching_detail_DpSeamFinder_setCostFunction_2(_instance, _arg_val))
     }
   }
 }
@@ -325,6 +328,18 @@ extension CV.detail {
       let _arg_cost_type = try unsafe _arena.lower(cost_type)
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_stitching_detail_GraphCutSeamFinder_new(_arg_cost_type, terminal_cost, bad_region_penalty, &_result))
+      unsafe self.init(adopting: _result!)
+    }
+
+    /// C++: `cv::detail::GraphCutSeamFinder::GraphCutSeamFinder`
+    public convenience init(
+      cost_type: CV.detail.GraphCutSeamFinderBase.CostType,
+      terminal_cost: Float = 10000.0,
+      bad_region_penalty: Float = 1000.0
+    ) throws(CVError) {
+      let _arg_cost_type = try cost_type.c
+      var _result = unsafe OpaquePointer?.none
+      try unsafe check(lcv_stitching_detail_GraphCutSeamFinder_new_2(_arg_cost_type, terminal_cost, bad_region_penalty, &_result))
       unsafe self.init(adopting: _result!)
     }
 
@@ -439,19 +454,38 @@ extension CV.detail {
   @safe public final class SphericalProjector: CV.detail.ProjectorBase {
 
     /// C++: `cv::detail::SphericalProjector::mapForward`
-    public func mapForward(_ x: Float, y: Float, u: Float, v: Float) throws(CVError) {
+    public func mapForward(_ x: Float, y: Float) throws(CVError) -> (u: Float, v: Float) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try unsafe check(lcv_stitching_detail_SphericalProjector_mapForward(_instance, x, y, u, v))
+      var _arg_u = Float()
+      var _arg_v = Float()
+      try unsafe check(lcv_stitching_detail_SphericalProjector_mapForward(_instance, x, y, &_arg_u, &_arg_v))
+      return (u: _arg_u, v: _arg_v)
     }
 
     /// C++: `cv::detail::SphericalProjector::mapBackward`
-    public func mapBackward(_ u: Float, v: Float, x: Float, y: Float) throws(CVError) {
+    public func mapBackward(_ u: Float, v: Float) throws(CVError) -> (x: Float, y: Float) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      try unsafe check(lcv_stitching_detail_SphericalProjector_mapBackward(_instance, u, v, x, y))
+      var _arg_x = Float()
+      var _arg_y = Float()
+      try unsafe check(lcv_stitching_detail_SphericalProjector_mapBackward(_instance, u, v, &_arg_x, &_arg_y))
+      return (x: _arg_x, y: _arg_y)
+    }
+
+    /// Initializes the spherical projector with its scale, camera matrix and rotation.
+    ///
+    /// C++: `cv::detail::SphericalProjector::SphericalProjector`
+    public convenience init(scale: Float, K: Mat, R: Mat) throws(CVError) {
+      var _result = unsafe OpaquePointer?.none
+      try K.withArgumentHandle("detail.SphericalProjector.SphericalProjector", keeping: .no) { _arg_K throws(CVError) in
+        try R.withArgumentHandle("detail.SphericalProjector.SphericalProjector", keeping: .no) { _arg_R throws(CVError) in
+          try unsafe check(lcv_stitching_detail_SphericalProjector_new(scale, _arg_K, _arg_R, &_result))
+        }
+      }
+      unsafe self.init(adopting: _result!)
     }
   }
 }
@@ -475,13 +509,6 @@ extension CV.detail {
     let _arg_type = try unsafe _arena.lower(type)
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_stitching_PyRotationWarper_new(_arg_type, scale, &_result))
-    unsafe self.init(adopting: _result!)
-  }
-
-  /// C++: `cv::PyRotationWarper::PyRotationWarper`
-  public convenience init() throws(CVError) {
-    var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_stitching_PyRotationWarper_new_2(&_result))
     unsafe self.init(adopting: _result!)
   }
 
@@ -589,8 +616,8 @@ extension CV.detail {
     _ src: Mat,
     K: Mat,
     R: Mat,
-    interp_mode: Int,
-    border_mode: Int
+    interp_mode: InterpolationFlags,
+    border_mode: BorderTypes
   ) throws(CVError) -> (result: Point, dst: Mat) {
     var _out_dst = Mat()
     let _other = try self.warp(src, K: K, R: R, interp_mode: interp_mode, border_mode: border_mode, into: &_out_dst)
@@ -604,8 +631,8 @@ extension CV.detail {
     _ src: Mat,
     K: Mat,
     R: Mat,
-    interp_mode: Int,
-    border_mode: Int,
+    interp_mode: InterpolationFlags,
+    border_mode: BorderTypes,
     into dst: inout Mat
   ) throws(CVError) -> Point {
     var _arena = Arena()
@@ -642,8 +669,8 @@ extension CV.detail {
     _ src: Mat,
     K: Mat,
     R: Mat,
-    interp_mode: Int,
-    border_mode: Int,
+    interp_mode: InterpolationFlags,
+    border_mode: BorderTypes,
     dst_size: Size
   ) throws(CVError) -> Mat {
     var _out_dst = Mat()
@@ -658,8 +685,8 @@ extension CV.detail {
     _ src: Mat,
     K: Mat,
     R: Mat,
-    interp_mode: Int,
-    border_mode: Int,
+    interp_mode: InterpolationFlags,
+    border_mode: BorderTypes,
     dst_size: Size,
     into dst: inout Mat
   ) throws(CVError) {
@@ -712,25 +739,10 @@ extension CV.detail {
   }
 
   /// C++: `cv::PyRotationWarper::setScale`
-  public func setScale(_ arg1: Float) throws(CVError) {
+  public func setScale(_ scale: Float) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try unsafe check(lcv_stitching_PyRotationWarper_setScale(_instance, arg1))
+    try unsafe check(lcv_stitching_PyRotationWarper_setScale(_instance, scale))
   }
-}
-
-/// Image warper factories base class.
-///
-/// C++: `cv::WarperCreator`
-@safe public final class WarperCreator: @unsafe Bridged {
-  let handle: OpaquePointer
-  init(adopting handle: OpaquePointer) { unsafe self.handle = handle }
-  deinit { unsafe lcv_stitching_WarperCreator_free(handle) }
-
-  func lower(_ arena: inout Arena) -> OpaquePointer? {
-    arena.keep(self)
-    return unsafe handle
-  }
-  static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 }

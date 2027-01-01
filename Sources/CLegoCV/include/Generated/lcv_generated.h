@@ -178,8 +178,6 @@ typedef struct lcv_stitching_detail_ProjectorBase lcv_stitching_detail_Projector
 void lcv_stitching_detail_ProjectorBase_free(lcv_stitching_detail_ProjectorBase *instance) LCV_NOEXCEPT;
 typedef struct lcv_stitching_PyRotationWarper lcv_stitching_PyRotationWarper;
 void lcv_stitching_PyRotationWarper_free(lcv_stitching_PyRotationWarper *instance) LCV_NOEXCEPT;
-typedef struct lcv_stitching_WarperCreator lcv_stitching_WarperCreator;
-void lcv_stitching_WarperCreator_free(lcv_stitching_WarperCreator *instance) LCV_NOEXCEPT;
 typedef struct lcv_stitching_Stitcher lcv_stitching_Stitcher;
 void lcv_stitching_Stitcher_free(lcv_stitching_Stitcher *instance) LCV_NOEXCEPT;
 typedef struct lcv_video_KalmanFilter lcv_video_KalmanFilter;
@@ -2504,7 +2502,7 @@ lcv_status lcv_stitching_detail_FeatherBlender_new(float arg_sharpness, lcv_stit
 lcv_status lcv_stitching_detail_FeatherBlender_sharpness(lcv_stitching_detail_Blender *instance, float *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_FeatherBlender_setSharpness(lcv_stitching_detail_Blender *instance, float arg_val) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_FeatherBlender_createWeightMaps(lcv_stitching_detail_Blender *instance, lcv_array arg_masks, lcv_array arg_corners, lcv_array *arg_weight_maps, lcv_core_Rect *result) LCV_NOEXCEPT;
-lcv_status lcv_stitching_detail_MultiBandBlender_new(const int32_t *arg_try_gpu, int32_t arg_num_bands, const int32_t *arg_weight_type, lcv_stitching_detail_Blender **result) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_MultiBandBlender_new(bool arg_try_gpu, int32_t arg_num_bands, int32_t arg_weight_type, lcv_stitching_detail_Blender **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_MultiBandBlender_numBands(lcv_stitching_detail_Blender *instance, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_MultiBandBlender_setNumBands(lcv_stitching_detail_Blender *instance, int32_t arg_val) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_normalizeUsingWeightMap(const lcv_mat *arg_weight, lcv_mat *arg_src) LCV_NOEXCEPT;
@@ -2519,7 +2517,6 @@ lcv_status lcv_stitching_detail_ExposureCompensator_getMatGains(lcv_stitching_de
 lcv_status lcv_stitching_detail_ExposureCompensator_setMatGains(lcv_stitching_detail_ExposureCompensator *instance, lcv_array arg_arg1) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_ExposureCompensator_setUpdateGain(lcv_stitching_detail_ExposureCompensator *instance, bool arg_b) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_ExposureCompensator_getUpdateGain(lcv_stitching_detail_ExposureCompensator *instance, bool *result) LCV_NOEXCEPT;
-lcv_status lcv_stitching_detail_NoExposureCompensator_apply(lcv_stitching_detail_ExposureCompensator *instance, int32_t arg_arg1, lcv_core_Point arg_arg2, lcv_mat *arg_arg3, const lcv_mat *arg_arg4) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_GainCompensator_new(lcv_stitching_detail_ExposureCompensator **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_GainCompensator_new_2(int32_t arg_nr_feeds, lcv_stitching_detail_ExposureCompensator **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_GainCompensator_setNrFeeds(lcv_stitching_detail_ExposureCompensator *instance, int32_t arg_nr_feeds) LCV_NOEXCEPT;
@@ -2543,11 +2540,11 @@ lcv_status lcv_stitching_detail_BlocksCompensator_getNrGainsFilteringIterations(
 lcv_status lcv_stitching_detail_BlocksGainCompensator_new(int32_t arg_bl_width, int32_t arg_bl_height, lcv_stitching_detail_ExposureCompensator **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_BlocksGainCompensator_new_2(int32_t arg_bl_width, int32_t arg_bl_height, int32_t arg_nr_feeds, lcv_stitching_detail_ExposureCompensator **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_BlocksChannelsCompensator_new(int32_t arg_bl_width, int32_t arg_bl_height, int32_t arg_nr_feeds, lcv_stitching_detail_ExposureCompensator **result) LCV_NOEXCEPT;
-lcv_status lcv_stitching_detail_ImageFeatures_getKeypoints(lcv_stitching_detail_ImageFeatures *instance, lcv_array *result) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_ImageFeatures_getKeypoints(lcv_stitching_detail_ImageFeatures instance, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_computeImageFeatures(lcv_core_Algorithm *arg_featuresFinder, lcv_array arg_images, lcv_array *arg_features, lcv_array arg_masks) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_computeImageFeatures_2(lcv_core_Algorithm *arg_featuresFinder, const lcv_mat *arg_image, lcv_stitching_detail_ImageFeatures *arg_features, const lcv_mat *arg_mask) LCV_NOEXCEPT;
-lcv_status lcv_stitching_detail_MatchesInfo_getMatches(lcv_stitching_detail_MatchesInfo *instance, lcv_array *result) LCV_NOEXCEPT;
-lcv_status lcv_stitching_detail_MatchesInfo_getInliers(lcv_stitching_detail_MatchesInfo *instance, lcv_array *result) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_MatchesInfo_getMatches(lcv_stitching_detail_MatchesInfo instance, lcv_array *result) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_MatchesInfo_getInliers(lcv_stitching_detail_MatchesInfo instance, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_FeaturesMatcher_apply(lcv_stitching_detail_FeaturesMatcher *instance, lcv_stitching_detail_ImageFeatures arg_features1, lcv_stitching_detail_ImageFeatures arg_features2, lcv_stitching_detail_MatchesInfo *arg_matches_info) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_FeaturesMatcher_apply2(lcv_stitching_detail_FeaturesMatcher *instance, lcv_array arg_features, lcv_array *arg_pairwise_matches, const lcv_mat *arg_mask) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_FeaturesMatcher_isThreadSafe(lcv_stitching_detail_FeaturesMatcher *instance, bool *result) LCV_NOEXCEPT;
@@ -2577,10 +2574,12 @@ lcv_status lcv_stitching_detail_matchesGraphAsString(lcv_array arg_paths, lcv_ar
 lcv_status lcv_stitching_detail_leaveBiggestComponent(lcv_array *arg_features, lcv_array *arg_pairwise_matches, float arg_conf_threshold, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_SeamFinder_find(lcv_stitching_detail_SeamFinder *instance, lcv_array arg_src, lcv_array arg_corners, lcv_array *arg_masks) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_SeamFinder_createDefault(int32_t arg_type, lcv_stitching_detail_SeamFinder **result) LCV_NOEXCEPT;
-lcv_status lcv_stitching_detail_NoSeamFinder_find(lcv_stitching_detail_SeamFinder *instance, lcv_array arg_arg1, lcv_array arg_arg2, lcv_array *arg_arg3) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_DpSeamFinder_new(lcv_array arg_costFunc, lcv_stitching_detail_SeamFinder **result) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_DpSeamFinder_new_2(int32_t arg_costFunc, lcv_stitching_detail_SeamFinder **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_DpSeamFinder_setCostFunction(lcv_stitching_detail_SeamFinder *instance, lcv_array arg_val) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_DpSeamFinder_setCostFunction_2(lcv_stitching_detail_SeamFinder *instance, int32_t arg_val) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_GraphCutSeamFinder_new(lcv_array arg_cost_type, float arg_terminal_cost, float arg_bad_region_penalty, lcv_stitching_detail_GraphCutSeamFinder **result) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_GraphCutSeamFinder_new_2(int32_t arg_cost_type, float arg_terminal_cost, float arg_bad_region_penalty, lcv_stitching_detail_GraphCutSeamFinder **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_GraphCutSeamFinder_find(lcv_stitching_detail_GraphCutSeamFinder *instance, lcv_array arg_src, lcv_array arg_corners, lcv_array *arg_masks) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_Timelapser_createDefault(int32_t arg_type, lcv_stitching_detail_Timelapser **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_Timelapser_initialize(lcv_stitching_detail_Timelapser *instance, lcv_array arg_corners, lcv_array arg_sizes) LCV_NOEXCEPT;
@@ -2593,10 +2592,9 @@ lcv_status lcv_stitching_detail_resultRoiIntersection(lcv_array arg_corners, lcv
 lcv_status lcv_stitching_detail_resultTl(lcv_array arg_corners, lcv_core_Point *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_selectRandomSubset(int32_t arg_count, int32_t arg_size, lcv_array *arg_subset) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_stitchingLogLevel(int32_t *result) LCV_NOEXCEPT;
-lcv_status lcv_stitching_detail_SphericalProjector_mapForward(lcv_stitching_detail_ProjectorBase *instance, float arg_x, float arg_y, float arg_u, float arg_v) LCV_NOEXCEPT;
-lcv_status lcv_stitching_detail_SphericalProjector_mapBackward(lcv_stitching_detail_ProjectorBase *instance, float arg_u, float arg_v, float arg_x, float arg_y) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_SphericalProjector_mapForward(lcv_stitching_detail_ProjectorBase *instance, float arg_x, float arg_y, float *arg_u, float *arg_v) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_SphericalProjector_mapBackward(lcv_stitching_detail_ProjectorBase *instance, float arg_u, float arg_v, float *arg_x, float *arg_y) LCV_NOEXCEPT;
 lcv_status lcv_stitching_PyRotationWarper_new(lcv_array arg_type, float arg_scale, lcv_stitching_PyRotationWarper **result) LCV_NOEXCEPT;
-lcv_status lcv_stitching_PyRotationWarper_new_2(lcv_stitching_PyRotationWarper **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_PyRotationWarper_warpPoint(lcv_stitching_PyRotationWarper *instance, lcv_core_Point2f arg_pt, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_core_Point2f *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_PyRotationWarper_warpPointBackward(lcv_stitching_PyRotationWarper *instance, lcv_core_Point2f arg_pt, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_core_Point2f *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_PyRotationWarper_buildMaps(lcv_stitching_PyRotationWarper *instance, lcv_core_Size arg_src_size, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_mat *arg_xmap, lcv_mat *arg_ymap, lcv_core_Rect *result) LCV_NOEXCEPT;
@@ -2604,7 +2602,7 @@ lcv_status lcv_stitching_PyRotationWarper_warp(lcv_stitching_PyRotationWarper *i
 lcv_status lcv_stitching_PyRotationWarper_warpBackward(lcv_stitching_PyRotationWarper *instance, const lcv_mat *arg_src, const lcv_mat *arg_K, const lcv_mat *arg_R, int32_t arg_interp_mode, int32_t arg_border_mode, lcv_core_Size arg_dst_size, lcv_mat *arg_dst) LCV_NOEXCEPT;
 lcv_status lcv_stitching_PyRotationWarper_warpRoi(lcv_stitching_PyRotationWarper *instance, lcv_core_Size arg_src_size, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_core_Rect *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_PyRotationWarper_getScale(lcv_stitching_PyRotationWarper *instance, float *result) LCV_NOEXCEPT;
-lcv_status lcv_stitching_PyRotationWarper_setScale(lcv_stitching_PyRotationWarper *instance, float arg_arg1) LCV_NOEXCEPT;
+lcv_status lcv_stitching_PyRotationWarper_setScale(lcv_stitching_PyRotationWarper *instance, float arg_scale) LCV_NOEXCEPT;
 lcv_status lcv_stitching_Stitcher_create(int32_t arg_mode, lcv_stitching_Stitcher **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_Stitcher_registrationResol(lcv_stitching_Stitcher *instance, double *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_Stitcher_setRegistrationResol(lcv_stitching_Stitcher *instance, double arg_resol_mpx) LCV_NOEXCEPT;
@@ -2626,6 +2624,7 @@ lcv_status lcv_stitching_Stitcher_stitch_2(lcv_stitching_Stitcher *instance, lcv
 lcv_status lcv_stitching_Stitcher_component(lcv_stitching_Stitcher *instance, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_Stitcher_cameras(lcv_stitching_Stitcher *instance, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_Stitcher_workScale(lcv_stitching_Stitcher *instance, double *result) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_SphericalProjector_new(float arg_scale, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_stitching_detail_ProjectorBase **result) LCV_NOEXCEPT;
 
 #ifdef __cplusplus
 }

@@ -20,18 +20,6 @@
 #include "lcv_stitching.hpp"
 
 
-lcv_status lcv_stitching_detail_matchesGraphAsString(lcv_array arg_paths, lcv_array arg_pairwise_matches, float arg_conf_threshold, lcv_array *result) noexcept {
-  return lcv::guard([&] {
-    auto value_paths = lcv::in<std::vector<std::string>>(arg_paths);
-    auto value_pairwise_matches = lcv::in<std::vector<cv::detail::MatchesInfo>>(arg_pairwise_matches);
-    auto returned = cv::detail::matchesGraphAsString(value_paths, value_pairwise_matches, arg_conf_threshold);
-    lcv::Results results;
-    auto out_result = lcv::out<std::string>(results, returned);
-    results.commit();
-    *result = out_result;
-  });
-}
-
 lcv_status lcv_stitching_detail_leaveBiggestComponent(lcv_array *arg_features, lcv_array *arg_pairwise_matches, float arg_conf_threshold, lcv_array *result) noexcept {
   return lcv::guard([&] {
     auto value_features = lcv::in<std::vector<cv::detail::ImageFeatures>>(*arg_features);
@@ -77,22 +65,19 @@ lcv_status lcv_stitching_detail_SeamFinder_createDefault(int32_t arg_type, lcv_s
   });
 }
 
-lcv_status lcv_stitching_detail_NoSeamFinder_find(lcv_stitching_detail_SeamFinder *instance, lcv_array arg_arg1, lcv_array arg_arg2, lcv_array *arg_arg3) noexcept {
-  return lcv::guard([&] {
-    auto value_arg1 = lcv::in<std::vector<cv::UMat>>(arg_arg1);
-    auto value_arg2 = lcv::in<std::vector<cv::Point>>(arg_arg2);
-    auto value_arg3 = lcv::in<std::vector<cv::UMat>>(*arg_arg3);
-    lcv::ref<cv::detail::NoSeamFinder>(instance).find(value_arg1, value_arg2, value_arg3);
-    lcv::Results results;
-    auto out_arg_arg3 = lcv::take(results, std::move(value_arg3));
-    results.commit();
-    *arg_arg3 = out_arg_arg3;
-  });
-}
-
 lcv_status lcv_stitching_detail_DpSeamFinder_new(lcv_array arg_costFunc, lcv_stitching_detail_SeamFinder **result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::makePtr<cv::detail::DpSeamFinder>(lcv::in<std::string>(arg_costFunc));
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::detail::DpSeamFinder>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_stitching_detail_DpSeamFinder_new_2(int32_t arg_costFunc, lcv_stitching_detail_SeamFinder **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::makePtr<cv::detail::DpSeamFinder>(lcv::in<cv::detail::DpSeamFinder::CostFunction>(arg_costFunc));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::detail::DpSeamFinder>>(results, returned);
     results.commit();
@@ -106,9 +91,25 @@ lcv_status lcv_stitching_detail_DpSeamFinder_setCostFunction(lcv_stitching_detai
   });
 }
 
+lcv_status lcv_stitching_detail_DpSeamFinder_setCostFunction_2(lcv_stitching_detail_SeamFinder *instance, int32_t arg_val) noexcept {
+  return lcv::guard([&] {
+    lcv::ref<cv::detail::DpSeamFinder>(instance).setCostFunction(lcv::in<cv::detail::DpSeamFinder::CostFunction>(arg_val));
+  });
+}
+
 lcv_status lcv_stitching_detail_GraphCutSeamFinder_new(lcv_array arg_cost_type, float arg_terminal_cost, float arg_bad_region_penalty, lcv_stitching_detail_GraphCutSeamFinder **result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::makePtr<cv::detail::GraphCutSeamFinder>(lcv::in<std::string>(arg_cost_type), arg_terminal_cost, arg_bad_region_penalty);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::detail::GraphCutSeamFinder>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_stitching_detail_GraphCutSeamFinder_new_2(int32_t arg_cost_type, float arg_terminal_cost, float arg_bad_region_penalty, lcv_stitching_detail_GraphCutSeamFinder **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::makePtr<cv::detail::GraphCutSeamFinder>(lcv::in<cv::detail::GraphCutSeamFinderBase::CostType>(arg_cost_type), arg_terminal_cost, arg_bad_region_penalty);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::detail::GraphCutSeamFinder>>(results, returned);
     results.commit();
@@ -243,31 +244,34 @@ lcv_status lcv_stitching_detail_stitchingLogLevel(int32_t *result) noexcept {
   });
 }
 
-lcv_status lcv_stitching_detail_SphericalProjector_mapForward(lcv_stitching_detail_ProjectorBase *instance, float arg_x, float arg_y, float arg_u, float arg_v) noexcept {
+lcv_status lcv_stitching_detail_SphericalProjector_mapForward(lcv_stitching_detail_ProjectorBase *instance, float arg_x, float arg_y, float *arg_u, float *arg_v) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::detail::SphericalProjector>(instance).mapForward(arg_x, arg_y, arg_u, arg_v);
+    float value_u{};
+    float value_v{};
+    lcv::ref<cv::detail::SphericalProjector>(instance).mapForward(arg_x, arg_y, value_u, value_v);
+    auto out_arg_u = value_u;
+    auto out_arg_v = value_v;
+    *arg_u = out_arg_u;
+    *arg_v = out_arg_v;
   });
 }
 
-lcv_status lcv_stitching_detail_SphericalProjector_mapBackward(lcv_stitching_detail_ProjectorBase *instance, float arg_u, float arg_v, float arg_x, float arg_y) noexcept {
+lcv_status lcv_stitching_detail_SphericalProjector_mapBackward(lcv_stitching_detail_ProjectorBase *instance, float arg_u, float arg_v, float *arg_x, float *arg_y) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::detail::SphericalProjector>(instance).mapBackward(arg_u, arg_v, arg_x, arg_y);
+    float value_x{};
+    float value_y{};
+    lcv::ref<cv::detail::SphericalProjector>(instance).mapBackward(arg_u, arg_v, value_x, value_y);
+    auto out_arg_x = value_x;
+    auto out_arg_y = value_y;
+    *arg_x = out_arg_x;
+    *arg_y = out_arg_y;
   });
 }
 
 lcv_status lcv_stitching_PyRotationWarper_new(lcv_array arg_type, float arg_scale, lcv_stitching_PyRotationWarper **result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_scale > 0);
     auto returned = cv::makePtr<cv::PyRotationWarper>(lcv::in<std::string>(arg_type), arg_scale);
-    lcv::Results results;
-    auto out_result = lcv::out<cv::Ptr<cv::PyRotationWarper>>(results, returned);
-    results.commit();
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_stitching_PyRotationWarper_new_2(lcv_stitching_PyRotationWarper **result) noexcept {
-  return lcv::guard([&] {
-    auto returned = cv::makePtr<cv::PyRotationWarper>();
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::PyRotationWarper>>(results, returned);
     results.commit();
@@ -344,9 +348,9 @@ lcv_status lcv_stitching_PyRotationWarper_getScale(lcv_stitching_PyRotationWarpe
   });
 }
 
-lcv_status lcv_stitching_PyRotationWarper_setScale(lcv_stitching_PyRotationWarper *instance, float arg_arg1) noexcept {
+lcv_status lcv_stitching_PyRotationWarper_setScale(lcv_stitching_PyRotationWarper *instance, float arg_scale) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::PyRotationWarper>(instance).setScale(arg_arg1);
+    lcv::ref<cv::PyRotationWarper>(instance).setScale(arg_scale);
   });
 }
 
@@ -526,6 +530,20 @@ lcv_status lcv_stitching_Stitcher_workScale(lcv_stitching_Stitcher *instance, do
   return lcv::guard([&] {
     auto returned = lcv::ref<cv::Stitcher>(instance).workScale();
     auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_stitching_detail_SphericalProjector_new(float arg_scale, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_stitching_detail_ProjectorBase **result) noexcept {
+  return lcv::guard([&] {
+    CV_Assert(arg_scale > 0);
+    auto projector = cv::makePtr<cv::detail::SphericalProjector>();
+    projector->scale = arg_scale;
+    projector->setCameraParams(lcv::mat(arg_K), lcv::mat(arg_R));
+    auto returned = std::move(projector);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::detail::SphericalProjector>>(results, returned);
+    results.commit();
     *result = out_result;
   });
 }

@@ -101,3 +101,25 @@ class MediaTests(unittest.TestCase):
             fields = {f.name: f.type.swift for f in params.fields}
             self.assertEqual(fields["backend"], "CV.dnn.Backend")
             self.assertEqual(fields["target"], "CV.dnn.Target")
+
+    def test_projector_construction_and_typed_stitching_arguments(self):
+        projector = self.call("stitching", "cv.detail.SphericalProjector.SphericalProjector")
+        self.assertIn("init(scale: Float, K: Mat, R: Mat)", swift.functions(projector))
+        self.assertIn("setCameraParams", cpp.function(projector))
+        forward = self.call("stitching", "cv.detail.SphericalProjector.mapForward")
+        backward = self.call("stitching", "cv.detail.SphericalProjector.mapBackward")
+        self.assertIn("(u: Float, v: Float)", swift.functions(forward))
+        self.assertIn("(x: Float, y: Float)", swift.functions(backward))
+        warper = self.api.classes["cv.PyRotationWarper"]
+        self.assertEqual(len([c for c in warper.functions if c.constructor]), 1)
+        for call in warper.functions:
+            if call.name in ("warp", "warpBackward"):
+                self.assertIn("interp_mode: InterpolationFlags", swift.functions(call))
+                self.assertIn("border_mode: BorderTypes", swift.functions(call))
+        for name in ("NoSeamFinder", "NoExposureCompensator"):
+            methods = self.api.classes["cv.detail." + name].functions
+            self.assertFalse(any(c.name in ("apply", "find") for c in methods))
+        for name, defaults in (("CameraParams", ["focal: Double = 1", "aspect: Double = 1"]),
+                               ("MatchesInfo", ["src_img_idx: Int = -1", "dst_img_idx: Int = -1"])):
+            for expected in defaults:
+                self.assertIn(expected, swift.value(self.api.values["cv.detail." + name]))

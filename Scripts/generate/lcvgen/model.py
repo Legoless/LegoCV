@@ -105,8 +105,8 @@ class Overrides:
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
-               "checks")
-    _LISTS = ("memberwise", "keeps_alive", "internal")
+               "checks", "parameter_names", "field_defaults")
+    _LISTS = ("memberwise", "keeps_alive", "internal", "readonly")
 
     def __init__(self, folder):
         for key in self._TABLES:
@@ -369,6 +369,10 @@ class Model:
                 item.state, item.reason = "excluded", reason
                 continue
             if self._is_value(c):
+                defaults = self.overrides.get("field_defaults", c.name)
+                if defaults:
+                    c = replace(c, properties=[replace(p, default=defaults.get(p.name, p.default))
+                                               for p in c.properties])
                 style = "memberwise" if c.name in self.overrides.memberwise else "wrapped"
                 info = ValueInfo(c.name, c.name.replace(".", "::"), self.swift_path(c.name),
                                  c_name(c.module, c.name), c.module, c.header, doc=c.doc, style=style, source=c)
@@ -498,6 +502,7 @@ class Model:
                 self.notes.append((function.module, f"`{function.name}` has no argument `{name}`: {error}"))
                 return Param(name, None, "I", fixed=argument.default)
             raise
+        name = self.overrides.get("parameter_names", function.name, {}).get(name, name)
         param = Param(name, type_, mode, pointer=pointer)
         if argument.default and mode != "O":
             self._set_default(param, argument.default.strip())
@@ -563,6 +568,17 @@ class Model:
                 if call.owner:
                     call.owner.functions.append(call)
         for c in self.classes.values():
+            if c.cpp == "cv::detail::SphericalProjector":
+                # No wrapped constructor. The mapping methods need both the scale
+                # and the camera arrays populated by ProjectorBase::setCameraParams.
+                cls = c.source
+                args = [Argument(t, n, "", "I") for t, n in (("float", "scale"), ("Mat", "K"), ("Mat", "R"))]
+                init = Function(cls.module, cls.header, cls.name + ".SphericalProjector", "", "", args,
+                                "Initializes the spherical projector with its scale, camera matrix and rotation.",
+                                False, False, False, owner=cls.name)
+                call, = self._calls(init, names)
+                c.functions.append(call)
+                self.calls[cls.module].append(call)
             for p in c.source.properties:
                 item = Item("property", c.source.module, f"{c.source.name}.{p.name}", "available")
                 self.items.append(item)
@@ -625,6 +641,8 @@ class Model:
             owner = self.classes.get(function.owner) or self.values.get(function.owner)
             if owner is None:
                 raise Unsupported(f"the class {function.owner} is not available")
+        if function.name in self.overrides.readonly:
+            function = replace(function, const=True)
         scope = function.owner or function.name.rsplit(".", 1)[0]
         docs = parameter_docs(function.doc)
         variants = self.overrides.get("variants", function.name)

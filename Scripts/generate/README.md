@@ -109,6 +109,10 @@ The header reader and model run before either emitter. Keep module-specific exce
 InputArray, `modes` for a missing direction, `variants` for valid alternative argument
 types and `rename` for an overload. A `vector_int` can carry enum values, for example
 image metadata types. `checks` lists C++ conditions for calls that index inputs without
-validating them. They run inside the exception boundary after argument conversion. `omit` requires a C++ default. `exclude` requires
+validating them. They run inside the exception boundary after argument conversion.
+Use `parameter_names` for unnamed parameters, `field_defaults` for defaults from an
+out-of-line constructor and `readonly` for value getters missing C++ `const`.
+The spherical projector has one extra Swift initializer to set the required scale
+and camera parameters before mapping a point. It adds no parsed declaration. `omit` requires a C++ default. `exclude` requires
 a reason. Review the coverage diff, build both configurations, regenerate the independent
 fixtures and rerun the tests. Never patch the generated sources.

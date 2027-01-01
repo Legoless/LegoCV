@@ -305,7 +305,12 @@ def function(call):
     if source.name == "cv.dnn.Layer.finalize":
         # Without the explicit array view C++ picks a deprecated vector overload.
         args[0] = f"cv::_InputArray({args[0]})"
-    expression = f"{name}({', '.join(args)})"
+    if call.constructor and owner.cpp == "cv::detail::SphericalProjector":
+        before += [f"auto projector = {name}();", f"projector->scale = {args[0]};",
+                   f"projector->setCameraParams({args[1]}, {args[2]});"]
+        expression = "std::move(projector)"
+    else:
+        expression = f"{name}({', '.join(args)})"
     if call.accessor == "get":
         expression = name
     elif call.accessor == "set":
