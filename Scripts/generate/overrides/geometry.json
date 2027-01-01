@@ -1,5 +1,10 @@
 {
+  "// rename": "The similarity fit returns a scale, not the RANSAC inlier mask. Both overloads accept just src and dst.",
+  "rename": {
+    "cv.estimateAffine3D(src, dst, scale, force_rotation)": "estimateAffine3DWithScale"
+  },
   "returns": {
+    "cv.rotatedRectangleIntersection": "RectanglesIntersectTypes",
     "cv.Subdiv2D.locate": "Subdiv2D_PointLocation"
   },
   "arguments": {

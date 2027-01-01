@@ -12,19 +12,19 @@ Availability measures the generated surface. It does not measure runtime test co
 | core | 322 | 15 | 29 | 366 | 256 | 0 | 622 |
 | flann | 6 | 1 | 1 | 8 | 0 | 4 | 12 |
 | imgproc | 171 | 7 | 30 | 208 | 0 | 0 | 208 |
-| geometry | 105 | 3 | 17 | 125 | 0 | 1 | 126 |
+| geometry | 106 | 3 | 17 | 126 | 0 | 0 | 126 |
 | features | 152 | 15 | 8 | 175 | 0 | 0 | 175 |
 | imgcodecs | 21 | 1 | 16 | 38 | 0 | 1 | 39 |
 | videoio | 49 | 3 | 29 | 81 | 6 | 1 | 88 |
-| calib | 16 | 0 | 16 | 32 | 0 | 1 | 33 |
+| calib | 17 | 0 | 16 | 33 | 0 | 0 | 33 |
 | dnn | 151 | 15 | 14 | 180 | 1 | 9 | 190 |
 | objdetect | 161 | 22 | 10 | 193 | 0 | 0 | 193 |
 | stereo | 48 | 3 | 4 | 55 | 0 | 0 | 55 |
-| ptcloud | 167 | 11 | 12 | 190 | 16 | 2 | 208 |
+| ptcloud | 169 | 10 | 12 | 191 | 17 | 0 | 208 |
 | photo | 120 | 15 | 10 | 145 | 3 | 0 | 148 |
 | video | 145 | 20 | 4 | 169 | 0 | 0 | 169 |
 | stitching | 138 | 39 | 9 | 186 | 0 | 21 | 207 |
-| **Total** | **1772** | **170** | **209** | **2151** | **282** | **40** | **2473** |
+| **Total** | **1776** | **169** | **209** | **2154** | **283** | **36** | **2473** |
 
 ## What the parser sees
 
@@ -311,6 +311,7 @@ The 288 wrapped fields are counted separately. In the all-module plan,
 | photo | `cv.cuda.fastNlMeansDenoising(GpuMat src, GpuMat dst, float h, int search_window, int block_size, Stream stream)` | CUDA is not enabled in the OpenCV builds |
 | photo | `cv.cuda.fastNlMeansDenoisingColored(GpuMat src, GpuMat dst, float h_luminance, float photo_render, int search_window, int block_size, Stream stream)` | CUDA is not enabled in the OpenCV builds |
 | photo | `cv.cuda.nonLocalMeans(GpuMat src, GpuMat dst, float h, int search_window, int block_size, int borderMode, Stream stream)` | CUDA is not enabled in the OpenCV builds |
+| ptcloud | `cv.detail.PoseGraph` | internal KinFu test interface with no wrapped constructor or methods, as documented in detail/pose_graph.hpp |
 | ptcloud | `cv.viz3d.RenderMode` | window API that requires highgui. The build omits its source and header on every platform |
 | ptcloud | `cv.viz3d.destroyObject(String win_name, String obj_name)` | window API that requires highgui. The build omits its source and header on every platform |
 | ptcloud | `cv.viz3d.setGridVisible(String win_name, bool visible)` | window API that requires highgui. The build omits its source and header on every platform |
@@ -338,7 +339,6 @@ The 288 wrapped fields are counted separately. In the all-module plan,
 
 | Module | Declaration | Reason |
 |---|---|---|
-| calib | `cv.fisheye.stereoCalibrate(vector_Mat objectPoints, vector_Mat imagePoints1, vector_Mat imagePoints2, Mat K1, Mat D1, Mat K2, Mat D2, Size imageSize, Mat R, Mat T, int flags, TermCriteria criteria)` | in Swift it is the same call as cv.fisheye.stereoCalibrate(vector_Mat objectPoints, vector_Mat imagePoints1, vector_Mat imagePoints2, Mat K1, Mat D1, Mat K2, Mat D2, Size imageSize, Mat R, Mat T, vector_Mat rvecs, vector_Mat tvecs, int flags, TermCriteria criteria) |
 | dnn | `cv.dnn.Net.addLayer(String name, String type, int dtype, LayerParams params)` | the type LayerParams |
 | dnn | `cv.dnn.Net.addLayerToPrev(String name, String type, int dtype, LayerParams params)` | the type LayerParams |
 | dnn | `cv.dnn.Net.forward(vector_Mat outputBlobs, String outputName)` | in Swift it is the same call as cv.dnn.Net.forward(String outputName) |
@@ -352,10 +352,7 @@ The 288 wrapped fields are counted separately. In the all-module plan,
 | flann | `cv.flann.Index.build(Mat features, IndexParams params, cvflann_flann_distance_t distType)` | the type IndexParams |
 | flann | `cv.flann.Index.getAlgorithm()` | the type cvflann_flann_algorithm_t |
 | flann | `cv.flann.Index.getDistance()` | the type cvflann_flann_distance_t |
-| geometry | `cv.estimateAffine3D(Mat src, Mat dst, double* scale, bool force_rotation)` | in Swift it is the same call as cv.estimateAffine3D(Mat src, Mat dst, Mat out, Mat inliers, double ransacThreshold, double confidence) |
 | imgcodecs | `cv.imread(String filename, Mat dst, int flags)` | in Swift it is the same call as cv.imread(String filename, int flags) |
-| ptcloud | `cv.Octree.KNNSearch(Point3f query, int K, Mat points, Mat colors, Mat squareDists)` | in Swift it is the same call as cv.Octree.KNNSearch(Point3f query, int K, Mat points, Mat squareDists) |
-| ptcloud | `cv.Octree.radiusNNSearch(Point3f query, float radius, Mat points, Mat colors, Mat squareDists)` | in Swift it is the same call as cv.Octree.radiusNNSearch(Point3f query, float radius, Mat points, Mat squareDists) |
 | stitching | `cv.detail.Estimator.operator ()(vector_ImageFeatures features, vector_MatchesInfo pairwise_matches, vector_CameraParams cameras)` | the type ImageFeatures |
 | stitching | `cv.detail.ExposureCompensator.feed(vector_Point corners, vector_UMat images, vector_UMat masks)` | the type UMat |
 | stitching | `cv.detail.FeatherBlender.createWeightMaps(vector_UMat masks, vector_Point corners, vector_UMat weight_maps)` | the type UMat |

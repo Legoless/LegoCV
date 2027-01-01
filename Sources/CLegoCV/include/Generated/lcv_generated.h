@@ -44,7 +44,6 @@
 // modules/stereo/include/opencv2/stereo.hpp
 // modules/ptcloud/include/opencv2/ptcloud.hpp
 // modules/ptcloud/include/opencv2/ptcloud/depth.hpp
-// modules/ptcloud/include/opencv2/ptcloud/detail/pose_graph.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_frame.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_settings.hpp
@@ -142,8 +141,6 @@ typedef struct lcv_photo_segmentation_IntelligentScissorsMB lcv_photo_segmentati
 void lcv_photo_segmentation_IntelligentScissorsMB_free(lcv_photo_segmentation_IntelligentScissorsMB *instance) LCV_NOEXCEPT;
 typedef struct lcv_ptcloud_RgbdNormals lcv_ptcloud_RgbdNormals;
 void lcv_ptcloud_RgbdNormals_free(lcv_ptcloud_RgbdNormals *instance) LCV_NOEXCEPT;
-typedef struct lcv_ptcloud_detail_PoseGraph lcv_ptcloud_detail_PoseGraph;
-void lcv_ptcloud_detail_PoseGraph_free(lcv_ptcloud_detail_PoseGraph *instance) LCV_NOEXCEPT;
 typedef struct lcv_ptcloud_Odometry lcv_ptcloud_Odometry;
 void lcv_ptcloud_Odometry_free(lcv_ptcloud_Odometry *instance) LCV_NOEXCEPT;
 typedef struct lcv_ptcloud_OdometryFrame lcv_ptcloud_OdometryFrame;
@@ -1396,6 +1393,7 @@ lcv_status lcv_geometry_triangulatePoints(const lcv_mat *arg_projMatr1, const lc
 lcv_status lcv_geometry_correctMatches(const lcv_mat *arg_F, const lcv_mat *arg_points1, const lcv_mat *arg_points2, lcv_mat *arg_newPoints1, lcv_mat *arg_newPoints2) LCV_NOEXCEPT;
 lcv_status lcv_geometry_sampsonDistance(const lcv_mat *arg_pt1, const lcv_mat *arg_pt2, const lcv_mat *arg_F, double *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_estimateAffine3D(const lcv_mat *arg_src, const lcv_mat *arg_dst, lcv_mat *arg_out, lcv_mat *arg_inliers, double arg_ransacThreshold, double arg_confidence, bool *result) LCV_NOEXCEPT;
+lcv_status lcv_geometry_estimateAffine3D_2(const lcv_mat *arg_src, const lcv_mat *arg_dst, double *arg_scale, bool arg_force_rotation, lcv_mat *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_estimateTranslation3D(const lcv_mat *arg_src, const lcv_mat *arg_dst, lcv_mat *arg_out, lcv_mat *arg_inliers, double arg_ransacThreshold, double arg_confidence, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_estimateAffine2D(const lcv_mat *arg_from, const lcv_mat *arg_to, lcv_mat *arg_inliers, int32_t arg_method, double arg_ransacReprojThreshold, size_t arg_maxIters, double arg_confidence, size_t arg_refineIters, lcv_mat *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_estimateAffine2D_2(const lcv_mat *arg_pts1, const lcv_mat *arg_pts2, lcv_mat *arg_inliers, lcv_geometry_UsacParams arg_params, lcv_mat *result) LCV_NOEXCEPT;
@@ -1653,6 +1651,7 @@ lcv_status lcv_calib_calibrateHandEye(lcv_array arg_R_gripper2base, lcv_array ar
 lcv_status lcv_calib_calibrateRobotWorldHandEye(lcv_array arg_R_world2cam, lcv_array arg_t_world2cam, lcv_array arg_R_base2gripper, lcv_array arg_t_base2gripper, lcv_mat *arg_R_base2world, lcv_mat *arg_t_base2world, lcv_mat *arg_R_gripper2cam, lcv_mat *arg_t_gripper2cam, int32_t arg_method) LCV_NOEXCEPT;
 lcv_status lcv_calib_fisheye_calibrate(lcv_array arg_objectPoints, lcv_array arg_imagePoints, lcv_core_Size arg_image_size, lcv_mat *arg_K, lcv_mat *arg_D, lcv_array *arg_rvecs, lcv_array *arg_tvecs, int32_t arg_flags, const lcv_core_TermCriteria *arg_criteria, double *result) LCV_NOEXCEPT;
 lcv_status lcv_calib_fisheye_stereoCalibrate(lcv_array arg_objectPoints, lcv_array arg_imagePoints1, lcv_array arg_imagePoints2, lcv_mat *arg_K1, lcv_mat *arg_D1, lcv_mat *arg_K2, lcv_mat *arg_D2, lcv_core_Size arg_imageSize, lcv_mat *arg_R, lcv_mat *arg_T, lcv_array *arg_rvecs, lcv_array *arg_tvecs, int32_t arg_flags, const lcv_core_TermCriteria *arg_criteria, double *result) LCV_NOEXCEPT;
+lcv_status lcv_calib_fisheye_stereoCalibrate_2(lcv_array arg_objectPoints, lcv_array arg_imagePoints1, lcv_array arg_imagePoints2, lcv_mat *arg_K1, lcv_mat *arg_D1, lcv_mat *arg_K2, lcv_mat *arg_D2, lcv_core_Size arg_imageSize, lcv_mat *arg_R, lcv_mat *arg_T, int32_t arg_flags, const lcv_core_TermCriteria *arg_criteria, double *result) LCV_NOEXCEPT;
 
 // MARK: dnn
 
@@ -2195,7 +2194,9 @@ lcv_status lcv_ptcloud_Octree_clear(lcv_ptcloud_Octree *instance) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_deletePoint(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_point, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_getPointCloudByOctree(lcv_ptcloud_Octree *instance, lcv_mat *arg_restoredPointCloud, lcv_mat *arg_restoredColor) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_radiusNNSearch(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_query, float arg_radius, lcv_mat *arg_points, lcv_mat *arg_squareDists, int32_t *result) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_Octree_radiusNNSearch_2(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_query, float arg_radius, lcv_mat *arg_points, lcv_mat *arg_colors, lcv_mat *arg_squareDists, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_KNNSearch(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_query, int32_t arg_K, lcv_mat *arg_points, lcv_mat *arg_squareDists) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_Octree_KNNSearch_2(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_query, int32_t arg_K, lcv_mat *arg_points, lcv_mat *arg_colors, lcv_mat *arg_squareDists) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_TriangleRasterizeSettings_new(lcv_ptcloud_TriangleRasterizeSettings **result) LCV_NOEXCEPT;
 
 // MARK: photo

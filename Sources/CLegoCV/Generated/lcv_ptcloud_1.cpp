@@ -4,7 +4,6 @@
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
 // modules/ptcloud/include/opencv2/ptcloud.hpp
 // modules/ptcloud/include/opencv2/ptcloud/depth.hpp
-// modules/ptcloud/include/opencv2/ptcloud/detail/pose_graph.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_frame.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_settings.hpp
@@ -62,7 +61,6 @@ static_assert(static_cast<int64_t>(cv::RASTERIZE_COMPAT_DISABLED) == 0);
 static_assert(static_cast<int64_t>(cv::RASTERIZE_COMPAT_INVDEPTH) == 1);
 
 void lcv_ptcloud_RgbdNormals_free(lcv_ptcloud_RgbdNormals *instance) noexcept { delete instance; }
-void lcv_ptcloud_detail_PoseGraph_free(lcv_ptcloud_detail_PoseGraph *instance) noexcept { delete instance; }
 void lcv_ptcloud_Odometry_free(lcv_ptcloud_Odometry *instance) noexcept { delete instance; }
 void lcv_ptcloud_OdometryFrame_free(lcv_ptcloud_OdometryFrame *instance) noexcept { delete instance; }
 void lcv_ptcloud_OdometrySettings_free(lcv_ptcloud_OdometrySettings *instance) noexcept { delete instance; }
@@ -187,7 +185,7 @@ lcv_status lcv_ptcloud_depthTo3d(const lcv_mat *arg_depth, const lcv_mat *arg_K,
 
 lcv_status lcv_ptcloud_rescaleDepth(const lcv_mat *arg_in, int32_t arg_type, lcv_mat *arg_out, double arg_depth_factor) noexcept {
   return lcv::guard([&] {
-    cv::rescaleDepth(lcv::mat(arg_in), arg_type, arg_out->m, arg_depth_factor);
+    cv::rescaleDepth(lcv::mat(arg_in), lcv::depth(arg_type), arg_out->m, arg_depth_factor);
   });
 }
 

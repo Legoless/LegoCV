@@ -11,6 +11,46 @@
 internal import CLegoCV
 
 extension CV {
+  /// Builds a Minimum Spanning Tree (MST) using the specified algorithm (see `MSTAlgorithm`).
+  ///
+  /// Supports graphs with negative edge weights. Self-loop edges (edges where source and target are the
+  /// same) are ignored. If multiple edges exist between the same pair of nodes, only the one with the
+  /// lowest weight is considered. If the graph is disconnected or input is invalid, the function
+  /// returns false.
+  ///
+  /// Note: The `root` parameter is ignored for algorithms that do not require a starting node.
+  ///
+  /// Note: Additional MST algorithms may be supported in the future via the `algorithm` parameter
+  /// (see `MSTAlgorithm`).
+  ///
+  /// C++: `cv::buildMST`
+  ///
+  /// - Parameters:
+  ///   - numNodes: Number of nodes in the graph (must be greater than 0).
+  ///   - inputEdges: Input vector of edges representing the graph.
+  ///   - algorithm: Specifies which algorithm to use to compute the MST (see `MSTAlgorithm`).
+  ///   - root: Starting node for the MST algorithm (only used for certain algorithms).
+  /// - Returns: `result`: true if a valid MST was successfully built; false otherwise. @throws cv::Error (StsBadArg) if an invalid algorithm is specified. `resultingEdges`: Output vector to store the edges of the resulting MST.
+  public static func buildMST(
+    _ numNodes: Int,
+    inputEdges: [MSTEdge],
+    algorithm: MSTAlgorithm,
+    root: Int = 0
+  ) throws(CVError) -> (result: Bool, resultingEdges: [MSTEdge]) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_numNodes = try numNodes.c
+    let _arg_inputEdges = try unsafe _arena.lower(inputEdges)
+    var _arg_resultingEdges = unsafe lcv_array()
+    let _arg_algorithm = try algorithm.c
+    let _arg_root = try root.c
+    var _result = Bool()
+    try unsafe check(lcv_geometry_buildMST(_arg_numNodes, _arg_inputEdges, &_arg_resultingEdges, _arg_algorithm, _arg_root, &_result))
+    return (result: _result, resultingEdges: try unsafe [MSTEdge].lift(_arg_resultingEdges))
+  }
+}
+
+extension CV {
   /// Estimate the normal and curvature of each point in point cloud from NN results.
   ///
   /// Normal estimation by PCA:

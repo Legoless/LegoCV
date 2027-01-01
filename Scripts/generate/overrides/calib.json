@@ -1,4 +1,8 @@
 {
+  "// rename": "As in pinhole calibration, Extended adds per-view poses. The two forms have identical Swift inputs.",
+  "rename": {
+    "cv.fisheye.stereoCalibrate(objectPoints, imagePoints1, imagePoints2, K1, D1, K2, D2, imageSize, R, T, rvecs, tvecs, flags, criteria)": "stereoCalibrateExtended"
+  },
   "arguments": {
     "cv.calibrateCamera": {"flags": "CalibrationFlags"},
     "cv.calibrateCameraRO": {"flags": "CalibrationFlags"},

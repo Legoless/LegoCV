@@ -4,7 +4,6 @@
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
 // modules/ptcloud/include/opencv2/ptcloud.hpp
 // modules/ptcloud/include/opencv2/ptcloud/depth.hpp
-// modules/ptcloud/include/opencv2/ptcloud/detail/pose_graph.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_frame.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_settings.hpp
@@ -25,7 +24,6 @@
 
 #include <opencv2/ptcloud.hpp>
 #include <opencv2/ptcloud/depth.hpp>
-#include <opencv2/ptcloud/detail/pose_graph.hpp>
 #include <opencv2/ptcloud/odometry.hpp>
 #include <opencv2/ptcloud/odometry_frame.hpp>
 #include <opencv2/ptcloud/odometry_settings.hpp>
@@ -37,10 +35,6 @@
 
 struct lcv_ptcloud_RgbdNormals : lcv::Counted {
   cv::Ptr<cv::RgbdNormals> object;
-};
-
-struct lcv_ptcloud_detail_PoseGraph : lcv::Counted {
-  cv::Ptr<cv::detail::PoseGraph> object;
 };
 
 struct lcv_ptcloud_Odometry : lcv::Counted {
@@ -78,7 +72,6 @@ struct lcv_ptcloud_Octree : lcv::Counted {
 namespace lcv {
 
 template <> struct Handle<cv::RgbdNormals> { using type = lcv_ptcloud_RgbdNormals; };
-template <> struct Handle<cv::detail::PoseGraph> { using type = lcv_ptcloud_detail_PoseGraph; };
 template <> struct Handle<cv::Odometry> { using type = lcv_ptcloud_Odometry; };
 template <> struct Handle<cv::OdometryFrame> { using type = lcv_ptcloud_OdometryFrame; };
 template <> struct Handle<cv::OdometrySettings> { using type = lcv_ptcloud_OdometrySettings; };

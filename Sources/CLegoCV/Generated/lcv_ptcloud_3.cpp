@@ -4,7 +4,6 @@
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
 // modules/ptcloud/include/opencv2/ptcloud.hpp
 // modules/ptcloud/include/opencv2/ptcloud/depth.hpp
-// modules/ptcloud/include/opencv2/ptcloud/detail/pose_graph.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_frame.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_settings.hpp
@@ -65,10 +64,26 @@ lcv_status lcv_ptcloud_Octree_radiusNNSearch(lcv_ptcloud_Octree *instance, lcv_c
   });
 }
 
+lcv_status lcv_ptcloud_Octree_radiusNNSearch_2(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_query, float arg_radius, lcv_mat *arg_points, lcv_mat *arg_colors, lcv_mat *arg_squareDists, int32_t *result) noexcept {
+  return lcv::guard([&] {
+    auto value_query = lcv::in<cv::Point3f>(arg_query);
+    auto returned = lcv::ref<cv::Octree>(instance).radiusNNSearch(value_query, arg_radius, arg_points->m, arg_colors->m, arg_squareDists->m);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_ptcloud_Octree_KNNSearch(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_query, int32_t arg_K, lcv_mat *arg_points, lcv_mat *arg_squareDists) noexcept {
   return lcv::guard([&] {
     auto value_query = lcv::in<cv::Point3f>(arg_query);
     lcv::ref<cv::Octree>(instance).KNNSearch(value_query, arg_K, arg_points->m, arg_squareDists->m);
+  });
+}
+
+lcv_status lcv_ptcloud_Octree_KNNSearch_2(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_query, int32_t arg_K, lcv_mat *arg_points, lcv_mat *arg_colors, lcv_mat *arg_squareDists) noexcept {
+  return lcv::guard([&] {
+    auto value_query = lcv::in<cv::Point3f>(arg_query);
+    lcv::ref<cv::Octree>(instance).KNNSearch(value_query, arg_K, arg_points->m, arg_colors->m, arg_squareDists->m);
   });
 }
 

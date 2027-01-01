@@ -108,6 +108,11 @@ class GeneratorTests(unittest.TestCase):
         self.assertTrue(model._overlap((("_", "Mat", False), ("mask", "Mat", True)), (("_", "Mat", False),)))
         self.assertFalse(model._overlap((("_", "Mat", False),), (("mask", "Mat", True),)))
 
+    def test_geometry_modules_resolve_overloads(self):
+        for module in ("calib", "geometry", "stereo", "ptcloud"):
+            missing = [i.name for i in self.all.items if i.module == module and i.state == "missing"]
+            self.assertEqual(missing, [], module)
+
     def test_rasterizer_settings_can_be_created_before_calling_the_setters(self):
         settings = self.all.classes["cv.TriangleRasterizeSettings"]
         constructors = [c for c in settings.functions if c.constructor]

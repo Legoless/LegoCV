@@ -88,6 +88,54 @@ extension CV {
 }
 
 extension CV {
+  /// Computes an optimal affine transformation between two 3D point sets.
+  ///
+  /// It computes `R,s,t` minimizing `\sum{i} dst_i - c \cdot R \cdot src_i`
+  /// where `R` is a 3x3 rotation matrix, `t` is a 3x1 translation vector and `s` is a
+  /// scalar size value. This is an implementation of the algorithm by Umeyama (umeyama1991least) .
+  /// The estimated affine transform has a homogeneous scale which is a subclass of affine
+  /// transformations with 7 degrees of freedom. The paired point sets need to comprise at least 3
+  /// points each.
+  ///
+  /// C++: `cv::estimateAffine3D`
+  ///
+  /// - Parameters:
+  ///   - src: First input 3D point set.
+  ///   - dst: Second input 3D point set.
+  ///   - force_rotation: If true, the returned rotation will never be a reflection. This might be unwanted, e.g. when optimizing a transform between a right- and a left-handed coordinate system.
+  /// - Returns: `result`: 3D affine transformation matrix `3 \times 4` of the form `T = \begin{bmatrix} R & t\\ \end{bmatrix}`. `scale`: If null is passed, the scale parameter c will be assumed to be 1.0. Else the pointed-to variable will be set to the optimal scale.
+  public static func estimateAffine3DWithScale(
+    _ src: Mat,
+    dst: Mat,
+    force_rotation: Bool = true
+  ) throws(CVError) -> (result: Mat, scale: Double) {
+    var _out_result = Mat()
+    let _other = try Self.estimateAffine3DWithScale(src, dst: dst, force_rotation: force_rotation, into: &_out_result)
+    return (result: _out_result, scale: _other)
+  }
+
+  /// Computes an optimal affine transformation between two 3D point sets.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::estimateAffine3D`
+  public static func estimateAffine3DWithScale(
+    _ src: Mat,
+    dst: Mat,
+    force_rotation: Bool = true,
+    into result: inout Mat
+  ) throws(CVError) -> Double {
+    var _arg_scale = Double()
+    return try src.withHandle { _arg_src throws(CVError) in
+      return try dst.withHandle { _arg_dst throws(CVError) in
+        return try result.withOutputHandle { _result throws(CVError) in
+          try unsafe check(lcv_geometry_estimateAffine3D_2(_arg_src, _arg_dst, &_arg_scale, force_rotation, _result))
+          return _arg_scale
+        }
+      }
+    }
+  }
+}
+
+extension CV {
   /// Computes an optimal translation between two 3D point sets.
   ///
   /// It computes
@@ -867,45 +915,5 @@ extension CV {
         }
       }
     }
-  }
-}
-
-extension CV {
-  /// Builds a Minimum Spanning Tree (MST) using the specified algorithm (see `MSTAlgorithm`).
-  ///
-  /// Supports graphs with negative edge weights. Self-loop edges (edges where source and target are the
-  /// same) are ignored. If multiple edges exist between the same pair of nodes, only the one with the
-  /// lowest weight is considered. If the graph is disconnected or input is invalid, the function
-  /// returns false.
-  ///
-  /// Note: The `root` parameter is ignored for algorithms that do not require a starting node.
-  ///
-  /// Note: Additional MST algorithms may be supported in the future via the `algorithm` parameter
-  /// (see `MSTAlgorithm`).
-  ///
-  /// C++: `cv::buildMST`
-  ///
-  /// - Parameters:
-  ///   - numNodes: Number of nodes in the graph (must be greater than 0).
-  ///   - inputEdges: Input vector of edges representing the graph.
-  ///   - algorithm: Specifies which algorithm to use to compute the MST (see `MSTAlgorithm`).
-  ///   - root: Starting node for the MST algorithm (only used for certain algorithms).
-  /// - Returns: `result`: true if a valid MST was successfully built; false otherwise. @throws cv::Error (StsBadArg) if an invalid algorithm is specified. `resultingEdges`: Output vector to store the edges of the resulting MST.
-  public static func buildMST(
-    _ numNodes: Int,
-    inputEdges: [MSTEdge],
-    algorithm: MSTAlgorithm,
-    root: Int = 0
-  ) throws(CVError) -> (result: Bool, resultingEdges: [MSTEdge]) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_numNodes = try numNodes.c
-    let _arg_inputEdges = try unsafe _arena.lower(inputEdges)
-    var _arg_resultingEdges = unsafe lcv_array()
-    let _arg_algorithm = try algorithm.c
-    let _arg_root = try root.c
-    var _result = Bool()
-    try unsafe check(lcv_geometry_buildMST(_arg_numNodes, _arg_inputEdges, &_arg_resultingEdges, _arg_algorithm, _arg_root, &_result))
-    return (result: _result, resultingEdges: try unsafe [MSTEdge].lift(_arg_resultingEdges))
   }
 }

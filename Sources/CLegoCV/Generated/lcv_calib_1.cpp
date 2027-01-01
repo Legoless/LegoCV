@@ -356,3 +356,18 @@ lcv_status lcv_calib_fisheye_stereoCalibrate(lcv_array arg_objectPoints, lcv_arr
     *result = out_result;
   });
 }
+
+lcv_status lcv_calib_fisheye_stereoCalibrate_2(lcv_array arg_objectPoints, lcv_array arg_imagePoints1, lcv_array arg_imagePoints2, lcv_mat *arg_K1, lcv_mat *arg_D1, lcv_mat *arg_K2, lcv_mat *arg_D2, lcv_core_Size arg_imageSize, lcv_mat *arg_R, lcv_mat *arg_T, int32_t arg_flags, const lcv_core_TermCriteria *arg_criteria, double *result) noexcept {
+  return lcv::guard([&] {
+    using namespace cv;
+    using namespace cv::fisheye;
+    auto value_objectPoints = lcv::in<std::vector<cv::Mat>>(arg_objectPoints);
+    auto value_imagePoints1 = lcv::in<std::vector<cv::Mat>>(arg_imagePoints1);
+    auto value_imagePoints2 = lcv::in<std::vector<cv::Mat>>(arg_imagePoints2);
+    auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
+    auto value_criteria = (arg_criteria ? lcv::in<cv::TermCriteria>(*arg_criteria) : TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON));
+    auto returned = cv::fisheye::stereoCalibrate(value_objectPoints, value_imagePoints1, value_imagePoints2, arg_K1->m, arg_D1->m, arg_K2->m, arg_D2->m, value_imageSize, arg_R->m, arg_T->m, arg_flags, value_criteria);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}

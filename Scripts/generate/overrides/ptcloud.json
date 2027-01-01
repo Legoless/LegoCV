@@ -1,6 +1,17 @@
 {
   "// constructor": "The public default constructor has no CV_WRAP. Without it the three fluent setters are unreachable.",
   "default_constructors": ["cv.TriangleRasterizeSettings"],
+  "// rename": "Distinguish color outputs without requiring a tuple type annotation. Keep both camera choices under the same raycast name.",
+  "rename": {
+    "cv.Octree.KNNSearch(query, K, points, colors, squareDists)": "KNNSearchWithColors",
+    "cv.Octree.radiusNNSearch(query, radius, points, colors, squareDists)": "radiusNNSearchWithColors",
+    "cv.Volume.raycast(cameraPose, points, normals, colors)": "raycastColor",
+    "cv.Volume.raycast(cameraPose, height, width, K, points, normals, colors)": "raycastColor"
+  },
+  "arguments": {
+    "cv.Volume.getBoundingBox": {"precision": "Volume_BoundingBoxPrecision"},
+    "cv.rescaleDepth": {"type": "Depth"}
+  },
   "mat_inputs": {
     "cv.Octree.createWithDepth(int maxDepth, Mat pointCloud, Mat colors)": {"colors": "borrow", "pointCloud": "borrow"},
     "cv.Octree.createWithResolution(double resolution, Mat pointCloud, Mat colors)": {"colors": "borrow", "pointCloud": "borrow"},
@@ -29,6 +40,7 @@
     "cv.slam.VisualOdometry.processFrame(Mat image)": {"image": "borrow"}
   },
   "exclude": {
+    "cv.detail.PoseGraph": "internal KinFu test interface with no wrapped constructor or methods, as documented in detail/pose_graph.hpp",
     "cv.viz3d.*": "window API that requires highgui. The build omits its source and header on every platform"
   }
 }

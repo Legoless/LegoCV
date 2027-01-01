@@ -789,7 +789,7 @@ extension CV {
   public static func rotatedRectangleIntersection(
     _ rect1: RotatedRect,
     _ rect2: RotatedRect
-  ) throws(CVError) -> (result: Int, intersectingRegion: Mat) {
+  ) throws(CVError) -> (result: RectanglesIntersectTypes, intersectingRegion: Mat) {
     var _out_intersectingRegion = Mat()
     let _other = try Self.rotatedRectangleIntersection(rect1, rect2, into: &_out_intersectingRegion)
     return (result: _other, intersectingRegion: _out_intersectingRegion)
@@ -802,13 +802,13 @@ extension CV {
     _ rect1: RotatedRect,
     _ rect2: RotatedRect,
     into intersectingRegion: inout Mat
-  ) throws(CVError) -> Int {
+  ) throws(CVError) -> RectanglesIntersectTypes {
     let _arg_rect1 = try rect1.c
     let _arg_rect2 = try rect2.c
     var _result = Int32()
     return try intersectingRegion.withOutputHandle { _arg_intersectingRegion throws(CVError) in
       try unsafe check(lcv_geometry_rotatedRectangleIntersection(_arg_rect1, _arg_rect2, _arg_intersectingRegion, &_result))
-      return Int(_result)
+      return RectanglesIntersectTypes(rawValue: Int(_result))
     }
   }
 }

@@ -4,7 +4,6 @@
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
 // modules/ptcloud/include/opencv2/ptcloud.hpp
 // modules/ptcloud/include/opencv2/ptcloud/depth.hpp
-// modules/ptcloud/include/opencv2/ptcloud/detail/pose_graph.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_frame.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_settings.hpp
@@ -213,21 +212,6 @@ internal import CLegoCV
     var _result = Int32()
     try unsafe check(lcv_ptcloud_RgbdNormals_getMethod(_instance, &_result))
     return RgbdNormals.RgbdNormalsMethod(rawValue: Int(_result))
-  }
-}
-
-extension CV.detail {
-  /// C++: `cv::detail::PoseGraph`
-  @safe public final class PoseGraph: @unsafe Bridged {
-    let handle: OpaquePointer
-    init(adopting handle: OpaquePointer) { unsafe self.handle = handle }
-    deinit { unsafe lcv_ptcloud_detail_PoseGraph_free(handle) }
-
-    func lower(_ arena: inout Arena) -> OpaquePointer? {
-      arena.keep(self)
-      return unsafe handle
-    }
-    static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
   }
 }
 

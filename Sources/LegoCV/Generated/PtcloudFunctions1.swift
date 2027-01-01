@@ -4,7 +4,6 @@
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
 // modules/ptcloud/include/opencv2/ptcloud.hpp
 // modules/ptcloud/include/opencv2/ptcloud/depth.hpp
-// modules/ptcloud/include/opencv2/ptcloud/detail/pose_graph.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_frame.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_settings.hpp
@@ -166,7 +165,11 @@ extension CV {
   ///   - type: the desired output depth (CV_32F or CV_64F)
   ///   - depth_factor: (optional) factor by which depth is converted to distance (by default = 1000.0 for Kinect sensor)
   /// - Returns: The rescaled float depth image
-  public static func rescaleDepth(_ `in`: Mat, type: Int, depth_factor: Double = 1000.0) throws(CVError) -> Mat {
+  public static func rescaleDepth(
+    _ `in`: Mat,
+    type: Mat.Depth,
+    depth_factor: Double = 1000.0
+  ) throws(CVError) -> Mat {
     var _out_out = Mat()
     try Self.rescaleDepth(`in`, type: type, depth_factor: depth_factor, into: &_out_out)
     return _out_out
@@ -179,11 +182,11 @@ extension CV {
   /// C++: `cv::rescaleDepth`
   public static func rescaleDepth(
     _ `in`: Mat,
-    type: Int,
+    type: Mat.Depth,
     depth_factor: Double = 1000.0,
     into out: inout Mat
   ) throws(CVError) {
-    let _arg_type = try type.c
+    let _arg_type = type.c
     try `in`.withHandle { _arg_in throws(CVError) in
       try out.withOutputHandle { _arg_out throws(CVError) in
         try unsafe check(lcv_ptcloud_rescaleDepth(_arg_in, _arg_type, _arg_out, depth_factor))
