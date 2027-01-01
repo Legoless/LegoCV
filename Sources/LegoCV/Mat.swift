@@ -225,7 +225,7 @@ extension Mat {
   /// Reports a call that kept this argument, or changed it from `before`. Both have no padding.
   fileprivate func checkUnused(_ before: Mat, by function: String, _ report: (String) -> Void) {
     if withHandle({ unsafe lcv_mat_share_count($0) > 1 }) { report(function) }
-    let same = withUnsafeBytes { now in before.withUnsafeBytes { unsafe now.elementsEqual($0) } }
+    let same = unsafe withUnsafeBytes { now in unsafe before.withUnsafeBytes { unsafe now.elementsEqual($0) } }
     if !same || shape != before.shape || depth != before.depth || channels != before.channels {
       report(function + " (wrote to its input)")
     }
