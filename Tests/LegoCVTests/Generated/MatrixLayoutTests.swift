@@ -32,6 +32,33 @@ extension PaddedInputTests {
     try expect(CV.broadcast(padded(input), shape: shape), matches: "Generated/layout/broadcast")
   }
 
+  @Test(arguments: Mat.Depth.allCases)
+  func wideLookupAndBroadcast(_ depth: Mat.Depth) throws {
+    let shape = try Mat(rows: 3, cols: 1, elements: [Int32(2), 2, 128])
+    let indices = try Mat(rows: 2, cols: 4, elements: [UInt8(0), 7, 63, 127, 128, 129, 247, 255])
+    var owner = try Mat(rows: 2, cols: 130, depth: depth)
+    let width = 128 * depth.byteCount
+    try owner.withUnsafeMutableBytes { data, stride in
+      for row in 0..<2 {
+        for col in 0..<width {
+          let i = row * width + col
+          data[row * stride + depth.byteCount + col] = depth == .bool
+            ? (i % 3 == 0 ? 1 : 0) : UInt8(truncatingIfNeeded: i * 37 + i / 128)
+        }
+      }
+    }
+    let view = try owner.region(rows: 0..<2, cols: 1..<129)
+    let reference = try fixture("Generated/layout/wide-\(cvTypeName(view))").elements(as: UInt8.self)
+    for table in try [view.copy(), view] {
+      let values = try CV.LUT(indices, lut: table)
+      #expect(values.shape == [2, 4] && values.depth == depth && values.channels == 1)
+      let planes = try CV.broadcast(table, shape: shape)
+      #expect(planes.shape == [2, 2, 128] && planes.depth == depth && planes.channels == 1)
+      let bytes = planes.withUnsafeBytes { Array($0) } + values.withUnsafeBytes { Array($0) }
+      #expect(bytes == reference)
+    }
+  }
+
   @Test func customColorsAndHistograms() throws {
     let input = try Mat(rows: 2, cols: 2, elements: [UInt8(0), 17, 45, 99])
     let colors: [UInt8] = (0...255).flatMap { [UInt8(255 - $0), UInt8($0), UInt8(73)] }

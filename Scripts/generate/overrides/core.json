@@ -1,6 +1,7 @@
 {
-  "// mat_layouts": "LUT requires one continuous lookup table, including tables with multiple wide rows.",
+  "// mat_layouts": "broadcast and LUT require continuous storage even for matrices with multiple wide rows.",
   "mat_layouts": {
+    "cv.broadcast": {"src": "contiguous"},
     "cv.LUT": {"lut": "contiguous"}
   },
   "checks": {

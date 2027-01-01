@@ -536,9 +536,10 @@ lcv_status lcv_core_slice(const lcv_mat *arg_src, lcv_array arg_starts, lcv_arra
 
 lcv_status lcv_core_broadcast(const lcv_mat *arg_src, const lcv_mat *arg_shape, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
-    auto packed_src = lcv::packShortRows(arg_src);
+    auto value_src = lcv::mat(arg_src);
+    if (!value_src.isContinuous()) value_src = value_src.clone();
     auto packed_shape = lcv::packShortRows(arg_shape);
-    cv::broadcast(lcv::mat(arg_src), lcv::mat(arg_shape), arg_dst->m);
+    cv::broadcast(value_src, lcv::mat(arg_shape), arg_dst->m);
   });
 }
 

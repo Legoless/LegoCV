@@ -58,6 +58,23 @@ void coreAndHistograms(Fixtures &f) {
   f.write("Generated/layout/wideHistogram", result);
 }
 
+void wideRows(Fixtures &f) {
+  const Mat shape = Mat_<int>({3, 1}, {2, 2, 128});
+  const Mat indices = Mat_<uchar>({2, 4}, {0, 7, 63, 127, 128, 129, 247, 255});
+  for (int depth : {CV_8U, CV_8S, CV_16U, CV_16S, CV_32U, CV_32S, CV_64U, CV_64S,
+                    CV_16F, CV_16BF, CV_32F, CV_64F, CV_Bool, CV_8F_E4M3FN, CV_8F_E4M3FNUZ}) {
+    Mat table(2, 128, depth), planes, values;
+    for (size_t i = 0; i < table.total() * table.elemSize(); ++i)
+      table.data[i] = depth == CV_Bool ? uchar(i % 3 == 0) : uchar(i * 37 + i / 128);
+    broadcast(table, shape, planes);
+    LUT(indices, table, values);
+    // Both operations copy entire elements, even for the 8-bit float types.
+    std::vector<uchar> bytes(planes.datastart, planes.dataend);
+    bytes.insert(bytes.end(), values.datastart, values.dataend);
+    f.write("Generated/layout/wide-" + typeToString(depth), Mat(bytes, true));
+  }
+}
+
 void board(Fixtures &f) {
   const Mat a = Mat_<Point2f>({4, 1}, {{5, 5}, {30, 5}, {30, 30}, {5, 30}});
   const Mat b = Mat_<Point2f>({4, 1}, {{45, 5}, {75, 5}, {75, 30}, {45, 30}});
@@ -115,6 +132,7 @@ void codes(Fixtures &f) {
 void matrixLayouts(Fixtures &f) {
   arithmetic(f);
   coreAndHistograms(f);
+  wideRows(f);
   board(f);
   codes(f);
 }
