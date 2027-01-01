@@ -1,0 +1,52 @@
+#include "Bindings.hpp"
+
+#include <opencv2/core/bindings_utils.hpp>
+#include <opencv2/core/ocl.hpp>
+
+namespace generated {
+
+void conversions(Fixtures &f) {
+  cv::Mat input = cv::Mat_<uchar>({2, 2}, {1, 2, 3, 4});
+  cv::Mat copied;
+  cv::utils::FunctionParams params;
+  params.lambda = 9;
+  params.sigma = 2.5;
+  std::vector<cv::Rect> rects;
+  cv::utils::generateVectorOfRect(2, rects);
+  const std::vector<cv::String> parts{
+      cv::utils::dumpBool(true), cv::utils::dumpInt(-8), cv::utils::dumpInt64(5000000000),
+      cv::utils::dumpSizeT(5000000000), cv::utils::dumpFloat(0.125f), cv::utils::dumpDouble(1.25),
+      cv::utils::dumpCString("café"), cv::utils::dumpString("naïve"),
+      cv::utils::dumpVectorOfInt({3, -7, 0}), cv::utils::dumpVectorOfDouble({1.25, 2.5}),
+      cv::utils::dumpVectorOfRect(rects), cv::utils::dumpVec2i(cv::Vec2i(12, 14)),
+      cv::utils::dumpRange(cv::Range::all()), cv::utils::dumpInputArray(input),
+      cv::utils::dumpInputArrayOfArrays(std::vector<cv::Mat>{input, input}),
+      cv::utils::copyMatAndDumpNamedArguments(input, copied, params),
+      cv::utils::testOverloadResolution(2), cv::utils::testOverloadResolution(cv::Rect(1, 2, 3, 4)),
+      cv::utils::nested::OriginalClassName::originalName()};
+  std::string result;
+  for (const auto &part : parts) result += part + "\n";
+  text(f, "bridges", result);
+  f.write("Generated/copy", copied);
+  using Nested = cv::utils::nested::OriginalClassName;
+  auto defaults = Nested::create();
+  auto explicitParams = Nested::create(Nested::Params(29, 1.25f));
+  auto boxes = cv::utils::testRotatedRectVector(1, 2, 3, 4, 5);
+  std::vector<double> values{double(defaults->getIntParam()), defaults->getFloatParam(),
+                             double(explicitParams->getIntParam()), explicitParams->getFloatParam()};
+  for (const auto &box : boxes) {
+    values.insert(values.end(), {box.center.x, box.center.y, box.size.width, box.size.height, box.angle});
+  }
+  numbers(f, "nested", values);
+  cv::Mat fetched;
+  cv::utils::testAsyncArray(input).get(fetched);
+  f.write("Generated/async", fetched);
+
+  // The disabled OpenCL backend throws for hardware properties, except for localMemType.
+  // Empty devices have no hardware properties in the enabled backend either.
+  cv::ocl::Device device;
+  numbers(f, "device", {double(device.localMemType()), double(cv::Error::OpenCLApiCallError),
+                        double(cv::ocl::Device::NO_CACHE), double(cv::ocl::Device::UNKNOWN_VENDOR)});
+}
+
+}  // namespace generated

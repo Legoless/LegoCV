@@ -1,4 +1,5 @@
 #include "Fixtures.hpp"
+#include "Generated/Bindings.hpp"
 
 #include <cstdio>
 #include <fstream>
@@ -83,8 +84,6 @@ void Fixtures::write(const std::string &name, const cv::Mat &m) {
   if (!file.flush()) throw std::runtime_error("Could not write " + path.string());
   std::printf("%-40s %s\n", name.c_str(), header.c_str());
 }
-
-void bindings(Fixtures &f);
 
 int main(int argc, char **argv) {
   if (argc != 2) {

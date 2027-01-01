@@ -1,4 +1,4 @@
-#include "../Fixtures.hpp"
+#include "Bindings.hpp"
 
 #include <opencv2/core/async.hpp>
 #include <opencv2/core/bindings_utils.hpp>
@@ -7,7 +7,7 @@
 #include <opencv2/imgproc.hpp>
 #include <opencv2/imgproc/bindings.hpp>
 
-namespace {
+namespace generated {
 
 void numbers(Fixtures &f, const std::string &name, const std::vector<double> &values) {
   cv::Mat row(1, static_cast<int>(values.size()), CV_64F);
@@ -19,7 +19,7 @@ void text(Fixtures &f, const std::string &name, const std::string &value) {
   f.write("Generated/" + name, cv::Mat(std::vector<uchar>(value.begin(), value.end()), true));
 }
 
-void core(Fixtures &f) {
+static void core(Fixtures &f) {
   cv::Mat a = cv::Mat_<double>({2, 2}, {4, 1, 2, 3});
   cv::Mat b = cv::Mat_<double>({2, 2}, {1, 3, 0, 5});
   cv::Mat r, s, t;
@@ -80,7 +80,7 @@ void core(Fixtures &f) {
   text(f, "version", cv::getVersionString());
 }
 
-void values(Fixtures &f) {
+static void values(Fixtures &f) {
   cv::RotatedRect box({5, 6}, {4, 2}, 30);
   const auto bounds = box.boundingRect();
   const auto exact = box.boundingRect2f();
@@ -116,7 +116,7 @@ void values(Fixtures &f) {
   f.write("Generated/markers", image);
 }
 
-void algorithms(Fixtures &f) {
+static void algorithms(Fixtures &f) {
   auto clahe = cv::createCLAHE(2.5, {4, 4});
   cv::Mat out;
   clahe->apply(f.corners, out);
@@ -166,13 +166,12 @@ void algorithms(Fixtures &f) {
                       double(rect.x), double(rect.y), double(rect.width), double(rect.height)});
 }
 
-}  // namespace
-
-void bindingImages(Fixtures &f);
+}  // namespace generated
 
 void bindings(Fixtures &f) {
-  core(f);
-  values(f);
-  algorithms(f);
-  bindingImages(f);
+  generated::core(f);
+  generated::values(f);
+  generated::algorithms(f);
+  generated::bindingImages(f);
+  generated::conversions(f);
 }

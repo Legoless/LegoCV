@@ -1,20 +1,13 @@
-#include "../Fixtures.hpp"
+#include "Bindings.hpp"
 
 #include <opencv2/geometry/2d.hpp>
 #include <opencv2/imgproc.hpp>
 
-namespace {
+namespace generated {
 
-void numbers(Fixtures &f, const std::string &name, const std::vector<double> &values) {
-  cv::Mat row(1, static_cast<int>(values.size()), CV_64F);
-  std::copy(values.begin(), values.end(), row.ptr<double>());
-  f.write("Generated/" + name, row);
-}
-
-void filters(Fixtures &f) {
-  cv::Mat source = f.corners(cv::Rect(5, 3, 16, 16)).clone(), r;
-  cv::Mat gray = f.scene(cv::Rect(5, 3, 16, 16)).clone();
-  cv::cvtColor(gray, source, cv::COLOR_BGR2GRAY);
+static void filters(Fixtures &f) {
+  cv::Mat source, r;
+  cv::cvtColor(f.scene(cv::Rect(5, 3, 16, 16)), source, cv::COLOR_BGR2GRAY);
   f.write("Generated/input", source);
   cv::rotate(source, r, cv::ROTATE_90_CLOCKWISE);
   f.write("Generated/rotate", r);
@@ -63,7 +56,7 @@ void filters(Fixtures &f) {
                         double(match.x), double(match.y), shift.x, shift.y, response});
 }
 
-void contours(Fixtures &f) {
+static void contours(Fixtures &f) {
   cv::Mat image(16, 16, CV_8U, cv::Scalar());
   std::vector<std::vector<cv::Point>> polygons{{{2, 2}, {8, 2}, {8, 8}, {2, 8}}, {{10, 10}, {14, 10}, {10, 14}}};
   cv::fillPoly(image, polygons, cv::Scalar(255));
@@ -98,7 +91,7 @@ void contours(Fixtures &f) {
   f.write("Generated/grab", segmentation(cv::Rect(18, 8, 24, 24)));
 }
 
-void vectors(Fixtures &f) {
+static void vectors(Fixtures &f) {
   cv::Mat image(32, 32, CV_8U, cv::Scalar());
   cv::line(image, {5, 1}, {5, 30}, cv::Scalar(255));
   std::vector<cv::Vec2f> lines;
@@ -125,10 +118,10 @@ void vectors(Fixtures &f) {
   numbers(f, "vectors", {double(circles.size()), double(scored.size()), distance, bound, double(cv::DIST_L1)});
 }
 
-}  // namespace
-
 void bindingImages(Fixtures &f) {
   filters(f);
   contours(f);
   vectors(f);
 }
+
+}  // namespace generated
