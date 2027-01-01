@@ -23,10 +23,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: python3 -B -m unittest discover -s Scripts/ci
+      - run: python3 -B Scripts/ci/run_python_tests.py Scripts/ci
       - name: Check generated bindings
-        if: hashFiles('Scripts/generate/**', 'Sources/LegoCV/Generated/**') != ''
-        run: Scripts/generate/generate.py --check
+        if: >-
+          hashFiles('Scripts/generate/**', 'Sources/LegoCV/Generated/**',
+                    'Sources/CLegoCV/Generated/**', 'Sources/CLegoCV/include/Generated/**') != ''
+        run: |
+          Scripts/generate/generate.py --check
+          python3 -B Scripts/ci/run_python_tests.py Scripts/generate/tests
 
   # One Mac avoids three more waits for a hosted runner. Save before testing.
   apple:
@@ -65,6 +69,9 @@ jobs:
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: steps.build.outcome == 'success'
         with: *framework
+      - name: Test the OpenCV build scripts
+        if: hashFiles('Scripts/tests/**') != ''
+        run: python3 -B Scripts/ci/run_python_tests.py Scripts/tests
       - name: Test macOS in debug, release and AddressSanitizer
         if: &built ${{ !cancelled() && (steps.cache.outputs.cache-hit == 'true' || steps.build.outcome == 'success') }}
         run: Scripts/ci/test-apple.sh macOS
@@ -91,7 +98,10 @@ jobs:
           key: ${{ steps.key.outputs.key }}
           lookup-only: true
       - if: steps.cache.outputs.cache-hit != 'true'
-        run: JOBS=4 Scripts/build-opencv-linux.sh
+        shell: bash
+        run: |
+          JOBS=4 Scripts/build-opencv-linux.sh | tee local/ci/linux-build.log || exit 1
+          python3 Scripts/ci/linux-packages.py --verify local/ci/linux-packages.txt < local/ci/linux-build.log
 
   linux:
     name: Linux ${{ matrix.arch }}
