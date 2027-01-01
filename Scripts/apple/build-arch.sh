@@ -35,12 +35,12 @@ cmake -S "$work/opencv" -B "$build" -G Ninja -DXROS="$xros" \
     -DBUILD_TESTS=OFF -DBUILD_PERF_TESTS=OFF -DBUILD_EXAMPLES=OFF \
     -DBUILD_JAVA=OFF -DBUILD_OBJC=OFF -DBUILD_opencv_python3=OFF \
     -DBUILD_JPEG=ON -DBUILD_PNG=ON -DBUILD_WEBP=ON -DBUILD_TIFF=ON -DBUILD_ZLIB=ON \
-    -DBUILD_PROTOBUF=ON -DBUILD_HARFBUZZ=ON \
+    -DBUILD_PROTOBUF=ON -DBUILD_HARFBUZZ=ON -DCMAKE_DISABLE_FIND_PACKAGE_dlpack=ON \
     -DWITH_AVIF=OFF -DWITH_OPENEXR=OFF -DWITH_JASPER=OFF -DWITH_OPENJPEG=OFF \
     -DWITH_FFMPEG=OFF -DWITH_GSTREAMER=OFF -DWITH_AVFOUNDATION=ON -DWITH_CAP_IOS=OFF \
     -DWITH_OPENCL=OFF -DWITH_IPP=OFF -DWITH_ITT=OFF -DWITH_EIGEN=OFF \
     -DWITH_KLEIDICV=OFF -DWITH_CAROTENE=OFF -DWITH_OBSENSOR=OFF \
-    -DWITH_LAPACK=ON -DBLA_VENDOR=Apple -DOPENCV_LAPACK_FIND_PACKAGE_ONLY=ON \
+    -DBLA_VENDOR=Apple -DOPENCV_LAPACK_FIND_PACKAGE_ONLY=ON \
     -DCMAKE_EXE_LINKER_FLAGS="-framework Accelerate"
 
 cmake --build "$build" --parallel "$jobs"
@@ -51,8 +51,8 @@ xcrun libtool -static -D -no_warning_for_no_symbols -o "$install/libCOpenCV.a" \
 
 # Check each thin archive so the host architecture cannot hide an offending slice.
 xcrun strings -a "$install/libCOpenCV.a" > "$install/strings.txt"
-if grep -F -e "$PWD/" -e "$HOME/" -e /Users/ -e /Applications/ -e /opt/homebrew/ \
-    -e /private/var/ -e /Library/Developer/ "$install/strings.txt"; then
+if LC_ALL=C grep -F -e "$PWD/" -e "$HOME/" -e /Users/ -e /Applications/ -e /opt/homebrew/ \
+    -e /private/var/ -e /var/folders/ -e /Library/Developer/ "$install/strings.txt"; then
     echo "Found a build-machine path in $sdk $arch" >&2
     exit 1
 fi

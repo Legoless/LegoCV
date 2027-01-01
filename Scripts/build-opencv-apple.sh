@@ -65,15 +65,17 @@ for sdk in "${sdks[@]}"; do
         for arch in "${archs[@]}"; do build_arch "$sdk" "$arch" "$jobs"; done
     fi
 
-    archives=()
-    for arch in "${archs[@]}"; do
-        install="$stage/$sdk-$arch"
-        archives+=("$install/libCOpenCV.a")
-    done
-    mkdir "$stage/$sdk"
-    library="$stage/$sdk/libCOpenCV.a"
-    xcrun lipo -create "${archives[@]}" -output "$library"
-    inputs+=(-library "$library" -headers "$stage/$sdk-arm64/include/opencv5")
+    headers="$stage/$sdk-arm64/include/opencv5"
+    library="$stage/$sdk-arm64/libCOpenCV.a"
+    if (( ${#archs[@]} == 2 )); then
+        # A universal library can expose only one set of public headers.
+        diff -qr "$headers" "$stage/$sdk-x86_64/include/opencv5"
+        mkdir "$stage/$sdk"
+        xcrun lipo -create "$library" "$stage/$sdk-x86_64/libCOpenCV.a" \
+            -output "$stage/$sdk/libCOpenCV.a"
+        library="$stage/$sdk/libCOpenCV.a"
+    fi
+    inputs+=(-library "$library" -headers "$headers")
     echo "$sdk: $(xcrun lipo -archs "$library"), $(stat -f %z "$library") bytes"
 done
 
@@ -86,6 +88,8 @@ cp "$stage/macosx-arm64/share/licenses/opencv5/"* "$licenses/"
 cp "$src/LICENSE" "$src/COPYRIGHT" "$licenses/"
 cp "$src/3rdparty/libwebp/COPYING" "$licenses/libwebp-COPYING"
 cp "$src/3rdparty/mlas/LICENSE" "$licenses/mlas-LICENSE"
+cp "$src/3rdparty/mlas/README.md" "$licenses/mlas-README.md"
+echo "This software is based in part on the work of the Independent JPEG Group." > "$licenses/NOTICE"
 
 if [[ -e Artifacts/$framework ]]; then
     mv "Artifacts/$framework" "$stage/previous"

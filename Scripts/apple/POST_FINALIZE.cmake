@@ -8,6 +8,14 @@ list(SORT requested)
 if(NOT "${OPENCV_MODULES_BUILD_ST}" STREQUAL "${requested}")
     message(FATAL_ERROR "Unexpected OpenCV modules: ${OPENCV_MODULES_BUILD_ST}")
 endif()
+foreach(dep zlib libjpeg-turbo libpng libwebp libtiff libprotobuf libharfbuzz ocv.3rdparty.avfoundation)
+    if(NOT TARGET ${dep})
+        message(FATAL_ERROR "Missing dependency: ${dep}")
+    endif()
+endforeach()
+if(NOT HAVE_LAPACK OR NOT LAPACK_IMPL STREQUAL "LAPACK/Apple")
+    message(FATAL_ERROR "Expected LAPACK from Apple Accelerate")
+endif()
 
 # OpenCV embeds two generated strings that bypass Clang's -ffile-prefix-map.
 # Keep the feature report, but omit tool paths and flags containing local paths.
