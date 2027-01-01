@@ -110,6 +110,8 @@ InputArray, `modes` for a missing direction, `variants` for valid alternative ar
 types and `rename` for an overload. `omit` requires a C++ default. `exclude` requires
 a reason. Use `required` for header defaults that OpenCV rejects, `initial_guesses` when a
 flag makes output matrices inputs too, and `default_constructors` only after verifying that
-an unwrapped public constructor is needed to use the class. Review the coverage diff,
-build both configurations, regenerate the independent
-fixtures and rerun the tests. Never patch the generated sources.
+an unwrapped public constructor is needed to use the class. A `Ptr_Type?` result allows a
+documented empty smart pointer. Use `checks` for C++ conditions that OpenCV assumes
+without checking before it accesses memory. They run inside the exception boundary.
+Review the coverage diff, build both configurations, regenerate the independent fixtures
+and rerun the tests. Never patch the generated sources.

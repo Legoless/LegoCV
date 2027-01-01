@@ -245,6 +245,7 @@ lcv_status lcv_calib_calibrateMultiview(lcv_array arg_objPoints, lcv_array arg_i
     std::vector<cv::Mat> value_rvecs0{};
     std::vector<cv::Mat> value_tvecs0{};
     auto value_criteria = (arg_criteria ? lcv::in<cv::TermCriteria>(*arg_criteria) : TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON));
+    CV_Assert(std::all_of(value_imagePoints.begin(), value_imagePoints.end(), [&](const auto &camera) { return camera.size() == value_objPoints.size(); }));
     auto returned = cv::calibrateMultiview(value_objPoints, value_imagePoints, value_imageSize, lcv::mat(arg_detectionMask), lcv::mat(arg_models), value_Ks, value_distortions, value_Rs, value_Ts, arg_initializationPairs->m, value_rvecs0, value_tvecs0, arg_perFrameErrors->m, lcv::matOrEmpty(arg_flagsForIntrinsics), arg_flags, value_criteria);
     lcv::Results results;
     auto out_arg_Ks = lcv::take(results, std::move(value_Ks));
@@ -276,6 +277,7 @@ lcv_status lcv_calib_calibrateMultiview_2(lcv_array arg_objPoints, lcv_array arg
     auto value_Rs = lcv::copies(*arg_Rs);
     auto value_Ts = lcv::copies(*arg_Ts);
     auto value_criteria = (arg_criteria ? lcv::in<cv::TermCriteria>(*arg_criteria) : TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON));
+    CV_Assert(std::all_of(value_imagePoints.begin(), value_imagePoints.end(), [&](const auto &camera) { return camera.size() == value_objPoints.size(); }));
     auto returned = cv::calibrateMultiview(value_objPoints, value_imagePoints, value_imageSize, lcv::mat(arg_detectionMask), lcv::mat(arg_models), value_Ks, value_distortions, value_Rs, value_Ts, lcv::matOrEmpty(arg_flagsForIntrinsics), arg_flags, value_criteria);
     lcv::Results results;
     auto out_arg_Ks = lcv::take(results, std::move(value_Ks));
@@ -345,6 +347,7 @@ lcv_status lcv_calib_fisheye_stereoCalibrate(lcv_array arg_objectPoints, lcv_arr
     std::vector<cv::Mat> value_rvecs{};
     std::vector<cv::Mat> value_tvecs{};
     auto value_criteria = (arg_criteria ? lcv::in<cv::TermCriteria>(*arg_criteria) : TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON));
+    CV_Assert(value_objectPoints.size() == value_imagePoints1.size() && value_imagePoints1.size() == value_imagePoints2.size());
     auto returned = cv::fisheye::stereoCalibrate(value_objectPoints, value_imagePoints1, value_imagePoints2, arg_K1->m, arg_D1->m, arg_K2->m, arg_D2->m, value_imageSize, arg_R->m, arg_T->m, value_rvecs, value_tvecs, arg_flags, value_criteria);
     lcv::Results results;
     auto out_arg_rvecs = lcv::take(results, std::move(value_rvecs));
@@ -366,6 +369,7 @@ lcv_status lcv_calib_fisheye_stereoCalibrate_2(lcv_array arg_objectPoints, lcv_a
     auto value_imagePoints2 = lcv::in<std::vector<cv::Mat>>(arg_imagePoints2);
     auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
     auto value_criteria = (arg_criteria ? lcv::in<cv::TermCriteria>(*arg_criteria) : TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON));
+    CV_Assert(value_objectPoints.size() == value_imagePoints1.size() && value_imagePoints1.size() == value_imagePoints2.size());
     auto returned = cv::fisheye::stereoCalibrate(value_objectPoints, value_imagePoints1, value_imagePoints2, arg_K1->m, arg_D1->m, arg_K2->m, arg_D2->m, value_imageSize, arg_R->m, arg_T->m, arg_flags, value_criteria);
     auto out_result = returned;
     *result = out_result;

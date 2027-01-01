@@ -20,6 +20,7 @@
 lcv_status lcv_ptcloud_Octree_isPointInBound(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_point, bool *result) noexcept {
   return lcv::guard([&] {
     auto value_point = lcv::in<cv::Point3f>(arg_point);
+    CV_Assert(!lcv::ref<cv::Octree>(instance).empty());
     auto returned = lcv::ref<cv::Octree>(instance).isPointInBound(value_point);
     auto out_result = returned;
     *result = out_result;
@@ -51,6 +52,7 @@ lcv_status lcv_ptcloud_Octree_deletePoint(lcv_ptcloud_Octree *instance, lcv_core
 
 lcv_status lcv_ptcloud_Octree_getPointCloudByOctree(lcv_ptcloud_Octree *instance, lcv_mat *arg_restoredPointCloud, lcv_mat *arg_restoredColor) noexcept {
   return lcv::guard([&] {
+    CV_Assert(!lcv::ref<cv::Octree>(instance).empty());
     lcv::ref<cv::Octree>(instance).getPointCloudByOctree(arg_restoredPointCloud->m, arg_restoredColor->m);
   });
 }
@@ -76,6 +78,7 @@ lcv_status lcv_ptcloud_Octree_radiusNNSearch_2(lcv_ptcloud_Octree *instance, lcv
 lcv_status lcv_ptcloud_Octree_KNNSearch(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_query, int32_t arg_K, lcv_mat *arg_points, lcv_mat *arg_squareDists) noexcept {
   return lcv::guard([&] {
     auto value_query = lcv::in<cv::Point3f>(arg_query);
+    CV_Assert(arg_K > 0);
     lcv::ref<cv::Octree>(instance).KNNSearch(value_query, arg_K, arg_points->m, arg_squareDists->m);
   });
 }
@@ -83,6 +86,7 @@ lcv_status lcv_ptcloud_Octree_KNNSearch(lcv_ptcloud_Octree *instance, lcv_core_P
 lcv_status lcv_ptcloud_Octree_KNNSearch_2(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_query, int32_t arg_K, lcv_mat *arg_points, lcv_mat *arg_colors, lcv_mat *arg_squareDists) noexcept {
   return lcv::guard([&] {
     auto value_query = lcv::in<cv::Point3f>(arg_query);
+    CV_Assert(arg_K > 0);
     lcv::ref<cv::Octree>(instance).KNNSearch(value_query, arg_K, arg_points->m, arg_colors->m, arg_squareDists->m);
   });
 }

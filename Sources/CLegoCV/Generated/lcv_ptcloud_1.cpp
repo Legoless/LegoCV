@@ -334,6 +334,7 @@ lcv_status lcv_ptcloud_OdometryFrame_getPyramidLevels(lcv_ptcloud_OdometryFrame 
 
 lcv_status lcv_ptcloud_OdometryFrame_getPyramidAt(lcv_ptcloud_OdometryFrame *instance, lcv_mat *arg_img, int32_t arg_pyrType, size_t arg_level) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_pyrType >= 0);
     lcv::ref<cv::OdometryFrame>(instance).getPyramidAt(arg_img->m, lcv::in<cv::OdometryFramePyramidType>(arg_pyrType), arg_level);
   });
 }

@@ -236,7 +236,19 @@ import Testing
       try CV.fisheye.calibrate([board], imagePoints: [board], image_size: size, K: &k, D: &d)
     }
     #expect(throws: CVError.self) { try CV.calibrateHandEye([], t_gripper2base: [], R_target2cam: [], t_target2cam: []) }
+    var k2 = Mat(), d2 = Mat()
+    let objects = Array(repeating: board, count: left.count)
+    let short = Array(left.dropLast())
+    #expect(throws: CVError.self) {
+      try CV.fisheye.stereoCalibrate(objects, imagePoints1: left, imagePoints2: short, K1: &k, D1: &d,
+                                     K2: &k2, D2: &d2, imageSize: size)
+    }
     var ks = [Mat](), ds = [Mat](), rs = [Mat](), ts = [Mat]()
+    #expect(throws: CVError.self) {
+      try CV.calibrateMultiview(objects, imagePoints: [left, short], imageSize: [size, size],
+                                 detectionMask: input("visibility"), models: input("models"),
+                                 Ks: &ks, distortions: &ds, Rs: &rs, Ts: &ts)
+    }
     #expect(throws: CVError.self) {
       try CV.calibrateMultiview([board], imagePoints: [left], imageSize: [size], detectionMask: board,
                                  models: input("models"), Ks: &ks, distortions: &ds, Rs: &rs, Ts: &ts)

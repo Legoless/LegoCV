@@ -49,6 +49,7 @@ class Call:
     fluent: bool = False      # returns self
     variant: int = 0
     initial_guess: bool = False
+    checks: tuple = ()       # C++ conditions checked before entering OpenCV
     override: bool = False
     overridden: bool = False
     internal: bool = False
@@ -105,7 +106,7 @@ class Overrides:
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
-               "initial_guesses", "required")
+               "initial_guesses", "required", "checks")
     _LISTS = ("memberwise", "keeps_alive", "internal", "default_constructors")
 
     def __init__(self, folder):
@@ -655,6 +656,7 @@ class Model:
             plans.add(tuple(sorted(variant.items())))
             params = [self._param(function, a, scope, docs, variant) for a in function.arguments]
             call = Call(function, owner, self._name(function), "", params, variant=len(result))
+            call.checks = tuple(self.overrides.get("checks", function.name, ()))
             call.internal = any(fnmatch.fnmatchcase(function.name, p) for p in self.overrides.internal)
             call.constructor = function.is_constructor
             if not call.constructor and function.returns not in ("", "void"):

@@ -121,6 +121,21 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn("rvec.withMutableHandle", swift.functions(seeded))
             self.assertIn("tvec.withMutableHandle", swift.functions(seeded))
 
+    def test_check_arguments_before_native_indexing(self):
+        for module, name, test in [
+            ("calib", "cv.calibrateMultiview", "camera.size() == value_objPoints.size()"),
+            ("calib", "cv.fisheye.stereoCalibrate", "value_imagePoints1.size() == value_imagePoints2.size()"),
+            ("ptcloud", "cv.Octree.KNNSearch", "arg_K > 0"),
+            ("ptcloud", "cv.Octree.isPointInBound", "!lcv::ref<cv::Octree>(instance).empty()"),
+            ("ptcloud", "cv.OdometryFrame.getPyramidAt", "arg_pyrType >= 0"),
+        ]:
+            calls = [c for c in self.all.calls[module] if c.source.name == name]
+            self.assertTrue(calls)
+            for call in calls:
+                body = cpp.function(call)
+                self.assertIn(test, body)
+                self.assertLess(body.index(test), body.index(call.source.simple_name + "(", body.index("lcv::guard")))
+
     def test_odometry_can_have_no_normals_computer(self):
         getter = next(c for c in self.all.calls["ptcloud"] if c.source.name == "cv.Odometry.getNormalsComputer")
         self.assertIn("-> RgbdNormals?", swift.functions(getter))
