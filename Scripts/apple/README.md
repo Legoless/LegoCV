@@ -2,7 +2,7 @@
 
 Run `Scripts/build-opencv-apple.sh` with Xcode, CMake and Ninja. The
 `--macos-only` option replaces the XCFramework with just the Mac slice.
-Set `JOBS` to limit the total compile jobs across architectures (1–12).
+Architectures build one at a time, each using up to `JOBS` compile jobs (1–12).
 
 ## Linking other static libraries
 

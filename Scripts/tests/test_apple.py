@@ -54,14 +54,14 @@ fi""")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(b"viz3d", result.stderr)
 
-    def build_arch(self, target="macos15.0", value="ok", arch="x86_64", function=False):
+    def build_arch(self, target="macos15.0", value="ok", arch="x86_64", code=None):
         lib = self.root / "install/lib"
         for folder, name, triple in [(lib, "first", "macos15.0"), (lib / "opencv5/3rdparty", "last", target)]:
             folder.mkdir(parents=True, exist_ok=True)
             # A named array can be placed in __const instead of __cstring.
             source = f'const char {name}[] = "{value if name == "last" else "ok"}";'
-            if function and name == "last":
-                source = f'const char *f(void) {{ return "{value}"; }}'
+            if code and name == "last":
+                source = code.replace("PATH", value)
             sdk = "iphonesimulator" if triple.endswith("-simulator") else "macosx"
             subprocess.run(["xcrun", "--sdk", sdk, "clang", "-O2", "-target", arch + "-apple-" + triple, "-xc", "-c", "-",
                             "-o", name + ".o"], input=source, cwd=self.root, text=True, check=True)
@@ -95,17 +95,30 @@ fi""")
             with self.subTest(value=value):
                 self.assert_path_rejected(value)
 
+    def test_window_symbol(self):
+        result = self.build_arch(code="void imshow(void) {}")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("window API", result.stderr)
+
     def assert_path_rejected(self, value, **kwargs):
         result = self.build_arch(value=value, **kwargs)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("last.o", result.stderr)
         self.assertIn(value, result.stderr)
 
-    def test_first_literal_after_code(self):
+    def test_private_paths_anywhere_in_object(self):
+        cases = [
+            ("/buildfarm/job/source.cc", 'const char *f(void) { return "PATH"; }'),
+            ("/Users/example/tail.cc", 'extern int g(const char*); int f(void) { return g("PATH"); }'),
+            ("/Volumes/example/data.cc", 'const struct { double d; char p[64]; } x = {1., "PATH"};'),
+            ("/home/example/stop.cc", 'extern _Noreturn void g(const char*); void f(void) { g("PATH"); }'),
+            ("/private/job/first.cc", 'const char s[] = "PATH";'),
+            ("/tmp/build.x/job/source.cc", 'const char s[] = "prefixPATH:suffix";'),
+        ]
         for arch in ("arm64", "x86_64"):
-            for value in ("/buildfarm/job/source.cc", "/tmp/build.x/job/source.cc"):
+            for value, code in cases:
                 with self.subTest(arch=arch, value=value):
-                    self.assert_path_rejected(value, arch=arch, function=True)
+                    self.assert_path_rejected(value, arch=arch, code=code)
 
     def test_jpeg_simd(self):
         for arch, setting in [("arm64", "ON"), ("x86_64", "OFF")]:
@@ -181,40 +194,26 @@ if [[ $3 == rev-parse ]]; then echo "$OPENCV_COMMIT"; else exec /usr/bin/git "$@
         self.assertIn("configuration", result.stderr.lower())
         self.assertIn("macosx-arm64.log", result.stderr)
 
-    def test_failing_builder_stops_peer_and_prints_only_its_log(self):
+    def test_architecture_failure_stops_the_build(self):
         driver = self.driver()
-        self.stub("Scripts/apple/build-arch.sh", """echo "log for $2"
-if [[ $2 != "$FAIL" ]]; then echo $$ > local/apple/peer; exec sleep 12; fi
-while [[ $JOBS == 2 && ! -s local/apple/peer ]]; do sleep .02; done
-exit 23""")
-        for arch, jobs in [("x86_64", "2"), ("arm64", "2"), ("arm64", "1")]:
-            with self.subTest(arch=arch, jobs=jobs):
+        self.stub("Scripts/apple/build-arch.sh", '''echo "$2 $3" >> local/apple/calls
+echo "log for $2"
+if [[ $2 == "$FAIL" ]]; then exit 23; fi
+echo "--     Configuration: Release"''')
+        calls = self.work / "calls"
+        for arch, expected in [("arm64", ["arm64 2"]), ("x86_64", ["arm64 2", "x86_64 2"])]:
+            with self.subTest(arch=arch):
+                calls.write_text("")
                 (self.work / "macosx-x86_64.log").write_text("stale output\n")
-                with subprocess.Popen(driver, env=dict(self.env, FAIL=arch, JOBS=jobs),
-                                      stderr=subprocess.PIPE, stdout=subprocess.DEVNULL, text=True) as build:
-                    try:
-                        _, errors = build.communicate(timeout=4)
-                    finally:
-                        if build.poll() is None:
-                            build.terminate()
-                self.assertNotEqual(build.returncode, 0)
-                self.assertIn("log for " + arch, errors)
-                self.assertEqual(errors.count("log for "), 1)
-                self.assertNotIn("stale output", errors)
-                peer = self.work / "peer"
-                if jobs == "2":
-                    pid = int(peer.read_text())
-                    peer.unlink()
-                    with self.assertRaises(ProcessLookupError):
-                        os.kill(pid, 0)
-                self.assertFalse(peer.exists())
+                result = subprocess.run(driver, env=dict(self.env, FAIL=arch), capture_output=True, text=True)
+                self.assertEqual(result.returncode, 23)
+                self.assertEqual(calls.read_text().splitlines(), expected)
+                self.assertEqual(result.stderr.strip(), "log for " + arch)
+                self.assertFalse(list(self.work.glob("stage.*")))
 
     def test_interrupted_install_restores_previous_framework(self):
         self.stub("Scripts/apple/build-arch.sh", 'echo "--     Configuration: Release"\nmkdir -p "$4/include/opencv5"')
-        self.stub("xcrun", """case "$1" in
-    lipo) if [[ $2 == -create ]]; then touch "${@: -1}"; fi ;;
-    python3) if [[ $2 != - && $2 != Scripts/opencv-notices.py ]]; then exec /usr/bin/xcrun "$@"; fi ;;
-esac""")
+        self.stub("xcrun", 'if [[ $1 == lipo && $2 == -create ]]; then touch "${@: -1}"; fi')
         self.stub("xcodebuild", 'mkdir -p "${@: -1}"')
         self.stub("cp", "exit 0")
         # Simulate a partially copied destination, then another Ctrl-C during rollback.
@@ -233,33 +232,34 @@ exec /bin/mv "$@"''')
         self.assertFalse(list(self.work.glob("stage.*")))
         self.assertFalse(list(old.parent.glob(".opencv.*")))
 
-    def test_interrupt_stops_both_configurations(self):
+    def test_interrupt_during_configuration(self):
         driver = self.driver()
+        old = self.root / "Artifacts/COpenCV.xcframework/original"
+        old.parent.mkdir(parents=True)
+        old.touch()
+        ready = self.work / "macosx-arm64.pid"
         for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
-            with self.subTest(signal=sig):
-                self.check_interrupt(driver, sig)
-
-    def check_interrupt(self, driver, sig):
-        for f in self.work.glob("*.pid"):
-            f.unlink()
-        with subprocess.Popen(driver, env=dict(self.env, BLOCK="1"), preexec_fn=reset_signals, start_new_session=True,
-                              stdout=subprocess.DEVNULL) as build:
-            try:
-                for _ in range(100):
-                    if len(list(self.work.glob("*.pid"))) == 2:
-                        break
-                    time.sleep(0.05)
-                files = list(self.work.glob("*.pid"))
-                self.assertEqual(len(files), 2)
-                build.send_signal(sig)
-                self.assertEqual(build.wait(timeout=5), 128 + sig)
-                for f in files:
-                    for pid in f.read_text().split():
+            with self.subTest(signal=sig), subprocess.Popen(
+                driver, env=dict(self.env, BLOCK="1"), preexec_fn=reset_signals,
+                start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            ) as build:
+                try:
+                    for _ in range(100):
+                        if ready.exists():
+                            break
+                        time.sleep(0.05)
+                    self.assertTrue(ready.exists())
+                    os.killpg(build.pid, sig)  # Like Ctrl-C, signal the foreground job.
+                    self.assertEqual(build.wait(timeout=5), 128 + sig)
+                    self.assertTrue(old.is_file())
+                    self.assertFalse(list(self.work.glob("stage.*")))
+                    for pid in ready.read_text().split():
                         with self.assertRaises(ProcessLookupError):
                             os.kill(int(pid), 0)
-            finally:
-                if build.poll() is None:
-                    os.killpg(build.pid, signal.SIGTERM)
+                    ready.unlink()
+                finally:
+                    if build.poll() is None:
+                        os.killpg(build.pid, signal.SIGKILL)
 
 
 if __name__ == "__main__":
