@@ -60,6 +60,7 @@ lcv_status lcv_features_goodFeaturesToTrack_3(const lcv_mat *arg_image, lcv_mat 
 lcv_status lcv_features_Feature2D_detect(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_array *arg_keypoints, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
     std::vector<cv::KeyPoint> value_keypoints{};
+    CV_Assert(lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size == lcv::mat(arg_image).size);
     lcv::ref<cv::Feature2D>(instance).detect(lcv::mat(arg_image), value_keypoints, lcv::matOrEmpty(arg_mask));
     lcv::Results results;
     auto out_arg_keypoints = lcv::out<std::vector<cv::KeyPoint>>(results, value_keypoints);
@@ -73,6 +74,7 @@ lcv_status lcv_features_Feature2D_detect_2(lcv_core_Algorithm *instance, lcv_arr
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
     std::vector<std::vector<cv::KeyPoint>> value_keypoints{};
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
+    CV_Assert(lcv::sizesFit(value_masks, value_images));
     lcv::ref<cv::Feature2D>(instance).detect(value_images, value_keypoints, value_masks);
     lcv::Results results;
     auto out_arg_keypoints = lcv::out<std::vector<std::vector<cv::KeyPoint>>>(results, value_keypoints);
@@ -110,6 +112,7 @@ lcv_status lcv_features_Feature2D_compute_2(lcv_core_Algorithm *instance, lcv_ar
 lcv_status lcv_features_Feature2D_detectAndCompute(lcv_core_Algorithm *instance, const lcv_mat *arg_image, const lcv_mat *arg_mask, lcv_array *arg_keypoints, lcv_mat *arg_descriptors, bool arg_useProvidedKeypoints) noexcept {
   return lcv::guard([&] {
     std::vector<cv::KeyPoint> value_keypoints{};
+    CV_Assert(lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size == lcv::mat(arg_image).size);
     lcv::ref<cv::Feature2D>(instance).detectAndCompute(lcv::mat(arg_image), lcv::mat(arg_mask), value_keypoints, arg_descriptors->m, arg_useProvidedKeypoints);
     lcv::Results results;
     auto out_arg_keypoints = lcv::out<std::vector<cv::KeyPoint>>(results, value_keypoints);

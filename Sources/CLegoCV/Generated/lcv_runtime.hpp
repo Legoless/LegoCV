@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <fstream>
 #include <limits>
 #include <memory>
 #include <type_traits>
@@ -126,6 +127,47 @@ inline bool distancesFit(const cv::Mat &image, double rho) {
   return rows > 0 && (rows - 1) / 2 >= cvRound(std::hypot(image.cols - 1, image.rows - 1) / rho);
 }
 
+/// Whether a matrix with the ids of markers or corners can be read as `int`, or as four for a diamond.
+inline bool ids(const lcv_mat *handle, int type = CV_32S) {
+  return matOrEmpty(handle).empty() || matOrEmpty(handle).type() == type;
+}
+/// Whether every marker has four points.
+inline bool quads(const std::vector<cv::Mat> &corners) {
+  return std::all_of(corners.begin(), corners.end(), [](const cv::Mat &m) { return m.total() * m.channels() == 8; });
+}
+/// Whether the markers of a cv::aruco::Dictionary have enough bytes for their size.
+template <class Dictionary> bool complete(const Dictionary &value) {
+  return !value.bytesList.rows || size_t(value.bytesList.cols) * 8 >= size_t(value.markerSize) * value.markerSize;
+}
+
+/// Whether every mask is empty or has the size of its image.
+inline bool sizesFit(const std::vector<cv::Mat> &masks, const std::vector<cv::Mat> &images) {
+  if (masks.empty()) return true;
+  return masks.size() == images.size() && std::equal(masks.begin(), masks.end(), images.begin(),
+      [](const cv::Mat &mask, const cv::Mat &image) { return mask.empty() || mask.size == image.size; });
+}
+
+/// Whether the matches to draw have a mask and refer to existing keypoints.
+inline bool matchesFit(const std::vector<std::vector<cv::DMatch>> &matches, const std::vector<std::vector<char>> &masks,
+                       size_t query, size_t train) {
+  for (size_t i = 0; i < matches.size(); ++i) {
+    if (!masks.empty() && (i >= masks.size() || masks[i].size() < matches[i].size())) return false;
+    for (size_t j = 0; j < matches[i].size(); ++j) {
+      const cv::DMatch &match = matches[i][j];
+      const bool inside = match.queryIdx >= 0 && size_t(match.queryIdx) < query && match.trainIdx >= 0 &&
+                          size_t(match.trainIdx) < train;
+      if (!inside && (masks.empty() || masks[i][j])) return false;
+    }
+  }
+  return true;
+}
+
+/// OpenCV checks a flat list of matches itself.
+inline bool matchesFit(const std::vector<cv::DMatch> &, const std::vector<char> &, size_t, size_t) { return true; }
+
+/// Whether a file can be created. A cv::ANNIndex that failed to do so crashes when it is used again.
+inline bool writable(const std::string &path) { return std::ofstream(path, std::ios::app).good(); }
+
 /// What cv::flann::Index keeps in protected members. A search needs an index and queries of its width.
 template <class Index> struct SearchIndex : Index {
   static bool built(const Index &object) { return object.*&SearchIndex::index; }
@@ -158,6 +200,10 @@ struct StorageOwner {
     ++*revision;
     structures = 0;
   }
+};
+/// The length of the vectors in a cv::ANNIndex, which doesn't check a query's length.
+struct SearchDimension {
+  int dimension = 0;
 };
 struct NodeOwner {
   cv::Ptr<cv::FileStorage> owner;

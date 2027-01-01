@@ -22,6 +22,7 @@
 lcv_status lcv_objdetect_aruco_drawDetectedCornersCharuco(lcv_mat *arg_image, const lcv_mat *arg_charucoCorners, const lcv_mat *arg_charucoIds, lcv_core_Scalar arg_cornerColor) noexcept {
   return lcv::guard([&] {
     auto value_cornerColor = lcv::in<cv::Scalar>(arg_cornerColor);
+    CV_Assert(lcv::ids(arg_charucoIds));
     cv::aruco::drawDetectedCornersCharuco(arg_image->m, lcv::mat(arg_charucoCorners), lcv::matOrEmpty(arg_charucoIds), value_cornerColor);
   });
 }
@@ -30,6 +31,7 @@ lcv_status lcv_objdetect_aruco_drawDetectedDiamonds(lcv_mat *arg_image, lcv_arra
   return lcv::guard([&] {
     auto value_diamondCorners = lcv::in<std::vector<cv::Mat>>(arg_diamondCorners);
     auto value_borderColor = lcv::in<cv::Scalar>(arg_borderColor);
+    CV_Assert(lcv::ids(arg_diamondIds, CV_32SC4));
     cv::aruco::drawDetectedDiamonds(arg_image->m, value_diamondCorners, lcv::matOrEmpty(arg_diamondIds), value_borderColor);
   });
 }

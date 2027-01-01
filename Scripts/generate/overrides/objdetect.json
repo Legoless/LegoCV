@@ -1,6 +1,38 @@
 {
   "checks": {
-    "cv.aruco.CharucoBoard.checkCharucoCornersCollinear": ["lcv::indices(lcv::mat(arg_charucoIds), lcv::ref<cv::aruco::CharucoBoard>(instance).getChessboardCorners().size())"]
+    "cv.aruco.CharucoBoard.checkCharucoCornersCollinear": [
+      "lcv::indices(lcv::mat(arg_charucoIds), lcv::ref<cv::aruco::CharucoBoard>(instance).getChessboardCorners().size())"
+    ],
+    "cv.aruco.Board.matchImagePoints": [
+      "lcv::ids(arg_detectedIds)",
+      "std::all_of(value_detectedCorners.begin(), value_detectedCorners.end(), [&](const cv::Mat &m) { return m.total() * m.channels() == value_detectedCorners[0].total() * value_detectedCorners[0].channels(); })"
+    ],
+    "cv.aruco.GridBoard.GridBoard": ["value_size.width > 0 && value_size.height > 0"],
+    "cv.aruco.ArucoDetector.ArucoDetector(dictionary, detectorParams, refineParams)": [
+      "lcv::complete(value_dictionary)"
+    ],
+    "cv.aruco.ArucoDetector.ArucoDetector(dictionaries, detectorParams, refineParams)": [
+      "std::all_of(value_dictionaries.begin(), value_dictionaries.end(), lcv::complete<cv::aruco::Dictionary>)"
+    ],
+    "cv.aruco.ArucoDetector.setDictionary": ["lcv::complete(value_dictionary)"],
+    "cv.aruco.ArucoDetector.setDictionaries": [
+      "std::all_of(value_dictionaries.begin(), value_dictionaries.end(), lcv::complete<cv::aruco::Dictionary>)"
+    ],
+    "cv.aruco.ArucoDetector.refineDetectedMarkers": [
+      "lcv::ids(arg_detectedIds)",
+      "lcv::quads(value_detectedCorners) && lcv::quads(value_rejectedCorners)"
+    ],
+    "cv.aruco.CharucoBoard.CharucoBoard": ["lcv::complete(value_dictionary)"],
+    "cv.aruco.CharucoDetector.detectBoard": ["lcv::ids(arg_markerIds)", "lcv::quads(value_markerCorners)"],
+    "cv.aruco.CharucoDetector.detectDiamonds": ["lcv::ids(arg_markerIds)", "lcv::quads(value_markerCorners)"],
+    "cv.aruco.Dictionary.identify": ["lcv::complete(self)"],
+    "cv.aruco.Dictionary.getDistanceToId": ["lcv::complete(self)"],
+    "cv.aruco.drawDetectedMarkers": ["lcv::ids(arg_ids)"],
+    "cv.aruco.drawDetectedCornersCharuco": ["lcv::ids(arg_charucoIds)"],
+    "cv.aruco.drawDetectedDiamonds": ["lcv::ids(arg_diamondIds, CV_32SC4)"],
+    "cv.findCirclesGrid": [
+      "value_patternSize.width > 0 && value_patternSize.height > 0 && value_patternSize != cv::Size(1, 1)"
+    ]
   },
   "unnamed": {
     "CALIB_CB_ADAPTIVE_THRESH": "ChessboardFlags",

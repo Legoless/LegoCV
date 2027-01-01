@@ -195,6 +195,106 @@ import Testing
     }
   }
 
+  @Test func features() throws {
+    let image = try ones(64, 64)
+    let (fitting, small) = (try ones(64, 64), try ones(5, 64))
+    for detector in try [FastFeatureDetector.create(), SimpleBlobDetector.create(), ORB.create()] as [Feature2D] {
+      rejected { _ = try detector.detect(image, mask: small) }
+      rejected { _ = try detector.detect([image, image], masks: [fitting, small]) }
+      rejected { _ = try detector.detect([image], masks: [fitting, fitting]) }
+      #expect(try detector.detect(image, mask: fitting).isEmpty)
+      #expect(try detector.detect([image, image], masks: [fitting, Mat()]).count == 2)
+    }
+    rejected { _ = try AffineFeature.create(SIFT.create(), maxTilt: 1).detectAndCompute(image, mask: small) }
+
+    let points = try [KeyPoint(x: 9, y: 9, size: 3), KeyPoint(x: 20, y: 20, size: 3)]
+    func draw(_ matches: [[DMatch]], mask: [[UInt8]] = []) throws -> Mat {
+      var drawing = Mat()
+      try CV.drawMatches(image, keypoints1: points, img2: image, keypoints2: points, matches1to2: matches,
+                         outImg: &drawing, matchColor: Scalar(9), singlePointColor: Scalar(1), matchesMask: mask)
+      return drawing
+    }
+    let match = try DMatch(queryIdx: 1, trainIdx: 0, distance: 0)
+    for (query, train) in [(2, 0), (-1, 0), (0, 2), (0, -1)] {
+      let outside = try DMatch(queryIdx: query, trainIdx: train, distance: 0)
+      rejected { _ = try draw([[match, outside]]) }
+      #expect(try draw([[match, outside]], mask: [[1, 0]]).shape == [64, 128])
+    }
+    rejected { _ = try draw([[match, match]], mask: [[1]]) }
+    #expect(try draw([[match, match]], mask: [[1, 0]]).elements() == draw([[match]]).elements() as [UInt8])
+  }
+
+  @Test func approximateSearch() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    let items = try Mat(rows: 3, cols: 2, elements: [Float(9), 9, 1, 3, -4, 0])
+    let query = try Mat(rows: 1, cols: 2, elements: [Float(1), 2])
+    let index = try ANNIndex.create(2)
+    // After a failure or with items OpenCV returns false or true and ends the process later.
+    rejected { _ = try index.setOnDiskBuild(file.path + "/missing") }
+    #expect(try index.setOnDiskBuild(file.path))
+    try index.addItems(items)
+    rejected { _ = try index.setOnDiskBuild(file.path) }
+    try index.build(trees: 2)
+    #expect(try index.knnSearch(query, knn: 1).indices.elements() == [1] as [Int32])
+    for count in [1, 3] {
+      rejected { _ = try index.knnSearch(Mat(rows: 1, cols: count, depth: .float32), knn: 1) }
+    }
+  }
+
+  @Test func markers() throws {
+    let dictionary = try CV.aruco.getPredefinedDictionary(.dict4x4_50)
+    let image = try ones(64, 64)
+    let (bytes, numbers) = (try ones(1, 1), try Mat(rows: 1, cols: 1, elements: [Int32(0)]))
+    let quad = try Mat(rows: 1, cols: 4, channels: 2, elements: [Float(5), 5, 30, 5, 30, 30, 5, 30])
+    let board = try CV.aruco.GridBoard(size: size(2, 2), markerLength: 1, markerSeparation: 0.3, dictionary: dictionary)
+    rejected { _ = try CV.aruco.GridBoard(size: size(-2, -2), markerLength: 1, markerSeparation: 0.3, dictionary: dictionary) }
+    rejected { _ = try board.matchImagePoints([quad], detectedIds: bytes) }
+    rejected { _ = try board.matchImagePoints([quad, Mat()], detectedIds: Mat(rows: 1, cols: 2, elements: [Int32(0), 1])) }
+    #expect(try board.matchImagePoints([quad], detectedIds: numbers).objPoints.shape[0] == 4)
+
+    let detector = try CV.aruco.ArucoDetector(dictionary: dictionary)
+    func refine(_ corners: Mat, _ ids: Mat, _ rejectedCorner: Mat) throws {
+      var (corners, ids, others) = ([corners], ids, [rejectedCorner])
+      _ = try detector.refineDetectedMarkers(image, board: board, detectedCorners: &corners, detectedIds: &ids, rejectedCorners: &others)
+    }
+    rejected { try refine(quad, bytes, quad) }
+    rejected { try refine(Mat(), numbers, quad) }
+    rejected { try refine(quad, numbers, Mat()) }
+    try refine(quad, numbers, quad)
+
+    let chessboard = try CV.aruco.CharucoBoard(size: size(3, 3), squareLength: 1, markerLength: 0.5, dictionary: dictionary)
+    let boardDetector = try CV.aruco.CharucoDetector(board: chessboard)
+    for (corner, ids) in [(quad, bytes), (try Mat(rows: 1, cols: 1, depth: .float32, channels: 2), numbers)] {
+      var (corners, ids) = ([corner], ids)
+      rejected { _ = try boardDetector.detectBoard(image, markerCorners: &corners, markerIds: &ids) }
+      rejected { _ = try boardDetector.detectDiamonds(image, markerCorners: &corners, markerIds: &ids) }
+    }
+
+    var drawing = try Mat(rows: 64, cols: 64, channels: 3)
+    rejected { try CV.aruco.drawDetectedMarkers(&drawing, corners: [quad], ids: bytes) }
+    rejected { try CV.aruco.drawDetectedDiamonds(&drawing, diamondCorners: [quad], diamondIds: numbers) }
+    let corner = try Mat(rows: 1, cols: 1, channels: 2, elements: [Float(9), 9])
+    rejected { try CV.aruco.drawDetectedCornersCharuco(&drawing, charucoCorners: corner, charucoIds: bytes) }
+    #expect(try drawing.elements().allSatisfy { $0 as UInt8 == 0 })
+    try CV.aruco.drawDetectedMarkers(&drawing, corners: [quad], ids: numbers)
+    try CV.aruco.drawDetectedDiamonds(&drawing, diamondCorners: [quad], diamondIds: Mat(rows: 1, cols: 1, channels: 4, elements: [Int32(0), 1, 2, 3]))
+    try CV.aruco.drawDetectedCornersCharuco(&drawing, charucoCorners: corner, charucoIds: numbers)
+    #expect(try drawing.elements().contains { $0 as UInt8 != 0 })
+
+    // One byte per rotation holds 8 of 100 bits.
+    let short = try CV.aruco.Dictionary(bytesList: Mat(rows: 2, cols: 1, channels: 4), markerSize: 10)
+    rejected { _ = try short.identify(ones(10, 10), maxCorrectionRate: 1) }
+    rejected { _ = try short.getDistanceToId(ones(10, 10), id: 0) }
+    rejected { _ = try CV.aruco.ArucoDetector(dictionary: short) }
+    rejected { _ = try CV.aruco.ArucoDetector(dictionaries: [dictionary, short]) }
+    rejected { try detector.setDictionary(short) }
+    rejected { _ = try CV.aruco.CharucoBoard(size: size(3, 3), squareLength: 1, markerLength: 0.5, dictionary: short) }
+    for shape in [size(0, 0), size(1, 1), size(-2, 3)] {
+      rejected { _ = try CV.findCirclesGrid(image, patternSize: shape, flags: .asymmetricGrid) }
+    }
+  }
+
   @Test func subdivisions() throws {
     let empty = try Subdiv2D()
     let filled = try Subdiv2D(rect: Rect(x: 0, y: 0, width: 10, height: 10))

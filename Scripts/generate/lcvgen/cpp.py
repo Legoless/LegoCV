@@ -160,6 +160,8 @@ def bridge(model, module):
         lifetime = ""
         if cls.cpp == "cv::FileStorage":
             lifetime = ", lcv::StorageOwner"
+        if cls.cpp == "cv::ANNIndex":
+            lifetime = ", lcv::SearchDimension"
         if cls.keeps_alive:
             lifetime = ", lcv::NodeOwner"
         lines += [f"struct {cls.handle} : lcv::Counted{lifetime} {{",
@@ -328,6 +330,8 @@ def function(call):
             body.append("static_cast<lcv::NodeOwner &>(*out_result) = *instance;")
         else:
             body.append("out_result->retain(*instance, instance->object);")
+    if source.name == "cv.ANNIndex.create":
+        body.append("out_result->dimension = arg_dim;")
     if conversion:
         body.append("results.commit();")
     for p, value, conditional in outputs:

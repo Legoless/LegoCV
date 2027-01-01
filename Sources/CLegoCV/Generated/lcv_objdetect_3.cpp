@@ -49,6 +49,7 @@ lcv_status lcv_objdetect_findCirclesGrid(const lcv_mat *arg_image, lcv_core_Size
   return lcv::guard([&] {
     auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
     auto value_parameters = lcv::in<cv::CirclesGridFinderParameters>(arg_parameters);
+    CV_Assert(value_patternSize.width > 0 && value_patternSize.height > 0 && value_patternSize != cv::Size(1, 1));
     auto returned = cv::findCirclesGrid(lcv::mat(arg_image), value_patternSize, arg_centers->m, arg_flags, lcv::ptr<cv::Feature2D>(arg_blobDetector), value_parameters);
     auto out_result = returned;
     *result = out_result;
@@ -59,6 +60,7 @@ lcv_status lcv_objdetect_findCirclesGrid_2(const lcv_mat *arg_image, lcv_core_Si
   return lcv::guard([&] {
     using namespace cv;
     auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
+    CV_Assert(value_patternSize.width > 0 && value_patternSize.height > 0 && value_patternSize != cv::Size(1, 1));
     auto returned = cv::findCirclesGrid(lcv::mat(arg_image), value_patternSize, arg_centers->m, arg_flags, (arg_blobDetector ? lcv::ptr<cv::Feature2D>(arg_blobDetector) : cv::Ptr<cv::Feature2D>(cv::SimpleBlobDetector::create())));
     auto out_result = returned;
     *result = out_result;

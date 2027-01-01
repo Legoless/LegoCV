@@ -574,6 +574,7 @@ lcv_status lcv_features_drawMatches(const lcv_mat *arg_img1, lcv_array arg_keypo
     auto value_matchColor = (arg_matchColor ? lcv::in<cv::Scalar>(*arg_matchColor) : Scalar::all(-1));
     auto value_singlePointColor = (arg_singlePointColor ? lcv::in<cv::Scalar>(*arg_singlePointColor) : Scalar::all(-1));
     auto value_matchesMask = lcv::in<std::vector<char>>(arg_matchesMask);
+    CV_Assert(lcv::matchesFit(value_matches1to2, value_matchesMask, value_keypoints1.size(), value_keypoints2.size()));
     cv::drawMatches(lcv::mat(arg_img1), value_keypoints1, lcv::mat(arg_img2), value_keypoints2, value_matches1to2, arg_outImg->m, value_matchColor, value_singlePointColor, value_matchesMask, lcv::in<cv::DrawMatchesFlags>(arg_flags));
   });
 }
@@ -600,6 +601,7 @@ lcv_status lcv_features_drawMatches_3(const lcv_mat *arg_img1, lcv_array arg_key
     auto value_matchColor = (arg_matchColor ? lcv::in<cv::Scalar>(*arg_matchColor) : Scalar::all(-1));
     auto value_singlePointColor = (arg_singlePointColor ? lcv::in<cv::Scalar>(*arg_singlePointColor) : Scalar::all(-1));
     auto value_matchesMask = lcv::in<std::vector<std::vector<char>>>(arg_matchesMask);
+    CV_Assert(lcv::matchesFit(value_matches1to2, value_matchesMask, value_keypoints1.size(), value_keypoints2.size()));
     cv::drawMatches(lcv::mat(arg_img1), value_keypoints1, lcv::mat(arg_img2), value_keypoints2, value_matches1to2, arg_outImg->m, value_matchColor, value_singlePointColor, value_matchesMask, lcv::in<cv::DrawMatchesFlags>(arg_flags));
   });
 }
@@ -618,6 +620,7 @@ lcv_status lcv_features_ANNIndex_build(lcv_features_ANNIndex *instance, int32_t 
 
 lcv_status lcv_features_ANNIndex_knnSearch(lcv_features_ANNIndex *instance, const lcv_mat *arg_query, lcv_mat *arg_indices, lcv_mat *arg_dists, int32_t arg_knn, int32_t arg_search_k) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_query).cols == instance->dimension);
     lcv::ref<cv::ANNIndex>(instance).knnSearch(lcv::mat(arg_query), arg_indices->m, arg_dists->m, arg_knn, arg_search_k);
   });
 }
@@ -652,6 +655,8 @@ lcv_status lcv_features_ANNIndex_getItemNumber(lcv_features_ANNIndex *instance, 
 
 lcv_status lcv_features_ANNIndex_setOnDiskBuild(lcv_features_ANNIndex *instance, lcv_array arg_filename, bool *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(instance->object->getItemNumber() == 0);
+    CV_Assert(lcv::writable(lcv::in<std::string>(arg_filename)));
     auto returned = lcv::ref<cv::ANNIndex>(instance).setOnDiskBuild(lcv::in<std::string>(arg_filename));
     auto out_result = returned;
     *result = out_result;
@@ -669,6 +674,7 @@ lcv_status lcv_features_ANNIndex_create(int32_t arg_dim, int32_t arg_distType, l
     auto returned = cv::ANNIndex::create(arg_dim, lcv::in<cv::ANNIndex::Distance>(arg_distType));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::ANNIndex>>(results, returned);
+    out_result->dimension = arg_dim;
     results.commit();
     *result = out_result;
   });
