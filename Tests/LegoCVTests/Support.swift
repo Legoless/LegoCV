@@ -158,6 +158,8 @@ struct ChecksKeptArguments: SuiteTrait, TestTrait, TestScoping {
     for test: Test, testCase: Test.Case?, performing function: @Sendable () async throws -> Void
   ) async throws {
     guard testCase != nil else { return try await function() }
+    // OpenCV's thread and optimization settings can only change outside parallel work.
+    _ = RuntimeTests.settings
     let report: @Sendable (String) -> Void = { name in
       Issue.record("\(name) kept or changed a matrix argument. Pass it with keeping: .reading or .writing.")
     }
