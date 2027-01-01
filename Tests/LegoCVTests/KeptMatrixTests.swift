@@ -173,7 +173,7 @@ final class KeptArguments: Sendable {
       try source.withHandle { src throws(OpenCVError) in
         try outer.withOutputHandle { _ throws(OpenCVError) in
           try inner.withMutableHandle { dst throws(OpenCVError) in
-            try check(lcv_cvt_color(src, dst, LCV_COLOR_BGR_TO_GRAY))
+            try check(cvtColorToGray(src, dst))
           }
         }
       }
@@ -336,8 +336,8 @@ final class KeptArguments: Sendable {
     var second = try Mat(rows: 2, cols: 2)
     let (a, b) = (address(first), address(second))
     try first.withOutputHandle { dst throws(OpenCVError) in
-      try source.convert(.bgrToGray, into: &second)
-      try source.withHandle { src throws(OpenCVError) in try check(lcv_cvt_color(src, dst, LCV_COLOR_BGR_TO_GRAY)) }
+      try source.convert(.bgr2gray, into: &second)
+      try source.withHandle { src throws(OpenCVError) in try check(cvtColorToGray(src, dst)) }
     }
     #expect(address(first) == a)
     #expect(address(second) == b)
@@ -397,4 +397,8 @@ final class KeptArguments: Sendable {
     expectAllocationFailure { try check(lcvt_kalman_new(&handle)) }
     #expect(handle == nil)
   }
+}
+
+private func cvtColorToGray(_ src: OpaquePointer, _ dst: OpaquePointer) -> lcv_status {
+  lcv_imgproc_cvtColor(src, dst, Int32(ColorConversionCodes.bgr2gray.rawValue), 0, 0)
 }

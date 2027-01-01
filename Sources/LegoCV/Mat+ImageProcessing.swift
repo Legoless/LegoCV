@@ -1,71 +1,29 @@
-internal import CLegoCV
-
-/// A colour conversion for ``Mat/converted(_:)``.
-public enum ColorConversion: Sendable {
-  case bgrToGray, grayToBGR, bgrToRGB
-
-  var cValue: lcv_color_conversion {
-    switch self {
-    case .bgrToGray: LCV_COLOR_BGR_TO_GRAY
-    case .grayToBGR: LCV_COLOR_GRAY_TO_BGR
-    case .bgrToRGB: LCV_COLOR_BGR_TO_RGB
-    }
-  }
-}
-
-/// How ``Mat/resized(width:height:interpolation:)`` computes new pixels.
-public enum Interpolation: Sendable {
-  case nearest, linear, cubic, area
-
-  var cValue: lcv_interpolation {
-    switch self {
-    case .nearest: LCV_INTERPOLATION_NEAREST
-    case .linear: LCV_INTERPOLATION_LINEAR
-    case .cubic: LCV_INTERPOLATION_CUBIC
-    case .area: LCV_INTERPOLATION_AREA
-    }
-  }
-}
-
+/// Shortcuts for common functions in ``CV``, which has all of them with every argument.
+///
 /// The forms with `into:` give the same shape, type and values as a new result. They can reuse
 /// the memory of a uniquely owned image of the same byte count. The destination may be the source.
 /// If they throw, the destination may be empty. A shared Swift value can remain unchanged.
 extension Mat {
   /// Changes the colour space, like `cv::cvtColor`.
-  public func converted(_ conversion: ColorConversion) throws(OpenCVError) -> Mat {
-    try withHandle { src throws(OpenCVError) in
-      try Mat.output { dst throws(OpenCVError) in try check(unsafe lcv_cvt_color(src, dst, conversion.cValue)) }
-    }
+  public func converted(_ code: ColorConversionCodes) throws(OpenCVError) -> Mat {
+    try CV.cvtColor(self, code: code)
   }
 
   /// Changes the colour space, like `cv::cvtColor`.
-  public func convert(_ conversion: ColorConversion, into destination: inout Mat) throws(OpenCVError) {
-    try withHandle { src throws(OpenCVError) in
-      try destination.withOutputHandle { dst throws(OpenCVError) in
-        try check(unsafe lcv_cvt_color(src, dst, conversion.cValue))
-      }
-    }
+  public func convert(_ code: ColorConversionCodes, into destination: inout Mat) throws(OpenCVError) {
+    try CV.cvtColor(self, code: code, into: &destination)
   }
 
   /// Changes the size in pixels, like `cv::resize`.
-  public func resized(
-    width: Int, height: Int, interpolation: Interpolation = .linear
-  ) throws(OpenCVError) -> Mat {
-    var result = Mat()
-    try resize(width: width, height: height, interpolation: interpolation, into: &result)
-    return result
+  public func resized(to size: Size, interpolation: InterpolationFlags = .linear) throws(OpenCVError) -> Mat {
+    try CV.resize(self, dsize: size, interpolation: interpolation)
   }
 
   /// Changes the size in pixels, like `cv::resize`.
   public func resize(
-    width: Int, height: Int, interpolation: Interpolation = .linear, into destination: inout Mat
+    to size: Size, interpolation: InterpolationFlags = .linear, into destination: inout Mat
   ) throws(OpenCVError) {
-    let (width, height) = (try Int32(checking: width), try Int32(checking: height))
-    try withHandle { src throws(OpenCVError) in
-      try destination.withOutputHandle { dst throws(OpenCVError) in
-        try check(unsafe lcv_resize(src, dst, width, height, interpolation.cValue))
-      }
-    }
+    try CV.resize(self, dsize: size, interpolation: interpolation, into: &destination)
   }
 
   /// Blurs with a Gaussian filter, like `cv::GaussianBlur`.
@@ -73,24 +31,15 @@ extension Mat {
   /// - Parameters:
   ///   - kernel: The size of the filter in pixels. Both sides are odd, or 0 to derive them from sigma.
   ///   - sigmaY: The deviation in y direction, or 0 to use `sigmaX`.
-  public func gaussianBlurred(
-    kernel: (width: Int, height: Int), sigmaX: Double, sigmaY: Double = 0
-  ) throws(OpenCVError) -> Mat {
-    var result = Mat()
-    try gaussianBlur(kernel: kernel, sigmaX: sigmaX, sigmaY: sigmaY, into: &result)
-    return result
+  public func gaussianBlurred(kernel: Size, sigmaX: Double, sigmaY: Double = 0) throws(OpenCVError) -> Mat {
+    try CV.GaussianBlur(self, ksize: kernel, sigmaX: sigmaX, sigmaY: sigmaY)
   }
 
   /// Blurs with a Gaussian filter, like `cv::GaussianBlur`. See ``gaussianBlurred(kernel:sigmaX:sigmaY:)``.
   public func gaussianBlur(
-    kernel: (width: Int, height: Int), sigmaX: Double, sigmaY: Double = 0, into destination: inout Mat
+    kernel: Size, sigmaX: Double, sigmaY: Double = 0, into destination: inout Mat
   ) throws(OpenCVError) {
-    let (width, height) = (try Int32(checking: kernel.width), try Int32(checking: kernel.height))
-    try withHandle { src throws(OpenCVError) in
-      try destination.withOutputHandle { dst throws(OpenCVError) in
-        try check(unsafe lcv_gaussian_blur(src, dst, width, height, sigmaX, sigmaY))
-      }
-    }
+    try CV.GaussianBlur(self, ksize: kernel, sigmaX: sigmaX, sigmaY: sigmaY, into: &destination)
   }
 
   /// Finds edges, like `cv::Canny`. The result is 255 on edges and 0 elsewhere.
@@ -103,20 +52,14 @@ extension Mat {
   public func canny(
     low: Double, high: Double, aperture: Int = 3, l2Gradient: Bool = false
   ) throws(OpenCVError) -> Mat {
-    var result = Mat()
-    try canny(low: low, high: high, aperture: aperture, l2Gradient: l2Gradient, into: &result)
-    return result
+    try CV.Canny(self, threshold1: low, threshold2: high, apertureSize: aperture, l2gradient: l2Gradient)
   }
 
   /// Finds edges, like `cv::Canny`. See ``canny(low:high:aperture:l2Gradient:)``.
   public func canny(
     low: Double, high: Double, aperture: Int = 3, l2Gradient: Bool = false, into destination: inout Mat
   ) throws(OpenCVError) {
-    let aperture = try Int32(checking: aperture)
-    try withHandle { src throws(OpenCVError) in
-      try destination.withOutputHandle { dst throws(OpenCVError) in
-        try check(unsafe lcv_canny(src, dst, low, high, aperture, l2Gradient))
-      }
-    }
+    try CV.Canny(
+      self, threshold1: low, threshold2: high, apertureSize: aperture, l2gradient: l2Gradient, into: &destination)
   }
 }

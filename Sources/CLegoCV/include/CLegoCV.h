@@ -147,29 +147,6 @@ lcv_status lcv_mat_row(const lcv_mat *m, const ptrdiff_t *indices, size_t count,
 lcv_status lcv_mat_copy_elements(const lcv_mat *m, lcv_depth depth, size_t element_size, void *out,
                                  size_t count) LCV_NOEXCEPT;
 
-// MARK: Operations
-
-typedef enum lcv_color_conversion : int32_t {
-  LCV_COLOR_BGR_TO_GRAY,
-  LCV_COLOR_GRAY_TO_BGR,
-  LCV_COLOR_BGR_TO_RGB
-} lcv_color_conversion;
-
-typedef enum lcv_interpolation : int32_t {
-  LCV_INTERPOLATION_NEAREST,
-  LCV_INTERPOLATION_LINEAR,
-  LCV_INTERPOLATION_CUBIC,
-  LCV_INTERPOLATION_AREA
-} lcv_interpolation;
-
-lcv_status lcv_cvt_color(const lcv_mat *src, lcv_mat *dst, lcv_color_conversion conversion) LCV_NOEXCEPT;
-lcv_status lcv_resize(const lcv_mat *src, lcv_mat *dst, int32_t width, int32_t height,
-                      lcv_interpolation interpolation) LCV_NOEXCEPT;
-lcv_status lcv_gaussian_blur(const lcv_mat *src, lcv_mat *dst, int32_t kernel_width, int32_t kernel_height,
-                             double sigma_x, double sigma_y) LCV_NOEXCEPT;
-lcv_status lcv_canny(const lcv_mat *src, lcv_mat *dst, double low, double high, int32_t aperture,
-                     bool l2_gradient) LCV_NOEXCEPT;
-
 #ifdef __cplusplus
 }
 #endif

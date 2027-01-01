@@ -476,7 +476,7 @@ import Testing
 
     // A destination of the right size that is outside memory is replaced, not overwritten.
     var destination = try wrap(owner, rows: 2, cols: 2)
-    try Mat(rows: 2, cols: 2, channels: 3).convert(.bgrToGray, into: &destination)
+    try Mat(rows: 2, cols: 2, channels: 3).convert(.bgr2gray, into: &destination)
     #expect(try destination.elements() == [0, 0, 0, 0] as [UInt8])
     #expect(Array(owner.bytes) == [0, 1, 2, 3])
   }
@@ -518,7 +518,7 @@ import Testing
 
 @Suite(.checksKeptArguments) struct ErrorTests {
   @Test func openCVError() throws {
-    let error = #expect(throws: OpenCVError.self) { try Mat().converted(.bgrToGray) }
+    let error = #expect(throws: OpenCVError.self) { try Mat().converted(.bgr2gray) }
     #expect(error?.code == Code.assertion)
     #expect(error?.name == "Assertion failed")
     #expect(error?.message.contains("!_src.empty()") == true)
@@ -551,8 +551,8 @@ import Testing
 
   @Test func stillWorksAfterErrors() throws {
     let m = try counting(rows: 4, cols: 4, channels: 3)
-    for _ in 0..<100 { #expect(throws: OpenCVError.self) { try m.gaussianBlurred(kernel: (4, 4), sigmaX: 1) } }
-    #expect(try m.converted(.bgrToGray).shape == [4, 4])
+    for _ in 0..<100 { #expect(throws: OpenCVError.self) { try m.gaussianBlurred(kernel: size(4, 4), sigmaX: 1) } }
+    #expect(try m.converted(.bgr2gray).shape == [4, 4])
   }
 
   @Test func detailsBelongToTheThread() async {
@@ -560,7 +560,7 @@ import Testing
       for i in 0..<200 {
         group.addTask {
           do throws(OpenCVError) {
-            if i.isMultiple(of: 2) { _ = try Mat(rows: -i - 1, cols: 1) } else { _ = try Mat().converted(.bgrToGray) }
+            if i.isMultiple(of: 2) { _ = try Mat(rows: -i - 1, cols: 1) } else { _ = try Mat().converted(.bgr2gray) }
             return false
           } catch {
             return i.isMultiple(of: 2) ? error.message.contains("Size \(-i - 1) ") : error.function == "cvtColor"

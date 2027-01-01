@@ -118,6 +118,8 @@ func address(_ mat: Mat) -> UInt { mat.withUnsafeBytes { UInt(bitPattern: $0.bas
 /// OpenCV's name for the type, for example "CV_8UC3".
 func cvTypeName(_ mat: Mat) -> String { mat.withHandle { String(cString: lcvt_type_name($0)) } }
 
+func size(_ width: Int, _ height: Int) -> Size { Size(width: width, height: height) }
+
 /// A matrix with the values 0, 1, 2... which wrap around.
 func counting(rows: Int, cols: Int, channels: Int = 1) throws -> Mat {
   try Mat(
