@@ -105,7 +105,7 @@ class Overrides:
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
-               "initial_guesses")
+               "initial_guesses", "required")
     _LISTS = ("memberwise", "keeps_alive", "internal", "default_constructors")
 
     def __init__(self, folder):
@@ -498,7 +498,10 @@ class Model:
                 return Param(name, None, "I", fixed=argument.default)
             raise
         param = Param(name, type_, mode, pointer=pointer)
-        if argument.default and mode != "O":
+        if name in self.overrides.get("required", function.name, []):
+            if not argument.default or mode != "I":
+                raise SystemExit(f"error: {function.name} requires {name}, which is not an optional input")
+        elif argument.default and mode != "O":
             self._set_default(param, argument.default.strip())
         elif argument.default and type_.is_mat:
             param.nullable = True

@@ -8,7 +8,15 @@
     "cv.Volume.raycast(cameraPose, points, normals, colors)": "raycastColor",
     "cv.Volume.raycast(cameraPose, height, width, K, points, normals, colors)": "raycastColor"
   },
+  "// required": "RgbdNormals::create asserts positive dimensions, floating-point depth and 3x3 intrinsics even though the header defaults to zeros and noArray().",
+  "required": {
+    "cv.RgbdNormals.create": ["rows", "cols", "depth", "K"]
+  },
+  "returns": {
+    "cv.RgbdNormals.getDepth": "Depth"
+  },
   "arguments": {
+    "cv.RgbdNormals.create": {"depth": "Depth"},
     "cv.Volume.getBoundingBox": {"precision": "Volume_BoundingBoxPrecision"},
     "cv.rescaleDepth": {"type": "Depth"}
   },

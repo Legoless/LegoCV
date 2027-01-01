@@ -51,17 +51,17 @@ internal import CLegoCV
   ///   - diff_threshold: threshold in depth difference, used in LINEMOD algirithm
   ///   - method: one of the methods to use: RGBD_NORMALS_METHOD_SRI, RGBD_NORMALS_METHOD_FALS
   public static func create(
-    rows: Int = 0,
-    cols: Int = 0,
-    depth: Int = 0,
-    K: Mat? = nil,
+    _ rows: Int,
+    cols: Int,
+    depth: Mat.Depth,
+    K: Mat,
     window_size: Int = 5,
     diff_threshold: Float = 50.0,
     method: RgbdNormals.RgbdNormalsMethod = .fals
   ) throws(CVError) -> RgbdNormals {
     let _arg_rows = try rows.c
     let _arg_cols = try cols.c
-    let _arg_depth = try depth.c
+    let _arg_depth = depth.c
     let _arg_window_size = try window_size.c
     let _arg_method = try method.c
     var _result = unsafe OpaquePointer?.none
@@ -167,13 +167,13 @@ internal import CLegoCV
   }
 
   /// C++: `cv::RgbdNormals::getDepth`
-  public func getDepth() throws(CVError) -> Int {
+  public func getDepth() throws(CVError) -> Mat.Depth {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
     try unsafe check(lcv_ptcloud_RgbdNormals_getDepth(_instance, &_result))
-    return Int(_result)
+    return Mat.Depth(lcv_depth(rawValue: _result))
   }
 
   /// C++: `cv::RgbdNormals::getK`

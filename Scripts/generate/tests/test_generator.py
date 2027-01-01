@@ -90,7 +90,8 @@ class GeneratorTests(unittest.TestCase):
                 for call in calls:
                     for raw, param in zip(call.source.arguments, call.params):
                         if raw.default and param.mode == "I" and param.fixed is None:
-                            self.assertIsNotNone(param.default, (call.c, param.name, raw.default))
+                            required = param.name in api.overrides.required.get(call.source.name, [])
+                            self.assertEqual(param.default is None, required, (call.c, param.name, raw.default))
 
     def test_c_symbols_and_swift_overloads(self):
         for api in (self.api, self.all):
@@ -119,6 +120,12 @@ class GeneratorTests(unittest.TestCase):
             self.assertEqual([p.name for p in seeded.inputs if p.mode == "IO"], ["rvec", "tvec"])
             self.assertIn("rvec.withMutableHandle", swift.functions(seeded))
             self.assertIn("tvec.withMutableHandle", swift.functions(seeded))
+
+    def test_normals_require_a_valid_camera_and_floating_point_depth(self):
+        factory = next(c for c in self.all.calls["ptcloud"] if c.source.name == "cv.RgbdNormals.create")
+        self.assertEqual([p.name for p in factory.inputs if p.default is None], ["rows", "cols", "depth", "K"])
+        self.assertEqual(factory.inputs[2].swift_type, "Mat.Depth")
+        self.assertEqual(factory.inputs[3].swift_type, "Mat")
 
     def test_geometry_modules_resolve_overloads(self):
         for module in ("calib", "geometry", "stereo", "ptcloud"):

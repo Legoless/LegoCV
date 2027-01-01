@@ -108,5 +108,8 @@ The header reader and model run before either emitter. Keep module-specific exce
 `overrides/*.json`. Use `arguments` or `returns` for information lost to int or
 InputArray, `modes` for a missing direction, `variants` for valid alternative argument
 types and `rename` for an overload. `omit` requires a C++ default. `exclude` requires
-a reason. Review the coverage diff, build both configurations, regenerate the independent
+a reason. Use `required` for header defaults that OpenCV rejects, `initial_guesses` when a
+flag makes output matrices inputs too, and `default_constructors` only after verifying that
+an unwrapped public constructor is needed to use the class. Review the coverage diff,
+build both configurations, regenerate the independent
 fixtures and rerun the tests. Never patch the generated sources.

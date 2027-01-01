@@ -72,7 +72,7 @@ void lcv_ptcloud_Octree_free(lcv_ptcloud_Octree *instance) noexcept { delete ins
 
 lcv_status lcv_ptcloud_RgbdNormals_create(int32_t arg_rows, int32_t arg_cols, int32_t arg_depth, const lcv_mat *arg_K, int32_t arg_window_size, float arg_diff_threshold, int32_t arg_method, lcv_ptcloud_RgbdNormals **result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::RgbdNormals::create(arg_rows, arg_cols, arg_depth, lcv::matOrEmpty(arg_K), arg_window_size, arg_diff_threshold, lcv::in<cv::RgbdNormals::RgbdNormalsMethod>(arg_method));
+    auto returned = cv::RgbdNormals::create(arg_rows, arg_cols, lcv::depth(arg_depth), lcv::mat(arg_K), arg_window_size, arg_diff_threshold, lcv::in<cv::RgbdNormals::RgbdNormalsMethod>(arg_method));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::RgbdNormals>>(results, returned);
     results.commit();
@@ -137,7 +137,7 @@ lcv_status lcv_ptcloud_RgbdNormals_setWindowSize(lcv_ptcloud_RgbdNormals *instan
 lcv_status lcv_ptcloud_RgbdNormals_getDepth(lcv_ptcloud_RgbdNormals *instance, int32_t *result) noexcept {
   return lcv::guard([&] {
     auto returned = lcv::ref<cv::RgbdNormals>(instance).getDepth();
-    auto out_result = returned;
+    auto out_result = lcv::depthToC(returned);
     *result = out_result;
   });
 }
