@@ -3,9 +3,9 @@
   "rename": {
     "cv.fisheye.stereoCalibrate(objectPoints, imagePoints1, imagePoints2, K1, D1, K2, D2, imageSize, R, T, rvecs, tvecs, flags, criteria)": "stereoCalibrateExtended"
   },
-  "// contiguous": "Both multiview overloads read the mask through data[camera * frames + frame], ignoring the row stride.",
-  "contiguous": {
-    "cv.calibrateMultiview": ["detectionMask"]
+  "// mat_layouts": "Both multiview overloads read the mask through data[camera * frames + frame], ignoring the row stride.",
+  "mat_layouts": {
+    "cv.calibrateMultiview": {"detectionMask": "contiguous"}
   },
   "// checks": "OpenCV indexes per-camera frames before validating every list length. Fisheye stereo checks the three lengths with OR.",
   "checks": {

@@ -167,9 +167,15 @@ import Testing
     try rasterize(padded: true)
   }
 
-  private func rasterize(padded: Bool) throws {
+  @Test func rasterizationAcceptsColumnsOfThreeChannelVectors() throws {
+    try rasterize(padded: true, columnVectors: true)
+  }
+
+  private func rasterize(padded: Bool, columnVectors: Bool = false) throws {
     func data(_ name: String) throws -> Mat {
-      try padded ? paddedCameraRows(input(name)) : input(name)
+      var source = try input(name)
+      if columnVectors { source = try source.reshaped(to: [source.rows, 1], channels: 3) }
+      return try padded ? paddedCameraRows(source) : source
     }
     let vertices = try data("renderVertices"), indices = try data("renderIndices")
     let colors = try data("renderColors"), camera = try input("cameraPose")

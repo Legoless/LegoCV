@@ -51,11 +51,13 @@
   "zeroed": {
     "cv.RgbdNormals.apply": ["normals"]
   },
-  "// contiguous": "All three rasterizers reshape each attribute and the face indices to a single row.",
-  "contiguous": {
-    "cv.triangleRasterize": ["vertices", "indices", "colors"],
-    "cv.triangleRasterizeDepth": ["vertices", "indices"],
-    "cv.triangleRasterizeColor": ["vertices", "indices", "colors"]
+  "// mat_layouts": "The octree and rasterizers reshape triples to one row, then transpose into the original header. With an N by 1 vector the transpose aliases its input and fails.",
+  "mat_layouts": {
+    "cv.Octree.createWithDepth": {"pointCloud": "triples", "colors": "triples"},
+    "cv.Octree.createWithResolution": {"pointCloud": "triples", "colors": "triples"},
+    "cv.triangleRasterize": {"vertices": "triples", "indices": "triples", "colors": "triples"},
+    "cv.triangleRasterizeDepth": {"vertices": "triples", "indices": "triples"},
+    "cv.triangleRasterizeColor": {"vertices": "triples", "indices": "triples", "colors": "triples"}
   },
   "// checks": "OpenCV accesses an absent root on empty trees, the last candidate for K=0 and the negative pyramid index without a bounds check.",
   "// rasterization": "The OpenCV vertex index bounds check is a debug-only assertion. Check each scalar index before drawing in every build.",

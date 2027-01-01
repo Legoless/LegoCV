@@ -49,6 +49,29 @@ static void octrees(const CameraFixtures &out, const cv::Mat &points, const cv::
   out.values("depthStatus", {double(status)});
 }
 
+static void sharedVoxel(const CameraFixtures &out) {
+  // The first two points share a voxel. Deleting red removes only the point,
+  // leaving its color at the index now occupied by green in OpenCV 5.1.
+  const cv::Mat points = cv::Mat_<cv::Vec3f>({1, 3}, {{0.125f, 0, 0}, {0.5f, 0, 0}, {3.125f, 1, 0}});
+  const cv::Mat colors = cv::Mat_<cv::Vec3f>({1, 3}, {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}});
+  auto tree = cv::Octree::createWithResolution(1, points, colors);
+  cv::Mat found, rgb, squared;
+  const cv::Point3f green(0.5f, 0, 0);
+  const int before = tree->radiusNNSearch(green, 0.125f, found, rgb, squared);
+  out.write("greenPoint", found);
+  out.write("greenColor", rgb);
+  out.write("greenDistance", squared);
+  const bool removed = tree->deletePoint({0.125f, 0, 0});
+  const int after = tree->radiusNNSearch(green, 0.125f, found, rgb, squared);
+  out.write("remainingPoint", found);
+  out.write("remainingColor", rgb);
+  out.write("remainingDistance", squared);
+  tree->getPointCloudByOctree(found, rgb);
+  out.write("remainingVoxels", found);
+  out.write("remainingVoxelColors", rgb);
+  out.values("sharedVoxel", {double(before), double(removed), double(after)});
+}
+
 static void cloudGeometry(const CameraFixtures &out, const cv::Mat &points) {
   cv::setRNGSeed(213);
   cv::Mat kept, indices;
@@ -99,6 +122,7 @@ void pointCloud(Fixtures &f) {
   out.write("points", points);
   out.write("colors", colors);
   octrees(out, points, colors);
+  sharedVoxel(out);
   cloudGeometry(out, points);
   surface(out);
 }

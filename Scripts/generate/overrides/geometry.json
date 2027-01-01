@@ -26,8 +26,8 @@
   },
   "// fisheye map": "OpenCV accepts CV_8U (type zero) and allocates both maps, but its loop only writes these two formats.",
   "// polygon": "The native hull checks for a contiguous Point2f vector. Require enough finite pairs before comparing its supporting lines.",
-  "contiguous": {
-    "cv.minEnclosingConvexPolygon": ["points"]
+  "mat_layouts": {
+    "cv.minEnclosingConvexPolygon": {"points": "contiguous"}
   },
   "checks": {
     "cv.fisheye.initUndistortRectifyMap": [

@@ -249,9 +249,11 @@ def _argument(p, declared, before, outputs):
         value = f"lcv::matOrEmpty({name})"
     else:
         value = _input(t, name)
-    if p.contiguous:
+    if p.layout:
         before.append(f"auto {local} = {value};")
         before.append(f"if (!{local}.isContinuous()) {local} = {local}.clone();")
+        if p.layout == "triples":
+            before.append(f"if ({local}.cols == 1 && {local}.channels() == 3) {local} = {local}.reshape(3, 1);")
         return local
     if t.kind in ("value", "list"):
         # Some setters receive a non-const reference even though it is an input.

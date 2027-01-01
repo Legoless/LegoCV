@@ -240,6 +240,8 @@ class GeneratorTests(unittest.TestCase):
         for module, name, inputs in [
             ("calib", "cv.calibrateMultiview", ["detectionMask"]),
             ("geometry", "cv.minEnclosingConvexPolygon", ["points"]),
+            ("ptcloud", "cv.Octree.createWithDepth", ["pointCloud", "colors"]),
+            ("ptcloud", "cv.Octree.createWithResolution", ["pointCloud", "colors"]),
             ("ptcloud", "cv.triangleRasterize", ["vertices", "indices", "colors"]),
             ("ptcloud", "cv.triangleRasterizeColor", ["vertices", "indices", "colors"]),
             ("ptcloud", "cv.triangleRasterizeDepth", ["vertices", "indices"]),
@@ -252,6 +254,8 @@ class GeneratorTests(unittest.TestCase):
                     value = "value_" + arg
                     self.assertIn(f"if (!{value}.isContinuous()) {value} = {value}.clone();", body)
                     self.assertIn(value, body.split(name.replace(".", "::") + "(")[-1])
+                    if module == "ptcloud":
+                        self.assertIn(f"{value} = {value}.reshape(3, 1)", body)
 
     def test_only_the_color_volume_overload_has_an_image_to_check(self):
         calls = [c for c in self.all.calls["ptcloud"] if c.source.name == "cv.Volume.integrate"]
@@ -437,8 +441,8 @@ class GeneratorTests(unittest.TestCase):
 
     def test_packing_cannot_discard_writes_to_an_output(self):
         overrides = model.Overrides(HERE / "overrides")
-        overrides.contiguous["cv.minEnclosingConvexPolygon"] = ["polygon"]
-        with self.assertRaisesRegex(SystemExit, "contiguous lists polygon"):
+        overrides.mat_layouts["cv.minEnclosingConvexPolygon"] = {"polygon": "contiguous"}
+        with self.assertRaisesRegex(SystemExit, "invalid input matrix layout"):
             model.Model(self.parsed, overrides, self.pin.modules)
 
     def test_ownership_decisions_match_the_exact_input_lists(self):

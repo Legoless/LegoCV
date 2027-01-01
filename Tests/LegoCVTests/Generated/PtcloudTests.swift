@@ -54,6 +54,28 @@ extension PtcloudTests {
     try expectNumbers([Double(try #require(error).code)], "ptcloud/depthStatus")
   }
 
+  @Test func nativeDeletionLeavesTheOldColorInASharedVoxel() throws {
+    let points = try Mat(rows: 3, cols: 1, channels: 3, elements: [Float(0.125), 0, 0, 0.5, 0, 0, 3.125, 1, 0])
+    let colors = try Mat(rows: 3, cols: 1, channels: 3, elements: [Float(1), 0, 0, 0, 1, 0, 0, 0, 1])
+    let tree = try Octree.createWithResolution(1, pointCloud: points, colors: colors)
+    let green = Point3f(x: 0.5, y: 0, z: 0)
+    let before = try tree.radiusNNSearchWithColors(green, radius: 0.125)
+    let removed = try tree.deletePoint(Point3f(x: 0.125, y: 0, z: 0))
+    let after = try tree.radiusNNSearchWithColors(green, radius: 0.125)
+    try expectNumbers([Double(before.result), removed ? 1 : 0, Double(after.result)], "ptcloud/sharedVoxel")
+    for (name, result) in [("green", before), ("remaining", after)] {
+      try expect(result.points, matches: "Generated/ptcloud/\(name)Point")
+      try expect(result.colors, matches: "Generated/ptcloud/\(name)Color")
+      try expect(result.squareDists, matches: "Generated/ptcloud/\(name)Distance")
+    }
+    let restored = try tree.getPointCloudByOctree()
+    try expect(restored.restoredPointCloud, matches: "Generated/ptcloud/remainingVoxels")
+    try expect(restored.restoredColor, matches: "Generated/ptcloud/remainingVoxelColors")
+    // Revisit the documented limitation when OpenCV fixes its color list.
+    #expect(try before.colors.elements(as: Float.self) == [0, 1, 0])
+    #expect(try after.colors.elements(as: Float.self) == [1, 0, 0])
+  }
+
   @Test func filteringSpacingAndBounds() throws {
     let points = try fixture("Generated/ptcloud/points")
     try CV.setRNGSeed(213)

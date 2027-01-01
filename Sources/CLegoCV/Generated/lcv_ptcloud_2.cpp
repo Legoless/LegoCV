@@ -534,10 +534,13 @@ lcv_status lcv_ptcloud_triangleRasterize(const lcv_mat *arg_vertices, const lcv_
     using namespace cv;
     auto value_vertices = lcv::mat(arg_vertices);
     if (!value_vertices.isContinuous()) value_vertices = value_vertices.clone();
+    if (value_vertices.cols == 1 && value_vertices.channels() == 3) value_vertices = value_vertices.reshape(3, 1);
     auto value_indices = lcv::mat(arg_indices);
     if (!value_indices.isContinuous()) value_indices = value_indices.clone();
+    if (value_indices.cols == 1 && value_indices.channels() == 3) value_indices = value_indices.reshape(3, 1);
     auto value_colors = lcv::mat(arg_colors);
     if (!value_colors.isContinuous()) value_colors = value_colors.clone();
+    if (value_colors.cols == 1 && value_colors.channels() == 3) value_colors = value_colors.reshape(3, 1);
     CV_Assert(lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3));
     cv::triangleRasterize(value_vertices, value_indices, value_colors, arg_colorBuf->m, arg_depthBuf->m, lcv::mat(arg_world2cam), arg_fovY, arg_zNear, arg_zFar, (arg_settings ? lcv::ref<cv::TriangleRasterizeSettings>(arg_settings) : TriangleRasterizeSettings()));
   });
@@ -548,8 +551,10 @@ lcv_status lcv_ptcloud_triangleRasterizeDepth(const lcv_mat *arg_vertices, const
     using namespace cv;
     auto value_vertices = lcv::mat(arg_vertices);
     if (!value_vertices.isContinuous()) value_vertices = value_vertices.clone();
+    if (value_vertices.cols == 1 && value_vertices.channels() == 3) value_vertices = value_vertices.reshape(3, 1);
     auto value_indices = lcv::mat(arg_indices);
     if (!value_indices.isContinuous()) value_indices = value_indices.clone();
+    if (value_indices.cols == 1 && value_indices.channels() == 3) value_indices = value_indices.reshape(3, 1);
     CV_Assert(lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3));
     cv::triangleRasterizeDepth(value_vertices, value_indices, arg_depthBuf->m, lcv::mat(arg_world2cam), arg_fovY, arg_zNear, arg_zFar, (arg_settings ? lcv::ref<cv::TriangleRasterizeSettings>(arg_settings) : TriangleRasterizeSettings()));
   });
@@ -560,10 +565,13 @@ lcv_status lcv_ptcloud_triangleRasterizeColor(const lcv_mat *arg_vertices, const
     using namespace cv;
     auto value_vertices = lcv::mat(arg_vertices);
     if (!value_vertices.isContinuous()) value_vertices = value_vertices.clone();
+    if (value_vertices.cols == 1 && value_vertices.channels() == 3) value_vertices = value_vertices.reshape(3, 1);
     auto value_indices = lcv::mat(arg_indices);
     if (!value_indices.isContinuous()) value_indices = value_indices.clone();
+    if (value_indices.cols == 1 && value_indices.channels() == 3) value_indices = value_indices.reshape(3, 1);
     auto value_colors = lcv::mat(arg_colors);
     if (!value_colors.isContinuous()) value_colors = value_colors.clone();
+    if (value_colors.cols == 1 && value_colors.channels() == 3) value_colors = value_colors.reshape(3, 1);
     CV_Assert(lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3));
     cv::triangleRasterizeColor(value_vertices, value_indices, value_colors, arg_colorBuf->m, lcv::mat(arg_world2cam), arg_fovY, arg_zNear, arg_zFar, (arg_settings ? lcv::ref<cv::TriangleRasterizeSettings>(arg_settings) : TriangleRasterizeSettings()));
   });
@@ -571,7 +579,13 @@ lcv_status lcv_ptcloud_triangleRasterizeColor(const lcv_mat *arg_vertices, const
 
 lcv_status lcv_ptcloud_Octree_createWithDepth(int32_t arg_maxDepth, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::Octree::createWithDepth(arg_maxDepth, lcv::mat(arg_pointCloud), lcv::matOrEmpty(arg_colors));
+    auto value_pointCloud = lcv::mat(arg_pointCloud);
+    if (!value_pointCloud.isContinuous()) value_pointCloud = value_pointCloud.clone();
+    if (value_pointCloud.cols == 1 && value_pointCloud.channels() == 3) value_pointCloud = value_pointCloud.reshape(3, 1);
+    auto value_colors = lcv::matOrEmpty(arg_colors);
+    if (!value_colors.isContinuous()) value_colors = value_colors.clone();
+    if (value_colors.cols == 1 && value_colors.channels() == 3) value_colors = value_colors.reshape(3, 1);
+    auto returned = cv::Octree::createWithDepth(arg_maxDepth, value_pointCloud, value_colors);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::Octree>>(results, returned);
     results.commit();
@@ -581,7 +595,13 @@ lcv_status lcv_ptcloud_Octree_createWithDepth(int32_t arg_maxDepth, const lcv_ma
 
 lcv_status lcv_ptcloud_Octree_createWithResolution(double arg_resolution, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::Octree::createWithResolution(arg_resolution, lcv::mat(arg_pointCloud), lcv::matOrEmpty(arg_colors));
+    auto value_pointCloud = lcv::mat(arg_pointCloud);
+    if (!value_pointCloud.isContinuous()) value_pointCloud = value_pointCloud.clone();
+    if (value_pointCloud.cols == 1 && value_pointCloud.channels() == 3) value_pointCloud = value_pointCloud.reshape(3, 1);
+    auto value_colors = lcv::matOrEmpty(arg_colors);
+    if (!value_colors.isContinuous()) value_colors = value_colors.clone();
+    if (value_colors.cols == 1 && value_colors.channels() == 3) value_colors = value_colors.reshape(3, 1);
+    auto returned = cv::Octree::createWithResolution(arg_resolution, value_pointCloud, value_colors);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::Octree>>(results, returned);
     results.commit();
