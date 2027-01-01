@@ -38,6 +38,10 @@ void chessboard(Fixtures &f) {
   f.write("targets/edges", edge);
   numbers(f, "targets/sharpness", {sharpness[0], sharpness[1], sharpness[2], sharpness[3]});
   numbers(f, "targets/found", results);
+  // Requiring an origin marker must reject this otherwise valid plain board.
+  const bool markedBoard = cv::findChessboardCornersSB(image, size, corners, cv::CALIB_CB_MARKER, meta);
+  CV_Assert(!markedBoard && corners.empty() && meta.empty());
+  numbers(f, "targets/markerRequired", {double(markedBoard), double(corners.empty()), double(meta.empty())});
 }
 
 cv::Mat circles(cv::Size size, bool staggered) {

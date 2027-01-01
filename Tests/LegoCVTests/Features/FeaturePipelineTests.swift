@@ -2,6 +2,18 @@ import LegoCV
 import Testing
 
 @Suite(.checksKeptArguments) struct FeaturePipelineTests {
+  @Test func anEmptySuppliedSetDoesNotRedetectKeypoints() throws {
+    let image = try fixture("input/corners")
+    let orb = try ORB.create(nfeatures: 20, nlevels: 1)
+    let fresh = try orb.detectAndCompute(image, mask: Mat())
+    let empty = try orb.detectAndCompute(image, mask: Mat(), useProvidedKeypoints: true)
+    try expectNumbers([Double(fresh.keypoints.count), Double(fresh.descriptors.rows), Double(empty.keypoints.count),
+                       empty.descriptors.isEmpty ? 1 : 0], "features/provided")
+    // compute supplies a nonempty list to the same ORB descriptor path.
+    var supplied = try [KeyPoint(x: 60, y: 53, size: 31, angle: 45), KeyPoint(x: 124, y: 99, size: 31, angle: 120)]
+    try expect(orb.compute(image, keypoints: &supplied), matches: "features/supplied")
+  }
+
   @Test func matchedKeypointsEstimateTheCropOffset() throws {
     let source = try fixture("input/corners")
     let left = try source.region(rows: 0..<148, cols: 0..<184)
@@ -32,6 +44,12 @@ import Testing
     try CV.findHomography(from, dstPoints: to, params: params, into: &output, mask: &mask)
     try expect(output, matches: "features/usacMap", fit)
     try expect(mask, matches: "features/usacInliers")
+    var corrupted = to
+    corrupted[0] = Point2f(x: 600, y: -200)
+    let rejected = try CV.findHomography(from, dstPoints: corrupted, method: .ransac, ransacReprojThreshold: 0.25,
+                                         maxIters: 180, confidence: 0.98)
+    try expect(rejected.result, matches: "features/robustMap", fit)
+    try expect(rejected.mask, matches: "features/robustInliers")
     #expect(throws: OpenCVError.self) { try KeyPoint.convert(b, keypointIndexes: [b.count]) }
   }
 

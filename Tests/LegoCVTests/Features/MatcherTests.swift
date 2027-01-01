@@ -24,6 +24,7 @@ import Testing
     let mask = try Mat(rows: 3, cols: 5, elements: [UInt8(0), 1, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0])
     try verify([matcher.match(query, trainDescriptors: train, mask: mask)], name + "Direct")
     try verify(matcher.knnMatch(query, trainDescriptors: train, k: 2, mask: mask), name + "Knn")
+    try verify(matcher.knnMatch(query, trainDescriptors: train, k: 2, mask: mask, compactResult: true), name + "Compact")
     try verify(matcher.radiusMatch(query, trainDescriptors: train, maxDistance: 4.75, mask: mask,
                                    compactResult: true), name + "Radius")
     var first = try train.region(rows: 0..<2, cols: 0..<3)
@@ -41,6 +42,14 @@ import Testing
     try verify(matcher.radiusMatch(query, maxDistance: 4.75, masks: masks), name + "StoredRadius")
     let state = try [matcher.isMaskSupported(), matcher.empty(), matcher.clone(emptyTrainData: true).empty()]
     try expectNumbers(state.map { $0 ? 1 : 0 }, "matches/\(name)State")
+  }
+
+  @Test func crossCheckDropsTheNonreciprocalMatch() throws {
+    let ask = try Mat(rows: 3, cols: 2, elements: [Float(0), 0, 1, 1, 8, 4])
+    let train = try Mat(rows: 3, cols: 2, elements: [Float(0), 0, 8, 3, 12, 7])
+    let all = try BFMatcher(normType: .l1).match(ask, trainDescriptors: train)
+    let mutual = try BFMatcher(normType: .l1, crossCheck: true).match(ask, trainDescriptors: train)
+    try verify([all, mutual], "crossCheck")
   }
 
   @Test func bruteForceWithMasksAndTrainingData() throws {
@@ -129,6 +138,25 @@ import Testing
     try disk.setKeypointNormalization(.maxSide)
     try disk.setPairInfo(qk, trainKpts: tk, queryImageSize: left, trainImageSize: right)
     try verify([disk.match(labels, trainDescriptors: train)], "maxSide", tolerance: 2e-7)
+  }
+
+  @Test func searchBudgetChangesWhichNeighborsAreWritten() throws {
+    let tree = try ANNIndex.create(2)
+    try tree.setSeed(94)
+    try tree.addItems(fixture("Generated/flann/searchData"))
+    try tree.build(trees: 1)
+    let ask = try Mat(rows: 1, cols: 2, elements: [Float(1), 2])
+    var ids = try Mat(rows: 1, cols: 6, elements: [Int32](repeating: -9, count: 6))
+    var costs = try Mat(rows: 1, cols: 6, elements: [Float](repeating: -11, count: 6))
+    // Visiting one leaf leaves two slots alone. Euclidean distances take
+    // a Float square root, which can differ in its last bit.
+    let rounding = Tolerance(maximum: 1e-6, share: 1)
+    try tree.knnSearch(ask, knn: 6, searchK: 1, into: &ids, dists: &costs)
+    try expect(ids, matches: "matches/limitedIds")
+    try expect(costs, matches: "matches/limitedDists", rounding)
+    try tree.knnSearch(ask, knn: 6, into: &ids, dists: &costs)
+    try expect(ids, matches: "matches/defaultIds")
+    try expect(costs, matches: "matches/defaultDists", rounding)
   }
 
   @Test func approximateSearchMetricsAndDiskIndexes() throws {

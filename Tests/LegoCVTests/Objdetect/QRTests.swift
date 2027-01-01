@@ -51,6 +51,15 @@ import Testing
     #expect(throws: OpenCVError.self) { try structured.encode("ONE") }
   }
 
+  @Test func horizontalToleranceChangesFinderAcceptance() throws {
+    let image = try enlarge(fixture("qr/code"))
+    let reader = try QRCodeDetector()
+    let normal = try reader.detect(image)
+    try reader.setEpsX(0.001)
+    let narrow = try reader.detect(image)
+    try expectNumbers([normal.result ? 1 : 0, narrow.result ? 1 : 0], "qr/epsX")
+  }
+
   @Test func binaryPayloadKeepsEmbeddedZero() throws {
     let code = try QRCodeEncoder.create().encode("a\0b:25")
     try expect(code, matches: "qr/binary")

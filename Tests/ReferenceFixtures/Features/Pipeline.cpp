@@ -38,6 +38,29 @@ void homography(Fixtures &f) {
   h = cv::findHomography(src, dst, mask, params);
   f.write("features/usacMap", h);
   f.write("features/usacInliers", mask);
+
+  // Deliberately break a match. A plain least-squares fit includes it.
+  dst[0] = {600, -200};
+  const auto plain = cv::findHomography(src, dst, 0, 0.25, mask);
+  h = cv::findHomography(src, dst, cv::RANSAC, 0.25, mask, 180, 0.98);
+  CV_Assert(cv::norm(plain, h, cv::NORM_INF) > 1);
+  CV_Assert(!mask.at<uchar>(0) && cv::countNonZero(mask) == int(src.size()) - 1);
+  f.write("features/robustMap", h);
+  f.write("features/robustInliers", mask);
+}
+
+void suppliedPoints(Fixtures &f) {
+  const auto detector = cv::ORB::create(20, 1.2f, 1);
+  std::vector<cv::KeyPoint> detected, empty;
+  cv::Mat rows, none;
+  detector->detectAndCompute(f.corners, cv::noArray(), detected, rows);
+  detector->detectAndCompute(f.corners, cv::noArray(), empty, none, true);
+  CV_Assert(!detected.empty() && empty.empty() && none.empty());
+  numbers(f, "features/provided", {double(detected.size()), double(rows.rows), double(empty.size()), double(none.empty())});
+  std::vector<cv::KeyPoint> supplied{{60, 53, 31, 45}, {124, 99, 31, 120}};
+  detector->detectAndCompute(f.corners, cv::noArray(), supplied, rows, true);
+  CV_Assert(supplied.size() == 2 && rows.rows == 2);
+  f.write("features/supplied", rows);
 }
 
 void drawing(Fixtures &f) {
@@ -82,6 +105,7 @@ void featurePipeline(Fixtures &f) {
   f.write("features/ranked", corners);
   f.write("features/quality", quality);
   homography(f);
+  suppliedPoints(f);
   drawing(f);
 }
 

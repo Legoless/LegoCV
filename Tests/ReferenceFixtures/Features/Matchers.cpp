@@ -36,6 +36,9 @@ void comparisons(Fixtures &f, const std::string &name, const cv::Ptr<cv::Descrip
   matcher->knnMatch(d.query, d.train, grouped, 2, d.mask, false);
   save(f, name + "Knn", grouped);
   grouped.clear();
+  matcher->knnMatch(d.query, d.train, grouped, 2, d.mask, true);
+  save(f, name + "Compact", grouped);
+  grouped.clear();
   matcher->radiusMatch(d.query, d.train, grouped, 4.75f, d.mask, true);
   save(f, name + "Radius", grouped);
   const std::vector<cv::Mat> collection{d.train.rowRange(0, 2), d.train.rowRange(2, 5)};
@@ -61,6 +64,14 @@ void comparisons(Fixtures &f, const std::string &name, const cv::Ptr<cv::Descrip
 
 void conventional(Fixtures &f, MediaDirectory &files) {
   const Data d;
+  // Two queries prefer the first train row, but only one is its nearest neighbor.
+  const cv::Mat queries = cv::Mat_<float>({3, 2}, {0, 0, 1, 1, 8, 4});
+  const cv::Mat train = cv::Mat_<float>({3, 2}, {0, 0, 8, 3, 12, 7});
+  Matches all, mutual;
+  cv::BFMatcher(cv::NORM_L1).match(queries, train, all);
+  cv::BFMatcher(cv::NORM_L1, true).match(queries, train, mutual);
+  CV_Assert(all.size() == 3 && mutual.size() == 2);
+  save(f, "crossCheck", {all, mutual});
   const auto brute = cv::BFMatcher::create(cv::NORM_L2);
   comparisons(f, "bf", brute);
   const auto clone = brute->clone(false);
@@ -162,6 +173,23 @@ void neural(Fixtures &f, MediaDirectory &files) {
 
 void approximate(Fixtures &f, MediaDirectory &files) {
   const Data d;
+  const cv::Mat points = cv::Mat_<float>({8, 2}, {0, 1, 1, 3, 5, 0, 7, 5, 2, 8, 4, 9, 8, 2, 9, 7});
+  const cv::Mat query = cv::Mat_<float>({1, 2}, {1, 2});
+  auto tree = cv::ANNIndex::create(2);
+  tree->setSeed(94);
+  tree->addItems(points);
+  tree->build(1);
+  // Looking in only the first leaf returns fewer than six neighbors.
+  // Give unwritten rows distinct sentinels in the two destinations.
+  cv::Mat limited(1, 6, CV_32S, cv::Scalar(-9)), costs(1, 6, CV_32F, cv::Scalar(-11));
+  tree->knnSearch(query, limited, costs, 6, 1);
+  CV_Assert(limited.at<int>(5) == -9 && costs.at<float>(5) == -11);
+  f.write("matches/limitedIds", limited);
+  f.write("matches/limitedDists", costs);
+  tree->knnSearch(query, limited, costs, 6);
+  CV_Assert(limited.at<int>(5) >= 0);
+  f.write("matches/defaultIds", limited);
+  f.write("matches/defaultDists", costs);
   cv::Mat ids, distances;
   std::vector<double> sizes;
   for (auto metric : {cv::ANNIndex::DIST_EUCLIDEAN, cv::ANNIndex::DIST_MANHATTAN,

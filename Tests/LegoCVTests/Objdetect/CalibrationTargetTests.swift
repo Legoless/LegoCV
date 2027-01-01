@@ -29,6 +29,9 @@ import Testing
     let s = sharp.result
     try expectNumbers([s.v0, s.v1, s.v2, s.v3], "targets/sharpness", tolerance: 1e-6)
     try expectNumbers([possible, classic.result, refined, sectors.result, all.result].map { $0 ? 1 : 0 }, "targets/found")
+    let markedOnly = try CV.findChessboardCornersSBWithMeta(image, patternSize: size, flags: .marker)
+    try expectNumbers([markedOnly.result, markedOnly.corners.isEmpty, markedOnly.meta.isEmpty].map { $0 ? 1 : 0 },
+                      "targets/markerRequired")
     #expect(throws: OpenCVError.self) {
       try CV.estimateChessboardSharpness(image, patternSize: Size(width: 4, height: 4), corners: points)
     }

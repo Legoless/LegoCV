@@ -114,6 +114,13 @@ void qrCodes(Fixtures &f) {
   f.write("qr/code", code);
   f.write("qr/second", second);
   const auto image = enlarge(code);
+  cv::QRCodeDetector strict;
+  cv::Mat outline;
+  const bool normal = strict.detect(image, outline);
+  strict.setEpsX(0.001);
+  const bool narrow = strict.detect(image, outline);
+  CV_Assert(normal && !narrow);
+  numbers(f, "qr/epsX", {double(normal), double(narrow)});
   cv::QRCodeDetector detector;
   detector.setEpsX(0.18).setEpsY(0.13).setUseAlignmentMarkers(false);
   cv::Mat points, straight;

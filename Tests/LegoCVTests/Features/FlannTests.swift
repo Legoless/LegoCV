@@ -33,6 +33,7 @@ import Testing
     try expectNumbers([Double(custom.getInt("count")), Double(custom.getInt("missing", defaultVal: 9)),
                        custom.getDouble("weight"), custom.getDouble("missing", defaultVal: -2.25)], "flann/values")
     try parameters(CV.flann.LinearIndexParams(), "linear")
+    try parameters(CV.flann.KDTreeIndexParams(), "defaultTrees")
     try parameters(CV.flann.KDTreeIndexParams(trees: 7), "trees")
     try parameters(CV.flann.CompositeIndexParams(trees: 2, branching: 5, iterations: 6, centersInit: .gonzales,
                                                 cbIndex: 0.125), "composite")
@@ -48,6 +49,27 @@ import Testing
     try expectMediaEnums([CV.flann.Algorithm.kdtree, CV.flann.CentersInit.kmeanspp,
                           CV.flann.Distance.hamming, CV.flann.FlannIndexType.string, CV.flann.Distance.cs,
                           CV.flann.Distance.kl, CV.flann.Distance.maxDist], "flann/enums")
+  }
+
+  @Test func epsilonChangesTheNearestPointAndRadiusMembership() throws {
+    let params = try CV.flann.IndexParams()
+    try params.setAlgorithm(.kdtreeSingle)
+    try params.setInt("leaf_max_size", value: 1)
+    let index = try CV.flann.Index(features: fixture("Generated/flann/searchData"), params: params)
+    let query = try Mat(rows: 1, cols: 2, elements: [Float(0), 5.5])
+    let approximate = try CV.flann.SearchParams(eps: 2)
+    let exact = try index.knnSearch(query, knn: 1)
+    let fast = try index.knnSearch(query, knn: 1, params: approximate)
+    let nearest = try doubles(exact.indices) + doubles(exact.dists) + doubles(fast.indices) + doubles(fast.dists)
+    try expectNumbers(nearest, "flann/epsilonNearest")
+
+    let full = try index.radiusSearch(query, radius: 22, maxResults: 8)
+    let limited = try index.radiusSearch(query, radius: 22, maxResults: 8, params: approximate)
+    try expectNumbers([Double(full.result), Double(limited.result)], "flann/epsilonCounts")
+    try expect(full.indices, matches: "Generated/flann/fullRadiusIds")
+    try expect(full.dists, matches: "Generated/flann/fullRadiusDists")
+    try expect(limited.indices, matches: "Generated/flann/fastRadiusIds")
+    try expect(limited.dists, matches: "Generated/flann/fastRadiusDists")
   }
 
   @Test func rebuildAndRestoreAnIndex() throws {

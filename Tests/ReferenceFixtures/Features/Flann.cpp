@@ -37,6 +37,7 @@ void settings(Fixtures &f) {
   numbers(f, "flann/values", {double(custom.getInt("count")), double(custom.getInt("missing", 9)),
                               custom.getDouble("weight"), custom.getDouble("missing", -2.25)});
   parameters(f, "linear", LinearIndexParams());
+  parameters(f, "defaultTrees", KDTreeIndexParams());
   parameters(f, "trees", KDTreeIndexParams(7));
   parameters(f, "composite", CompositeIndexParams(2, 5, 6, cvflann::FLANN_CENTERS_GONZALES, 0.125f));
   parameters(f, "auto", AutotunedIndexParams(0.75f, 0.0625f, 0.125f, 0.375f));
@@ -56,10 +57,38 @@ void state(std::vector<double> &values, const Index &index) {
   values.push_back(index.getDistance());
 }
 
+void searchTolerance(Fixtures &f) {
+  // A single, deterministic tree with one point per leaf. Increasing eps
+  // prunes the branch with the exact nearest point and one in-radius leaf.
+  const cv::Mat train = cv::Mat_<float>({8, 2}, {0, 1, 1, 3, 5, 0, 7, 5, 2, 8, 4, 9, 8, 2, 9, 7});
+  const cv::Mat query = cv::Mat_<float>({1, 2}, {0, 5.5f});
+  f.write("Generated/flann/searchData", train);
+  IndexParams params;
+  params.setAlgorithm(cvflann::FLANN_INDEX_KDTREE_SINGLE);
+  params.setInt("leaf_max_size", 1);
+  Index index(train, params);
+  const SearchParams approximate(32, 2.f);
+  cv::Mat ids, distances, fastIds, fastDistances;
+  index.knnSearch(query, ids, distances, 1);
+  index.knnSearch(query, fastIds, fastDistances, 1, approximate);
+  CV_Assert(ids.at<int>(0) != fastIds.at<int>(0));
+  numbers(f, "flann/epsilonNearest", {double(ids.at<int>(0)), distances.at<float>(0),
+                                     double(fastIds.at<int>(0)), fastDistances.at<float>(0)});
+  const int count = index.radiusSearch(query, ids, distances, 22, 8);
+  const int fastCount = index.radiusSearch(query, fastIds, fastDistances, 22, 8, approximate);
+  CV_Assert(count > fastCount && fastCount > 0);
+  numbers(f, "flann/epsilonCounts", {double(count), double(fastCount)});
+  f.write("Generated/flann/fullRadiusIds", ids);
+  f.write("Generated/flann/fullRadiusDists", distances);
+  f.write("Generated/flann/fastRadiusIds", fastIds);
+  f.write("Generated/flann/fastRadiusDists", fastDistances);
+}
+
 }  // namespace
 
 void flann(Fixtures &f) {
   settings(f);
+  searchTolerance(f);
   const cv::Mat train = cv::Mat_<float>({6, 3}, {2, 9, 0, 4, 2, 1, 3, 6, 7, 8, -2, 3, 0, 0, 1, 5, 4, 3});
   const cv::Mat query = cv::Mat_<float>({2, 3}, {3, 2, 1, 6, 4, 4});
   cv::Mat indices, distances;
