@@ -103,6 +103,16 @@ import Testing
     #expect(try original.elements() == (0..<256).map { UInt8($0) })
   }
 
+  /// ThreadSanitizer found a race when empty arrays were made on several threads at once.
+  @Test func emptyResultsOnManyThreads() async throws {
+    let empty = try Mat(rows: 0, cols: 4)
+    try await withThrowingTaskGroup(of: [UInt8].self) { group in
+      for _ in 0..<200 { group.addTask { try empty.elements() } }
+      for try await result in group { #expect(result.isEmpty) }
+    }
+    #expect(throws: CVError.self) { try empty.elements(as: Float.self) }
+  }
+
   /// The last owner writes in place, right after another task let go of the same pixels.
   @Test func ownershipMovesBetweenTasks() async throws {
     for _ in 0..<200 {

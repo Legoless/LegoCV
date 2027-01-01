@@ -18,6 +18,10 @@ import Testing
     #expect(m.withUnsafeBytes { $0.count } == 0)
     #expect(try m.elements(as: UInt8.self) == [])
     #expect(try m.copy().isEmpty)
+    #expect(try m.region([]).isEmpty && m.region([]).shape == [])
+    #expect(try m.reshaped(to: [0, 3]).shape == [0, 3])
+    let scalar = try Mat(shape: [], elements: [7 as UInt8])
+    #expect(try scalar.region([]).elements() == [7 as UInt8])
 
     let noRows = try Mat(rows: 0, cols: 5, depth: .float32, channels: 2)
     #expect(noRows.isEmpty && noRows.shape == [0, 5] && noRows.depth == .float32 && noRows.channels == 2)
@@ -78,7 +82,8 @@ import Testing
         }
         expectError(code: Code.outOfRange, containing: message) {
           _ = try Mat(
-            wrapping: UnsafeRawBufferPointer(owner.bytes), rows: shape[0], cols: shape[1], bytesPerRow: 16, owner: owner)
+            wrapping: UnsafeRawBufferPointer(owner.bytes), rows: shape[0], cols: shape[1], bytesPerRow: 16,
+            owner: owner)
         }
       }
     }

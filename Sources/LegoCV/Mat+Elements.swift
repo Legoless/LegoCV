@@ -80,6 +80,12 @@ extension Mat {
   public func elements<E: MatElement>(as type: E.Type = E.self) throws(CVError) -> [E] {
     try withHandle { handle throws(CVError) in
       let count = elementCount
+      // With a capacity of 0 the initializer writes to the one shared empty array, which
+      // ThreadSanitizer reports when two threads do it at the same time.
+      guard count > 0 else {
+        try unsafe check(lcv_mat_copy_elements(handle, E.depth.cValue, MemoryLayout<E>.stride, nil, 0))
+        return []
+      }
       var status: lcv_status = 0
       let result = unsafe [E](unsafeUninitializedCapacity: count) { buffer, initialized in
         unsafe status = lcv_mat_copy_elements(
