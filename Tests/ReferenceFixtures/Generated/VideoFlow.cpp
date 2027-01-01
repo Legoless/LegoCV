@@ -46,6 +46,19 @@ void sparse(Fixtures &f, const Mat &a, const Mat &b) {
   f.write("video/refinedPoints", next);
   f.write("video/refinedStatus", status);
   f.write("video/eigenvalues", error);
+
+  // No gradient means no track. OpenCV leaves the corresponding error
+  // entries untouched, so the binding starts them at zero.
+  const Mat flat(a.size(), CV_8U, Scalar(91));
+  error.setTo(0);
+  calcOpticalFlowPyrLK(flat, flat, points, next, status, error);
+  CV_Assert(countNonZero(status) == 0 && countNonZero(error) == 0);
+  f.write("video/lostLocations", next);
+  f.write("video/lostStatus", status);
+  f.write("video/lostError", error);
+  Mat other, flags, residuals = Mat::zeros(error.size(), error.type());
+  SparsePyrLKOpticalFlow::create()->calc(flat, flat, points, other, flags, residuals);
+  CV_Assert(norm(other, next, NORM_INF) == 0 && countNonZero(flags) == 0 && countNonZero(residuals) == 0);
 }
 
 void dense(Fixtures &f, const Mat &a, const Mat &b) {
