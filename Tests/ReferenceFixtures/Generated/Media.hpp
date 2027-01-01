@@ -38,6 +38,7 @@ void photo(Fixtures &f);
 void photoHDR(Fixtures &f);
 void photoColor(Fixtures &f);
 void stitching(Fixtures &f);
+void panorama(Fixtures &f);
 void videoio(Fixtures &f);
 void videoTracking(Fixtures &f);
 void videoState(Fixtures &f);
@@ -49,6 +50,7 @@ inline void media(Fixtures &f) {
   photoHDR(f);
   photoColor(f);
   stitching(f);
+  panorama(f);
   videoio(f);
   videoTracking(f);
   videoState(f);
