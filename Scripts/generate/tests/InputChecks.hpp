@@ -5,6 +5,7 @@
 #error Build the instrumented package with -Xcxx -DLCV_CHECK_INPUTS=1
 #endif
 
+#include <atomic>
 #include <cstdio>
 #include <cstdlib>
 #include <mutex>
@@ -18,6 +19,7 @@ class InputChecks {
     std::string bytes;
   };
   const char *function;
+  size_t serial;
   size_t position = 0;
   bool padding = std::getenv("LCV_PAD_INPUTS") != nullptr;
   std::vector<Snapshot> snapshots;
@@ -34,6 +36,13 @@ class InputChecks {
     }
     const auto *data = m.isContinuous() ? m.data : packed.data;
     return {reinterpret_cast<const char *>(data), m.total() * m.elemSize()};
+  }
+
+  // Mat.region keeps its owner in u. Watch that complete allocation, including
+  // the neighbours and inter-row gaps that are outside the visible view.
+  static std::string storage(const cv::Mat &m) {
+    if (m.u && m.u->data) return {reinterpret_cast<const char *>(m.u->data), m.u->size};
+    return pixels(m);
   }
 
   lcv_mat *region(const cv::Mat &m) {
@@ -59,19 +68,21 @@ class InputChecks {
 
  public:
   explicit InputChecks(const char *name) : function(name) {
-    if (padding) std::fprintf(stderr, "LCV-CALL %s\n", name);
+    static std::atomic<size_t> count{0};
+    serial = count++;
+    std::fprintf(stderr, "LCV-CALL %zu %s\n", serial, name);
   }
 
   template <class T> void input(const char *name, T *&handle) {
     if (!handle || handle->m.empty()) return;
     if (padding && handle->m.dims >= 2) handle = region(handle->m);
-    snapshots.push_back({name, handle, pixels(handle->m)});
+    snapshots.push_back({name, handle, storage(handle->m)});
   }
 
-  template <class T, class Visit> void each(lcv_array &values, Visit visit) {
+  template <class T, class Visit> void each(lcv_array &values, bool input, Visit visit) {
     if (!values.count) return;
     auto *items = static_cast<T *>(values.data);
-    if (padding) {
+    if (padding && input) {
       // Only replace handles in a private copy. Swift owns the original array.
       auto copy = std::make_shared<std::vector<T>>(items, items + values.count);
       items = copy->data();
@@ -81,26 +92,28 @@ class InputChecks {
     for (size_t i = 0; i < values.count; ++i) visit(items[i]);
   }
 
-  ~InputChecks() {
-    // This also runs when a call throws. A test may expect the exception,
-    // but modifying an input must still fail the check.
+  template <class Report> void changes(Report report) const {
     for (const auto &s : snapshots) {
-      if (s.bytes != pixels(s.handle->m))
-        std::fprintf(stderr, "LCV-INPUT %s %s\n", function, s.name);
+      if (s.bytes != storage(s.handle->m)) report(s.name);
     }
   }
 
-  bool recording() const { return !padding && std::getenv("LCV_OUTPUT_FILE"); }
+  ~InputChecks() {
+    // This also runs when a call throws. A test may expect the exception,
+    // but modifying an input must still fail the check.
+    changes([&](const char *name) { std::fprintf(stderr, "LCV-INPUT %s %s\n", function, name); });
+  }
 
   void output(const char *name, const lcv_mat *handle) {
-    if (!handle) return;
+    const char *path = std::getenv("LCV_OUTPUT_FILE");
+    if (!handle || !path) return;
     const cv::Mat &m = handle->m;
     const auto data = pixels(m);
     static std::mutex lock;
     std::lock_guard<std::mutex> guard(lock);
-    static FILE *out = std::fopen(std::getenv("LCV_OUTPUT_FILE"), "wb");
+    static FILE *out = std::fopen(path, "wb");
     if (!out) std::abort();
-    std::fprintf(out, "%s %s %zu %d", function, name, position++, m.type());
+    std::fprintf(out, "%zu %s %zu %d", serial, name, position++, m.type());
     for (int i = 0; i < m.dims; ++i) std::fprintf(out, " %d", m.size[i]);
     std::fprintf(out, " %zu\n", data.size());
     if (std::fwrite(data.data(), 1, data.size(), out) != data.size()) std::abort();

@@ -5,6 +5,9 @@
 #include "CLegoCV.h"
 
 #include <cstdlib>
+#if LCV_CHECK_INPUTS
+#include <cstring>
+#endif
 #include <new>
 #include <string>
 #include <utility>
@@ -13,6 +16,15 @@
 #include <opencv2/core.hpp>
 
 namespace lcv {
+#if LCV_CHECK_INPUTS
+// The temporary diagnostic package uses the same fill on fresh and reused
+// output storage. Updates and in/out arguments keep their initial pixels.
+inline void fillOutput(cv::UMatData *u) {
+  static const char *pattern = std::getenv("LCV_OUTPUT_FILL");
+  if (pattern && u && u->data) std::memset(u->data, std::atoi(pattern), u->size);
+}
+#endif
+
 /// See `lcv_balance`. Every handle type and every returned array counts itself.
 extern thread_local int64_t balance;
 }  // namespace lcv

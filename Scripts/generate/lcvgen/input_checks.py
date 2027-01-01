@@ -3,13 +3,22 @@
 from .types import ValueInfo
 
 
+def inventory(api):
+    """Public calls which actually receive a diagnostic prologue."""
+    for calls in api.calls.values():
+        for call in calls:
+            if not call.internal and instrument(call, []):
+                yield call.c
+
+
 def visit(t, expression, name, operation, level=0):
     """Walk the C representation before lowering inputs or after publishing outputs."""
     if t.is_mat:
         yield f'audit.{operation}("{name}", {expression});'
     elif t.kind == "list":
         item = f"element{level}"
-        yield f'audit.each<{t.element.c}>({expression}, [&](auto &{item}) {{'
+        direction = "true" if operation == "input" else "false"
+        yield f'audit.each<{t.element.c}>({expression}, {direction}, [&](auto &{item}) {{'
         for line in visit(t.element, item, name, operation, level + 1):
             yield "  " + line
         yield "});"
@@ -53,6 +62,4 @@ def instrument(call, body):
     if not before and not after:
         return body
     start = [f'lcv::InputChecks audit("{call.c}");']
-    if after:
-        after = ["if (audit.recording()) {"] + ["  " + line for line in after] + ["}"]
     return start + before + body + after

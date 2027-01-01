@@ -18,6 +18,11 @@ void lcvt_stop_tracking(void) LCV_NOEXCEPT;
 /// Simulate a failure to allocate OpenCV pixels on the calling thread.
 void lcvt_fail_allocations(bool fail) LCV_NOEXCEPT;
 
+#if LCV_CHECK_INPUTS
+bool lcvt_detects_guard_write(int row) LCV_NOEXCEPT;
+bool lcvt_detects_unwritten_reuse(void) LCV_NOEXCEPT;
+#endif
+
 typedef enum lcvt_exception : int32_t {
   LCVT_BAD_ALLOC,
   LCVT_RUNTIME_ERROR,

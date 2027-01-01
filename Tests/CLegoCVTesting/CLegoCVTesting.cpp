@@ -9,6 +9,45 @@
 #include <opencv2/flann.hpp>
 #include <opencv2/video/tracking.hpp>
 
+#if LCV_CHECK_INPUTS
+#include "Generated/lcv_runtime.hpp"
+#include "Generated/InputChecks.hpp"
+
+bool lcvt_detects_guard_write(int row) noexcept {
+  return lcv::guard([&] {
+    cv::Mat owner(6, 8, CV_8U, cv::Scalar(17));
+    lcv_mat view;
+    view.m = owner(cv::Rect(1, 1, 4, 4));
+    const lcv_mat *input = &view;
+    lcv::InputChecks audit("guard_control");
+    audit.input("src", input);
+    auto &neighbour = input->m.data[row * input->m.step[0] + input->m.cols];
+    neighbour ^= 1;
+    bool detected = false;
+    audit.changes([&](const char *name) { detected = std::strcmp(name, "src") == 0; });
+    neighbour ^= 1;
+    CV_Assert(detected);
+  }) == 0;
+}
+
+bool lcvt_detects_unwritten_reuse() noexcept {
+  return lcv::guard([] {
+    lcv_mat destination;
+    destination.m = cv::Mat(2, 2, CV_16SC2, cv::Scalar::all(0));
+    const auto *old = destination.m.data;
+    CV_Assert(lcv_mat_begin_output(&destination) == 0);
+    destination.m.create(2, 2, CV_16SC2);
+    lcv_mat_end_output(&destination);
+    CV_Assert(destination.m.data == old);
+    // Leave the last byte untouched, as an incomplete into: operation would.
+    const size_t last = destination.m.total() * destination.m.elemSize() - 1;
+    std::memset(destination.m.data, 42, last);
+    const char *fill = std::getenv("LCV_OUTPUT_FILL");
+    CV_Assert(fill && destination.m.data[last] == std::atoi(fill));
+  }) == 0;
+}
+#endif
+
 namespace {
 
 /// Shared by the thread that tracks and every buffer it allocated. The last one deletes it.
@@ -30,8 +69,7 @@ class TrackingAllocator final : public cv::MatAllocator {
     cv::UMatData *u = cv::Mat::getStdAllocator()->allocate(dims, sizes, type, data, step, flags, usage);
 #if LCV_CHECK_INPUTS
     // Cover OpenCV's own allocations too, including matrices it assigns to a result.
-    static const char *fill = std::getenv("LCV_OUTPUT_FILL");
-    if (fill && !data && u->data) std::memset(u->data, std::atoi(fill), u->size);
+    if (!data) lcv::fillOutput(u);
 #endif
     u->prevAllocator = u->currAllocator = this;
     if (current) {

@@ -1,15 +1,22 @@
 """The diagnostic package observes the same calls without changing the shipped bindings."""
 
+import contextlib
+import io
+import os
 from pathlib import Path
+import shutil
+import signal
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 
 from lcvgen import cpp, headers, model, source
-from check_inputs import differences, matrices
+import check_inputs
 
 
 class InputChecksTests(unittest.TestCase):
@@ -86,20 +93,97 @@ class InputChecksTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "invalid input matrix layout"):
                 model.Model(self.parsed, choices, self.modules)
 
-    def test_output_comparison_preserves_every_byte_and_occurrence(self):
+    def test_inventory_excludes_only_internal_and_uninstrumented_calls(self):
+        from lcvgen.input_checks import inventory
+        names = set(inventory(self.api))
+        expected = {c.c for c in self.calls.values()
+                    if not c.internal and "InputChecks audit(" in cpp.function(c, input_checks=True)}
+        self.assertEqual(names, expected)
+        self.assertIn("lcv_core_split", names)
+        self.assertIn("lcv_core_merge", names)
+
+
+class TraceTests(unittest.TestCase):
+    def results(self, *runs):
+        # The same public operation is called several times by different tests.
+        lines = ["◇ Suite PixelTests started."]
+        records = bytearray()
+        serial = 0
+        for test, values in runs:
+            lines.append(f"◇ Test {test}() started.")
+            for byte in values:
+                lines.append(f"LCV-CALL {serial} lcv_core_split")
+                records.extend(f"{serial} mv 2 0 1 2 2\n".encode() + bytes([byte, 0]))
+                serial += 1
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "results"
+            path.write_bytes(records)
+            return check_inputs.matrices(path, check_inputs.trace(lines))
 
-            def read(data):
+    def test_call_order_matters_but_test_order_does_not(self):
+        a = ("planes", [0x35, 0xa5])
+        b = ("second", [0x19])
+        data = self.results(a, b)
+        self.assertEqual(data, self.results(b, a))
+        for changed in ([0xa5, 0x35], [0x35], [0x35, 0xa5, 0x35]):
+            other = self.results(("planes", changed), b)
+            self.assertIn("lcv_core_split.mv", check_inputs.differences(data, other))
+
+    def test_unasserted_split_plane_in_padded_run_is_compared(self):
+        packed = self.results(("loop", [7] * 100))
+        padded = self.results(("loop", [11] * 100))
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertTrue(check_inputs.compare(packed, packed, padded))
+            self.assertFalse(check_inputs.compare(packed, packed, packed))
+        self.assertIn("output differs with padded inputs: lcv_core_split.mv", output.getvalue())
+
+    def test_truncated_output_is_not_a_pass(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "results"
+            for data in (b"", b"0 dst 0 0 1 2 2\n\x35"):
                 path.write_bytes(data)
-                return matrices(path)
+                with self.assertRaises(ValueError):
+                    check_inputs.matrices(path, {0: ("test", "f", 0)})
 
-            a = b"f dst 0 0 1 2 2\n\x35\x00"
-            b = b"f dst 0 0 1 2 2\n\xa5\x00"
-            self.assertFalse(differences(read(a + b), read(b + a)))
-            for other in (a, a + a, (a + b).replace(b"1 2", b"2 1"), (a + b).replace(b"dst 0", b"dst 1")):
-                self.assertEqual(differences(read(a + b), read(other)), {"f.dst"})
-            with self.assertRaises(ValueError):
-                read(b[:-1])
-            with self.assertRaises(ValueError):
-                read(b"")
+    def test_interrupt_removes_late_build_records(self):
+        # Emulate SwiftPM finishing its last build record after the driver exits.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            scripts = root / "Scripts"
+            (scripts / "generate").mkdir(parents=True)
+            for name in ("Sources", "Tests", "Artifacts"):
+                (root / name).mkdir()
+            (root / "Package.swift").touch()
+            command = scripts / "check-inputs.sh"
+            shutil.copy(HERE.parent / command.name, command)
+            shutil.copy(HERE / "check_inputs.py", scripts / "generate")
+            generate = scripts / "generate/generate.py"
+            generate.write_text("#!/bin/sh\nexit 0\n")
+            generate.chmod(0o700)
+            swift = root / "swift"
+            swift.write_text("""#!/usr/bin/env python3
+from pathlib import Path
+import signal, subprocess, sys, time
+path = Path.cwd()
+def finish(*_):
+    code = "import time, pathlib, sys; time.sleep(.10); pathlib.Path(sys.argv[1]).mkdir(parents=True, exist_ok=True)"
+    subprocess.Popen([sys.executable, "-c", code, str(path / ".build" / "records")])
+    sys.exit(0)
+signal.signal(signal.SIGINT, finish)
+(path / "started").touch()
+time.sleep(10)
+""")
+            swift.chmod(0o700)
+            work = root / "checks with spaces"
+            env = dict(os.environ, PATH=str(root) + os.pathsep + os.environ["PATH"], LCV_CHECK_DIR=str(work))
+            with subprocess.Popen([command], cwd=root, env=env, start_new_session=True,
+                                  stderr=subprocess.PIPE) as runner:
+                deadline = time.monotonic() + 10
+                while not list(work.glob("*/started")) and runner.poll() is None and time.monotonic() < deadline:
+                    time.sleep(0.01)
+                self.assertTrue(list(work.glob("*/started")))
+                os.killpg(runner.pid, signal.SIGINT)
+                runner.communicate(timeout=10)
+                self.assertEqual(runner.returncode, 130)
+            time.sleep(.25)
+            self.assertEqual(list(work.iterdir()), [])

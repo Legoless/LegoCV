@@ -108,14 +108,16 @@ on another volume. As for generation, the pinned source must be in `local/opencv
 if the machine has no network access.
 
 The script generates a separate test package with `--input-checks`. Its C++ wrappers
-watch the bytes of read-only matrices across every call, even on an exception. This
-includes fields and vector elements. In/out arguments, updated destinations and
+watch the entire allocation of each read-only matrix across a call, even on an
+exception. This includes padding, neighbouring pixels, fields and vector elements.
+In/out arguments, updated destinations and
 private copies made by Swift for OpenCV to change are outside that contract.
 
-Two runs fill new OpenCV allocations with different bytes. The script compares
-matrix type, dimensions, position within each result and every logical pixel byte.
-It counts repeated results independently of test order. A third run substitutes
-isolated regions with padding on all sides and checks the usual C++ references.
+Two runs fill new OpenCV allocations and reused output buffers with different
+bytes. A third uses the first fill with isolated input regions padded on every side.
+Both comparisons match by Swift test, function, call number and output position.
+They compare type, dimensions and every logical pixel byte, including results the
+test never reads. The command also lists checked public functions no test called.
 The tests run serially with one OpenCV worker so parallel extraction order cannot
 obscure a difference. The ordinary package contains no instrumentation.
 

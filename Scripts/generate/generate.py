@@ -24,6 +24,7 @@ def generate(api, pin, src, *, input_checks=False):
     licenses = notices.Notices(src, pin, api)
     if input_checks:
         files[C / "Generated/InputChecks.hpp"] = (HERE / "tests/InputChecks.hpp").read_text()
+        files[Path("Tests/LegoCVTests/MatrixControlTests.swift")] = (HERE / "tests/MatrixControlTests.swift").read_text()
     for path, data in cpp.files(api, input_checks=input_checks):
         module = next((m for m in api.generated if Path(path).stem.split("_")[1] == m), None)
         files[C / path] = licenses.preamble(module) + "\n" + data
@@ -32,6 +33,9 @@ def generate(api, pin, src, *, input_checks=False):
         files[SWIFT / path] = licenses.preamble(module) + "\n" + data
     for path, data in files.items():
         files[path] = MARK + "\n\n" + data.rstrip() + "\n"
+    if input_checks:
+        from lcvgen.input_checks import inventory
+        files[Path("checked-functions.txt")] = "\n".join(sorted(inventory(api))) + "\n"
     files[Path("Scripts/generate/OpenCV-NOTICES.txt")] = licenses.full()
     files[Path("Scripts/generate/Coverage.md")] = coverage.report(api, pin, HERE / "overrides")
     return files

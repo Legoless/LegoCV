@@ -370,6 +370,9 @@ class ReusingAllocator final : public cv::MatAllocator {
         // Mat::create adds its own reference after allocate() returns.
         cv::UMatData *u = std::exchange(spare.pixels.u, nullptr);
         CV_XADD(&u->refcount, -1);
+#if LCV_CHECK_INPUTS
+        lcv::fillOutput(u);
+#endif
         return u;
       }
     }
