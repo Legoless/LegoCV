@@ -13,6 +13,7 @@ export ASAN_OPTIONS="allocator_may_return_null=1:detect_stack_use_after_return=1
 export TSAN_OPTIONS="allocator_may_return_null=1:halt_on_error=1${TSAN_OPTIONS:+:$TSAN_OPTIONS}"
 
 [ $# -gt 0 ] || set -- debug release address thread
+JOBS="$jobs" Tests/check-mat-element.sh
 for mode in "$@"; do
   echo "== $mode"
   case "$mode" in

@@ -92,6 +92,40 @@ import Testing
     }
   }
 
+  @Test func newHandleCopiesUnownedPixels() throws {
+    try expectNoLeaks {
+      let padded = try counting(rows: 4, cols: 4).region(rows: 1..<3, cols: 1..<3)
+      // makeView leaves the handle untouched, so a later Swift copy cannot hide a missing clone.
+      let result = try padded.withHandle { input throws(OpenCVError) in
+        try Mat.makeView { lcvt_unowned(input, &$0) }
+      }
+      try #require(address(result) != address(padded))
+      #expect(result.withHandle { lcv_mat_share_count($0) } == 1)
+      #expect(result.bytesPerRow == 2 && padded.bytesPerRow == 4)
+      #expect(try result.elements() == [5, 6, 9, 10] as [UInt8])
+    }
+  }
+
+  @Test func copyOutReleasesEarlierHandlesWhenTheMiddleCopyFails() throws {
+    try expectNoLeaks {
+      let image = try counting(rows: 2, cols: 2)
+      let before = lcv_balance()
+      for _ in 0..<100 {
+        expectAllocationFailure {
+          _ = try image.withHandle { input throws(OpenCVError) in
+            try Mat.makeArray { items, count in
+              let status = lcvt_mixed_vector(input, &items, &count)
+              #expect(status == Code.noMemory && items == nil && count == 0)
+              return status
+            }
+          }
+        }
+        #expect(lcv_balance() == before)
+        #expect(image.withHandle { lcv_mat_share_count($0) } == 1)
+      }
+    }
+  }
+
   /// Proves that `expectNoLeaks` sees a matrix whose release is missing.
   @Test func aMissingReleaseIsNoticed() throws {
     lcvt_start_tracking()

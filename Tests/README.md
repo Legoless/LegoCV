@@ -1,9 +1,9 @@
 # Tests
 
 ```sh
-Scripts/test.sh                   # debug, release, AddressSanitizer and ThreadSanitizer
-Scripts/test.sh debug             # one of them
-Tests/check-mat-element.sh        # type-check a client and reject invalid MatElement conformances
+Scripts/test.sh                   # client check, debug, release, AddressSanitizer and ThreadSanitizer
+Scripts/test.sh debug             # client check and one test configuration
+Tests/check-mat-element.sh        # only type-check the client and reject invalid MatElement conformances
 swift run ReferenceFixtures Tests/LegoCVTests/Fixtures   # regenerate every expected result
 ```
 

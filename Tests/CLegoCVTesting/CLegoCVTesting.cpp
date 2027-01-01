@@ -86,6 +86,19 @@ double lcvt_sum(const lcv_mat *m) noexcept { return cv::sum(m->m)[0]; }
 lcv_status lcvt_alias(const lcv_mat *m, lcv_mat **out) noexcept {
   return lcv::guard([&] { *out = lcv::newHandle(m->m); });
 }
+
+// The caller keeps m alive. This header has no UMatData to keep the pixels alive on its own.
+static cv::Mat unowned(const cv::Mat &m) {
+  return cv::Mat(m.dims, m.size.p, m.type(), m.data, m.step.p);
+}
+
+lcv_status lcvt_unowned(const lcv_mat *m, lcv_mat **out) noexcept {
+  return lcv::guard([&] { *out = lcv::newHandle(unowned(m->m)); });
+}
+lcv_status lcvt_mixed_vector(const lcv_mat *m, lcv_mat ***out, size_t *count) noexcept {
+  return lcv::guard([&] { lcv::copyOut({m->m, unowned(m->m), m->m}, out, count); });
+}
+
 namespace {
 /// Writes to the pixels in place. `m += 1` would take a matrix of four or fewer values for a scalar.
 void addOne(cv::Mat &m) {
