@@ -11,6 +11,27 @@ import Testing
     #expect(try !closed.isOpened())
   }
 
+  @Test func temporaryCaptureVectorsLeaveTheOriginalStreamUsable() throws {
+    try withMediaDirectory { directory throws in
+      let first = directory.appendingPathComponent("frame00.png").path
+      let pattern = directory.appendingPathComponent("frame%02d.png").path
+      try #require(try CV.imwrite(first, img: fixture("videoio/input0")))
+      try expectNoLeaks {
+        for _ in 0..<16 {
+          let stream = try VideoCapture(filename: pattern, apiPreference: .images)
+          try #require(try stream.isOpened())
+          // Both entries refer to one file backend. Releasing the temporary
+          // copies during error handling must leave its read position intact.
+          #expect(throws: CVError.self) { try VideoCapture.waitAny([stream, stream]) }
+          #expect(throws: CVError.self) { try VideoCapture.waitAny([stream, VideoCapture()]) }
+          let firstFrame = try stream.read()
+          try #require(firstFrame.result)
+          try expect(firstFrame.image, matches: "videoio/png0")
+        }
+      }
+    }
+  }
+
   private typealias Registry = CV.videoio_registry
   private let size = Size(width: 48, height: 32)
 
