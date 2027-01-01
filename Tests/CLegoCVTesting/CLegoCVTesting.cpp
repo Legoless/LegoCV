@@ -118,6 +118,9 @@ void lcvt_keeper_free(lcvt_keeper *k) noexcept { delete k; }
 lcv_status lcvt_keeper_set_state(lcvt_keeper *k, const lcv_mat *m) noexcept {
   return lcv::guard([&] { k->state = m->m; });
 }
+lcv_status lcvt_keeper_create_state(lcvt_keeper *k, int32_t rows, int32_t cols) noexcept {
+  return lcv::guard([&] { k->state.create(rows, cols, CV_8U); });
+}
 lcv_status lcvt_keeper_state(const lcvt_keeper *k, lcv_mat **out) noexcept {
   return lcv::guard([&] { *out = lcv::newHandle(k->state); });
 }
@@ -141,6 +144,11 @@ lcv_status lcvt_keeper_sum(const lcvt_keeper *, const lcv_mat *m, double *out) n
   return lcv::guard([&] {
     const cv::Mat copy = m->m;  // a header that lives only during the call
     *out = cv::sum(copy)[0];
+  });
+}
+lcv_status lcvt_keeper_change(const lcvt_keeper *, const lcv_mat *const *items, size_t count) noexcept {
+  return lcv::guard([&] {
+    for (size_t i = 0; i < count; ++i) addOne(const_cast<cv::Mat &>(items[i]->m));
   });
 }
 lcv_status lcvt_keeper_set_all(lcvt_keeper *k, const lcv_mat *const *items, size_t count) noexcept {

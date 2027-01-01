@@ -193,6 +193,7 @@ namespace lcv {
 lcv_mat *newHandle(cv::Mat m) {
   auto handle = std::make_unique<lcv_mat>();
   handle->m = m.data && !m.u ? m.clone() : std::move(m);
+  lcv_mat_discard_unallocated(handle.get());
   return handle.release();
 }
 
@@ -327,8 +328,13 @@ bool lcv_mat_is_exclusive(const lcv_mat *m) noexcept {
 
 lcv_status lcv_mat_make_exclusive(lcv_mat *m) noexcept {
   return lcv::guard([&] {
+    lcv_mat_discard_unallocated(m);
     if (!lcv_mat_is_exclusive(m)) m->m = m->m.clone();
   });
+}
+
+void lcv_mat_discard_unallocated(lcv_mat *m) noexcept {
+  if (!m->m.data && m->m.dims > 0 && m->m.total() > 0) m->m = cv::Mat();
 }
 
 size_t lcv_mat_share_count(const lcv_mat *m) noexcept {

@@ -100,6 +100,9 @@ void lcv_mat_free(lcv_mat *m) LCV_NOEXCEPT;
 bool lcv_mat_is_exclusive(const lcv_mat *m) LCV_NOEXCEPT;
 /// Replaces the pixels with a copy unless they are exclusive already.
 lcv_status lcv_mat_make_exclusive(lcv_mat *m) LCV_NOEXCEPT;
+/// Empties a matrix that has elements but no pixels. cv::Mat::create sets the shape first, so a failed
+/// allocation leaves one behind, and OpenCV would read from a null pointer to copy it.
+void lcv_mat_discard_unallocated(lcv_mat *m) LCV_NOEXCEPT;
 /// How many headers share the pixels, 0 if nothing owns them. A nonempty copy passed to an
 /// object for a retention check starts with one owner.
 size_t lcv_mat_share_count(const lcv_mat *m) LCV_NOEXCEPT;

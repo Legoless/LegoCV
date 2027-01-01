@@ -200,8 +200,8 @@ extension Mat {
     case writing
   }
 
-  /// Called with the function's name when an object keeps an argument passed with `keeping: .no`.
-  /// Tests set it; otherwise nothing checks.
+  /// Called with the function's name when an object keeps an argument passed with `keeping: .no`, or
+  /// writes to it. Tests set it; otherwise nothing checks.
   @TaskLocal static var keptArgumentHandler: (@Sendable (String) -> Void)?
 
   /// A matrix argument that an OpenCV object may keep. Wrap the output handles inside this call.
@@ -216,10 +216,18 @@ extension Mat {
     case .no:
       guard let report = Mat.keptArgumentHandler else { return try withHandle(body) }
       // Replacing a reference to the same pixels would leave the original count unchanged.
-      return try copy().withHandle { handle throws(OpenCVError) in
-        defer { if unsafe lcv_mat_share_count(handle) > 1 { report(function) } }
-        return try unsafe body(handle)
-      }
+      let (argument, before) = (try copy(), try copy())
+      defer { argument.checkUnused(before, by: function, report) }
+      return try argument.withHandle(body)
+    }
+  }
+
+  /// Reports a call that kept this argument, or changed it from `before`. Both have no padding.
+  fileprivate func checkUnused(_ before: Mat, by function: String, _ report: (String) -> Void) {
+    if withHandle({ unsafe lcv_mat_share_count($0) > 1 }) { report(function) }
+    let same = withUnsafeBytes { now in before.withUnsafeBytes { unsafe now.elementsEqual($0) } }
+    if !same || shape != before.shape || depth != before.depth || channels != before.channels {
+      report(function + " (wrote to its input)")
     }
   }
 
@@ -292,9 +300,7 @@ extension Mat {
       try makeExclusive()
       return result
     } catch {
-      // cv::Mat::create sets the shape before allocating. A failed allocation can leave
-      // a nonzero shape with no pixels, which OpenCV cannot safely copy.
-      if isEmpty || !isExclusive() { self = Mat() }
+      if isExclusive() { withHandle { unsafe lcv_mat_discard_unallocated($0) } } else { self = Mat() }
       throw error
     }
   }
@@ -376,13 +382,13 @@ extension Array where Element == Mat {
     case .reading: return try withHandles(body)
     case .no:
       guard let report = Mat.keptArgumentHandler else { return try withHandles(body) }
-      let copies = try map { mat throws(OpenCVError) in try mat.copy() }
+      let copies = try map { mat throws(OpenCVError) in (try mat.copy(), try mat.copy()) }
       defer {
-        if copies.contains(where: { mat in mat.withHandle { unsafe lcv_mat_share_count($0) > 1 } }) {
-          report(function)
-        }
+        var reports: [String] = []
+        for (argument, before) in copies { argument.checkUnused(before, by: function) { reports.append($0) } }
+        for name in Set(reports).sorted() { report(name) }
       }
-      return try copies.withHandles(body)
+      return try copies.map(\.0).withHandles(body)
     }
   }
 }

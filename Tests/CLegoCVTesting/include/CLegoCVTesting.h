@@ -57,6 +57,9 @@ lcvt_keeper *lcvt_keeper_new(void) LCV_NOEXCEPT;
 void lcvt_keeper_free(lcvt_keeper *k) LCV_NOEXCEPT;
 /// Keeps `m` as its state without copying it, like a property setter or a method that keeps an argument.
 lcv_status lcvt_keeper_set_state(lcvt_keeper *k, const lcv_mat *m) LCV_NOEXCEPT;
+/// Calls `state.create(rows, cols, CV_8U)`, like a method that sizes its buffers. If the allocation
+/// fails, the state has a shape but no pixels.
+lcv_status lcvt_keeper_create_state(lcvt_keeper *k, int32_t rows, int32_t cols) LCV_NOEXCEPT;
 /// The state, sharing its pixels, like a property getter.
 lcv_status lcvt_keeper_state(const lcvt_keeper *k, lcv_mat **out) LCV_NOEXCEPT;
 /// Adds 1 to the state and every kept matrix in place and returns the state, sharing its pixels,
@@ -68,6 +71,8 @@ lcv_status lcvt_keeper_fill(const lcvt_keeper *k, lcv_mat *dst) LCV_NOEXCEPT;
 lcv_status lcvt_keeper_update(lcvt_keeper *k, lcv_mat *m) LCV_NOEXCEPT;
 /// Reads `m` without keeping it.
 lcv_status lcvt_keeper_sum(const lcvt_keeper *k, const lcv_mat *m, double *out) LCV_NOEXCEPT;
+/// Adds 1 to every matrix in place without keeping it, as FaceRecognizerSF.match does to its inputs.
+lcv_status lcvt_keeper_change(const lcvt_keeper *k, const lcv_mat *const *items, size_t count) LCV_NOEXCEPT;
 /// Keeps every matrix without copying it.
 lcv_status lcvt_keeper_set_all(lcvt_keeper *k, const lcv_mat *const *items, size_t count) LCV_NOEXCEPT;
 /// The kept matrices, sharing their pixels. `*out` is released with `lcv_free`.

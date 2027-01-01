@@ -68,14 +68,14 @@ inline std::vector<cv::Mat> mats(const lcv_mat *const *items, size_t count) {
 inline void copyOut(const std::vector<cv::Mat> &from, lcv_mat ***out, size_t *count) {
   auto **items = static_cast<lcv_mat **>(std::calloc(from.empty() ? 1 : from.size(), sizeof(lcv_mat *)));
   if (!items) throw std::bad_alloc();
+  ++balance;
   try {
     for (size_t i = 0; i < from.size(); ++i) items[i] = newHandle(from[i]);
   } catch (...) {
     for (size_t i = 0; i < from.size(); ++i) delete items[i];
-    std::free(items);
+    lcv_free(items);
     throw;
   }
-  ++balance;
   *out = items;
   *count = from.size();
 }

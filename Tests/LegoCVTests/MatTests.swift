@@ -364,6 +364,10 @@ import Testing
     let b = a
     expectError(code: Code.outOfRange, containing: "out of range") { try a.setElement(1 as UInt8, at: [5, 0]) }
     #expect(try a.elements() == b.elements(as: UInt8.self))
+
+    var none = try Mat(rows: 0, cols: 5, depth: .float32)
+    expectError(code: Code.outOfRange, containing: "out of range") { try none.setElement(1 as Float, at: [0, 0]) }
+    #expect(none.shape == [0, 5] && none.depth == .float32)
   }
 
   @Test func regions() throws {
