@@ -85,6 +85,34 @@ void animation(Fixtures &f, const MediaDirectory &dir, const std::vector<Mat> &i
   }
 }
 
+void readDefaults(Fixtures &f, const MediaDirectory &dir, const Mat &input, const Mat &mono) {
+  // The full TIFF overload defaults to BGR. The range overload keeps grayscale.
+  const auto path = dir.file("gray.tif");
+  const Mat opposite = Scalar::all(255) - mono;
+  CV_Assert(imwritemulti(path, std::vector<Mat>{mono, opposite}));
+  std::vector<Mat> all, slice;
+  CV_Assert(imreadmulti(path, all) && imreadmulti(path, slice, 1, 1));
+  CV_Assert(all.size() == 2 && slice.size() == 1 && all[1].channels() == 3 && slice[0].channels() == 1);
+  f.write("imgcodecs/grayPage0", all[0]);
+  f.write("imgcodecs/grayPage1", all[1]);
+  f.write("imgcodecs/graySlice", slice[0]);
+
+  // A little-endian TIFF directory with one EXIF tag, Orientation = 6.
+  const std::vector<uchar> exif{'I', 'I', 42, 0, 8, 0, 0, 0, 1, 0, 18, 1, 3, 0, 1, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0};
+  const Mat pixels = input.rowRange(0, 5);
+  std::vector<uchar> encoded;
+  const std::vector<Mat> chunks{Mat(exif, true)};
+  CV_Assert(imencodeWithMetadata(".png", pixels, {IMAGE_METADATA_EXIF}, chunks, encoded));
+  std::vector<int> types;
+  std::vector<Mat> output;
+  const Mat oriented = imdecodeWithMetadata(encoded, types, output, IMREAD_COLOR_RGB);
+  CV_Assert(oriented.rows == pixels.cols && oriented.cols == pixels.rows);
+  CV_Assert(types == std::vector<int>{IMAGE_METADATA_EXIF} && output.size() == 1);
+  f.write("imgcodecs/exif", output[0]);
+  f.write("imgcodecs/oriented", oriented);
+  f.write("imgcodecs/unrotated", imdecode(encoded, IMREAD_COLOR_RGB | IMREAD_IGNORE_ORIENTATION));
+}
+
 void metadata(Fixtures &f, const MediaDirectory &dir, const Mat &input) {
   const auto path = dir.file("metadata.png");
   const std::vector<int> types{IMAGE_METADATA_CICP, IMAGE_METADATA_XMP};
@@ -112,7 +140,11 @@ void metadata(Fixtures &f, const MediaDirectory &dir, const Mat &input) {
 void imgcodecs(Fixtures &f) {
   const MediaDirectory dir;
   const Mat patch = f.scene(Rect(5, 3, 8, 8)).clone();
-  const Mat mono = f.corners(Rect(20, 30, 8, 8)).clone();
+  // Cross a PBM byte boundary and include both zero and nonzero samples.
+  Mat mono(5, 11, CV_8U);
+  for (int y = 0; y < mono.rows; ++y)
+    for (int x = 0; x < mono.cols; ++x)
+      mono.at<uchar>(y, x) = (x + y) % 3 == 0 ? 0 : uchar(20 * x + 3 * y + 1);
   Mat floating;
   patch.convertTo(floating, CV_32F, 1.0 / 128);
   f.write("imgcodecs/mono", mono);
@@ -138,6 +170,7 @@ void imgcodecs(Fixtures &f) {
   pages(f, dir, frames);
   for (auto format : {"gif", "png", "webp"}) animation(f, dir, frames, format);
   metadata(f, dir, patch);
+  readDefaults(f, dir, patch, mono);
   numbers(f, "imgcodecs/options", {IMWRITE_PNG_COMPRESSION, IMWRITE_JPEG_SAMPLING_FACTOR_422,
           IMWRITE_TIFF_COMPRESSION_LZW, IMWRITE_TIFF_PREDICTOR_HORIZONTAL, IMWRITE_TIFF_RESOLUTION_UNIT_INCH,
           IMWRITE_EXR_TYPE_HALF, IMWRITE_EXR_COMPRESSION_ZIP, IMWRITE_PNG_STRATEGY_RLE, IMWRITE_PNG_FAST_FILTERS,

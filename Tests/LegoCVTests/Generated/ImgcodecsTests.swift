@@ -163,6 +163,35 @@ import Testing
     }
   }
 
+  @Test func grayscaleTIFFDefaultsDependOnTheOverload() throws {
+    let mono = try fixture("imgcodecs/mono")
+    let opposite = try CV.subtract(Scalar(255), mono)
+    try withMediaDirectory { directory throws in
+      let path = directory.appendingPathComponent("gray.tif").path
+      try #require(try CV.imwritemulti(path, img: [mono, opposite]))
+      let full = try CV.imreadmulti(path)
+      let slice = try CV.imreadmulti(path, start: 1, count: 1)
+      try #require(full.result && full.mats.count == 2)
+      try #require(slice.result && slice.mats.count == 1)
+      try expect(full.mats[0], matches: "imgcodecs/grayPage0")
+      try expect(full.mats[1], matches: "imgcodecs/grayPage1")
+      try expect(slice.mats[0], matches: "imgcodecs/graySlice")
+    }
+  }
+
+  @Test func exifOrientationAndChannelOrderCanBeSelectedIndependently() throws {
+    let image = try fixture("Generated/patch").region(rows: 0..<5, cols: 0..<8)
+    let exif = try fixture("imgcodecs/exif")
+    let png = try CV.imencodeWithMetadata(".png", img: image, metadataTypes: [.exif], metadata: [exif])
+    try #require(png.result)
+    let oriented = try CV.imdecodeWithMetadata(png.buf, flags: .colorRgb)
+    #expect(oriented.metadataTypes == [.exif])
+    try #require(oriented.metadata.count == 1)
+    try expect(oriented.metadata[0], matches: "imgcodecs/exif")
+    try expect(oriented.result, matches: "imgcodecs/oriented")
+    try expect(CV.imdecode(png.buf, flags: [.colorRgb, .ignoreOrientation]), matches: "imgcodecs/unrotated")
+  }
+
   @Test func pngMetadataKeepsChunksWithTheirTypes() throws {
     let patch = try fixture("Generated/patch")
     let xmp = Array("<x:xmpmeta>sample</x:xmpmeta>\0".utf8)
