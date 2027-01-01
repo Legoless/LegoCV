@@ -2,6 +2,86 @@ import Testing
 @testable import LegoCV
 
 @Suite(.checksKeptArguments) struct DnnImageTests {
+  @Test func packedAndPaddedNCHWAtEverySupportedDepth() throws {
+    let scaled = try CV.dnn.Image2BlobParams(scalefactor: .all(0.5), mean: Scalar(2, 4, 6), swapRB: true)
+    let bytes = try CV.dnn.Image2BlobParams(scalefactor: .all(1), ddepth: .uint8)
+    func check<T: MatElement>(_ convert: (Int) -> T) throws {
+      let parent = try Mat(rows: 2, cols: 6, channels: 3, elements: (1...36).map(convert))
+      let a = try parent.region(rows: 0..<2, cols: 1..<5)
+      let b = try parent.region(rows: 0..<2, cols: 2..<6)
+      try #require(a.bytesPerRow == 18 * MemoryLayout<T>.stride)
+      var dst = Mat()
+      for single in try [a, a.copy()] {
+        try expect(CV.dnn.blobFromImage(single), matches: "dnn/nchw")
+        try expect(CV.dnn.blobFromImageWithParams(single), matches: "dnn/nchw")
+        try CV.dnn.blobFromImage(single, ddepth: .uint8, into: &dst)
+        try expect(dst, matches: "dnn/nchwBytes")
+        try CV.dnn.blobFromImageWithParams(single, param: scaled, into: &dst)
+        try expect(dst, matches: "dnn/nchwScaled")
+        try expect(CV.dnn.blobFromImageWithParams(single, param: bytes), matches: "dnn/nchwBytes")
+        for other in try [b, b.copy()] {
+          let pair = [single, other]
+          try expect(CV.dnn.blobFromImages(pair), matches: "dnn/nchwBatch")
+          try expect(CV.dnn.blobFromImagesWithParams(pair), matches: "dnn/nchwBatch")
+          try CV.dnn.blobFromImages(pair, ddepth: .uint8, into: &dst)
+          try expect(dst, matches: "dnn/nchwByteBatch")
+          try CV.dnn.blobFromImagesWithParams(pair, param: scaled, into: &dst)
+          try expect(dst, matches: "dnn/nchwScaledBatch")
+          try expect(CV.dnn.blobFromImagesWithParams(pair, param: bytes), matches: "dnn/nchwByteBatch")
+        }
+      }
+      #expect(try doubles(parent) == (1...36).map(Double.init))
+    }
+    try check(UInt8.init)
+    try check(Int8.init)
+    try check(UInt16.init)
+    try check(Int16.init)
+    try check(Int32.init)
+    try check(Float.init)
+    try check(Double.init)
+  }
+
+  @Test func paddedNCHWInputsNeedNoExtraPixelBuffers() throws {
+    let source = try Mat(rows: 2, cols: 6, channels: 3, elements: (1...36).map(Int32.init))
+    let image = try source.region(rows: 0..<2, cols: 1..<5)
+    let pair = [image, image]
+    let single = try allocations { _ = try CV.dnn.blobFromImage(image) }
+    let batch = try allocations { _ = try CV.dnn.blobFromImages(pair) }
+    #expect(try allocations { _ = try CV.dnn.blobFromImageWithParams(image) } == single)
+    #expect(try allocations { _ = try CV.dnn.blobFromImagesWithParams(pair) } == batch)
+  }
+
+  @Test func resizingAnInt32RegionAlsoPacksItsRows() throws {
+    let parent = try Mat(rows: 2, cols: 6, channels: 3, elements: (1...36).map(Int32.init))
+    let input = try parent.region(rows: 0..<2, cols: 1..<5)
+    let small = Size(width: 2, height: 2)
+    let params = try CV.dnn.Image2BlobParams(scalefactor: .all(1), size: small, interpolation: .nearest)
+    try expect(CV.dnn.blobFromImage(input, size: small, interpolation: .nearest), matches: "dnn/nchwResized")
+    try expect(CV.dnn.blobFromImageWithParams(input, param: params), matches: "dnn/nchwResized")
+  }
+
+  @Test func packedAndPaddedNHWCInputsKeepTheirPixels() throws {
+    let params = try CV.dnn.Image2BlobParams(
+      scalefactor: .all(0.5), mean: Scalar(2, 4, 6), swapRB: true, datalayout: .nhwc)
+    func check<T: MatElement>(_ convert: (Int) -> T) throws {
+      let parent = try Mat(rows: 2, cols: 6, channels: 3, elements: (1...36).map(convert))
+      let a = try parent.region(rows: 0..<2, cols: 1..<5)
+      let b = try parent.region(rows: 0..<2, cols: 2..<6)
+      var dst = Mat()
+      for (image, other) in try [(a, b), (a.copy(), b.copy())] {
+        try expect(CV.dnn.blobFromImageWithParams(image, param: params), matches: "dnn/interleaved")
+        try CV.dnn.blobFromImageWithParams(image, param: params, into: &dst)
+        try expect(dst, matches: "dnn/interleaved")
+        try expect(CV.dnn.blobFromImagesWithParams([image, other], param: params), matches: "dnn/interleavedBatch")
+        try CV.dnn.blobFromImagesWithParams([image, other], param: params, into: &dst)
+        try expect(dst, matches: "dnn/interleavedBatch")
+      }
+      #expect(try doubles(parent) == (1...36).map(Double.init))
+    }
+    try check(UInt8.init)
+    try check(Float.init)
+  }
+
   @Test func nhwcNormalizationNeverChangesTheSource() throws {
     let source: [Float] = [1, 2, 3, 10, 20, 30]
     let params = try CV.dnn.Image2BlobParams(

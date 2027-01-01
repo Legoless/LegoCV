@@ -431,7 +431,7 @@ extension CV.dnn {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_param = try unsafe _arena.lower(optional: param)
-    try image.withArgumentHandle("dnn.blobFromImageWithParams", keeping: .writing) { _arg_image throws(OpenCVError) in
+    try image.withHandle { _arg_image throws(OpenCVError) in
       try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_blobFromImageWithParams(_arg_image, _arg_param, _result))
       }
@@ -471,7 +471,7 @@ extension CV.dnn {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_param = try unsafe _arena.lower(optional: param)
-    try images.withArgumentHandles("dnn.blobFromImagesWithParams", keeping: .writing) { _arg_images_items, _arg_images_count throws(OpenCVError) in
+    try images.withHandles { _arg_images_items, _arg_images_count throws(OpenCVError) in
       let _arg_images = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_images_items), count: _arg_images_count)
       try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_dnn_dnn_blobFromImagesWithParams(_arg_images, _arg_param, _result))

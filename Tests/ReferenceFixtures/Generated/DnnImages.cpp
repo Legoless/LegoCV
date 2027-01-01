@@ -60,6 +60,47 @@ void images(Fixtures &f) {
   f.write("dnn/repeated", blobFromImagesWithParams(std::vector<Mat>{pixels.clone(), pixels.clone()}, nhwc));
 }
 
+void inputDepths(Fixtures &f) {
+  Mat parent(2, 6, CV_8UC3);
+  for (int i = 0; i < 36; ++i) parent.ptr<uchar>()[i] = uchar(i + 1);
+  const Rect left(1, 0, 4, 2), right(2, 0, 4, 2);
+  const Image2BlobParams scaled(Scalar::all(0.5), {}, Scalar(2, 4, 6), true);
+  const Image2BlobParams bytes(Scalar::all(1), {}, {}, false, CV_8U);
+  const auto single = blobFromImage(parent(left));
+  const auto batch = blobFromImages(std::vector<Mat>{parent(left), parent(right)});
+  const auto normalized = blobFromImageWithParams(parent(left), scaled);
+  const auto normalizedBatch = blobFromImagesWithParams(std::vector<Mat>{parent(left), parent(right)}, scaled);
+  const auto byteImage = blobFromImageWithParams(parent(left), bytes);
+  const auto byteBatch = blobFromImagesWithParams(std::vector<Mat>{parent(left), parent(right)}, bytes);
+  // All these integer samples are exactly representable at every supported depth.
+  // Padded rows use OpenCV's numeric conversion. Its arm64 packed CV_32SC3
+  // path instead interprets groups of four pixels as Float bit patterns.
+  for (int depth : {CV_8U, CV_8S, CV_16U, CV_16S, CV_32S, CV_32F, CV_64F}) {
+    Mat source;
+    parent.convertTo(source, depth);
+    const Mat image = source(left);
+    const std::vector<Mat> pair{image, source(right)};
+    CV_Assert(!image.isContinuous());
+    CV_Assert(norm(blobFromImage(image), single) == 0 && norm(blobFromImages(pair), batch) == 0);
+    CV_Assert(norm(blobFromImageWithParams(image, scaled), normalized) == 0);
+    CV_Assert(norm(blobFromImagesWithParams(pair, scaled), normalizedBatch) == 0);
+    CV_Assert(norm(blobFromImageWithParams(image, bytes), byteImage) == 0);
+    CV_Assert(norm(blobFromImagesWithParams(pair, bytes), byteBatch) == 0);
+  }
+  f.write("dnn/nchw", single);
+  f.write("dnn/nchwBatch", batch);
+  f.write("dnn/nchwScaled", normalized);
+  f.write("dnn/nchwScaledBatch", normalizedBatch);
+  f.write("dnn/nchwBytes", byteImage);
+  f.write("dnn/nchwByteBatch", byteBatch);
+  f.write("dnn/nchwResized", blobFromImage(parent(left), 1, {2, 2}, {}, false, false, CV_32F, INTER_NEAREST));
+
+  auto nhwc = scaled;
+  nhwc.datalayout = DNN_LAYOUT_NHWC;
+  f.write("dnn/interleaved", blobFromImageWithParams(parent(left), nhwc));
+  f.write("dnn/interleavedBatch", blobFromImagesWithParams(std::vector<Mat>{parent(left), parent(right)}, nhwc));
+}
+
 void suppression(Fixtures &f) {
   const std::vector<Rect2d> boxes{{1.5, 2, 9, 6}, {2.25, 2, 9, 6}, {5, 2, 9, 6},
                                   {21, 8, 4, 3}, {40, 4, 8, 8}, {12, 16, 5, 3}};
@@ -102,6 +143,7 @@ void suppression(Fixtures &f) {
 
 void dnnImages(Fixtures &f) {
   images(f);
+  inputDepths(f);
   suppression(f);
 }
 

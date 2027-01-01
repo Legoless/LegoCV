@@ -97,9 +97,12 @@ and querying costs on an empty network all have error tests.
 
 - [Image tests](LegoCVTests/Generated/DnnImageTests.swift) cover channel order, scaling,
   cropping, letterboxing and mapping boxes back to the original image. OpenCV can normalize
-  floating-point NHWC images in place. The two `WithParams` functions give it private
-  copies, including separate copies for repeated images. The ordinary NCHW functions
-  borrow their inputs. Use `NMSBoxes` for `Rect2d`, `NMSBoxesRotated` for `RotatedRect`,
+  floating-point NHWC images in place. Each occurrence of an NHWC image gets a
+  private copy. NCHW normally borrows the caller's rows. OpenCV 5.1's arm64 NEON
+  path reads packed three-channel Int32 pixels as Float bits. For Float output the
+  bridge converts those inputs numerically before a packed read or resize, keeping
+  every image in a batch at the same depth. Use `NMSBoxes` for `Rect2d`,
+  `NMSBoxesRotated` for `RotatedRect`,
   `NMSBoxesBatched` for class-aware suppression and `softNMSBoxes` for score decay.
 - [Model tests](LegoCVTests/Generated/DnnModelTests.swift) check preprocessing and output
   selection, classification with and without softmax, keypoint thresholds, per-pixel

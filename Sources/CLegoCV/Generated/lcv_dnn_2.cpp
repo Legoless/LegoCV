@@ -31,7 +31,9 @@ lcv_status lcv_dnn_dnn_blobFromImageWithParams(const lcv_mat *arg_image, const l
     using namespace cv;
     using namespace cv::dnn;
     auto value_param = (arg_param ? lcv::in<cv::dnn::Image2BlobParams>(*arg_param) : Image2BlobParams());
-    lcv::assign(result, cv::dnn::blobFromImageWithParams(lcv::mat(arg_image), value_param));
+    auto value_image = lcv::mat(arg_image);
+    lcv::prepareBlobImages(&value_image, 1, value_param.size, value_param.ddepth, value_param.datalayout);
+    lcv::assign(result, cv::dnn::blobFromImageWithParams(value_image, value_param));
   });
 }
 
@@ -41,6 +43,7 @@ lcv_status lcv_dnn_dnn_blobFromImagesWithParams(lcv_array arg_images, const lcv_
     using namespace cv::dnn;
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
     auto value_param = (arg_param ? lcv::in<cv::dnn::Image2BlobParams>(*arg_param) : Image2BlobParams());
+    lcv::prepareBlobImages(value_images.data(), value_images.size(), value_param.size, value_param.ddepth, value_param.datalayout);
     lcv::assign(result, cv::dnn::blobFromImagesWithParams(value_images, value_param));
   });
 }

@@ -331,6 +331,17 @@ def function(call):
         # The public filesystem API throws StsNotImplemented for that same build.
         before.append('(void)cv::utils::fs::exists(".");')
     args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
+    if source.name in ("cv.dnn.blobFromImage", "cv.dnn.blobFromImages",
+                       "cv.dnn.blobFromImageWithParams", "cv.dnn.blobFromImagesWithParams"):
+        if call.params[0].type.is_mat:
+            before.append(f"auto value_image = {args[0]};")
+            args[0] = "value_image"
+            images = "&value_image, 1"
+        else:
+            images = "value_images.data(), value_images.size()"
+        options = ("value_param.size, value_param.ddepth, value_param.datalayout"
+                   if source.name.endswith("WithParams") else "value_size, lcv::depth(arg_ddepth)")
+        before.append(f"lcv::prepareBlobImages({images}, {options});")
     if source.name in ("cv.imencodeanimation", "cv.imwriteanimation"):
         before.append("lcv::prepareFrames(value_animation.frames);")
     if source.name in ("cv.imencodemulti", "cv.imwritemulti"):

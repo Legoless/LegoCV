@@ -430,6 +430,27 @@ template <> struct Bridge<cv::MatShape> {
   }
 };
 
+/// OpenCV 5.1 normalizes NHWC images in place. Give each occurrence its
+/// own pixels, including two references to the same image in one batch.
+inline void prepareBlobImages(cv::Mat *images, size_t count, cv::Size size, int depth,
+                              cv::DataLayout layout = cv::DNN_LAYOUT_NCHW) {
+  if (layout == cv::DNN_LAYOUT_NHWC) {
+    for (size_t i = 0; i < count; ++i) images[i] = images[i].clone();
+    return;
+  }
+  // The packed NEON loop in blobFromImagesNCHWImpl interprets CV_32SC3
+  // as float bits. Resizing can pack a view. Convert the complete batch
+  // together because OpenCV requires every image to have the same depth.
+  if (!count || depth != CV_32F || images[0].type() != CV_32SC3) return;
+  if (size == cv::Size()) size = images[0].size();
+  const auto packed = [size](const cv::Mat &image) { return image.isContinuous() || image.size() != size; };
+  if (std::none_of(images, images + count, packed)) return;
+  for (size_t i = 0; i < count; ++i) {
+    CV_Assert(images[i].type() == CV_32SC3);
+    images[i].convertTo(images[i], CV_32F);
+  }
+}
+
 /// Animation encoders use the first frame's layout for later frames. WebP
 /// also assumes that a four-channel frame has no padding between rows.
 inline void prepareFrames(std::vector<cv::Mat> &frames) {

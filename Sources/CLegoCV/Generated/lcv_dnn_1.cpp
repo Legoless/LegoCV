@@ -809,7 +809,9 @@ lcv_status lcv_dnn_dnn_blobFromImage(const lcv_mat *arg_image, double arg_scalef
   return lcv::guard([&] {
     auto value_size = lcv::in<cv::Size>(arg_size);
     auto value_mean = lcv::in<cv::Scalar>(arg_mean);
-    lcv::assign(result, cv::dnn::blobFromImage(lcv::mat(arg_image), arg_scalefactor, value_size, value_mean, arg_swapRB, arg_crop, lcv::depth(arg_ddepth), arg_interpolation));
+    auto value_image = lcv::mat(arg_image);
+    lcv::prepareBlobImages(&value_image, 1, value_size, lcv::depth(arg_ddepth));
+    lcv::assign(result, cv::dnn::blobFromImage(value_image, arg_scalefactor, value_size, value_mean, arg_swapRB, arg_crop, lcv::depth(arg_ddepth), arg_interpolation));
   });
 }
 
@@ -818,6 +820,7 @@ lcv_status lcv_dnn_dnn_blobFromImages(lcv_array arg_images, double arg_scalefact
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
     auto value_size = lcv::in<cv::Size>(arg_size);
     auto value_mean = lcv::in<cv::Scalar>(arg_mean);
+    lcv::prepareBlobImages(value_images.data(), value_images.size(), value_size, lcv::depth(arg_ddepth));
     lcv::assign(result, cv::dnn::blobFromImages(value_images, arg_scalefactor, value_size, value_mean, arg_swapRB, arg_crop, lcv::depth(arg_ddepth), arg_interpolation));
   });
 }
