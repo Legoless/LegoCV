@@ -1,0 +1,250 @@
+"""Contracts for the media modules which header annotations alone cannot express."""
+
+from pathlib import Path
+import sys
+import unittest
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE))
+
+from lcvgen import cpp, headers, model, source, swift
+
+
+class MediaTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        pin = source.Pin()
+        src = source.find_source(pin)
+        parsed = headers.Headers(source.load_header_parser(src), src, pin, pin.modules, source.module_headers)
+        cls.api = model.Model(parsed, model.Overrides(HERE / "overrides"), pin.modules)
+
+    def call(self, module, name, *arguments):
+        matches = [c for c in self.api.calls[module] if c.source.name == name and
+                   (not arguments or [p.name for p in c.params] == list(arguments))]
+        self.assertEqual(len(matches), 1, (name, arguments))
+        return matches[0]
+
+    def test_umat_uses_mat_in_swift_and_umat_in_cpp(self):
+        features = self.api.values.get("cv.detail.ImageFeatures")
+        self.assertIsNotNone(features)
+        self.assertIn("var descriptors: Mat", swift.value(features))
+        self.assertIn("lcv::Bridge<cv::UMat>::in(value.descriptors)", cpp.bridge(self.api, "stitching"))
+        find = self.call("stitching", "cv.detail.SeamFinder.find")
+        self.assertIn("masks: inout [Mat]", swift.functions(find))
+        self.assertIn("std::vector<cv::UMat>", cpp.function(find))
+        self.assertIn("Mat.liftArray", swift.functions(find))
+        matcher = self.call("stitching", "cv.detail.FeaturesMatcher.operator ()",
+                            "features", "pairwise_matches", "mask")
+        self.assertIn("mask: Mat? = nil", swift.functions(matcher))
+        self.assertIn("-> Mat", swift.functions(self.call("stitching", "cv.detail.Timelapser.getDst")))
+
+    def test_stitching_preserves_all_outputs(self):
+        for name, outputs in (
+            ("focalsFromHomography", ["f0", "f1", "f0_ok", "f1_ok"]),
+            ("overlapRoi", ["roi"]),
+            ("createLaplacePyr", ["pyr"]),
+            ("FeatherBlender.createWeightMaps", ["weight_maps"]),
+        ):
+            call = self.call("stitching", "cv.detail." + name)
+            self.assertEqual([p.name for p in call.outputs], outputs)
+        component = self.call("stitching", "cv.detail.leaveBiggestComponent")
+        self.assertEqual([p.name for p in component.inputs if p.mode == "IO"], ["features", "pairwise_matches"])
+        estimate = self.call("stitching", "cv.detail.Estimator.operator ()")
+        self.assertIn(".R.clone()", cpp.function(estimate))
+        self.assertIn(".t.clone()", cpp.function(estimate))
+
+    def test_umat_snapshots_are_not_cloned_again(self):
+        feed = self.call("stitching", "cv.detail.ExposureCompensator.feed")
+        self.assertIn("std::vector<cv::UMat>", cpp.function(feed))
+        self.assertNotIn("keeping: .writing", swift.functions(feed))
+        component = cpp.function(self.call("stitching", "cv.detail.leaveBiggestComponent"))
+        self.assertNotIn(".descriptors.clone()", component)
+        self.assertIn(".H.clone()", component)
+
+    def test_wait_any_checks_every_capture_before_opencv_uses_its_backend(self):
+        call = self.call("videoio", "cv.VideoCapture.waitAny")
+        method = swift.functions(call)
+        self.assertIn("_ streams: [VideoCapture]", method)
+        self.assertIn("timeoutNs: Int64 = 0", method)
+        self.assertIn("(result: Bool, readyIndex: [Int])", method)
+        body = cpp.function(call)
+        self.assertLess(body.index("isOpened()"), body.index("cv::VideoCapture::waitAny("))
+
+    def test_video_backend_is_typed_with_and_without_parameters(self):
+        signatures = {}
+        for call in self.api.calls["videoio"]:
+            for param in call.inputs:
+                if param.name == "apiPreference":
+                    self.assertEqual(param.type.swift, "VideoCaptureAPIs", call.c)
+                    self.assertIn("apiPreference: VideoCaptureAPIs", swift.functions(call))
+                    names = [p.name for p in call.inputs]
+                    signatures.setdefault(call.source.name, []).append((names[0], "params" in names))
+        for owner, sources in (("VideoCapture", ["filename", "index"]), ("VideoWriter", ["filename"])):
+            for operation in (owner, "open"):
+                name = f"cv.{owner}.{operation}"
+                with self.subTest(name):
+                    self.assertCountEqual(signatures[name], [(s, params) for s in sources for params in (False, True)])
+
+    def test_existing_image_and_metadata_types(self):
+        read = self.call("imgcodecs", "cv.imread", "filename", "dst", "flags")
+        self.assertIn("dst.withMutableHandle", swift.functions(read))
+        self.assertIn("arg_dst->m", cpp.function(read))
+        self.assertTrue(self.api.enums["cv.ImreadModes"].options)
+        self.assertFalse(self.api.enums["cv.ImwriteFlags"].options)
+        self.assertFalse(self.api.enums["cv.ImwritePNGFilterFlags"].options)
+        for name in ("imread", "imwrite", "imdecode", "imencode"):
+            calls = [c for c in self.api.calls["imgcodecs"] if c.name == name + "WithMetadata"]
+            self.assertTrue(calls)
+            for call in calls:
+                types = next(p.type for p in call.params if p.name == "metadataTypes")
+                self.assertEqual(types.swift, "[ImageMetadataType]")
+                self.assertEqual(types.cpp, "std::vector<int>")
+
+    def test_photo_masks_are_private_and_integer_choices_are_typed(self):
+        for name in ("seamlessClone", "colorChange", "illuminationChange", "textureFlattening"):
+            call = self.call("photo", "cv." + name)
+            mask = next(p for p in call.params if p.name == "mask")
+            self.assertEqual(mask.ownership, "clone")
+        self.assertFalse(self.api.enums["cv.SeamlessCloneFlags"].options)
+        checker = self.call("photo", "cv.ccm.ColorCorrectionModel.ColorCorrectionModel", "src", "constColor")
+        self.assertIn("constColor: CV.ccm.ColorCheckerType", swift.functions(checker))
+        correct = self.call("photo", "cv.correctChromaticAberration")
+        self.assertIn("bayerPattern: ColorConversionCodes? = nil", swift.functions(correct))
+
+    def test_tracker_requires_successful_initialization_before_update(self):
+        initialize = self.call("video", "cv.Tracker.init")
+        self.assertIn("func initialize(", swift.functions(initialize))
+        body = cpp.function(initialize)
+        self.assertLess(body.index(".init("), body.index("instance->initialized = true"))
+        update = cpp.function(self.call("video", "cv.Tracker.update"))
+        self.assertLess(update.index("CV_Assert(instance->initialized)"), update.index(".update("))
+        for name in ("TrackerDaSiamRPN", "TrackerNano", "TrackerVit"):
+            params = self.api.values["cv." + name + ".Params"]
+            fields = {f.name: f.type.swift for f in params.fields}
+            self.assertEqual(fields["backend"], "CV.dnn.Backend")
+            self.assertEqual(fields["target"], "CV.dnn.Target")
+
+    def test_projector_construction_and_typed_stitching_arguments(self):
+        bands = self.call("stitching", "cv.detail.MultiBandBlender.MultiBandBlender")
+        self.assertIn("tryGpu: Bool = false", swift.functions(bands))
+        self.assertIn("Int32(tryGpu ? 1 : 0)", swift.functions(bands))
+        self.assertIn("int32_t arg_try_gpu", cpp.function(bands))
+        projector = self.call("stitching", "cv.detail.SphericalProjector.SphericalProjector")
+        self.assertIn("init(scale: Float, K: Mat, R: Mat)", swift.functions(projector))
+        self.assertIn("setCameraParams", cpp.function(projector))
+        forward = self.call("stitching", "cv.detail.SphericalProjector.mapForward")
+        backward = self.call("stitching", "cv.detail.SphericalProjector.mapBackward")
+        self.assertIn("(u: Float, v: Float)", swift.functions(forward))
+        self.assertIn("(x: Float, y: Float)", swift.functions(backward))
+        warper = self.api.classes["cv.PyRotationWarper"]
+        empty = next(c for c in warper.functions if c.constructor and not c.inputs)
+        self.assertIn("requires a type and scale", cpp.function(empty))
+        for call in warper.functions:
+            if call.name in ("warp", "warpBackward"):
+                self.assertIn("interpMode: InterpolationFlags", swift.functions(call))
+                self.assertIn("borderMode: BorderTypes", swift.functions(call))
+        for name in ("NoSeamFinder", "NoExposureCompensator"):
+            methods = self.api.classes["cv.detail." + name].functions
+            self.assertFalse(any(c.name in ("apply", "find") for c in methods))
+        for name, defaults in (("CameraParams", ["focal: Double = 1", "aspect: Double = 1"]),
+                               ("MatchesInfo", ["srcImgIdx: Int = -1", "dstImgIdx: Int = -1"])):
+            for expected in defaults:
+                self.assertIn(expected, swift.value(self.api.values["cv.detail." + name]))
+
+    def test_stitching_checks_sizes_and_state_before_native_indexing(self):
+        for name, check in (
+            ("cv.detail.Blender.feed", "instance->prepared"),
+            ("cv.detail.GraphCutSeamFinder.find", "validMasks"),
+            ("cv.detail.SeamFinder.find", "validMasks"),
+            ("cv.detail.Estimator.operator ()", "value_pairwise_matches.size()"),
+            ("cv.detail.ExposureCompensator.feed", "validMasks"),
+            ("cv.detail.createLaplacePyr", "arg_num_levels >= 0"),
+            ("cv.Stitcher.estimateTransform", "validMasks"),
+        ):
+            self.assertIn(check, cpp.function(self.call("stitching", name)))
+        compose = self.call("stitching", "cv.Stitcher.composePanorama", "pano")
+        self.assertIn("instance->hasSeams", cpp.function(compose))
+
+    def test_decoders_accept_the_bytes_returned_by_encoders(self):
+        for name in ("imdecode", "imdecodemulti", "imdecodeanimation", "imdecodeWithMetadata"):
+            calls = [c for c in self.api.calls["imgcodecs"] if c.name == name]
+            self.assertEqual({c.inputs[0].type.swift for c in calls}, {"Mat", "[UInt8]"}, name)
+
+    def test_native_indexing_requires_valid_frame_and_feature_shapes(self):
+        for name in ("imencodeanimation", "imwriteanimation"):
+            call = self.call("imgcodecs", "cv." + name)
+            self.assertIn("prepareFrames(value_animation.frames)", cpp.function(call))
+        for name in ("imencodemulti", "imwritemulti"):
+            call = self.call("imgcodecs", "cv." + name)
+            self.assertIn("preparePages(", cpp.function(call))
+        for name in ("buildMap", "getContour"):
+            call = self.call("photo", "cv.segmentation.IntelligentScissorsMB." + name)
+            self.assertIn("instance->bounds.contains", cpp.function(call))
+        for call in self.api.calls["stitching"]:
+            if call.source.name == "cv.detail.FeaturesMatcher.operator ()":
+                self.assertIn("validDescriptors", cpp.function(call))
+            if call.source.name == "cv.detail.Estimator.operator ()":
+                self.assertIn("validCorrespondences", cpp.function(call))
+
+    def test_swift_media_names(self):
+        names = {
+            "cv.EdgePreservingFilter": {"RECURS_FILTER": "recursive", "NORMCONV_FILTER": "normalizedConvolution"},
+            "cv.detail.Blender.Kind": {"NO": "none"},
+            "cv.detail.SeamFinder.Kind": {"NO": "none", "VORONOI_SEAM": "voronoi", "DP_SEAM": "dp"},
+            "cv.detail.ExposureCompensator.Kind": {"NO": "none"},
+        }
+        for name, cases in names.items():
+            for constant, expected in cases.items():
+                self.assertEqual(self.api.enums[name].by_constant[constant], expected)
+        mode = self.api.enums["cv.detail.TrackerSamplerCSC.MODE"]
+        self.assertEqual(mode.swift, "CV.detail.TrackerSamplerCSC.Mode")
+        self.assertIn("flags: EdgePreservingFilter = .recursive",
+                      swift.functions(self.call("photo", "cv.edgePreservingFilter")))
+
+    def test_bounds_are_not_codec_or_capture_options(self):
+        for name, marker, value, spelling in (
+            ("ImageMetadataType", "IMAGE_METADATA_MAX", "IMAGE_METADATA_CICP", "cicp"),
+            ("DC1394Mode", "CAP_PROP_DC1394_MAX", "CAP_PROP_DC1394_OFF", "off"),
+            ("ImageSequenceProperty", "CAP_PROP_IMAGES_LAST", "CAP_PROP_IMAGES_BASE", "base"),
+        ):
+            cases = self.api.enums["cv." + name].by_constant
+            self.assertNotIn(marker, cases)
+            self.assertEqual(cases[value], spelling)
+
+    def test_bad_color_spaces_are_rejected_before_native_conversion(self):
+        for call in self.api.calls["photo"]:
+            if call.source.name == "cv.ccm.ColorCorrectionModel.ColorCorrectionModel":
+                if not any(p.name == "refColorSpace" for p in call.params):
+                    continue
+                body = cpp.function(call)
+                self.assertLess(body.index("COLOR_SPACE_LAB_E_10"), body.index("lcv::in<cv::ccm::ColorSpace>"))
+        change = self.call("photo", "cv.ccm.ColorCorrectionModel.setColorSpace")
+        self.assertIn("COLOR_SPACE_REC_2020_RGB", cpp.function(change))
+
+    def test_media_parameter_spelling(self):
+        for module, name, parameter in (
+            ("photo", "cv.ccm.ColorCorrectionModel.correctImage", "isLinear: Bool = false"),
+            ("photo", "cv.segmentation.IntelligentScissorsMB.setEdgeFeatureCannyParameters", "l2Gradient: Bool"),
+            ("photo", "cv.MergeMertens.setContrastWeight", "_ contrastWeight: Float"),
+            ("photo", "cv.denoise_TVL1", "iterations: Int = 30"),
+            ("video", "cv.calcOpticalFlowFarneback", "winSize: Int"),
+            ("stitching", "cv.detail.ExposureCompensator.setMatGains", "_ gains: [Mat]"),
+        ):
+            with self.subTest(name=name):
+                self.assertIn(parameter, swift.functions(self.call(module, name)))
+
+    def test_native_value_initializers_also_keep_memberwise_construction(self):
+        for name in ("CameraParams", "ImageFeatures", "MatchesInfo"):
+            info = self.api.values["cv.detail." + name]
+            api = swift.value(info)
+            self.assertIn("public init() throws(", api)
+            self.assertEqual(api.count("public init("), 2)
+            constructor = next(c for c in info.functions if c.constructor)
+            self.assertIn("cv::detail::" + name + "()", cpp.function(constructor))
+
+    def test_color_models_share_one_lock_for_opencvs_color_space_cache(self):
+        methods = self.api.classes["cv.ccm.ColorCorrectionModel"].functions
+        self.assertIn("inline std::mutex colorSpaces", cpp.bridge(self.api, "photo"))
+        for method in methods:
+            self.assertIn("std::lock_guard<std::mutex> lock(lcv::colorSpaces)", cpp.function(method), method.name)
+        self.assertNotIn("colorSpaces", cpp.function(self.call("photo", "cv.ccm.gammaCorrection")))

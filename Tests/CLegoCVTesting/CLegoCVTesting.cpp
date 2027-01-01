@@ -6,7 +6,47 @@
 #include <memory>
 #include <stdexcept>
 
+#include <opencv2/flann.hpp>
 #include <opencv2/video/tracking.hpp>
+
+#if LCV_CHECK_INPUTS
+#include "Generated/lcv_runtime.hpp"
+#include "Generated/InputChecks.hpp"
+
+bool lcvt_detects_guard_write(int row) noexcept {
+  return lcv::guard([&] {
+    cv::Mat owner(6, 8, CV_8U, cv::Scalar(17));
+    lcv_mat view;
+    view.m = owner(cv::Rect(1, 1, 4, 4));
+    const lcv_mat *input = &view;
+    lcv::InputChecks audit("guard_control");
+    audit.input("src", input);
+    auto &neighbour = input->m.data[row * input->m.step[0] + input->m.cols];
+    neighbour ^= 1;
+    bool detected = false;
+    audit.changes([&](const char *name) { detected = std::strcmp(name, "src") == 0; });
+    neighbour ^= 1;
+    CV_Assert(detected);
+  }) == 0;
+}
+
+bool lcvt_detects_unwritten_reuse() noexcept {
+  return lcv::guard([] {
+    lcv_mat destination;
+    destination.m = cv::Mat(2, 2, CV_16SC2, cv::Scalar::all(0));
+    const auto *old = destination.m.data;
+    CV_Assert(lcv_mat_begin_output(&destination) == 0);
+    destination.m.create(2, 2, CV_16SC2);
+    lcv_mat_end_output(&destination);
+    CV_Assert(destination.m.data == old);
+    // Leave the last byte untouched, as an incomplete into: operation would.
+    const size_t last = destination.m.total() * destination.m.elemSize() - 1;
+    std::memset(destination.m.data, 42, last);
+    const char *fill = std::getenv("LCV_OUTPUT_FILL");
+    CV_Assert(fill && destination.m.data[last] == std::atoi(fill));
+  }) == 0;
+}
+#endif
 
 namespace {
 
@@ -27,6 +67,10 @@ class TrackingAllocator final : public cv::MatAllocator {
                          cv::UMatUsageFlags usage) const override {
     if (failAllocations) throw std::bad_alloc();
     cv::UMatData *u = cv::Mat::getStdAllocator()->allocate(dims, sizes, type, data, step, flags, usage);
+#if LCV_CHECK_INPUTS
+    // Cover OpenCV's own allocations too, including matrices it assigns to a result.
+    if (!data) lcv::fillOutput(u);
+#endif
     u->prevAllocator = u->currAllocator = this;
     if (current) {
       ++current->allocated;
@@ -48,6 +92,10 @@ class TrackingAllocator final : public cv::MatAllocator {
 // Installed before main(), because changing it later would race with running tests.
 const bool installed = [] {
   cv::Mat::setDefaultAllocator(new TrackingAllocator());
+#if LCV_CHECK_INPUTS
+  // Point-cloud extraction appends groups of rows as its worker threads finish.
+  cv::setNumThreads(1);
+#endif
   return true;
 }();
 
@@ -118,6 +166,9 @@ void lcvt_keeper_free(lcvt_keeper *k) noexcept { delete k; }
 lcv_status lcvt_keeper_set_state(lcvt_keeper *k, const lcv_mat *m) noexcept {
   return lcv::guard([&] { k->state = m->m; });
 }
+lcv_status lcvt_keeper_create_state(lcvt_keeper *k, int32_t rows, int32_t cols) noexcept {
+  return lcv::guard([&] { k->state.create(rows, cols, CV_8U); });
+}
 lcv_status lcvt_keeper_state(const lcvt_keeper *k, lcv_mat **out) noexcept {
   return lcv::guard([&] { *out = lcv::newHandle(k->state); });
 }
@@ -141,6 +192,11 @@ lcv_status lcvt_keeper_sum(const lcvt_keeper *, const lcv_mat *m, double *out) n
   return lcv::guard([&] {
     const cv::Mat copy = m->m;  // a header that lives only during the call
     *out = cv::sum(copy)[0];
+  });
+}
+lcv_status lcvt_keeper_change(const lcvt_keeper *, const lcv_mat *const *items, size_t count) noexcept {
+  return lcv::guard([&] {
+    for (size_t i = 0; i < count; ++i) addOne(const_cast<cv::Mat &>(items[i]->m));
   });
 }
 lcv_status lcvt_keeper_set_all(lcvt_keeper *k, const lcv_mat *const *items, size_t count) noexcept {
@@ -179,4 +235,11 @@ uint16_t lcvt_bfloat_bits(float value) noexcept {
   static_assert(sizeof b == sizeof bits, "");
   std::memcpy(&bits, &b, sizeof bits);
   return bits;
+}
+
+lcv_status lcvt_save_search_index(const lcv_mat *features, const char *path) noexcept {
+  return lcv::guard([&] {
+    const auto distance = features->m.type() == CV_8U ? cvflann::FLANN_DIST_HAMMING : cvflann::FLANN_DIST_L2;
+    cv::flann::Index(features->m, cv::flann::LinearIndexParams(), distance).save(path);
+  });
 }

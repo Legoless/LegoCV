@@ -193,6 +193,7 @@ namespace lcv {
 lcv_mat *newHandle(cv::Mat m) {
   auto handle = std::make_unique<lcv_mat>();
   handle->m = m.data && !m.u ? m.clone() : std::move(m);
+  lcv_mat_discard_unallocated(handle.get());
   return handle.release();
 }
 
@@ -327,8 +328,13 @@ bool lcv_mat_is_exclusive(const lcv_mat *m) noexcept {
 
 lcv_status lcv_mat_make_exclusive(lcv_mat *m) noexcept {
   return lcv::guard([&] {
+    lcv_mat_discard_unallocated(m);
     if (!lcv_mat_is_exclusive(m)) m->m = m->m.clone();
   });
+}
+
+void lcv_mat_discard_unallocated(lcv_mat *m) noexcept {
+  if (!m->m.data && m->m.dims > 0 && m->m.total() > 0) m->m = cv::Mat();
 }
 
 size_t lcv_mat_share_count(const lcv_mat *m) noexcept {
@@ -364,6 +370,9 @@ class ReusingAllocator final : public cv::MatAllocator {
         // Mat::create adds its own reference after allocate() returns.
         cv::UMatData *u = std::exchange(spare.pixels.u, nullptr);
         CV_XADD(&u->refcount, -1);
+#if LCV_CHECK_INPUTS
+        lcv::fillOutput(u);
+#endif
         return u;
       }
     }
@@ -404,6 +413,38 @@ void lcv_mat_end_output(lcv_mat *m) noexcept {
   if (it == spares.end()) return;
   if (m->m.allocator == &ReusingAllocator::shared()) m->m.allocator = nullptr;
   spares.erase(it);  // The saved Mat releases the buffer if the output didn't use it.
+}
+
+namespace {
+
+/// Mat::create leaves new pixels uninitialised. This sets them to 0 for a result that OpenCV may
+/// fill only in part, without having to know the size and type that it chooses.
+class ZeroingAllocator final : public cv::MatAllocator {
+ public:
+  cv::UMatData *allocate(int dims, const int *sizes, int type, void *data, size_t *step, cv::AccessFlag flags,
+                         cv::UMatUsageFlags usage) const override {
+    cv::UMatData *u = cv::Mat::getDefaultAllocator()->allocate(dims, sizes, type, data, step, flags, usage);
+    if (u && u->data && !data) std::memset(u->data, 0, u->size);
+    return u;
+  }
+  bool allocate(cv::UMatData *data, cv::AccessFlag flags, cv::UMatUsageFlags usage) const override {
+    return cv::Mat::getDefaultAllocator()->allocate(data, flags, usage);
+  }
+  // Not reached: every buffer keeps the allocator that made it.
+  void deallocate(cv::UMatData *data) const override { cv::Mat::getDefaultAllocator()->deallocate(data); }
+
+  static ZeroingAllocator &shared() {
+    static ZeroingAllocator *const instance = new ZeroingAllocator();
+    return *instance;
+  }
+};
+
+}  // namespace
+
+void lcv_mat_begin_update(lcv_mat *m) noexcept { m->m.allocator = &ZeroingAllocator::shared(); }
+
+void lcv_mat_end_update(lcv_mat *m) noexcept {
+  if (m->m.allocator == &ZeroingAllocator::shared()) m->m.allocator = nullptr;
 }
 
 // MARK: Properties

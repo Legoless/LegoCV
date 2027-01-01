@@ -1,0 +1,65 @@
+{
+  "exclude": {
+    "cv.ImageMetadataType.IMAGE_METADATA_MAX": "upper bound on metadata types. Use IMAGE_METADATA_CICP for the actual type"
+  },
+  "constants": {
+    "cv.ImreadModes.IMREAD_ANYCOLOR": "anyColor",
+    "cv.ImreadModes.IMREAD_ANYDEPTH": "anyDepth",
+    "cv.ImwriteFlags.IMWRITE_PNG_ZLIBBUFFER_SIZE": "pngZlibBufferSize",
+    "cv.ImwriteFlags.IMWRITE_PAM_TUPLETYPE": "pamTupleType",
+    "cv.ImwriteFlags.IMWRITE_TIFF_ROWSPERSTRIP": "tiffRowsPerStrip",
+    "cv.ImwriteFlags.IMWRITE_GIF_COLORTABLE": "gifColorTable",
+    "cv.ImwriteTiffPredictorFlags.IMWRITE_TIFF_PREDICTOR_FLOATINGPOINT": "floatingPoint",
+    "cv.ImwriteEXRCompressionFlags.IMWRITE_EXR_COMPRESSION_NO": "none",
+    "cv.ImwritePAMFlags.IMWRITE_PAM_FORMAT_BLACKANDWHITE": "blackAndWhite",
+    "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_8": "colorTableSize8",
+    "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_16": "colorTableSize16",
+    "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_32": "colorTableSize32",
+    "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_64": "colorTableSize64",
+    "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_128": "colorTableSize128",
+    "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_256": "colorTableSize256"
+  },
+  "// imread": "The dst overload validates an existing allocation. The generated into overload of the returning function replaces it.",
+  "modes": {"cv.imread": {"dst": "IO"}},
+  "// mat_layouts": "The PAM writer copies all pixels in one operation. Metadata must also be continuous. Animated WebP needs a single row.",
+  "mat_layouts": {
+    "cv.imdecodeanimation": {"buf": "byte_row"},
+    "cv.imencode": {"img": "contiguous"},
+    "cv.imencodeWithMetadata": {"img": "contiguous", "metadata": "contiguous"},
+    "cv.imencodemulti": {"imgs": "contiguous"},
+    "cv.imwrite": {"img": "contiguous"},
+    "cv.imwriteWithMetadata": {"img": "contiguous", "metadata": "contiguous"},
+    "cv.imwritemulti": {"img": "contiguous"}
+  },
+  "variants": {
+    "cv.imdecode": [{}, {"buf": "vector_uchar"}],
+    "cv.imdecodemulti": [{}, {"buf": "vector_uchar"}],
+    "cv.imdecodeanimation": [{}, {"buf": "vector_uchar"}],
+    "cv.imdecodeWithMetadata": [{}, {"buf": "vector_uchar"}]
+  },
+  "arguments": {
+    "cv.imreadWithMetadata": {"metadataTypes": "vector_ImageMetadataType"},
+    "cv.imdecodeWithMetadata": {"metadataTypes": "vector_ImageMetadataType"},
+    "cv.imwriteWithMetadata": {"metadataTypes": "vector_ImageMetadataType"},
+    "cv.imencodeWithMetadata": {"metadataTypes": "vector_ImageMetadataType"}
+  },
+  "checks": {
+    "cv.imwriteWithMetadata": ["value_metadataTypes.size() == value_metadata.size()"],
+    "cv.imencodeWithMetadata": ["value_metadataTypes.size() == value_metadata.size()"]
+  },
+  "enums": {
+    "cv.ImreadModes": "options",
+    "cv.ImwriteFlags": "enum",
+    "cv.ImwriteTiffCompressionFlags": "enum",
+    "cv.ImwriteTiffPredictorFlags": "enum",
+    "cv.ImwriteTiffResolutionUnitFlags": "enum",
+    "cv.ImwriteEXRTypeFlags": "enum",
+    "cv.ImwriteEXRCompressionFlags": "enum",
+    "cv.ImwritePNGFlags": "enum",
+    "cv.ImwritePNGFilterFlags": "enum",
+    "cv.ImwritePAMFlags": "enum",
+    "cv.ImwriteHDRCompressionFlags": "enum",
+    "cv.ImwriteBMPCompressionFlags": "enum",
+    "cv.ImwriteGIFCompressionFlags": "enum"
+  }
+}

@@ -5,6 +5,9 @@
 #include "CLegoCV.h"
 
 #include <cstdlib>
+#if LCV_CHECK_INPUTS
+#include <cstring>
+#endif
 #include <new>
 #include <string>
 #include <utility>
@@ -13,6 +16,15 @@
 #include <opencv2/core.hpp>
 
 namespace lcv {
+#if LCV_CHECK_INPUTS
+// The temporary diagnostic package uses the same fill on fresh and reused
+// output storage. Updates and in/out arguments keep their initial pixels.
+inline void fillOutput(cv::UMatData *u) {
+  static const char *pattern = std::getenv("LCV_OUTPUT_FILL");
+  if (pattern && u && u->data) std::memset(u->data, std::atoi(pattern), u->size);
+}
+#endif
+
 /// See `lcv_balance`. Every handle type and every returned array counts itself.
 extern thread_local int64_t balance;
 }  // namespace lcv
@@ -68,31 +80,16 @@ inline std::vector<cv::Mat> mats(const lcv_mat *const *items, size_t count) {
 inline void copyOut(const std::vector<cv::Mat> &from, lcv_mat ***out, size_t *count) {
   auto **items = static_cast<lcv_mat **>(std::calloc(from.empty() ? 1 : from.size(), sizeof(lcv_mat *)));
   if (!items) throw std::bad_alloc();
+  ++balance;
   try {
     for (size_t i = 0; i < from.size(); ++i) items[i] = newHandle(from[i]);
   } catch (...) {
     for (size_t i = 0; i < from.size(); ++i) delete items[i];
-    std::free(items);
+    lcv_free(items);
     throw;
   }
-  ++balance;
   *out = items;
   *count = from.size();
-}
-
-/// Copies a vector to memory that `lcv_free` releases. `convert` must not throw.
-template <class C, class T, class Convert>
-void copyOut(const std::vector<T> &from, C **out, size_t *count, Convert &&convert) {
-  C *items = static_cast<C *>(std::malloc(sizeof(C) * (from.empty() ? 1 : from.size())));
-  if (!items) throw std::bad_alloc();
-  ++balance;
-  for (size_t i = 0; i < from.size(); ++i) items[i] = convert(from[i]);
-  *out = items;
-  *count = from.size();
-}
-
-inline lcv_keypoint toC(const cv::KeyPoint &k) noexcept {
-  return {k.pt.x, k.pt.y, k.size, k.angle, k.response, k.octave, k.class_id};
 }
 
 }  // namespace lcv

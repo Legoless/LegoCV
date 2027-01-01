@@ -1,0 +1,39 @@
+{
+  "// rename": "As in pinhole calibration, Extended adds per-view poses. The two forms have identical Swift inputs.",
+  "rename": {
+    "cv.fisheye.stereoCalibrate(objectPoints, imagePoints1, imagePoints2, K1, D1, K2, D2, imageSize, R, T, rvecs, tvecs, flags, criteria)": "stereoCalibrateExtended"
+  },
+  "// checks": "OpenCV indexes per-camera frames before validating every list length. Fisheye stereo checks the three lengths with OR.",
+  "checks": {
+    "cv.calibrateMultiview": [
+      "std::all_of(value_imagePoints.begin(), value_imagePoints.end(), [&](const auto &camera) { return camera.size() == value_objPoints.size(); })"
+    ],
+    "cv.fisheye.stereoCalibrate": [
+      "value_objectPoints.size() == value_imagePoints1.size() && value_imagePoints1.size() == value_imagePoints2.size()"
+    ]
+  },
+  "arguments": {
+    "cv.calibrateCamera": {"flags": "CalibrationFlags"},
+    "cv.calibrateCameraRO": {"flags": "CalibrationFlags"},
+    "cv.stereoCalibrate": {"flags": "CalibrationFlags"},
+    "cv.registerCameras": {"flags": "CalibrationFlags"},
+    "cv.calibrateMultiview": {"flags": "CalibrationFlags"},
+    "cv.fisheye.calibrate": {"flags": "CalibrationFlags"},
+    "cv.fisheye.stereoCalibrate": {"flags": "CalibrationFlags"}
+  },
+  "unnamed": {
+    "cv.CALIB_USE_INTRINSIC_GUESS": "CalibrationFlags",
+    "cv.fisheye.CALIB_USE_INTRINSIC_GUESS": "CalibrationFlags",
+    "cv.fisheye.CALIB_RECOMPUTE_EXTRINSIC": "CalibrationFlags",
+    "cv.fisheye.CALIB_CHECK_COND": "CalibrationFlags",
+    "cv.fisheye.CALIB_FIX_SKEW": "CalibrationFlags",
+    "cv.fisheye.CALIB_FIX_K1": "CalibrationFlags",
+    "cv.fisheye.CALIB_FIX_K2": "CalibrationFlags",
+    "cv.fisheye.CALIB_FIX_K3": "CalibrationFlags",
+    "cv.fisheye.CALIB_FIX_K4": "CalibrationFlags",
+    "cv.fisheye.CALIB_FIX_INTRINSIC": "CalibrationFlags",
+    "cv.fisheye.CALIB_FIX_PRINCIPAL_POINT": "CalibrationFlags",
+    "cv.fisheye.CALIB_ZERO_DISPARITY": "CalibrationFlags",
+    "cv.fisheye.CALIB_FIX_FOCAL_LENGTH": "CalibrationFlags"
+  }
+}

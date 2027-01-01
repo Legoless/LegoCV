@@ -4,11 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 swift build --target LegoCV -j "${JOBS:-4}"
 bin=$(swift build --show-bin-path)
-# SwiftPM's native and Swift Build backends put the module map in different places.
-map="$bin/CLegoCV.build/module.modulemap"
-if [ ! -f "$map" ]; then
-  map="$bin/../../Intermediates.noindex/LegoCV.build/${bin##*/}/CLegoCV-t.build/CLegoCV.modulemap"
-fi
+# The umbrella and generated headers share one explicit module map.
+map="$PWD/Sources/CLegoCV/include/module.modulemap"
 
 typecheck() {
   swiftc -typecheck -swift-version 6 -strict-memory-safety -warnings-as-errors \

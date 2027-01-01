@@ -1,0 +1,30 @@
+{
+  "constants": {
+    "cv.StereoBM.PreFilterType.PREFILTER_XSOBEL": "xSobel",
+    "cv.StereoSGBM.Mode.MODE_SGBM_3WAY": "sgbm3Way"
+  },
+  "returns": {
+    "cv.StereoBM.getPreFilterType": "StereoBM_PreFilterType",
+    "cv.StereoSGBM.getMode": "StereoSGBM_Mode"
+  },
+  "arguments": {
+    "cv.stereoRectify": {"flags": "StereoRectifyFlags"},
+    "cv.fisheye.stereoRectify": {"flags": "StereoRectifyFlags"},
+    "cv.StereoBM.setPreFilterType": {"preFilterType": "StereoBM_PreFilterType"},
+    "cv.StereoSGBM.create": {"mode": "StereoSGBM_Mode"},
+    "cv.StereoSGBM.setMode": {"mode": "StereoSGBM_Mode"}
+  },
+  "unnamed": {
+    "STEREO_ZERO_DISPARITY": "StereoRectifyFlags",
+    "DISP_SHIFT": "Disparity",
+    "PREFILTER_NORMALIZED_RESPONSE": "PreFilterType",
+    "MODE_SGBM": "Mode"
+  },
+  "// zeroed": "Matching can leave disparities outside the valid image regions unwritten.",
+  "zeroed": {
+    "cv.StereoMatcher.compute": ["disparity"]
+  },
+  "mat_inputs": {
+    "cv.StereoMatcher.compute(Mat left, Mat right, Mat disparity)": {"left": "borrow", "right": "borrow"}
+  }
+}

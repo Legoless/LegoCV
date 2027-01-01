@@ -32,6 +32,21 @@ final class Keeper {
     }
     return result
   }
+  /// Methods that write to an argument they declare as an input.
+  func change(_ value: Mat) throws(OpenCVError) {
+    try value.withArgumentHandle("Keeper.change") { m throws(OpenCVError) in
+      var items: OpaquePointer? = m
+      try check(lcvt_keeper_change(handle, &items, 1))
+    }
+  }
+  func changeAll(_ values: [Mat]) throws(OpenCVError) {
+    try values.withArgumentHandles("Keeper.changeAll") { items, count throws(OpenCVError) in
+      try check(lcvt_keeper_change(handle, items, count))
+    }
+  }
+  func createState(rows: Int32, cols: Int32) throws(OpenCVError) {
+    try check(lcvt_keeper_create_state(handle, rows, cols))
+  }
   func step() throws(OpenCVError) -> Mat { try Mat.make { lcvt_keeper_step(handle, &$0) } }
   func fill(into destination: inout Mat) throws(OpenCVError) {
     try destination.withOutputHandle { dst throws(OpenCVError) in try check(lcvt_keeper_fill(handle, dst)) }
@@ -70,6 +85,31 @@ final class KeptArguments: Sendable {
     let first = try keeper.step()
     _ = try keeper.step()
     #expect(try first.elements() == [1, 2, 3, 4] as [UInt8])
+  }
+
+  /// cv::Mat::create sets the shape before it allocates.
+  @Test func aFailedAllocationInsideAnObjectGivesAnEmptyMatrix() throws {
+    let keeper = Keeper()
+    expectAllocationFailure { try keeper.createState(rows: 50, cols: 50) }
+    let state = try keeper.state
+    try #require(state.shape == [] && state.isEmpty)
+    #expect(try state.copy().isEmpty)
+    var filled = try counting(rows: 2, cols: 2)
+    try keeper.fill(into: &filled)
+    try #require(filled.shape == [])
+    // A matrix without elements has no pixels either, but that is its real shape.
+    try keeper.createState(rows: 0, cols: 50)
+    #expect(try keeper.state.shape == [0, 50])
+  }
+
+  @Test func aMethodThatWritesToItsInputIsReported() throws {
+    let keeper = Keeper()
+    let value = try counting(rows: 4, cols: 4), region = try value.region(rows: 1..<3, cols: 1..<3)
+    let single = try KeptArguments.check { try keeper.change(region) }
+    #expect(single == ["Keeper.change (wrote to its input)"])
+    let several = try KeptArguments.check { try keeper.changeAll([value, region]) }
+    #expect(several == ["Keeper.changeAll (wrote to its input)"])
+    #expect(try value.elements() == (0..<16).map { UInt8($0) })
   }
 
   @Test func aSetterKeepsACopy() throws {
@@ -125,22 +165,38 @@ final class KeptArguments: Sendable {
     #expect(changed.isEmpty)
   }
 
-  @Test func aFailedAllocationInsideNestedHandlesLeavesBothValid() throws {
-    let source = try counting(rows: 4, cols: 4, channels: 3)
-    var outer = try counting(rows: 2, cols: 2)
-    var inner = try counting(rows: 2, cols: 2)
+  private func failNestedAllocation(_ source: Mat, outer: inout Mat, inner: inout Mat) {
     expectAllocationFailure {
       try source.withHandle { src throws(OpenCVError) in
         try outer.withOutputHandle { _ throws(OpenCVError) in
           try inner.withMutableHandle { dst throws(OpenCVError) in
-            try check(lcv_cvt_color(src, dst, LCV_COLOR_BGR_TO_GRAY))
+            try check(cvtColorToGray(src, dst))
           }
         }
       }
     }
+  }
+
+  @Test func aFailedAllocationInsideNestedHandlesLeavesBothValid() throws {
+    // Keep the input wider than 16 values so the allocation fails in
+    // destination.create even when the checker adds padding to every row.
+    let source = try counting(rows: 4, cols: 6, channels: 3)
+    var outer = try counting(rows: 2, cols: 2)
+    var inner = try counting(rows: 2, cols: 2)
+    failNestedAllocation(source, outer: &outer, inner: &inner)
     try #require(outer.shape == [] && inner.shape == [])
     #expect(try outer.copy().isEmpty && inner.copy().isEmpty)
     #expect(throws: OpenCVError.self) { try inner.setElement(7 as UInt8, at: []) }
+  }
+
+  @Test func failedInputPackingPrecedesTheDestinationAllocation() throws {
+    let source = try counting(rows: 4, cols: 6, channels: 3).region(rows: 0..<4, cols: 1..<5)
+    var outer = try counting(rows: 2, cols: 2)
+    var inner = try counting(rows: 2, cols: 2)
+    failNestedAllocation(source, outer: &outer, inner: &inner)
+    #expect(outer.shape == [])
+    #expect(inner.shape == [2, 2])
+    #expect(try inner.elements(as: UInt8.self) == values)
   }
 
   @Test func anArgumentKeptForWritingIsACopy() throws {
@@ -296,8 +352,8 @@ final class KeptArguments: Sendable {
     var second = try Mat(rows: 2, cols: 2)
     let (a, b) = (address(first), address(second))
     try first.withOutputHandle { dst throws(OpenCVError) in
-      try source.convert(.bgrToGray, into: &second)
-      try source.withHandle { src throws(OpenCVError) in try check(lcv_cvt_color(src, dst, LCV_COLOR_BGR_TO_GRAY)) }
+      try source.convert(.bgr2gray, into: &second)
+      try source.withHandle { src throws(OpenCVError) in try check(cvtColorToGray(src, dst)) }
     }
     #expect(address(first) == a)
     #expect(address(second) == b)
@@ -357,4 +413,8 @@ final class KeptArguments: Sendable {
     expectAllocationFailure { try check(lcvt_kalman_new(&handle)) }
     #expect(handle == nil)
   }
+}
+
+private func cvtColorToGray(_ src: OpaquePointer, _ dst: OpaquePointer) -> lcv_status {
+  lcv_imgproc_cvtColor(src, dst, Int32(ColorConversionCodes.bgr2gray.rawValue), 0, 0)
 }

@@ -1,0 +1,5 @@
+LCVF uint8 1 1 97
+graph matches_graph{
+"left.png" -- "right.png"[label="Nm=12, Ni=12, C=1.03448"];
+"outlier.png";
+}
