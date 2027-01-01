@@ -38,16 +38,18 @@ template <> struct Bridge<cv::Filter2DParams> {
     result.anchorX = value.anchorX;
     result.anchorY = value.anchorY;
     result.borderType = value.borderType;
+    result.borderValue = lcv::in<cv::Scalar>(value.borderValue);
     result.ddepth = lcv::depth(value.ddepth);
     result.scale = value.scale;
     result.shift = value.shift;
     return result;
   }
-  static C out(Results &, const cv::Filter2DParams &value) {
+  static C out(Results &results, const cv::Filter2DParams &value) {
     C result{};
     result.anchorX = value.anchorX;
     result.anchorY = value.anchorY;
     result.borderType = value.borderType;
+    result.borderValue = lcv::out<cv::Scalar>(results, value.borderValue);
     result.ddepth = lcv::depthToC(value.ddepth);
     result.scale = value.scale;
     result.shift = value.shift;

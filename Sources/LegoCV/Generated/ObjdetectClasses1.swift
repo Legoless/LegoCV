@@ -393,6 +393,30 @@ extension CV.aruco {
       return try unsafe [Point3f].lift(_result)
     }
 
+    /// get CharucoBoard::nearestMarkerIdx, for each charuco corner, nearest marker index in ids array
+    ///
+    /// C++: `cv::aruco::CharucoBoard::getNearestMarkerIdx`
+    public func getNearestMarkerIdx() throws(CVError) -> [[Int]] {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      var _result = unsafe lcv_array()
+      try unsafe check(lcv_objdetect_aruco_CharucoBoard_getNearestMarkerIdx(_instance, &_result))
+      return try unsafe [[Int]].lift(_result)
+    }
+
+    /// get CharucoBoard::nearestMarkerCorners, for each charuco corner, nearest marker corner id of each marker
+    ///
+    /// C++: `cv::aruco::CharucoBoard::getNearestMarkerCorners`
+    public func getNearestMarkerCorners() throws(CVError) -> [[Int]] {
+      var _arena = Arena()
+      defer { _arena.end() }
+      let _instance = unsafe self.lower(&_arena)
+      var _result = unsafe lcv_array()
+      try unsafe check(lcv_objdetect_aruco_CharucoBoard_getNearestMarkerCorners(_instance, &_result))
+      return try unsafe [[Int]].lift(_result)
+    }
+
     /// check whether the ChArUco markers are collinear
     ///
     /// The number of ids in charucoIDs should be <= the number of chessboard corners in the board.

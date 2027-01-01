@@ -1,6 +1,7 @@
 """Generator invariants, using the same pinned source as a real generation."""
 
 from collections import Counter
+import dataclasses
 import os
 import re
 from pathlib import Path
@@ -13,7 +14,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 
 import generate
-from lcvgen import cpp, headers, model, naming, source, swift
+from lcvgen import cpp, headers, inventory, model, naming, source, swift
 
 
 class GeneratorTests(unittest.TestCase):
@@ -40,6 +41,53 @@ class GeneratorTests(unittest.TestCase):
                 if item.state != "available":
                     self.assertTrue(item.reason, item.name)
         self.assertEqual([i.name for i in self.api.items if i.state == "missing"], [])
+
+    def test_declarations_behind_opencv_macros_are_parsed(self):
+        names = {c.name for c in self.parsed.classes}
+        self.assertLessEqual({"cv.FlannBasedMatcher", "cv.DISK", "cv.XFeat"}, names)
+        creates = [f for f in self.parsed.functions if f.name == "cv.LightGlueMatcher.create"]
+        self.assertEqual([f.arguments[0].type for f in creates], ["String", "vector_uchar"])
+        for tracker in ("TrackerDaSiamRPN", "TrackerNano", "TrackerVit"):
+            self.assertEqual(sum(f.name == f"cv.{tracker}.create" for f in self.parsed.functions), 2, tracker)
+        self.assertTrue(any(f.name == "cv.mcc.CCheckerDetector.setUseDnnModel" for f in self.parsed.functions))
+
+    def test_fields_and_getters_that_hdr_parser_drops(self):
+        fields = {f.name: f.type.swift for f in self.all.values["cv.Filter2DParams"].fields}
+        self.assertEqual(fields["borderValue"], "Scalar")
+        board = {c.name: c.result.swift for c in self.all.classes["cv.aruco.CharucoBoard"].functions if c.result}
+        self.assertEqual(board["getNearestMarkerIdx"], "[[Int]]")
+        self.assertEqual(board["getNearestMarkerCorners"], "[[Int]]")
+
+    def test_a_dropped_declaration_stops_generation(self):
+        inventory.check(self.src, self.pin.modules, self.parsed.functions, self.parsed.classes)
+        kept = [f for f in self.parsed.functions if f.name != "cv.Canny"]
+        with self.assertRaisesRegex(SystemExit, r"imgproc.hpp: 2 marked as the function Canny, 0 parsed"):
+            inventory.check(self.src, self.pin.modules, kept, self.parsed.classes)
+        classes = [dataclasses.replace(c, properties=c.properties[1:]) if c.name == "cv.Filter2DParams" else c
+                   for c in self.parsed.classes]
+        with self.assertRaisesRegex(SystemExit, "1 marked as the field anchorX, 0 parsed"):
+            inventory.check(self.src, self.pin.modules, self.parsed.functions, classes)
+
+    def test_marks_are_counted_without_the_parser(self):
+        text = """
+            #define CV_WRAP
+            // CV_EXPORTS_W void commentedOut();
+            class CV_EXPORTS_W Forward;
+            #ifdef SOMETHING_UNKNOWN
+            class CV_EXPORTS_W_SIMPLE Hidden : public Base {
+              CV_WRAP Hidden(int size = max(1, 2)) : n(size) {}
+              CV_WRAP virtual ~Hidden() {}
+              CV_WRAP_AS(call) CV_WRAP void operator()(const std::map<int, int>& table);
+              CV_PROP_RW std::map<int, int> a, b;
+              CV_PROP_RW Scalar color = Scalar(1, 2);
+              CV_PROP int getLate() const;
+            };
+            #endif
+            CV_EXPORTS_AS(other) Ptr<Hidden> make(const String& text = "a;b{", int n = 1);
+        """
+        self.assertEqual(inventory.marks(text), Counter({
+            ("class", "Hidden"): 1, ("function", "Hidden"): 1, ("function", "operator ()"): 1, ("field", "a"): 1,
+            ("field", "b"): 1, ("field", "color"): 1, ("function", "getLate"): 1, ("function", "make"): 1}))
 
     def test_cuda_declarations_are_accounted_for(self):
         gpu = [i for i in self.all.items if i.name.startswith("cv.cuda.")]

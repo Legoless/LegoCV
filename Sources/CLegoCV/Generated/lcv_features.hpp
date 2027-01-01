@@ -28,10 +28,13 @@ template <> struct Handle<cv::ORB> { using type = lcv_core_Algorithm; };
 template <> struct Handle<cv::MSER> { using type = lcv_core_Algorithm; };
 template <> struct Handle<cv::FastFeatureDetector> { using type = lcv_core_Algorithm; };
 template <> struct Handle<cv::GFTTDetector> { using type = lcv_core_Algorithm; };
+template <> struct Handle<cv::DISK> { using type = lcv_core_Algorithm; };
+template <> struct Handle<cv::XFeat> { using type = lcv_core_Algorithm; };
 template <> struct Handle<cv::SimpleBlobDetector> { using type = lcv_core_Algorithm; };
 template <> struct Handle<cv::ALIKED> { using type = lcv_core_Algorithm; };
 template <> struct Handle<cv::DescriptorMatcher> { using type = lcv_core_Algorithm; };
 template <> struct Handle<cv::BFMatcher> { using type = lcv_core_Algorithm; };
+template <> struct Handle<cv::FlannBasedMatcher> { using type = lcv_core_Algorithm; };
 template <> struct Handle<cv::LightGlueMatcher> { using type = lcv_core_Algorithm; };
 template <> struct Handle<cv::ANNIndex> { using type = lcv_features_ANNIndex; };
 

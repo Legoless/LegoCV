@@ -13,18 +13,18 @@ Availability measures the generated surface. It does not measure runtime test co
 | flann | 6 | 1 | 1 | 8 | 0 | 4 | 12 |
 | imgproc | 171 | 7 | 30 | 208 | 0 | 0 | 208 |
 | geometry | 105 | 3 | 17 | 125 | 0 | 1 | 126 |
-| features | 152 | 15 | 8 | 175 | 0 | 0 | 175 |
+| features | 173 | 18 | 8 | 199 | 0 | 0 | 199 |
 | imgcodecs | 21 | 1 | 16 | 38 | 0 | 1 | 39 |
 | videoio | 49 | 3 | 29 | 81 | 6 | 1 | 88 |
 | calib | 16 | 0 | 16 | 32 | 0 | 1 | 33 |
 | dnn | 151 | 15 | 14 | 180 | 1 | 9 | 190 |
-| objdetect | 161 | 22 | 10 | 193 | 0 | 0 | 193 |
+| objdetect | 166 | 22 | 10 | 198 | 0 | 0 | 198 |
 | stereo | 48 | 3 | 4 | 55 | 0 | 0 | 55 |
 | ptcloud | 167 | 11 | 12 | 190 | 16 | 2 | 208 |
 | photo | 120 | 15 | 10 | 145 | 3 | 0 | 148 |
-| video | 145 | 20 | 4 | 169 | 0 | 0 | 169 |
+| video | 148 | 20 | 4 | 172 | 0 | 0 | 172 |
 | stitching | 138 | 39 | 9 | 186 | 0 | 21 | 207 |
-| **Total** | **1772** | **170** | **209** | **2151** | **282** | **40** | **2473** |
+| **Total** | **1801** | **173** | **209** | **2183** | **282** | **40** | **2505** |
 
 ## What the parser sees
 
@@ -34,8 +34,8 @@ Private interfaces, implementation headers, backend details and the legacy heade
 outside this inventory. Public CUDA declarations and the `ptcloud` window API are
 listed below even though the builds omit them.
 
-The 288 wrapped fields are counted separately. In the all-module plan,
-280 have Swift fields or accessors, 4 are excluded and
+The 289 wrapped fields are counted separately. In the all-module plan,
+281 have Swift fields or accessors, 4 are excluded and
 4 are missing. Fields of an unavailable class share its reason.
 
 - `cv.cuda.GpuMat.step` — CUDA is not enabled in the OpenCV builds
@@ -382,5 +382,7 @@ The 288 wrapped fields are counted separately. In the all-module plan,
 ## Arguments left at their C++ defaults
 
 - core — `cv.randShuffle` uses the default `0` for `rng` (RNG*)
+- features — `cv.FlannBasedMatcher.FlannBasedMatcher` has no argument `indexParams`: the type Ptr_flann_IndexParams
+- features — `cv.FlannBasedMatcher.FlannBasedMatcher` has no argument `searchParams`: the type Ptr_flann_SearchParams
 - flann — `cv.flann.Index.knnSearch` has no argument `params`: the type SearchParams
 - flann — `cv.flann.Index.radiusSearch` has no argument `params`: the type SearchParams

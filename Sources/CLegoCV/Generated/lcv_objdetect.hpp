@@ -22,6 +22,7 @@
 #include "lcv_runtime.hpp"
 #include "../include/Generated/lcv_generated.h"
 #include "lcv_core.hpp"
+#include "lcv_dnn.hpp"
 #include "lcv_features.hpp"
 
 #include <opencv2/objdetect.hpp>

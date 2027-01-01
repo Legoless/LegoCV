@@ -250,6 +250,26 @@ lcv_status lcv_objdetect_aruco_CharucoBoard_getChessboardCorners(lcv_objdetect_a
   });
 }
 
+lcv_status lcv_objdetect_aruco_CharucoBoard_getNearestMarkerIdx(lcv_objdetect_aruco_Board *instance, lcv_array *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::aruco::CharucoBoard>(instance).getNearestMarkerIdx();
+    lcv::Results results;
+    auto out_result = lcv::out<std::vector<std::vector<int>>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_objdetect_aruco_CharucoBoard_getNearestMarkerCorners(lcv_objdetect_aruco_Board *instance, lcv_array *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::aruco::CharucoBoard>(instance).getNearestMarkerCorners();
+    lcv::Results results;
+    auto out_result = lcv::out<std::vector<std::vector<int>>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_objdetect_aruco_CharucoBoard_checkCharucoCornersCollinear(lcv_objdetect_aruco_Board *instance, const lcv_mat *arg_charucoIds, bool *result) noexcept {
   return lcv::guard([&] {
     auto returned = lcv::ref<cv::aruco::CharucoBoard>(instance).checkCharucoCornersCollinear(lcv::mat(arg_charucoIds));
@@ -866,20 +886,5 @@ lcv_status lcv_objdetect_aruco_CharucoDetector_detectDiamonds(lcv_core_Algorithm
     results.commit();
     *arg_diamondCorners = out_arg_diamondCorners;
     if (arg_markerCorners) *arg_markerCorners = out_arg_markerCorners;
-  });
-}
-
-lcv_status lcv_objdetect_aruco_drawDetectedCornersCharuco(lcv_mat *arg_image, const lcv_mat *arg_charucoCorners, const lcv_mat *arg_charucoIds, lcv_core_Scalar arg_cornerColor) noexcept {
-  return lcv::guard([&] {
-    auto value_cornerColor = lcv::in<cv::Scalar>(arg_cornerColor);
-    cv::aruco::drawDetectedCornersCharuco(arg_image->m, lcv::mat(arg_charucoCorners), lcv::matOrEmpty(arg_charucoIds), value_cornerColor);
-  });
-}
-
-lcv_status lcv_objdetect_aruco_drawDetectedDiamonds(lcv_mat *arg_image, lcv_array arg_diamondCorners, const lcv_mat *arg_diamondIds, lcv_core_Scalar arg_borderColor) noexcept {
-  return lcv::guard([&] {
-    auto value_diamondCorners = lcv::in<std::vector<cv::Mat>>(arg_diamondCorners);
-    auto value_borderColor = lcv::in<cv::Scalar>(arg_borderColor);
-    cv::aruco::drawDetectedDiamonds(arg_image->m, value_diamondCorners, lcv::matOrEmpty(arg_diamondIds), value_borderColor);
   });
 }

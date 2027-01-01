@@ -8,6 +8,553 @@
 
 internal import CLegoCV
 
+/// Abstract base class for matching keypoint descriptors.
+///
+/// It has two groups of match methods: for matching descriptors of an image with another image or with
+/// an image set.
+///
+/// C++: `cv::DescriptorMatcher`
+@safe public class DescriptorMatcher: Algorithm {
+
+  /// Adds descriptors to train a CPU(trainDescCollectionis) or GPU(utrainDescCollectionis) descriptor
+  ///   collection.
+  ///
+  ///   If the collection is not empty, the new descriptors are added to existing train descriptors.
+  ///
+  /// C++: `cv::DescriptorMatcher::add`
+  ///
+  /// - Parameters:
+  ///   - descriptors: Descriptors to add. Each descriptors[i] is a set of descriptors from the same train image.
+  public func add(_ descriptors: [Mat]) throws(CVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    try descriptors.withArgumentHandles("DescriptorMatcher.add", keeping: .reading) { _arg_descriptors_items, _arg_descriptors_count throws(CVError) in
+      let _arg_descriptors = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_descriptors_items), count: _arg_descriptors_count)
+      try unsafe check(lcv_features_DescriptorMatcher_add(_instance, _arg_descriptors))
+    }
+  }
+
+  /// Returns a constant link to the train descriptor collection trainDescCollection .
+  ///
+  /// C++: `cv::DescriptorMatcher::getTrainDescriptors`
+  public func getTrainDescriptors() throws(CVError) -> [Mat] {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    var _result = unsafe lcv_array()
+    try unsafe check(lcv_features_DescriptorMatcher_getTrainDescriptors(_instance, &_result))
+    return try unsafe Mat.liftArray(_result)
+  }
+
+  /// Returns true if the descriptor matcher supports masking permissible matches.
+  ///
+  /// C++: `cv::DescriptorMatcher::isMaskSupported`
+  public func isMaskSupported() throws(CVError) -> Bool {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    var _result = Bool()
+    try unsafe check(lcv_features_DescriptorMatcher_isMaskSupported(_instance, &_result))
+    return _result
+  }
+
+  /// Provides keypoint and image-size context for matchers that need it (e.g. LightGlueMatcher).
+  ///
+  ///   Must be called before match()/knnMatch()/radiusMatch() for matchers that require this context.
+  ///   Matchers that don't need it (e.g. BFMatcher, FlannBasedMatcher) ignore the call.
+  ///
+  /// C++: `cv::DescriptorMatcher::setImagePairInfo`
+  ///
+  /// - Parameters:
+  ///   - queryKpts: Query image keypoints.
+  ///   - trainKpts: Train image keypoints.
+  ///   - queryImageSize: Size of the query image (width, height).
+  ///   - trainImageSize: Size of the train image (width, height).
+  public func setImagePairInfo(
+    _ queryKpts: [KeyPoint],
+    trainKpts: [KeyPoint],
+    queryImageSize: Size = Size(),
+    trainImageSize: Size = Size()
+  ) throws(CVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    let _arg_queryKpts = try unsafe _arena.lower(queryKpts)
+    let _arg_trainKpts = try unsafe _arena.lower(trainKpts)
+    let _arg_queryImageSize = try queryImageSize.c
+    let _arg_trainImageSize = try trainImageSize.c
+    try unsafe check(lcv_features_DescriptorMatcher_setImagePairInfo(_instance, _arg_queryKpts, _arg_trainKpts, _arg_queryImageSize, _arg_trainImageSize))
+  }
+
+  /// Trains a descriptor matcher
+  ///
+  ///   Trains a descriptor matcher (for example, the flann index). In all methods to match, the method
+  ///   train() is run every time before matching. Some descriptor matchers (for example, BruteForceMatcher)
+  ///   have an empty implementation of this method. Other matchers really train their inner structures (for
+  ///   example, FlannBasedMatcher trains flann::Index ).
+  ///
+  /// C++: `cv::DescriptorMatcher::train`
+  public func train() throws(CVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    try unsafe check(lcv_features_DescriptorMatcher_train(_instance))
+  }
+
+  /// Finds the best match for each descriptor from a query set.
+  ///
+  ///   In the first variant of this method, the train descriptors are passed as an input argument. In the
+  ///   second variant of the method, train descriptors collection that was set by DescriptorMatcher::add is
+  ///   used. Optional mask (or masks) can be passed to specify which query and training descriptors can be
+  ///   matched. Namely, queryDescriptors[i] can be matched with trainDescriptors[j] only if
+  ///   mask.at\<uchar\>(i,j) is non-zero.
+  ///
+  /// C++: `cv::DescriptorMatcher::match`
+  ///
+  /// - Parameters:
+  ///   - queryDescriptors: Query set of descriptors.
+  ///   - trainDescriptors: Train set of descriptors. This set is not added to the train descriptors collection stored in the class object.
+  ///   - mask: Mask specifying permissible matches between an input query and train matrices of descriptors.
+  /// - Returns: Matches. If a query descriptor is masked out in mask , no match is added for this descriptor. So, matches size may be smaller than the query descriptors count.
+  public func match(_ queryDescriptors: Mat, trainDescriptors: Mat, mask: Mat? = nil) throws(CVError) -> [DMatch] {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    var _arg_matches = unsafe lcv_array()
+    return try queryDescriptors.withArgumentHandle("DescriptorMatcher.match", keeping: .no) { _arg_queryDescriptors throws(CVError) in
+      return try trainDescriptors.withArgumentHandle("DescriptorMatcher.match", keeping: .no) { _arg_trainDescriptors throws(CVError) in
+        return try mask.withArgumentHandle("DescriptorMatcher.match", keeping: .no) { _arg_mask throws(CVError) in
+          try unsafe check(lcv_features_DescriptorMatcher_match(_instance, _arg_queryDescriptors, _arg_trainDescriptors, &_arg_matches, _arg_mask))
+          return try unsafe [DMatch].lift(_arg_matches)
+        }
+      }
+    }
+  }
+
+  /// Finds the k best matches for each descriptor from a query set.
+  ///
+  ///   These extended variants of DescriptorMatcher::match methods find several best matches for each query
+  ///   descriptor. The matches are returned in the distance increasing order. See DescriptorMatcher::match
+  ///   for the details about query and train descriptors.
+  ///
+  /// C++: `cv::DescriptorMatcher::knnMatch`
+  ///
+  /// - Parameters:
+  ///   - queryDescriptors: Query set of descriptors.
+  ///   - trainDescriptors: Train set of descriptors. This set is not added to the train descriptors collection stored in the class object.
+  ///   - k: Count of best matches found per each query descriptor or less if a query descriptor has less than k possible matches in total.
+  ///   - mask: Mask specifying permissible matches between an input query and train matrices of descriptors.
+  ///   - compactResult: Parameter used when the mask (or masks) is not empty. If compactResult is false, the matches vector has the same size as queryDescriptors rows. If compactResult is true, the matches vector does not contain matches for fully masked-out query descriptors.
+  /// - Returns: Matches. Each matches[i] is k or less matches for the same query descriptor.
+  public func knnMatch(
+    _ queryDescriptors: Mat,
+    trainDescriptors: Mat,
+    k: Int,
+    mask: Mat? = nil,
+    compactResult: Bool = false
+  ) throws(CVError) -> [[DMatch]] {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    var _arg_matches = unsafe lcv_array()
+    let _arg_k = try k.c
+    return try queryDescriptors.withArgumentHandle("DescriptorMatcher.knnMatch", keeping: .no) { _arg_queryDescriptors throws(CVError) in
+      return try trainDescriptors.withArgumentHandle("DescriptorMatcher.knnMatch", keeping: .no) { _arg_trainDescriptors throws(CVError) in
+        return try mask.withArgumentHandle("DescriptorMatcher.knnMatch", keeping: .no) { _arg_mask throws(CVError) in
+          try unsafe check(lcv_features_DescriptorMatcher_knnMatch(_instance, _arg_queryDescriptors, _arg_trainDescriptors, &_arg_matches, _arg_k, _arg_mask, compactResult))
+          return try unsafe [[DMatch]].lift(_arg_matches)
+        }
+      }
+    }
+  }
+
+  /// For each query descriptor, finds the training descriptors not farther than the specified distance.
+  ///
+  ///   For each query descriptor, the methods find such training descriptors that the distance between the
+  ///   query descriptor and the training descriptor is equal or smaller than maxDistance. Found matches are
+  ///   returned in the distance increasing order.
+  ///
+  /// C++: `cv::DescriptorMatcher::radiusMatch`
+  ///
+  /// - Parameters:
+  ///   - queryDescriptors: Query set of descriptors.
+  ///   - trainDescriptors: Train set of descriptors. This set is not added to the train descriptors collection stored in the class object.
+  ///   - maxDistance: Threshold for the distance between matched descriptors. Distance means here metric distance (e.g. Hamming distance), not the distance between coordinates (which is measured in Pixels)!
+  ///   - mask: Mask specifying permissible matches between an input query and train matrices of descriptors.
+  ///   - compactResult: Parameter used when the mask (or masks) is not empty. If compactResult is false, the matches vector has the same size as queryDescriptors rows. If compactResult is true, the matches vector does not contain matches for fully masked-out query descriptors.
+  /// - Returns: Found matches.
+  public func radiusMatch(
+    _ queryDescriptors: Mat,
+    trainDescriptors: Mat,
+    maxDistance: Float,
+    mask: Mat? = nil,
+    compactResult: Bool = false
+  ) throws(CVError) -> [[DMatch]] {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    var _arg_matches = unsafe lcv_array()
+    return try queryDescriptors.withArgumentHandle("DescriptorMatcher.radiusMatch", keeping: .no) { _arg_queryDescriptors throws(CVError) in
+      return try trainDescriptors.withArgumentHandle("DescriptorMatcher.radiusMatch", keeping: .no) { _arg_trainDescriptors throws(CVError) in
+        return try mask.withArgumentHandle("DescriptorMatcher.radiusMatch", keeping: .no) { _arg_mask throws(CVError) in
+          try unsafe check(lcv_features_DescriptorMatcher_radiusMatch(_instance, _arg_queryDescriptors, _arg_trainDescriptors, &_arg_matches, maxDistance, _arg_mask, compactResult))
+          return try unsafe [[DMatch]].lift(_arg_matches)
+        }
+      }
+    }
+  }
+
+  /// C++: `cv::DescriptorMatcher::match`
+  ///
+  /// - Parameters:
+  ///   - queryDescriptors: Query set of descriptors.
+  ///   - masks: Set of masks. Each masks[i] specifies permissible matches between the input query descriptors and stored train descriptors from the i-th image trainDescCollection[i].
+  /// - Returns: Matches. If a query descriptor is masked out in mask , no match is added for this descriptor. So, matches size may be smaller than the query descriptors count.
+  public func match(_ queryDescriptors: Mat, masks: [Mat] = []) throws(CVError) -> [DMatch] {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    var _arg_matches = unsafe lcv_array()
+    return try queryDescriptors.withArgumentHandle("DescriptorMatcher.match", keeping: .no) { _arg_queryDescriptors throws(CVError) in
+      return try masks.withArgumentHandles("DescriptorMatcher.match", keeping: .no) { _arg_masks_items, _arg_masks_count throws(CVError) in
+        let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
+        try unsafe check(lcv_features_DescriptorMatcher_match_2(_instance, _arg_queryDescriptors, &_arg_matches, _arg_masks))
+        return try unsafe [DMatch].lift(_arg_matches)
+      }
+    }
+  }
+
+  /// C++: `cv::DescriptorMatcher::knnMatch`
+  ///
+  /// - Parameters:
+  ///   - queryDescriptors: Query set of descriptors.
+  ///   - k: Count of best matches found per each query descriptor or less if a query descriptor has less than k possible matches in total.
+  ///   - masks: Set of masks. Each masks[i] specifies permissible matches between the input query descriptors and stored train descriptors from the i-th image trainDescCollection[i].
+  ///   - compactResult: Parameter used when the mask (or masks) is not empty. If compactResult is false, the matches vector has the same size as queryDescriptors rows. If compactResult is true, the matches vector does not contain matches for fully masked-out query descriptors.
+  /// - Returns: Matches. Each matches[i] is k or less matches for the same query descriptor.
+  public func knnMatch(
+    _ queryDescriptors: Mat,
+    k: Int,
+    masks: [Mat] = [],
+    compactResult: Bool = false
+  ) throws(CVError) -> [[DMatch]] {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    var _arg_matches = unsafe lcv_array()
+    let _arg_k = try k.c
+    return try queryDescriptors.withArgumentHandle("DescriptorMatcher.knnMatch", keeping: .no) { _arg_queryDescriptors throws(CVError) in
+      return try masks.withArgumentHandles("DescriptorMatcher.knnMatch", keeping: .no) { _arg_masks_items, _arg_masks_count throws(CVError) in
+        let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
+        try unsafe check(lcv_features_DescriptorMatcher_knnMatch_2(_instance, _arg_queryDescriptors, &_arg_matches, _arg_k, _arg_masks, compactResult))
+        return try unsafe [[DMatch]].lift(_arg_matches)
+      }
+    }
+  }
+
+  /// C++: `cv::DescriptorMatcher::radiusMatch`
+  ///
+  /// - Parameters:
+  ///   - queryDescriptors: Query set of descriptors.
+  ///   - maxDistance: Threshold for the distance between matched descriptors. Distance means here metric distance (e.g. Hamming distance), not the distance between coordinates (which is measured in Pixels)!
+  ///   - masks: Set of masks. Each masks[i] specifies permissible matches between the input query descriptors and stored train descriptors from the i-th image trainDescCollection[i].
+  ///   - compactResult: Parameter used when the mask (or masks) is not empty. If compactResult is false, the matches vector has the same size as queryDescriptors rows. If compactResult is true, the matches vector does not contain matches for fully masked-out query descriptors.
+  /// - Returns: Found matches.
+  public func radiusMatch(
+    _ queryDescriptors: Mat,
+    maxDistance: Float,
+    masks: [Mat] = [],
+    compactResult: Bool = false
+  ) throws(CVError) -> [[DMatch]] {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    var _arg_matches = unsafe lcv_array()
+    return try queryDescriptors.withArgumentHandle("DescriptorMatcher.radiusMatch", keeping: .no) { _arg_queryDescriptors throws(CVError) in
+      return try masks.withArgumentHandles("DescriptorMatcher.radiusMatch", keeping: .no) { _arg_masks_items, _arg_masks_count throws(CVError) in
+        let _arg_masks = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_masks_items), count: _arg_masks_count)
+        try unsafe check(lcv_features_DescriptorMatcher_radiusMatch_2(_instance, _arg_queryDescriptors, &_arg_matches, maxDistance, _arg_masks, compactResult))
+        return try unsafe [[DMatch]].lift(_arg_matches)
+      }
+    }
+  }
+
+  /// C++: `cv::DescriptorMatcher::write`
+  public func write(_ fileName: String) throws(CVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    let _arg_fileName = try unsafe _arena.lower(fileName)
+    try unsafe check(lcv_features_DescriptorMatcher_write(_instance, _arg_fileName))
+  }
+
+  /// C++: `cv::DescriptorMatcher::read`
+  public func read(_ fileName: String) throws(CVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    let _arg_fileName = try unsafe _arena.lower(fileName)
+    try unsafe check(lcv_features_DescriptorMatcher_read(_instance, _arg_fileName))
+  }
+
+  /// Clones the matcher.
+  ///
+  /// C++: `cv::DescriptorMatcher::clone`
+  ///
+  /// - Parameters:
+  ///   - emptyTrainData: If emptyTrainData is false, the method creates a deep copy of the object, that is, copies both parameters and train data. If emptyTrainData is true, the method creates an object copy with the current parameters but with empty train data.
+  public func clone(emptyTrainData: Bool = false) throws(CVError) -> DescriptorMatcher {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_features_DescriptorMatcher_clone(_instance, emptyTrainData, &_result))
+    return unsafe DescriptorMatcher.lift(_result)
+  }
+
+  /// Creates a descriptor matcher of a given type with the default parameters (using default
+  ///   constructor).
+  ///
+  /// C++: `cv::DescriptorMatcher::create`
+  ///
+  /// - Parameters:
+  ///   - descriptorMatcherType: Descriptor matcher type. Now the following matcher types are supported: - `BruteForce` (it uses L2 ) - `BruteForce-L1` - `BruteForce-Hamming` - `BruteForce-Hamming(2)` - `FlannBased`
+  public static func create(_ descriptorMatcherType: String) throws(CVError) -> DescriptorMatcher {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_descriptorMatcherType = try unsafe _arena.lower(descriptorMatcherType)
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_features_DescriptorMatcher_create(_arg_descriptorMatcherType, &_result))
+    return unsafe DescriptorMatcher.lift(_result)
+  }
+
+  /// C++: `cv::DescriptorMatcher::create`
+  public static func create(_ matcherType: DescriptorMatcher.MatcherType) throws(CVError) -> DescriptorMatcher {
+    let _arg_matcherType = try matcherType.c
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_features_DescriptorMatcher_create_2(_arg_matcherType, &_result))
+    return unsafe DescriptorMatcher.lift(_result)
+  }
+
+  /// C++: `cv::DescriptorMatcher::write`
+  public override func write(_ fs: FileStorage, name: String) throws(CVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    let _arg_fs = unsafe fs.lower(&_arena)
+    let _arg_name = try unsafe _arena.lower(name)
+    try unsafe check(lcv_features_DescriptorMatcher_write_2(_instance, _arg_fs, _arg_name))
+  }
+}
+
+/// Brute-force descriptor matcher.
+///
+/// For each descriptor in the first set, this matcher finds the closest descriptor in the second set
+/// by trying each one. This descriptor matcher supports masking permissible matches of descriptor
+/// sets.
+///
+/// C++: `cv::BFMatcher`
+@safe public final class BFMatcher: DescriptorMatcher {
+
+  /// Brute-force matcher constructor (obsolete). Please use BFMatcher.create()
+  ///
+  /// C++: `cv::BFMatcher::BFMatcher`
+  public convenience init(normType: NormTypes = .l2, crossCheck: Bool = false) throws(CVError) {
+    let _arg_normType = try normType.c
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_features_BFMatcher_new(_arg_normType, crossCheck, &_result))
+    unsafe self.init(adopting: _result!)
+  }
+
+  /// Brute-force matcher create method.
+  ///
+  /// C++: `cv::BFMatcher::create`
+  ///
+  /// - Parameters:
+  ///   - normType: One of NORM_L1, NORM_L2, NORM_HAMMING, NORM_HAMMING2. L1 and L2 norms are preferable choices for SIFT and SURF descriptors, NORM_HAMMING should be used with ORB, BRISK and BRIEF, NORM_HAMMING2 should be used with ORB when WTA_K==3 or 4 (see ORB::ORB constructor description).
+  ///   - crossCheck: If it is false, this is will be default BFMatcher behaviour when it finds the k nearest neighbors for each query descriptor. If crossCheck==true, then the knnMatch() method with k=1 will only return pairs (i,j) such that for i-th query descriptor the j-th descriptor in the matcher's collection is the nearest and vice versa, i.e. the BFMatcher will only return consistent pairs. Such technique usually produces best results with minimal number of outliers when there are enough matches. This is alternative to the ratio test, used by D. Lowe in SIFT paper.
+  public static func create(normType: NormTypes = .l2, crossCheck: Bool = false) throws(CVError) -> BFMatcher {
+    let _arg_normType = try normType.c
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_features_BFMatcher_create(_arg_normType, crossCheck, &_result))
+    return unsafe BFMatcher.lift(_result)
+  }
+}
+
+/// Flann-based descriptor matcher.
+///
+/// This matcher trains cv::flann::Index on a train descriptor collection and calls its nearest search
+/// methods to find the best matches. So, this matcher may be faster when matching a large train
+/// collection than the brute force matcher. FlannBasedMatcher does not support masking permissible
+/// matches of descriptor sets because flann::Index does not support this. :
+///
+/// C++: `cv::FlannBasedMatcher`
+@safe public final class FlannBasedMatcher: DescriptorMatcher {
+
+  /// C++: `cv::FlannBasedMatcher::FlannBasedMatcher`
+  public convenience init() throws(CVError) {
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_features_FlannBasedMatcher_new(&_result))
+    unsafe self.init(adopting: _result!)
+  }
+
+  /// C++: `cv::FlannBasedMatcher::create`
+  public static func create() throws(CVError) -> FlannBasedMatcher {
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_features_FlannBasedMatcher_create(&_result))
+    return unsafe FlannBasedMatcher.lift(_result)
+  }
+}
+
+/// LightGlue feature matcher.
+///
+/// LightGlue is an attention-based feature matcher, as described in (Lindenberger23) . It takes
+/// keypoint locations and descriptors from two images and directly predicts match pairs. Unlike
+/// traditional matchers that compute descriptor distances, LightGlue produces confidence scores
+/// for each potential match pair.
+///
+/// The matcher extends DescriptorMatcher and supports match() and knnMatch() with k=1.
+/// Context (keypoints and image sizes) must be provided via setPairInfo() or setImagePairInfo()
+/// before matching. radiusMatch() is not supported.
+///
+/// C++: `cv::LightGlueMatcher`
+@safe public final class LightGlueMatcher: DescriptorMatcher {
+
+  /// Creates LightGlueMatcher from a model file path.
+  ///
+  /// C++: `cv::LightGlueMatcher::create`
+  ///
+  /// - Parameters:
+  ///   - modelPath: Path to the ONNX model file.
+  ///   - scoreThreshold: Match confidence threshold.
+  ///   - backend: DNN backend
+  ///   - target: DNN target
+  ///   - type: Model variant: LG_ALIKED (default) or LG_DISK.
+  public static func create(
+    _ modelPath: String,
+    scoreThreshold: Float = 0.0,
+    backend: Int = 0,
+    target: Int = 0,
+    type: LightGlueType = .aliked
+  ) throws(CVError) -> LightGlueMatcher {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_modelPath = try unsafe _arena.lower(modelPath)
+    let _arg_backend = try backend.c
+    let _arg_target = try target.c
+    let _arg_type = try type.c
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_features_LightGlueMatcher_create(_arg_modelPath, scoreThreshold, _arg_backend, _arg_target, _arg_type, &_result))
+    return unsafe LightGlueMatcher.lift(_result)
+  }
+
+  /// Creates LightGlueMatcher from in-memory model data.
+  ///
+  /// C++: `cv::LightGlueMatcher::create`
+  ///
+  /// - Parameters:
+  ///   - modelData: Buffer containing the model data.
+  ///   - scoreThreshold: Match confidence threshold.
+  ///   - backend: DNN backend
+  ///   - target: DNN target
+  ///   - type: Model variant: LG_ALIKED (default) or LG_DISK.
+  public static func create(
+    _ modelData: [UInt8],
+    scoreThreshold: Float = 0.0,
+    backend: Int = 0,
+    target: Int = 0,
+    type: LightGlueType = .aliked
+  ) throws(CVError) -> LightGlueMatcher {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_modelData = try unsafe _arena.lower(modelData)
+    let _arg_backend = try backend.c
+    let _arg_target = try target.c
+    let _arg_type = try type.c
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_features_LightGlueMatcher_create_2(_arg_modelData, scoreThreshold, _arg_backend, _arg_target, _arg_type, &_result))
+    return unsafe LightGlueMatcher.lift(_result)
+  }
+
+  /// Sets the keypoint and image size context for the next match() call.
+  ///
+  ///   This provides the spatial context that LightGlue needs in addition to descriptors.
+  ///   Must be called before match()/knnMatch(), or use setImagePairInfo().
+  ///   Pixel coordinates are normalized according to the LightGlueType selected at creation, or as
+  ///   selected by setKeypointNormalization().
+  ///   For keypoints already normalized for that model, leave the corresponding image size empty.
+  ///
+  /// C++: `cv::LightGlueMatcher::setPairInfo`
+  ///
+  /// - Parameters:
+  ///   - queryKpts: Query image keypoints (Nx2 float matrix with x,y coordinates).
+  ///   - trainKpts: Train image keypoints (Nx2 float matrix with x,y coordinates).
+  ///   - queryImageSize: Size of the query image, or Size() for normalized query keypoints.
+  ///   - trainImageSize: Size of the train image, or Size() for normalized train keypoints.
+  public func setPairInfo(
+    _ queryKpts: Mat,
+    trainKpts: Mat,
+    queryImageSize: Size = Size(),
+    trainImageSize: Size = Size()
+  ) throws(CVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    let _arg_queryImageSize = try queryImageSize.c
+    let _arg_trainImageSize = try trainImageSize.c
+    try queryKpts.withArgumentHandle("LightGlueMatcher.setPairInfo", keeping: .no) { _arg_queryKpts throws(CVError) in
+      try trainKpts.withArgumentHandle("LightGlueMatcher.setPairInfo", keeping: .no) { _arg_trainKpts throws(CVError) in
+        try unsafe check(lcv_features_LightGlueMatcher_setPairInfo(_instance, _arg_queryKpts, _arg_trainKpts, _arg_queryImageSize, _arg_trainImageSize))
+      }
+    }
+  }
+
+  /// Clears stored pair context information.
+  ///
+  /// C++: `cv::LightGlueMatcher::clearPairInfo`
+  public func clearPairInfo() throws(CVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    try unsafe check(lcv_features_LightGlueMatcher_clearPairInfo(_instance))
+  }
+
+  /// Selects how pixel keypoints passed with an image size are normalized.
+  ///
+  ///   The default, LG_NORM_MODEL, keeps the per-axis mapping implied by the LightGlueType given at
+  ///   creation. LG_NORM_MAX_SIDE applies the mapping of the LightGlue reference implementation, which
+  ///   shifts by half the image size and divides both axes by half the longer side. Use it for models
+  ///   exported from the reference forward without their own normalization, e.g. XFeat's LighterGlue.
+  ///   For square images the two mappings coincide for LG_ALIKED.
+  ///
+  ///   The setting does not affect keypoints passed with an empty image size, and it is kept by clone().
+  ///
+  /// C++: `cv::LightGlueMatcher::setKeypointNormalization`
+  ///
+  /// - Parameters:
+  ///   - normalization: One of LightGlueNormalization.
+  public func setKeypointNormalization(_ normalization: Int) throws(CVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    let _arg_normalization = try normalization.c
+    try unsafe check(lcv_features_LightGlueMatcher_setKeypointNormalization(_instance, _arg_normalization))
+  }
+
+  /// Returns the keypoint normalization, one of LightGlueNormalization.
+  ///
+  /// C++: `cv::LightGlueMatcher::getKeypointNormalization`
+  public func getKeypointNormalization() throws(CVError) -> Int {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    var _result = Int32()
+    try unsafe check(lcv_features_LightGlueMatcher_getKeypointNormalization(_instance, &_result))
+    return Int(_result)
+  }
+}
+
 /// **************************************************************************************\
 ///   Approximate Nearest Neighbors                              *
 /// \***************************************************************************************

@@ -19,10 +19,15 @@ rewriting files. It fails on missing, changed and obsolete output.
 
 ## What the headers contain
 
-The 15 modules in OpenCV 5.1.0 have 614 wrapped free functions, 1,429 methods including
-146 constructors, 184 classes, 288 fields and 246 enums with 1,967 constants. This includes
+The 15 modules in OpenCV 5.1.0 have 614 wrapped free functions, 1,458 methods including
+147 constructors, 187 classes, 289 fields and 246 enums with 1,967 constants. This includes
 the unsupported CUDA and viz3d interfaces so each exclusion has a reason. The parser sees
-169 argument type spellings, 151 non-void result spellings and 1,078 parameter defaults.
+172 argument type spellings, 155 non-void result spellings and 1,107 parameter defaults.
+
+hdr_parser drops some declarations without a word: what a macro like `HAVE_OPENCV_DNN` hides, and
+fields such as `Scalar borderValue = Scalar()`. So `lcvgen/inventory.py` counts the `CV_EXPORTS_W`,
+`CV_WRAP` and `CV_PROP` marks on its own, without looking at macros. Generation stops if the parser
+returned anything else, and every declaration it returned is generated or listed in the coverage.
 
 - Numbers, strings, structs, enums, matrices and handles have one conversion in each direction.
   A vector is an array of the element's C representation, recursively for nested lists.

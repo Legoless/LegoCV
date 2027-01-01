@@ -19,6 +19,21 @@
 #include "lcv_objdetect.hpp"
 
 
+lcv_status lcv_objdetect_aruco_drawDetectedCornersCharuco(lcv_mat *arg_image, const lcv_mat *arg_charucoCorners, const lcv_mat *arg_charucoIds, lcv_core_Scalar arg_cornerColor) noexcept {
+  return lcv::guard([&] {
+    auto value_cornerColor = lcv::in<cv::Scalar>(arg_cornerColor);
+    cv::aruco::drawDetectedCornersCharuco(arg_image->m, lcv::mat(arg_charucoCorners), lcv::matOrEmpty(arg_charucoIds), value_cornerColor);
+  });
+}
+
+lcv_status lcv_objdetect_aruco_drawDetectedDiamonds(lcv_mat *arg_image, lcv_array arg_diamondCorners, const lcv_mat *arg_diamondIds, lcv_core_Scalar arg_borderColor) noexcept {
+  return lcv::guard([&] {
+    auto value_diamondCorners = lcv::in<std::vector<cv::Mat>>(arg_diamondCorners);
+    auto value_borderColor = lcv::in<cv::Scalar>(arg_borderColor);
+    cv::aruco::drawDetectedDiamonds(arg_image->m, value_diamondCorners, lcv::matOrEmpty(arg_diamondIds), value_borderColor);
+  });
+}
+
 lcv_status lcv_objdetect_FaceDetectorYN_setInputSize(lcv_objdetect_FaceDetectorYN *instance, lcv_core_Size arg_input_size) noexcept {
   return lcv::guard([&] {
     auto value_input_size = lcv::in<cv::Size>(arg_input_size);
@@ -437,6 +452,16 @@ lcv_status lcv_objdetect_mcc_CCheckerDetector_create(lcv_core_Algorithm **result
   });
 }
 
+lcv_status lcv_objdetect_mcc_CCheckerDetector_create_2(lcv_dnn_dnn_Net *arg_net, lcv_core_Algorithm **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::mcc::CCheckerDetector::create(lcv::ref<cv::dnn::Net>(arg_net));
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::mcc::CCheckerDetector>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_objdetect_mcc_CCheckerDetector_draw(lcv_core_Algorithm *instance, lcv_array arg_checkers, lcv_mat *arg_img, const lcv_core_Scalar *arg_color, int32_t arg_thickness) noexcept {
   return lcv::guard([&] {
     using namespace cv;
@@ -463,6 +488,20 @@ lcv_status lcv_objdetect_mcc_CCheckerDetector_setDetectionParams(lcv_core_Algori
 lcv_status lcv_objdetect_mcc_CCheckerDetector_setColorChartType(lcv_core_Algorithm *instance, int32_t arg_chartType) noexcept {
   return lcv::guard([&] {
     lcv::ref<cv::mcc::CCheckerDetector>(instance).setColorChartType(lcv::in<cv::mcc::ColorChart>(arg_chartType));
+  });
+}
+
+lcv_status lcv_objdetect_mcc_CCheckerDetector_setUseDnnModel(lcv_core_Algorithm *instance, bool arg_useDnn) noexcept {
+  return lcv::guard([&] {
+    lcv::ref<cv::mcc::CCheckerDetector>(instance).setUseDnnModel(arg_useDnn);
+  });
+}
+
+lcv_status lcv_objdetect_mcc_CCheckerDetector_getUseDnnModel(lcv_core_Algorithm *instance, bool *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = lcv::ref<cv::mcc::CCheckerDetector>(instance).getUseDnnModel();
+    auto out_result = returned;
+    *result = out_result;
   });
 }
 
@@ -691,52 +730,6 @@ lcv_status lcv_objdetect_estimateChessboardSharpness(const lcv_mat *arg_image, l
     lcv::Results results;
     auto out_result = lcv::out<cv::Scalar>(results, returned);
     results.commit();
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_objdetect_find4QuadCornerSubpix(const lcv_mat *arg_img, lcv_mat *arg_corners, lcv_core_Size arg_region_size, bool *result) noexcept {
-  return lcv::guard([&] {
-    auto value_region_size = lcv::in<cv::Size>(arg_region_size);
-    auto returned = cv::find4QuadCornerSubpix(lcv::mat(arg_img), arg_corners->m, value_region_size);
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_objdetect_drawChessboardCorners(lcv_mat *arg_image, lcv_core_Size arg_patternSize, const lcv_mat *arg_corners, bool arg_patternWasFound) noexcept {
-  return lcv::guard([&] {
-    auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
-    cv::drawChessboardCorners(arg_image->m, value_patternSize, lcv::mat(arg_corners), arg_patternWasFound);
-  });
-}
-
-lcv_status lcv_objdetect_CirclesGridFinderParameters_new(lcv_objdetect_CirclesGridFinderParameters *result) noexcept {
-  return lcv::guard([&] {
-    auto returned = cv::CirclesGridFinderParameters();
-    lcv::Results results;
-    auto out_result = lcv::out<cv::CirclesGridFinderParameters>(results, returned);
-    results.commit();
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_objdetect_findCirclesGrid(const lcv_mat *arg_image, lcv_core_Size arg_patternSize, lcv_mat *arg_centers, int32_t arg_flags, lcv_core_Algorithm *arg_blobDetector, lcv_objdetect_CirclesGridFinderParameters arg_parameters, bool *result) noexcept {
-  return lcv::guard([&] {
-    auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
-    auto value_parameters = lcv::in<cv::CirclesGridFinderParameters>(arg_parameters);
-    auto returned = cv::findCirclesGrid(lcv::mat(arg_image), value_patternSize, arg_centers->m, arg_flags, lcv::ptr<cv::Feature2D>(arg_blobDetector), value_parameters);
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_objdetect_findCirclesGrid_2(const lcv_mat *arg_image, lcv_core_Size arg_patternSize, lcv_mat *arg_centers, int32_t arg_flags, lcv_core_Algorithm *arg_blobDetector, bool *result) noexcept {
-  return lcv::guard([&] {
-    using namespace cv;
-    auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
-    auto returned = cv::findCirclesGrid(lcv::mat(arg_image), value_patternSize, arg_centers->m, arg_flags, (arg_blobDetector ? lcv::ptr<cv::Feature2D>(arg_blobDetector) : cv::Ptr<cv::Feature2D>(cv::SimpleBlobDetector::create())));
-    auto out_result = returned;
     *result = out_result;
   });
 }

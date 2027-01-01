@@ -789,6 +789,29 @@ internal import CLegoCV
     try unsafe check(lcv_video_TrackerDaSiamRPN_create(_arg_parameters, &_result))
     return unsafe TrackerDaSiamRPN.lift(_result)
   }
+
+  /// Constructor
+  ///
+  /// C++: `cv::TrackerDaSiamRPN::create`
+  ///
+  /// - Parameters:
+  ///   - siam_rpn: pre-loaded SiamRPN model
+  ///   - kernel_cls1: pre-loaded CLS model
+  ///   - kernel_r1: pre-loaded R1 model
+  public static func create(
+    _ siam_rpn: CV.dnn.Net,
+    kernel_cls1: CV.dnn.Net,
+    kernel_r1: CV.dnn.Net
+  ) throws(CVError) -> TrackerDaSiamRPN {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_siam_rpn = unsafe siam_rpn.lower(&_arena)
+    let _arg_kernel_cls1 = unsafe kernel_cls1.lower(&_arena)
+    let _arg_kernel_r1 = unsafe kernel_r1.lower(&_arena)
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_video_TrackerDaSiamRPN_create_2(_arg_siam_rpn, _arg_kernel_cls1, _arg_kernel_r1, &_result))
+    return unsafe TrackerDaSiamRPN.lift(_result)
+  }
 }
 
 /// the Nano tracker is a super lightweight dnn-based general object tracking.
@@ -815,6 +838,23 @@ internal import CLegoCV
     try unsafe check(lcv_video_TrackerNano_create(_arg_parameters, &_result))
     return unsafe TrackerNano.lift(_result)
   }
+
+  /// Constructor
+  ///
+  /// C++: `cv::TrackerNano::create`
+  ///
+  /// - Parameters:
+  ///   - backbone: pre-loaded backbone model
+  ///   - neckhead: pre-loaded neckhead model
+  public static func create(_ backbone: CV.dnn.Net, neckhead: CV.dnn.Net) throws(CVError) -> TrackerNano {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_backbone = unsafe backbone.lower(&_arena)
+    let _arg_neckhead = unsafe neckhead.lower(&_arena)
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_video_TrackerNano_create_2(_arg_backbone, _arg_neckhead, &_result))
+    return unsafe TrackerNano.lift(_result)
+  }
 }
 
 /// the VIT tracker is a super lightweight dnn-based general object tracking.
@@ -837,6 +877,31 @@ internal import CLegoCV
     let _arg_parameters = try unsafe _arena.lower(optional: parameters)
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_video_TrackerVit_create(_arg_parameters, &_result))
+    return unsafe TrackerVit.lift(_result)
+  }
+
+  /// Constructor
+  ///
+  /// C++: `cv::TrackerVit::create`
+  ///
+  /// - Parameters:
+  ///   - model: pre-loaded DNN model
+  ///   - meanvalue: mean value for image preprocessing
+  ///   - stdvalue: std value for image preprocessing
+  ///   - tracking_score_threshold: threshold for tracking score
+  public static func create(
+    _ model: CV.dnn.Net,
+    meanvalue: Scalar = Scalar(0.485, 0.456, 0.406),
+    stdvalue: Scalar = Scalar(0.229, 0.224, 0.225),
+    tracking_score_threshold: Float = 0.20
+  ) throws(CVError) -> TrackerVit {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_model = unsafe model.lower(&_arena)
+    let _arg_meanvalue = try meanvalue.c
+    let _arg_stdvalue = try stdvalue.c
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_video_TrackerVit_create_2(_arg_model, _arg_meanvalue, _arg_stdvalue, tracking_score_threshold, &_result))
     return unsafe TrackerVit.lift(_result)
   }
 }

@@ -11,5 +11,6 @@ void text(Fixtures &f, const std::string &name, const std::string &value);
 void bindingImages(Fixtures &f);
 void conversions(Fixtures &f);
 void modules(Fixtures &f);
+void rules(Fixtures &f);
 
 }  // namespace generated
