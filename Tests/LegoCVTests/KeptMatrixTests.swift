@@ -165,10 +165,7 @@ final class KeptArguments: Sendable {
     #expect(changed.isEmpty)
   }
 
-  @Test func aFailedAllocationInsideNestedHandlesLeavesBothValid() throws {
-    let source = try counting(rows: 4, cols: 4, channels: 3)
-    var outer = try counting(rows: 2, cols: 2)
-    var inner = try counting(rows: 2, cols: 2)
+  private func failNestedAllocation(_ source: Mat, outer: inout Mat, inner: inout Mat) {
     expectAllocationFailure {
       try source.withHandle { src throws(OpenCVError) in
         try outer.withOutputHandle { _ throws(OpenCVError) in
@@ -178,9 +175,28 @@ final class KeptArguments: Sendable {
         }
       }
     }
+  }
+
+  @Test func aFailedAllocationInsideNestedHandlesLeavesBothValid() throws {
+    // Keep the input wider than 16 values so the allocation fails in
+    // destination.create even when the checker adds padding to every row.
+    let source = try counting(rows: 4, cols: 6, channels: 3)
+    var outer = try counting(rows: 2, cols: 2)
+    var inner = try counting(rows: 2, cols: 2)
+    failNestedAllocation(source, outer: &outer, inner: &inner)
     try #require(outer.shape == [] && inner.shape == [])
     #expect(try outer.copy().isEmpty && inner.copy().isEmpty)
     #expect(throws: OpenCVError.self) { try inner.setElement(7 as UInt8, at: []) }
+  }
+
+  @Test func failedInputPackingPrecedesTheDestinationAllocation() throws {
+    let source = try counting(rows: 4, cols: 6, channels: 3).region(rows: 0..<4, cols: 1..<5)
+    var outer = try counting(rows: 2, cols: 2)
+    var inner = try counting(rows: 2, cols: 2)
+    failNestedAllocation(source, outer: &outer, inner: &inner)
+    #expect(outer.shape == [])
+    #expect(inner.shape == [2, 2])
+    #expect(try inner.elements(as: UInt8.self) == values)
   }
 
   @Test func anArgumentKeptForWritingIsACopy() throws {
