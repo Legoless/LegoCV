@@ -79,6 +79,13 @@ void suppression(Fixtures &f) {
   NMSBoxes(rotated, {0.72f, 0.91f, 0.84f, 0.33f}, 0.3f, 0.4f, indices);
   save("rotated");
 
+  // Overlap of the first pair is 0.6. Decaying 0.75 to 0.45 suppresses
+  // the second box. Limiting the input to three candidates drops the fourth.
+  const std::vector<RotatedRect> nearby{{{7, 6}, {8, 4}, 0}, {{9, 6}, {8, 4}, 0},
+                                        {{24, 9}, {4, 6}, 20}, {{40, 4}, {5, 8}, -30}};
+  NMSBoxes(nearby, {0.95f, 0.85f, 0.82f, 0.77f}, 0.3f, 0.75f, indices, 0.6f, 3);
+  save("rotatedAdaptive");
+
   const std::vector<Rect> rounded{{1, 2, 9, 6}, {2, 2, 9, 6}, {5, 2, 9, 6},
                                  {21, 8, 4, 3}, {40, 4, 8, 8}, {12, 16, 5, 3}};
   std::vector<float> updated;

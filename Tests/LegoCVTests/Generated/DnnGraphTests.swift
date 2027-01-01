@@ -1,3 +1,4 @@
+import CLegoCVTesting
 import Foundation
 import Testing
 @testable import LegoCV
@@ -46,7 +47,11 @@ private func dnnError<T>(
     try withMediaDirectory { directory in
       _ = try dnnFile(directory, "bias.bin")
       let path = try dnnFile(directory, "external.onnx")
+      // Mapping and copying produce identical predictions. Only this test
+      // loads a model with external weights, so it accounts for one mapping.
+      let before = lcvt_dnn_mapped_views()
       let net = try CV.dnn.readNetFromONNX(path, engine: .opencv, mapExternalData: true)
+      #expect(lcvt_dnn_mapped_views() == before + 1)
       try net.setInput(fixture("dnn/left"), name: "values")
       try expect(net.forward(), matches: "dnn/shifted")
     }
@@ -131,10 +136,25 @@ private func dnnError<T>(
     let rows = zip(names, counts).map { $0 + "/" + $1 }.sorted()
     let report = ([String(timings.count)] + rows).joined(separator: "\n")
     #expect(try report == referenceString("dnn/" + name))
-    // OpenCV prints three fractional digits in milliseconds. Each row may
-    // round by half a microsecond. The final ulp allowance is for the sum.
-    let elapsed = try Double(ticks) * 1000 / CV.getTickFrequency()
-    #expect(abs(ms.reduce(0, +) - elapsed) <= 0.0005 * Double(ms.count) + 4 * elapsed.ulp)
+    let layers = try referenceString("dnn/profileLayers").split(separator: "\n")
+    try #require(layers.count == timings.count)
+    let frequency = try CV.getTickFrequency()
+    var expected = [String: (ms: Double, count: Int)]()
+    for (layer, duration) in zip(layers, timings) where duration > 0 {
+      let fields = layer.split(separator: "/")
+      try #require(fields.count == 2)
+      let label = name == "detailed" ? "\(fields[0]) (\(fields[1]))" : String(fields[1])
+      let old = expected[label] ?? (0, 0)
+      expected[label] = (old.0 + duration * 1000 / frequency, old.1 + 1)
+    }
+    #expect(names.count == expected.count)
+    for i in names.indices {
+      let row = try #require(expected[names[i]])
+      #expect(counts[i] == String(row.count))
+      // Each time is printed to three decimal places in milliseconds.
+      // Allow half a microsecond plus four ulps for the floating-point sum.
+      #expect(abs(ms[i] - row.ms) <= 0.0005 + 4 * row.ms.ulp, "\(names[i]): \(ms[i]) vs \(row.ms)")
+    }
   }
 
   @Test func layerAndTypeProfiles() throws {
@@ -260,8 +280,12 @@ private func dnnError<T>(
   @Test func optionalBackends() throws {
     let targets = try CV.dnn.getAvailableTargets(.opencv).map(\.rawValue)
     let expected = try fixture("Generated/dnn/targets").elements(as: Double.self).map(Int.init)
-    // OpenCV adds CPU_FP16 only when the C++ compiler defines __arm64__.
-    #expect(targets == expected || targets == Array(expected.prefix(1)))
+    // Only some builds register CPU_FP16. Ask the linked C++ library
+    // directly for its count so a missing Swift array element cannot pass.
+    var count = 0
+    try check(lcvt_dnn_target_count(&count))
+    try #require((1...expected.count).contains(count))
+    #expect(targets == Array(expected.prefix(count)))
     try withMediaDirectory { directory in
       let xml = directory.appendingPathComponent("model.xml").path
       let bin = directory.appendingPathComponent("model.bin").path

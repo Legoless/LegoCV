@@ -6,8 +6,23 @@
 #include <memory>
 #include <stdexcept>
 
+#include <opencv2/dnn.hpp>
 #include <opencv2/flann.hpp>
 #include <opencv2/video/tracking.hpp>
+
+// OpenCV exports this test counter from modules/dnn/src/mapped_file.hpp.
+// Only the test target needs the declaration, which is absent from the installed headers.
+namespace cv { namespace dnn {
+CV__DNN_INLINE_NS_BEGIN
+uint64_t mappedViewCount();
+CV__DNN_INLINE_NS_END
+}}
+
+uint64_t lcvt_dnn_mapped_views(void) noexcept { return cv::dnn::mappedViewCount(); }
+
+lcv_status lcvt_dnn_target_count(size_t *count) noexcept {
+  return lcv::guard([&] { *count = cv::dnn::getAvailableTargets(cv::dnn::DNN_BACKEND_OPENCV).size(); });
+}
 
 namespace {
 

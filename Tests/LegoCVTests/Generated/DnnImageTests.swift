@@ -104,6 +104,10 @@ import Testing
     let kept = try CV.dnn.NMSBoxesRotated(
       rotated, scores: [0.72, 0.91, 0.84, 0.33], scoreThreshold: 0.3, nmsThreshold: 0.4)
     #expect(try kept == indices("rotated"))
+    let nearby = try [box(7, 6, 8, 4, 0), box(9, 6, 8, 4, 0), box(24, 9, 4, 6, 20), box(40, 4, 5, 8, -30)]
+    let adaptive = try CV.dnn.NMSBoxesRotated(
+      nearby, scores: [0.95, 0.85, 0.82, 0.77], scoreThreshold: 0.3, nmsThreshold: 0.75, eta: 0.6, topK: 3)
+    #expect(try adaptive == indices("rotatedAdaptive"))
     let boxes = [
       Rect(x: 1, y: 2, width: 9, height: 6), Rect(x: 2, y: 2, width: 9, height: 6),
       Rect(x: 5, y: 2, width: 9, height: 6), Rect(x: 21, y: 8, width: 4, height: 3),

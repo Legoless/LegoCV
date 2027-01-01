@@ -26,6 +26,25 @@ void dnnLayers(Fixtures &f) {
   numbers(f, "dnn/values", kinds);
   text(f, "dnn/name", name.getStringValue());
 
+  // Dropping the string selects max pooling, and a unit stride changes the shape.
+  Net pool;
+  LayerParams window;
+  window.set("pool", DictValue("ave"));
+  window.set("kernel_size", DictValue(2));
+  window.set("stride", DictValue(2));
+  pool.addLayerToPrev("mean", "Pooling", CV_32F, window);
+  pool.setInput(Mat_<float>({1, 1, 2, 4}, {1, 2, 3, 4, 5, 6, 7, 8}));
+  f.write("dnn/meanPool", pool.forward());
+
+  Net affine;
+  LayerParams coefficients;
+  coefficients.set("axis", DictValue(2));
+  coefficients.set("bias_term", DictValue(1));
+  coefficients.blobs = {Mat_<float>({1, 3}, {2, -3, 4}), Mat_<float>({1, 3}, {10, 20, -30})};
+  affine.addLayerToPrev("affine", "Scale", CV_32F, coefficients);
+  affine.setInput(Mat_<float>({1, 2, 3, 1}, {1, 2, 3, 4, 5, 6}));
+  f.write("dnn/affine", affine.forward());
+
   Net net;
   const bool empty = net.empty();
   net.setInputsNames({"values"});

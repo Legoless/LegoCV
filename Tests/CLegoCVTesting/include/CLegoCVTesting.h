@@ -7,6 +7,11 @@
 extern "C" {
 #endif
 
+/// Number of external ONNX weight mappings created by OpenCV so far.
+uint64_t lcvt_dnn_mapped_views(void) LCV_NOEXCEPT;
+/// Number of targets registered for the OpenCV backend in this build.
+lcv_status lcvt_dnn_target_count(size_t *count) LCV_NOEXCEPT;
+
 /// Counts the pixel buffers OpenCV allocates on this thread until `lcvt_stop_tracking`. A buffer is
 /// still counted correctly if another thread releases it.
 void lcvt_start_tracking(void) LCV_NOEXCEPT;

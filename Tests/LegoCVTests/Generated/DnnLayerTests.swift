@@ -33,6 +33,29 @@ import Testing
     #expect(try name.getStringValue() == referenceString("dnn/name"))
   }
 
+  @Test func poolingHonorsStringAndIntegerParameters() throws {
+    let net = try CV.dnn.Net(), window = try CV.dnn.LayerParams()
+    try window.set("pool", value: CV.dnn.DictValue(s: "ave"))
+    try window.set("kernel_size", value: CV.dnn.DictValue(i: 2))
+    try window.set("stride", value: CV.dnn.DictValue(i: 2))
+    _ = try net.addLayerToPrev("mean", type: "Pooling", dtype: .float32, params: window)
+    try net.setInput(Mat(shape: [1, 1, 2, 4], elements: [Float(1), 2, 3, 4, 5, 6, 7, 8]))
+    try expect(net.forward(), matches: "dnn/meanPool")
+  }
+
+  @Test func scaleUsesBothWeightBlobsAlongTheSpecifiedAxis() throws {
+    let net = try CV.dnn.Net(), coefficients = try CV.dnn.LayerParams()
+    try coefficients.set("axis", value: CV.dnn.DictValue(i: 2))
+    try coefficients.set("bias_term", value: CV.dnn.DictValue(i: 1))
+    let scale = try Mat(rows: 1, cols: 3, elements: [Float(2), -3, 4])
+    let bias = try Mat(rows: 1, cols: 3, elements: [Float(10), 20, -30])
+    try coefficients.setBlobs([scale, bias])
+    try #require(coefficients.getBlobs().count == 2)
+    _ = try net.addLayerToPrev("affine", type: "Scale", dtype: .float32, params: coefficients)
+    try net.setInput(Mat(shape: [1, 2, 3, 1], elements: [Float(1), 2, 3, 4, 5, 6]))
+    try expect(net.forward(), matches: "dnn/affine")
+  }
+
   // Exercise the two deprecated getLayer overloads while OpenCV still ships them.
   @available(*, deprecated)
   @Test func buildAndInspectAClassicNetwork() throws {

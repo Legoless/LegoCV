@@ -49,6 +49,13 @@ void branches(Fixtures &f, const MediaDirectory &directory, const Mat &a, const 
   net.setInput(a, "left");
   f.write("dnn/first", net.forward());
   profile(f, net, "detailed");
+  // Tick positions follow graph order, while report rows follow execution time.
+  String layers;
+  for (const auto &name : net.getLayerNames()) {
+    const auto layer = net.getLayer(net.getLayerId(name));
+    layers += layer->name + "/" + layer->type + "\n";
+  }
+  text(f, "dnn/profileLayers", layers);
   net.printPerfProfile();
   f.write("dnn/intermediate", net.forward("delta"));
 
