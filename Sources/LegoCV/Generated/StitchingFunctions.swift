@@ -38,7 +38,7 @@ extension CV.detail {
     var _arg_f1 = Double()
     var _arg_f0_ok = Bool()
     var _arg_f1_ok = Bool()
-    return try H.withHandle { _arg_H throws(CVError) in
+    return try H.withArgumentHandle("detail.focalsFromHomography", keeping: .writing) { _arg_H throws(CVError) in
       try unsafe check(lcv_stitching_detail_focalsFromHomography(_arg_H, &_arg_f0, &_arg_f1, &_arg_f0_ok, &_arg_f1_ok))
       return (f0: _arg_f0, f1: _arg_f1, f0_ok: _arg_f0_ok, f1_ok: _arg_f1_ok)
     }

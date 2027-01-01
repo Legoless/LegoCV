@@ -67,6 +67,7 @@
     ],
     "cv.detail.ExposureCompensator.feed": [
       "!value_images.empty() && value_images.size() == value_corners.size() && lcv::validMasks(value_images, value_masks)",
+      "dynamic_cast<cv::detail::NoExposureCompensator *>(instance->object.get()) || std::all_of(value_images.begin(), value_images.end(), [](const auto &image) { return image.depth() == CV_8U; })",
       "(!dynamic_cast<cv::detail::ChannelsCompensator *>(instance->object.get()) && !dynamic_cast<cv::detail::BlocksChannelsCompensator *>(instance->object.get())) || std::all_of(value_images.begin(), value_images.end(), [](const auto &image) { return image.channels() == 3; })"
     ],
     "cv.detail.GainCompensator.GainCompensator(nr_feeds)": ["arg_nr_feeds > 0"],
@@ -112,7 +113,9 @@
     "cv.detail.SeamFinder.NO": "Kind",
     "cv.detail.Timelapser.AS_IS": "Kind"
   },
+  "// homography": "OpenCV reads nine consecutive doubles without observing the distance between rows of a submatrix.",
   "mat_inputs": {
+    "cv.detail.focalsFromHomography(Mat H, double f0, double f1, bool f0_ok, bool f1_ok)": {"H": "clone"},
     "cv.detail.SphericalProjector.SphericalProjector(float scale, Mat K, Mat R)": {"K": "borrow", "R": "borrow"},
     "cv.detail.createLaplacePyr(Mat img, int num_levels, vector_UMat pyr)": {"img": "clone"},
     "cv.detail.Estimator.operator ()(vector_ImageFeatures features, vector_MatchesInfo pairwise_matches, vector_CameraParams cameras)": {"features": "borrow", "pairwise_matches": "borrow", "cameras": "inout"},

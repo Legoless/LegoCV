@@ -43,6 +43,17 @@ import Testing
     #expect(throws: CVError.self) { try CV.detail.calibrateRotatingCamera([]) }
   }
 
+  @Test func focalEstimationIgnoresPaddingBetweenRows() throws {
+    let matrix = try fixture("stitching/homography")
+    let padded = try CV.copyMakeBorder(matrix, top: 0, bottom: 0, left: 1, right: 2, borderType: .replicate)
+    let view = try padded.region(rows: 0..<3, cols: 1..<4)
+    #expect(view.bytesPerRow > 3 * MemoryLayout<Double>.stride)
+    let result = try CV.detail.focalsFromHomography(view)
+    // The two estimates divide and take square roots in double precision.
+    try expectNumbers([result.f0, result.f1, result.f0_ok ? 1 : 0, result.f1_ok ? 1 : 0],
+                      "stitching/focals", tolerance: 1e-12)
+  }
+
   @Test func projectorsAndRotationMaps() throws {
     let k = try fixture("stitching/K"), r = try fixture("stitching/R")
     let p = Point2f(x: 2.5, y: 4.25)

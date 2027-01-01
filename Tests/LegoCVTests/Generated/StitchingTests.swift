@@ -61,6 +61,7 @@ import Testing
     #expect(throws: CVError.self) { try CV.detail.normalizeUsingWeightMap(tiny, src: &image) }
     let gain = try CV.detail.GainCompensator()
     #expect(throws: CVError.self) { try gain.feed([origin], images: [source], masks: []) }
+    #expect(throws: CVError.self) { try gain.feed([origin], images: [source], masks: [mask]) }
     #expect(throws: CVError.self) { try gain.apply(0, corner: origin, image: &image, mask: mask) }
     #expect(throws: CVError.self) { try CV.detail.BlocksGainCompensator().setBlockSize(0, height: 2) }
     var masks = [tiny]

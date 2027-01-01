@@ -257,6 +257,7 @@ lcv_status lcv_stitching_detail_ExposureCompensator_feed(lcv_stitching_detail_Ex
     auto value_images = lcv::in<std::vector<cv::UMat>>(arg_images);
     auto value_masks = lcv::in<std::vector<cv::UMat>>(arg_masks);
     CV_Assert(!value_images.empty() && value_images.size() == value_corners.size() && lcv::validMasks(value_images, value_masks));
+    CV_Assert(dynamic_cast<cv::detail::NoExposureCompensator *>(instance->object.get()) || std::all_of(value_images.begin(), value_images.end(), [](const auto &image) { return image.depth() == CV_8U; }));
     CV_Assert((!dynamic_cast<cv::detail::ChannelsCompensator *>(instance->object.get()) && !dynamic_cast<cv::detail::BlocksChannelsCompensator *>(instance->object.get())) || std::all_of(value_images.begin(), value_images.end(), [](const auto &image) { return image.channels() == 3; }));
     lcv::ref<cv::detail::ExposureCompensator>(instance).feed(value_corners, value_images, value_masks);
   });
