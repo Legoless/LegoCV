@@ -244,20 +244,25 @@ lcv_status lcv_photo_detailEnhance(const lcv_mat *arg_src, lcv_mat *arg_dst, flo
 
 lcv_status lcv_photo_pencilSketch(const lcv_mat *arg_src, lcv_mat *arg_dst1, lcv_mat *arg_dst2, float arg_sigma_s, float arg_sigma_r, float arg_shade_factor) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_src).type() == CV_8UC3);
     cv::pencilSketch(lcv::mat(arg_src), arg_dst1->m, arg_dst2->m, arg_sigma_s, arg_sigma_r, arg_shade_factor);
   });
 }
 
 lcv_status lcv_photo_stylization(const lcv_mat *arg_src, lcv_mat *arg_dst, float arg_sigma_s, float arg_sigma_r) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_src).type() == CV_8UC3);
     cv::stylization(lcv::mat(arg_src), arg_dst->m, arg_sigma_s, arg_sigma_r);
   });
 }
 
-lcv_status lcv_photo_correctChromaticAberration(const lcv_mat *arg_input_image, const lcv_mat *arg_coefficients, lcv_mat *arg_output_image, lcv_core_Size arg_image_size, int32_t arg_calib_degree, int32_t arg_bayer_pattern) noexcept {
+lcv_status lcv_photo_correctChromaticAberration(const lcv_mat *arg_input_image, const lcv_mat *arg_coefficients, lcv_mat *arg_output_image, lcv_core_Size arg_image_size, int32_t arg_calib_degree, const int32_t *arg_bayer_pattern) noexcept {
   return lcv::guard([&] {
+    using namespace cv;
     auto value_image_size = lcv::in<cv::Size>(arg_image_size);
-    cv::correctChromaticAberration(lcv::mat(arg_input_image), lcv::mat(arg_coefficients), arg_output_image->m, value_image_size, arg_calib_degree, arg_bayer_pattern);
+    CV_Assert(lcv::mat(arg_input_image).channels() == 3 || lcv::mat(arg_input_image).channels() == 1);
+    CV_Assert(lcv::mat(arg_input_image).channels() == 3 || (arg_bayer_pattern && ((*arg_bayer_pattern >= cv::COLOR_BayerBG2BGR && *arg_bayer_pattern <= cv::COLOR_BayerGR2BGR) || (*arg_bayer_pattern >= cv::COLOR_BayerBG2BGR_VNG && *arg_bayer_pattern <= cv::COLOR_BayerGR2BGR_VNG) || (*arg_bayer_pattern >= cv::COLOR_BayerBG2BGR_EA && *arg_bayer_pattern <= cv::COLOR_BayerGR2BGR_EA))));
+    cv::correctChromaticAberration(lcv::mat(arg_input_image), lcv::mat(arg_coefficients), arg_output_image->m, value_image_size, arg_calib_degree, (arg_bayer_pattern ? *arg_bayer_pattern : -1));
   });
 }
 

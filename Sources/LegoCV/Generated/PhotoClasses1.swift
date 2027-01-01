@@ -46,7 +46,7 @@ extension CV.ccm {
     /// - Parameters:
     ///   - src: detected colors of ColorChecker patches; the color type is RGB not BGR, and the color values are in [0, 1];
     ///   - constColor: the Built-in color card
-    public convenience init(src: Mat, constColor: Int) throws(CVError) {
+    public convenience init(src: Mat, constColor: CV.ccm.ColorCheckerType) throws(CVError) {
       let _arg_constColor = try constColor.c
       var _result = unsafe OpaquePointer?.none
       try src.withArgumentHandle("ccm.ColorCorrectionModel.ColorCorrectionModel", keeping: .writing) { _arg_src throws(CVError) in

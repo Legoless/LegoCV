@@ -748,9 +748,9 @@ extension CV {
   ) throws(CVError) {
     let _arg_p = try p.c
     let _arg_flags = try flags.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try dst.withHandle { _arg_dst throws(CVError) in
-        try mask.withHandle { _arg_mask throws(CVError) in
+    try src.withArgumentHandle("seamlessClone", keeping: .no) { _arg_src throws(CVError) in
+      try dst.withArgumentHandle("seamlessClone", keeping: .no) { _arg_dst throws(CVError) in
+        try mask.withArgumentHandle("seamlessClone", keeping: .writing) { _arg_mask throws(CVError) in
           try blend.withOutputHandle { _arg_blend throws(CVError) in
             try unsafe check(lcv_photo_seamlessClone(_arg_src, _arg_dst, _arg_mask, _arg_p, _arg_blend, _arg_flags))
           }
@@ -799,8 +799,8 @@ extension CV {
     blue_mul: Float = 1.0,
     into dst: inout Mat
   ) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
+    try src.withArgumentHandle("colorChange", keeping: .no) { _arg_src throws(CVError) in
+      try mask.withArgumentHandle("colorChange", keeping: .writing) { _arg_mask throws(CVError) in
         try dst.withOutputHandle { _arg_dst throws(CVError) in
           try unsafe check(lcv_photo_colorChange(_arg_src, _arg_mask, _arg_dst, red_mul, green_mul, blue_mul))
         }
@@ -845,8 +845,8 @@ extension CV {
     beta: Float = 0.4,
     into dst: inout Mat
   ) throws(CVError) {
-    try src.withHandle { _arg_src throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
+    try src.withArgumentHandle("illuminationChange", keeping: .no) { _arg_src throws(CVError) in
+      try mask.withArgumentHandle("illuminationChange", keeping: .writing) { _arg_mask throws(CVError) in
         try dst.withOutputHandle { _arg_dst throws(CVError) in
           try unsafe check(lcv_photo_illuminationChange(_arg_src, _arg_mask, _arg_dst, alpha, beta))
         }
@@ -898,8 +898,8 @@ extension CV {
     into dst: inout Mat
   ) throws(CVError) {
     let _arg_kernel_size = try kernel_size.c
-    try src.withHandle { _arg_src throws(CVError) in
-      try mask.withHandle { _arg_mask throws(CVError) in
+    try src.withArgumentHandle("textureFlattening", keeping: .no) { _arg_src throws(CVError) in
+      try mask.withArgumentHandle("textureFlattening", keeping: .writing) { _arg_mask throws(CVError) in
         try dst.withOutputHandle { _arg_dst throws(CVError) in
           try unsafe check(lcv_photo_textureFlattening(_arg_src, _arg_mask, _arg_dst, low_threshold, high_threshold, _arg_kernel_size))
         }

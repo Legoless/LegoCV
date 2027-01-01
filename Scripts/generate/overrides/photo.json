@@ -1,5 +1,8 @@
 {
+  "enums": {"cv.SeamlessCloneFlags": "enum"},
   "arguments": {
+    "cv.ccm.ColorCorrectionModel.ColorCorrectionModel": {"constColor": "ccm_ColorCheckerType"},
+    "cv.correctChromaticAberration": {"bayer_pattern": "ColorConversionCodes"},
     "cv.inpaint": {"flags": "InpaintMethod"},
     "cv.edgePreservingFilter": {"flags": "EdgePreservingFilter"}
   },
@@ -8,7 +11,12 @@
     "LDR_SIZE": "LDR",
     "RECURS_FILTER": "EdgePreservingFilter"
   },
+  "// masks": "The Poisson editing routines erode and invert a single-channel mask in place.",
   "mat_inputs": {
+    "cv.seamlessClone(Mat src, Mat dst, Mat mask, Point p, Mat blend, int flags)": {"src": "borrow", "dst": "borrow", "mask": "clone"},
+    "cv.colorChange(Mat src, Mat mask, Mat dst, float red_mul, float green_mul, float blue_mul)": {"src": "borrow", "mask": "clone"},
+    "cv.illuminationChange(Mat src, Mat mask, Mat dst, float alpha, float beta)": {"src": "borrow", "mask": "clone"},
+    "cv.textureFlattening(Mat src, Mat mask, Mat dst, float low_threshold, float high_threshold, int kernel_size)": {"src": "borrow", "mask": "clone"},
     "cv.AlignExposures.process(vector_Mat src, vector_Mat dst, Mat times, Mat response)": {"response": "borrow", "src": "borrow", "times": "borrow"},
     "cv.AlignMTB.calculateShift(Mat img0, Mat img1)": {"img0": "borrow", "img1": "borrow"},
     "cv.AlignMTB.computeBitmaps(Mat img, Mat tb, Mat eb)": {"img": "borrow"},
@@ -27,6 +35,21 @@
     "cv.ccm.ColorCorrectionModel.setWeightsList(Mat weightsList)": {"weightsList": "clone"},
     "cv.segmentation.IntelligentScissorsMB.applyImage(Mat image)": {"image": "borrow"},
     "cv.segmentation.IntelligentScissorsMB.applyImageFeatures(Mat non_edge, Mat gradient_direction, Mat gradient_magnitude, Mat image)": {"gradient_direction": "retain", "gradient_magnitude": "retain", "image": "borrow", "non_edge": "retain"}
+  },
+  "// checks": "Robertson indexes Vec3f, chromatic correction indexes three planes, and write dereferences the computed linearization.",
+  "checks": {
+    "cv.ccm.ColorCorrectionModel.write": ["!instance->object->getColorCorrectionMatrix().empty()"],
+    "cv.ccm.ColorCorrectionModel.getLoss": ["!instance->object->getColorCorrectionMatrix().empty()"],
+    "cv.CalibrateCRF.process": [
+      "!value_src.empty() && lcv::mat(arg_times).type() == CV_32F",
+      "!dynamic_cast<cv::CalibrateRobertson *>(instance->object.get()) || value_src.front().type() == CV_8UC3"
+    ],
+    "cv.correctChromaticAberration": [
+      "lcv::mat(arg_input_image).channels() == 3 || lcv::mat(arg_input_image).channels() == 1",
+      "lcv::mat(arg_input_image).channels() == 3 || (arg_bayer_pattern && ((*arg_bayer_pattern >= cv::COLOR_BayerBG2BGR && *arg_bayer_pattern <= cv::COLOR_BayerGR2BGR) || (*arg_bayer_pattern >= cv::COLOR_BayerBG2BGR_VNG && *arg_bayer_pattern <= cv::COLOR_BayerGR2BGR_VNG) || (*arg_bayer_pattern >= cv::COLOR_BayerBG2BGR_EA && *arg_bayer_pattern <= cv::COLOR_BayerGR2BGR_EA)))"
+    ],
+    "cv.stylization": ["lcv::mat(arg_src).type() == CV_8UC3"],
+    "cv.pencilSketch": ["lcv::mat(arg_src).type() == CV_8UC3"]
   },
   "modes": {
     "cv.denoise_TVL1": {"result": "O"},

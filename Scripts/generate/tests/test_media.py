@@ -77,3 +77,14 @@ class MediaTests(unittest.TestCase):
             types = next(p.type for p in call.params if p.name == "metadataTypes")
             self.assertEqual(types.swift, "[ImageMetadataType]")
             self.assertEqual(types.cpp, "std::vector<int>")
+
+    def test_photo_masks_are_private_and_integer_choices_are_typed(self):
+        for name in ("seamlessClone", "colorChange", "illuminationChange", "textureFlattening"):
+            call = self.call("photo", "cv." + name)
+            mask = next(p for p in call.params if p.name == "mask")
+            self.assertEqual(mask.ownership, "clone")
+        self.assertFalse(self.api.enums["cv.SeamlessCloneFlags"].options)
+        checker = self.call("photo", "cv.ccm.ColorCorrectionModel.ColorCorrectionModel", "src", "constColor")
+        self.assertIn("constColor: CV.ccm.ColorCheckerType", swift.functions(checker))
+        correct = self.call("photo", "cv.correctChromaticAberration")
+        self.assertIn("bayer_pattern: ColorConversionCodes? = nil", swift.functions(correct))

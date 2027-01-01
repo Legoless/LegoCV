@@ -225,6 +225,7 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_getColorCorrectionMatrix(lcv_photo
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_getLoss(lcv_photo_ccm_ColorCorrectionModel *instance, double *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(!instance->object->getColorCorrectionMatrix().empty());
     auto returned = lcv::ref<cv::ccm::ColorCorrectionModel>(instance).getLoss();
     auto out_result = returned;
     *result = out_result;
@@ -263,6 +264,7 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_correctImage(lcv_photo_ccm_ColorCo
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_write(lcv_photo_ccm_ColorCorrectionModel *instance, lcv_core_FileStorage *arg_fs) noexcept {
   return lcv::guard([&] {
+    CV_Assert(!instance->object->getColorCorrectionMatrix().empty());
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).write(lcv::ref<cv::FileStorage>(arg_fs));
   });
 }
@@ -647,6 +649,8 @@ lcv_status lcv_photo_createAlignMTB(int32_t arg_max_bits, int32_t arg_exclude_ra
 lcv_status lcv_photo_CalibrateCRF_process(lcv_core_Algorithm *instance, lcv_array arg_src, lcv_mat *arg_dst, const lcv_mat *arg_times) noexcept {
   return lcv::guard([&] {
     auto value_src = lcv::in<std::vector<cv::Mat>>(arg_src);
+    CV_Assert(!value_src.empty() && lcv::mat(arg_times).type() == CV_32F);
+    CV_Assert(!dynamic_cast<cv::CalibrateRobertson *>(instance->object.get()) || value_src.front().type() == CV_8UC3);
     lcv::ref<cv::CalibrateCRF>(instance).process(value_src, arg_dst->m, lcv::mat(arg_times));
   });
 }
