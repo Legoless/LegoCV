@@ -56,12 +56,19 @@
   },
   "// checks": "Robertson indexes Vec3f, chromatic correction indexes three planes, and write dereferences the computed linearization.",
   "// color spaces": "OpenCV dereferences the reference color space even when a lookup returned null. Only nonlinear RGB is valid as the working space.",
+  "// color tables": "maskCopyTo indexes colors as Vec3d and weights as double, even when supplied with narrower elements.",
   "checks": {
     "cv.ccm.ColorCorrectionModel.ColorCorrectionModel(src, colors, refColorSpace)": [
+      "lcv::mat(arg_colors).type() == CV_64FC3 && lcv::mat(arg_colors).size() == lcv::mat(arg_src).size()",
       "arg_refColorSpace >= cv::ccm::COLOR_SPACE_SRGB && arg_refColorSpace <= cv::ccm::COLOR_SPACE_LAB_E_10"
     ],
     "cv.ccm.ColorCorrectionModel.ColorCorrectionModel(src, colors, refColorSpace, coloredPatchesMask)": [
+      "lcv::mat(arg_colors).type() == CV_64FC3 && lcv::mat(arg_colors).size() == lcv::mat(arg_src).size()",
+      "lcv::mat(arg_coloredPatchesMask).empty() || (lcv::mat(arg_coloredPatchesMask).type() == CV_8U && lcv::mat(arg_coloredPatchesMask).size() == lcv::mat(arg_src).size())",
       "arg_refColorSpace >= cv::ccm::COLOR_SPACE_SRGB && arg_refColorSpace <= cv::ccm::COLOR_SPACE_LAB_E_10"
+    ],
+    "cv.ccm.ColorCorrectionModel.setWeightsList": [
+      "lcv::mat(arg_weightsList).empty() || lcv::mat(arg_weightsList).type() == CV_64F"
     ],
     "cv.ccm.ColorCorrectionModel.setColorSpace": [
       "arg_cs >= cv::ccm::COLOR_SPACE_SRGB && arg_cs <= cv::ccm::COLOR_SPACE_REC_2020_RGB"

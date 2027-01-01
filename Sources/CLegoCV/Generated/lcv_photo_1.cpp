@@ -118,6 +118,7 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_new_2(const lcv_mat *arg_src, int3
 lcv_status lcv_photo_ccm_ColorCorrectionModel_new_3(const lcv_mat *arg_src, const lcv_mat *arg_colors, int32_t arg_refColorSpace, lcv_photo_ccm_ColorCorrectionModel **result) noexcept {
   return lcv::guard([&] {
     std::lock_guard<std::mutex> lock(lcv::colorSpaces);
+    CV_Assert(lcv::mat(arg_colors).type() == CV_64FC3 && lcv::mat(arg_colors).size() == lcv::mat(arg_src).size());
     CV_Assert(arg_refColorSpace >= cv::ccm::COLOR_SPACE_SRGB && arg_refColorSpace <= cv::ccm::COLOR_SPACE_LAB_E_10);
     auto returned = cv::makePtr<cv::ccm::ColorCorrectionModel>(lcv::mat(arg_src), lcv::mat(arg_colors), lcv::in<cv::ccm::ColorSpace>(arg_refColorSpace));
     lcv::Results results;
@@ -130,6 +131,8 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_new_3(const lcv_mat *arg_src, cons
 lcv_status lcv_photo_ccm_ColorCorrectionModel_new_4(const lcv_mat *arg_src, const lcv_mat *arg_colors, int32_t arg_refColorSpace, const lcv_mat *arg_coloredPatchesMask, lcv_photo_ccm_ColorCorrectionModel **result) noexcept {
   return lcv::guard([&] {
     std::lock_guard<std::mutex> lock(lcv::colorSpaces);
+    CV_Assert(lcv::mat(arg_colors).type() == CV_64FC3 && lcv::mat(arg_colors).size() == lcv::mat(arg_src).size());
+    CV_Assert(lcv::mat(arg_coloredPatchesMask).empty() || (lcv::mat(arg_coloredPatchesMask).type() == CV_8U && lcv::mat(arg_coloredPatchesMask).size() == lcv::mat(arg_src).size()));
     CV_Assert(arg_refColorSpace >= cv::ccm::COLOR_SPACE_SRGB && arg_refColorSpace <= cv::ccm::COLOR_SPACE_LAB_E_10);
     auto returned = cv::makePtr<cv::ccm::ColorCorrectionModel>(lcv::mat(arg_src), lcv::mat(arg_colors), lcv::in<cv::ccm::ColorSpace>(arg_refColorSpace), lcv::mat(arg_coloredPatchesMask));
     lcv::Results results;
@@ -192,6 +195,7 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_setSaturatedThreshold(lcv_photo_cc
 lcv_status lcv_photo_ccm_ColorCorrectionModel_setWeightsList(lcv_photo_ccm_ColorCorrectionModel *instance, const lcv_mat *arg_weightsList) noexcept {
   return lcv::guard([&] {
     std::lock_guard<std::mutex> lock(lcv::colorSpaces);
+    CV_Assert(lcv::mat(arg_weightsList).empty() || lcv::mat(arg_weightsList).type() == CV_64F);
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).setWeightsList(lcv::mat(arg_weightsList));
   });
 }
