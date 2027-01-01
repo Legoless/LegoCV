@@ -332,6 +332,7 @@ import Testing
       ImwriteTiffCompressionFlags.ccittRleW, ImwriteTiffCompressionFlags.packBits, ImwriteTiffCompressionFlags.thunderScan,
       ImwriteTiffCompressionFlags.pixarFilm, ImwriteTiffCompressionFlags.pixarLog,
       ImwriteTiffCompressionFlags.sgiLog, ImwriteTiffCompressionFlags.sgiLog24,
+      ImwriteTiffCompressionFlags.ccittT4, ImwriteTiffCompressionFlags.ccittT6,
     ], "imgcodecs/codecKeys")
   }
 

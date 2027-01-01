@@ -316,6 +316,9 @@ import Testing
       OpenNIResolution.qvga30Hz, OpenNIResolution.qvga60Hz,
       PvAPIDecimation.twoOfFour, PvAPIDecimation.twoOfEight, PvAPIDecimation.twoOfSixteen,
       XimeaProperty.gammaY, XimeaProperty.gammaC, XimeaProperty.frameRate, IntelPerCOutput.uvDepthMap,
+      VideoCaptureAPIs.v4l2, VideoCaptureAPIs.fireware, VideoCaptureAPIs.ieee1394,
+      VideoCaptureAPIs.dc1394, VideoCaptureAPIs.cmu1394, VideoCaptureAPIs.realsense,
+      OpenNIProperty.registrationOn, OpenNIGeneratorProperty.depthGeneratorRegistrationOn,
     ], "videoio/propertyKeys")
     let openNI: OpenNIGeneratorFlags = [.depthGenerator, .imageGenerator]
     let intel: IntelPerCGeneratorFlags = [.imageGenerator, .irGenerator]
