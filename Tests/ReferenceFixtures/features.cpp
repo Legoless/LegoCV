@@ -35,4 +35,5 @@ void features(Fixtures &f) {
   generated::featurePipeline(f);
   generated::detectors(f);
   generated::matchers(f);
+  generated::neuralFeatures(f);
 }
