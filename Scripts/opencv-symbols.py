@@ -53,13 +53,15 @@ OWNER = re.compile(rb"^_Z(?:T[ISVTHWC]|G[VR]|Tc?" + OFFSET + rb"(?:" + OFFSET + 
 # For a standard-library template, check *all* its arguments with the native
 # demangler. Keep qualified members of std, cv and their runtime helpers.
 # An unrecognized type makes the instantiation private, even inside std.
+DECORATION = re.compile(
+    rb"^(?:(?:typeinfo(?: name)?|guard variable|vtable|VTT|construction vtable) for |(?:non-)?virtual thunk to )"
+    rb"|\[abi:[^]]+\]|-in-|\{lambda(?=\()")
 WORD = re.compile(rb"(?<![\w:~'])[a-zA-Z_]\w*")
 STANDARD = set(b"""
     std cv cvflann __gnu_cxx __cxxabiv1 __mbstate_t pollfd
     void bool char signed unsigned short int long float double wchar_t char8_t char16_t char32_t
-    __int128 __float128 const volatile restrict auto true false nullptr decltype noexcept lambda
-    __and_ is_move_assignable is_move_constructible operator new delete abi
-    typeinfo name for virtual non thunk to guard variable vtable VTT construction in
+    __int128 __float128 const volatile restrict auto true false nullptr decltype noexcept
+    __and_ is_move_assignable is_move_constructible operator new delete
 """.split())
 
 
@@ -85,7 +87,8 @@ def classify(names):
         if len(decoded) != len(templates):
             sys.exit("Unexpected C++ demangler output")
         for (name, raw), text in zip(templates, decoded):
-            if text != raw and all(word in STANDARD for word in WORD.findall(text)):
+            words = WORD.findall(DECORATION.sub(b" ", text))
+            if text != raw and all(word in STANDARD for word in words):
                 runtime.add(name)
     return opencv, runtime
 

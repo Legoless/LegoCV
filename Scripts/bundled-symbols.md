@@ -1,27 +1,33 @@
 # Linking OpenCV alongside an app's codecs
 
-The build merges the static archives first so it can rename definitions and
-calls together. It runs [opencv-symbols.py](opencv-symbols.py) separately for
-each architecture. The input list comes from the installed third-party archives
-and CMake's compilation database. The latter also covers object libraries
-such as MLAS embedded directly in an OpenCV module.
+The build merges the static libraries first so it can rename definitions and
+calls together. It runs [opencv-symbols.py](opencv-symbols.py) on each thin
+archive. Every external definition, including weak and common symbols, gets
+the `legocv_` prefix unless it belongs to the public API or runtime. This
+covers assembly objects and header-only code instantiated inside OpenCV.
+Neither discovery nor verification uses CMake's compilation database.
 
-The script uses external definitions, including weak and common symbols.
-It also checks C++ scopes from the dependencies and header-only include trees
-for templates instantiated by OpenCV. The C++ checks rely on the Itanium ABI
-used by Clang and GCC here. On an upgrade, check header-only dependencies
-whose namespace differs from their include directory. System imports such as
-an SDK-provided zlib have no bundled definitions to rename.
+The public names include `cv`, `cvflann` and a short list of global functions,
+tables and Objective-C symbols. On an upgrade, check installed headers for
+new public declarations outside those namespaces. The script recognizes the
+Itanium C++ ABI used by Clang and GCC. It checks all template arguments with
+the platform demangler, keeping ordinary standard-library helpers and making
+specializations for private types local to this copy of OpenCV.
 
-Each build directory retains `bundled-symbols.map`. LLVM rewrites the archive
-without combining its members, so the linker can still discard unused code.
-The build verifies the names, types and counts of external definitions and
-references before replacing the archive. To audit a slice again while its
-original dependency inputs are available, run
+LLVM keeps individual archive members so the linker can discard unused code.
+The build verifies the names, types and counts of definitions and references
+before replacing the archive and publishing `bundled-symbols.map` in the
+build directory. To check a finished library independently, run
 
 ```sh
-python3 Scripts/opencv-symbols.py --check "$archive" "$build" "$install/lib/opencv5/3rdparty"
+python3 Scripts/opencv-symbols.py --check "$archive"
 ```
+
+The audit checks each architecture of a universal Apple library separately.
+It rejects unprefixed private definitions, references using a private symbol's
+original spelling and unresolved OpenCV or prefixed calls. Plain C imports
+with no private counterpart can come from the system, including an SDK zlib.
+Detecting a missing member with no callers requires the original build inputs.
 
 ## Client check
 
@@ -37,3 +43,8 @@ sets of libraries into the executable so link order cannot hide a collision.
 The client and OpenCV each decode the other's PNG, JPEG and WebP output.
 The client also checks its zlib version and a compression round trip.
 Keep the test versions different from OpenCV's bundled copies when upgrading.
+
+Run `python3 -B Scripts/tests/test_bundled.py` for the smaller linker fixtures.
+They compare function addresses and return values in both link orders, check
+thread-local wrappers and nested template arguments, and damage copies of the
+archive to exercise standalone verification.

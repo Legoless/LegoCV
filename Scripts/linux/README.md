@@ -36,7 +36,7 @@ results; KleidiCV would also be an extra download from outside OpenCV's
 source tree with its own licence. The video backends are Linux V4L2 and
 OpenCV's built-in MJPEG. Camera hardware is unnecessary for the tests.
 
-The pinned Swift build image includes `llvm-nm` and `llvm-objcopy`. The
+The pinned Swift build image includes `llvm-nm`, `llvm-objcopy` and GNU `c++filt`. The
 [symbol check](../opencv-symbols.py) prefixes the bundled libraries' names in
 each archive before the whole-archive link. The [codec client test](../bundled-symbols.md)
 exercises a second set of libraries in the same process.

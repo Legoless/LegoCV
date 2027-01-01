@@ -39,6 +39,7 @@ class BundledTests(unittest.TestCase):
         self.compile("unknown.o", "int direct_data __attribute__((common)); int novel_codec(void) { return 23; }", "c")
         self.compile("caller.o", """
             #include "fruit/api.h"
+            #include <typeinfo>
             #include <utility>
             extern "C" int future_codec();
             extern "C" const char* zlibVersion();
@@ -49,8 +50,11 @@ class BundledTests(unittest.TestCase):
                 int read() { return counter; }
                 __attribute__((weak, noinline)) int weight() { return 7; }
             }
-            struct Plum { int n; };
-            using Pair = std::pair<int, Plum>;
+            // "name" is also part of the demangler's "typeinfo name for" annotation.
+            struct name { int n; };
+            using Pair = std::pair<int, name>;
+            const auto& private_info = typeid(Pair);
+            const auto& standard_info = typeid(std::pair<int, int>);
             void pair_swap(Pair& a, Pair& b) { a.swap(b); }
             namespace cv {
                 int next() { return 1; }
@@ -86,7 +90,7 @@ class BundledTests(unittest.TestCase):
         self.assertEqual(self.rewrite("--check").returncode, 0)
         nm = subprocess.check_output(TOOLS + ["llvm-nm", "-g", "-j", "combined.a"], cwd=self.work, text=True)
         for fragment in ("future_codec", "direct_data", "orchard", "grove", "5Berry",
-                         "novel_codec", "harvest", "TWN7harvest", "pairIi4Plum"):
+                         "novel_codec", "harvest", "TWN7harvest", "pairIi4name"):
             with self.subTest(fragment=fragment):
                 matches = [line for line in nm.splitlines() if fragment in line]
                 self.assertTrue(matches, fragment)
@@ -101,6 +105,7 @@ class BundledTests(unittest.TestCase):
         self.assertNotRegex(nm, r"legocv_.*TWN2cv")
         self.assertRegex(demangled, r"::swap(?:\[abi:\w+\])?<int>")
         self.assertRegex(demangled, r"::swap(?:\[abi:\w+\])?<cv::Value>")
+        self.assertRegex(demangled, r"typeinfo name for std::(?:__\w+::)?pair<int, int>")
 
     def test_application_and_library_call_their_own_definition(self):
         result = self.rewrite()
