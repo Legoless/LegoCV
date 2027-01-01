@@ -163,6 +163,31 @@ fi""")
             args = (self.work / f"macosx-{arch}.args").read_text().splitlines()
             self.assertIn("-DENABLE_LIBJPEG_TURBO_SIMD=" + setting, args)
 
+    def test_visionos_file_support(self):
+        (self.root / "CMakeLists.txt").write_text("""cmake_minimum_required(VERSION 3.16)
+project(Check NONE)
+include(Scripts/apple/POST_OPTIONS.cmake)
+get_directory_property(flags COMPILE_DEFINITIONS)
+message(STATUS "Flags: ${flags}, DNN plugins: ${DNN_ENABLE_PLUGINS}")
+""")
+        # Stop at configure and replay the driver's XROS setting in the hook.
+        self.stub("cmake", 'printf "%s\\n" "$@"\nexit 23')
+        for sdk in ("macosx", "iphoneos", "iphonesimulator", "xros", "xrsimulator"):
+            with self.subTest(sdk=sdk):
+                driver = subprocess.run([self.link / "Scripts/apple/build-arch.sh", sdk, "arm64", "1",
+                                         self.root / "install"], env=self.env, capture_output=True, text=True)
+                self.assertEqual(driver.returncode, 23, driver.stderr)
+                args = driver.stdout.splitlines()
+                self.assertIn("-DCMAKE_OSX_SYSROOT=" + sdk, args)
+                vision = sdk in ("xros", "xrsimulator")
+                xros = [arg for arg in args if arg.startswith("-DXROS=")]
+                self.assertEqual(xros, ["-DXROS=ON" if vision else "-DXROS=OFF"])
+                result = subprocess.run(["cmake", "-S", ".", "-B", sdk, *xros,
+                                         f"-DIOS={int(sdk.startswith('iphone'))}"], cwd=self.root,
+                                        check=True, capture_output=True, text=True)
+                self.assertEqual("OPENCV_HAVE_FILESYSTEM_SUPPORT=1" in result.stdout, vision)
+                self.assertEqual("DNN plugins: OFF" in result.stdout, vision)
+
     def test_physical_paths(self):
         self.assertEqual(self.build_arch().returncode, 0)
         args = (self.work / "macosx-x86_64.args").read_text().splitlines()
