@@ -39,5 +39,17 @@
     "cv.denoise_TVL1": {"result": "O"},
     "cv.AlignExposures.process": {"dst": "O"},
     "cv.AlignMTB.process": {"dst": "O"}
+  },
+  "enums": {
+    "cv.ccm.CcmType": "enum",
+    "cv.ccm.InitialMethodType": "enum",
+    "cv.ccm.ColorCheckerType": "enum",
+    "cv.ccm.ColorSpace": "enum",
+    "cv.ccm.LinearizationType": "enum",
+    "cv.ccm.DistanceType": "enum",
+    "cv.InpaintMethod": "enum",
+    "cv.LDR": "enum",
+    "cv.SeamlessCloneFlags": "enum",
+    "cv.EdgePreservingFilter": "enum"
   }
 }

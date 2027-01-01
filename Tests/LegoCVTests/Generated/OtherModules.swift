@@ -130,6 +130,7 @@ import Testing
     try #require(png.result && !png.buf.isEmpty)
     let encoded = try Mat(rows: 1, cols: png.buf.count, elements: png.buf)
     try expect(CV.imdecode(encoded, flags: .color), matches: "Generated/decoded")
+    try expect(CV.imdecode(encoded, flags: [.color, .ignoreOrientation]), matches: "Generated/decoded")
     try expect(CV.ccm.gammaCorrection(patch, gamma: 2), matches: "Generated/gamma")
     let blob = try CV.dnn.blobFromImage(patch, scalefactor: 0.5, mean: Scalar(1, 2, 3), swapRB: true)
     try expect(blob, matches: "Generated/blob")

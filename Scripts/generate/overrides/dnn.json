@@ -44,5 +44,21 @@
   "modes": {"cv.dnn.Layer.finalize": {"outputs": "I"}},
   "exclude": {
     "cv.dnn.Layer.run": "deprecated upstream and scheduled for removal. Use Layer.forward"
+  },
+  "enums": {
+    "cv.dnn.AutoPadding": "enum",
+    "cv.dnn.Reduce2Layer.ReduceType": "enum",
+    "cv.dnn.ActivationType": "enum",
+    "cv.dnn.NaryEltwiseLayer.OPERATION": "enum",
+    "cv.dnn.LossReduction": "enum",
+    "cv.dnn.Backend": "enum",
+    "cv.dnn.Target": "enum",
+    "cv.dnn.TracingMode": "enum",
+    "cv.dnn.ProfilingMode": "enum",
+    "cv.dnn.ModelFormat": "enum",
+    "cv.dnn.ArgKind": "enum",
+    "cv.dnn.EngineType": "enum",
+    "cv.dnn.ImagePaddingMode": "enum",
+    "cv.dnn.SoftNMSMethod": "enum"
   }
 }

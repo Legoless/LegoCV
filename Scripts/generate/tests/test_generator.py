@@ -159,6 +159,24 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("cv::fisheye::CALIB_FIX_FOCAL_LENGTH", cpp.definitions(self.all, "calib"))
         self.assertIn("cv::CALIB_FIX_FOCAL_LENGTH", cpp.definitions(self.all, "calib"))
 
+    def test_every_enum_kind_is_reviewed(self):
+        for name in ("cv.SeamlessCloneFlags", "cv.ImwriteFlags", "cv.ImwriteTiffCompressionFlags", "cv.RotateFlags"):
+            self.assertFalse(self.all.enums[name].options, name)
+        for name in ("cv.ImreadModes", "cv.DrawMatchesFlags", "cv.PCA.Flags", "cv.VideoCaptureOBSensorGenerators"):
+            self.assertTrue(self.all.enums[name].options, name)
+        self.assertEqual(self.all.overrides.enums,
+                         {k: "options" if e.options else "enum" for k, e in self.all.enums.items()})
+
+    def test_unclassified_and_unknown_enum_kinds_stop_generation(self):
+        for kind in (None, "optons"):
+            overrides = model.Overrides(HERE / "overrides")
+            if kind is None:
+                del overrides.enums["cv.RotateFlags"]
+            else:
+                overrides.enums["cv.RotateFlags"] = kind
+            with self.subTest(kind), self.assertRaisesRegex(SystemExit, "cv.RotateFlags.*enum.*options"):
+                model.Model(self.parsed, overrides, self.pin.modules)
+
     def test_header_constants_and_approved_defaults(self):
         self.assertEqual(self.api.enums["cv.ColorConversionCodes"].by_constant["COLOR_BGR2GRAY"], "bgr2gray")
         self.assertIn("cv::COLOR_BGR2GRAY", cpp.definitions(self.api, "imgproc"))

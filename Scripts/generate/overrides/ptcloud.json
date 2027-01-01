@@ -30,5 +30,19 @@
   "exclude": {
     "cv.OdometryFramePyramidType.N_PYRAMIDS": "counts the frame pyramids and is outside the valid range for getPyramidAt",
     "cv.viz3d.*": "window API that requires highgui. The build omits its source and header on every platform"
+  },
+  "enums": {
+    "cv.RgbdNormals.RgbdNormalsMethod": "enum",
+    "cv.RgbdPlaneMethod": "enum",
+    "cv.OdometryType": "enum",
+    "cv.OdometryAlgoType": "enum",
+    "cv.OdometryFramePyramidType": "enum",
+    "cv.slam.OdometryState": "enum",
+    "cv.Volume.BoundingBoxPrecision": "enum",
+    "cv.VolumeType": "enum",
+    "cv.GaussianSplatLayout": "enum",
+    "cv.TriangleShadingType": "enum",
+    "cv.TriangleCullingMode": "enum",
+    "cv.TriangleGlCompatibleMode": "enum"
   }
 }

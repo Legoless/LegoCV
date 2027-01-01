@@ -1,0 +1,20 @@
+{
+  "enums": {
+    "cv.ImreadModes": "options",
+    "cv.ImwriteFlags": "enum",
+    "cv.ImwriteJPEGSamplingFactorParams": "enum",
+    "cv.ImwriteTiffCompressionFlags": "enum",
+    "cv.ImwriteTiffPredictorFlags": "enum",
+    "cv.ImwriteTiffResolutionUnitFlags": "enum",
+    "cv.ImwriteEXRTypeFlags": "enum",
+    "cv.ImwriteEXRCompressionFlags": "enum",
+    "cv.ImwritePNGFlags": "enum",
+    "cv.ImwritePNGFilterFlags": "enum",
+    "cv.ImwritePAMFlags": "enum",
+    "cv.ImwriteWEBPLosslessMode": "enum",
+    "cv.ImwriteHDRCompressionFlags": "enum",
+    "cv.ImwriteBMPCompressionFlags": "enum",
+    "cv.ImwriteGIFCompressionFlags": "enum",
+    "cv.ImageMetadataType": "enum"
+  }
+}

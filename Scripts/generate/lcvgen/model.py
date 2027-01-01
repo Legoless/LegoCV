@@ -287,8 +287,11 @@ class Model:
                 item.state, item.reason = "excluded", reason
                 continue
             if enum.name.endswith("<unnamed>"):
-                item.state, item.reason = "missing", f"choose a Swift enum name for {first} in unnamed"
-                continue
+                raise SystemExit(f"error: choose a Swift enum name for {first} in unnamed")
+            kind = self.overrides.get("enums", enum.name)
+            if kind not in ("enum", "options"):
+                raise SystemExit(f"error: classify {enum.name} in overrides/{enum.module}.json (enums) "
+                                 "as enum or options")
             # Keep count sentinels in the parsed headers for expression evaluation,
             # but do not present them as valid choices to Swift callers.
             constants = []
@@ -312,10 +315,7 @@ class Model:
             except (Unsupported, SyntaxError, NameError) as error:
                 item.state, item.reason = "missing", str(error)
                 continue
-            kind = self.overrides.get("enums", enum.name)
-            simple = enum.name.rsplit(".", 1)[-1]
-            options = kind == "options" if kind else bool(re.search(r"Flags?$", simple))
-            info = existing or EnumInfo(enum, self.swift_path(enum.name), options, module)
+            info = existing or EnumInfo(enum, self.swift_path(enum.name), kind == "options", module)
             info.source = enum
             names = self._case_names(enum)
             seen = {}

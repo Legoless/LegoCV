@@ -36,5 +36,11 @@
     "cv.Tracker.init(Mat image, Rect boundingBox)": {"image": "borrow"},
     "cv.Tracker.update(Mat image, Rect boundingBox)": {"image": "borrow"},
     "cv.VariationalRefinement.calcUV(Mat I0, Mat I1, Mat flow_u, Mat flow_v)": {"I0": "borrow", "I1": "borrow", "flow_u": "inout", "flow_v": "inout"}
+  },
+  "enums": {
+    "cv.detail.TrackerSamplerCSC.MODE": "enum",
+    "cv.OpticalFlowFlags": "options",
+    "cv.MotionType": "enum",
+    "cv.DISOpticalFlow.Preset": "enum"
   }
 }

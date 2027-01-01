@@ -46,4 +46,9 @@ reject "func f(_ type: AdaptiveThresholdTypes) -> Int { switch type { $cases } }
 accept 'var points = [KeyPoint](); _ = try ORB.create().detectAndCompute(Mat(), keypoints: &points)'
 reject '_ = try ORB.create().detectAndCompute(Mat(), mask: nil, useProvidedKeypoints: true)' "extra argument|no exact matches"
 
+# Reading accepts a combination of modes. A cloning method or a writer key is a single choice.
+accept 'let modes: ImreadModes = [.color, .ignoreOrientation]'
+reject 'let method: SeamlessCloneFlags = [.normalClone, .mixedClone]' "cannot convert value of type|cannot assign value of type"
+reject 'let key: ImwriteFlags = [.jpegQuality, .jpegProgressive]' "cannot convert value of type|cannot assign value of type"
+
 echo "Client code compiles as intended."

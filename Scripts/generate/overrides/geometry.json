@@ -19,5 +19,24 @@
     "NEXT_AROUND_ORG": "EdgeType",
     "LMEDS": "RobustEstimationMethod",
     "FM_7POINT": "FundamentalMatMethod"
+  },
+  "enums": {
+    "cv.RectanglesIntersectTypes": "enum",
+    "cv.DistanceTypes": "enum",
+    "cv.Subdiv2D.PointLocation": "enum",
+    "cv.Subdiv2D.EdgeType": "enum",
+    "cv.RobustEstimationMethod": "enum",
+    "cv.SolvePnPMethod": "enum",
+    "cv.FundamentalMatMethod": "enum",
+    "cv.SamplingMethod": "enum",
+    "cv.LocalOptimMethod": "enum",
+    "cv.ScoreMethod": "enum",
+    "cv.NeighborSearchMethod": "enum",
+    "cv.PolishingMethod": "enum",
+    "cv.MatrixType": "enum",
+    "cv.VariableType": "enum",
+    "cv.MSTAlgorithm": "enum",
+    "cv.SacMethod": "enum",
+    "cv.SacModelType": "enum"
   }
 }

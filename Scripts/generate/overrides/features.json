@@ -61,5 +61,15 @@
     "cv.Feature2D.detectAndCompute(Mat image, Mat mask, vector_KeyPoint keypoints, Mat descriptors, bool useProvidedKeypoints)": {"image": "borrow", "mask": "borrow"},
     "cv.LightGlueMatcher.setPairInfo(Mat queryKpts, Mat trainKpts, Size queryImageSize, Size trainImageSize)": {"queryKpts": "borrow", "trainKpts": "borrow"},
     "cv.MSER.detectRegions(Mat image, vector_vector_Point msers, vector_Rect bboxes)": {"image": "borrow"}
+  },
+  "enums": {
+    "cv.ORB.ScoreType": "enum",
+    "cv.FastFeatureDetector.DetectorType": "enum",
+    "cv.FastFeatureDetector.Property": "enum",
+    "cv.DescriptorMatcher.MatcherType": "enum",
+    "cv.LightGlueType": "enum",
+    "cv.LightGlueNormalization": "enum",
+    "cv.DrawMatchesFlags": "options",
+    "cv.ANNIndex.Distance": "enum"
   }
 }

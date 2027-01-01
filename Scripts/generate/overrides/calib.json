@@ -22,5 +22,12 @@
     "cv.fisheye.CALIB_FIX_PRINCIPAL_POINT": "CalibrationFlags",
     "cv.fisheye.CALIB_ZERO_DISPARITY": "CalibrationFlags",
     "cv.fisheye.CALIB_FIX_FOCAL_LENGTH": "CalibrationFlags"
+  },
+  "enums": {
+    "cv.CameraModel": "enum",
+    "cv.CalibrationFlags": "options",
+    "cv.HandEyeCalibrationMethod": "enum",
+    "cv.RobotWorldHandEyeCalibrationMethod": "enum",
+    "cv.fisheye.CalibrationFlags": "options"
   }
 }

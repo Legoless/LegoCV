@@ -18,5 +18,11 @@
   },
   "mat_inputs": {
     "cv.StereoMatcher.compute(Mat left, Mat right, Mat disparity)": {"left": "borrow", "right": "borrow"}
+  },
+  "enums": {
+    "cv.StereoRectifyFlags": "options",
+    "cv.StereoMatcher.Disparity": "enum",
+    "cv.StereoBM.PreFilterType": "enum",
+    "cv.StereoSGBM.Mode": "enum"
   }
 }
