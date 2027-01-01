@@ -28,3 +28,190 @@ import LegoCV
     }
   }
 }
+
+extension GeometryPoseTests {
+  private struct Scene {
+    let k, d, r, t, world: Mat
+    init() throws {
+      k = try fixture("Generated/geometry/k")
+      d = try fixture("Generated/geometry/distortion")
+      r = try fixture("Generated/geometry/r")
+      t = try fixture("Generated/geometry/t")
+      world = try fixture("Generated/geometry/world")
+    }
+  }
+
+  // Double-precision trigonometry, derivatives and matrix factorizations round
+  // differently with fused multiply-add or a different math library.
+  private var arithmetic: Tolerance { Tolerance(maximum: 1e-10, share: 1) }
+
+  @Test func decompositionAndPoseJacobians() throws {
+    let s = try Scene()
+    let rotation = try CV.Rodrigues(s.r)
+    try expect(rotation.dst, matches: "Generated/geometry/rodrigues", arithmetic)
+    try expect(rotation.jacobian, matches: "Generated/geometry/rodriguesJ", arithmetic)
+    let rq = try CV.RQDecomp3x3(fixture("Generated/geometry/cameraRotation"))
+    try expectNumbers([rq.result.v0, rq.result.v1, rq.result.v2], "geometry/rqEuler", tolerance: arithmetic.maximum)
+    let decomposition = try CV.decomposeProjectionMatrix(fixture("Generated/geometry/projection"))
+    for (name, value) in [
+      ("rqK", rq.mtxR), ("rqQ", rq.mtxQ), ("rqX", rq.Qx), ("rqY", rq.Qy), ("rqZ", rq.Qz),
+      ("decomposedK", decomposition.cameraMatrix), ("decomposedR", decomposition.rotMatrix),
+      ("decomposedX", decomposition.rotMatrixX), ("decomposedY", decomposition.rotMatrixY),
+      ("decomposedZ", decomposition.rotMatrixZ), ("decomposedAngles", decomposition.eulerAngles)
+    ] {
+      try expect(value, matches: "Generated/geometry/\(name)", arithmetic)
+    }
+    try expectProjective(decomposition.transVect, matches: "geometry/decomposedT", tolerance: arithmetic.maximum)
+    let derivatives = try CV.matMulDeriv(s.k, B: s.t)
+    try expect(derivatives.dABdA, matches: "Generated/geometry/derivativeA")
+    try expect(derivatives.dABdB, matches: "Generated/geometry/derivativeB")
+    let r2 = try Mat(rows: 3, cols: 1, elements: [0.02, 0.07, -0.12])
+    let t2 = try Mat(rows: 3, cols: 1, elements: [0.3, -0.25, 0.1])
+    let c = try CV.composeRT(s.r, tvec1: s.t, rvec2: r2, tvec2: t2)
+    try expect(c.rvec3, matches: "Generated/geometry/composedR", arithmetic)
+    try expect(c.tvec3, matches: "Generated/geometry/composedT", arithmetic)
+    try expectViews([c.dr3dr1, c.dr3dt1, c.dr3dr2, c.dr3dt2, c.dt3dr1, c.dt3dt1, c.dt3dr2, c.dt3dt2],
+                    matches: "geometry/composedDerivatives", arithmetic.maximum)
+  }
+
+  @Test func pinholeProjectionAndCameraParameters() throws {
+    let s = try Scene()
+    let pin = try CV.projectPoints(s.world, rvec: s.r, tvec: s.t, cameraMatrix: s.k, distCoeffs: s.d)
+    try expect(pin.imagePoints, matches: "Generated/geometry/image", arithmetic)
+    try expect(pin.jacobian, matches: "Generated/geometry/projectJ", arithmetic)
+    let fixed = try CV.projectPointsSepJ(s.world, rvec: s.r, tvec: s.t, cameraMatrix: s.k, distCoeffs: s.d, aspectRatio: 1.25)
+    for (name, value) in [("fixedAspect", fixed.imagePoints), ("dpdr", fixed.dpdr), ("dpdt", fixed.dpdt),
+                          ("dpdf", fixed.dpdf), ("dpdc", fixed.dpdc), ("dpdk", fixed.dpdk), ("dpdo", fixed.dpdo)] {
+      try expect(value, matches: "Generated/geometry/\(name)", arithmetic)
+    }
+    let size = Size(width: 180, height: 140)
+    let m = try CV.calibrationMatrixValues(s.k, imageSize: size, apertureWidth: 12, apertureHeight: 7)
+    try expectNumbers([m.fovx, m.fovy, m.focalLength, m.principalPoint.x, m.principalPoint.y, m.aspectRatio],
+                      "geometry/cameraValues", tolerance: arithmetic.maximum)
+    let centered = try CV.getDefaultNewCameraMatrix(s.k, imgsize: Size(width: 191, height: 157), centerPrincipalPoint: true)
+    try expect(centered, matches: "Generated/geometry/recentered")
+    let optimal = try CV.getOptimalNewCameraMatrix(s.k, distCoeffs: s.d, imageSize: size, alpha: 0.6,
+                                                  newImgSize: Size(width: 190, height: 160))
+    let roi = optimal.validPixROI
+    try expectNumbers([roi.x, roi.y, roi.width, roi.height].map(Double.init), "geometry/optimalROI")
+    // The undistorted border is sampled at single-precision pixel positions.
+    try expect(optimal.result, matches: "Generated/geometry/optimal", Tolerance(maximum: 3e-5, share: 1))
+    try expect(CV.undistortPoints(fixed.imagePoints, cameraMatrix: s.k, distCoeffs: s.d),
+               matches: "Generated/geometry/normalRays", arithmetic)
+    try expect(CV.undistortImagePoints(fixed.imagePoints, cameraMatrix: s.k, distCoeffs: s.d),
+               matches: "Generated/geometry/pixels", arithmetic)
+  }
+
+  @Test func poseSolversWithOutliersAndInitialGuesses() throws {
+    let s = try Scene()
+    let image = try fixture("Generated/geometry/image")
+    // The double-precision iterative solve and the P3P polynomial roots use
+    // different linear algebra implementations on Apple platforms and Linux.
+    let solve = 1e-8
+    let pose = try CV.solvePnP(s.world, imagePoints: image, cameraMatrix: s.k, distCoeffs: s.d)
+    try expectViews([pose.rvec, pose.tvec], matches: "geometry/pnp", solve)
+    let first = try s.world.region(rows: 0..<4, cols: 0..<1)
+    let observations = try image.region(rows: 0..<4, cols: 0..<1)
+    let candidates = try CV.solveP3P(first, imagePoints: observations, cameraMatrix: s.k, distCoeffs: s.d, flags: .ap3p)
+    try expectViews(candidates.rvecs, matches: "geometry/p3pR", solve)
+    try expectViews(candidates.tvecs, matches: "geometry/p3pT", solve)
+    let generic = try CV.solvePnPGeneric(s.world, imagePoints: image, cameraMatrix: s.k, distCoeffs: s.d,
+                                         useExtrinsicGuess: true, rvec: s.r, tvec: s.t)
+    try expectViews(generic.rvecs, matches: "geometry/genericR", solve)
+    try expectViews(generic.tvecs, matches: "geometry/genericT", solve)
+    try expect(generic.reprojectionError, matches: "Generated/geometry/genericError", arithmetic)
+
+    // RANSAC converts the matches to Float before solving. Keep the membership exact.
+    let robust = 2e-6
+    let bad = try fixture("Generated/geometry/outlier")
+    try CV.setRNGSeed(713)
+    let result = try CV.solvePnPRansac(s.world, imagePoints: bad, cameraMatrix: s.k, distCoeffs: s.d,
+                                      iterationsCount: 80, reprojectionError: 0.5, confidence: 0.97)
+    try expectViews([result.rvec, result.tvec], matches: "geometry/ransac", robust)
+    try expect(result.inliers, matches: "Generated/geometry/ransacInliers")
+    // A row of floats is also a valid guess. OpenCV allocates column vectors of doubles internally.
+    var r = try Mat(rows: 1, cols: 3, elements: [Float(0.17), -0.09, 0.06])
+    var t = s.t
+    let seeded = try CV.solvePnPRansac(s.world, imagePoints: bad, cameraMatrix: s.k, distCoeffs: s.d, rvec: &r, tvec: &t)
+    try expectViews([r, t], matches: "geometry/seeded", robust)
+    try expect(seeded.inliers, matches: "Generated/geometry/seededInliers")
+    var params = try UsacParams()
+    params.randomGeneratorState = 35
+    params.threshold = 0.6
+    var camera = s.k
+    let usac = try CV.solvePnPRansac(s.world, imagePoints: bad, cameraMatrix: &camera, distCoeffs: s.d, params: params)
+    try expectViews([usac.rvec, usac.tvec], matches: "geometry/usac", robust)
+    try expect(usac.inliers, matches: "Generated/geometry/usacInliers")
+    try expect(camera, matches: "Generated/geometry/usacCamera", arithmetic)
+    let status = [pose.result ? 1 : 0, candidates.result, generic.result, result.result ? 1 : 0,
+                  seeded.result ? 1 : 0, usac.result ? 1 : 0]
+    try expectNumbers(status.map(Double.init), "geometry/solvers")
+  }
+
+  @Test func iterativeRefinementMutatesBothVectors() throws {
+    let s = try Scene()
+    let image = try fixture("Generated/geometry/image")
+    let guessR = try CV.add(s.r, Scalar(0.015))
+    let guessT = try CV.subtract(s.t, Scalar(0.025))
+    let steps = TermCriteria(type: .count, maxCount: 3, epsilon: 0)
+    var r = guessR, t = guessT
+    try CV.solvePnPRefineLM(s.world, imagePoints: image, cameraMatrix: s.k, distCoeffs: s.d,
+                            rvec: &r, tvec: &t, criteria: steps)
+    // After three updates the LM damped normal equations differ by about 1e-8
+    // between x86_64 and arm64. VVS solves the interaction matrix by SVD.
+    try expectViews([r, t], matches: "geometry/lm", 2e-8)
+    r = guessR
+    t = guessT
+    try CV.solvePnPRefineVVS(s.world, imagePoints: image, cameraMatrix: s.k, distCoeffs: s.d,
+                             rvec: &r, tvec: &t, criteria: steps, VVSlambda: 0.75)
+    try expectViews([r, t], matches: "geometry/vvs", 1e-9)
+  }
+
+  @Test func fisheyeProjectionDistortionAndPose() throws {
+    let s = try Scene()
+    let projected = try CV.fisheye.projectPoints(s.world, rvec: s.r, tvec: s.t, K: s.k, D: s.d)
+    try expect(projected.imagePoints, matches: "Generated/geometry/fishImage", arithmetic)
+    try expect(projected.jacobian, matches: "Generated/geometry/fishJ", arithmetic)
+    let image = try fixture("Generated/geometry/fishImage")
+    let rays = try CV.fisheye.undistortPoints(image, K: s.k, D: s.d)
+    try expect(rays, matches: "Generated/geometry/fishRays", arithmetic)
+    try expect(CV.fisheye.distortPoints(rays, K: s.k, D: s.d, alpha: 0.03),
+               matches: "Generated/geometry/fishDistorted", arithmetic)
+    try expect(CV.fisheye.distortPoints(image, Kundistorted: s.k, K: s.k, D: s.d),
+               matches: "Generated/geometry/fishReprojected", arithmetic)
+    let k = try CV.fisheye.estimateNewCameraMatrixForUndistortRectify(
+      s.k, D: s.d, image_size: Size(width: 180, height: 140), R: s.r, balance: 0.35,
+      new_size: Size(width: 150, height: 100), fov_scale: 1.2)
+    try expect(k, matches: "Generated/geometry/fishCamera", arithmetic)
+    let pose = try CV.fisheye.solvePnP(s.world, imagePoints: image, cameraMatrix: s.k, distCoeffs: s.d)
+    var r = s.r, t = s.t
+    let seeded = try CV.fisheye.solvePnP(s.world, imagePoints: image, cameraMatrix: s.k, distCoeffs: s.d,
+                                         rvec: &r, tvec: &t)
+    // Iterative undistortion and PnP both stop at finite precision.
+    try expectViews([pose.rvec, pose.tvec], matches: "geometry/fishPose", 1e-8)
+    try expectViews([r, t], matches: "geometry/fishGuess", 1e-8)
+    let bad = try fixture("Generated/geometry/fishOutlier")
+    try CV.setRNGSeed(123)
+    let robust = try CV.fisheye.solvePnPRansac(s.world, imagePoints: bad, cameraMatrix: s.k, distCoeffs: s.d)
+    r = s.r
+    t = s.t
+    let refined = try CV.fisheye.solvePnPRansac(s.world, imagePoints: bad, cameraMatrix: s.k, distCoeffs: s.d,
+                                                 rvec: &r, tvec: &t, iterationsCount: 90, reprojectionError: 0.8,
+                                                 confidence: 0.98)
+    // As with pinhole RANSAC the sampling stage works in single precision.
+    try expectViews([robust.rvec, robust.tvec], matches: "geometry/fishRansac", 2e-6)
+    try expectViews([r, t], matches: "geometry/fishSeeded", 2e-6)
+    try expect(robust.inliers, matches: "Generated/geometry/fishInliers")
+    try expect(refined.inliers, matches: "Generated/geometry/fishSeededInliers")
+    try expectNumbers([pose.result, seeded, robust.result, refined.result].map { $0 ? 1 : 0 }, "geometry/fishSolvers")
+  }
+
+  @Test func rejectsInvalidProjectionAndDistortion() throws {
+    let s = try Scene()
+    let wrong = try Mat(rows: 2, cols: 2, depth: .float64)
+    #expect(throws: CVError.self) { try CV.Rodrigues(wrong) }
+    #expect(throws: CVError.self) { try CV.projectPoints(s.world, rvec: s.r, tvec: s.t, cameraMatrix: wrong, distCoeffs: s.d) }
+    #expect(throws: CVError.self) { try CV.fisheye.undistortPoints(s.world, K: s.k, D: s.d) }
+    #expect(throws: CVError.self) { try CV.solveP3P(s.world, imagePoints: wrong, cameraMatrix: s.k, distCoeffs: s.d, flags: .p3p) }
+  }
+}
