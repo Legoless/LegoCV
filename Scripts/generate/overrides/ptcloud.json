@@ -1,4 +1,6 @@
 {
+  "// constructor": "The public default constructor has no CV_WRAP. Without it the three fluent setters are unreachable.",
+  "default_constructors": ["cv.TriangleRasterizeSettings"],
   "mat_inputs": {
     "cv.Octree.createWithDepth(int maxDepth, Mat pointCloud, Mat colors)": {"colors": "borrow", "pointCloud": "borrow"},
     "cv.Octree.createWithResolution(double resolution, Mat pointCloud, Mat colors)": {"colors": "borrow", "pointCloud": "borrow"},

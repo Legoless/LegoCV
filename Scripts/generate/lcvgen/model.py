@@ -104,7 +104,7 @@ class Overrides:
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs")
-    _LISTS = ("memberwise", "keeps_alive", "internal")
+    _LISTS = ("memberwise", "keeps_alive", "internal", "default_constructors")
 
     def __init__(self, folder):
         for key in self._TABLES:
@@ -560,6 +560,17 @@ class Model:
                 if call.owner:
                     call.owner.functions.append(call)
         for c in self.classes.values():
+            # A public constructor without CV_WRAP is absent from the parsed inventory.
+            # Only add a Swift convenience initializer for explicitly reviewed classes.
+            if c.source.name in self.overrides.default_constructors:
+                if any(call.constructor for call in c.functions):
+                    raise SystemExit(f"error: {c.source.name} already has a wrapped constructor")
+                name = c.source.name + "." + c.source.name.rsplit(".", 1)[-1]
+                init = Function(c.source.module, c.source.header, name, "", "", [], "", False, False, False,
+                                owner=c.source.name)
+                call, = self._calls(init, names)
+                c.functions.insert(0, call)
+                self.calls[c.source.module].append(call)
             for p in c.source.properties:
                 item = Item("property", c.source.module, f"{c.source.name}.{p.name}", "available")
                 self.items.append(item)

@@ -580,6 +580,13 @@ internal import CLegoCV
   }
   static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
+  /// C++: `cv::TriangleRasterizeSettings::TriangleRasterizeSettings`
+  public convenience init() throws(CVError) {
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_ptcloud_TriangleRasterizeSettings_new(&_result))
+    unsafe self.init(adopting: _result!)
+  }
+
   /// C++: `cv::TriangleRasterizeSettings::setShadingType`
   @discardableResult
   public func setShadingType(_ st: TriangleShadingType) throws(CVError) -> Self {

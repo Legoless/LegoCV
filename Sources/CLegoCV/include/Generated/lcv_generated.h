@@ -2196,6 +2196,7 @@ lcv_status lcv_ptcloud_Octree_deletePoint(lcv_ptcloud_Octree *instance, lcv_core
 lcv_status lcv_ptcloud_Octree_getPointCloudByOctree(lcv_ptcloud_Octree *instance, lcv_mat *arg_restoredPointCloud, lcv_mat *arg_restoredColor) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_radiusNNSearch(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_query, float arg_radius, lcv_mat *arg_points, lcv_mat *arg_squareDists, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_KNNSearch(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_query, int32_t arg_K, lcv_mat *arg_points, lcv_mat *arg_squareDists) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_TriangleRasterizeSettings_new(lcv_ptcloud_TriangleRasterizeSettings **result) LCV_NOEXCEPT;
 
 // MARK: photo
 

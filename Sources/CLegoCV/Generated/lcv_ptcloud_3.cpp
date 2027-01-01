@@ -71,3 +71,13 @@ lcv_status lcv_ptcloud_Octree_KNNSearch(lcv_ptcloud_Octree *instance, lcv_core_P
     lcv::ref<cv::Octree>(instance).KNNSearch(value_query, arg_K, arg_points->m, arg_squareDists->m);
   });
 }
+
+lcv_status lcv_ptcloud_TriangleRasterizeSettings_new(lcv_ptcloud_TriangleRasterizeSettings **result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::makePtr<cv::TriangleRasterizeSettings>();
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Ptr<cv::TriangleRasterizeSettings>>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}

@@ -108,6 +108,13 @@ class GeneratorTests(unittest.TestCase):
         self.assertTrue(model._overlap((("_", "Mat", False), ("mask", "Mat", True)), (("_", "Mat", False),)))
         self.assertFalse(model._overlap((("_", "Mat", False),), (("mask", "Mat", True),)))
 
+    def test_rasterizer_settings_can_be_created_before_calling_the_setters(self):
+        settings = self.all.classes["cv.TriangleRasterizeSettings"]
+        constructors = [c for c in settings.functions if c.constructor]
+        self.assertEqual(len(constructors), 1)
+        self.assertIn("public convenience init()", swift.functions(constructors[0]))
+        self.assertIn("cv::makePtr<cv::TriangleRasterizeSettings>()", cpp.function(constructors[0]))
+
     def test_all_object_fields_have_accessors(self):
         for info in self.all.classes.values():
             for field in info.source.properties:
