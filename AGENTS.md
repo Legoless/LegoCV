@@ -49,8 +49,9 @@ committed, pushed or written in an issue or pull request can be read by anyone.
   checking. Keep Apple frameworks such as CoreGraphics behind `#if canImport(…)`, so
   everything else builds on Linux.
 - Don't edit generated files by hand. Change the generator and run it again.
-- Public Swift API follows the Swift API Design Guidelines. Mention the matching
-  OpenCV function in the documentation comment, for example `cv::cvtColor`.
+- Generated API keeps OpenCV's names, so OpenCV's documentation still applies.
+  Hand-written API follows the Swift API Design Guidelines and names the matching
+  OpenCV function in its documentation comment, for example `cv::cvtColor`.
 - Never declare a public method without an implementation. Leave it out until
   it works and is tested.
 - C++ objects are created with `new` and destroyed with `delete`, or held by value
