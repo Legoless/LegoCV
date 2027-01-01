@@ -91,15 +91,25 @@ import Testing
     let affine = try Detail.AffineBestOf2NearestMatcher(full_affine: true)
     try withMediaDirectory { directory throws in
       let file = directory.appendingPathComponent("unit.onnx")
-      try Data(fixture("video/network").elements(as: UInt8.self)).write(to: file)
+      try Data(fixture("stitching/network").elements(as: UInt8.self)).write(to: file)
       let neural = try Detail.LightGlueFeaturesMatcher(lgMatcher: LightGlueMatcher.create(file.path))
-      try neural.setScoreThreshold(0.6)
       let matchers: [Detail.FeaturesMatcher] = [ordinary, factory, range, affine, neural]
       try expectNumbers(matchers.map { try $0.isThreadSafe() ? 1 : 0 }, "stitching/matcherThreads")
       let blank = Features(img_idx: 9, img_size: Size(), keypoints: [], descriptors: Mat())
       let empty = Pair(matches: [], inliers_mask: [], H: Mat())
       try CV.setRNGSeed(731)
       try verifyMatches([ordinary.apply(a, b), affine.apply(a, b), neural.apply(a, blank), empty], "matched")
+
+      var query = a, train = b
+      query.keypoints = Array(a.keypoints.prefix(3))
+      train.keypoints = Array(b.keypoints.prefix(3))
+      query.descriptors = try Mat(rows: 3, cols: 2, elements: [Float(0), 2, 1, 1, 2, 0])
+      train.descriptors = try Mat(rows: 3, cols: 2, elements: [Float(0.875), 0, 0.25, 0, 0.625, 0])
+      let filtered = try [Float(0), 0.6, 0.8].map { threshold in
+        try neural.setScoreThreshold(threshold)
+        return try neural.apply(query, train)
+      }
+      try verifyMatches(filtered, "filtered")
     }
     var mask = try Mat(rows: 3, cols: 3)
     try mask.setElement(UInt8(255), at: [0, 2])

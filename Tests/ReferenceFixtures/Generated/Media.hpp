@@ -22,17 +22,6 @@ class MediaDirectory {
   std::filesystem::path path;
 };
 
-// A self-contained ONNX graph for factory tests. One ReLU, no trained weights.
-// ModelProto IR 7, opset 11. Both values are 1 x 1 float tensors.
-inline std::vector<uchar> mediaNetwork() {
-  return {
-      8, 7, 66, 2, 16, 11, 58, 59,                             // graph
-      10, 12, 10, 1, 'x', 18, 1, 'y', 34, 4, 'R', 'e', 'l', 'u',
-      18, 1, 'g',
-      90, 19, 10, 1, 'x', 18, 14, 10, 12, 8, 1, 18, 8, 10, 2, 8, 1, 10, 2, 8, 1,
-      98, 19, 10, 1, 'y', 18, 14, 10, 12, 8, 1, 18, 8, 10, 2, 8, 1, 10, 2, 8, 1};
-}
-
 void imgcodecs(Fixtures &f);
 void photo(Fixtures &f);
 void photoHDR(Fixtures &f);

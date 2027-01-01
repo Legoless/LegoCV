@@ -63,14 +63,28 @@ import Testing
       #expect(throws: CVError.self) { try TrackerDaSiamRPN.create(parameters: siam) }
       #expect(throws: CVError.self) { try TrackerNano.create(parameters: nano) }
       #expect(throws: CVError.self) { try TrackerVit.create(parameters: vit) }
-      // A one-node graph exercises model loading and object construction only.
-      // Tracker inference needs each family's trained networks.
+      // All three factories load the graph. Its output layout is specific to Vit.
       try Data(fixture("video/network").elements(as: UInt8.self)).write(to: file)
       let trackers: [Tracker] = try [TrackerDaSiamRPN.create(parameters: siam),
                                      TrackerNano.create(parameters: nano), TrackerVit.create(parameters: vit)]
       for tracker in trackers {
         #expect(throws: CVError.self) { try tracker.getTrackingScore() }
       }
+      let frame = try fixture("video/target")
+      vit.meanvalue = Scalar(0.35, 0.5, 0.6)
+      vit.stdvalue = Scalar(0.25, 0.375, 0.5)
+      var predictions = [Double]()
+      for threshold in [Float(0.25), 0.98] {
+        vit.tracking_score_threshold = threshold
+        let model = try TrackerVit.create(parameters: vit)
+        try model.initialize(frame, boundingBox: Rect(x: 20, y: 17, width: 26, height: 22))
+        let prediction = try model.update(frame)
+        let box = prediction.boundingBox
+        predictions += [prediction.result ? 1 : 0, box.x, box.y, box.width, box.height].map(Double.init)
+        predictions.append(try Double(model.getTrackingScore()))
+      }
+      // Average pooling and the final Float confidence map can differ by a few ulps.
+      try expectNumbers(predictions, "video/predictions", tolerance: 1e-6)
     }
   }
 }

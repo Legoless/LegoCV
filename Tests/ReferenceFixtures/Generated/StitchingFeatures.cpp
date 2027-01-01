@@ -1,4 +1,5 @@
 #include "Media.hpp"
+#include "MediaNetworks.hpp"
 
 #include <algorithm>
 #include <numeric>
@@ -140,8 +141,9 @@ void stitchingFeatures(Fixtures &f) {
   auto factory = BestOf2NearestMatcher::create();
   auto range = makePtr<BestOf2NearestRangeMatcher>(1);
   auto affine = makePtr<AffineBestOf2NearestMatcher>(true);
-  auto neural = makePtr<LightGlueFeaturesMatcher>(LightGlueMatcher::create(mediaNetwork()));
-  neural->setScoreThreshold(0.6f);
+  const auto graph = network::matching();
+  f.write("stitching/network", Mat(graph, true));
+  auto neural = makePtr<LightGlueFeaturesMatcher>(LightGlueMatcher::create(graph));
   numbers(f, "stitching/matcherThreads", {double(ordinary->isThreadSafe()), double(factory->isThreadSafe()),
           double(range->isThreadSafe()), double(affine->isThreadSafe()), double(neural->isThreadSafe())});
   setRNGSeed(731);
@@ -153,6 +155,24 @@ void stitchingFeatures(Fixtures &f) {
   (*neural)(a, blank, empty);
   CV_Assert(ab.matches.size() == 12 && linear.num_inliers == 12);
   matches(f, "matched", {ab, linear, empty, MatchesInfo()});
+
+  // The graph maps the first descriptor array to match indices and the
+  // second to scores. Thresholds should leave three, two and one pair.
+  auto query = a, train = b;
+  query.keypoints.resize(3);
+  train.keypoints.resize(3);
+  Mat from = Mat_<float>({3, 2}, {0, 2, 1, 1, 2, 0});
+  Mat to = Mat_<float>({3, 2}, {0.875f, 0, 0.25f, 0, 0.625f, 0});
+  from.copyTo(query.descriptors);
+  to.copyTo(train.descriptors);
+  std::vector<MatchesInfo> filtered;
+  for (float threshold : {0.f, 0.6f, 0.8f}) {
+    neural->setScoreThreshold(threshold);
+    filtered.emplace_back();
+    (*neural)(query, train, filtered.back());
+    CV_Assert(filtered.back().matches.size() == 4 - filtered.size());
+  }
+  matches(f, "filtered", filtered);
   std::vector<MatchesInfo> pairs;
   UMat mask = UMat::zeros(3, 3, CV_8U);
   mask.getMat(ACCESS_WRITE).at<uchar>(0, 2) = 255;
