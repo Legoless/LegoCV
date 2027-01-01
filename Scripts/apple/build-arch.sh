@@ -57,23 +57,3 @@ xcrun libtool -static -D -no_warning_for_no_symbols -o "$install/libCOpenCV.a" \
     "$install/lib/"*.a "$install/lib/opencv5/3rdparty/"*.a
 xcrun lipo -verify_arch "$arch" "$install/libCOpenCV.a"
 xcrun python3 Scripts/apple/check-archive.py "$install/libCOpenCV.a" "$sdk" "$minimum"
-
-# A failed tool must stop the build. Only grep's "no match" status is a pass.
-reject_matches() {
-    local problem=$1 result=0
-    shift
-    LC_ALL=C grep -q "$@" || result=$?
-    if (( result == 0 )); then
-        echo "Found $problem in $sdk $arch" >&2
-        exit 1
-    fi
-    (( result == 1 )) || exit "$result"
-}
-
-# Inspect each architecture separately before lipo combines them.
-xcrun strings -a "$install/libCOpenCV.a" > "$install/strings.txt"
-reject_matches "a build-machine path" -F -e "$PWD/" -e "$HOME/" -e /Users/ -e /Applications/ \
-    -e /Volumes/ -e /private/tmp/ -e /private/var/ -e /opt/homebrew/ -e /usr/local/ -e /var/folders/ \
-    -e /Library/Developer/ "$install/strings.txt"
-xcrun nm -gj "$install/libCOpenCV.a" > "$install/symbols.txt"
-reject_matches "a window API" -E 'viz3d|highgui|imshow|namedWindow' "$install/symbols.txt"

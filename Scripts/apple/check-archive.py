@@ -1,5 +1,6 @@
-"""Verify the deployment target and string literals of every thin archive member."""
+"""Check deployment targets, private paths and window symbols in a thin archive."""
 
+from pathlib import Path
 import re
 import subprocess
 import sys
@@ -38,19 +39,28 @@ if contents or not members or len(members) != len(objects):
     sys.exit(f"{sdk}: expected {len(members)} Mach-O objects, inspected {len(objects)}")
 
 version = re.compile(r"cmd LC_BUILD_VERSION\s+cmdsize \d+\s+platform (\w+)\s+minos ([\d.]+)")
-# Paths can occur in __const arrays and assembly data as well as __cstring.
-# The first string can immediately follow a return instruction (c3 or d6).
-path = re.compile(rb"""(?:^|[\0\s=:'"(\x80-\xff]|-I)(/[\w.~+-][^/\0\s"'\\]*/[^\0\s"'\\]*)(?=[\0\s"'\\])""")
+root = Path(__file__).resolve().parents[2]
+prefixes = (
+    bytes(root), bytes((root / "local/apple").resolve()), bytes(Path.home()),
+    b"/Users/", b"/Volumes/", b"/home/", b"/private/", b"/tmp/", b"/Applications/",
+    b"/Library/Developer/", b"/opt/", b"/usr/local/", b"/var/folders/", b"/var/tmp/",
+    b"/buildfarm/", b"/build/", b"/builds/", b"/workspace/", b"/root/", b"/mnt/",
+)
+private_path = re.compile(b"(?:" + b"|".join(map(re.escape, prefixes)) + rb")[^\0]*")
+# OpenCV's runtime defaults and relative CUDA header name contain these prefixes.
+allowed = (b"/tmp/", b"/tmp/__opencv_temp.XXXXXX", b"opencv2/core/private/cuda_stubs.hpp",
+           b"opencv/modules/core/include/opencv2/core/private/cuda_stubs.hpp")
 for (name, data), obj in zip(members, objects):
     found = version.findall(obj)
     if found != [(platform, minimum)]:
         sys.exit(f"{name}: expected LC_BUILD_VERSION {platform} {minimum}, got {found}")
-    for raw in path.findall(data):
-        value = raw.decode(errors="surrogateescape")
-        if not value.isprintable():
-            continue
-        # Virtual build prefix and OpenCV's runtime temporary file defaults.
-        if value in ("/opencv/build", "/tmp/", "/tmp/__opencv_temp.XXXXXX"):
-            continue
-        if not value.startswith(("/System/Library/", "/usr/lib/", "/dev/")):
-            sys.exit(f"{name}: non-system absolute path {value}")
+    # A path may follow arbitrary machine code or be embedded in a longer string.
+    raw = bytes(data)
+    for literal in allowed:
+        raw = raw.replace(b"\0" + literal + b"\0", b"\0")
+    match = private_path.search(raw)
+    if match:
+        sys.exit(f"{name}: private path {match.group().decode(errors='replace')}")
+
+if re.search(r"viz3d|highgui|imshow|namedWindow", inspect("nm", "-gj")):
+    sys.exit(f"{sdk}: found a window API")

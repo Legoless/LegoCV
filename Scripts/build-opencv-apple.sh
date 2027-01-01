@@ -37,15 +37,11 @@ fi
 echo "OpenCV $OPENCV_VERSION ($OPENCV_COMMIT), $jobs jobs"
 framework=COpenCV.xcframework
 stage=$(mktemp -d "$work/stage.XXXXXXXX")
-runner=
 output=
 installed=0
 cleanup_stage() {
     trap '' INT TERM HUP
-    if [[ -n $runner ]]; then
-        kill -TERM "$runner" 2>/dev/null || true
-        wait "$runner" 2>/dev/null || true
-    fi
+    trap - EXIT
     if [[ -n $output ]]; then
         if [[ $installed == 0 && -d "$output/previous" ]]; then
             rm -rf "Artifacts/$framework"
@@ -56,9 +52,9 @@ cleanup_stage() {
     rm -rf "$stage"
 }
 trap cleanup_stage EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
-trap 'exit 129' HUP
+trap 'cleanup_stage; exit 130' INT
+trap 'cleanup_stage; exit 143' TERM
+trap 'cleanup_stage; exit 129' HUP
 
 inputs=()
 notice_inputs=(--source "$src")
@@ -69,15 +65,15 @@ for sdk in "${sdks[@]}"; do
         *) archs=(arm64) ;;
     esac
 
-    xcrun python3 Scripts/apple/run-builders.py "$sdk" "$stage" "$jobs" "${archs[@]}" &
-    runner=$!
-    wait "$runner"
-    runner=
-
-    # Show OpenCV's configuration report after feature detection.
+    # Keep the whole build in the terminal's foreground job.
     for arch in "${archs[@]}"; do
-        echo "$sdk $arch"
         log="$work/$sdk-$arch.log"
+        echo "Building $sdk $arch ($jobs jobs), see local/apple/$sdk-$arch.log"
+        nice Scripts/apple/build-arch.sh "$sdk" "$arch" "$jobs" "$stage/$sdk-$arch" > "$log" 2>&1 || {
+            status=$?
+            tail -n 50 "$log" >&2 || true
+            exit "$status"
+        }
         grep -E '^-- +(Configuration|Built as dynamic libs\?|3rdparty dependencies|To be built|Disabled|Applications|JPEG|PNG|SIMD Support( Request)?|AVFoundation|Intel IPP|Lapack):' \
             "$log" || { echo "No OpenCV configuration found in $log" >&2; exit 1; }
     done
