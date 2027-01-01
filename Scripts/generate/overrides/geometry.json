@@ -29,6 +29,8 @@
   "// contours": "These contour readers require a continuous point vector, directly or through convexHull or moments. The polygon solver also needs enough finite Point2f pairs.",
   "// fits": "Transform and consensus solvers check packed point vectors. The visible-solution filter reads the mask through a flat pointer.",
   "// triangulation": "The two-channel point-column path increments by two scalars, ignoring the distance between rows.",
+  "// pose layout": "PnP and P3P check for packed point vectors. Pinhole projection and undistortion can misinterpret a padded coordinate matrix as a transposed point list.",
+  "// fisheye vectors": "Fisheye readers index point, pose and distortion vectors through flat pointers. Both pose solvers undistort their inputs before invoking pinhole PnP.",
   "mat_layouts": {
     "cv.approxPolyDP": {"curve": "contiguous"},
     "cv.approxPolyN": {"curve": "contiguous"},
@@ -58,7 +60,19 @@
     "cv.estimateTranslation2D": {"from": "contiguous", "to": "contiguous"},
     "cv.estimateTranslation3D": {"src": "contiguous", "dst": "contiguous"},
     "cv.filterHomographyDecompByVisibleRefpoints": {"pointsMask": "contiguous"},
-    "cv.triangulatePoints": {"projPoints1": "contiguous", "projPoints2": "contiguous"}
+    "cv.triangulatePoints": {"projPoints1": "contiguous", "projPoints2": "contiguous"},
+    "cv.projectPoints": {"objectPoints": "contiguous"},
+    "cv.undistortPoints": {"src": "contiguous"},
+    "cv.undistortImagePoints": {"src": "contiguous"},
+    "cv.solveP3P": {"objectPoints": "contiguous", "imagePoints": "contiguous"},
+    "cv.solvePnP": {"objectPoints": "contiguous", "imagePoints": "contiguous"},
+    "cv.solvePnPGeneric": {"objectPoints": "contiguous", "imagePoints": "contiguous"},
+    "cv.fisheye.projectPoints": {"objectPoints": "contiguous", "rvec": "contiguous", "tvec": "contiguous", "D": "contiguous"},
+    "cv.fisheye.undistortPoints": {"distorted": "contiguous", "D": "contiguous"},
+    "cv.fisheye.distortPoints": {"undistorted": "contiguous", "K": "contiguous", "D": "contiguous"},
+    "cv.fisheye.estimateNewCameraMatrixForUndistortRectify": {"D": "contiguous"},
+    "cv.fisheye.solvePnP": {"objectPoints": "contiguous", "imagePoints": "contiguous", "distCoeffs": "contiguous"},
+    "cv.fisheye.solvePnPRansac": {"objectPoints": "contiguous", "imagePoints": "contiguous", "distCoeffs": "contiguous"}
   },
   "checks": {
     "cv.fisheye.initUndistortRectifyMap": [

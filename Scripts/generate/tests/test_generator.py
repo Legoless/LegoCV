@@ -350,6 +350,7 @@ class GeneratorTests(unittest.TestCase):
                     self.assertIn(f"{vector}.withZeroedHandle", swift.functions(fresh))
                     self.assertIn(f"arg_{vector}->m.release()", cpp.function(fresh))
                     self.assertNotIn(f"arg_{vector}->m.release()", cpp.function(seeded))
+                    self.assertIn(f"if (!arg_{vector}->m.isContinuous())", cpp.function(seeded))
                 self.assertIn("if (!returned)", cpp.function(fresh))
                 self.assertIn("are empty", swift.functions(fresh))
 

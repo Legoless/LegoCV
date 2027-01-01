@@ -299,7 +299,8 @@ def function(call):
         # layout would be replaced by an uninitialized buffer. Normalize valid vectors.
         for vector in ("arg_rvec->m", "arg_tvec->m"):
             before += [f"CV_Assert(({vector}.type() == CV_32F || {vector}.type() == CV_64F) &&"
-                       f" {vector}.checkVector(1) == 3);",
+                       f" {vector}.checkVector(1, -1, false) == 3);",
+                       f"if (!{vector}.isContinuous()) {vector} = {vector}.clone();",
                        f"{vector}.reshape(1, 3).convertTo({vector}, CV_64F);"]
     if call.requires_filesystem:
         # OpenCV's disabled file readers and writers can silently return success.
