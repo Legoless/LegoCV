@@ -66,7 +66,7 @@ def load_header_parser(source):
 _SKIPPED = re.compile(
     r"/core/fast_math\.hpp$|/core/cuda/|/core/hal/|/core/opencl/|/utils/trace\.hpp$"
     r"|\.inl\.h|_inl\.h|\.details\.h|\.private\.h|/private\.h|/legacy/|/detection_based_tracker\.hpp$"
-    r"|/cuda|/cudev|/parallel/backend/")
+    r"|/cudev|/parallel/backend/")
 
 
 def module_headers(source, module):

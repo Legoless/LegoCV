@@ -530,7 +530,7 @@ class Model:
         for function in self.headers.functions:
             if function.module not in self.generated:
                 continue
-            item = Item("function", function.module, _signature(function), "available")
+            item = Item("function", function.module, _signature(function, typed=True), "available")
             self.items.append(item)
             reason = self.overrides.excluded(function.name) or self.overrides.excluded(_signature(function))
             owner_reason = function.owner and self.overrides.excluded(function.owner)
@@ -671,7 +671,7 @@ class Model:
                                 call.name = target.source.alias
                     elif second.item.state == "available":
                         second.item.state = "missing"
-                        second.item.reason = f"in Swift it is the same call as {_signature(first.source)}"
+                        second.item.reason = f"in Swift it is the same call as {_signature(first.source, typed=True)}"
                         self._remove(second)
                         calls[:] = [c for c in calls if c.source is not second.source]
 
@@ -716,8 +716,9 @@ def _overlap(first, second):
         bool(second and second[0][2] and _overlap(first, second[1:]))
 
 
-def _signature(function):
-    return f"{function.name}({', '.join(naming.argument(a.name) for a in function.arguments)})"
+def _signature(function, typed=False):
+    args = [(a.type + " " if typed else "") + naming.argument(a.name) for a in function.arguments]
+    return f"{function.name}({', '.join(args)})"
 
 
 def _integer(node):

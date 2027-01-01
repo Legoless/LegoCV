@@ -1,0 +1,80 @@
+# Generating LegoCV
+
+Run from the package root with Python 3.9 or newer and Git. The generator uses the Python
+standard library and OpenCV's own `modules/python/src2/hdr_parser.py`. It reads the version,
+commit and module list from [opencv.conf](../opencv.conf). It shallow-clones the tag into
+`local/opencv` on the first run. Use `--source PATH` for an existing clean checkout.
+The commit and working files are checked before loading the parser.
+
+```sh
+Scripts/generate/generate.py
+Scripts/generate/generate.py --check
+python3 -m unittest discover -s Scripts/generate/tests
+```
+
+The default output covers `core` and `imgproc`, including the distance enum from
+`geometry` that imgproc needs. Commit the generator, its output, [coverage](Coverage.md)
+and [upstream notices](OpenCV-NOTICES.txt) together. The check compares bytes without
+rewriting files. It fails on missing, changed and obsolete output.
+
+## What the headers contain
+
+The 15 modules in OpenCV 5.1.0 have 614 wrapped free functions, 1,429 methods including
+146 constructors, 184 classes, 288 fields and 246 enums with 1,967 constants. This includes
+the unsupported CUDA and viz3d interfaces so each exclusion has a reason. The parser sees
+169 argument type spellings, 151 non-void result spellings and 1,078 parameter defaults.
+
+- Numbers, strings, structs, enums, matrices and handles have one conversion in each direction.
+  A vector is an array of the element's C representation, recursively for nested lists.
+  Strings are counted UTF-8 bytes. Native byte arrays stay bytes. Narrowing to C++ int is checked.
+- The parser marks outputs and in/out arguments. Results come first in a labelled tuple,
+  followed by output arguments in declaration order. The `into:` form takes the first
+  destination and labels the others by name. In/out matrices use Mat's copy-on-write path.
+  An arena retains borrowed inputs. C++ releases partial results if a later conversion fails.
+- Value types such as Point, Scalar and MatShape are Sendable. Classes keep the OpenCV
+  inheritance chain and a cv::Ptr handle. They have no Sendable conformance. FileNode retains
+  its storage and detects explicit release or reopen. Writable class fields use throwing get
+  and set methods because a throwing Swift property cannot have a setter.
+- A free function of cv is a static method of CV. Nested namespaces stay nested under CV.
+  Top-level types keep their names unless they collide with Swift, Foundation or SwiftUI,
+  in which case they also go under CV, as in CV.Range. A nested Type gets its owner's name
+  as a prefix. A required first argument and paired inputs such as src1 and src2 omit labels.
+  Overloads that collapse to the same Swift call use the binding alias or an explicit rename.
+- Enum cases drop shared prefixes and use lower camel case. Duplicate values are aliases,
+  unrecognised values round-trip through `other(Int)`, and flags use OptionSet. Every
+  emitted constant has a C++ static assertion, including dependencies on macros and other enums.
+  When only C++ can compute a default, nil requests that expression in the wrapper.
+- DNN layer parameters, FLANN parameter objects, UMat and callbacks such as IStreamReader
+  need additional handling. [Coverage.md](Coverage.md) lists the exact omissions and their
+  reasons. The 39 OpenCV binding-test helpers in core are internal to the test suite.
+
+## Testing
+
+With the matching OpenCV artifact installed in `Artifacts/`, run the package checks.
+ReferenceFixtures is a separate C++ executable linked directly against OpenCV. Its
+[generated-API cases](../../Tests/ReferenceFixtures/Generated) are written by hand.
+They exercise the conversions independently of the generator.
+
+```sh
+swift run ReferenceFixtures Tests/LegoCVTests/Fixtures
+JOBS=6 Scripts/test.sh debug release address
+JOBS=6 Scripts/generate/test-all.sh
+```
+
+The all-module test builds an isolated, temporary package under `local/` and also
+compares ORB with its C++ fixtures and checks KalmanFilter properties. To inspect that
+output without replacing the selected bindings, use the following command.
+
+```sh
+Scripts/generate/generate.py --modules all --output local/preview
+```
+
+## Updating OpenCV
+
+Update the pin one upstream release at a time and use a clean checkout of that tag.
+The header reader and model run before either emitter. Keep module-specific exceptions in
+`overrides/*.json`. Use `arguments` or `returns` for information lost to int or
+InputArray, `modes` for a missing direction, `variants` for valid alternative argument
+types and `rename` for an overload. `omit` requires a C++ default. `exclude` requires
+a reason. Review the coverage diff, build both configurations, regenerate the independent
+fixtures and rerun the tests. Never patch the generated sources.

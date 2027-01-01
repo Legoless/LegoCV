@@ -10,7 +10,7 @@ Swift overloads, aliases, fields and helpers added by LegoCV do not inflate the 
 
 | Header module | Public here | Public with all | Excluded | Missing | Parsed |
 |---|---:|---:|---:|---:|---:|
-| core | 366 | 366 | 73 | 0 | 439 |
+| core | 366 | 366 | 256 | 0 | 622 |
 | flann | 0 | 8 | 0 | 4 | 12 |
 | imgproc | 208 | 208 | 0 | 0 | 208 |
 | geometry | 1 | 125 | 0 | 1 | 126 |
@@ -22,10 +22,10 @@ Swift overloads, aliases, fields and helpers added by LegoCV do not inflate the 
 | objdetect | 0 | 193 | 0 | 0 | 193 |
 | stereo | 0 | 55 | 0 | 0 | 55 |
 | ptcloud | 0 | 190 | 16 | 2 | 208 |
-| photo | 0 | 145 | 0 | 0 | 145 |
+| photo | 0 | 145 | 3 | 0 | 148 |
 | video | 0 | 169 | 0 | 0 | 169 |
 | stitching | 0 | 186 | 0 | 21 | 207 |
-| **Total** | **575** | **2151** | **96** | **40** | **2287** |
+| **Total** | **575** | **2151** | **282** | **40** | **2473** |
 
 The table uses the module that owns the header. For example, `imgproc` needs
 `DistanceTypes` from `geometry` even when generating only `core` and `imgproc`.
@@ -35,14 +35,16 @@ The first column can therefore include an imported enum from another module.
 
 The input is OpenCV’s wrapped public C++ headers, with the binding header filters in
 `lcvgen/source.py`. Desktop windows (`highgui`) are outside the configured modules.
-CUDA-only headers, private interfaces, implementation headers, backend details and the legacy
-headers are outside this inventory. In particular, the builds omit CUDA and OpenGL.
-The parser still sees the `ptcloud` window API so its omissions have names below.
+Private interfaces, implementation headers, backend details and the legacy headers are
+outside this inventory. Public CUDA declarations and the `ptcloud` window API are
+listed below even though the builds omit them.
 
-The 286 wrapped fields are counted separately. In the all-module plan,
-280 have Swift fields or accessors, 2 are excluded and
+The 288 wrapped fields are counted separately. In the all-module plan,
+280 have Swift fields or accessors, 4 are excluded and
 4 are missing. Fields of an unavailable class share its reason.
 
+- `cv.cuda.GpuMat.step` — CUDA is not enabled in the OpenCV builds
+- `cv.cuda.HostMem.step` — CUDA is not enabled in the OpenCV builds
 - `cv.detail.ImageFeatures.descriptors` — a field needs the type UMat
 - `cv.detail.ImageFeatures.img_idx` — a field needs the type UMat
 - `cv.detail.ImageFeatures.img_size` — a field needs the type UMat
@@ -69,6 +71,189 @@ The 286 wrapped fields are counted separately. In the all-module plan,
 | core | `cv.UMatUsageFlags` | belongs to UMat, which is not wrapped |
 | core | `cv._InputArray.KindFlag` | internal to OpenCV's argument passing |
 | core | `cv._OutputArray.DepthMask` | internal to OpenCV's argument passing |
+| core | `cv.cuda.BufferPool` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.BufferPool.BufferPool(Stream stream)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.BufferPool.getAllocator()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.BufferPool.getBuffer(Size size, int type)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.BufferPool.getBuffer(int rows, int cols, int type)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.ComputeMode` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.DeviceInfo()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.DeviceInfo(int device_id)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.ECCEnabled()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.asyncEngineCount()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.canMapHostMemory()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.clockRate()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.computeMode()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.concurrentKernels()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.deviceID()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.freeMemory()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.integrated()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.isCompatible()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.kernelExecTimeoutEnabled()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.l2CacheSize()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.majorVersion()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxGridSize()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxSurface1D()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxSurface1DLayered()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxSurface2D()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxSurface2DLayered()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxSurface3D()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxSurfaceCubemap()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxSurfaceCubemapLayered()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxTexture1D()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxTexture1DLayered()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxTexture1DLinear()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxTexture1DMipmap()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxTexture2D()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxTexture2DGather()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxTexture2DLayered()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxTexture2DLinear()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxTexture2DMipmap()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxTexture3D()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxTextureCubemap()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxTextureCubemapLayered()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxThreadsDim()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxThreadsPerBlock()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.maxThreadsPerMultiProcessor()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.memPitch()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.memoryBusWidth()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.memoryClockRate()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.minorVersion()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.multiProcessorCount()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.pciBusID()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.pciDeviceID()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.pciDomainID()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.queryMemory(size_t totalMemory, size_t freeMemory)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.regsPerBlock()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.sharedMemPerBlock()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.surfaceAlignment()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.tccDriver()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.textureAlignment()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.texturePitchAlignment()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.totalConstMem()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.totalGlobalMem()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.totalMemory()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.unifiedAddressing()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.DeviceInfo.warpSize()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.Event` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.Event.CreateFlags` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.Event.Event(Event_CreateFlags flags)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.Event.elapsedTime(Event start, Event end)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.Event.queryIfComplete()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.Event.record(Stream stream)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.Event.waitForCompletion()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.FeatureSet` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuData` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.Allocator` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.GpuMat(GpuMat m)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.GpuMat(GpuMat m, Range rowRange, Range colRange)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.GpuMat(GpuMat m, Rect roi)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.GpuMat(GpuMat_Allocator* allocator)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.GpuMat(Mat arr, GpuMat_Allocator* allocator)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.GpuMat(Size size, int type, GpuMat_Allocator* allocator)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.GpuMat(Size size, int type, Scalar s, GpuMat_Allocator* allocator)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.GpuMat(int rows, int cols, int type, GpuMat_Allocator* allocator)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.GpuMat(int rows, int cols, int type, Scalar s, GpuMat_Allocator* allocator)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.adjustROI(int dtop, int dbottom, int dleft, int dright)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.assignTo(GpuMat m, int type)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.channels()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.clone()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.col(int x)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.colRange(Range r)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.colRange(int startcol, int endcol)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.convertTo(GpuMat dst, int rtype)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.convertTo(GpuMat dst, int rtype, Stream stream)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.convertTo(GpuMat dst, int rtype, double alpha, double beta)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.convertTo(GpuMat dst, int rtype, double alpha, double beta, Stream stream)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.copyTo(GpuMat dst)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.copyTo(GpuMat dst, GpuMat mask)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.copyTo(GpuMat dst, GpuMat mask, Stream stream)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.copyTo(GpuMat dst, Stream stream)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.create(Size size, int type)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.create(int rows, int cols, int type)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.cudaPtr()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.defaultAllocator()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.depth()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.download(Mat dst)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.download(Mat dst, Stream stream)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.elemSize()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.elemSize1()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.empty()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.getStdAllocator()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.isContinuous()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.locateROI(Size wholeSize, Point ofs)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.release()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.reshape(int cn, int rows)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.row(int y)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.rowRange(Range r)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.rowRange(int startrow, int endrow)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.setDefaultAllocator(GpuMat_Allocator* allocator)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.setTo(Scalar s)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.setTo(Scalar s, Mat mask)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.setTo(Scalar s, Mat mask, Stream stream)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.setTo(Scalar s, Stream stream)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.size()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.step1()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.swap(GpuMat mat)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.type()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.updateContinuityFlag()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.upload(Mat arr)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMat.upload(Mat arr, Stream stream)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.GpuMatND` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.AllocType` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.HostMem(HostMem_AllocType alloc_type)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.HostMem(Mat arr, HostMem_AllocType alloc_type)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.HostMem(Size size, int type, HostMem_AllocType alloc_type)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.HostMem(int rows, int cols, int type, HostMem_AllocType alloc_type)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.channels()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.clone()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.create(int rows, int cols, int type)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.createMatHeader()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.depth()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.elemSize()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.elemSize1()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.empty()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.isContinuous()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.reshape(int cn, int rows)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.size()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.step1()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.swap(HostMem b)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.HostMem.type()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.Stream` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.Stream.Null()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.Stream.Stream()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.Stream.Stream(Ptr_GpuMat_Allocator allocator)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.Stream.Stream(size_t cudaFlags)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.Stream.cudaPtr()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.Stream.queryIfComplete()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.Stream.waitEvent(Event event)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.Stream.waitForCompletion()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.TargetArchs` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.TargetArchs.has(int major, int minor)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.TargetArchs.hasBin(int major, int minor)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.TargetArchs.hasEqualOrGreater(int major, int minor)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.TargetArchs.hasEqualOrGreaterBin(int major, int minor)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.TargetArchs.hasEqualOrGreaterPtx(int major, int minor)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.TargetArchs.hasEqualOrLessPtx(int major, int minor)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.TargetArchs.hasPtx(int major, int minor)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.createContinuous(int rows, int cols, int type, Mat arr)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.createGpuMatFromCudaMemory(Size size, int type, size_t cudaMemoryAddress, size_t step)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.createGpuMatFromCudaMemory(int rows, int cols, int type, size_t cudaMemoryAddress, size_t step)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.ensureSizeIsEnough(int rows, int cols, int type, Mat arr)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.getCudaEnabledDeviceCount()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.getDevice()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.printCudaDeviceInfo(int device)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.printShortCudaDeviceInfo(int device)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.registerPageLocked(Mat m)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.resetDevice()` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.setBufferPoolConfig(int deviceId, size_t stackSize, int stackCount)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.setBufferPoolUsage(bool on)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.setDevice(int device)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.unregisterPageLocked(Mat m)` | CUDA is not enabled in the OpenCV builds |
+| core | `cv.cuda.wrapStream(size_t cudaStreamMemoryAddress)` | CUDA is not enabled in the OpenCV builds |
 | core | `cv.detail.TestOp` | internal to OpenCV |
 | core | `cv.instr.FLAGS` | OpenCV's own instrumentation, off in release builds |
 | core | `cv.instr.IMPL` | OpenCV's own instrumentation, off in release builds |
@@ -87,114 +272,117 @@ The 286 wrapped fields are counted separately. In the all-module plan,
 | core | `cv.ogl.Texture2D.Format` | OpenGL interop needs a build with OpenGL, which we don't ship |
 | core | `cv.ogl.TextureBuffer.Format` | OpenGL interop needs a build with OpenGL, which we don't ship |
 | core | `cv.utils.ClassWithKeywordProperties` | a test of Python keywords in OpenCV's Python bindings |
-| core | `cv.utils.ClassWithKeywordProperties.ClassWithKeywordProperties(lambda_arg, except_arg)` | a test of Python keywords in OpenCV's Python bindings |
-| core | `cv.utils.copyMatAndDumpNamedArguments(src, dst, params)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpBool(argument)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpCString(argument)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpDouble(argument)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpFloat(argument)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpInputArray(argument)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpInputArrayOfArrays(argument)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpInputOutputArray(argument)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpInputOutputArrayOfArrays(argument)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpInt(argument)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpInt64(argument)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpRange(argument)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpRect(argument)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpRotatedRect(argument)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpSizeT(argument)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpString(argument)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpTermCriteria(argument)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpVec2i(value)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpVectorOfDouble(vec)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpVectorOfInt(vec)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.dumpVectorOfRect(vec)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.generateVectorOfInt(len, vec)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.generateVectorOfMat(len, rows, cols, dtype, vec)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.generateVectorOfRect(len, vec)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.nested.OriginalClassName.Params.Params(int_param, float_param)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.nested.OriginalClassName.create(params)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.ClassWithKeywordProperties.ClassWithKeywordProperties(int lambda_arg, int except_arg)` | a test of Python keywords in OpenCV's Python bindings |
+| core | `cv.utils.copyMatAndDumpNamedArguments(Mat src, Mat dst, FunctionParams params)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpBool(bool argument)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpCString(c_string argument)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpDouble(double argument)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpFloat(float argument)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpInputArray(Mat argument)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpInputArrayOfArrays(vector_Mat argument)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpInputOutputArray(Mat argument)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpInputOutputArrayOfArrays(vector_Mat argument)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpInt(int argument)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpInt64(int64 argument)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpRange(Range argument)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpRect(Rect argument)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpRotatedRect(RotatedRect argument)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpSizeT(size_t argument)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpString(String argument)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpTermCriteria(TermCriteria argument)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpVec2i(Vec2i value)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpVectorOfDouble(vector_double vec)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpVectorOfInt(vector_int vec)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.dumpVectorOfRect(vector_Rect vec)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.generateVectorOfInt(size_t len, vector_int vec)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.generateVectorOfMat(size_t len, int rows, int cols, int dtype, vector_Mat vec)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.generateVectorOfRect(size_t len, vector_Rect vec)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.nested.OriginalClassName.Params.Params(int int_param, float float_param)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.nested.OriginalClassName.create(OriginalClassName_Params params)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.nested.OriginalClassName.getFloatParam()` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.nested.OriginalClassName.getIntParam()` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.nested.OriginalClassName.originalName()` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.nested.testEchoBooleanFunction(flag)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.testAsyncArray(argument)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.nested.testEchoBooleanFunction(bool flag)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.testAsyncArray(Mat argument)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.testAsyncException()` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.testOverloadResolution(rect)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.testOverloadResolution(value, point)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.testOverwriteNativeMethod(argument)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.testOverloadResolution(Rect rect)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.testOverloadResolution(int value, Point point)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.testOverwriteNativeMethod(int argument)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.testRaiseGeneralException()` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.testReservedKeywordConversion(positional_argument, lambda, from)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.testRotatedRect(x, y, w, h, angle)` | OpenCV binding test helper. Available to LegoCV tests only |
-| core | `cv.utils.testRotatedRectVector(x, y, w, h, angle)` | OpenCV binding test helper. Available to LegoCV tests only |
-| dnn | `cv.dnn.Layer.run(inputs, outputs, internals)` | deprecated upstream and scheduled for removal. Use Layer.forward |
+| core | `cv.utils.testReservedKeywordConversion(int positional_argument, int lambda, int from)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.testRotatedRect(float x, float y, float w, float h, float angle)` | OpenCV binding test helper. Available to LegoCV tests only |
+| core | `cv.utils.testRotatedRectVector(float x, float y, float w, float h, float angle)` | OpenCV binding test helper. Available to LegoCV tests only |
+| dnn | `cv.dnn.Layer.run(vector_Mat inputs, vector_Mat outputs, vector_Mat internals)` | deprecated upstream and scheduled for removal. Use Layer.forward |
+| photo | `cv.cuda.fastNlMeansDenoising(GpuMat src, GpuMat dst, float h, int search_window, int block_size, Stream stream)` | CUDA is not enabled in the OpenCV builds |
+| photo | `cv.cuda.fastNlMeansDenoisingColored(GpuMat src, GpuMat dst, float h_luminance, float photo_render, int search_window, int block_size, Stream stream)` | CUDA is not enabled in the OpenCV builds |
+| photo | `cv.cuda.nonLocalMeans(GpuMat src, GpuMat dst, float h, int search_window, int block_size, int borderMode, Stream stream)` | CUDA is not enabled in the OpenCV builds |
 | ptcloud | `cv.viz3d.RenderMode` | window API that requires highgui. The build omits its source and header on every platform |
-| ptcloud | `cv.viz3d.destroyObject(win_name, obj_name)` | window API that requires highgui. The build omits its source and header on every platform |
-| ptcloud | `cv.viz3d.setGridVisible(win_name, visible)` | window API that requires highgui. The build omits its source and header on every platform |
-| ptcloud | `cv.viz3d.setObjectPosition(win_name, obj_name, position)` | window API that requires highgui. The build omits its source and header on every platform |
-| ptcloud | `cv.viz3d.setObjectRotation(win_name, obj_name, rotation)` | window API that requires highgui. The build omits its source and header on every platform |
-| ptcloud | `cv.viz3d.setPerspective(win_name, fov, z_near, z_far)` | window API that requires highgui. The build omits its source and header on every platform |
-| ptcloud | `cv.viz3d.setSky(win_name, color)` | window API that requires highgui. The build omits its source and header on every platform |
-| ptcloud | `cv.viz3d.setSun(win_name, direction, ambient, diffuse)` | window API that requires highgui. The build omits its source and header on every platform |
-| ptcloud | `cv.viz3d.showBox(win_name, obj_name, size, color, mode)` | window API that requires highgui. The build omits its source and header on every platform |
-| ptcloud | `cv.viz3d.showGaussianSplats(win_name, obj_name, splats)` | window API that requires highgui. The build omits its source and header on every platform |
-| ptcloud | `cv.viz3d.showLines(win_name, obj_name, points)` | window API that requires highgui. The build omits its source and header on every platform |
-| ptcloud | `cv.viz3d.showMesh(win_name, obj_name, verts)` | window API that requires highgui. The build omits its source and header on every platform |
-| ptcloud | `cv.viz3d.showPlane(win_name, obj_name, size, color, mode)` | window API that requires highgui. The build omits its source and header on every platform |
-| ptcloud | `cv.viz3d.showPoints(win_name, obj_name, points)` | window API that requires highgui. The build omits its source and header on every platform |
-| ptcloud | `cv.viz3d.showRGBD(win_name, obj_name, img, intrinsics, scale)` | window API that requires highgui. The build omits its source and header on every platform |
-| ptcloud | `cv.viz3d.showSphere(win_name, obj_name, radius, color, mode, divs)` | window API that requires highgui. The build omits its source and header on every platform |
+| ptcloud | `cv.viz3d.destroyObject(String win_name, String obj_name)` | window API that requires highgui. The build omits its source and header on every platform |
+| ptcloud | `cv.viz3d.setGridVisible(String win_name, bool visible)` | window API that requires highgui. The build omits its source and header on every platform |
+| ptcloud | `cv.viz3d.setObjectPosition(String win_name, String obj_name, Vec3f position)` | window API that requires highgui. The build omits its source and header on every platform |
+| ptcloud | `cv.viz3d.setObjectRotation(String win_name, String obj_name, Vec3f rotation)` | window API that requires highgui. The build omits its source and header on every platform |
+| ptcloud | `cv.viz3d.setPerspective(String win_name, float fov, float z_near, float z_far)` | window API that requires highgui. The build omits its source and header on every platform |
+| ptcloud | `cv.viz3d.setSky(String win_name, Vec3f color)` | window API that requires highgui. The build omits its source and header on every platform |
+| ptcloud | `cv.viz3d.setSun(String win_name, Vec3f direction, Vec3f ambient, Vec3f diffuse)` | window API that requires highgui. The build omits its source and header on every platform |
+| ptcloud | `cv.viz3d.showBox(String win_name, String obj_name, Vec3f size, Vec3f color, RenderMode mode)` | window API that requires highgui. The build omits its source and header on every platform |
+| ptcloud | `cv.viz3d.showGaussianSplats(String win_name, String obj_name, Mat splats)` | window API that requires highgui. The build omits its source and header on every platform |
+| ptcloud | `cv.viz3d.showLines(String win_name, String obj_name, Mat points)` | window API that requires highgui. The build omits its source and header on every platform |
+| ptcloud | `cv.viz3d.showMesh(String win_name, String obj_name, Mat verts)` | window API that requires highgui. The build omits its source and header on every platform |
+| ptcloud | `cv.viz3d.showPlane(String win_name, String obj_name, Vec2f size, Vec3f color, RenderMode mode)` | window API that requires highgui. The build omits its source and header on every platform |
+| ptcloud | `cv.viz3d.showPoints(String win_name, String obj_name, Mat points)` | window API that requires highgui. The build omits its source and header on every platform |
+| ptcloud | `cv.viz3d.showRGBD(String win_name, String obj_name, Mat img, Matx33f intrinsics, float scale)` | window API that requires highgui. The build omits its source and header on every platform |
+| ptcloud | `cv.viz3d.showSphere(String win_name, String obj_name, float radius, Vec3f color, RenderMode mode, int divs)` | window API that requires highgui. The build omits its source and header on every platform |
 | videoio | `cv.<unnamed> (OPEN_CAMERA, …)` | the WinRT window message loop is unavailable on the supported platforms |
 | videoio | `cv.IStreamReader` | a user callback with a writable char buffer. This needs a Swift callback adapter |
-| videoio | `cv.IStreamReader.read(buffer, size)` | a user callback with a writable char buffer. This needs a Swift callback adapter |
-| videoio | `cv.IStreamReader.seek(offset, origin)` | a user callback with a writable char buffer. This needs a Swift callback adapter |
-| videoio | `cv.VideoCapture.VideoCapture(source, apiPreference, params)` | requires the IStreamReader callback adapter |
-| videoio | `cv.VideoCapture.open(source, apiPreference, params)` | requires the IStreamReader callback adapter |
+| videoio | `cv.IStreamReader.read(c_string buffer, long long size)` | a user callback with a writable char buffer. This needs a Swift callback adapter |
+| videoio | `cv.IStreamReader.seek(long long offset, int origin)` | a user callback with a writable char buffer. This needs a Swift callback adapter |
+| videoio | `cv.VideoCapture.VideoCapture(Ptr_IStreamReader source, int apiPreference, vector_int params)` | requires the IStreamReader callback adapter |
+| videoio | `cv.VideoCapture.open(Ptr_IStreamReader source, int apiPreference, vector_int params)` | requires the IStreamReader callback adapter |
 
 ## Missing in the all-module plan
 
 | Module | Declaration | Reason |
 |---|---|---|
-| calib | `cv.fisheye.stereoCalibrate(objectPoints, imagePoints1, imagePoints2, K1, D1, K2, D2, imageSize, R, T, flags, criteria)` | in Swift it is the same call as cv.fisheye.stereoCalibrate(objectPoints, imagePoints1, imagePoints2, K1, D1, K2, D2, imageSize, R, T, rvecs, tvecs, flags, criteria) |
-| dnn | `cv.dnn.Net.addLayer(name, type, dtype, params)` | the type LayerParams |
-| dnn | `cv.dnn.Net.addLayerToPrev(name, type, dtype, params)` | the type LayerParams |
-| dnn | `cv.dnn.Net.forward(outputBlobs, outputName)` | in Swift it is the same call as cv.dnn.Net.forward(outputName) |
-| dnn | `cv.dnn.Net.getLayer(layerId)` | the type LayerId |
-| dnn | `cv.dnn.Net.getPerfProfile(names, timems, counts)` | in Swift it is the same call as cv.dnn.Net.getPerfProfile(timings) |
-| dnn | `cv.dnn.TextDetectionModel.detect(frame, detections)` | in Swift it is the same call as cv.dnn.TextDetectionModel.detect(frame, detections, confidences) |
-| dnn | `cv.dnn.TextDetectionModel.detectTextRectangles(frame, detections)` | in Swift it is the same call as cv.dnn.TextDetectionModel.detectTextRectangles(frame, detections, confidences) |
-| dnn | `cv.dnn.blobFromImageWithParams(image, blob, param)` | in Swift it is the same call as cv.dnn.blobFromImageWithParams(image, param) |
-| dnn | `cv.dnn.blobFromImagesWithParams(images, blob, param)` | in Swift it is the same call as cv.dnn.blobFromImagesWithParams(images, param) |
-| flann | `cv.flann.Index.Index(features, params, distType)` | the type IndexParams |
-| flann | `cv.flann.Index.build(features, params, distType)` | the type IndexParams |
+| calib | `cv.fisheye.stereoCalibrate(vector_Mat objectPoints, vector_Mat imagePoints1, vector_Mat imagePoints2, Mat K1, Mat D1, Mat K2, Mat D2, Size imageSize, Mat R, Mat T, int flags, TermCriteria criteria)` | in Swift it is the same call as cv.fisheye.stereoCalibrate(vector_Mat objectPoints, vector_Mat imagePoints1, vector_Mat imagePoints2, Mat K1, Mat D1, Mat K2, Mat D2, Size imageSize, Mat R, Mat T, vector_Mat rvecs, vector_Mat tvecs, int flags, TermCriteria criteria) |
+| dnn | `cv.dnn.Net.addLayer(String name, String type, int dtype, LayerParams params)` | the type LayerParams |
+| dnn | `cv.dnn.Net.addLayerToPrev(String name, String type, int dtype, LayerParams params)` | the type LayerParams |
+| dnn | `cv.dnn.Net.forward(vector_Mat outputBlobs, String outputName)` | in Swift it is the same call as cv.dnn.Net.forward(String outputName) |
+| dnn | `cv.dnn.Net.getLayer(LayerId layerId)` | the type LayerId |
+| dnn | `cv.dnn.Net.getPerfProfile(vector_string names, vector_string timems, vector_string counts)` | in Swift it is the same call as cv.dnn.Net.getPerfProfile(vector_double timings) |
+| dnn | `cv.dnn.TextDetectionModel.detect(Mat frame, vector_vector_Point detections)` | in Swift it is the same call as cv.dnn.TextDetectionModel.detect(Mat frame, vector_vector_Point detections, vector_float confidences) |
+| dnn | `cv.dnn.TextDetectionModel.detectTextRectangles(Mat frame, vector_RotatedRect detections)` | in Swift it is the same call as cv.dnn.TextDetectionModel.detectTextRectangles(Mat frame, vector_RotatedRect detections, vector_float confidences) |
+| dnn | `cv.dnn.blobFromImageWithParams(Mat image, Mat blob, Image2BlobParams param)` | in Swift it is the same call as cv.dnn.blobFromImageWithParams(Mat image, Image2BlobParams param) |
+| dnn | `cv.dnn.blobFromImagesWithParams(vector_Mat images, Mat blob, Image2BlobParams param)` | in Swift it is the same call as cv.dnn.blobFromImagesWithParams(vector_Mat images, Image2BlobParams param) |
+| flann | `cv.flann.Index.Index(Mat features, IndexParams params, cvflann_flann_distance_t distType)` | the type IndexParams |
+| flann | `cv.flann.Index.build(Mat features, IndexParams params, cvflann_flann_distance_t distType)` | the type IndexParams |
 | flann | `cv.flann.Index.getAlgorithm()` | the type cvflann_flann_algorithm_t |
 | flann | `cv.flann.Index.getDistance()` | the type cvflann_flann_distance_t |
-| geometry | `cv.estimateAffine3D(src, dst, scale, force_rotation)` | in Swift it is the same call as cv.estimateAffine3D(src, dst, out, inliers, ransacThreshold, confidence) |
-| imgcodecs | `cv.imread(filename, dst, flags)` | in Swift it is the same call as cv.imread(filename, flags) |
-| ptcloud | `cv.Octree.KNNSearch(query, K, points, colors, squareDists)` | in Swift it is the same call as cv.Octree.KNNSearch(query, K, points, squareDists) |
-| ptcloud | `cv.Octree.radiusNNSearch(query, radius, points, colors, squareDists)` | in Swift it is the same call as cv.Octree.radiusNNSearch(query, radius, points, squareDists) |
-| stitching | `cv.detail.Estimator.operator ()(features, pairwise_matches, cameras)` | the type ImageFeatures |
-| stitching | `cv.detail.ExposureCompensator.feed(corners, images, masks)` | the type UMat |
-| stitching | `cv.detail.FeatherBlender.createWeightMaps(masks, corners, weight_maps)` | the type UMat |
-| stitching | `cv.detail.FeaturesMatcher.operator ()(features, pairwise_matches, mask)` | the type ImageFeatures |
-| stitching | `cv.detail.FeaturesMatcher.operator ()(features1, features2, matches_info)` | the type ImageFeatures |
-| stitching | `cv.detail.GraphCutSeamFinder.find(src, corners, masks)` | the type UMat |
+| geometry | `cv.estimateAffine3D(Mat src, Mat dst, double* scale, bool force_rotation)` | in Swift it is the same call as cv.estimateAffine3D(Mat src, Mat dst, Mat out, Mat inliers, double ransacThreshold, double confidence) |
+| imgcodecs | `cv.imread(String filename, Mat dst, int flags)` | in Swift it is the same call as cv.imread(String filename, int flags) |
+| ptcloud | `cv.Octree.KNNSearch(Point3f query, int K, Mat points, Mat colors, Mat squareDists)` | in Swift it is the same call as cv.Octree.KNNSearch(Point3f query, int K, Mat points, Mat squareDists) |
+| ptcloud | `cv.Octree.radiusNNSearch(Point3f query, float radius, Mat points, Mat colors, Mat squareDists)` | in Swift it is the same call as cv.Octree.radiusNNSearch(Point3f query, float radius, Mat points, Mat squareDists) |
+| stitching | `cv.detail.Estimator.operator ()(vector_ImageFeatures features, vector_MatchesInfo pairwise_matches, vector_CameraParams cameras)` | the type ImageFeatures |
+| stitching | `cv.detail.ExposureCompensator.feed(vector_Point corners, vector_UMat images, vector_UMat masks)` | the type UMat |
+| stitching | `cv.detail.FeatherBlender.createWeightMaps(vector_UMat masks, vector_Point corners, vector_UMat weight_maps)` | the type UMat |
+| stitching | `cv.detail.FeaturesMatcher.operator ()(ImageFeatures features1, ImageFeatures features2, MatchesInfo matches_info)` | the type ImageFeatures |
+| stitching | `cv.detail.FeaturesMatcher.operator ()(vector_ImageFeatures features, vector_MatchesInfo pairwise_matches, UMat mask)` | the type ImageFeatures |
+| stitching | `cv.detail.GraphCutSeamFinder.find(vector_UMat src, vector_Point corners, vector_UMat masks)` | the type UMat |
 | stitching | `cv.detail.ImageFeatures` | a field needs the type UMat |
 | stitching | `cv.detail.ImageFeatures.getKeypoints()` | the class cv.detail.ImageFeatures is not available |
-| stitching | `cv.detail.NoSeamFinder.find(arg1, arg2, arg3)` | the type UMat |
-| stitching | `cv.detail.PairwiseSeamFinder.find(src, corners, masks)` | the type UMat |
-| stitching | `cv.detail.SeamFinder.find(src, corners, masks)` | the type UMat |
+| stitching | `cv.detail.NoSeamFinder.find(vector_UMat arg1, vector_Point arg2, vector_UMat arg3)` | the type UMat |
+| stitching | `cv.detail.PairwiseSeamFinder.find(vector_UMat src, vector_Point corners, vector_UMat masks)` | the type UMat |
+| stitching | `cv.detail.SeamFinder.find(vector_UMat src, vector_Point corners, vector_UMat masks)` | the type UMat |
 | stitching | `cv.detail.Timelapser.getDst()` | the type UMat |
-| stitching | `cv.detail.VoronoiSeamFinder.find(src, corners, masks)` | the type UMat |
-| stitching | `cv.detail.computeImageFeatures(featuresFinder, image, features, mask)` | the type ImageFeatures |
-| stitching | `cv.detail.computeImageFeatures(featuresFinder, images, features, masks)` | the type ImageFeatures |
-| stitching | `cv.detail.createLaplacePyr(img, num_levels, pyr)` | the type UMat |
-| stitching | `cv.detail.createLaplacePyrGpu(img, num_levels, pyr)` | the type UMat |
-| stitching | `cv.detail.leaveBiggestComponent(features, pairwise_matches, conf_threshold)` | the type ImageFeatures |
-| stitching | `cv.detail.restoreImageFromLaplacePyr(pyr)` | the type UMat |
-| stitching | `cv.detail.restoreImageFromLaplacePyrGpu(pyr)` | the type UMat |
-| stitching | `cv.detail.resultRoi(corners, images)` | the type UMat |
-| videoio | `cv.VideoCapture.waitAny(streams, readyIndex, timeoutNs)` | a list of cv::VideoCapture objects held by value |
+| stitching | `cv.detail.VoronoiSeamFinder.find(vector_UMat src, vector_Point corners, vector_UMat masks)` | the type UMat |
+| stitching | `cv.detail.computeImageFeatures(Ptr_Feature2D featuresFinder, Mat image, ImageFeatures features, Mat mask)` | the type ImageFeatures |
+| stitching | `cv.detail.computeImageFeatures(Ptr_Feature2D featuresFinder, vector_Mat images, vector_ImageFeatures features, vector_Mat masks)` | the type ImageFeatures |
+| stitching | `cv.detail.createLaplacePyr(Mat img, int num_levels, vector_UMat pyr)` | the type UMat |
+| stitching | `cv.detail.createLaplacePyrGpu(Mat img, int num_levels, vector_UMat pyr)` | the type UMat |
+| stitching | `cv.detail.leaveBiggestComponent(vector_ImageFeatures features, vector_MatchesInfo pairwise_matches, float conf_threshold)` | the type ImageFeatures |
+| stitching | `cv.detail.restoreImageFromLaplacePyr(vector_UMat pyr)` | the type UMat |
+| stitching | `cv.detail.restoreImageFromLaplacePyrGpu(vector_UMat pyr)` | the type UMat |
+| stitching | `cv.detail.resultRoi(vector_Point corners, vector_UMat images)` | the type UMat |
+| videoio | `cv.VideoCapture.waitAny(vector_VideoCapture streams, vector_int readyIndex, int64 timeoutNs)` | a list of cv::VideoCapture objects held by value |
 
 ## Arguments left at their C++ defaults
 

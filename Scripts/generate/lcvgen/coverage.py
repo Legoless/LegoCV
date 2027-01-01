@@ -42,9 +42,9 @@ def report(api, pin, override_directory):
               "## What the parser sees", "",
               "The input is OpenCV’s wrapped public C++ headers, with the binding header filters in",
               "`lcvgen/source.py`. Desktop windows (`highgui`) are outside the configured modules.",
-              "CUDA-only headers, private interfaces, implementation headers, backend details and the legacy",
-              "headers are outside this inventory. In particular, the builds omit CUDA and OpenGL.",
-              "The parser still sees the `ptcloud` window API so its omissions have names below.", ""]
+              "Private interfaces, implementation headers, backend details and the legacy headers are",
+              "outside this inventory. Public CUDA declarations and the `ptcloud` window API are",
+              "listed below even though the builds omit them.", ""]
     headers = full.headers
     fields = defaultdict(list)
     status = {i.name: i for i in full.items if i.kind in ("class", "property")}

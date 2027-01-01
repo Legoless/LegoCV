@@ -40,6 +40,12 @@ class GeneratorTests(unittest.TestCase):
                     self.assertTrue(item.reason, item.name)
         self.assertEqual([i.name for i in self.api.items if i.state == "missing"], [])
 
+    def test_cuda_declarations_are_accounted_for(self):
+        gpu = [i for i in self.all.items if i.name.startswith("cv.cuda.")]
+        self.assertEqual({i.module for i in gpu}, {"core", "photo"})
+        self.assertTrue(any(i.name == "cv.cuda.GpuMat" for i in gpu))
+        self.assertTrue(all(i.state == "excluded" and "CUDA" in i.reason for i in gpu))
+
     def test_excludes_only_the_window_part_of_ptcloud(self):
         items = [i for i in self.all.items if i.module == "ptcloud"]
         viz = [i for i in items if i.name.startswith("cv.viz3d.")]

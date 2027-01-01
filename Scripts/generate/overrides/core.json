@@ -112,6 +112,7 @@
   },
   "prefixes": {"cv.DataLayout": ["DATA_LAYOUT_", "DNN_LAYOUT_"]},
   "exclude": {
+    "cv.cuda.*": "CUDA is not enabled in the OpenCV builds",
     "cv.ogl.*": "OpenGL interop needs a build with OpenGL, which we don't ship",
     "cv.instr.*": "OpenCV's own instrumentation, off in release builds",
     "cv.detail.TestOp": "internal to OpenCV",
