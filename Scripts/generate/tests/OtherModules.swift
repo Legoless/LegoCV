@@ -9,7 +9,15 @@ import Testing
     let (keys, descriptors) = try detector.detectAndCompute(source, mask: Mat())
     let expected = try fixture("features/ORB-keypoints")
     try #require(keys.count == expected.rows)
-    let table = keys.flatMap { [$0.pt.x, $0.pt.y, $0.size, $0.angle, $0.response, Float($0.octave), Float($0.class_id)] }
+    try #require(descriptors.shape == [keys.count, 32])
+    // Keep each descriptor with its keypoint when the backend returns a different order.
+    let order = keys.indices.sorted {
+      let (a, b) = (keys[$0], keys[$1])
+      return (a.octave, a.pt.y, a.pt.x) < (b.octave, b.pt.y, b.pt.x)
+    }
+    let table = order.map { keys[$0] }.flatMap {
+      [$0.pt.x, $0.pt.y, $0.size, $0.angle, $0.response, Float($0.octave), Float($0.class_id)]
+    }
     // Same rounding allowances as the hand-written wrapper. Float multiply-add can be fused,
     // and a small change of angle can flip a few descriptor bits.
     for (a, b) in zip(table, try expected.elements(as: Float.self)) {
@@ -17,7 +25,9 @@ import Testing
     }
     let reference = try fixture("features/ORB-descriptors")
     try #require(descriptors.shape == reference.shape)
-    let bits = zip(try descriptors.elements(as: UInt8.self), try reference.elements(as: UInt8.self))
+    let rows = try descriptors.elements(as: UInt8.self)
+    let sorted = order.flatMap { rows[($0 * 32)..<($0 * 32 + 32)] }
+    let bits = zip(sorted, try reference.elements(as: UInt8.self))
       .reduce(0) { $0 + ($1.0 ^ $1.1).nonzeroBitCount }
     #expect(Double(bits) <= 0.01 * Double(reference.elementCount * 8))
   }

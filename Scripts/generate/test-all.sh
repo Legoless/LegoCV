@@ -14,10 +14,5 @@ cp Scripts/generate/tests/OtherModules.swift "$trial/Tests/LegoCVTests/Generated
 nice Scripts/generate/generate.py --modules all --output "$trial"
 nice Scripts/generate/generate.py --modules all --output "$trial" --check
 
-# Pulling in videoio also brings in Apple's capture backend.
 cd "$trial"
-if [[ "$(uname -s)" == Darwin ]]; then
-  set -- -Xlinker -framework -Xlinker AVFoundation -Xlinker -framework -Xlinker CoreMedia \
-         -Xlinker -framework -Xlinker CoreVideo -Xlinker -framework -Xlinker CoreGraphics
-fi
 nice swift test -j "$jobs" -Xswiftc -warnings-as-errors -Xcc -Werror "$@"
