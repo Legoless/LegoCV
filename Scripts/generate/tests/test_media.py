@@ -52,3 +52,16 @@ class MediaTests(unittest.TestCase):
         estimate = self.call("stitching", "cv.detail.Estimator.operator ()")
         self.assertIn(".R.clone()", cpp.function(estimate))
         self.assertIn(".t.clone()", cpp.function(estimate))
+
+    def test_wait_any_checks_every_capture_before_opencv_uses_its_backend(self):
+        call = self.call("videoio", "cv.VideoCapture.waitAny")
+        method = swift.functions(call)
+        self.assertIn("_ streams: [VideoCapture]", method)
+        self.assertIn("timeoutNs: Int64 = 0", method)
+        self.assertIn("(result: Bool, readyIndex: [Int])", method)
+        body = cpp.function(call)
+        self.assertLess(body.index("isOpened()"), body.index("cv::VideoCapture::waitAny("))
+        for call in self.api.calls["videoio"]:
+            for param in call.inputs:
+                if param.name == "apiPreference":
+                    self.assertEqual(param.type.swift, "VideoCaptureAPIs", call.c)

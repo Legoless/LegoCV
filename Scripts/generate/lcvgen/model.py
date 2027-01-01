@@ -314,7 +314,8 @@ class Model:
             return types.mat_type()
         if name.startswith("vector_"):
             element = self.type(name[len("vector_"):], scope)
-            if element.kind == "object":
+            # VideoCapture is copyable and waitAny takes a const vector by value type.
+            if element.kind == "object" and element.cpp != "cv::VideoCapture":
                 raise Unsupported(f"a list of {element.cpp} objects held by value")
             if element.cpp in ("size_t", "int64_t", "bool"):
                 raise Unsupported(f"a list of {element.cpp}")

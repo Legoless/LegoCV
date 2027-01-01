@@ -15,7 +15,7 @@ Availability measures the generated surface. It does not measure runtime test co
 | geometry | 105 | 3 | 17 | 125 | 0 | 1 | 126 |
 | features | 152 | 15 | 8 | 175 | 0 | 0 | 175 |
 | imgcodecs | 21 | 1 | 16 | 38 | 0 | 1 | 39 |
-| videoio | 49 | 3 | 29 | 81 | 6 | 1 | 88 |
+| videoio | 50 | 3 | 29 | 82 | 6 | 0 | 88 |
 | calib | 16 | 0 | 16 | 32 | 0 | 1 | 33 |
 | dnn | 151 | 15 | 14 | 180 | 1 | 9 | 190 |
 | objdetect | 161 | 22 | 10 | 193 | 0 | 0 | 193 |
@@ -24,7 +24,7 @@ Availability measures the generated surface. It does not measure runtime test co
 | photo | 120 | 15 | 10 | 145 | 3 | 0 | 148 |
 | video | 145 | 20 | 4 | 169 | 0 | 0 | 169 |
 | stitching | 156 | 40 | 9 | 205 | 2 | 0 | 207 |
-| **Total** | **1790** | **171** | **209** | **2170** | **284** | **19** | **2473** |
+| **Total** | **1791** | **171** | **209** | **2171** | **284** | **18** | **2473** |
 
 ## What the parser sees
 
@@ -354,7 +354,6 @@ The 288 wrapped fields are counted separately. In the all-module plan,
 | imgcodecs | `cv.imread(String filename, Mat dst, int flags)` | in Swift it is the same call as cv.imread(String filename, int flags) |
 | ptcloud | `cv.Octree.KNNSearch(Point3f query, int K, Mat points, Mat colors, Mat squareDists)` | in Swift it is the same call as cv.Octree.KNNSearch(Point3f query, int K, Mat points, Mat squareDists) |
 | ptcloud | `cv.Octree.radiusNNSearch(Point3f query, float radius, Mat points, Mat colors, Mat squareDists)` | in Swift it is the same call as cv.Octree.radiusNNSearch(Point3f query, float radius, Mat points, Mat squareDists) |
-| videoio | `cv.VideoCapture.waitAny(vector_VideoCapture streams, vector_int readyIndex, int64 timeoutNs)` | a list of cv::VideoCapture objects held by value |
 
 ## Arguments left at their C++ defaults
 

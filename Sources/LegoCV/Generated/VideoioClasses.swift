@@ -71,7 +71,7 @@ internal import CLegoCV
   ///   See cv::VideoCaptureProperties
   ///
   /// C++: `cv::VideoCapture::VideoCapture`
-  public convenience init(filename: String, apiPreference: Int, params: [Int]) throws(CVError) {
+  public convenience init(filename: String, apiPreference: VideoCaptureAPIs, params: [Int]) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
@@ -105,7 +105,7 @@ internal import CLegoCV
   ///   See cv::VideoCaptureProperties
   ///
   /// C++: `cv::VideoCapture::VideoCapture`
-  public convenience init(index: Int, apiPreference: Int, params: [Int]) throws(CVError) {
+  public convenience init(index: Int, apiPreference: VideoCaptureAPIs, params: [Int]) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_index = try index.c
@@ -144,7 +144,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::VideoCapture::open`
   /// - Returns: `true` if the file has been successfully opened
-  public func `open`(_ filename: String, apiPreference: Int, params: [Int]) throws(CVError) -> Bool {
+  public func `open`(_ filename: String, apiPreference: VideoCaptureAPIs, params: [Int]) throws(CVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -184,7 +184,7 @@ internal import CLegoCV
   ///
   /// C++: `cv::VideoCapture::open`
   /// - Returns: `true` if the camera has been successfully opened.
-  public func `open`(_ index: Int, apiPreference: Int, params: [Int]) throws(CVError) -> Bool {
+  public func `open`(_ index: Int, apiPreference: VideoCaptureAPIs, params: [Int]) throws(CVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -404,6 +404,34 @@ internal import CLegoCV
     try unsafe check(lcv_videoio_VideoCapture_getExceptionMode(_instance, &_result))
     return _result
   }
+
+  /// Wait for ready frames from VideoCapture.
+  ///
+  ///   @throws Exception %Exception on stream errors (check .isOpened() to filter out malformed streams) or VideoCapture type is not supported
+  ///
+  ///   The primary use of the function is in multi-camera environments.
+  ///   The method fills the ready state vector, grabs video frame, if camera is ready.
+  ///
+  ///   After this call use VideoCapture::retrieve() to decode and fetch frame data.
+  ///
+  /// C++: `cv::VideoCapture::waitAny`
+  ///
+  /// - Parameters:
+  ///   - streams: input video streams
+  ///   - timeoutNs: number of nanoseconds (0 - infinite)
+  /// - Returns: `result`: `true` if streamReady is not empty. `readyIndex`: stream indexes with grabbed frames (ready to use .retrieve() to fetch actual frame).
+  public static func waitAny(
+    _ streams: [VideoCapture],
+    timeoutNs: Int64 = 0
+  ) throws(CVError) -> (result: Bool, readyIndex: [Int]) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_streams = try unsafe _arena.lower(streams)
+    var _arg_readyIndex = unsafe lcv_array()
+    var _result = Bool()
+    try unsafe check(lcv_videoio_VideoCapture_waitAny(_arg_streams, &_arg_readyIndex, timeoutNs, &_result))
+    return (result: _result, readyIndex: try unsafe [Int].lift(_arg_readyIndex))
+  }
 }
 
 /// Video writer class.
@@ -478,7 +506,7 @@ internal import CLegoCV
   /// C++: `cv::VideoWriter::VideoWriter`
   public convenience init(
     filename: String,
-    apiPreference: Int,
+    apiPreference: VideoCaptureAPIs,
     fourcc: Int,
     fps: Double,
     frameSize: Size,
@@ -520,7 +548,7 @@ internal import CLegoCV
   /// C++: `cv::VideoWriter::VideoWriter`
   public convenience init(
     filename: String,
-    apiPreference: Int,
+    apiPreference: VideoCaptureAPIs,
     fourcc: Int,
     fps: Double,
     frameSize: Size,
@@ -568,7 +596,7 @@ internal import CLegoCV
   /// C++: `cv::VideoWriter::open`
   public func `open`(
     _ filename: String,
-    apiPreference: Int,
+    apiPreference: VideoCaptureAPIs,
     fourcc: Int,
     fps: Double,
     frameSize: Size,
@@ -609,7 +637,7 @@ internal import CLegoCV
   /// C++: `cv::VideoWriter::open`
   public func `open`(
     _ filename: String,
-    apiPreference: Int,
+    apiPreference: VideoCaptureAPIs,
     fourcc: Int,
     fps: Double,
     frameSize: Size,

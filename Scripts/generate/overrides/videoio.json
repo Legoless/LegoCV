@@ -1,4 +1,10 @@
 {
+  "arguments": {
+    "cv.VideoCapture.VideoCapture": {"apiPreference": "VideoCaptureAPIs"},
+    "cv.VideoCapture.open": {"apiPreference": "VideoCaptureAPIs"},
+    "cv.VideoWriter.VideoWriter": {"apiPreference": "VideoCaptureAPIs"},
+    "cv.VideoWriter.open": {"apiPreference": "VideoCaptureAPIs"}
+  },
   "unnamed": {
     "CAP_PROP_DC1394_OFF": "DC1394Mode",
     "CAP_OPENNI_DEPTH_GENERATOR": "OpenNIGeneratorFlags",

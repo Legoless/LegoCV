@@ -760,6 +760,21 @@ lcv_status lcv_videoio_VideoCapture_getExceptionMode(lcv_videoio_VideoCapture *i
   });
 }
 
+lcv_status lcv_videoio_VideoCapture_waitAny(lcv_array arg_streams, lcv_array *arg_readyIndex, int64_t arg_timeoutNs, bool *result) noexcept {
+  return lcv::guard([&] {
+    auto value_streams = lcv::objectCopies<cv::VideoCapture>(arg_streams);
+    std::vector<int> value_readyIndex{};
+    for (const auto &stream : value_streams) CV_Assert(stream.isOpened());
+    auto returned = cv::VideoCapture::waitAny(value_streams, value_readyIndex, arg_timeoutNs);
+    lcv::Results results;
+    auto out_arg_readyIndex = lcv::out<std::vector<int>>(results, value_readyIndex);
+    auto out_result = returned;
+    results.commit();
+    *arg_readyIndex = out_arg_readyIndex;
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_videoio_VideoWriter_new(lcv_videoio_VideoWriter **result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::makePtr<cv::VideoWriter>();

@@ -1625,6 +1625,7 @@ lcv_status lcv_videoio_VideoCapture_get(lcv_videoio_VideoCapture *instance, int3
 lcv_status lcv_videoio_VideoCapture_getBackendName(lcv_videoio_VideoCapture *instance, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_videoio_VideoCapture_setExceptionMode(lcv_videoio_VideoCapture *instance, bool arg_enable) LCV_NOEXCEPT;
 lcv_status lcv_videoio_VideoCapture_getExceptionMode(lcv_videoio_VideoCapture *instance, bool *result) LCV_NOEXCEPT;
+lcv_status lcv_videoio_VideoCapture_waitAny(lcv_array arg_streams, lcv_array *arg_readyIndex, int64_t arg_timeoutNs, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_videoio_VideoWriter_new(lcv_videoio_VideoWriter **result) LCV_NOEXCEPT;
 lcv_status lcv_videoio_VideoWriter_new_2(lcv_array arg_filename, int32_t arg_fourcc, double arg_fps, lcv_core_Size arg_frameSize, bool arg_isColor, lcv_videoio_VideoWriter **result) LCV_NOEXCEPT;
 lcv_status lcv_videoio_VideoWriter_new_3(lcv_array arg_filename, int32_t arg_apiPreference, int32_t arg_fourcc, double arg_fps, lcv_core_Size arg_frameSize, bool arg_isColor, lcv_videoio_VideoWriter **result) LCV_NOEXCEPT;

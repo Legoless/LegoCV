@@ -76,6 +76,8 @@ def _input(t, v):
         return f"lcv::ref<{t.cpp}>({v})"
     if t.kind == "pointer":
         return f"lcv::ptr<{t.of.cpp}>({v})"
+    if t.kind == "list" and t.element.kind == "object":
+        return f"lcv::objectCopies<{t.element.cpp}>({v})"
     if t.cpp == "cv::Mat":
         return f"lcv::mat({v})"
     if t.cpp == "cv::UMat":
@@ -286,6 +288,9 @@ def function(call):
     if source.name == "cv.MatShape.erase":
         before.append("CV_Assert(arg_index >= 0 && arg_index < self.dims);")
         args = ["self.begin() + arg_index"]
+    if source.name == "cv.VideoCapture.waitAny":
+        # waitAny dereferences every backend pointer, even for an unopened capture.
+        before.append("for (const auto &stream : value_streams) CV_Assert(stream.isOpened());")
     if source.name == "cv.batchDistance":
         # OpenCV asserts that nidx.needed() == (K > 0), even for a fresh empty Mat.
         args[4] = "(arg_K > 0 ? cv::_OutputArray(arg_nidx->m) : cv::_OutputArray())"

@@ -105,6 +105,15 @@ template <class T> T &ref(const HandleOf<T> *handle) {
   if (!object) fail(cv::Error::StsNullPtr, "The object is missing", "");
   return *object;
 }
+/// The arena retains the original handles. Each copy shares the capture backend.
+template <class T> std::vector<T> objectCopies(const lcv_array &value) {
+  const auto *handles = static_cast<HandleOf<T> *const *>(value.data);
+  std::vector<T> result;
+  result.reserve(value.count);
+  for (size_t i = 0; i < value.count; ++i) result.push_back(ref<T>(handles[i]));
+  return result;
+}
+
 template <class T> HandleOf<T> *newObject(cv::Ptr<T> object) {
   if (!object) fail(cv::Error::StsNullPtr, "OpenCV returned no object", "");
   auto handle = std::make_unique<HandleOf<T>>();
