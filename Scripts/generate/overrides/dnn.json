@@ -43,7 +43,7 @@
   },
   "modes": {"cv.dnn.Layer.finalize": {"outputs": "I"}},
   "exclude": {
-    "cv.dnn.Layer.run": "deprecated upstream and scheduled for removal. Use Layer.forward"
+    "cv.dnn.Layer.run": "OpenCV deprecated this layer-level entry point. Swift exposes network inference through `CV.dnn.Net.forward`"
   },
   "enums": {
     "cv.dnn.AutoPadding": "enum",

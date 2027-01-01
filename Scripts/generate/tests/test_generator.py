@@ -15,7 +15,7 @@ sys.path[:0] = [str(HERE), str(HERE / "tests")]
 
 import generate
 import plain
-from lcvgen import cpp, docs, headers, inventory, model, naming, source, swift
+from lcvgen import coverage, cpp, docs, headers, inventory, model, naming, source, swift
 
 
 def checkout_path(root):
@@ -47,6 +47,23 @@ class GeneratorTests(unittest.TestCase):
                 if item.state != "available":
                     self.assertTrue(item.reason, item.name)
         self.assertEqual([i.name for i in self.api.items if i.state == "missing"], [])
+
+    def test_coverage_distinguishes_redundant_overloads_from_lost_capabilities(self):
+        report = coverage.report(self.all, self.pin, HERE / "overrides")
+        self.assertNotIn("Use Layer.forward", report)
+        section = report.split("## Missing in the all-module plan")[1].split("## Arguments left")[0]
+        self.assertIn("### Redundant overloads", section)
+        redundant, gaps = section.split("### Missing capabilities")
+        rows = lambda text: re.findall(r"^\| \w+ \| `([^`]+)` \|", text, re.M)
+        missing = [i.name for i in self.all.items if i.state == "missing" and i.kind != "property"]
+        self.assertCountEqual(rows(redundant) + rows(gaps), missing)
+        self.assertEqual({name.split("(")[0] for name in rows(redundant)}, {
+            "cv.fisheye.stereoCalibrate", "cv.dnn.Net.getLayer", "cv.dnn.TextDetectionModel.detect",
+            "cv.dnn.TextDetectionModel.detectTextRectangles", "cv.dnn.blobFromImageWithParams",
+            "cv.dnn.blobFromImagesWithParams", "cv.detail.resultRoi"})
+        for detail in ("forwardAndRetrieve", "profiling", "scale", "preallocated", "colors"):
+            self.assertIn(detail, gaps)
+        self.assertNotIn("in Swift it is the same call", section)
 
     def test_declarations_behind_opencv_macros_are_parsed(self):
         names = {c.name for c in self.parsed.classes}

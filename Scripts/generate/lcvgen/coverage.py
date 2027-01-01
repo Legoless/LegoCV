@@ -5,12 +5,58 @@ from collections import Counter, defaultdict
 from . import model
 
 
+# A Swift signature collision alone says nothing about whether the same operation is available.
+# Identify the reviewed overloads by their full C++ signature so new overloads default to gaps.
+_REDUNDANT = {
+    "cv.fisheye.stereoCalibrate(vector_Mat objectPoints, vector_Mat imagePoints1, vector_Mat imagePoints2, "
+    "Mat K1, Mat D1, Mat K2, Mat D2, Size imageSize, Mat R, Mat T, int flags, TermCriteria criteria)":
+        "Use `CV.fisheye.stereoCalibrate` and ignore the extra per-view `rvecs` and `tvecs`.",
+    "cv.dnn.Net.getLayer(LayerId layerId)":
+        "The deprecated LayerId holds an integer or a name. Swift accepts both types directly with `getLayer(_:)`.",
+    "cv.dnn.TextDetectionModel.detect(Mat frame, vector_vector_Point detections)":
+        "Use the `detections` field of `detect(_:)` and ignore the confidences.",
+    "cv.dnn.TextDetectionModel.detectTextRectangles(Mat frame, vector_RotatedRect detections)":
+        "Use the `detections` field of `detectTextRectangles(_:)` and ignore the confidences.",
+    "cv.dnn.blobFromImageWithParams(Mat image, Mat blob, Image2BlobParams param)":
+        "The same conversion is available as `CV.dnn.blobFromImageWithParams(_:param:into:)`.",
+    "cv.dnn.blobFromImagesWithParams(vector_Mat images, Mat blob, Image2BlobParams param)":
+        "The same conversion is available as `CV.dnn.blobFromImagesWithParams(_:param:into:)`.",
+    "cv.detail.resultRoi(vector_Point corners, vector_UMat images)":
+        "OpenCV extracts only the image sizes and calls the overload exposed as `CV.detail.resultRoi(_:sizes:)`.",
+}
+
+_GAPS = {
+    "cv.dnn.Net.forward(vector_Mat outputBlobs, String outputName)":
+        "`forward(outputName:)` returns one blob. `forwardAndRetrieve(_:)` accepts explicit names, but lacks "
+        "the single-name overload's default selection of multiple outputs.",
+    "cv.dnn.Net.getPerfProfile(vector_string names, vector_string timems, vector_string counts)":
+        "The available profiling call returns ticks. It does not report names, times in milliseconds and call counts.",
+    "cv.estimateAffine3D(Mat src, Mat dst, double* scale, bool force_rotation)":
+        "The RANSAC overload cannot fit a similarity transform with a separate scale or control reflections.",
+    "cv.imread(String filename, Mat dst, int flags)":
+        "The Swift `into:` form replaces its destination. This overload checks a preallocated buffer's size, "
+        "type and continuity before decoding into it.",
+    "cv.Octree.KNNSearch(Point3f query, int K, Mat points, Mat colors, Mat squareDists)":
+        "The nearest-neighbor search returns points and squared distances without their colors.",
+    "cv.Octree.radiusNNSearch(Point3f query, float radius, Mat points, Mat colors, Mat squareDists)":
+        "The radius search returns points and squared distances without their colors.",
+}
+
+
 def _totals(api, module):
     return Counter(i.state for i in api.items if i.module == module and i.kind != "property")
 
 
 def _safe(text):
     return text.replace("|", "\\|").replace("\n", " ")
+
+
+def _table(items, explanation, notes):
+    lines = [f"| Module | Declaration | {explanation} |", "|---|---|---|"]
+    for item in sorted(items, key=lambda i: (i.module, i.name, i.kind)):
+        reason = notes.get(item.name, item.reason)
+        lines.append(f"| {item.module} | `{_safe(item.name)}` | {_safe(reason)} |")
+    return lines + [""]
 
 
 def report(api, pin, override_directory):
@@ -68,12 +114,18 @@ def report(api, pin, override_directory):
         lines += ["## Excluded enum constants", "",
                   "Each enum counts once in the table above regardless of how many constants it has.", ""]
         lines += [f"- `{name}` — {reason}" for name, reason in sorted(full.excluded_constants)] + [""]
-    for state, title in (("excluded", "Excluded from the public API"), ("missing", "Missing in the all-module plan")):
-        lines += ["## " + title, "", "| Module | Declaration | Reason |", "|---|---|---|"]
-        items = [i for i in full.items if i.state == state and i.kind != "property"]
-        for item in sorted(items, key=lambda i: (i.module, i.name, i.kind)):
-            lines.append(f"| {item.module} | `{_safe(item.name)}` | {_safe(item.reason)} |")
-        lines.append("")
+    excluded = [i for i in full.items if i.state == "excluded" and i.kind != "property"]
+    lines += ["## Excluded from the public API", ""] + _table(excluded, "Reason", {})
+    missing = [i for i in full.items if i.state == "missing" and i.kind != "property"]
+    redundant = [i for i in missing if i.name in _REDUNDANT]
+    gaps = [i for i in missing if i.name not in _REDUNDANT]
+    lines += ["## Missing in the all-module plan", "",
+              f"Of the {len(missing)} declarations counted as missing, {len(redundant)} have an equivalent Swift call.",
+              f"The other {len(gaps)} lack some or all of their behavior. Several depend on the same missing type.", "",
+              f"### Redundant overloads ({len(redundant)})", ""]
+    lines += _table(redundant, "Swift equivalent", _REDUNDANT)
+    lines += [f"### Missing capabilities ({len(gaps)} declarations)", ""]
+    lines += _table(gaps, "Missing behavior or required type", _GAPS)
     extra = [i for i in api.items if i.state == "missing" and i not in full.items]
     if extra:
         lines += ["## Additional gaps in the selected modules", ""]
