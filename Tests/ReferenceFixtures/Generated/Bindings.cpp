@@ -178,6 +178,8 @@ void bindings(Fixtures &f) {
   generated::outputFlags(f);
   generated::arithmetic(f);
   generated::tensors(f);
+  generated::linearAlgebra(f);
+  generated::spectra(f);
   generated::conversions(f);
   generated::stereo(f);
   generated::geometry2D(f);

@@ -14,6 +14,8 @@ void pointVectors(Fixtures &f);
 void outputFlags(Fixtures &f);
 void arithmetic(Fixtures &f);
 void tensors(Fixtures &f);
+void linearAlgebra(Fixtures &f);
+void spectra(Fixtures &f);
 void conversions(Fixtures &f);
 void stereo(Fixtures &f);
 void geometry2D(Fixtures &f);
