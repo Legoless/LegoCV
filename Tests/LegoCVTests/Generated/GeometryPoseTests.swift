@@ -79,6 +79,12 @@ extension GeometryPoseTests {
     let pin = try CV.projectPoints(s.world, rvec: s.r, tvec: s.t, cameraMatrix: s.k, distCoeffs: s.d)
     try expect(pin.imagePoints, matches: "Generated/geometry/image", arithmetic)
     try expect(pin.jacobian, matches: "Generated/geometry/projectJ", arithmetic)
+    var reused = Mat()
+    var jacobian = try Mat(shape: pin.jacobian.shape, elements: [Double](repeating: 31, count: pin.jacobian.elementCount))
+    try CV.projectPoints(s.world, rvec: s.r, tvec: s.t, cameraMatrix: s.k, distCoeffs: s.d,
+                         into: &reused, jacobian: &jacobian)
+    try expect(reused, matches: "Generated/geometry/image", arithmetic)
+    try expect(jacobian, matches: "Generated/geometry/projectJ", arithmetic)
     let fixed = try CV.projectPointsSepJ(s.world, rvec: s.r, tvec: s.t, cameraMatrix: s.k, distCoeffs: s.d, aspectRatio: 1.25)
     for (name, value) in [("fixedAspect", fixed.imagePoints), ("dpdr", fixed.dpdr), ("dpdt", fixed.dpdt),
                           ("dpdf", fixed.dpdf), ("dpdc", fixed.dpdc), ("dpdk", fixed.dpdk), ("dpdo", fixed.dpdo)] {
@@ -100,6 +106,33 @@ extension GeometryPoseTests {
                matches: "Generated/geometry/normalRays", arithmetic)
     try expect(CV.undistortImagePoints(fixed.imagePoints, cameraMatrix: s.k, distCoeffs: s.d),
                matches: "Generated/geometry/pixels", arithmetic)
+  }
+
+  @Test func rectificationMapFormatsAndUnwrittenFractions() throws {
+    let s = try Scene()
+    let size = Size(width: 5, height: 3)
+    let rotation = try fixture("Generated/geometry/rodrigues")
+    let format = MatType(.int16, channels: 2)
+    var xy = Mat()
+    var fractions = try Mat(rows: 3, cols: 5, elements: [UInt16](repeating: 65535, count: 15))
+    try CV.initInverseRectificationMap(s.k, distCoeffs: s.d, R: rotation, newCameraMatrix: s.k,
+                                       size: size, m1type: format, into: &xy, map2: &fractions)
+    try expect(xy, matches: "Generated/geometry/inverseCoordinates")
+    try expect(fractions, matches: "Generated/geometry/inverseFractions")
+    let fresh = try CV.initInverseRectificationMap(s.k, distCoeffs: s.d, R: rotation, newCameraMatrix: s.k,
+                                                   size: size, m1type: format)
+    try expect(fresh.map1, matches: "Generated/geometry/inverseCoordinates")
+    try expect(fresh.map2, matches: "Generated/geometry/inverseFractions")
+    let fish = try CV.fisheye.initUndistortRectifyMap(s.k, D: s.d, R: s.r, P: s.k, size: size,
+                                                     m1type: MatType(.float32))
+    // The rays pass through an SVD inverse before being rounded to Float coordinates.
+    let rounding = Tolerance(maximum: 5e-6, share: 1)
+    try expect(fish.map1, matches: "Generated/geometry/fishMapX", rounding)
+    try expect(fish.map2, matches: "Generated/geometry/fishMapY", rounding)
+    // CV_8U has type code zero. OpenCV allocates fixed-point maps but fills neither one.
+    #expect(throws: OpenCVError.self) {
+      try CV.fisheye.initUndistortRectifyMap(s.k, D: s.d, R: s.r, P: s.k, size: size, m1type: MatType(.uint8))
+    }
   }
 
   @Test func poseSolversWithOutliersAndInitialGuesses() throws {
@@ -129,6 +162,14 @@ extension GeometryPoseTests {
                                       iterationsCount: 80, reprojectionError: 0.5, confidence: 0.97)
     try expectViews([result.rvec, result.tvec], matches: "geometry/ransac", robust)
     try expect(result.inliers, matches: "Generated/geometry/ransacInliers")
+    var rotation = Mat(), translation = Mat()
+    var inliers = try Mat(shape: result.inliers.shape, elements: [Int32](repeating: -1, count: result.inliers.elementCount))
+    let reused = try CV.solvePnPRansac(s.world, imagePoints: bad, cameraMatrix: s.k, distCoeffs: s.d,
+                                       iterationsCount: 80, reprojectionError: 0.5, confidence: 0.97,
+                                       into: &rotation, tvec: &translation, inliers: &inliers)
+    #expect(reused == result.result)
+    try expectViews([rotation, translation], matches: "geometry/ransac", robust)
+    try expect(inliers, matches: "Generated/geometry/ransacInliers")
     // A row of floats is also a valid guess. OpenCV allocates column vectors of doubles internally.
     var r = try Mat(rows: 1, cols: 3, elements: [Float(0.17), -0.09, 0.06])
     var t = s.t

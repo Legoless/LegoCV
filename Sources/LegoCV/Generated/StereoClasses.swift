@@ -34,7 +34,7 @@ internal import CLegoCV
     let _instance = unsafe self.lower(&_arena)
     try left.withArgumentHandle("StereoMatcher.compute", keeping: .no) { _arg_left throws(OpenCVError) in
       try right.withArgumentHandle("StereoMatcher.compute", keeping: .no) { _arg_right throws(OpenCVError) in
-        try disparity.withOutputHandle { _arg_disparity throws(OpenCVError) in
+        try disparity.withZeroedHandle { _arg_disparity throws(OpenCVError) in
           try unsafe check(lcv_stereo_StereoMatcher_compute(_instance, _arg_left, _arg_right, _arg_disparity))
         }
       }

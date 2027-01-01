@@ -47,6 +47,10 @@
     "cv.Volume.getBoundingBox": {"precision": "Volume_BoundingBoxPrecision"},
     "cv.rescaleDepth": {"type": "Depth"}
   },
+  "// zeroed": "A normal estimator can leave border pixels or padding channels unwritten.",
+  "zeroed": {
+    "cv.RgbdNormals.apply": ["normals"]
+  },
   "// checks": "OpenCV accesses an absent root on empty trees, the last candidate for K=0 and the negative pyramid index without a bounds check.",
   "// rasterization": "The OpenCV vertex index bounds check is a debug-only assertion. Check each scalar index before drawing in every build.",
   "// depth": "Depth projection indexes the mask and sparse pixel coordinates directly. Normals use the configured rows and columns, and plane tiles require a positive block size.",

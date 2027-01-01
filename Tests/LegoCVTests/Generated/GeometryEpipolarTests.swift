@@ -4,6 +4,19 @@ import Testing
 @Suite(.checksKeptArguments) struct GeometryEpipolarTests {
   private func input(_ name: String) throws -> Mat { try fixture("Generated/geometry/\(name)") }
 
+  @Test func failedConsensusClearsEveryMaskElement() throws {
+    let repeated = try Mat(rows: 16, cols: 2, depth: .float32)
+    var model = Mat()
+    var mask = try Mat(rows: 16, cols: 1, elements: [UInt8](repeating: 255, count: 16))
+    try CV.setRNGSeed(613)
+    try CV.findFundamentalMat(repeated, repeated, into: &model, mask: &mask)
+    try expectNumbers([model.isEmpty ? 1 : 0], "geometry/noFundamental")
+    try expect(mask, matches: "Generated/geometry/noFundamentalMask")
+    let fresh = try CV.findFundamentalMat(repeated, repeated)
+    try expectNumbers([fresh.result.isEmpty ? 1 : 0], "geometry/noFundamental")
+    try expect(fresh.mask, matches: "Generated/geometry/noFundamentalMask")
+  }
+
   @Test func fundamentalAndEssentialMatrixOverloads() throws {
     let a = try input("left"), b = try input("right"), bad = try input("contaminated")
     let first = try input("distorted1"), second = try input("distorted2")
@@ -24,6 +37,11 @@ import Testing
     try model(CV.findFundamentalMat(a, bad), "robustF")
     try model(CV.findFundamentalMat(a, bad, params: params), "usacF")
     try model(CV.findEssentialMat(a, bad, cameraMatrix: k, prob: 0.98, threshold: 0.4, maxIters: 150), "pinholeE")
+    var essential = Mat()
+    var mask = try Mat(rows: a.rows, cols: 1, elements: [UInt8](repeating: 255, count: a.rows))
+    try CV.findEssentialMat(a, bad, cameraMatrix: k, prob: 0.98, threshold: 0.4, maxIters: 150,
+                            into: &essential, mask: &mask)
+    try model((essential, mask), "pinholeE")
     try model(CV.findEssentialMat(a, b, focal: 220, pp: Point2d(x: 93, y: 68)), "focalE")
     try model(CV.findEssentialMat(first, second, cameraMatrix1: k, distCoeffs1: d,
                                    cameraMatrix2: k2, distCoeffs2: d2), "pairE")

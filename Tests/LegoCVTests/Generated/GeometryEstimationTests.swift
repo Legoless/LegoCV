@@ -80,6 +80,22 @@ import Testing
     try expectNumbers([similarity.scale, affine.result ? 1 : 0, shift.result ? 1 : 0], "geometry/spatial", tolerance: 1e-11)
   }
 
+  @Test func collinearPointsWithDifferentDisplacements() throws {
+    let line = try Mat(rows: 6, cols: 3, elements: (0..<6).flatMap { [Float($0), 0, 0] })
+    let stretched = try Mat(rows: 6, cols: 3, elements: (0..<6).flatMap { [Float($0 * 2), 0, 0] })
+    var fit = Mat(), translation = Mat()
+    var mask = try Mat(rows: 6, cols: 1, elements: [UInt8](repeating: 255, count: 6))
+    try CV.setRNGSeed(522)
+    let affine = try CV.estimateAffine3D(line, dst: stretched, into: &fit, inliers: &mask)
+    try expect(mask, matches: "Generated/geometry/noAffineInliers")
+    mask = try Mat(rows: 6, cols: 1, elements: [UInt8](repeating: 255, count: 6))
+    let shifted = try CV.estimateTranslation3D(line, dst: stretched, ransacThreshold: 0.1,
+                                              into: &translation, inliers: &mask)
+    try expect(mask, matches: "Generated/geometry/noTranslationInliers")
+    try expectNumbers([affine, fit.isEmpty, shifted, translation.isEmpty].map { $0 ? 1 : 0 },
+                      "geometry/noSpatialConsensus")
+  }
+
   @Test func insufficientCorrespondences() throws {
     let two = try Mat(rows: 2, cols: 3, depth: .float64)
     let three = try Mat(rows: 3, cols: 2, depth: .float32)

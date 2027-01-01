@@ -283,7 +283,7 @@ extension CV.fisheye {
           try K.withHandle { _arg_K throws(OpenCVError) in
             try D.withHandle { _arg_D throws(OpenCVError) in
               try imagePoints.withOutputHandle { _arg_imagePoints throws(OpenCVError) in
-                try jacobian.withOutputHandle { _arg_jacobian throws(OpenCVError) in
+                try jacobian.withZeroedHandle { _arg_jacobian throws(OpenCVError) in
                   try unsafe check(lcv_geometry_fisheye_projectPoints(_arg_objectPoints, _arg_imagePoints, _arg_rvec, _arg_tvec, _arg_K, _arg_D, alpha, _arg_jacobian))
                 }
               }
@@ -677,7 +677,7 @@ extension CV.fisheye {
           return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
             return try rvec.withOutputHandle { _arg_rvec throws(OpenCVError) in
               return try tvec.withOutputHandle { _arg_tvec throws(OpenCVError) in
-                return try inliers.withOutputHandle { _arg_inliers throws(OpenCVError) in
+                return try inliers.withZeroedHandle { _arg_inliers throws(OpenCVError) in
                   try unsafe check(lcv_geometry_fisheye_solvePnPRansac(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_iterationsCount, reprojectionError, confidence, _arg_inliers, _arg_flags, _arg_criteria, &_result))
                   return _result
                 }
@@ -740,7 +740,7 @@ extension CV.fisheye {
           return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
             return try rvec.withMutableHandle { _arg_rvec throws(OpenCVError) in
               return try tvec.withMutableHandle { _arg_tvec throws(OpenCVError) in
-                return try inliers.withOutputHandle { _arg_inliers throws(OpenCVError) in
+                return try inliers.withZeroedHandle { _arg_inliers throws(OpenCVError) in
                   try unsafe check(lcv_geometry_fisheye_solvePnPRansac_guess(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_iterationsCount, reprojectionError, confidence, _arg_inliers, _arg_flags, _arg_criteria, &_result))
                   return _result
                 }

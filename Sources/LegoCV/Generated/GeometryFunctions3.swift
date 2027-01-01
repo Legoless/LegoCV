@@ -86,7 +86,7 @@ extension CV {
           return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
             return try rvec.withOutputHandle { _arg_rvec throws(OpenCVError) in
               return try tvec.withOutputHandle { _arg_tvec throws(OpenCVError) in
-                return try inliers.withOutputHandle { _arg_inliers throws(OpenCVError) in
+                return try inliers.withZeroedHandle { _arg_inliers throws(OpenCVError) in
                   try unsafe check(lcv_geometry_solvePnPRansac(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_iterationsCount, reprojectionError, confidence, _arg_inliers, _arg_flags, &_result))
                   return _result
                 }
@@ -146,7 +146,7 @@ extension CV {
           return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
             return try rvec.withMutableHandle { _arg_rvec throws(OpenCVError) in
               return try tvec.withMutableHandle { _arg_tvec throws(OpenCVError) in
-                return try inliers.withOutputHandle { _arg_inliers throws(OpenCVError) in
+                return try inliers.withZeroedHandle { _arg_inliers throws(OpenCVError) in
                   try unsafe check(lcv_geometry_solvePnPRansac_guess(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_iterationsCount, reprojectionError, confidence, _arg_inliers, _arg_flags, &_result))
                   return _result
                 }
@@ -197,7 +197,7 @@ extension CV {
           return try cameraMatrix.withMutableHandle { _arg_cameraMatrix throws(OpenCVError) in
             return try rvec.withOutputHandle { _arg_rvec throws(OpenCVError) in
               return try tvec.withOutputHandle { _arg_tvec throws(OpenCVError) in
-                return try inliers.withOutputHandle { _arg_inliers throws(OpenCVError) in
+                return try inliers.withZeroedHandle { _arg_inliers throws(OpenCVError) in
                   try unsafe check(lcv_geometry_solvePnPRansac_2(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_inliers, _arg_params, &_result))
                   return _result
                 }
@@ -618,7 +618,7 @@ extension CV {
     try points1.withHandle { _arg_points1 throws(OpenCVError) in
       try points2.withHandle { _arg_points2 throws(OpenCVError) in
         try result.withOutputHandle { _result throws(OpenCVError) in
-          try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
+          try mask.withZeroedHandle { _arg_mask throws(OpenCVError) in
             try unsafe check(lcv_geometry_findFundamentalMat(_arg_points1, _arg_points2, _arg_method, ransacReprojThreshold, confidence, _arg_maxIters, _arg_mask, _result))
           }
         }
@@ -657,7 +657,7 @@ extension CV {
     try points1.withHandle { _arg_points1 throws(OpenCVError) in
       try points2.withHandle { _arg_points2 throws(OpenCVError) in
         try result.withOutputHandle { _result throws(OpenCVError) in
-          try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
+          try mask.withZeroedHandle { _arg_mask throws(OpenCVError) in
             try unsafe check(lcv_geometry_findFundamentalMat_2(_arg_points1, _arg_points2, _arg_method, ransacReprojThreshold, confidence, _arg_mask, _result))
           }
         }
@@ -692,7 +692,7 @@ extension CV {
     try points1.withHandle { _arg_points1 throws(OpenCVError) in
       try points2.withHandle { _arg_points2 throws(OpenCVError) in
         try result.withOutputHandle { _result throws(OpenCVError) in
-          try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
+          try mask.withZeroedHandle { _arg_mask throws(OpenCVError) in
             try unsafe check(lcv_geometry_findFundamentalMat_3(_arg_points1, _arg_points2, _arg_mask, _arg_params, _result))
           }
         }
@@ -760,7 +760,7 @@ extension CV {
       try points2.withHandle { _arg_points2 throws(OpenCVError) in
         try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
           try result.withOutputHandle { _result throws(OpenCVError) in
-            try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
+            try mask.withZeroedHandle { _arg_mask throws(OpenCVError) in
               try unsafe check(lcv_geometry_findEssentialMat(_arg_points1, _arg_points2, _arg_cameraMatrix, _arg_method, prob, threshold, _arg_maxIters, _arg_mask, _result))
             }
           }
@@ -833,7 +833,7 @@ extension CV {
     try points1.withHandle { _arg_points1 throws(OpenCVError) in
       try points2.withHandle { _arg_points2 throws(OpenCVError) in
         try result.withOutputHandle { _result throws(OpenCVError) in
-          try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
+          try mask.withZeroedHandle { _arg_mask throws(OpenCVError) in
             try unsafe check(lcv_geometry_findEssentialMat_2(_arg_points1, _arg_points2, focal, _arg_pp, _arg_method, prob, threshold, _arg_maxIters, _arg_mask, _result))
           }
         }
@@ -909,7 +909,7 @@ extension CV {
             try cameraMatrix2.withHandle { _arg_cameraMatrix2 throws(OpenCVError) in
               try distCoeffs2.withHandle { _arg_distCoeffs2 throws(OpenCVError) in
                 try result.withOutputHandle { _result throws(OpenCVError) in
-                  try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
+                  try mask.withZeroedHandle { _arg_mask throws(OpenCVError) in
                     try unsafe check(lcv_geometry_findEssentialMat_3(_arg_points1, _arg_points2, _arg_cameraMatrix1, _arg_distCoeffs1, _arg_cameraMatrix2, _arg_distCoeffs2, _arg_method, prob, threshold, _arg_mask, _result))
                   }
                 }

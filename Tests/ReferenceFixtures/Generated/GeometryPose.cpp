@@ -1,6 +1,7 @@
 #include "CameraFixtures.hpp"
 
 #include <opencv2/geometry.hpp>
+#include <opencv2/imgproc.hpp>
 
 namespace generated {
 
@@ -80,6 +81,20 @@ static void pinhole(const CameraFixtures &out, const PoseScene &s) {
   cv::undistortImagePoints(image, pixels, s.k, s.d);
   out.write("normalRays", normal);
   out.write("pixels", pixels);
+}
+
+static void rectificationMaps(const CameraFixtures &out, const PoseScene &s) {
+  const cv::Size size(5, 3);
+  cv::Mat rotation;
+  cv::Rodrigues(s.r, rotation);
+  // OpenCV 5.1 allocates the fractional map but leaves it alone for CV_16SC2.
+  cv::Mat first, second = cv::Mat::zeros(size, CV_16U);
+  cv::initInverseRectificationMap(s.k, s.d, rotation, s.k, size, CV_16SC2, first, second);
+  out.write("inverseCoordinates", first);
+  out.write("inverseFractions", second);
+  cv::fisheye::initUndistortRectifyMap(s.k, s.d, s.r, s.k, size, CV_32F, first, second);
+  out.write("fishMapX", first);
+  out.write("fishMapY", second);
 }
 
 static void poseSolvers(const CameraFixtures &out, const PoseScene &s) {
@@ -176,6 +191,7 @@ void geometryPose(Fixtures &f) {
   out.write("world", scene.points);
   derivatives(out, scene);
   pinhole(out, scene);
+  rectificationMaps(out, scene);
   poseSolvers(out, scene);
   fisheye(out, scene);
 

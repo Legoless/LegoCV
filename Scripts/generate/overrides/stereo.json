@@ -20,6 +20,10 @@
     "PREFILTER_NORMALIZED_RESPONSE": "PreFilterType",
     "MODE_SGBM": "Mode"
   },
+  "// zeroed": "Matching can leave disparities outside the valid image regions unwritten.",
+  "zeroed": {
+    "cv.StereoMatcher.compute": ["disparity"]
+  },
   "mat_inputs": {
     "cv.StereoMatcher.compute(Mat left, Mat right, Mat disparity)": {"left": "borrow", "right": "borrow"}
   }

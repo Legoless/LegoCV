@@ -36,8 +36,13 @@ import Testing
     settings += [StereoMatcher.Disparity.shift.rawValue, StereoMatcher.Disparity.scale.rawValue]
     try expectNumbers(settings.map(Double.init), "stereo/bmSettings")
     #expect(StereoMatcher.Disparity(rawValue: 16) == .scale)
-    let disparity = try bm.compute(fixture("Generated/stereo/left"), right: fixture("Generated/stereo/right"))
+    let left = try fixture("Generated/stereo/left"), right = try fixture("Generated/stereo/right")
+    let disparity = try bm.compute(left, right: right)
     try expect(disparity, matches: "Generated/stereo/bm")
+    var reused = try Mat(rows: left.rows, cols: left.cols,
+                         elements: [Int16](repeating: 32767, count: left.elementCount))
+    try bm.compute(left, right: right, into: &reused)
+    try expect(reused, matches: "Generated/stereo/bm")
   }
 
   @Test func semiGlobalMatchingAndReusingOutput() throws {

@@ -164,6 +164,7 @@ lcv_status lcv_imgproc_initInverseRectificationMap(const lcv_mat *arg_cameraMatr
 lcv_status lcv_imgproc_fisheye_initUndistortRectifyMap(const lcv_mat *arg_K, const lcv_mat *arg_D, const lcv_mat *arg_R, const lcv_mat *arg_P, lcv_core_Size arg_size, lcv_type arg_m1type, lcv_mat *arg_map1, lcv_mat *arg_map2) noexcept {
   return lcv::guard([&] {
     auto value_size = lcv::in<cv::Size>(arg_size);
+    CV_Assert(lcv::type(arg_m1type) == CV_16SC2 || lcv::type(arg_m1type) == CV_32FC1);
     cv::fisheye::initUndistortRectifyMap(lcv::mat(arg_K), lcv::mat(arg_D), lcv::mat(arg_R), lcv::mat(arg_P), value_size, lcv::type(arg_m1type), arg_map1->m, arg_map2->m);
   });
 }

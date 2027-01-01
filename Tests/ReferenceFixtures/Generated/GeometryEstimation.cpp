@@ -97,6 +97,20 @@ static void spatial(const CameraFixtures &out) {
   out.values("spatial", {scale, double(affine), double(translated)});
 }
 
+static void noSpatialConsensus(const CameraFixtures &out) {
+  // Every four points are collinear, and all six displacements differ.
+  const cv::Mat line = cv::Mat_<float>({6, 3}, {0, 0, 0, 1, 0, 0, 2, 0, 0, 3, 0, 0, 4, 0, 0, 5, 0, 0});
+  const cv::Mat stretched = line * 2;
+  cv::Mat a, t, inliers = cv::Mat::zeros(line.rows, 1, CV_8U);
+  cv::setRNGSeed(522);
+  const bool affine = cv::estimateAffine3D(line, stretched, a, inliers);
+  out.write("noAffineInliers", inliers);
+  inliers.setZero();
+  const bool translated = cv::estimateTranslation3D(line, stretched, t, inliers, 0.1);
+  out.write("noTranslationInliers", inliers);
+  out.values("noSpatialConsensus", {double(affine), double(a.empty()), double(translated), double(t.empty())});
+}
+
 void geometryEstimation(Fixtures &f) {
   const CameraFixtures out{f, "geometry/"};
   cv::UsacParams params;
@@ -111,6 +125,7 @@ void geometryEstimation(Fixtures &f) {
   params.confidence = 0.96;
   planar(out, params);
   spatial(out);
+  noSpatialConsensus(out);
 }
 
 }  // namespace generated

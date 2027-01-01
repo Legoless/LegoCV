@@ -112,7 +112,7 @@ extension CV {
     return try src.withHandle { _arg_src throws(OpenCVError) in
       return try dst.withHandle { _arg_dst throws(OpenCVError) in
         return try out.withOutputHandle { _arg_out throws(OpenCVError) in
-          return try inliers.withOutputHandle { _arg_inliers throws(OpenCVError) in
+          return try inliers.withZeroedHandle { _arg_inliers throws(OpenCVError) in
             try unsafe check(lcv_geometry_estimateAffine3D(_arg_src, _arg_dst, _arg_out, _arg_inliers, ransacThreshold, confidence, &_result))
             return _result
           }
@@ -264,7 +264,7 @@ extension CV {
     return try src.withHandle { _arg_src throws(OpenCVError) in
       return try dst.withHandle { _arg_dst throws(OpenCVError) in
         return try out.withOutputHandle { _arg_out throws(OpenCVError) in
-          return try inliers.withOutputHandle { _arg_inliers throws(OpenCVError) in
+          return try inliers.withZeroedHandle { _arg_inliers throws(OpenCVError) in
             try unsafe check(lcv_geometry_estimateTranslation3D(_arg_src, _arg_dst, _arg_out, _arg_inliers, ransacThreshold, confidence, &_result))
             return _result
           }

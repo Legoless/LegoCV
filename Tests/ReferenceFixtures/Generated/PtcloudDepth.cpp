@@ -49,7 +49,7 @@ static void depthMaps(const CameraFixtures &out) {
   computer->setWindowSize(3);
   computer->setK(k);
   computer->cache();
-  cv::Mat normals, camera;
+  cv::Mat normals = cv::Mat::zeros(dense.size(), CV_32FC4), camera;
   computer->apply(dense, normals);
   computer->getK(camera);
   out.write("surfaceNormals", normals);

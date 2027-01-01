@@ -674,7 +674,7 @@ extension CV {
           try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
             try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
               try imagePoints.withOutputHandle { _arg_imagePoints throws(OpenCVError) in
-                try jacobian.withOutputHandle { _arg_jacobian throws(OpenCVError) in
+                try jacobian.withZeroedHandle { _arg_jacobian throws(OpenCVError) in
                   try unsafe check(lcv_geometry_projectPoints(_arg_objectPoints, _arg_rvec, _arg_tvec, _arg_cameraMatrix, _arg_distCoeffs, _arg_imagePoints, _arg_jacobian, aspectRatio))
                 }
               }

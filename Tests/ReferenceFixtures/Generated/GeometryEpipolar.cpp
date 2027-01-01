@@ -6,6 +6,14 @@ namespace generated {
 
 void geometryEpipolar(Fixtures &f) {
   const CameraFixtures out{f, "geometry/"};
+  // No non-collinear subset exists. RANSAC creates the mask before it looks for one.
+  const cv::Mat repeated = cv::Mat::zeros(16, 2, CV_32F);
+  cv::Mat rejected = cv::Mat::zeros(16, 1, CV_8U);
+  cv::setRNGSeed(613);
+  const auto failed = cv::findFundamentalMat(repeated, repeated, cv::FM_RANSAC, 3, 0.99, rejected);
+  out.values("noFundamental", {double(failed.empty())});
+  out.write("noFundamentalMask", rejected);
+
   // Two pinhole views with different depths (no planar degeneracy), followed by
   // a second version with different intrinsics and lens distortion in each eye.
   const cv::Mat k = cv::Mat_<double>({3, 3}, {220, 0, 93, 0, 220, 68, 0, 0, 1});

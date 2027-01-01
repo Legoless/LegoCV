@@ -351,6 +351,27 @@ class GeneratorTests(unittest.TestCase):
                 with self.subTest(call.source.name):
                     self.assertTrue([p for p in call.mats if p.unwritten] or call.source.name in overwritten)
 
+    def test_unwritten_camera_outputs_are_zero_in_every_overload(self):
+        for module, name, output in (
+            ("geometry", "cv.findFundamentalMat", "mask"),
+            ("geometry", "cv.findEssentialMat", "mask"),
+            ("geometry", "cv.estimateAffine3D", "inliers"),
+            ("geometry", "cv.estimateTranslation3D", "inliers"),
+            ("geometry", "cv.solvePnPRansac", "inliers"),
+            ("geometry", "cv.fisheye.solvePnPRansac", "inliers"),
+            ("geometry", "cv.projectPoints", "jacobian"),
+            ("geometry", "cv.fisheye.projectPoints", "jacobian"),
+            ("stereo", "cv.StereoMatcher.compute", "disparity"),
+            ("ptcloud", "cv.RgbdNormals.apply", "normals"),
+            ("imgproc", "cv.initInverseRectificationMap", "map2"),
+        ):
+            with self.subTest(name):
+                calls = [c for c in self.all.calls[module] if c.source.name == name
+                         and any(p.name == output for p in c.mats)]
+                self.assertTrue(calls)
+                for call in calls:
+                    self.assertIn(f"{output}.withZeroedHandle", swift.functions(call))
+
     def test_partly_written_outputs_must_be_matrices(self):
         for table, name, argument in (("updates", "cv.copyTo", "src"), ("zeroed", "cv.solveCubic", "coeffs")):
             overrides = model.Overrides(HERE / "overrides")

@@ -52,6 +52,9 @@ func expectDepth(
     let normals = try computer.apply(input("dense"))
     // Cross products and vector normalization use Float. Border pixels have no forward neighbor.
     try expectDepth(normals, "surfaceNormals", tolerance: 2e-6)
+    var reused = try Mat(rows: 8, cols: 10, channels: 4, elements: [Float](repeating: 77, count: 320))
+    try computer.apply(input("dense"), into: &reused)
+    try expectDepth(reused, "surfaceNormals", tolerance: 2e-6)
     try expect(computer.getK(), matches: "Generated/ptcloud/normalK")
     let settings = try [computer.getRows(), computer.getCols(), computer.getWindowSize(),
                         computer.getDepth() == .float32 ? 1 : 0, computer.getMethod().rawValue,

@@ -48,7 +48,7 @@ extension CV {
             try distCoeff1.withHandle { _arg_distCoeff1 throws(OpenCVError) in
               try distCoeff2.withHandle { _arg_distCoeff2 throws(OpenCVError) in
                 try result.withOutputHandle { _result throws(OpenCVError) in
-                  try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
+                  try mask.withZeroedHandle { _arg_mask throws(OpenCVError) in
                     try unsafe check(lcv_geometry_findEssentialMat_4(_arg_points1, _arg_points2, _arg_cameraMatrix1, _arg_cameraMatrix2, _arg_distCoeff1, _arg_distCoeff2, _arg_mask, _arg_params, _result))
                   }
                 }

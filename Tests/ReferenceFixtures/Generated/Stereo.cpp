@@ -43,7 +43,8 @@ static void matchers(Fixtures &f) {
       a.x, a.y, a.width, a.height, b.x, b.y, b.width, b.height, roi.x, roi.y, roi.width, roi.height,
       cv::StereoMatcher::DISP_SHIFT, cv::StereoMatcher::DISP_SCALE};
   numbers(f, "stereo/bmSettings", {settings.begin(), settings.end()});
-  cv::Mat disparity;
+  // Define the pixels outside the matching regions even if the kernel leaves them alone.
+  cv::Mat disparity = cv::Mat::zeros(left.size(), CV_16S);
   bm->compute(left, right, disparity);
   f.write("Generated/stereo/bm", disparity);
 

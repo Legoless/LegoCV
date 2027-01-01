@@ -92,7 +92,7 @@ internal import CLegoCV
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     try points.withArgumentHandle("RgbdNormals.apply", keeping: .no) { _arg_points throws(OpenCVError) in
-      try normals.withOutputHandle { _arg_normals throws(OpenCVError) in
+      try normals.withZeroedHandle { _arg_normals throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_RgbdNormals_apply(_instance, _arg_points, _arg_normals))
       }
     }
