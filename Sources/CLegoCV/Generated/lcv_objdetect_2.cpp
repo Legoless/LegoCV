@@ -574,11 +574,13 @@ lcv_status lcv_objdetect_QRCodeEncoder_create(const lcv_objdetect_QRCodeEncoder_
   return lcv::guard([&] {
     using namespace cv;
     auto value_parameters = (arg_parameters ? lcv::in<cv::QRCodeEncoder::Params>(*arg_parameters) : QRCodeEncoder::Params());
+    CV_Assert(lcv::validQRMode(value_parameters.mode));
     CV_Assert(value_parameters.version >= 0 && value_parameters.version <= 40);
     CV_Assert(unsigned(value_parameters.correction_level) <= unsigned(cv::QRCodeEncoder::CORRECT_LEVEL_H));
     auto returned = cv::QRCodeEncoder::create(value_parameters);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::QRCodeEncoder>>(results, returned);
+    out_result->mode = value_parameters.mode;
     results.commit();
     *result = out_result;
   });
@@ -586,7 +588,7 @@ lcv_status lcv_objdetect_QRCodeEncoder_create(const lcv_objdetect_QRCodeEncoder_
 
 lcv_status lcv_objdetect_QRCodeEncoder_encode(lcv_objdetect_QRCodeEncoder *instance, lcv_array arg_encoded_info, lcv_mat *arg_qrcode) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::QRCodeEncoder>(instance).encode(lcv::in<std::string>(arg_encoded_info), arg_qrcode->m);
+    lcv::ref<cv::QRCodeEncoder>(instance).encode(lcv::qrText(lcv::in<std::string>(arg_encoded_info), instance->mode), arg_qrcode->m);
   });
 }
 

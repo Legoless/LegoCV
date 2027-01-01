@@ -35,6 +35,8 @@
 #include <opencv2/objdetect/graphical_code_detector.hpp>
 #include <opencv2/objdetect/mcc_checker_detector.hpp>
 
+#include "lcv_qr.hpp"
+
 struct lcv_objdetect_aruco_Board : lcv::Counted {
   cv::Ptr<cv::aruco::Board> object;
 };
@@ -53,6 +55,7 @@ struct lcv_objdetect_GraphicalCodeDetector : lcv::Counted {
 
 struct lcv_objdetect_QRCodeEncoder : lcv::Counted {
   cv::Ptr<cv::QRCodeEncoder> object;
+  cv::QRCodeEncoder::EncodeMode mode = cv::QRCodeEncoder::MODE_AUTO;
 };
 
 namespace lcv {

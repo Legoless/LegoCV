@@ -162,6 +162,19 @@ void qrCodes(Fixtures &f) {
   text(f, "qr/binary", raw);
   f.write("qr/binaryPoints", points);
   f.write("qr/binaryStraight", straight);
+
+  Encoder::Params explicitMode;
+  auto encode = [&](Encoder::EncodeMode mode, const std::string &text, const std::string &name) {
+    explicitMode.mode = mode;
+    Encoder::create(explicitMode)->encode(text, code);
+    CV_Assert(cv::countNonZero(code) < int(code.total()));
+    f.write("qr/" + name, code);
+  };
+  encode(Encoder::MODE_NUMERIC, "0012945", "numeric");
+  encode(Encoder::MODE_ALPHANUMERIC, "0AZ $%*+-./:", "alphanumeric");
+  encode(Encoder::MODE_BYTE, std::string("A\0B", 3), "byte");
+  // OpenCV takes pairs of Shift JIS bytes in Kanji mode.
+  encode(Encoder::MODE_KANJI, "\x8a\xbf\x8e\x9a", "kanji");
 }
 
 }  // namespace generated

@@ -30,7 +30,10 @@ let package = Package(
   products: [.library(name: "LegoCV", targets: ["LegoCV"])],
   targets: [
     openCV,
-    .target(name: "CLegoCV", dependencies: ["COpenCV"], linkerSettings: openCVLinkerSettings),
+    .target(name: "CLegoCV", dependencies: ["COpenCV"], linkerSettings: openCVLinkerSettings + [
+      // Shift JIS for QR Kanji. Linux provides iconv in libc.
+      .linkedLibrary("iconv", .when(platforms: [.macOS, .iOS, .visionOS])),
+    ]),
     .target(name: "LegoCV", dependencies: ["CLegoCV"], swiftSettings: [.strictMemorySafety()]),
 
     // Writes the expected results to Tests/LegoCVTests/Fixtures. Uses only OpenCV, not LegoCV.

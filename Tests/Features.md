@@ -54,6 +54,10 @@ print(try found.dists.elements(as: Float.self))    // [1.0, 9.0]
 
 - FLANN defaults to squared L2 distances. Supply one query row for `radiusSearch`.
   Reload a saved index with the same training data, in the same order.
+  A missing file or incompatible matrix makes `load` return `false`. With
+  `SavedIndexParams`, the initializer and `build` throw `OpenCVError` immediately.
+  The file header identifies dimensions and type, so it cannot detect different
+  values in a matrix of the same size and type.
 - Use `getAlgorithm()` to check the native choice. OpenCV 5.1.0 assigns the K-means
   algorithm code to `CompositeIndexParams`. LSH selects Hamming. The headers name
   more metrics than the non-template index supports. An unsupported metric throws
@@ -72,12 +76,18 @@ print(try found.dists.elements(as: Float.self))    // [1.0, 9.0]
 
 QR tests include counted bytes with a zero, UTF-8, structured append, multiple codes,
 the ArUco finder and a code bent by varying the vertical scale across its width.
+Numeric mode accepts ASCII digits. Alphanumeric mode accepts those digits, uppercase
+ASCII letters, space and `$%*+-./:`. In Kanji mode the bridge uses the system
+Shift JIS converter and checks for two-byte characters in the QR ranges. Other
+text modes pass Swift's counted UTF-8 bytes through. Unknown modes and text outside
+the selected alphabet throw `OpenCVError`.
 Multi-code detection can return either order. The tests reorder each quadrangle with
 its decoded contents and rectified image. The barcode tests render EAN-8 and EAN-13
 bars and exercise an optional twofold upsampler.
 
 ArucoDetector returns one matrix per marker. CharucoDetector returns one matrix of
-chessboard corners. Both outputs go directly to `board.matchImagePoints`, followed by
+chessboard corners, which can also be supplied as a row or column of two-channel
+Float points. Both outputs go directly to `board.matchImagePoints`, followed by
 `CV.solvePnP`. A board can be reconstructed from `getObjPoints()`, `getDictionary()`
 and `getIds()`. The tests also check AprilTag refinement, mixed dictionaries, recovery
 of a missing marker, a diamond, legacy patterns, subpixel chessboard corners, edge

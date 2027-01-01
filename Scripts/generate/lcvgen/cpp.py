@@ -163,6 +163,8 @@ def bridge(model, module):
                   '              "Rebuild OpenCV and regenerate LegoCV from the same pin");', ""]
     if module == "photo":
         lines += ["#include <mutex>", ""]
+    if module == "objdetect":
+        lines += ['#include "lcv_qr.hpp"', ""]
     classes = [c for c in model.classes.values() if c.source.module == module]
     for cls in classes:
         if cls.base:
@@ -182,6 +184,8 @@ def bridge(model, module):
             lines.append("  cv::Rect prepared;")
         if cls.cpp == "cv::detail::Estimator":
             lines.append("  bool suppliedFocals = false;")
+        if cls.cpp == "cv::QRCodeEncoder":
+            lines.append("  cv::QRCodeEncoder::EncodeMode mode = cv::QRCodeEncoder::MODE_AUTO;")
         if cls.cpp == "cv::Stitcher":
             lines += ["  bool hasTransform = false;", "  bool hasSeams = false;"]
         if cls.cpp == "cv::Tracker":
@@ -334,6 +338,8 @@ def function(call):
         # The public filesystem API throws StsNotImplemented for that same build.
         before.append('(void)cv::utils::fs::exists(".");')
     args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
+    if source.name == "cv.QRCodeEncoder.encode":
+        args[0] = f"lcv::qrText({args[0]}, instance->mode)"
     if source.name in ("cv.imencodeanimation", "cv.imwriteanimation"):
         before.append("lcv::prepareFrames(value_animation.frames);")
     if source.name in ("cv.imencodemulti", "cv.imwritemulti"):
@@ -454,6 +460,8 @@ def function(call):
             body.append("out_result->retain(*instance, instance->object);")
     if source.name == "cv.ANNIndex.create":
         body.append("out_result->dimension = arg_dim;")
+    if source.name == "cv.QRCodeEncoder.create":
+        body.append("out_result->mode = value_parameters.mode;")
     if conversion:
         body.append("results.commit();")
     for p, value, conditional in outputs:

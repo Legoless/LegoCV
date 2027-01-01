@@ -12,6 +12,7 @@
       "value_params.adaptiveThreshWinSizeMin > 1 && value_params.adaptiveThreshWinSizeMin <= value_params.adaptiveThreshWinSizeMax"
     ],
     "cv.QRCodeEncoder.create": [
+      "lcv::validQRMode(value_parameters.mode)",
       "value_parameters.version >= 0 && value_parameters.version <= 40",
       "unsigned(value_parameters.correction_level) <= unsigned(cv::QRCodeEncoder::CORRECT_LEVEL_H)"
     ],

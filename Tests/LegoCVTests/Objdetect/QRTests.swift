@@ -146,6 +146,44 @@ import Testing
     try expect(read.straightCode, matches: "qr/arucoStraight")
   }
 
+  @Test func invalidModesAndTextThrowInsteadOfProducingBlankCodes() throws {
+    var params = try QRCodeEncoder.Params()
+    for mode in [-2, 0, 5, 6, 9, 17] {
+      params.mode = .other(mode)
+      #expect(throws: OpenCVError.self) { try QRCodeEncoder.create(parameters: params) }
+    }
+    for (mode, text) in [(QRCodeEncoder.EncodeMode.numeric, "123A"), (.numeric, "0 1"), (.numeric, "１２"),
+                         (.alphanumeric, "ABc"), (.alphanumeric, "A\0B"), (.alphanumeric, "A!"),
+                         (.kanji, "A"), (.kanji, "AB"), (.kanji, "😀"), (.kanji, "漢1"), (.kanji, "ｱｲ")] {
+      params.mode = mode
+      let encoder = try QRCodeEncoder.create(parameters: params)
+      expectError(code: Code.badArgument, containing: "QR") { _ = try encoder.encode(text) }
+    }
+  }
+
+  @Test func explicitModesUseTheirOwnAlphabets() throws {
+    var params = try QRCodeEncoder.Params()
+    for (mode, text, name) in [(QRCodeEncoder.EncodeMode.numeric, "0012945", "numeric"),
+                               (.alphanumeric, "0AZ $%*+-./:", "alphanumeric"),
+                               (.byte, "A\0B", "byte"), (.kanji, "漢字", "kanji")] {
+      params.mode = mode
+      let encoder = try QRCodeEncoder.create(parameters: params)
+      try expect(encoder.encode(text), matches: "qr/" + name)
+    }
+  }
+
+  @Test func kanjiEncoderCanBeReusedAfterAConversionError() throws {
+    var params = try QRCodeEncoder.Params()
+    params.mode = .kanji
+    try expectNoLeaks {
+      for _ in 0..<12 {
+        let encoder = try QRCodeEncoder.create(parameters: params)
+        #expect(throws: OpenCVError.self) { try encoder.encode("漢🙂") }
+        try expect(encoder.encode("漢字"), matches: "qr/kanji")
+      }
+    }
+  }
+
   @Test func invalidEncoderSettingsAndBlankInput() throws {
     var params = try QRCodeEncoder.Params()
     params.version = 41
