@@ -101,7 +101,7 @@ def depth(optional):
 
 
 def mat_type():
-    return Type("mattype", "int", "int32_t", "MatType", "Int32", throws=True)
+    return Type("mattype", "int", "lcv_type", "MatType", "lcv_type", throws=True)
 
 
 @dataclass

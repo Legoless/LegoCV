@@ -10,22 +10,14 @@ public enum CV {}
 
 // MARK: Numbers
 
-private func outOfRange(_ value: some BinaryInteger) -> CVError {
-  CVError(code: -211, message: "\(value) is outside the range of the C++ type", function: "")
-}
-
 extension Int {
   /// The value as a C++ `int`.
-  var c: Int32 {
-    get throws(CVError) {
-      guard let value = Int32(exactly: self) else { throw outOfRange(self) }
-      return value
-    }
-  }
+  var c: Int32 { get throws(CVError) { try Int32(checking: self) } }
   /// The value as a C++ `size_t`.
   var size: Int {
     get throws(CVError) {
-      guard self >= 0 else { throw outOfRange(self) }
+      // OpenCV would take a negative number for a huge one.
+      guard self >= 0 else { throw CVError(status: lcv_fail_size(Int64(self))) }
       return self
     }
   }
@@ -144,16 +136,8 @@ extension OpenCVOptions {
 // MARK: Matrices
 
 extension Mat {
-  /// The handle. It is valid as long as this matrix is not changed or destroyed.
-  var handle: OpaquePointer { unsafe storage.raw }
-
-  /// Has to come before every call that writes to the matrix: copies see the old pixels.
-  mutating func makeUnique() throws(CVError) {
-    guard !isKnownUniquelyReferenced(&storage) else { return }
-    var copy: OpaquePointer?
-    try unsafe check(lcv_mat_clone(storage.raw, &copy))
-    unsafe storage = Storage(raw: copy!)
-  }
+  /// The handle. The caller keeps the matrix alive while it uses it.
+  var handle: OpaquePointer { unsafe storage.handle }
 }
 extension Mat: Bridged {
   func lower(_ arena: inout Arena) -> OpaquePointer? {
@@ -161,40 +145,34 @@ extension Mat: Bridged {
     return unsafe handle
   }
   static func lift(_ value: OpaquePointer?) throws(CVError) -> Mat {
-    guard let value = unsafe value else { throw missing("matrix") }
-    return unsafe Mat(Storage(raw: value))
-  }
-}
-
-/// Arguments such as `ddepth`, where -1 means "the same as the input".
-extension Mat.Depth? {
-  var c: Int32 { self?.rawValue ?? -1 }
-}
-extension Mat.Depth {
-  var c: Int32 { rawValue }
-}
-
-/// The type of a matrix element: its depth and the number of channels, for example `CV_32FC2`.
-public struct MatType: Sendable, Hashable {
-  public var depth: Mat.Depth
-  public var channels: Int
-  public init(_ depth: Mat.Depth, channels: Int = 1) {
-    self.depth = depth
-    self.channels = channels
-  }
-  var c: Int32 {
-    get throws(CVError) {
-      var type = Int32()
-      try unsafe check(lcv_make_type(depth.rawValue, channels.c, &type))
-      return type
+    try Mat.make { out in
+      unsafe out = value
+      return 0
     }
   }
 }
 
-// MARK: Objects
+extension Mat.Depth {
+  var c: Int32 { cValue.rawValue }
+}
+/// Arguments such as `ddepth`, where nil means "the same as the input".
+extension Mat.Depth? {
+  var c: Int32 { self?.c ?? -1 }
+  static func lift(_ value: Int32) -> Mat.Depth? { value < 0 ? nil : Mat.Depth(lcv_depth(rawValue: value)) }
+}
 
-func missing(_ what: String) -> CVError {
-  CVError(code: -27, message: "OpenCV returned no \(what)", function: "")
+/// The type of a matrix element: the type of one channel and the number of channels.
+///
+/// C++: `CV_MAKETYPE`, for example `CV_32FC2` for `MatType(.float32, channels: 2)`
+public struct MatType: Sendable, Hashable {
+  public var depth: Mat.Depth
+  public var channels: Int
+
+  public init(_ depth: Mat.Depth, channels: Int = 1) {
+    self.depth = depth
+    self.channels = channels
+  }
+  var c: lcv_type { get throws(CVError) { lcv_type(depth: depth.cValue, channels: try channels.c) } }
 }
 
 // MARK: Shapes
@@ -222,7 +200,9 @@ extension MatShape: Bridged {
     shape.layout = try layout.c
     shape.C = try C.c
     guard let sizes else { return shape }
-    guard sizes.count <= 10 else { throw outOfRange(sizes.count) }
+    guard sizes.count <= 10 else {
+      throw CVError(status: lcv_fail_dimensions(sizes.count))
+    }
     shape.dims = Int32(sizes.count)
     for (index, size) in sizes.enumerated() {
       let value = try size.c

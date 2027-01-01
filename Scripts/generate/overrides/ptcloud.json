@@ -1,0 +1,5 @@
+{
+  "exclude": {
+    "cv.viz3d.*": "window API that requires highgui. The build omits its source and header on every platform"
+  }
+}
