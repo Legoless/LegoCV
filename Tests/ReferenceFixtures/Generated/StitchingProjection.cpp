@@ -100,6 +100,20 @@ void projection(Fixtures &f) {
   f.write("stitching/ymap", ymap);
   f.write("stitching/warped", warped);
   f.write("stitching/back", back);
+
+  // With a transparent border, remap keeps destination pixels whose source
+  // coordinates fall outside the image. This scale leaves holes in both directions.
+  PyRotationWarper transparent("plane", 7);
+  const auto size = transparent.warpRoi(image.size(), k, r).size();
+  Mat forward(size, image.type(), Scalar(221, 54, 132));
+  Mat backward(image.size(), image.type(), Scalar(231, 56, 123));
+  f.write("stitching/forwardBase", forward);
+  f.write("stitching/backwardBase", backward);
+  const Point top = transparent.warp(image, k, r, INTER_NEAREST, BORDER_TRANSPARENT, forward);
+  transparent.warpBackward(forward, k, r, INTER_NEAREST, BORDER_TRANSPARENT, image.size(), backward);
+  numbers(f, "stitching/transparentCorner", {double(top.x), double(top.y)});
+  f.write("stitching/transparentForward", forward);
+  f.write("stitching/transparentBackward", backward);
 }
 
 }  // namespace

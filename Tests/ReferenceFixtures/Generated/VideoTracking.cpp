@@ -1,6 +1,7 @@
 #include "Media.hpp"
 #include "MediaNetworks.hpp"
 
+#include <opencv2/dnn.hpp>
 #include <opencv2/video/detail/tracking.detail.hpp>
 #include <opencv2/video/tracking.hpp>
 
@@ -60,6 +61,16 @@ void videoTracking(Fixtures &f) {
                        double(prediction.width), double(prediction.height), model->getTrackingScore()});
   }
   numbers(f, "video/predictions", predictions);
+
+  // The three preloaded-network overloads bypass filename handling.
+  const auto net = dnn::readNetFromONNX(graph);
+  CV_Assert(TrackerDaSiamRPN::create(net, net, net) && TrackerNano::create(net, net));
+  auto preloaded = TrackerVit::create(net);
+  preloaded->init(frame, Rect(20, 17, 26, 22));
+  Rect region;
+  const bool tracked = preloaded->update(frame, region);
+  numbers(f, "video/preloaded", {double(tracked), double(region.x), double(region.y),
+                                 double(region.width), double(region.height), preloaded->getTrackingScore()});
 }
 
 }  // namespace generated
