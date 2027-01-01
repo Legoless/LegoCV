@@ -50,4 +50,32 @@ struct PaddedInputTests {
     let corrected = try CV.fisheye.undistortImage(fixture("Generated/patch"), K: k, D: padded(d), knew: k)
     try expect(corrected, matches: "Generated/fisheyeImage")
   }
+
+  @Test func sparseFlowWithPaddedPoints() throws {
+    let a = try fixture("video/first"), b = try fixture("video/second")
+    let points = try padded(fixture("video/points"))
+    var next = Mat()
+    func verify(_ result: (status: Mat, err: Mat), _ positions: Mat) throws {
+      // Single-precision interpolation differs by one ulp near pixel 30.
+      try expect(positions, matches: "video/locations", Tolerance(maximum: 4e-6, share: 1))
+      try expect(result.status, matches: "video/status")
+      try expect(result.err, matches: "video/error")
+    }
+    let found = try CV.calcOpticalFlowPyrLK(a, nextImg: b, prevPts: points, nextPts: &next)
+    try verify(found, next)
+    next = Mat()
+    let tracked = try SparsePyrLKOpticalFlow.create().calc(a, nextImg: b, prevPts: points, nextPts: &next)
+    try verify(tracked, next)
+  }
+
+  @Test func denseFlowWithPaddedImages() throws {
+    let a = try fixture("video/first"), b = try fixture("video/second")
+    let dis = try DISOpticalFlow.create(preset: .medium)
+    for (first, second) in try [(padded(a), b), (a, padded(b))] {
+      var flow = Mat()
+      try dis.calc(first, I1: second, flow: &flow)
+      // Float gradients and refinement accumulate rounding at patch boundaries.
+      try expect(flow, matches: "video/disMedium", Tolerance(maximum: 3e-6, share: 1))
+    }
+  }
 }

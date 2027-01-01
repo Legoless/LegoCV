@@ -125,6 +125,9 @@ void inverseSearch(Fixtures &f, const Mat &a, const Mat &b) {
         double(dis->getUseSpatialPropagation())};
   };
   numbers(f, "video/disDefaults", settings());
+  Mat medium;
+  DISOpticalFlow::create(DISOpticalFlow::PRESET_MEDIUM)->calc(a, b, medium);
+  f.write("video/disMedium", medium);
   dis->setFinestScale(0);
   dis->setCoarsestScale(0);
   dis->setPatchSize(6);

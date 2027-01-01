@@ -381,9 +381,11 @@ lcv_status lcv_video_buildOpticalFlowPyramid(const lcv_mat *arg_img, lcv_array *
 
 lcv_status lcv_video_calcOpticalFlowPyrLK(const lcv_mat *arg_prevImg, const lcv_mat *arg_nextImg, const lcv_mat *arg_prevPts, lcv_mat *arg_nextPts, lcv_mat *arg_status, lcv_mat *arg_err, lcv_core_Size arg_winSize, int32_t arg_maxLevel, lcv_core_TermCriteria arg_criteria, int32_t arg_flags, double arg_minEigThreshold) noexcept {
   return lcv::guard([&] {
+    auto value_prevPts = lcv::mat(arg_prevPts);
+    if (!value_prevPts.isContinuous()) value_prevPts = value_prevPts.clone();
     auto value_winSize = lcv::in<cv::Size>(arg_winSize);
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
-    cv::calcOpticalFlowPyrLK(lcv::mat(arg_prevImg), lcv::mat(arg_nextImg), lcv::mat(arg_prevPts), arg_nextPts->m, arg_status->m, arg_err->m, value_winSize, arg_maxLevel, value_criteria, arg_flags, arg_minEigThreshold);
+    cv::calcOpticalFlowPyrLK(lcv::mat(arg_prevImg), lcv::mat(arg_nextImg), value_prevPts, arg_nextPts->m, arg_status->m, arg_err->m, value_winSize, arg_maxLevel, value_criteria, arg_flags, arg_minEigThreshold);
   });
 }
 
@@ -497,7 +499,11 @@ lcv_status lcv_video_writeOpticalFlow(lcv_array arg_path, const lcv_mat *arg_flo
 
 lcv_status lcv_video_DenseOpticalFlow_calc(lcv_core_Algorithm *instance, const lcv_mat *arg_I0, const lcv_mat *arg_I1, lcv_mat *arg_flow) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::DenseOpticalFlow>(instance).calc(lcv::mat(arg_I0), lcv::mat(arg_I1), arg_flow->m);
+    auto value_I0 = lcv::mat(arg_I0);
+    if (!value_I0.isContinuous()) value_I0 = value_I0.clone();
+    auto value_I1 = lcv::mat(arg_I1);
+    if (!value_I1.isContinuous()) value_I1 = value_I1.clone();
+    lcv::ref<cv::DenseOpticalFlow>(instance).calc(value_I0, value_I1, arg_flow->m);
   });
 }
 
@@ -509,7 +515,9 @@ lcv_status lcv_video_DenseOpticalFlow_collectGarbage(lcv_core_Algorithm *instanc
 
 lcv_status lcv_video_SparseOpticalFlow_calc(lcv_core_Algorithm *instance, const lcv_mat *arg_prevImg, const lcv_mat *arg_nextImg, const lcv_mat *arg_prevPts, lcv_mat *arg_nextPts, lcv_mat *arg_status, lcv_mat *arg_err) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::SparseOpticalFlow>(instance).calc(lcv::mat(arg_prevImg), lcv::mat(arg_nextImg), lcv::mat(arg_prevPts), arg_nextPts->m, arg_status->m, arg_err->m);
+    auto value_prevPts = lcv::mat(arg_prevPts);
+    if (!value_prevPts.isContinuous()) value_prevPts = value_prevPts.clone();
+    lcv::ref<cv::SparseOpticalFlow>(instance).calc(lcv::mat(arg_prevImg), lcv::mat(arg_nextImg), value_prevPts, arg_nextPts->m, arg_status->m, arg_err->m);
   });
 }
 
