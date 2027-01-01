@@ -23,11 +23,11 @@ Usage:
                       appears in a scanned file. The built-in list is below.
   --output            The text file to write.
 
-Every OpenCV header that a compiled file includes, directly or through other
-headers, is read as well. Includes are resolved with the -I/-isystem/-iquote
-paths of each compile command, without evaluating #if, so conditional headers
-are read too. The output is the same for the same input. The script only uses
-the Python 3 standard library and needs no network.
+Includes and literal header names in macro definitions are resolved with the
+-I/-isystem/-iquote paths of each compile command, without evaluating #if.
+Only files in the source tree and installed headers are read. Headers generated
+in the build tree are not followed. The output is the same for the same input.
+The script only uses the Python 3 standard library and needs no network.
 
 A notice is a comment that mentions a copyright, licence, permission or
 modification of other code. Only exact copies of OpenCV's short headers are
@@ -58,9 +58,10 @@ REQUIRED = {
     "ZXing": r"\bZXing\b",
     "Microsoft": r"\bMicrosoft\b",
 }
+JPEG_SIMD_NOTICES = {"jsimdext.inc", "jdct.inc", "jcolsamp.inc"}
 
 SOURCE_SUFFIXES = {".c", ".cc", ".cpp", ".cxx", ".m", ".mm", ".s", ".S", ".asm"}
-INCLUDE = re.compile(r'^[ \t]*([#%])[ \t]*include[ \t]*([<"])([^>"\n]+)[>"]', re.M)
+INCLUDE = re.compile(r'^[ \t]*([#%])[ \t]*(?:include|define[ \t]+\w+)[ \t]*([<"])([^>"\n]+)[>"]', re.M)
 NOTICE = re.compile(
     r"copyright|\(c\)\s*\d|©|licen|permission|redistribution and use|all rights reserved|public domain",
     re.I)
@@ -279,6 +280,7 @@ def main():
     cache = {}
     compiled = set()
     nasm = set()
+    required_nasm = set()
     for unit, paths in sorted(set(units)):
         compiled.add(unit)
         if unit.endswith(".asm"):
@@ -294,6 +296,10 @@ def main():
                 files[current] = read_text(current)
             for directive, kind, name in INCLUDE.findall(files[current]):
                 found = resolve(name.strip(), kind, current, paths, source, cache)
+                if directive == "%" and os.path.basename(name) in JPEG_SIMD_NOTICES:
+                    if found is None:
+                        raise SystemExit("Missing libjpeg-turbo SIMD include: " + name)
+                    required_nasm.add(found)
                 if found is None:
                     continue
                 # Both NASM and C++ use .inc files. Follow the include syntax.
@@ -365,6 +371,9 @@ def main():
     output = "\n".join(out) + "\n"
 
     missing = []
+    for path in sorted(required_nasm):
+        if not any(labels[path] in where and os.path.basename(path) in text for text, where in notices.items()):
+            missing.append("libjpeg-turbo SIMD: " + labels[path])
     required = dict(REQUIRED)
     required.update({name: re.escape(name) for name in options.require})
     notice_text = "\n".join(notices)
