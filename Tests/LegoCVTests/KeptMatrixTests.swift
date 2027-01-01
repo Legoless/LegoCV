@@ -109,6 +109,26 @@ final class KeptArguments: Sendable {
     #expect(try value.elements() == [1, 2, 3, 4] as [UInt8])
   }
 
+  /// If the copy after a successful call fails, the object must not retain a writable alias.
+  @Test func failedCopiesLeaveOutputsIndependent() throws {
+    let keeper = Keeper(), updater = Keeper()
+    try keeper.setState(counting(rows: 2, cols: 2))
+    var output = Mat()
+    var changed = try counting(rows: 2, cols: 2)
+    do {
+      lcvt_fail_allocations(true)
+      defer { lcvt_fail_allocations(false) }
+      let fill = #expect(throws: CVError.self) { try keeper.fill(into: &output) }
+      #expect(fill?.code == Code.noMemory)
+      let update = #expect(throws: CVError.self) { try updater.update(&changed) }
+      #expect(update?.code == Code.noMemory)
+    }
+    _ = try keeper.step()
+    _ = try updater.step()
+    #expect(output.isEmpty)
+    #expect(changed.isEmpty)
+  }
+
   @Test func anArgumentKeptForWritingIsACopy() throws {
     let keeper = Keeper()
     let value = try counting(rows: 2, cols: 2)
@@ -124,9 +144,15 @@ final class KeptArguments: Sendable {
     try keeper.keep(value, keeping: .reading)
     try value.setElement(9 as UInt8, at: [0, 0])
     #expect(try keeper.state.elements() == values)
+
+    try keeper.keepAll([value], keeping: .reading)
+    try value.setElement(8 as UInt8, at: [0, 0])
+    let first = try #require(keeper.all().first)
+    #expect(try first.elements() == [9, 1, 2, 3] as [UInt8])
   }
 
   @Test func anArgumentThatIsKeptUnexpectedlyIsReported() throws {
+    #expect(Mat.keptArgumentHandler != nil)
     let keeper = Keeper()
     let value = try counting(rows: 2, cols: 2)
     #expect(try KeptArguments.check { try keeper.keep(value, keeping: .no) } == ["Keeper.keep"])
@@ -140,11 +166,24 @@ final class KeptArguments: Sendable {
     #expect(try KeptArguments.check { try keeper.keepAll([other, value], keeping: .writing) } == [])
   }
 
-  /// What a test of generated code sees when a wrapper lets an object keep an argument unnoticed.
-  @Test func theSuiteTraitFailsATestThatKeepsAnArgument() throws {
+  @Test func keptArgumentsAreReportedEvenOnFailure() throws {
     let keeper = Keeper()
     let value = try counting(rows: 2, cols: 2)
-    withKnownIssue("Keeper.keep kept a matrix argument") { try keeper.keep(value, keeping: .no) }
+    let reports = KeptArguments.check {
+      #expect(throws: CVError.self) {
+        try value.withArgumentHandle("Keeper.keep") { m throws(CVError) in
+          try check(lcvt_keeper_set_state(keeper.handle, m))
+          try check(lcvt_throw(LCVT_CV_ERROR))
+        }
+      }
+      #expect(throws: CVError.self) {
+        try [value].withArgumentHandles("Keeper.keepAll") { items, count throws(CVError) in
+          try check(lcvt_keeper_set_all(keeper.handle, items, count))
+          try check(lcvt_throw(LCVT_CV_ERROR))
+        }
+      }
+    }
+    #expect(reports == ["Keeper.keep", "Keeper.keepAll"])
   }
 
   @Test func vectors() throws {
@@ -209,23 +248,59 @@ final class KeptArguments: Sendable {
     #expect(try first.elements(as: UInt8.self) == second.elements(as: UInt8.self))
   }
 
-  @Test func kalmanFilter() throws {
-    let kalman = lcvt_kalman_new()!
-    defer { lcvt_kalman_free(kalman) }
-    func predict() throws -> Mat { try Mat.make { lcvt_kalman_predict(kalman, &$0) } }
+  @Test func twoNewOutputsCanBeNested() throws {
+    let keeper = Keeper()
+    try keeper.setState(counting(rows: 2, cols: 2))
+    let (a, b): (Mat, Mat) = try Mat.output { first throws(CVError) in
+      try Mat.output { second throws(CVError) in
+        try check(lcvt_keeper_fill(keeper.handle, first))
+        try check(lcvt_keeper_fill(keeper.handle, second))
+      }
+    }
+    _ = try keeper.step()
+    #expect(try a.elements() == values && b.elements() == values)
+    #expect(address(a) != address(b))
+  }
 
-    // The setter of `statePost` keeps a copy, and predict() writes to `statePost`.
+  private func withKalman(_ body: (OpaquePointer, Mat) throws -> Void) throws {
+    var handle: OpaquePointer?
+    try check(lcvt_kalman_new(&handle))
+    let kalman = try #require(handle)
+    defer { lcvt_kalman_free(kalman) }
     let start = try Mat(rows: 2, cols: 1, elements: [1, 2] as [Float])
     try start.withArgumentHandle("KalmanFilter.statePost", keeping: .writing) { m throws(CVError) in
       try check(lcvt_kalman_set_state_post(kalman, m))
     }
-    let statePost = try Mat.make { lcvt_kalman_state_post(kalman, &$0) }
-    // predict() returns `statePre`, which it changes the next time.
-    let first = try predict()
-    #expect(try first.elements() == [3, 2] as [Float])
-    #expect(try predict().elements() == [5, 2] as [Float])
-    #expect(try first.elements() == [3, 2] as [Float])
-    #expect(try start.elements() == [1, 2] as [Float])
-    #expect(try statePost.elements() == [1, 2] as [Float])
+    try body(kalman, start)
+  }
+
+  @Test func kalmanPredictionDoesNotChangeAfterTheNextCall() throws {
+    try withKalman { kalman, _ in
+      func predict() throws -> Mat { try Mat.make { lcvt_kalman_predict(kalman, &$0) } }
+      let first = try predict()
+      #expect(try first.elements() == [3, 2] as [Float])
+      #expect(try predict().elements() == [5, 2] as [Float])
+      #expect(try first.elements() == [3, 2] as [Float])
+    }
+  }
+
+  @Test func kalmanStatePostDoesNotShareTheSetterOrGetterPixels() throws {
+    try withKalman { kalman, start in
+      func statePost() throws -> Mat { try Mat.make { lcvt_kalman_state_post(kalman, &$0) } }
+      let before = try statePost()
+      _ = try Mat.make { lcvt_kalman_predict(kalman, &$0) }
+      #expect(try statePost().elements() == [3, 2] as [Float])
+      #expect(try start.elements() == [1, 2] as [Float])
+      #expect(try before.elements() == [1, 2] as [Float])
+    }
+  }
+
+  @Test func kalmanAllocationFailureIsAnError() {
+    var handle: OpaquePointer?
+    defer { lcvt_kalman_free(handle) }
+    lcvt_fail_allocations(true)
+    defer { lcvt_fail_allocations(false) }
+    let error = #expect(throws: CVError.self) { try check(lcvt_kalman_new(&handle)) }
+    #expect(error?.code == Code.noMemory && handle == nil)
   }
 }

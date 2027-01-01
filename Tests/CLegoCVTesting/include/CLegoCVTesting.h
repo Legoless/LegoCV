@@ -15,6 +15,8 @@ int64_t lcvt_allocated_buffers(void) LCV_NOEXCEPT;
 /// How many of them have not been released.
 int64_t lcvt_live_buffers(void) LCV_NOEXCEPT;
 void lcvt_stop_tracking(void) LCV_NOEXCEPT;
+/// Simulate a failure to allocate OpenCV pixels on the calling thread.
+void lcvt_fail_allocations(bool fail) LCV_NOEXCEPT;
 
 typedef enum lcvt_exception : int32_t {
   LCVT_BAD_ALLOC,
@@ -71,7 +73,7 @@ lcv_status lcvt_keeper_all(const lcvt_keeper *k, lcv_mat ***out, size_t *count) 
 
 typedef struct lcvt_kalman lcvt_kalman;
 
-lcvt_kalman *lcvt_kalman_new(void) LCV_NOEXCEPT;
+lcv_status lcvt_kalman_new(lcvt_kalman **out) LCV_NOEXCEPT;
 void lcvt_kalman_free(lcvt_kalman *k) LCV_NOEXCEPT;
 /// `predict()`, which returns `statePre` and copies it to `statePost`.
 lcv_status lcvt_kalman_predict(lcvt_kalman *k, lcv_mat **out) LCV_NOEXCEPT;
