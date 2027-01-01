@@ -191,12 +191,11 @@ extension GeometryPoseTests {
 
   @Test func threePointGuessesStayImmutableUnlessPassedInout() throws {
     let s = try Scene()
-    let world = try s.world.region(rows: 0..<3, cols: 0..<1)
-    let image = try fixture("Generated/geometry/image").region(rows: 0..<3, cols: 0..<1)
-    let fish = try fixture("Generated/geometry/fishImage").region(rows: 0..<3, cols: 0..<1)
-    let rotation = [0.20, -0.11, 0.04], translation = [0.23, -0.12, 5.0]
-    let r = try Mat(rows: 3, cols: 1, elements: rotation)
-    let t = try Mat(rows: 3, cols: 1, elements: translation)
+    let world = try fixture("Generated/geometry/minimalWorld")
+    let image = try fixture("Generated/geometry/minimalImage")
+    let fish = try fixture("Generated/geometry/minimalFishImage")
+    let r = try fixture("Generated/geometry/minimalGuessR"), t = try fixture("Generated/geometry/minimalGuessT")
+    let rotation = try r.elements(as: Double.self), translation = try t.elements(as: Double.self)
     var fishR = r, fishT = t
     // Three iterative correspondences only suffice when the native guess flag is true.
     #expect(throws: OpenCVError.self) {
@@ -211,15 +210,19 @@ extension GeometryPoseTests {
     #expect(try t.elements(as: Double.self) == translation)
     #expect(try fishR.elements(as: Double.self) == rotation)
     #expect(try fishT.elements(as: Double.self) == translation)
-    // The last update of these minimal iterative fits depends on the linear algebra backend.
-    let solve = 1e-8
-    try expectViews(generic.rvecs, matches: "geometry/minimalGenericR", solve)
-    try expectViews(generic.tvecs, matches: "geometry/minimalGenericT", solve)
+    // With identical observations, OpenCV 5.1 stops after three Levenberg-Marquardt
+    // steps. The geodesic correction uses a finite difference (h = 1e-4). Across
+    // macOS and both Linux CPUs, native fits differ by up to 4.94e-8 in the pose
+    // and 1.89e-8 pixels in the RMS. The input estimates above must match exactly.
+    try expectViews(generic.rvecs, matches: "geometry/minimalGenericR", 6e-8)
+    try expectViews(generic.tvecs, matches: "geometry/minimalGenericT", 6e-8)
     try expect(generic.reprojectionError, matches: "Generated/geometry/minimalGenericError",
-               Tolerance(maximum: solve, share: 1))
+               Tolerance(maximum: 2.5e-8, share: 1))
     let solved = try CV.fisheye.solvePnP(world, imagePoints: fish, cameraMatrix: s.k, distCoeffs: s.d,
                                          rvec: &fishR, tvec: &fishT)
-    try expectViews([fishR, fishT], matches: "geometry/minimalFisheye", solve)
+    // The undistorted pixels agree exactly. Solving with those pixels and no
+    // distortion gives a larger final-step difference, up to 1.30e-7 in translation.
+    try expectViews([fishR, fishT], matches: "geometry/minimalFisheye", 1.5e-7)
     try expectNumbers([Double(generic.result), solved ? 1 : 0], "geometry/minimalSolvers")
     #expect(try r.elements(as: Double.self) == rotation)
     #expect(try t.elements(as: Double.self) == translation)

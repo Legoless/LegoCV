@@ -151,8 +151,12 @@ static void threePointEstimates(const CameraFixtures &out, const PoseScene &s) {
   const cv::Mat world = s.points.rowRange(0, 3);
   const cv::Mat guessR = cv::Mat_<double>({3, 1}, {0.20, -0.11, 0.04});
   const cv::Mat guessT = cv::Mat_<double>({3, 1}, {0.23, -0.12, 5.0});
+  out.write("minimalWorld", world);
+  out.write("minimalGuessR", guessR);
+  out.write("minimalGuessT", guessT);
   cv::Mat image, errors, r = guessR.clone(), t = guessT.clone();
   cv::projectPoints(world, s.r, s.t, s.k, s.d, image);
+  out.write("minimalImage", image);
   std::vector<cv::Mat> rotations, translations;
   const int count = cv::solvePnPGeneric(world, image, s.k, s.d, rotations, translations, true, cv::SOLVEPNP_ITERATIVE,
                                        r, t, errors);
@@ -160,6 +164,7 @@ static void threePointEstimates(const CameraFixtures &out, const PoseScene &s) {
   out.views("minimalGenericT", translations);
   out.write("minimalGenericError", errors);
   cv::fisheye::projectPoints(world, image, s.r, s.t, s.k, s.d);
+  out.write("minimalFishImage", image);
   r = guessR.clone();
   t = guessT.clone();
   const bool solved = cv::fisheye::solvePnP(world, image, s.k, s.d, r, t, true);
