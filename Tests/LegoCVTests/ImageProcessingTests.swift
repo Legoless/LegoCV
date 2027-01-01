@@ -166,3 +166,64 @@ import Testing
     try expect(destination, matches: "imgproc/cvtColor-bgr2rgb")
   }
 }
+
+/// OpenCV can keep the shape of an existing destination, for example [8] instead of [1, 8].
+@Suite(.checksKeptArguments) struct DestinationTests {
+  typealias Operation = (
+    name: String, new: @Sendable (Mat) throws -> Mat, into: @Sendable (Mat, inout Mat) throws -> Void
+  )
+
+  static let operations: [Operation] = [
+    ("cvtColor", { try $0.converted(.bgrToGray) }, { try $0.convert(.bgrToGray, into: &$1) }),
+    ("resize", { try $0.resized(width: 8, height: 1) }, { try $0.resize(width: 8, height: 1, into: &$1) }),
+    (
+      "GaussianBlur", { try $0.gaussianBlurred(kernel: (3, 3), sigmaX: 1) },
+      { try $0.gaussianBlur(kernel: (3, 3), sigmaX: 1, into: &$1) }
+    ),
+    ("Canny", { try $0.canny(low: 5, high: 10) }, { try $0.canny(low: 5, high: 10, into: &$1) }),
+  ]
+
+  // Make each destination in the loop. Keeping it in an array would force a copy on write
+  // and hide any differences caused by reuse.
+  static let destinations: [(String, @Sendable () throws -> Mat)] = [
+    ("empty", { Mat() }),
+    ("scalar", { try Mat(shape: []) }),
+    ("scalar BGR", { try Mat(shape: [], channels: 3) }),
+    ("vector", { try Mat(shape: [8]) }),
+    ("vector BGR", { try Mat(shape: [8], channels: 3) }),
+    ("column", { try Mat(rows: 8, cols: 1) }),
+    ("row", { try Mat(rows: 1, cols: 8) }),
+    ("rectangle", { try Mat(rows: 2, cols: 4) }),
+    ("cube", { try Mat(shape: [2, 2, 2]) }),
+    ("row BGR", { try Mat(rows: 1, cols: 8, channels: 3) }),
+    ("column BGR", { try Mat(rows: 8, cols: 1, channels: 3) }),
+    ("region", { try counting(rows: 4, cols: 8).region(rows: 1..<3, cols: 2..<6) }),
+    ("float", { try Mat(rows: 1, cols: 2, depth: .float32) }),
+  ]
+
+  @Test(arguments: [(1, 1), (1, 8), (8, 1), (2, 4)])
+  func sameResultAsANewMatrix(rows: Int, cols: Int) throws {
+    let source = try counting(rows: rows, cols: cols, channels: 3)
+    for operation in Self.operations {
+      let expected = try operation.new(source)
+      for (name, make) in Self.destinations {
+        var destination = try make()
+        try operation.into(source, &destination)
+        let label = "\(operation.name) of \(rows) x \(cols) into \(name)"
+        #expect(destination.shape == expected.shape, "\(label): \(destination.shape)")
+        #expect(destination.depth == expected.depth && destination.channels == expected.channels, "\(label)")
+        #expect(try destination.elements(as: UInt8.self) == expected.elements(as: UInt8.self), "\(label)")
+      }
+    }
+  }
+
+  @Test func aVectorIsReplacedAndTheImageIsReused() throws {
+    let source = try counting(rows: 1, cols: 8, channels: 3)
+    var destination = try Mat(shape: [8])
+    #expect(try allocations { try source.convert(.bgrToGray, into: &destination) } > 0)
+    #expect(destination.shape == [1, 8])
+    let before = address(destination)
+    try source.convert(.bgrToGray, into: &destination)
+    #expect(destination.shape == [1, 8] && address(destination) == before)
+  }
+}
