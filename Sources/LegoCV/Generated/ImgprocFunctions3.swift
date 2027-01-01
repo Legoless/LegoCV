@@ -50,8 +50,8 @@ extension CV {
   }
 
   /// Performs advanced morphological transformations.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::morphologyEx`
+  /// - Parameter dst: Destination image of the same size and type as source image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func morphologyEx(
     _ src: Mat,
     op: MorphTypes,
@@ -126,8 +126,8 @@ extension CV {
   }
 
   /// Resizes an image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::resize`
+  /// - Parameter dst: output image; it has the size dsize (when it is non-zero) or the size computed from src.size(), fx, and fy; the type of dst is the same as of src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func resize(
     _ src: Mat,
     dsize: Size,
@@ -188,9 +188,9 @@ extension CV {
   }
 
   /// Applies an affine transformation to an image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::warpAffine`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: output image that has the size dsize and the same type as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func warpAffine(
     _ src: Mat,
     M: Mat,
@@ -258,9 +258,9 @@ extension CV {
   }
 
   /// Applies a perspective transformation to an image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::warpPerspective`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: output image that has the size dsize and the same type as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func warpPerspective(
     _ src: Mat,
     M: Mat,
@@ -343,9 +343,9 @@ extension CV {
   }
 
   /// Applies a generic geometrical transformation to an image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::remap`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: Destination image. It has the same size as map1 and the same type as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func remap(
     _ src: Mat,
     map1: Mat,
@@ -414,8 +414,9 @@ extension CV {
   }
 
   /// Converts image transformation maps from one representation to another.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::convertMaps`
+  /// - Parameter dstmap1: The first output map that has the type dstmap1type and the same size as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter dstmap2: The second output map. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func convertMaps(
     _ map1: Mat,
     _ map2: Mat,
@@ -461,7 +462,7 @@ extension CV {
   ///
   /// - Parameters:
   ///   - src: Input (distorted) image.
-  ///   - cameraMatrix: Input camera matrix `A = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}` .
+  ///   - cameraMatrix: Input camera matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
   ///   - distCoeffs: Input vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])` of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
   ///   - newCameraMatrix: Camera matrix of the distorted image. By default, it is the same as cameraMatrix but you may additionally scale and shift the result by using a different matrix.
   /// - Returns: Output (corrected) image that has the same size and type as src .
@@ -477,8 +478,8 @@ extension CV {
   }
 
   /// Transforms an image to compensate for lens distortion.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::undistort`
+  /// - Parameter dst: Output (corrected) image that has the same size and type as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func undistort(
     _ src: Mat,
     cameraMatrix: Mat,
@@ -530,10 +531,8 @@ extension CV {
   /// + 2p_1 x' y' + p_2(r^2 + 2 x'^2)  + s_1 r^2 + s_2 r^4\\
   /// y''  \leftarrow y' \frac{1 + k_1 r^2 + k_2 r^4 + k_3 r^6}{1 + k_4 r^2 + k_5 r^4 + k_6 r^6}
   /// + p_1 (r^2 + 2 y'^2) + 2 p_2 x' y' + s_3 r^2 + s_4 r^4 \\
-  /// s\vecthree{x'''}{y'''}{1} =
-  /// \vecthreethree{R_{33}(\tau_x, \tau_y)}{0}{-R_{13}((\tau_x, \tau_y)}
-  /// {0}{R_{33}(\tau_x, \tau_y)}{-R_{23}(\tau_x, \tau_y)}
-  /// {0}{0}{1} R(\tau_x, \tau_y) \vecthree{x''}{y''}{1}\\
+  /// s\begin{bmatrix} x'''\\ y'''\\ 1 \end{bmatrix} =
+  /// \begin{bmatrix} R_{33}(\tau_x, \tau_y) & 0 & -R_{13}((\tau_x, \tau_y)\\ 0 & R_{33}(\tau_x, \tau_y) & -R_{23}(\tau_x, \tau_y)\\ 0 & 0 & 1 \end{bmatrix} R(\tau_x, \tau_y) \begin{bmatrix} x''\\ y''\\ 1 \end{bmatrix}\\
   /// map_x(u,v)  \leftarrow x''' f_x + c_x  \\
   /// map_y(u,v)  \leftarrow y''' f_y + c_y
   /// \end{array}
@@ -557,10 +556,10 @@ extension CV {
   /// C++: `cv::initUndistortRectifyMap`
   ///
   /// - Parameters:
-  ///   - cameraMatrix: Input camera matrix `A=\vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}` .
+  ///   - cameraMatrix: Input camera matrix `A=\begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
   ///   - distCoeffs: Input vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])` of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
   ///   - R: Optional rectification transformation in the object space (3x3 matrix). R1 or R2 , computed by `stereoRectify` can be passed here. If the matrix is empty, the identity transformation is assumed. In `initUndistortRectifyMap` R assumed to be an identity matrix.
-  ///   - newCameraMatrix: New camera matrix `A'=\vecthreethree{f_x'}{0}{c_x'}{0}{f_y'}{c_y'}{0}{0}{1}`.
+  ///   - newCameraMatrix: New camera matrix `A'=\begin{bmatrix} f_x' & 0 & c_x'\\ 0 & f_y' & c_y'\\ 0 & 0 & 1 \end{bmatrix}`.
   ///   - size: Undistorted image size.
   ///   - m1type: Type of the first output map that can be CV_32FC1, CV_32FC2 or CV_16SC2, see `convertMaps`
   /// - Returns: `map1`: The first output map. `map2`: The second output map.
@@ -579,8 +578,9 @@ extension CV {
   }
 
   /// Computes the undistortion and rectification transformation map.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::initUndistortRectifyMap`
+  /// - Parameter map1: The first output map. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter map2: The second output map. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func initUndistortRectifyMap(
     _ cameraMatrix: Mat,
     distCoeffs: Mat,
@@ -667,10 +667,10 @@ extension CV {
   /// C++: `cv::initInverseRectificationMap`
   ///
   /// - Parameters:
-  ///   - cameraMatrix: Input camera matrix `A=\vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}` .
+  ///   - cameraMatrix: Input camera matrix `A=\begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
   ///   - distCoeffs: Input vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])` of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
   ///   - R: Optional rectification transformation in the object space (3x3 matrix). R1 or R2, computed by `stereoRectify` can be passed here. If the matrix is empty, the identity transformation is assumed.
-  ///   - newCameraMatrix: New camera matrix `A'=\vecthreethree{f_x'}{0}{c_x'}{0}{f_y'}{c_y'}{0}{0}{1}`.
+  ///   - newCameraMatrix: New camera matrix `A'=\begin{bmatrix} f_x' & 0 & c_x'\\ 0 & f_y' & c_y'\\ 0 & 0 & 1 \end{bmatrix}`.
   ///   - size: Distorted image size.
   ///   - m1type: Type of the first output map. Can be CV_32FC1, CV_32FC2 or CV_16SC2, see `convertMaps`
   /// - Returns: `map1`: The first output map for `remap`. `map2`: The second output map for `remap`.
@@ -690,8 +690,9 @@ extension CV {
 
   /// Computes the projection and inverse-rectification transformation map. In essense, this is the inverse of
   /// `initUndistortRectifyMap` to accomodate stereo-rectification of projectors ('inverse-cameras') in projector-camera pairs.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::initInverseRectificationMap`
+  /// - Parameter map1: The first output map for `remap`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter map2: The second output map for `remap`. Its contents are replaced. Unwritten elements are zero.
   public static func initInverseRectificationMap(
     _ cameraMatrix: Mat,
     distCoeffs: Mat,
@@ -756,8 +757,8 @@ extension CV {
   }
 
   /// Retrieves a pixel rectangle from an image with sub-pixel accuracy.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::getRectSubPix`
+  /// - Parameter patch: Extracted patch that has the size patchSize and the same number of channels as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func getRectSubPix(
     _ image: Mat,
     patchSize: Size,
@@ -873,9 +874,9 @@ extension CV {
   }
 
   /// Remaps an image to polar or semilog-polar coordinates space
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::warpPolar`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: Destination image. It will have same type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func warpPolar(
     _ src: Mat,
     dsize: Size,

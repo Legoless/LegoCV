@@ -1,7 +1,6 @@
 """How OpenCV names become Swift names. README.md describes the rules."""
 
 import re
-from collections import Counter
 
 # Top-level names of Swift, Foundation and SwiftUI that OpenCV uses too. These types go into `CV`.
 TAKEN = {
@@ -70,27 +69,13 @@ def lower_camel(name):
     return _join(_words(name))
 
 
-def constant_names(names):
-    """Swift names for the constants of one enum, without the prefix that most of them share."""
-    def prefixes(name):
-        parts = name.split("_")
-        return ["_".join(parts[:n]) + "_" for n in range(1, len(parts))]
-
-    shared = ""
-    counts = Counter(p for name in names for p in prefixes(name))
-    if len(names) > 1:
-        common = [p for p, n in counts.items() if n * 2 > len(names)]
-        # The longest prefix that as many constants share as share its first word.
-        if common:
-            most = max(counts[p] for p in common)
-            shared = max((p for p in common if counts[p] == most), key=len)
-    elif names:
-        shared = names[0].split("_")[0] + "_" if "_" in names[0] else ""
-
+def constant_names(names, prefixes):
+    """Strip only the reviewed prefixes. Adding another constant must not change existing names."""
     result = {}
     for name in names:
-        rest = name[len(shared):] if name.startswith(shared) else name
+        prefix = next((p for p in prefixes if name.startswith(p)), "")
+        rest = name[len(prefix):]
         if rest[:1].isdigit():     # LINE_4 -> line4
-            rest = shared.rstrip("_").split("_")[-1] + "_" + rest
+            rest = prefix.rstrip("_").split("_")[-1] + "_" + rest
         result[name] = lower_camel(rest)
     return result

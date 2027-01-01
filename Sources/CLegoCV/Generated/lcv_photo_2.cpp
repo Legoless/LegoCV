@@ -208,25 +208,25 @@ lcv_status lcv_photo_decolor(const lcv_mat *arg_src, lcv_mat *arg_grayscale, lcv
 lcv_status lcv_photo_seamlessClone(const lcv_mat *arg_src, const lcv_mat *arg_dst, const lcv_mat *arg_mask, lcv_core_Point arg_p, lcv_mat *arg_blend, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
     auto value_p = lcv::in<cv::Point>(arg_p);
-    cv::seamlessClone(lcv::mat(arg_src), lcv::mat(arg_dst), lcv::mat(arg_mask), value_p, arg_blend->m, arg_flags);
+    cv::seamlessClone(lcv::mat(arg_src), lcv::mat(arg_dst), lcv::matOrEmpty(arg_mask), value_p, arg_blend->m, arg_flags);
   });
 }
 
 lcv_status lcv_photo_colorChange(const lcv_mat *arg_src, const lcv_mat *arg_mask, lcv_mat *arg_dst, float arg_red_mul, float arg_green_mul, float arg_blue_mul) noexcept {
   return lcv::guard([&] {
-    cv::colorChange(lcv::mat(arg_src), lcv::mat(arg_mask), arg_dst->m, arg_red_mul, arg_green_mul, arg_blue_mul);
+    cv::colorChange(lcv::mat(arg_src), lcv::matOrEmpty(arg_mask), arg_dst->m, arg_red_mul, arg_green_mul, arg_blue_mul);
   });
 }
 
 lcv_status lcv_photo_illuminationChange(const lcv_mat *arg_src, const lcv_mat *arg_mask, lcv_mat *arg_dst, float arg_alpha, float arg_beta) noexcept {
   return lcv::guard([&] {
-    cv::illuminationChange(lcv::mat(arg_src), lcv::mat(arg_mask), arg_dst->m, arg_alpha, arg_beta);
+    cv::illuminationChange(lcv::mat(arg_src), lcv::matOrEmpty(arg_mask), arg_dst->m, arg_alpha, arg_beta);
   });
 }
 
 lcv_status lcv_photo_textureFlattening(const lcv_mat *arg_src, const lcv_mat *arg_mask, lcv_mat *arg_dst, float arg_low_threshold, float arg_high_threshold, int32_t arg_kernel_size) noexcept {
   return lcv::guard([&] {
-    cv::textureFlattening(lcv::mat(arg_src), lcv::mat(arg_mask), arg_dst->m, arg_low_threshold, arg_high_threshold, arg_kernel_size);
+    cv::textureFlattening(lcv::mat(arg_src), lcv::matOrEmpty(arg_mask), arg_dst->m, arg_low_threshold, arg_high_threshold, arg_kernel_size);
   });
 }
 

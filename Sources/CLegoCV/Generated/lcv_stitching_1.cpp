@@ -242,13 +242,6 @@ lcv_status lcv_stitching_detail_ExposureCompensator_getUpdateGain(lcv_stitching_
   });
 }
 
-lcv_status lcv_stitching_detail_NoExposureCompensator_apply(lcv_stitching_detail_ExposureCompensator *instance, int32_t arg_arg1, lcv_core_Point arg_arg2, lcv_mat *arg_arg3, const lcv_mat *arg_arg4) noexcept {
-  return lcv::guard([&] {
-    auto value_arg2 = lcv::in<cv::Point>(arg_arg2);
-    lcv::ref<cv::detail::NoExposureCompensator>(instance).apply(arg_arg1, value_arg2, arg_arg3->m, lcv::mat(arg_arg4));
-  });
-}
-
 lcv_status lcv_stitching_detail_GainCompensator_new(lcv_stitching_detail_ExposureCompensator **result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::makePtr<cv::detail::GainCompensator>();
@@ -745,6 +738,18 @@ lcv_status lcv_stitching_detail_resultRoi(lcv_array arg_corners, lcv_array arg_s
     auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
     auto value_sizes = lcv::in<std::vector<cv::Size>>(arg_sizes);
     auto returned = cv::detail::resultRoi(value_corners, value_sizes);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Rect>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_stitching_detail_resultRoiIntersection(lcv_array arg_corners, lcv_array arg_sizes, lcv_core_Rect *result) noexcept {
+  return lcv::guard([&] {
+    auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
+    auto value_sizes = lcv::in<std::vector<cv::Size>>(arg_sizes);
+    auto returned = cv::detail::resultRoiIntersection(value_corners, value_sizes);
     lcv::Results results;
     auto out_result = lcv::out<cv::Rect>(results, returned);
     results.commit();

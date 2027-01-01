@@ -81,7 +81,7 @@ internal import CLegoCV
   }
 }
 
-/// Variants of Line Segment %Detector
+/// Variants of Line Segment Detector
 ///
 /// C++: `cv::LineSegmentDetectorModes`
 @nonexhaustive public enum LineSegmentDetectorModes: OpenCVEnum, Bridged {

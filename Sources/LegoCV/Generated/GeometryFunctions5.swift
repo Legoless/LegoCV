@@ -98,8 +98,9 @@ extension CV {
   }
 
   /// Computes an optimal affine transformation between two 3D point sets.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::estimateAffine3D`
+  /// - Parameter out: Output 3D affine transformation matrix `3 \times 4` of the form `\begin{bmatrix} a_{11} & a_{12} & a_{13} & b_1\\ a_{21} & a_{22} & a_{23} & b_2\\ a_{31} & a_{32} & a_{33} & b_3\\ \end{bmatrix}`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter inliers: Output vector indicating which points are inliers (1-inlier, 0-outlier). Its contents are replaced. Unwritten elements are zero.
   public static func estimateAffine3D(
     _ src: Mat,
     dst: Mat,
@@ -150,8 +151,8 @@ extension CV {
   }
 
   /// Computes an optimal affine transformation between two 3D point sets.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::estimateAffine3D`
+  /// - Parameter result: 3D affine transformation matrix `3 \times 4` of the form `T = \begin{bmatrix} R & t\\ \end{bmatrix}`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func estimateAffine3DWithScale(
     _ src: Mat,
     dst: Mat,
@@ -184,8 +185,8 @@ extension CV {
   }
 
   /// Computes an optimal affine transformation between two 3D point sets.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::estimateAffine3D`
+  /// - Parameter result: 3D affine transformation matrix `3 \times 4` of the form `T = \begin{bmatrix} R & t\\ \end{bmatrix}`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func estimateAffine3DWithoutScale(
     _ src: Mat,
     dst: Mat,
@@ -250,8 +251,9 @@ extension CV {
   }
 
   /// Computes an optimal translation between two 3D point sets.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::estimateTranslation3D`
+  /// - Parameter out: Output 3D translation vector `3 \times 1` of the form `\begin{bmatrix} b_1 \\ b_2 \\ b_3 \\ \end{bmatrix}`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter inliers: Output vector indicating which points are inliers (1-inlier, 0-outlier). Its contents are replaced. Unwritten elements are zero.
   public static func estimateTranslation3D(
     _ src: Mat,
     dst: Mat,
@@ -339,8 +341,9 @@ extension CV {
   }
 
   /// Computes an optimal affine transformation between two 2D point sets.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::estimateAffine2D`
+  /// - Parameter result: Output 2D affine transformation matrix `2 \times 3` or empty matrix if transformation could not be estimated. The returned matrix has the following form: `\begin{bmatrix} a_{11} & a_{12} & b_1\\ a_{21} & a_{22} & b_2\\ \end{bmatrix}`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter inliers: Output vector indicating which points are inliers (1-inlier, 0-outlier). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func estimateAffine2D(
     _ from: Mat,
     to: Mat,
@@ -380,8 +383,9 @@ extension CV {
     return (result: _out_result, inliers: _out_inliers)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::estimateAffine2D`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter inliers: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func estimateAffine2D(
     _ pts1: Mat,
     _ pts2: Mat,
@@ -458,8 +462,9 @@ extension CV {
 
   /// Computes an optimal limited affine transformation with 4 degrees of freedom between
   /// two 2D point sets.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::estimateAffinePartial2D`
+  /// - Parameter result: Output 2D affine transformation (4 degrees of freedom) matrix `2 \times 3` or empty matrix if transformation could not be estimated. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter inliers: Output vector indicating which points are inliers. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func estimateAffinePartial2D(
     _ from: Mat,
     to: Mat,
@@ -560,8 +565,8 @@ extension CV {
   }
 
   /// Computes a pure 2D translation between two 2D point sets.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::estimateTranslation2D`
+  /// - Parameter inliers: Output vector indicating which points are inliers (1-inlier, 0-outlier). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func estimateTranslation2D(
     _ from: Mat,
     to: Mat,
@@ -596,7 +601,7 @@ extension CV {
   ///
   /// If the homography H, induced by the plane, gives the constraint
   /// ```tex
-  /// s_i \vecthree{x'_i}{y'_i}{1} \sim H \vecthree{x_i}{y_i}{1}
+  /// s_i \begin{bmatrix} x'_i\\ y'_i\\ 1 \end{bmatrix} \sim H \begin{bmatrix} x_i\\ y_i\\ 1 \end{bmatrix}
   /// ```
   ///
   /// `p_i` and the destination image points `p'_i`, then the tuple of rotations[k] and
@@ -663,8 +668,8 @@ extension CV {
   }
 
   /// Filters homography decompositions based on additional information.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::filterHomographyDecompByVisibleRefpoints`
+  /// - Parameter possibleSolutions: Vector of int indices representing the viable solution set after filtering. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func filterHomographyDecompByVisibleRefpoints(
     _ rotations: [Mat],
     normals: [Mat],
@@ -765,8 +770,8 @@ extension CV {
   }
 
   /// Returns the default new camera matrix.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::getDefaultNewCameraMatrix`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func getDefaultNewCameraMatrix(
     _ cameraMatrix: Mat,
     imgsize: Size = Size(),
@@ -797,7 +802,7 @@ extension CV {
   ///
   /// - Parameters:
   ///   - cameraMatrix: Input camera intrinsic matrix.
-  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
+  ///   - distCoeffs: Input vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\text{ of 4, 5, 8, 12 or 14 elements}`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
   ///   - imageSize: Original image size.
   ///   - alpha: Free scaling parameter between 0 (when all the pixels in the undistorted image are valid) and 1 (when all the source image pixels are retained in the undistorted image). See `stereoRectify` for details.
   ///   - newImgSize: Image size after rectification. By default, it is set to imageSize .
@@ -817,8 +822,8 @@ extension CV {
   }
 
   /// Returns the new camera intrinsic matrix based on the free scaling parameter.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::getOptimalNewCameraMatrix`
+  /// - Parameter result: new_camera_matrix Output new camera intrinsic matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func getOptimalNewCameraMatrix(
     _ cameraMatrix: Mat,
     distCoeffs: Mat,

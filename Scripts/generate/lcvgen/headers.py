@@ -154,6 +154,7 @@ class Headers:
                     self._add(module, include, declaration, text)
         inventory.check(source, modules, self.functions, self.classes)
         self._find_owners()
+        self._copy_briefs()
 
     def _add(self, module, header, declaration, text):
         name = declaration[0]
@@ -195,6 +196,16 @@ class Headers:
                 function.owner = scope
             elif scope not in self.namespaces:
                 function.owner = scope     # a class that is not exported itself
+
+    def _copy_briefs(self):
+        """Setters often refer to the getter: `@copybrief getAlpha @see getAlpha`."""
+        docs = {f.name: f.doc for f in self.functions}
+        for function in self.functions:
+            found = re.search(r"[@\\]copybrief\s+(\w+)", function.doc)
+            if found:
+                other = docs[f"{function.name.rsplit('.', 1)[0]}.{found.group(1)}"]
+                brief = re.search(r"[@\\]brief\s+(.*?)(?=\n\s*\n|[@\\]|\Z)", other, re.S).group(1).strip()
+                function.doc = function.doc.replace(found.group(), "@brief " + " ".join(brief.split()))
 
 
 def _clean(comment):

@@ -1,4 +1,10 @@
 {
+  "parameter_names": {
+    "cv.detail.ExposureCompensator.getMatGains": {"arg1": "gains"},
+    "cv.detail.ExposureCompensator.setMatGains": {"arg1": "gains"},
+    "cv.detail.NoExposureCompensator.apply": {"arg1": "index", "arg2": "corner", "arg3": "image", "arg4": "mask"},
+    "cv.PyRotationWarper.setScale": {"arg1": "scale"}
+  },
   "arguments": {
     "cv.PyRotationWarper.warp": {"interp_mode": "InterpolationFlags", "border_mode": "BorderTypes"},
     "cv.PyRotationWarper.warpBackward": {"interp_mode": "InterpolationFlags", "border_mode": "BorderTypes"},
@@ -43,7 +49,6 @@
     "cv.detail.BundleAdjusterBase.setRefinementMask(Mat mask)": {"mask": "borrow"},
     "cv.detail.ExposureCompensator.apply(int index, Point corner, Mat image, Mat mask)": {"image": "inout", "mask": "borrow"},
     "cv.detail.ExposureCompensator.setMatGains(vector_Mat arg1)": {"arg1": "borrow"},
-    "cv.detail.NoExposureCompensator.apply(int arg1, Point arg2, Mat arg3, Mat arg4)": {"arg3": "inout", "arg4": "borrow"},
     "cv.detail.Timelapser.process(Mat img, Mat mask, Point tl)": {"img": "borrow", "mask": "borrow"}
   },
   "modes": {
@@ -52,5 +57,21 @@
     "cv.detail.focalsFromHomography": {"f0": "O", "f1": "O", "f0_ok": "O", "f1_ok": "O"},
     "cv.detail.overlapRoi": {"roi": "O"},
     "cv.detail.selectRandomSubset": {"subset": "O"}
+  },
+  "enums": {
+    "cv.detail.Blender.Kind": "enum",
+    "cv.detail.ExposureCompensator.Kind": "enum",
+    "cv.detail.WaveCorrectKind": "enum",
+    "cv.detail.SeamFinder.Kind": "enum",
+    "cv.detail.DpSeamFinder.CostFunction": "enum",
+    "cv.detail.GraphCutSeamFinderBase.CostType": "enum",
+    "cv.detail.Timelapser.Kind": "enum",
+    "cv.Stitcher.Status": "enum",
+    "cv.Stitcher.Mode": "enum"
+  },
+  "prefixes": {
+    "cv.detail.WaveCorrectKind": ["WAVE_CORRECT_"],
+    "cv.detail.GraphCutSeamFinderBase.CostType": ["COST_"],
+    "cv.Stitcher.Status": ["ERR_"]
   }
 }

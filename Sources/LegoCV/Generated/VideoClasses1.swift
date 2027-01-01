@@ -34,8 +34,8 @@ internal import CLegoCV
   }
 
   /// Computes a foreground mask.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::BackgroundSubtractor::apply`
+  /// - Parameter fgmask: The output foreground mask as an 8-bit binary image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func apply(_ image: Mat, learningRate: Double = -1, into fgmask: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -66,8 +66,8 @@ internal import CLegoCV
   }
 
   /// Computes a foreground mask with known foreground mask input.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::BackgroundSubtractor::apply`
+  /// - Parameter fgmask: The output foreground mask as an 8-bit binary image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func apply(
     _ image: Mat,
     knownForegroundMask: Mat,
@@ -100,8 +100,8 @@ internal import CLegoCV
   }
 
   /// Computes a background image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::BackgroundSubtractor::getBackgroundImage`
+  /// - Parameter backgroundImage: The output background image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func getBackgroundImage(into backgroundImage: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }

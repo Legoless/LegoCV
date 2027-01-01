@@ -276,8 +276,8 @@ lcv_status lcv_imgproc_threshold(const lcv_mat *arg_src, lcv_mat *arg_dst, doubl
 lcv_status lcv_imgproc_thresholdWithMask(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv_mat *arg_mask, double arg_thresh, double arg_maxval, int32_t arg_type, double *result) noexcept {
   return lcv::guard([&] {
     CV_Assert((arg_type & cv::THRESH_MASK) <= cv::THRESH_TOZERO_INV);
-    CV_Assert(lcv::mat(arg_mask).empty() || lcv::mat(arg_mask).size == lcv::mat(arg_src).size);
-    auto returned = cv::thresholdWithMask(lcv::mat(arg_src), arg_dst->m, lcv::mat(arg_mask), arg_thresh, arg_maxval, arg_type);
+    CV_Assert(lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size == lcv::mat(arg_src).size);
+    auto returned = cv::thresholdWithMask(lcv::mat(arg_src), arg_dst->m, lcv::matOrEmpty(arg_mask), arg_thresh, arg_maxval, arg_type);
     auto out_result = returned;
     *result = out_result;
   });
@@ -311,7 +311,7 @@ lcv_status lcv_imgproc_calcHist(lcv_array arg_images, lcv_array arg_channels, co
     auto value_histSize = lcv::in<std::vector<int>>(arg_histSize);
     auto value_ranges = lcv::in<std::vector<float>>(arg_ranges);
     CV_Assert(std::all_of(value_histSize.begin(), value_histSize.end(), [](int n) { return n > 0; }));
-    cv::calcHist(value_images, value_channels, lcv::mat(arg_mask), arg_hist->m, value_histSize, value_ranges, arg_accumulate);
+    cv::calcHist(value_images, value_channels, lcv::matOrEmpty(arg_mask), arg_hist->m, value_histSize, value_ranges, arg_accumulate);
   });
 }
 

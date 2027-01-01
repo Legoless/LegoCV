@@ -51,5 +51,19 @@
     "cv.fisheye.CALIB_FIX_PRINCIPAL_POINT": "CalibrationFlags",
     "cv.fisheye.CALIB_ZERO_DISPARITY": "CalibrationFlags",
     "cv.fisheye.CALIB_FIX_FOCAL_LENGTH": "CalibrationFlags"
+  },
+  "enums": {
+    "cv.CameraModel": "enum",
+    "cv.CalibrationFlags": "options",
+    "cv.HandEyeCalibrationMethod": "enum",
+    "cv.RobotWorldHandEyeCalibrationMethod": "enum",
+    "cv.fisheye.CalibrationFlags": "options"
+  },
+  "prefixes": {
+    "cv.CameraModel": ["CALIB_MODEL_"],
+    "cv.CalibrationFlags": ["CALIB_"],
+    "cv.HandEyeCalibrationMethod": ["CALIB_HAND_EYE_"],
+    "cv.RobotWorldHandEyeCalibrationMethod": ["CALIB_ROBOT_WORLD_HAND_EYE_"],
+    "cv.fisheye.CalibrationFlags": ["CALIB_"]
   }
 }

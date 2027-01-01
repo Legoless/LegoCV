@@ -26,8 +26,8 @@ extension CV.ccm {
   }
 
   /// Applies gamma correction to the input image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::ccm::gammaCorrection`
+  /// - Parameter dst: Output image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func gammaCorrection(_ src: Mat, gamma: Double, into dst: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
@@ -70,8 +70,8 @@ extension CV {
   }
 
   /// Restores the selected region in an image using the region neighborhood.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::inpaint`
+  /// - Parameter dst: Output image with the same size and type as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func inpaint(
     _ src: Mat,
     inpaintMask: Mat,
@@ -123,8 +123,8 @@ extension CV {
   /// Perform image denoising using Non-local Means Denoising algorithm
   /// <http://www.ipol.im/pub/algo/bcm_non_local_means_denoising/> with several computational
   /// optimizations. Noise expected to be a gaussian white noise
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fastNlMeansDenoising`
+  /// - Parameter dst: Output image with the same size and type as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func fastNlMeansDenoising(
     _ src: Mat,
     h: Float = 3,
@@ -177,8 +177,8 @@ extension CV {
   /// Perform image denoising using Non-local Means Denoising algorithm
   /// <http://www.ipol.im/pub/algo/bcm_non_local_means_denoising/> with several computational
   /// optimizations. Noise expected to be a gaussian white noise
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fastNlMeansDenoising`
+  /// - Parameter dst: Output image with the same size and type as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func fastNlMeansDenoising(
     _ src: Mat,
     h: [Float],
@@ -229,8 +229,8 @@ extension CV {
   }
 
   /// Modification of fastNlMeansDenoising function for colored images
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fastNlMeansDenoisingColored`
+  /// - Parameter dst: Output image with the same size and type as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func fastNlMeansDenoisingColored(
     _ src: Mat,
     h: Float = 3,
@@ -282,8 +282,8 @@ extension CV {
   /// captured in small period of time. For example video. This version of the function is for grayscale
   /// images or for manual manipulation with colorspaces. See (Buades2005DenoisingIS) for more details
   /// (open access [here](https://static.aminer.org/pdf/PDF/000/317/196/spatio_temporal_wiener_filtering_of_image_sequences_using_a_parametric.pdf)).
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fastNlMeansDenoisingMulti`
+  /// - Parameter dst: Output image with the same size and type as srcImgs images. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func fastNlMeansDenoisingMulti(
     _ srcImgs: [Mat],
     imgToDenoiseIndex: Int,
@@ -341,8 +341,8 @@ extension CV {
   /// captured in small period of time. For example video. This version of the function is for grayscale
   /// images or for manual manipulation with colorspaces. See (Buades2005DenoisingIS) for more details
   /// (open access [here](https://static.aminer.org/pdf/PDF/000/317/196/spatio_temporal_wiener_filtering_of_image_sequences_using_a_parametric.pdf)).
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fastNlMeansDenoisingMulti`
+  /// - Parameter dst: Output image with the same size and type as srcImgs images. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func fastNlMeansDenoisingMulti(
     _ srcImgs: [Mat],
     imgToDenoiseIndex: Int,
@@ -402,8 +402,8 @@ extension CV {
   }
 
   /// Modification of fastNlMeansDenoisingMulti function for colored images sequences
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fastNlMeansDenoisingColoredMulti`
+  /// - Parameter dst: Output image with the same size and type as srcImgs images. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func fastNlMeansDenoisingColoredMulti(
     _ srcImgs: [Mat],
     imgToDenoiseIndex: Int,
@@ -474,8 +474,8 @@ extension CV {
   /// finding a function to minimize some functional). As the image denoising, in particular, may be seen
   /// as the variational problem, primal-dual algorithm then can be used to perform denoising and this is
   /// exactly what is implemented.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::denoise_TVL1`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func denoise_TVL1(
     _ observations: [Mat],
     lambda: Double = 1.0,
@@ -692,8 +692,9 @@ extension CV {
 
   /// Transforms a color image to a grayscale image. It is a basic tool in digital printing, stylized
   /// black-and-white photograph rendering, and in many single channel image processing applications (CL12) .
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::decolor`
+  /// - Parameter grayscale: Output 8-bit 1-channel image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter colorBoost: Output 8-bit 3-channel image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func decolor(_ src: Mat, into grayscale: inout Mat, colorBoost: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try grayscale.withOutputHandle { _arg_grayscale throws(OpenCVError) in
@@ -723,7 +724,7 @@ extension CV {
   public static func seamlessClone(
     _ src: Mat,
     dst: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     p: Point,
     flags: SeamlessCloneFlags
   ) throws(OpenCVError) -> Mat {
@@ -736,12 +737,12 @@ extension CV {
   /// This function is designed for local image editing, allowing changes restricted to a region
   /// (manually selected as the ROI) to be applied effortlessly and seamlessly. These changes can
   /// range from slight distortions to complete replacement by novel content (PM03).
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::seamlessClone`
+  /// - Parameter blend: The output image that stores the result of the seamless cloning. It has the same size and type as `dst`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func seamlessClone(
     _ src: Mat,
     dst: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     p: Point,
     flags: SeamlessCloneFlags,
     into blend: inout Mat
@@ -777,7 +778,7 @@ extension CV {
   /// - Returns: Output image with the same size and type as src .
   public static func colorChange(
     _ src: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     redMul: Float = 1.0,
     greenMul: Float = 1.0,
     blueMul: Float = 1.0
@@ -789,11 +790,11 @@ extension CV {
 
   /// Given an original color image, two differently colored versions of this image can be mixed
   /// seamlessly.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::colorChange`
+  /// - Parameter dst: Output image with the same size and type as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func colorChange(
     _ src: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     redMul: Float = 1.0,
     greenMul: Float = 1.0,
     blueMul: Float = 1.0,
@@ -825,7 +826,7 @@ extension CV {
   /// - Returns: Output image with the same size and type as src.
   public static func illuminationChange(
     _ src: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     alpha: Float = 0.2,
     beta: Float = 0.4
   ) throws(OpenCVError) -> Mat {
@@ -836,11 +837,11 @@ extension CV {
 
   /// Applying an appropriate non-linear transformation to the gradient field inside the selection and
   /// then integrating back with a Poisson solver, modifies locally the apparent illumination of an image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::illuminationChange`
+  /// - Parameter dst: Output image with the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func illuminationChange(
     _ src: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     alpha: Float = 0.2,
     beta: Float = 0.4,
     into dst: inout Mat
@@ -857,7 +858,7 @@ extension CV {
 
 extension CV {
   /// By retaining only the gradients at edge locations, before integrating with the Poisson solver, one
-  /// washes out the texture of the selected region, giving its contents a flat aspect. Here Canny Edge %Detector is used.
+  /// washes out the texture of the selected region, giving its contents a flat aspect. Here Canny Edge Detector is used.
   ///
   /// Note:
   /// The algorithm assumes that the color of the source image is close to that of the destination. This
@@ -869,13 +870,13 @@ extension CV {
   /// - Parameters:
   ///   - src: Input 8-bit 3-channel image.
   ///   - mask: Input 8-bit 1 or 3-channel image.
-  ///   - lowThreshold: %Range from 0 to 100.
+  ///   - lowThreshold: Range from 0 to 100.
   ///   - highThreshold: Value \> 100.
   ///   - kernelSize: The size of the Sobel kernel to be used.
   /// - Returns: Output image with the same size and type as src.
   public static func textureFlattening(
     _ src: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     lowThreshold: Float = 30,
     highThreshold: Float = 45,
     kernelSize: Int = 3
@@ -886,12 +887,12 @@ extension CV {
   }
 
   /// By retaining only the gradients at edge locations, before integrating with the Poisson solver, one
-  /// washes out the texture of the selected region, giving its contents a flat aspect. Here Canny Edge %Detector is used.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// washes out the texture of the selected region, giving its contents a flat aspect. Here Canny Edge Detector is used.
   /// C++: `cv::textureFlattening`
+  /// - Parameter dst: Output image with the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func textureFlattening(
     _ src: Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     lowThreshold: Float = 30,
     highThreshold: Float = 45,
     kernelSize: Int = 3,

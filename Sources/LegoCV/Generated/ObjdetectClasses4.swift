@@ -16,6 +16,30 @@
 // Copyright (C) 2013, OpenCV Foundation, all rights reserved.
 // Copyright (c) 2020-2021 darkliang wangberlinT Certseeds
 
+/*
+ * MIT License
+ *
+ * Copyright (c) 2018 Pedro Diamel Marrero Fernández
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 internal import CLegoCV
 
 /// QR code detector.
@@ -91,8 +115,8 @@ internal import CLegoCV
   }
 
   /// Decodes QR code on a curved surface in image once it's found by the detect() method.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::QRCodeDetector::decodeCurved`
+  /// - Parameter straightQrcode: The optional output image containing rectified and binarized QR code. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func decodeCurved(_ img: Mat, points: Mat, into straightQrcode: inout Mat) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
@@ -125,8 +149,9 @@ internal import CLegoCV
   }
 
   /// Both detects and decodes QR code on a curved surface
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::QRCodeDetector::detectAndDecodeCurved`
+  /// - Parameter points: optional output array of vertices of the found QR code quadrangle. Will be empty if not found. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter straightQrcode: The optional output image containing rectified and binarized QR code. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func detectAndDecodeCurved(
     _ img: Mat,
     into points: inout Mat,

@@ -30,5 +30,17 @@
   },
   "mat_inputs": {
     "cv.StereoMatcher.compute(Mat left, Mat right, Mat disparity)": {"left": "borrow", "right": "borrow"}
+  },
+  "enums": {
+    "cv.StereoRectifyFlags": "options",
+    "cv.StereoMatcher.Disparity": "enum",
+    "cv.StereoBM.PreFilterType": "enum",
+    "cv.StereoSGBM.Mode": "enum"
+  },
+  "prefixes": {
+    "cv.StereoRectifyFlags": ["STEREO_"],
+    "cv.StereoMatcher.Disparity": ["DISP_"],
+    "cv.StereoBM.PreFilterType": ["PREFILTER_"],
+    "cv.StereoSGBM.Mode": ["MODE_"]
   }
 }

@@ -53,8 +53,9 @@ internal import CLegoCV
     return (positions: _out_positions, votes: _out_votes)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::GeneralizedHough::detect`
+  /// - Parameter positions: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter votes: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func detect(_ image: Mat, into positions: inout Mat, votes: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -76,8 +77,9 @@ internal import CLegoCV
     return (positions: _out_positions, votes: _out_votes)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::GeneralizedHough::detect`
+  /// - Parameter positions: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter votes: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func detect(
     _ edges: Mat,
     dx: Mat,
@@ -488,8 +490,8 @@ internal import CLegoCV
   }
 
   /// Equalizes the histogram of a grayscale image using Contrast Limited Adaptive Histogram Equalization.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::CLAHE::apply`
+  /// - Parameter dst: Destination image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func apply(_ src: Mat, into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }

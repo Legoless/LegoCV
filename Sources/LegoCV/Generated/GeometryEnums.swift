@@ -208,19 +208,19 @@ extension Subdiv2D {
   /// `RHO`
   case rho
   /// `USAC_DEFAULT`
-  case `default`
+  case usacDefault
   /// `USAC_PARALLEL`
-  case parallel
+  case usacParallel
   /// `USAC_FM_8PTS`
-  case fm8pts
+  case usacFm8pts
   /// `USAC_FAST`
-  case fast
+  case usacFast
   /// `USAC_ACCURATE`
-  case accurate
+  case usacAccurate
   /// `USAC_PROSAC`
-  case prosac
+  case usacProsac
   /// `USAC_MAGSAC`
-  case magsac
+  case usacMagsac
   /// A raw value not named by these headers.
   case other(Int)
 
@@ -229,13 +229,13 @@ extension Subdiv2D {
     case 4: self = .lmeds
     case 8: self = .ransac
     case 16: self = .rho
-    case 32: self = .default
-    case 33: self = .parallel
-    case 34: self = .fm8pts
-    case 35: self = .fast
-    case 36: self = .accurate
-    case 37: self = .prosac
-    case 38: self = .magsac
+    case 32: self = .usacDefault
+    case 33: self = .usacParallel
+    case 34: self = .usacFm8pts
+    case 35: self = .usacFast
+    case 36: self = .usacAccurate
+    case 37: self = .usacProsac
+    case 38: self = .usacMagsac
     default: self = .other(rawValue)
     }
   }
@@ -245,13 +245,13 @@ extension Subdiv2D {
     case .lmeds: 4
     case .ransac: 8
     case .rho: 16
-    case .default: 32
-    case .parallel: 33
-    case .fm8pts: 34
-    case .fast: 35
-    case .accurate: 36
-    case .prosac: 37
-    case .magsac: 38
+    case .usacDefault: 32
+    case .usacParallel: 33
+    case .usacFm8pts: 34
+    case .usacFast: 35
+    case .usacAccurate: 36
+    case .usacProsac: 37
+    case .usacMagsac: 38
     case .other(let value): value
     }
   }
@@ -259,8 +259,8 @@ extension Subdiv2D {
 
 /// C++: `cv::SolvePnPMethod`
 @nonexhaustive public enum SolvePnPMethod: OpenCVEnum, Bridged {
-  /// Pose refinement using non-linear Levenberg-Marquardt minimization scheme (Madsen04) (Eade13) \n
-  /// Initial solution for non-planar "objectPoints" needs at least 6 points and uses the DLT algorithm. \n
+  /// Pose refinement using non-linear Levenberg-Marquardt minimization scheme (Madsen04) (Eade13) \
+  /// Initial solution for non-planar "objectPoints" needs at least 6 points and uses the DLT algorithm. \
   /// Initial solution for planar "objectPoints" needs at least 4 points and uses pose from homography decomposition.
   /// `SOLVEPNP_ITERATIVE`
   case iterative
@@ -273,12 +273,12 @@ extension Subdiv2D {
   /// An Efficient Algebraic Solution to the Perspective-Three-Point Problem (Ke17)
   /// `SOLVEPNP_AP3P`
   case ap3p
-  /// Infinitesimal Plane-Based Pose Estimation (Collins14) \n
+  /// Infinitesimal Plane-Based Pose Estimation (Collins14) \
   /// Object points must be coplanar.
   /// `SOLVEPNP_IPPE`
   case ippe
-  /// Infinitesimal Plane-Based Pose Estimation (Collins14) \n
-  /// This is a special case suitable for marker pose estimation.\n
+  /// Infinitesimal Plane-Based Pose Estimation (Collins14) \
+  /// This is a special case suitable for marker pose estimation. \
   /// 4 coplanar object points must be defined in the following order:
   /// - point 0: [-squareLength / 2,  squareLength / 2, 0]
   /// - point 1: [ squareLength / 2,  squareLength / 2, 0]

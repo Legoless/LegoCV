@@ -32,10 +32,11 @@ class Param:
     fixed: str = None         # C++ expression for an argument that Swift does not have
     unwritten: str = ""       # an output that OpenCV can fill only in part: "updates" or "zeroed"
     layout: str = ""          # contiguous rows or a row of three-channel points
+    swift_name: str = ""      # spelling for unnamed parameters and irregular names in Swift only
 
     @property
     def swift(self):
-        return naming.parameter(self.name)
+        return self.swift_name or naming.parameter(self.name)
 
     @property
     def swift_type(self):
@@ -127,9 +128,11 @@ class Overrides:
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
-               "inputs", "updates", "zeroed", "checks", "field_defaults", "combined",
-               "initial_guesses", "required", "defaults", "mat_layouts", "api_notes")
+               "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "defaults", "initial_guesses",
+               "parameter_names", "mat_layouts", "required", "api_notes")
     _LISTS = ("memberwise", "keeps_alive", "internal", "default_constructors", "requires_filesystem")
+    _MEMBERS = ("arguments", "modes", "mat_inputs", "field_defaults", "defaults", "parameter_names", "mat_layouts")
+    _NAMES = ("inputs", "omit", "updates", "zeroed", "prefixes", "required")
 
     def __init__(self, folder):
         for key in self._TABLES:
@@ -140,8 +143,12 @@ class Overrides:
         for path in sorted(folder.glob("*.json")):
             for key, value in json.loads(path.read_text(), object_pairs_hook=functools.partial(_once, path.name)).items():
                 if key in self._LISTS:
+                    if not isinstance(value, list):
+                        raise SystemExit(f"error: {path.name} needs a list for {key}")
                     getattr(self, key).extend(value)
                 elif key in self._TABLES:
+                    if not isinstance(value, dict):
+                        raise SystemExit(f"error: {path.name} needs a table for {key}")
                     repeated = set(value) & set(getattr(self, key))
                     if repeated:
                         raise SystemExit(f"error: {path.name} repeats {sorted(repeated)} in {key}")
@@ -162,30 +169,85 @@ class Overrides:
             return getattr(self, table)[name]
         return default
 
+    def member(self, table, name, key, default=None):
+        """Track the keys actually used, including arguments that apply to just one overload."""
+        entries = self.get(table, name, ())
+        if key not in entries:
+            return default
+        self.used.add((table, name, key))
+        return entries[key] if isinstance(entries, dict) else True
+
     def listed(self, table, name):
         """Whether a list names `name`, possibly with a pattern."""
         patterns = [p for p in getattr(self, table) if fnmatch.fnmatchcase(name, p)]
         self.used.update((table, p) for p in patterns)
         return bool(patterns)
 
-    def check_used(self, headers):
+    def validate(self):
+        """Reject malformed records before planning uses their contents."""
+        for table in self._MEMBERS:
+            for name, entries in getattr(self, table).items():
+                if not isinstance(entries, dict) or not entries:
+                    raise SystemExit(f"error: {table}: {name} needs a nonempty table")
+                for key, value in entries.items():
+                    if table == "field_defaults" and value is None:
+                        continue
+                    if not isinstance(value, str) or not value.strip() or (table == "modes" and value not in ("I", "O", "IO")):
+                        raise SystemExit(f"error: {table}: {name}: {key} has invalid value {value!r}")
+        for table in self._NAMES + ("checks",):
+            for name, entries in getattr(self, table).items():
+                if not isinstance(entries, list) or not entries or not all(isinstance(s, str) and s.strip() for s in entries):
+                    raise SystemExit(f"error: {table}: {name} needs a nonempty list of strings")
+                if len(set(entries)) != len(entries):
+                    raise SystemExit(f"error: {table}: {name} has a duplicate entry")
+        for name, variants in self.variants.items():
+            if not isinstance(variants, list) or not variants or not all(
+                    isinstance(v, dict) and all((key != "$name" and t is None) or (isinstance(t, str) and t)
+                                                for key, t in v.items()) for v in variants):
+                raise SystemExit(f"error: variants: {name} needs a list of argument types")
+        for name, guess in self.initial_guesses.items():
+            if not isinstance(guess, dict) or set(guess) - {"empty_on_failure"} != {"flag", "outputs"} or \
+                    not isinstance(guess.get("empty_on_failure", False), bool) or not isinstance(guess["flag"], str) or \
+                    not isinstance(guess["outputs"], list) or not all(isinstance(s, str) for s in guess["outputs"]):
+                raise SystemExit(f"error: initial_guesses: {name} needs a flag and a list of outputs, got {guess!r}")
+        for name, note in self.api_notes.items():
+            if not isinstance(note, dict) or set(note) - {"parameters"} != {"text"} or \
+                    not isinstance(note["text"], str) or not note["text"].strip() or \
+                    not isinstance(note.get("parameters", {}), dict) or \
+                    not all(isinstance(v, str) and v.strip() for v in note.get("parameters", {}).values()):
+                raise SystemExit(f"error: api_notes: {name} has invalid documentation: {note!r}")
+        keys = {"memberwise": {"fields"}, "vector": {"shape", "element"},
+                "matrix": {"shape", "element", "access"}, "handwritten": set()}
+        for name, info in self.values.items():
+            style = info.get("style") if isinstance(info, dict) else None
+            if not isinstance(style, str) or style not in keys or set(info) - {"doc", "style"} != keys[style]:
+                raise SystemExit(f"error: values: {name} has an invalid style or fields: {info!r}")
+            if "shape" in info:
+                shape = info["shape"]
+                if not isinstance(shape, list) or len(shape) != (1 if style == "vector" else 2) or not all(
+                        type(n) is int and n > 0 for n in shape):
+                    raise SystemExit(f"error: values: {name} has invalid shape {shape!r}")
+            if "fields" in info:
+                fields = info["fields"]
+                if not isinstance(fields, list) or not fields or not all(
+                        isinstance(f, list) and len(f) >= 2 and f[2:] in ([], ["int"]) and
+                        all(isinstance(s, str) and s for s in f) for f in fields):
+                    raise SystemExit(f"error: values: {name} has invalid fields {fields!r}")
+
+    def check_used(self):
         """A decision that matches nothing has a typo, or OpenCV changed what it was made for."""
-        arguments = {}
-        for function in headers.functions:
-            names = {naming.argument(a.name) for a in function.arguments}
-            for key in (function.name, _signature(function), _signature(function, typed=True)):
-                arguments.setdefault(key, set()).update(names)
         unused = []
         for table in self._TABLES + self._LISTS:
             for key in getattr(self, table):
                 if (table, key) not in self.used and not key.startswith("//"):
                     unused.append(f"{table}: {key}")
-        for table in ("arguments", "modes", "omit", "inputs", "updates", "zeroed", "variants", "required", "defaults",
-                      "mat_layouts"):
+        for table in self._MEMBERS + self._NAMES + ("variants",):
             for key, given in getattr(self, table).items():
                 names = {n for item in (given if table == "variants" else [given]) for n in item}
-                unused += [f"{table}: {key}: {n}" for n in sorted(names - arguments.get(key, names))
-                           if not n.startswith(("$", "//"))]
+                unused += [f"{table}: {key}: {n}" for n in sorted(names) if (table, key, n) not in self.used]
+        for name, guess in self.initial_guesses.items():
+            if ("initial_guesses", name, guess["flag"]) not in self.used:
+                unused.append(f"initial_guesses: {name}: {guess['flag']}")
         if unused:
             raise SystemExit("error: these overrides have no effect:" + "".join(f"\n  {item}" for item in unused))
 
@@ -193,7 +255,9 @@ class Overrides:
 class Model:
     def __init__(self, headers, overrides, generated):
         self.headers, self.overrides = headers, overrides
+        overrides.validate()
         self.generated = [m for m in MODULE_ORDER if m in generated]
+        self.full = set(self.generated) == {c.module for c in headers.functions}
         self.items = []
         self.excluded_constants = []
         self.notes = []              # (module, text) about declarations that are only partly covered
@@ -207,8 +271,8 @@ class Model:
         self._make_enums()
         self._make_types()
         self._plan()
-        if self.generated == [m for m in MODULE_ORDER if m in {c.module for c in headers.functions}]:
-            self.overrides.check_used(headers)
+        if self.full:
+            self.overrides.check_used()
 
     # Names
 
@@ -291,8 +355,11 @@ class Model:
                 item.state, item.reason = "excluded", reason
                 continue
             if enum.name.endswith("<unnamed>"):
-                item.state, item.reason = "missing", f"choose a Swift enum name for {first} in unnamed"
-                continue
+                raise SystemExit(f"error: choose a Swift enum name for {first} in unnamed")
+            kind = self.overrides.get("enums", enum.name)
+            if kind not in ("enum", "options"):
+                raise SystemExit(f"error: classify {enum.name} in overrides/{enum.module}.json (enums) "
+                                 "as enum or options")
             # Keep count sentinels in the parsed headers for expression evaluation,
             # but do not present them as valid choices to Swift callers.
             constants = []
@@ -316,10 +383,7 @@ class Model:
             except (Unsupported, SyntaxError, NameError) as error:
                 item.state, item.reason = "missing", str(error)
                 continue
-            kind = self.overrides.get("enums", enum.name)
-            simple = enum.name.rsplit(".", 1)[-1]
-            options = kind == "options" if kind else bool(re.search(r"Flags?$", simple))
-            info = existing or EnumInfo(enum, self.swift_path(enum.name), options, module)
+            info = existing or EnumInfo(enum, self.swift_path(enum.name), kind == "options", module)
             info.source = enum
             names = self._case_names(enum)
             seen = {}
@@ -340,12 +404,13 @@ class Model:
                 self._remember(enum.name, info)
 
     def _case_names(self, enum):
-        prefixes = self.overrides.get("prefixes", enum.name)
-        names = naming.constant_names([c.name for c in enum.constants])
-        if prefixes is not None:
-            for constant in enum.constants:
-                prefix = next((p for p in prefixes if constant.name.startswith(p)), "")
-                names[constant.name] = naming.lower_camel(constant.name[len(prefix):])
+        prefixes = self.overrides.get("prefixes", enum.name, ())
+        for constant in enum.constants:
+            for prefix in prefixes:
+                if constant.name.startswith(prefix):
+                    self.overrides.used.add(("prefixes", enum.name, prefix))
+                    break
+        names = naming.constant_names([c.name for c in enum.constants], prefixes)
         for constant in enum.constants:
             given = self.overrides.get("constants", f"{enum.name}.{constant.name}")
             if given:
@@ -446,8 +511,10 @@ class Model:
             if self._is_value(c):
                 defaults = self.overrides.get("field_defaults", c.name)
                 if defaults:
-                    c = replace(c, properties=[replace(p, default=defaults.get(p.name, p.default or defaults.get("*", "")))
-                                               for p in c.properties])
+                    def field_default(p):
+                        key = p.name if p.name in defaults or p.default else "*"
+                        return self.overrides.member("field_defaults", c.name, key, p.default)
+                    c = replace(c, properties=[replace(p, default=field_default(p)) for p in c.properties])
                 style = "memberwise" if self.overrides.listed("memberwise", c.name) else "wrapped"
                 info = ValueInfo(c.name, c.name.replace(".", "::"), self.swift_path(c.name),
                                  c_name(c.module, c.name), c.module, c.header, doc=c.doc, style=style, source=c)
@@ -541,7 +608,7 @@ class Model:
     def _argument_type(self, source, argument, scope, doc="", given=None):
         """The type of an argument or a field, after overrides and inference."""
         name = naming.argument(argument.name)
-        given = given or self.overrides.get("arguments", source.name, {}).get(name)
+        given = given or self.overrides.member("arguments", source.name, name)
         declared = argument.type
         if given is None and declared == "int":
             common = self.overrides.get("argument_names", name)
@@ -559,14 +626,19 @@ class Model:
                     raise SystemExit(f"error: {source.name} takes {name} as int, and its documentation names "
                                      f"{', '.join(named)}. Choose the type in overrides/{source.module}.json "
                                      "(arguments), or int if it is a number")
-        return self.type(given or declared, scope, as_int=declared == "int")
+        try:
+            return self.type(given or declared, scope, as_int=declared == "int")
+        except Unsupported as error:
+            if given and self.full:
+                raise SystemExit(f"error: {source.name}: {name} has unsupported override {given}: {error}") from error
+            raise
 
     def _param(self, function, argument, scope, docs, variant):
         name = naming.argument(argument.name)
-        mode = self.overrides.get("modes", function.name, {}).get(name, argument.mode)
-        unreviewed = argument.writable and mode == "I" and name not in self.overrides.get("inputs", function.name, [])
+        mode = self.overrides.member("modes", function.name, name, argument.mode)
+        unreviewed = argument.writable and mode == "I" and not self.overrides.member("inputs", function.name, name)
         use_default = name in variant and variant[name] is None
-        if use_default or name in self.overrides.get("omit", function.name, []):
+        if use_default or self.overrides.member("omit", function.name, name):
             if not argument.default:
                 raise SystemExit(f"error: {function.name} omits {name}, which has no default")
             if not use_default:  # Other variants still expose the parameter.
@@ -595,23 +667,31 @@ class Model:
             raise SystemExit(f"error: {function.name} takes {name} as a non-const reference. Read the implementation "
                              f"and list it in overrides/{function.module}.json, in modes or, if it is only read, inputs")
         param = Param(name, type_, mode, pointer=pointer)
-        layouts = self.overrides.get("mat_layouts", function.name, {})
-        if name in layouts:
-            if mode != "I" or not type_.is_mat or layouts[name] not in ("contiguous", "triples"):
-                raise SystemExit(f"error: invalid input matrix layout for {function.name}, {name}")
-            param.layout = layouts[name]
+        param.swift_name = self.overrides.member("parameter_names", function.name, name, "")
+        param.layout = self.overrides.member("mat_layouts", function.name, name, "")
+        if param.layout and (mode != "I" or not type_.is_mat or param.layout not in ("contiguous", "triples")):
+            raise SystemExit(f"error: invalid input matrix layout for {function.name}, {name}")
+        signature = _signature(function)
         for table in ("updates", "zeroed"):
-            if name in self.overrides.get(table, _signature(function), self.overrides.get(table, function.name, [])):
+            key = signature if signature in getattr(self.overrides, table) else function.name
+            if self.overrides.member(table, key, name):
                 modes = ("O", "IO") if table == "updates" else ("O",)
                 if mode not in modes or not type_.is_mat:
                     raise SystemExit(f"error: {table} lists {name} of {function.name}, which is not an output matrix")
+                if param.unwritten:
+                    raise SystemExit(f"error: {function.name}: {name} is listed in both updates and zeroed")
                 param.unwritten = table
-        if name in self.overrides.get("required", function.name, []):
-            if not argument.default or mode != "I":
+        default = self.overrides.member("defaults", function.name, name) if mode != "O" else None
+        if self.overrides.member("required", function.name, name):
+            if default or not argument.default or mode != "I":
                 raise SystemExit(f"error: {function.name} requires {name}, which is not an optional input")
-        elif argument.default and mode != "O":
-            default = self.overrides.get("defaults", function.name, {}).get(name, argument.default)
-            self._set_default(param, default.strip())
+        elif default or argument.default and mode != "O":
+            try:
+                self._set_default(param, (default or argument.default).strip())
+            except Unsupported as error:
+                if default:
+                    raise SystemExit(f"error: defaults: {function.name}: {name}: {error}") from error
+                raise
         elif argument.default and type_.is_mat:
             param.nullable = True
         if type_.kind == "floatref" and mode != "IO":
@@ -703,6 +783,7 @@ class Model:
         for calls in self.calls.values():
             for call in calls:
                 self._matrix_inputs(call)
+                self._check_operands(call)
                 if call.internal:
                     call.item.state, call.item.reason = "excluded", _TEST_HELPER
         for item in self.items:
@@ -722,12 +803,26 @@ class Model:
             if call.accessor == "set":
                 p.ownership = "clone"
                 continue
-            choices = self.overrides.get("mat_inputs", signature, {})
-            p.ownership = choices.get(p.name)
+            p.ownership = self.overrides.member("mat_inputs", signature, p.name)
             allowed = ("inout",) if p.mode == "IO" else ("borrow", "retain", "clone")
             if p.ownership not in allowed:
                 raise SystemExit(f"error: review {signature} argument {p.name} in "
                                  f"overrides/{call.source.module}.json (mat_inputs, choose {', '.join(allowed)})")
+
+    @staticmethod
+    def _check_operands(call):
+        """A guard shared across overloads must refer to arguments and locals present in each one."""
+        if not call.checks:
+            return
+        args = [p for p in call.params if p.fixed is None]
+        available = {"arg_" + p.name for p in args}
+        available.update("value_" + p.name for p in args if p.layout)
+        available.update("value_" + p.name for p in args if not p.type.is_mat and
+                         (p.mode != "I" or p.type.kind in ("value", "list")))
+        for check in call.checks:
+            unknown = set(re.findall(r"\b(?:arg|value)_\w+", check)) - available
+            if unknown:
+                raise SystemExit(f"error: checks: {_signature(call.source)} has no {', '.join(sorted(unknown))}")
 
     def _accessor(self, cls, prop, type_, item, operation):
         # A throwing Swift property cannot have a setter. Expose both operations as methods.
@@ -764,13 +859,16 @@ class Model:
         known = {naming.argument(a.name) for a in function.arguments}
         result, plans = [], set()
         for variant in variants:
-            name = variant.get("$name") or self._name(function)
+            variant_name = variant.get("$name")
             variant = {k: v for k, v in variant.items() if k in known}
+            self.overrides.used.update(("variants", function.name, name) for name in variant)
             if tuple(sorted(variant.items())) in plans:
                 continue        # written for another overload
             plans.add(tuple(sorted(variant.items())))
+            if variant_name:
+                self.overrides.used.add(("variants", function.name, "$name"))
             params = [self._param(function, a, scope, docs, variant) for a in function.arguments]
-            call = Call(function, owner, name, "", params, variant=len(result))
+            call = Call(function, owner, variant_name or self._name(function), "", params, variant=len(result))
             call.api_note = self.overrides.get("api_notes", function.name)
             if call.api_note:
                 extra = set(call.api_note.get("parameters", {})) - known
@@ -798,24 +896,24 @@ class Model:
                 base = c_name(function.module, f"{function.owner}.{function.alias}")
             names[base] = names.get(base, 0) + 1
             call.c = base if names[base] == 1 else f"{base}_{names[base]}"
-            # Some OutputArrays are read before being filled when a boolean is true.
-            # Make supplying initial values select that mode, so a fresh output is never read.
-            # Only an overload with the named flag consumes this rule.
-            guesses = self.overrides.initial_guesses.get(function.name)
+            # Some outputs are also inputs when a flag is true. Let supplying the input select that mode.
+            guesses = self.overrides.get("initial_guesses", function.name)
             if guesses and guesses["flag"] in known:
-                self.overrides.used.add(("initial_guesses", function.name))
                 flag = guesses["flag"]
+                self.overrides.used.add(("initial_guesses", function.name, flag))
                 initial = set(guesses["outputs"])
-                if not initial <= {p.name for p in call.mats}:
-                    raise SystemExit(f"error: {function.name} needs matrix outputs for {sorted(initial)}")
+                if flag not in {p.name for p in call.inputs if p.type.swift == "Bool" and p.default == "false"}:
+                    raise SystemExit(f"error: {function.name} needs a boolean input defaulting to false for {flag}")
+                if not initial or not initial <= {p.name for p in call.outputs if p.type.kind in ("mat", "list")}:
+                    raise SystemExit(f"error: {function.name} needs matrix or vector outputs for {sorted(initial)}")
                 call.params = [replace(p, fixed="false") if p.name == flag else p for p in params]
                 seeded = [replace(p, fixed="true") if p.name == flag else
                           replace(p, mode="IO", unwritten="") if p.name in initial else p for p in params]
                 guess = replace(call, c=call.c + "_guess", params=seeded, initial_guess=True, variant=1)
                 self._label(guess)
                 if guesses.get("empty_on_failure"):
-                    if not call.result or call.result.cpp != "bool":
-                        raise SystemExit(f"error: {function.name} needs a boolean result for empty_on_failure")
+                    if not call.result or call.result.cpp != "bool" or not initial <= {p.name for p in call.mats}:
+                        raise SystemExit(f"error: {function.name} needs a boolean result and matrix outputs for empty_on_failure")
                     call.empty_on_failure = tuple(p for p in call.mats if p.name in initial)
                 result.extend([call, guess])
             else:
@@ -833,7 +931,9 @@ class Model:
             bare = index == 0 and param.default is None and not call.constructor
             param.label = "_" if bare else param.swift
         if len(inputs) > 1 and not call.constructor and inputs[1].default is None:
-            first, second = re.match(r"(\w*?)1$", inputs[0].name), re.match(r"(\w*?)2$", inputs[1].name)
+            # Unnamed parameters called arg1 and arg2 need not be a pair.
+            first = re.match(r"(\w*?)1$", inputs[0].swift_name or inputs[0].name)
+            second = re.match(r"(\w*?)2$", inputs[1].swift_name or inputs[1].name)
             if first and second and first.group(1) == second.group(1) and inputs[0].mode == inputs[1].mode == "I":
                 inputs[1].label = "_"
 

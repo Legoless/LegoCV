@@ -42,9 +42,9 @@ extension CV {
   }
 
   /// Calculates the per-element difference between two arrays or array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::subtract`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: output array of the same size and the same number of channels as the input array. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func subtract(
     _ src1: Scalar,
     _ src2: Mat,
@@ -108,8 +108,8 @@ extension CV {
   }
 
   /// Calculates the per-element scaled product of two arrays.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::multiply`
+  /// - Parameter dst: output array of the same size and type as src1. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func multiply(
     _ src1: Mat,
     _ src2: Mat,
@@ -143,8 +143,8 @@ extension CV {
   }
 
   /// Calculates the per-element scaled product of two arrays.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::multiply`
+  /// - Parameter dst: output array of the same size and type as src1. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func multiply(
     _ src1: Mat,
     _ src2: Scalar,
@@ -177,8 +177,8 @@ extension CV {
   }
 
   /// Calculates the per-element scaled product of two arrays.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::multiply`
+  /// - Parameter dst: output array of the same size and type as src1. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func multiply(
     _ src1: Scalar,
     _ src2: Mat,
@@ -246,8 +246,8 @@ extension CV {
   }
 
   /// Performs per-element division of two arrays or a scalar by an array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::divide`
+  /// - Parameter dst: output array of the same size and type as src2. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func divide(
     _ src1: Mat,
     _ src2: Mat,
@@ -281,8 +281,8 @@ extension CV {
   }
 
   /// Performs per-element division of two arrays or a scalar by an array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::divide`
+  /// - Parameter dst: output array of the same size and type as src2. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func divide(
     _ src1: Mat,
     _ src2: Scalar,
@@ -315,8 +315,8 @@ extension CV {
   }
 
   /// Performs per-element division of two arrays or a scalar by an array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::divide`
+  /// - Parameter dst: output array of the same size and type as src2. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func divide(
     _ src1: Scalar,
     _ src2: Mat,
@@ -342,8 +342,8 @@ extension CV {
     return _out_dst
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::divide`
+  /// - Parameter dst: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func divide(
     _ scale: Double,
     src2: Mat,
@@ -367,8 +367,8 @@ extension CV {
     return _out_dst
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::divide`
+  /// - Parameter dst: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func divide(
     _ scale: Double,
     src2: Scalar,
@@ -416,8 +416,8 @@ extension CV {
   }
 
   /// Calculates the sum of a scaled array and another array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::scaleAdd`
+  /// - Parameter dst: output array of the same size and type as src1. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func scaleAdd(_ src1: Mat, alpha: Double, src2: Mat, into dst: inout Mat) throws(OpenCVError) {
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
       try src2.withHandle { _arg_src2 throws(OpenCVError) in
@@ -473,8 +473,8 @@ extension CV {
   }
 
   /// Calculates the weighted sum of two arrays.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::addWeighted`
+  /// - Parameter dst: output array that has the same size and number of channels as the input arrays. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func addWeighted(
     _ src1: Mat,
     alpha: Double,
@@ -535,8 +535,8 @@ extension CV {
   }
 
   /// Scales, calculates absolute values, and converts the result to 8-bit.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::convertScaleAbs`
+  /// - Parameter dst: output array. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func convertScaleAbs(
     _ src: Mat,
     alpha: Double = 1,
@@ -562,7 +562,7 @@ extension CV {
   ///
   /// where
   /// ```tex
-  /// d =  \forkthree{0}{if \(\texttt{src}\) has depth \(\texttt{CV_8U}\) or \(\texttt{CV_16U}\)}{128}{if \(\texttt{src}\) has depth \(\texttt{CV_8S}\)}{32768}{if \(\texttt{src}\) has depth \(\texttt{CV_16S}\)}
+  /// d =  \begin{cases} 0 & \text{if \(\texttt{src}\) has depth \(\texttt{CV_8U}\) or \(\texttt{CV_16U}\)}\\ 128 & \text{if \(\texttt{src}\) has depth \(\texttt{CV_8S}\)}\\ 32768 & \text{if \(\texttt{src}\) has depth \(\texttt{CV_16S}\)} \end{cases}
   /// ```
   ///
   /// See also: convertScaleAbs, Mat::convertTo
@@ -580,8 +580,8 @@ extension CV {
   }
 
   /// Performs a look-up table transform of an array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::LUT`
+  /// - Parameter dst: output array of the same size and number of channels as src, and the same depth as lut. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func LUT(_ src: Mat, lut: Mat, into dst: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try lut.withHandle { _arg_lut throws(OpenCVError) in

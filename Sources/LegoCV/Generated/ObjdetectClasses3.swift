@@ -16,6 +16,30 @@
 // Copyright (C) 2013, OpenCV Foundation, all rights reserved.
 // Copyright (c) 2020-2021 darkliang wangberlinT Certseeds
 
+/*
+ * MIT License
+ *
+ * Copyright (c) 2018 Pedro Diamel Marrero Fernández
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 internal import CLegoCV
 
 /// C++: `cv::GraphicalCodeDetector`
@@ -44,8 +68,8 @@ internal import CLegoCV
   }
 
   /// Detects graphical code in image and returns the quadrangle containing the code.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::GraphicalCodeDetector::detect`
+  /// - Parameter points: Output vector of vertices of the minimum-area quadrangle containing the code. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func detect(_ img: Mat, into points: inout Mat) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
@@ -76,8 +100,8 @@ internal import CLegoCV
   }
 
   /// Decodes graphical code in image once it's found by the detect() method.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::GraphicalCodeDetector::decode`
+  /// - Parameter straightCode: The optional output image containing binarized code, will be empty if not found. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func decode(_ img: Mat, points: Mat, into straightCode: inout Mat) throws(OpenCVError) -> String {
     var _arena = Arena()
     defer { _arena.end() }
@@ -108,8 +132,9 @@ internal import CLegoCV
   }
 
   /// Both detects and decodes graphical code
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::GraphicalCodeDetector::detectAndDecode`
+  /// - Parameter points: optional output array of vertices of the found graphical code quadrangle, will be empty if not found. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter straightCode: The optional output image containing binarized code. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func detectAndDecode(
     _ img: Mat,
     into points: inout Mat,
@@ -143,8 +168,8 @@ internal import CLegoCV
   }
 
   /// Detects graphical codes in image and returns the vector of the quadrangles containing the codes.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::GraphicalCodeDetector::detectMulti`
+  /// - Parameter points: Output vector of vector of vertices of the minimum-area quadrangle containing the codes. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func detectMulti(_ img: Mat, into points: inout Mat) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
@@ -204,8 +229,8 @@ internal import CLegoCV
   }
 
   /// Both detects and decodes graphical codes
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::GraphicalCodeDetector::detectAndDecodeMulti`
+  /// - Parameter points: optional output vector of vertices of the found graphical code quadrangles. Will be empty if not found. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func detectAndDecodeMulti(
     _ img: Mat,
     into points: inout Mat
@@ -234,8 +259,9 @@ internal import CLegoCV
     return (result: _other, points: _out_points, straightCode: _out_straightCode)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::GraphicalCodeDetector::detectAndDecode`
+  /// - Parameter points: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter straightCode: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func detectAndDecodeBytes(
     _ img: Mat,
     into points: inout Mat,
@@ -262,8 +288,8 @@ internal import CLegoCV
     return (result: _other, straightCode: _out_straightCode)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::GraphicalCodeDetector::decode`
+  /// - Parameter straightCode: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func decodeBytes(_ img: Mat, points: Mat, into straightCode: inout Mat) throws(OpenCVError) -> [UInt8] {
     var _arena = Arena()
     defer { _arena.end() }
@@ -307,8 +333,8 @@ internal import CLegoCV
     return (result: _other.result, decodedInfo: _other.decodedInfo, points: _out_points, straightCode: _other.straightCode)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::GraphicalCodeDetector::detectAndDecodeMulti`
+  /// - Parameter points: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func detectAndDecodeBytesMulti(
     _ img: Mat,
     into points: inout Mat
@@ -448,8 +474,8 @@ extension CV.mcc {
       return _out_result
     }
 
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::mcc::CChecker::getChartsRGB`
+    /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func getChartsRGB(getStats: Bool = true, into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -466,8 +492,8 @@ extension CV.mcc {
       return _out_result
     }
 
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::mcc::CChecker::getChartsYCbCr`
+    /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func getChartsYCbCr(into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -650,8 +676,8 @@ extension CV.mcc {
     }
 
     /// Gets the reference color for chart.
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::mcc::CCheckerDetector::getRefColors`
+    /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func getRefColors(into result: inout Mat) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -777,8 +803,8 @@ extension CV.mcc {
   }
 
   /// Generates QR code from input string.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::QRCodeEncoder::encode`
+  /// - Parameter qrcode: Generated QR code. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func encode(_ encodedInfo: String, into qrcode: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }

@@ -27,8 +27,9 @@ extension CV {
     return (result: _out_result, mask: _out_mask)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::findEssentialMat`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter mask: The destination matrix. Its contents are replaced. Unwritten elements are zero.
   public static func findEssentialMat(
     _ points1: Mat,
     _ points2: Mat,
@@ -89,8 +90,10 @@ extension CV {
   }
 
   /// Decompose an essential matrix to possible rotations and translation.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::decomposeEssentialMat`
+  /// - Parameter R1: One possible rotation matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter R2: Another possible rotation matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter t: One possible translation. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func decomposeEssentialMat(
     _ E: Mat,
     into R1: inout Mat,
@@ -174,8 +177,10 @@ extension CV {
 
   /// Recovers the relative camera rotation and the translation from corresponding points in two images from two different cameras, using chirality check. Returns the number of
   /// inliers that pass the check.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::recoverPose`
+  /// - Parameter E: The output essential matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter R: Output rotation matrix. Together with the translation vector, this matrix makes up a tuple that performs a change of basis from the first camera's coordinate system to the second camera's coordinate system. Note that, in general, t can not be used for this tuple, see the parameter described below. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter t: Output translation vector. This vector is obtained by `decomposeEssentialMat` and therefore is only known up to scale, i.e. t is the direction of the translation vector and has unit length. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func recoverPose(
     _ points1: Mat,
     _ points2: Mat,
@@ -280,8 +285,10 @@ extension CV {
 
   /// Recovers the relative camera rotation and the translation from corresponding points in two images from two different cameras, using chirality check. Returns the number of
   /// inliers that pass the check.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::recoverPose`
+  /// - Parameter E: The output essential matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter R: Output rotation matrix. Together with the translation vector, this matrix makes up a tuple that performs a change of basis from the first camera's coordinate system to the second camera's coordinate system. Note that, in general, t can not be used for this tuple, see the parameter described below. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter t: Output translation vector. This vector is obtained by `decomposeEssentialMat` and therefore is only known up to scale, i.e. t is the direction of the translation vector and has unit length. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func recoverPose(
     _ points1: Mat,
     _ points2: Mat,
@@ -363,7 +370,7 @@ extension CV {
   ///   - E: The input essential matrix.
   ///   - points1: Array of N 2D points from the first image. The point coordinates should be floating-point (single or double precision).
   ///   - points2: Array of the second image points of the same size and format as points1 .
-  ///   - cameraMatrix: Camera intrinsic matrix `\cameramatrix{A}` . Note that this function assumes that points1 and points2 are feature points from cameras with the same camera intrinsic matrix.
+  ///   - cameraMatrix: Camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` . Note that this function assumes that points1 and points2 are feature points from cameras with the same camera intrinsic matrix.
   /// - Returns: `R`: Output rotation matrix. Together with the translation vector, this matrix makes up a tuple that performs a change of basis from the first camera's coordinate system to the second camera's coordinate system. Note that, in general, t can not be used for this tuple, see the parameter described below. `t`: Output translation vector. This vector is obtained by `decomposeEssentialMat` and therefore is only known up to scale, i.e. t is the direction of the translation vector and has unit length.
   public static func recoverPose(
     _ E: Mat,
@@ -380,8 +387,9 @@ extension CV {
   /// Recovers the relative camera rotation and the translation from an estimated essential
   /// matrix and the corresponding points in two images, using chirality check. Returns the number of
   /// inliers that pass the check.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::recoverPose`
+  /// - Parameter R: Output rotation matrix. Together with the translation vector, this matrix makes up a tuple that performs a change of basis from the first camera's coordinate system to the second camera's coordinate system. Note that, in general, t can not be used for this tuple, see the parameter described below. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter t: Output translation vector. This vector is obtained by `decomposeEssentialMat` and therefore is only known up to scale, i.e. t is the direction of the translation vector and has unit length. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func recoverPose(
     _ E: Mat,
     points1: Mat,
@@ -445,7 +453,7 @@ extension CV {
   ///   - E: The input essential matrix.
   ///   - points1: Array of N 2D points from the first image. The point coordinates should be floating-point (single or double precision).
   ///   - points2: Array of the second image points of the same size and format as points1 .
-  ///   - cameraMatrix: Camera intrinsic matrix `\cameramatrix{A}` . Note that this function assumes that points1 and points2 are feature points from cameras with the same camera intrinsic matrix.
+  ///   - cameraMatrix: Camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` . Note that this function assumes that points1 and points2 are feature points from cameras with the same camera intrinsic matrix.
   ///   - mask: Input/output mask for inliers in points1 and points2. If it is not empty, then it marks inliers in points1 and points2 for the given essential matrix E. Only these inliers will be used to recover pose. In the output mask only inliers which pass the chirality check.
   /// - Returns: `R`: Output rotation matrix. Together with the translation vector, this matrix makes up a tuple that performs a change of basis from the first camera's coordinate system to the second camera's coordinate system. Note that, in general, t can not be used for this tuple, see the parameter described below. `t`: Output translation vector. This vector is obtained by `decomposeEssentialMat` and therefore is only known up to scale, i.e. t is the direction of the translation vector and has unit length.
   public static func recoverPose(
@@ -464,8 +472,9 @@ extension CV {
   /// Recovers the relative camera rotation and the translation from an estimated essential
   /// matrix and the corresponding points in two images, using chirality check. Returns the number of
   /// inliers that pass the check.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::recoverPose`
+  /// - Parameter R: Output rotation matrix. Together with the translation vector, this matrix makes up a tuple that performs a change of basis from the first camera's coordinate system to the second camera's coordinate system. Note that, in general, t can not be used for this tuple, see the parameter described below. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter t: Output translation vector. This vector is obtained by `decomposeEssentialMat` and therefore is only known up to scale, i.e. t is the direction of the translation vector and has unit length. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func recoverPose(
     _ E: Mat,
     points1: Mat,
@@ -532,8 +541,9 @@ extension CV {
 
   /// This function differs from the one above that it computes camera intrinsic matrix from focal length and
   /// principal point:
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::recoverPose`
+  /// - Parameter R: Output rotation matrix. Together with the translation vector, this matrix makes up a tuple that performs a change of basis from the first camera's coordinate system to the second camera's coordinate system. Note that, in general, t can not be used for this tuple, see the parameter description below. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter t: Output translation vector. This vector is obtained by `decomposeEssentialMat` and therefore is only known up to scale, i.e. t is the direction of the translation vector and has unit length. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func recoverPose(
     _ E: Mat,
     points1: Mat,
@@ -597,8 +607,9 @@ extension CV {
 
   /// This function differs from the one above that it computes camera intrinsic matrix from focal length and
   /// principal point:
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::recoverPose`
+  /// - Parameter R: Output rotation matrix. Together with the translation vector, this matrix makes up a tuple that performs a change of basis from the first camera's coordinate system to the second camera's coordinate system. Note that, in general, t can not be used for this tuple, see the parameter description below. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter t: Output translation vector. This vector is obtained by `decomposeEssentialMat` and therefore is only known up to scale, i.e. t is the direction of the translation vector and has unit length. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func recoverPose(
     _ E: Mat,
     points1: Mat,
@@ -638,7 +649,7 @@ extension CV {
   ///   - E: The input essential matrix.
   ///   - points1: Array of N 2D points from the first image. The point coordinates should be floating-point (single or double precision).
   ///   - points2: Array of the second image points of the same size and format as points1.
-  ///   - cameraMatrix: Camera intrinsic matrix `\cameramatrix{A}` . Note that this function assumes that points1 and points2 are feature points from cameras with the same camera intrinsic matrix.
+  ///   - cameraMatrix: Camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` . Note that this function assumes that points1 and points2 are feature points from cameras with the same camera intrinsic matrix.
   ///   - distanceThresh: threshold distance which is used to filter out far away points (i.e. infinite points).
   /// - Returns: `R`: Output rotation matrix. Together with the translation vector, this matrix makes up a tuple that performs a change of basis from the first camera's coordinate system to the second camera's coordinate system. Note that, in general, t can not be used for this tuple, see the parameter description below. `t`: Output translation vector. This vector is obtained by `decomposeEssentialMat` and therefore is only known up to scale, i.e. t is the direction of the translation vector and has unit length. `triangulatedPoints`: 3D points which were reconstructed by triangulation.
   public static func recoverPose(
@@ -657,8 +668,10 @@ extension CV {
 
   /// This function differs from the one above that it outputs the triangulated 3D point that are used for
   /// the chirality check.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::recoverPose`
+  /// - Parameter R: Output rotation matrix. Together with the translation vector, this matrix makes up a tuple that performs a change of basis from the first camera's coordinate system to the second camera's coordinate system. Note that, in general, t can not be used for this tuple, see the parameter description below. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter t: Output translation vector. This vector is obtained by `decomposeEssentialMat` and therefore is only known up to scale, i.e. t is the direction of the translation vector and has unit length. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter triangulatedPoints: 3D points which were reconstructed by triangulation. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func recoverPose(
     _ E: Mat,
     points1: Mat,
@@ -697,7 +710,7 @@ extension CV {
   ///   - E: The input essential matrix.
   ///   - points1: Array of N 2D points from the first image. The point coordinates should be floating-point (single or double precision).
   ///   - points2: Array of the second image points of the same size and format as points1.
-  ///   - cameraMatrix: Camera intrinsic matrix `\cameramatrix{A}` . Note that this function assumes that points1 and points2 are feature points from cameras with the same camera intrinsic matrix.
+  ///   - cameraMatrix: Camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` . Note that this function assumes that points1 and points2 are feature points from cameras with the same camera intrinsic matrix.
   ///   - distanceThresh: threshold distance which is used to filter out far away points (i.e. infinite points).
   ///   - mask: Input/output mask for inliers in points1 and points2. If it is not empty, then it marks inliers in points1 and points2 for the given essential matrix E. Only these inliers will be used to recover pose. In the output mask only inliers which pass the chirality check.
   /// - Returns: `R`: Output rotation matrix. Together with the translation vector, this matrix makes up a tuple that performs a change of basis from the first camera's coordinate system to the second camera's coordinate system. Note that, in general, t can not be used for this tuple, see the parameter description below. `t`: Output translation vector. This vector is obtained by `decomposeEssentialMat` and therefore is only known up to scale, i.e. t is the direction of the translation vector and has unit length. `triangulatedPoints`: 3D points which were reconstructed by triangulation.
@@ -718,8 +731,10 @@ extension CV {
 
   /// This function differs from the one above that it outputs the triangulated 3D point that are used for
   /// the chirality check.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::recoverPose`
+  /// - Parameter R: Output rotation matrix. Together with the translation vector, this matrix makes up a tuple that performs a change of basis from the first camera's coordinate system to the second camera's coordinate system. Note that, in general, t can not be used for this tuple, see the parameter description below. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter t: Output translation vector. This vector is obtained by `decomposeEssentialMat` and therefore is only known up to scale, i.e. t is the direction of the translation vector and has unit length. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter triangulatedPoints: 3D points which were reconstructed by triangulation. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func recoverPose(
     _ E: Mat,
     points1: Mat,
@@ -788,8 +803,8 @@ extension CV {
   }
 
   /// For points in an image of a stereo pair, computes the corresponding epilines in the other image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::computeCorrespondEpilines`
+  /// - Parameter lines: Output vector of the epipolar lines corresponding to the points in the other image. Each line `ax + by + c=0` is encoded by 3 numbers `(a, b, c)` . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func computeCorrespondEpilines(
     _ points: Mat,
     whichImage: Int,
@@ -842,8 +857,8 @@ extension CV {
 
   /// This function reconstructs 3-dimensional points (in homogeneous coordinates) by using
   /// their observations with a stereo camera.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::triangulatePoints`
+  /// - Parameter points4D: 4xN array of reconstructed points in homogeneous coordinates. These points are returned in the world's coordinate system. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func triangulatePoints(
     _ projMatr1: Mat,
     _ projMatr2: Mat,
@@ -894,8 +909,9 @@ extension CV {
   }
 
   /// Refines coordinates of corresponding points.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::correctMatches`
+  /// - Parameter newPoints1: The optimized points1. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter newPoints2: The optimized points2. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func correctMatches(
     _ F: Mat,
     points1: Mat,

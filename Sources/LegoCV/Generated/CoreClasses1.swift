@@ -79,8 +79,8 @@ internal import CLegoCV
   }
 
   /// Fetch the result.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::AsyncArray::get`
+  /// - Parameter dst: destination array. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func get(into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -106,8 +106,8 @@ internal import CLegoCV
   }
 
   /// Retrieving the result with timeout
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::AsyncArray::get`
+  /// - Parameter dst: destination array. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func get(_ timeoutNs: Double, into dst: inout Mat) throws(OpenCVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }

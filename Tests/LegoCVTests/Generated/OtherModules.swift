@@ -6,7 +6,7 @@ import Testing
   @Test func orbFactoryAndBaseMethod() throws {
     let source = try fixture("input/corners")
     let detector: Feature2D = try ORB.create(nfeatures: 60)
-    let (keys, descriptors) = try detector.detectAndCompute(source, mask: Mat())
+    let (keys, descriptors) = try detector.detectAndCompute(source, mask: nil)
     let expected = try fixture("features/ORB-keypoints")
     try #require(keys.count == expected.rows)
     try #require(descriptors.shape == [keys.count, 32])
@@ -30,6 +30,24 @@ import Testing
     let bits = zip(sorted, try reference.elements(as: UInt8.self))
       .reduce(0) { $0 + ($1.0 ^ $1.1).nonzeroBitCount }
     #expect(Double(bits) <= 0.01 * Double(reference.elementCount * 8))
+  }
+
+  @Test func descriptorsForProvidedKeypoints() throws {
+    let source = try fixture("input/corners")
+    let detector: Feature2D = try ORB.create()
+    // ORB discards the point too close to the edge, so the caller also gets the filtered list back.
+    let initial = try [KeyPoint(x: 96, y: 80, size: 31, angle: 0, classId: 7),
+                       KeyPoint(x: 5, y: 5, size: 31, angle: 0, classId: 8),
+                       KeyPoint(x: 140, y: 100, size: 31, angle: 0, classId: 9)]
+    var points = initial
+    let descriptors = try detector.detectAndCompute(source, keypoints: &points)
+    try expectNumbers(points.map { Double($0.classId) }, "providedKeypointIds")
+    try expect(descriptors, matches: "Generated/providedDescriptors")
+    var destination = Mat()
+    var again = initial
+    try detector.detectAndCompute(source, mask: nil, keypoints: &again, into: &destination)
+    #expect(again == points)
+    try expect(destination, matches: "Generated/providedDescriptors")
   }
 
   @Test func propertyHandlesAreIndependent() throws {
@@ -112,6 +130,7 @@ import Testing
     try #require(png.result && !png.buf.isEmpty)
     let encoded = try Mat(rows: 1, cols: png.buf.count, elements: png.buf)
     try expect(CV.imdecode(encoded, flags: .color), matches: "Generated/decoded")
+    try expect(CV.imdecode(encoded, flags: [.color, .ignoreOrientation]), matches: "Generated/decoded")
     try expect(CV.ccm.gammaCorrection(patch, gamma: 2), matches: "Generated/gamma")
     let blob = try CV.dnn.blobFromImage(patch, scalefactor: 0.5, mean: Scalar(1, 2, 3), swapRB: true)
     try expect(blob, matches: "Generated/blob")

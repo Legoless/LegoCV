@@ -1,4 +1,12 @@
 {
+  "parameter_names": {"cv.ORB.create": {"WTA_K": "wtaK"}},
+  "defaults": {
+    "cv.Feature2D.detectAndCompute": {"mask": "noArray()"},
+    "cv.goodFeaturesToTrack": {"mask": "noArray()"}
+  },
+  "initial_guesses": {
+    "cv.Feature2D.detectAndCompute": {"flag": "useProvidedKeypoints", "outputs": ["keypoints"]}
+  },
   "checks": {
     "cv.Feature2D.detect(image, keypoints, mask)": [
       "lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size == lcv::mat(arg_image).size"
@@ -53,5 +61,22 @@
     "cv.Feature2D.detectAndCompute(Mat image, Mat mask, vector_KeyPoint keypoints, Mat descriptors, bool useProvidedKeypoints)": {"image": "borrow", "mask": "borrow"},
     "cv.LightGlueMatcher.setPairInfo(Mat queryKpts, Mat trainKpts, Size queryImageSize, Size trainImageSize)": {"queryKpts": "borrow", "trainKpts": "borrow"},
     "cv.MSER.detectRegions(Mat image, vector_vector_Point msers, vector_Rect bboxes)": {"image": "borrow"}
+  },
+  "enums": {
+    "cv.ORB.ScoreType": "enum",
+    "cv.FastFeatureDetector.DetectorType": "enum",
+    "cv.FastFeatureDetector.Property": "enum",
+    "cv.DescriptorMatcher.MatcherType": "enum",
+    "cv.LightGlueType": "enum",
+    "cv.LightGlueNormalization": "enum",
+    "cv.DrawMatchesFlags": "options",
+    "cv.ANNIndex.Distance": "enum"
+  },
+  "prefixes": {
+    "cv.FastFeatureDetector.DetectorType": ["TYPE_"],
+    "cv.DescriptorMatcher.MatcherType": ["BRUTEFORCE_"],
+    "cv.LightGlueType": ["LG_"],
+    "cv.LightGlueNormalization": ["LG_NORM_"],
+    "cv.ANNIndex.Distance": ["DIST_"]
   }
 }

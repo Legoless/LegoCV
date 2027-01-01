@@ -36,6 +36,10 @@ returned anything else, and every declaration it returned is generated or listed
   followed by output arguments in declaration order. The `into:` form takes the first
   destination and labels the others by name. In/out matrices use Mat's copy-on-write path.
   An arena retains borrowed inputs. C++ releases partial results if a later conversion fails.
+- When a flag makes OpenCV read an output first, `initial_guesses` names the flag and the outputs.
+  The overload with `inout` arguments sets the flag. For example, `detectAndCompute` accepts
+  `keypoints: &points` and updates the list to match the descriptors. Without this argument it
+  detects the keypoints itself and returns them with the descriptors.
 - A plain `T &` without a mark can be a result, as in `overlapRoi`. Generation stops until someone has
   read the implementation and listed the argument, in `modes` with its direction or in `inputs` when
   OpenCV only reads it. Objects with a handle need no entry, because both sides see the same object.
@@ -50,19 +54,24 @@ returned anything else, and every declaration it returned is generated or listed
   Labels, result names and fields are in lower camel case, such as tryUseGpu for try_use_gpu. Symbols
   such as K, R and P1 stay, because the formulas in the documentation tell R from r. The comments
   name the C++ function, and the overrides use the C++ argument names.
+  `parameter_names` gives unnamed arguments and irregular abbreviations a Swift spelling.
   Overloads that collapse to the same Swift call use the binding alias or an explicit rename.
-- Enum cases drop shared prefixes and use lower camel case. Two numbers next to each other
+- Enum cases drop only the prefixes listed for that enum in `prefixes`. Without an entry they keep
+  the whole name, as in `USAC_DEFAULT` → `usacDefault`. Cases use lower camel case. Two numbers next to each other
   keep their underscore, as in dict4x4_50. Duplicate values are aliases,
   unrecognised values round-trip through `other(Int)`, `@nonexhaustive` lets a later release add cases
-  without breaking a `switch`, and flags use OptionSet. Every
+  without breaking a `switch`. The `enums` table must identify each Swift type as `enum` for single
+  choices and parameter keys, or `options` for combinable bits. For example, `ImreadModes` allows
+  `[.color, .ignoreOrientation]`, while `ImwriteFlags` is a set of individual parameter keys. Every
   emitted constant has a C++ static assertion, including dependencies on macros and other enums.
   In the overrides, `unnamed` gives each anonymous group a type named by its first constant.
   Qualify the constant by scope when names repeat. Several groups can share an option set.
   `combined` adds the constants of one enum to another when OpenCV takes both in one argument.
   When only C++ can compute a default, nil requests that expression in the wrapper.
 - DNN layer parameters, FLANN parameter objects, UMat and callbacks such as IStreamReader
-  need additional handling. [Coverage.md](Coverage.md) lists the exact omissions and their
-  reasons. The 39 OpenCV binding-test helpers in core are internal to the test suite.
+  need additional handling. [Coverage.md](Coverage.md) separates redundant C++ overloads from
+  missing capabilities. Review the behavior of colliding signatures in `lcvgen/coverage.py`
+  when the headers change. The 39 OpenCV binding-test helpers in core are internal to the test suite.
 
 ## Testing
 
@@ -87,9 +96,10 @@ When using an OpenCV archive built with AddressSanitizer, enable the same libc++
 annotations for the bridge. On Apple Swift 6.4.4, add `-Xcc -U__SANITIZER_DISABLE_CONTAINER_OVERFLOW__`
 to `swift test --sanitize address` if the native library uses those annotations.
 
-`tests/test_plain.py` reads OpenCV's headers a second time with the small reader in `tests/plain.py`, which
-shares no code with the generator, and compares them with the generated files: the order, direction and number
-type of arguments, defaults, struct fields and what happens to matrices that an object keeps.
+The tests read OpenCV's headers a second time with the small reader in `tests/plain.py`, which shares
+no code with the generator. They compare enum groups and their constants, including aliases, with
+the parser, then count the constants in the C++ assertions and Swift cases. They also compare argument
+order, direction, numeric types, defaults, struct fields and what happens to matrices that an object keeps.
 
 The all-module test regenerates and builds an isolated, temporary package under `local/`.
 To inspect a smaller set without replacing the committed bindings, use the following
@@ -151,8 +161,7 @@ A variant can set a parameter to `null` to use its C++ default in just that form
 `$name` to give the Swift overload a distinct name. For example, omitting the scale
 pointer from `estimateAffine3D` fixes the scale at one and changes the translation.
 
-- `initial_guesses` adds an inout form when a flag makes output matrices inputs too.
-  Its `empty_on_failure` option discards the unseeded outputs when the solver returns
+- The `empty_on_failure` option of `initial_guesses` discards the unseeded outputs when the solver returns
   false. OpenCV can assign uninitialized temporary pose vectors over a zeroed buffer.
 - `mat_layouts` uses `contiguous` for matrix inputs that need packed rows. Only a strided
   view needs a copy. `triples` also views a column of three-channel points as a row
@@ -173,8 +182,13 @@ The header reader and model run before either emitter. Keep module-specific exce
 `overrides/*.json`. Use `arguments` or `returns` for information lost to int or
 InputArray. An `int` whose documentation names an enum or one of its constants stops the generator until
 `arguments` gives its type, or `int` if it is a number. Use `modes` for a missing direction, `variants` for valid alternative argument
-types and `rename` for an overload. `omit` requires a C++ default. A struct field without a default
+types and `rename` for an overload. `omit` requires a C++ default. The `defaults` table can supply
+`noArray()` for an input mask when the implementation accepts an empty matrix but the header
+requires an argument. A mask's name alone does not tell us this. A struct field without a default
 in the headers stops the generator. Read the C++ constructor and put its value in `field_defaults`, with
-null for a field that C++ leaves uninitialised. An override that matches nothing is an error. `exclude` requires
-a reason. It also accepts an individual `cv.Enum.CONSTANT`, for example a count sentinel. Review the coverage diff, build both configurations, regenerate the independent
-fixtures and rerun the tests. Never patch the generated sources.
+null for a field that C++ leaves uninitialised. Unused overrides stop generation, including individual
+fields, argument names, ownership rules and enum prefixes. Each `arg_` or `value_` reference in a
+check must exist in every overload that uses the check. The C++ compiler checks the expression itself.
+`exclude` requires a reason. It also accepts an individual `cv.Enum.CONSTANT`, for example a count
+sentinel. Review the coverage diff, build both configurations, regenerate the independent fixtures
+and rerun the tests. Never patch the generated sources.

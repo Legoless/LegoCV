@@ -267,7 +267,7 @@ extension GeometryPoseTests {
     r = guessR
     t = guessT
     try CV.solvePnPRefineVVS(s.world, imagePoints: image, cameraMatrix: s.k, distCoeffs: s.d,
-                             rvec: &r, tvec: &t, criteria: steps, vVSlambda: 0.75)
+                             rvec: &r, tvec: &t, criteria: steps, vvsLambda: 0.75)
     try expectViews([r, t], matches: "geometry/vvs", 1e-9)
   }
 

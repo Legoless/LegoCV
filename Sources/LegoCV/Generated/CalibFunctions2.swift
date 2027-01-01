@@ -88,6 +88,8 @@ extension CV {
   /// Estimates intrinsics and extrinsics (camera pose) for multi-camera system a.k.a multiview calibration.
   /// OpenCV 5.1.0 checks the lengths of `rs` and `ts` with `.useExtrinsicGuess` but ignores the supplied camera poses. It passes zero flags to the pairwise initializer.
   /// C++: `cv::calibrateMultiview`
+  /// - Parameter initializationPairs: Pairs with camera indices that were used for initial pairwise stereo calibration. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter perFrameErrors: RMSE value for each visible frame, (-1 for non-visible). Output size: NUM_CAMERAS x NUM_FRAMES. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func calibrateMultiviewExtended(
     _ objPoints: [Mat],
     imagePoints: [[Mat]],
@@ -339,8 +341,9 @@ extension CV {
   }
 
   /// Computes Hand-Eye calibration: `_{}^{g}\textrm{T}_c`
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::calibrateHandEye`
+  /// - Parameter rCam2gripper: Estimated `(3x3)` rotation part extracted from the homogeneous matrix that transforms a point expressed in the camera frame to the gripper frame (`_{}^{g}\textrm{T}_c`). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter tCam2gripper: Estimated `(3x1)` translation part extracted from the homogeneous matrix that transforms a point expressed in the camera frame to the gripper frame (`_{}^{g}\textrm{T}_c`). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func calibrateHandEye(
     _ rGripper2base: [Mat],
     tGripper2base: [Mat],
@@ -508,8 +511,11 @@ extension CV {
   }
 
   /// Computes Robot-World/Hand-Eye calibration: `_{}^{w}\textrm{T}_b` and `_{}^{c}\textrm{T}_g`
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::calibrateRobotWorldHandEye`
+  /// - Parameter rBase2world: Estimated `(3x3)` rotation part extracted from the homogeneous matrix that transforms a point expressed in the robot base frame to the world frame (`_{}^{w}\textrm{T}_b`). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter tBase2world: Estimated `(3x1)` translation part extracted from the homogeneous matrix that transforms a point expressed in the robot base frame to the world frame (`_{}^{w}\textrm{T}_b`). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter rGripper2cam: Estimated `(3x3)` rotation part extracted from the homogeneous matrix that transforms a point expressed in the gripper frame to the camera frame (`_{}^{c}\textrm{T}_g`). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter tGripper2cam: Estimated `(3x1)` translation part extracted from the homogeneous matrix that transforms a point expressed in the gripper frame to the camera frame (`_{}^{c}\textrm{T}_g`). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func calibrateRobotWorldHandEye(
     _ rWorld2cam: [Mat],
     tWorld2cam: [Mat],
@@ -555,8 +561,8 @@ extension CV.fisheye {
   ///   - objectPoints: vector of vectors of calibration pattern points in the calibration pattern coordinate space.
   ///   - imagePoints: vector of vectors of the projections of calibration pattern points. imagePoints.size() and objectPoints.size() and imagePoints[i].size() must be equal to objectPoints[i].size() for each i.
   ///   - imageSize: Size of the image used only to initialize the camera intrinsic matrix.
-  ///   - K: Output 3x3 floating-point camera intrinsic matrix `\cameramatrix{A}` . If `cv::CALIB_USE_INTRINSIC_GUESS` is specified, fx, fy, cx, cy and the skew must be initialized before calling the function.
-  ///   - D: Output vector of distortion coefficients `\distcoeffsfisheye`.
+  ///   - K: Output 3x3 floating-point camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` . If `cv::CALIB_USE_INTRINSIC_GUESS` is specified, fx, fy, cx, cy and the skew must be initialized before calling the function.
+  ///   - D: Output vector of distortion coefficients `(k_1, k_2, k_3, k_4)`.
   ///   - flags: Different flags that may be zero or a combination of the following values: - `cv::CALIB_USE_INTRINSIC_GUESS` K and D contain valid initial values of fx, fy, cx, cy, skew and k1..k4 that are optimized further. Otherwise, (cx, cy) is initially set to the image center (imageSize is used), and `f_x = f_y = max(width,height)/2`. - `cv::CALIB_RECOMPUTE_EXTRINSIC` Extrinsic will be recomputed after each iteration of intrinsic optimization. - `cv::CALIB_CHECK_COND` The functions will check validity of condition number. - `cv::CALIB_FIX_SKEW` Skew coefficient (alpha) is set to zero and stay zero. - `cv::CALIB_FIX_K1`,..., `cv::CALIB_FIX_K4` Selected distortion coefficients are set to zeros and stay zero. - `cv::CALIB_FIX_PRINCIPAL_POINT` The principal point is not changed during the global optimization. It stays at the center or at a different location specified when `cv::CALIB_USE_INTRINSIC_GUESS` is set too. - `cv::CALIB_FIX_FOCAL_LENGTH` The focal length is not changed during the global optimization. It is the `max(width,height)/2` or the provided `f_x`, `f_y` when `cv::CALIB_USE_INTRINSIC_GUESS` is set too.
   ///   - criteria: Termination criteria for the iterative optimization algorithm.
   /// - Returns: `rvecs`: Output vector of rotation vectors (see Rodrigues ) estimated for each pattern view. That is, each k-th rotation vector together with the corresponding k-th translation vector (see the next output parameter description) brings the calibration pattern from the model coordinate space (in which object points are specified) to the world coordinate space, that is, a real position of the calibration pattern in the k-th pattern view (k=0.. *M* -1). `tvecs`: Output vector of translation vectors estimated for each pattern view.
@@ -601,8 +607,8 @@ extension CV.fisheye {
   ///   - objectPoints: Vector of vectors of the calibration pattern points.
   ///   - imagePoints1: Vector of vectors of the projections of the calibration pattern points, observed by the first camera.
   ///   - imagePoints2: Vector of vectors of the projections of the calibration pattern points, observed by the second camera.
-  ///   - K1: Input/output first camera intrinsic matrix: `\vecthreethree{f_x^{(j)}}{0}{c_x^{(j)}}{0}{f_y^{(j)}}{c_y^{(j)}}{0}{0}{1}` , `j = 0,\, 1` . If any of `cv::CALIB_USE_INTRINSIC_GUESS` , `cv::CALIB_FIX_INTRINSIC` are specified, all of the matrix components must be initialized.
-  ///   - D1: Input/output vector of distortion coefficients `\distcoeffsfisheye` of 4 elements.
+  ///   - K1: Input/output first camera intrinsic matrix: `\begin{bmatrix} f_x^{(j)} & 0 & c_x^{(j)}\\ 0 & f_y^{(j)} & c_y^{(j)}\\ 0 & 0 & 1 \end{bmatrix}` , `j = 0,\, 1` . If any of `cv::CALIB_USE_INTRINSIC_GUESS` , `cv::CALIB_FIX_INTRINSIC` are specified, all of the matrix components must be initialized.
+  ///   - D1: Input/output vector of distortion coefficients `(k_1, k_2, k_3, k_4)` of 4 elements.
   ///   - K2: Input/output second camera intrinsic matrix. The parameter is similar to K1 .
   ///   - D2: Input/output lens distortion coefficients for the second camera. The parameter is similar to D1 .
   ///   - imageSize: Size of the image used only to initialize camera intrinsic matrix.
@@ -628,8 +634,9 @@ extension CV.fisheye {
   }
 
   /// Performs stereo calibration
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fisheye::stereoCalibrate`
+  /// - Parameter R: Output rotation matrix between the 1st and the 2nd camera coordinate systems. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter T: Output translation vector between the coordinate systems of the cameras. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func stereoCalibrateExtended(
     _ objectPoints: [Mat],
     imagePoints1: [Mat],
@@ -698,8 +705,9 @@ extension CV.fisheye {
     return (result: _other, R: _out_R, T: _out_T)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fisheye::stereoCalibrate`
+  /// - Parameter R: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter T: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func stereoCalibrate(
     _ objectPoints: [Mat],
     imagePoints1: [Mat],

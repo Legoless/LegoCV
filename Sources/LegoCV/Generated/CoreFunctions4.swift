@@ -53,8 +53,8 @@ extension CV {
   ///   Rotate by 90 degrees clockwise (rotateCode = ROTATE_90_CLOCKWISE).
   ///   Rotate by 180 degrees clockwise (rotateCode = ROTATE_180).
   ///   Rotate by 270 degrees clockwise (rotateCode = ROTATE_90_COUNTERCLOCKWISE).
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::rotate`
+  /// - Parameter dst: output array of the same type as src. The size is the same with ROTATE_180, and the rows and cols are switched for ROTATE_90_CLOCKWISE and ROTATE_90_COUNTERCLOCKWISE. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func rotate(_ src: Mat, rotateCode: RotateFlags, into dst: inout Mat) throws(OpenCVError) {
     let _arg_rotateCode = try rotateCode.c
     try src.withHandle { _arg_src throws(OpenCVError) in
@@ -91,8 +91,8 @@ extension CV {
   }
 
   /// Fills the output array with repeated copies of the input array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::repeat`
+  /// - Parameter dst: output array of the same type as `src`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func `repeat`(_ src: Mat, ny: Int, nx: Int, into dst: inout Mat) throws(OpenCVError) {
     let _arg_ny = try ny.c
     let _arg_nx = try nx.c
@@ -123,8 +123,8 @@ extension CV {
   }
 
   /// Repeats an n-dimensional array along each axis.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::repeat`
+  /// - Parameter dst: output array of the same type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func `repeat`(_ src: Mat, repeats: [Int], into dst: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -167,8 +167,8 @@ extension CV {
   /// std::vector<cv::Mat> matrices = { cv::Mat(4, 1, CV_8UC1, cv::Scalar(1)),
   ///                                   cv::Mat(4, 1, CV_8UC1, cv::Scalar(2)),
   ///                                   cv::Mat(4, 1, CV_8UC1, cv::Scalar(3)),};
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::hconcat`
+  /// - Parameter dst: output array. It has the same number of rows and depth as the src, and the sum of cols of the src. same depth. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func hconcat(_ src: [Mat], into dst: inout Mat) throws(OpenCVError) {
     try src.withHandles { _arg_src_items, _arg_src_count throws(OpenCVError) in
       let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
@@ -208,8 +208,8 @@ extension CV {
   /// std::vector<cv::Mat> matrices = { cv::Mat(1, 4, CV_8UC1, cv::Scalar(1)),
   ///                                   cv::Mat(1, 4, CV_8UC1, cv::Scalar(2)),
   ///                                   cv::Mat(1, 4, CV_8UC1, cv::Scalar(3)),};
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::vconcat`
+  /// - Parameter dst: output array. It has the same number of cols and depth as the src, and the sum of rows of the src. same depth. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func vconcat(_ src: [Mat], into dst: inout Mat) throws(OpenCVError) {
     try src.withHandles { _arg_src_items, _arg_src_count throws(OpenCVError) in
       let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
@@ -266,9 +266,9 @@ extension CV {
   /// computes bitwise conjunction of the two arrays (dst = src1 & src2)
   /// Calculates the per-element bit-wise conjunction of two arrays or an
   /// array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::bitwise_and`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: output array that has the same size and type as the input arrays. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func bitwise_and(
     _ src1: Mat,
     _ src2: Mat,
@@ -301,9 +301,9 @@ extension CV {
   /// computes bitwise conjunction of the two arrays (dst = src1 & src2)
   /// Calculates the per-element bit-wise conjunction of two arrays or an
   /// array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::bitwise_and`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: output array that has the same size and type as the input arrays. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func bitwise_and(
     _ src1: Mat,
     _ src2: Scalar,
@@ -365,9 +365,9 @@ extension CV {
 
   /// Calculates the per-element bit-wise disjunction of two arrays or an
   /// array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::bitwise_or`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: output array that has the same size and type as the input arrays. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func bitwise_or(_ src1: Mat, _ src2: Mat, mask: Mat? = nil, into dst: inout Mat) throws(OpenCVError) {
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
       try src2.withHandle { _arg_src2 throws(OpenCVError) in
@@ -393,9 +393,9 @@ extension CV {
 
   /// Calculates the per-element bit-wise disjunction of two arrays or an
   /// array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::bitwise_or`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: output array that has the same size and type as the input arrays. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func bitwise_or(
     _ src1: Mat,
     _ src2: Scalar,
@@ -458,9 +458,9 @@ extension CV {
 
   /// Calculates the per-element bit-wise "exclusive or" operation on two
   /// arrays or an array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::bitwise_xor`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: output array that has the same size and type as the input arrays. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func bitwise_xor(
     _ src1: Mat,
     _ src2: Mat,
@@ -491,9 +491,9 @@ extension CV {
 
   /// Calculates the per-element bit-wise "exclusive or" operation on two
   /// arrays or an array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::bitwise_xor`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: output array that has the same size and type as the input arrays. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func bitwise_xor(
     _ src1: Mat,
     _ src2: Scalar,
@@ -538,9 +538,9 @@ extension CV {
   }
 
   /// Inverts every bit of an array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::bitwise_not`
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: output array that has the same size and type as the input array. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func bitwise_not(_ src: Mat, mask: Mat? = nil, into dst: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try mask.withHandle { _arg_mask throws(OpenCVError) in
@@ -601,8 +601,8 @@ extension CV {
   }
 
   /// Calculates the per-element absolute difference between two arrays or between an array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::absdiff`
+  /// - Parameter dst: output array that has the same size and type as input arrays. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func absdiff(_ src1: Mat, _ src2: Mat, into dst: inout Mat) throws(OpenCVError) {
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
       try src2.withHandle { _arg_src2 throws(OpenCVError) in
@@ -624,8 +624,8 @@ extension CV {
   }
 
   /// Calculates the per-element absolute difference between two arrays or between an array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::absdiff`
+  /// - Parameter dst: output array that has the same size and type as input arrays. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func absdiff(_ src1: Mat, _ src2: Scalar, into dst: inout Mat) throws(OpenCVError) {
     let _arg_src2 = try src2.c
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
@@ -646,8 +646,8 @@ extension CV {
   }
 
   /// Calculates the per-element absolute difference between two arrays or between an array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::absdiff`
+  /// - Parameter dst: output array that has the same size and type as input arrays. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func absdiff(_ src1: Scalar, _ src2: Mat, into dst: inout Mat) throws(OpenCVError) {
     let _arg_src1 = try src1.c
     try src2.withHandle { _arg_src2 throws(OpenCVError) in
@@ -670,7 +670,7 @@ extension CV {
   ///   - src: source matrix.
   ///   - mask: Operation mask of the same size as \*this. Its non-zero elements indicate which matrix elements need to be copied. The mask has to be of type CV_8U, CV_8S or CV_Bool and can have 1 or multiple channels.
   /// - Returns: Destination matrix. If it does not have a proper size or type before the operation, it is reallocated.
-  public static func copyTo(_ src: Mat, mask: Mat) throws(OpenCVError) -> Mat {
+  public static func copyTo(_ src: Mat, mask: Mat? = nil) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.copyTo(src, mask: mask, into: &_out_dst)
     return _out_dst
@@ -679,10 +679,10 @@ extension CV {
   /// This is an overloaded member function, provided for convenience (python)
   /// Copies the matrix to another one.
   /// When the operation mask is specified, if the Mat::create call shown above reallocates the matrix, the newly allocated matrix is initialized with all zeros before copying the data.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::copyTo`
-  public static func copyTo(_ src: Mat, mask: Mat, into dst: inout Mat) throws(OpenCVError) {
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter dst: Destination matrix. If it does not have a proper size or type before the operation, it is reallocated. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  public static func copyTo(_ src: Mat, mask: Mat? = nil, into dst: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try mask.withHandle { _arg_mask throws(OpenCVError) in
         try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
@@ -729,8 +729,8 @@ extension CV {
   }
 
   /// Checks if array elements lie between the elements of two other arrays.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::inRange`
+  /// - Parameter dst: output array of the same size as src and CV_8U type. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func inRange(_ src: Mat, lowerb: Scalar, upperb: Scalar, into dst: inout Mat) throws(OpenCVError) {
     let _arg_lowerb = try lowerb.c
     let _arg_upperb = try upperb.c
@@ -752,8 +752,8 @@ extension CV {
   }
 
   /// Checks if array elements lie between the elements of two other arrays.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::inRange`
+  /// - Parameter dst: output array of the same size as src and CV_8U type. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func inRange(_ src: Mat, lowerb: Mat, upperb: Mat, into dst: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try lowerb.withHandle { _arg_lowerb throws(OpenCVError) in
@@ -813,8 +813,8 @@ extension CV {
   }
 
   /// Performs the per-element comparison of two arrays or an array and scalar value.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::compare`
+  /// - Parameter dst: output array of type ref CV_8U that has the same size and the same number of channels as the input arrays. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func compare(_ src1: Mat, _ src2: Mat, cmpop: CmpTypes, into dst: inout Mat) throws(OpenCVError) {
     let _arg_cmpop = try cmpop.c
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
@@ -837,8 +837,8 @@ extension CV {
   }
 
   /// Performs the per-element comparison of two arrays or an array and scalar value.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::compare`
+  /// - Parameter dst: output array of type ref CV_8U that has the same size and the same number of channels as the input arrays. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func compare(_ src1: Mat, _ src2: Scalar, cmpop: CmpTypes, into dst: inout Mat) throws(OpenCVError) {
     let _arg_src2 = try src2.c
     let _arg_cmpop = try cmpop.c
@@ -878,8 +878,8 @@ extension CV {
   }
 
   /// Calculates per-element minimum of two arrays or an array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::min`
+  /// - Parameter dst: output array of the same size and type as src1. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func min(_ src1: Mat, _ src2: Mat, into dst: inout Mat) throws(OpenCVError) {
     try src1.withHandle { _arg_src1 throws(OpenCVError) in
       try src2.withHandle { _arg_src2 throws(OpenCVError) in
@@ -901,8 +901,8 @@ extension CV {
   }
 
   /// Calculates per-element minimum of two arrays or an array and a scalar.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::min`
+  /// - Parameter dst: output array of the same size and type as src1. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func min(_ src1: Mat, _ src2: Scalar, into dst: inout Mat) throws(OpenCVError) {
     let _arg_src2 = try src2.c
     try src1.withHandle { _arg_src1 throws(OpenCVError) in

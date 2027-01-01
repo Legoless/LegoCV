@@ -60,8 +60,10 @@ extension CV {
   }
 
   /// Calculates the integral of an image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::integral`
+  /// - Parameter sum: integral image as `(W+1)\times (H+1)` , 32-bit integer or floating-point (32f or 64f). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter sqsum: integral image for squared pixel values; it is `(W+1)\times (H+1)`, double-precision floating-point (64f) array. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter tilted: integral for the image rotated by 45 degrees; it is `(W+1)\times (H+1)` array with the same data type as sum. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func integral3(
     _ src: Mat,
     sdepth: Mat.Depth? = nil,
@@ -92,8 +94,8 @@ extension CV {
     return _out_sum
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::integral`
+  /// - Parameter sum: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func integral(_ src: Mat, sdepth: Mat.Depth? = nil, into sum: inout Mat) throws(OpenCVError) {
     let _arg_sdepth = sdepth.c
     try src.withHandle { _arg_src throws(OpenCVError) in
@@ -117,8 +119,9 @@ extension CV {
     return (sum: _out_sum, sqsum: _out_sqsum)
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::integral`
+  /// - Parameter sum: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter sqsum: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func integral2(
     _ src: Mat,
     sdepth: Mat.Depth? = nil,
@@ -158,7 +161,7 @@ extension CV {
   ///
   /// - Parameters:
   ///   - src: Input image of type CV_8UC(n), CV_16UC(n), CV_32FC(n) or CV_64FC(n), where n is a positive integer.
-  ///   - dst: %Accumulator image with the same number of channels as input image, and a depth of CV_32F or CV_64F.
+  ///   - dst: Accumulator image with the same number of channels as input image, and a depth of CV_32F or CV_64F.
   ///   - mask: Optional operation mask.
   public static func accumulate(_ src: Mat, dst: inout Mat, mask: Mat? = nil) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
@@ -189,7 +192,7 @@ extension CV {
   ///
   /// - Parameters:
   ///   - src: Input image as 1- or 3-channel, 8-bit or 32-bit floating point.
-  ///   - dst: %Accumulator image with the same number of channels as input image, 32-bit or 64-bit floating-point.
+  ///   - dst: Accumulator image with the same number of channels as input image, 32-bit or 64-bit floating-point.
   ///   - mask: Optional operation mask.
   public static func accumulateSquare(_ src: Mat, dst: inout Mat, mask: Mat? = nil) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
@@ -220,7 +223,7 @@ extension CV {
   /// - Parameters:
   ///   - src1: First input image, 1- or 3-channel, 8-bit or 32-bit floating point.
   ///   - src2: Second input image of the same type and the same size as src1 .
-  ///   - dst: %Accumulator image with the same number of channels as input images, 32-bit or 64-bit floating-point.
+  ///   - dst: Accumulator image with the same number of channels as input images, 32-bit or 64-bit floating-point.
   ///   - mask: Optional operation mask.
   public static func accumulateProduct(
     _ src1: Mat,
@@ -259,7 +262,7 @@ extension CV {
   ///
   /// - Parameters:
   ///   - src: Input image as 1- or 3-channel, 8-bit or 32-bit floating point.
-  ///   - dst: %Accumulator image with the same number of channels as input image, 32-bit or 64-bit floating-point.
+  ///   - dst: Accumulator image with the same number of channels as input image, 32-bit or 64-bit floating-point.
   ///   - alpha: Weight of the input image.
   ///   - mask: Optional operation mask.
   public static func accumulateWeighted(
@@ -405,8 +408,8 @@ extension CV {
   }
 
   /// This function computes a Hanning window coefficients in two dimensions.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::createHanningWindow`
+  /// - Parameter dst: Destination array to place Hann coefficients in. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func createHanningWindow(_ winSize: Size, type: Mat.Depth, into dst: inout Mat) throws(OpenCVError) {
     let _arg_winSize = try winSize.c
     let _arg_type = type.c
@@ -454,8 +457,8 @@ extension CV {
   }
 
   /// Applies a fixed-level threshold to each array element.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::threshold`
+  /// - Parameter dst: output array of the same size and type and the same number of channels as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func threshold(
     _ src: Mat,
     thresh: Double,
@@ -496,7 +499,7 @@ extension CV {
   public static func thresholdWithMask(
     _ src: Mat,
     dst: inout Mat,
-    mask: Mat,
+    mask: Mat? = nil,
     thresh: Double,
     maxval: Double,
     type: ThresholdTypes
@@ -520,12 +523,12 @@ extension CV {
   /// The function transforms a grayscale image to a binary image according to the formulae:
   /// -   **THRESH_BINARY**
   /// ```tex
-  /// dst(x,y) =  \fork{\texttt{maxValue}}{if \(src(x,y) > T(x,y)\)}{0}{otherwise}
+  /// dst(x,y) =  \begin{cases} \texttt{maxValue} & \text{if \(src(x,y) > T(x,y)\)}\\ 0 & \text{otherwise} \end{cases}
   /// ```
   ///
   /// -   **THRESH_BINARY_INV**
   /// ```tex
-  /// dst(x,y) =  \fork{0}{if \(src(x,y) > T(x,y)\)}{\texttt{maxValue}}{otherwise}
+  /// dst(x,y) =  \begin{cases} 0 & \text{if \(src(x,y) > T(x,y)\)}\\ \texttt{maxValue} & \text{otherwise} \end{cases}
   /// ```
   ///
   /// where `T(x,y)` is a threshold calculated individually for each pixel (see adaptiveMethod parameter).
@@ -558,8 +561,8 @@ extension CV {
   }
 
   /// Applies an adaptive threshold to an array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::adaptiveThreshold`
+  /// - Parameter dst: Destination image of the same size and the same type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func adaptiveThreshold(
     _ src: Mat,
     maxValue: Double,
@@ -617,8 +620,8 @@ extension CV {
   }
 
   /// Blurs an image and downsamples it.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::pyrDown`
+  /// - Parameter dst: output image; it has the specified size and the same type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func pyrDown(
     _ src: Mat,
     dstsize: Size = Size(),
@@ -668,8 +671,8 @@ extension CV {
   }
 
   /// Upsamples an image and then blurs it.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::pyrUp`
+  /// - Parameter dst: output image. It has the specified size and the same type as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func pyrUp(
     _ src: Mat,
     dstsize: Size = Size(),
@@ -698,7 +701,7 @@ extension CV {
   public static func calcHist(
     _ images: [Mat],
     channels: [Int],
-    mask: Mat,
+    mask: Mat? = nil,
     histSize: [Int],
     ranges: [Float],
     accumulate: Bool = false
@@ -709,13 +712,13 @@ extension CV {
   }
 
   /// this variant supports only uniform histograms.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `hist` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
   /// C++: `cv::calcHist`
+  /// Elements of `hist` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// - Parameter hist: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func calcHist(
     _ images: [Mat],
     channels: [Int],
-    mask: Mat,
+    mask: Mat? = nil,
     histSize: [Int],
     ranges: [Float],
     accumulate: Bool = false,
@@ -751,8 +754,8 @@ extension CV {
     return _out_dst
   }
 
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::calcBackProject`
+  /// - Parameter dst: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func calcBackProject(
     _ images: [Mat],
     channels: [Int],
@@ -834,8 +837,8 @@ extension CV {
   }
 
   /// Equalizes the histogram of a grayscale image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::equalizeHist`
+  /// - Parameter dst: Destination image of the same size and type as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func equalizeHist(_ src: Mat, into dst: inout Mat) throws(OpenCVError) {
     try src.withHandle { _arg_src throws(OpenCVError) in
       try dst.withOutputHandle { _arg_dst throws(OpenCVError) in

@@ -72,8 +72,8 @@ internal import CLegoCV
 
   /// Computes the descriptors for a set of keypoints detected in an image (first variant) or image set
   ///   (second variant).
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Feature2D::compute`
+  /// - Parameter descriptors: Computed descriptors. In the second variant of the method descriptors[i] are descriptors computed for a keypoints[i]. Row j is the keypoints (or keypoints[i]) is the descriptor for keypoint j-th keypoint. Its contents are replaced. Unwritten elements are zero.
   public func compute(_ image: Mat, keypoints: inout [KeyPoint], into descriptors: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
@@ -112,21 +112,19 @@ internal import CLegoCV
   /// C++: `cv::Feature2D::detectAndCompute`
   public func detectAndCompute(
     _ image: Mat,
-    mask: Mat,
-    useProvidedKeypoints: Bool = false
+    mask: Mat? = nil
   ) throws(OpenCVError) -> (keypoints: [KeyPoint], descriptors: Mat) {
     var _out_descriptors = Mat()
-    let _other = try self.detectAndCompute(image, mask: mask, useProvidedKeypoints: useProvidedKeypoints, into: &_out_descriptors)
+    let _other = try self.detectAndCompute(image, mask: mask, into: &_out_descriptors)
     return (keypoints: _other, descriptors: _out_descriptors)
   }
 
   /// Detects keypoints and computes the descriptors
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Feature2D::detectAndCompute`
+  /// - Parameter descriptors: The destination matrix. Its contents are replaced. Unwritten elements are zero.
   public func detectAndCompute(
     _ image: Mat,
-    mask: Mat,
-    useProvidedKeypoints: Bool = false,
+    mask: Mat? = nil,
     into descriptors: inout Mat
   ) throws(OpenCVError) -> [KeyPoint] {
     var _arena = Arena()
@@ -136,8 +134,45 @@ internal import CLegoCV
     return try image.withArgumentHandle("Feature2D.detectAndCompute", keeping: .no) { _arg_image throws(OpenCVError) in
       return try mask.withArgumentHandle("Feature2D.detectAndCompute", keeping: .no) { _arg_mask throws(OpenCVError) in
         return try descriptors.withZeroedHandle { _arg_descriptors throws(OpenCVError) in
-          try unsafe check(lcv_features_Feature2D_detectAndCompute(_instance, _arg_image, _arg_mask, &_arg_keypoints, _arg_descriptors, useProvidedKeypoints))
+          try unsafe check(lcv_features_Feature2D_detectAndCompute(_instance, _arg_image, _arg_mask, &_arg_keypoints, _arg_descriptors))
           return try unsafe [KeyPoint].lift(_arg_keypoints)
+        }
+      }
+    }
+  }
+
+  /// Computes descriptors for the supplied keypoints.
+  /// C++: `cv::Feature2D::detectAndCompute`
+  /// - Parameter keypoints: OpenCV updates this list to match the descriptor rows.
+  public func detectAndCompute(
+    _ image: Mat,
+    mask: Mat? = nil,
+    keypoints: inout [KeyPoint]
+  ) throws(OpenCVError) -> Mat {
+    var _out_descriptors = Mat()
+    try self.detectAndCompute(image, mask: mask, keypoints: &keypoints, into: &_out_descriptors)
+    return _out_descriptors
+  }
+
+  /// Computes descriptors for the supplied keypoints.
+  /// C++: `cv::Feature2D::detectAndCompute`
+  /// - Parameter keypoints: OpenCV updates this list to match the descriptor rows.
+  /// - Parameter descriptors: The destination matrix. Its contents are replaced. Unwritten elements are zero.
+  public func detectAndCompute(
+    _ image: Mat,
+    mask: Mat? = nil,
+    keypoints: inout [KeyPoint],
+    into descriptors: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    var _arg_keypoints = try unsafe _arena.lower(keypoints)
+    try image.withArgumentHandle("Feature2D.detectAndCompute", keeping: .no) { _arg_image throws(OpenCVError) in
+      try mask.withArgumentHandle("Feature2D.detectAndCompute", keeping: .no) { _arg_mask throws(OpenCVError) in
+        try descriptors.withZeroedHandle { _arg_descriptors throws(OpenCVError) in
+          try unsafe check(lcv_features_Feature2D_detectAndCompute_guess(_instance, _arg_image, _arg_mask, &_arg_keypoints, _arg_descriptors))
+          keypoints = try unsafe [KeyPoint].lift(_arg_keypoints)
         }
       }
     }
@@ -435,7 +470,7 @@ internal import CLegoCV
   ///   - nlevels: The number of pyramid levels. The smallest level will have linear size equal to input_image_linear_size/pow(scaleFactor, nlevels - firstLevel).
   ///   - edgeThreshold: This is size of the border where the features are not detected. It should roughly match the patchSize parameter.
   ///   - firstLevel: The level of pyramid to put source image to. Previous layers are filled with upscaled source image.
-  ///   - wTAK: The number of points that produce each element of the oriented BRIEF descriptor. The default value 2 means the BRIEF where we take a random point pair and compare their brightnesses, so we get 0/1 response. Other possible values are 3 and 4. For example, 3 means that we take 3 random points (of course, those point coordinates are random, but they are generated from the pre-defined seed, so each element of BRIEF descriptor is computed deterministically from the pixel rectangle), find point of maximum brightness and output index of the winner (0, 1 or 2). Such output will occupy 2 bits, and therefore it will need a special variant of Hamming distance, denoted as NORM_HAMMING2 (2 bits per bin). When WTA_K=4, we take 4 random points to compute each bin (that will also occupy 2 bits with possible values 0, 1, 2 or 3).
+  ///   - wtaK: The number of points that produce each element of the oriented BRIEF descriptor. The default value 2 means the BRIEF where we take a random point pair and compare their brightnesses, so we get 0/1 response. Other possible values are 3 and 4. For example, 3 means that we take 3 random points (of course, those point coordinates are random, but they are generated from the pre-defined seed, so each element of BRIEF descriptor is computed deterministically from the pixel rectangle), find point of maximum brightness and output index of the winner (0, 1 or 2). Such output will occupy 2 bits, and therefore it will need a special variant of Hamming distance, denoted as NORM_HAMMING2 (2 bits per bin). When WTA_K=4, we take 4 random points to compute each bin (that will also occupy 2 bits with possible values 0, 1, 2 or 3).
   ///   - scoreType: The default HARRIS_SCORE means that Harris algorithm is used to rank features (the score is written to KeyPoint::score and is used to retain best nfeatures features); FAST_SCORE is alternative value of the parameter that produces slightly less stable keypoints, but it is a little faster to compute.
   ///   - patchSize: size of the patch used by the oriented BRIEF descriptor. Of course, on smaller pyramid layers the perceived image area covered by a feature will be larger.
   ///   - fastThreshold: the fast threshold
@@ -445,7 +480,7 @@ internal import CLegoCV
     nlevels: Int = 8,
     edgeThreshold: Int = 31,
     firstLevel: Int = 0,
-    wTAK: Int = 2,
+    wtaK: Int = 2,
     scoreType: ORB.ScoreType = .harrisScore,
     patchSize: Int = 31,
     fastThreshold: Int = 20
@@ -454,12 +489,12 @@ internal import CLegoCV
     let _arg_nlevels = try nlevels.c
     let _arg_edgeThreshold = try edgeThreshold.c
     let _arg_firstLevel = try firstLevel.c
-    let _arg_wTAK = try wTAK.c
+    let _arg_wtaK = try wtaK.c
     let _arg_scoreType = try scoreType.c
     let _arg_patchSize = try patchSize.c
     let _arg_fastThreshold = try fastThreshold.c
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_features_ORB_create(_arg_nfeatures, scaleFactor, _arg_nlevels, _arg_edgeThreshold, _arg_firstLevel, _arg_wTAK, _arg_scoreType, _arg_patchSize, _arg_fastThreshold, &_result))
+    try unsafe check(lcv_features_ORB_create(_arg_nfeatures, scaleFactor, _arg_nlevels, _arg_edgeThreshold, _arg_firstLevel, _arg_wtaK, _arg_scoreType, _arg_patchSize, _arg_fastThreshold, &_result))
     return unsafe ORB.lift(_result)
   }
 
@@ -636,10 +671,10 @@ internal import CLegoCV
 
 /// Maximally stable extremal region extractor
 ///
-/// The class encapsulates all the parameters of the %MSER extraction algorithm (see [wiki
+/// The class encapsulates all the parameters of the MSER extraction algorithm (see [wiki
 /// article](http://en.wikipedia.org/wiki/Maximally_stable_extremal_regions)).
 ///
-/// - there are two different implementation of %MSER: one for grey image, one for color image
+/// - there are two different implementation of MSER: one for grey image, one for color image
 ///
 /// - the grey image algorithm is taken from: (nister2008linear) ;  the paper claims to be faster
 /// than union-find method; it actually get 1.5~2m/s on my centrino L7200 1.2GHz laptop.
@@ -647,12 +682,12 @@ internal import CLegoCV
 /// - the color image algorithm is taken from: (forssen2007maximally) ; it should be much slower
 /// than grey image method ( 3~4 times )
 ///
-/// - (Python) A complete example showing the use of the %MSER detector can be found at samples/python/mser.py
+/// - (Python) A complete example showing the use of the MSER detector can be found at samples/python/mser.py
 ///
 /// C++: `cv::MSER`
 @safe public final class MSER: Feature2D {
 
-  /// Full constructor for %MSER detector
+  /// Full constructor for MSER detector
   ///
   /// C++: `cv::MSER::create`
   ///
@@ -687,7 +722,7 @@ internal import CLegoCV
     return unsafe MSER.lift(_result)
   }
 
-  /// Detect %MSER regions
+  /// Detect MSER regions
   ///
   /// C++: `cv::MSER::detectRegions`
   ///

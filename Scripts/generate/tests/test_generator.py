@@ -11,10 +11,16 @@ import tempfile
 import unittest
 
 HERE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(HERE / "tests")]
 
 import generate
-from lcvgen import cpp, docs, headers, inventory, model, naming, source, swift
+import plain
+from lcvgen import coverage, cpp, docs, headers, inventory, model, naming, source, swift
+
+
+def checkout_path(root):
+    """Match the checkout at a path boundary, avoiding divisions and relative paths in comments."""
+    return re.compile(rf"(?<![\w.]){re.escape(str(root))}(?![\w.-])")
 
 
 class GeneratorTests(unittest.TestCase):
@@ -34,13 +40,33 @@ class GeneratorTests(unittest.TestCase):
                                        ("function", self.parsed.functions)):
                 expected[kind] = sum(d.module == module for d in declarations)
             actual = Counter(i.kind for i in self.all.items if i.module == module and i.kind != "property")
-            self.assertEqual(expected, actual, module)
+            self.assertEqual(+expected, actual, module)  # Drop zero counts on Python 3.9 as well.
         for api in (self.api, self.all):
             for item in api.items:
                 self.assertIn(item.state, ("available", "excluded", "missing"))
                 if item.state != "available":
                     self.assertTrue(item.reason, item.name)
         self.assertEqual([i.name for i in self.api.items if i.state == "missing"], [])
+
+    def test_coverage_distinguishes_redundant_overloads_from_lost_capabilities(self):
+        report = coverage.report(self.all, self.pin, HERE / "overrides")
+        self.assertNotIn("Use Layer.forward", report)
+        section = report.split("## Missing in the all-module plan")[1].split("## Binding notes")[0]
+        self.assertIn("### Redundant overloads", section)
+        redundant, gaps = section.split("### Missing capabilities")
+        rows = lambda text: re.findall(r"^\| \w+ \| `([^`]+)` \|", text, re.M)
+        missing = [i.name for i in self.all.items if i.state == "missing" and i.kind != "property"]
+        self.assertCountEqual(rows(redundant) + rows(gaps), missing)
+        self.assertEqual({name.split("(")[0] for name in rows(redundant)}, {
+            "cv.dnn.Net.getLayer", "cv.dnn.TextDetectionModel.detect",
+            "cv.dnn.TextDetectionModel.detectTextRectangles", "cv.dnn.blobFromImageWithParams",
+            "cv.dnn.blobFromImagesWithParams", "cv.detail.resultRoi"})
+        for detail in ("forwardAndRetrieve", "profiling", "preallocated"):
+            self.assertIn(detail, gaps)
+        for name in ("cv.fisheye.stereoCalibrate", "cv.estimateAffine3D", "cv.Octree.radiusNNSearch"):
+            self.assertNotIn(name, section)
+        self.assertIn("cv.Octree.KNNSearch(Point3f query, int K, Mat points, Mat colors", report.split("## Missing in")[0])
+        self.assertNotIn("in Swift it is the same call", section)
 
     def test_declarations_behind_opencv_macros_are_parsed(self):
         names = {c.name for c in self.parsed.classes}
@@ -104,9 +130,39 @@ class GeneratorTests(unittest.TestCase):
         self.assertNotIn("viz3d.hpp", cpp.bridge(self.all, "ptcloud"))
 
     def test_no_local_paths_or_personal_contact_details_in_all_module_output(self):
+        checkout = checkout_path(source.ROOT)
         for path, data in generate.generate(self.all, self.pin, self.src).items():
-            self.assertNotIn(str(source.ROOT), data, path)
+            self.assertIsNone(checkout.search(data), path)
             self.assertIsNone(re.search(r"[\w.+-]+@[\w.-]+\.\w+", data), path)
+
+    def test_short_checkout_path_in_a_container(self):
+        checkout = checkout_path(Path("/src"))
+        self.assertIsNone(checkout.search("src1/src2 width/src.cols modules/3d/src/solvepnp.cpp"))
+        self.assertIsNotNone(checkout.search('file "/src/local/opencv"'))
+        self.assertIsNotNone(checkout.search("/src"))
+
+    def test_every_licence_in_the_headers_is_kept(self):
+        # Comments that mention a licence for another reason, as the reference for a formula or a removed function.
+        other = {"modules/imgproc/include/opencv2/imgproc.hpp": "Line segment detector",
+                 "modules/dnn/include/opencv2/dnn/all_layers.hpp": "normalization layer",
+                 "modules/dnn/include/opencv2/dnn/dnn.hpp": "Set preprocessing parameters"}
+        files = generate.generate(self.all, self.pin, self.src)
+        collected = files[Path("Scripts/generate/OpenCV-NOTICES.txt")]
+        paths = set(re.findall(r"^modules/\S+$", collected, re.M))
+        self.assertGreater(len(paths), 60)
+        for path in sorted(paths):
+            comments = re.findall(r"/\*.*?\*/|(?:^[ \t]*//[^\n]*\n)+", (self.src / path).read_text(encoding="utf-8"), re.M | re.S)
+            found = [c for c in comments if re.search(r"copyright|licen[cs]e|warrant|permission is|redistribut", c, re.I)
+                     and other.get(path, "\0") not in c]
+            self.assertTrue(found, path)
+            for comment in found:
+                for line in re.sub(r"[ \t]+<\S+@\S+>", "", comment).splitlines():
+                    self.assertTrue(line.rstrip() in collected, (path, line))
+        # The documentation in these files comes from a header under another licence, which asks for its full text.
+        for path, data in files.items():
+            if "objdetect" in path.name.lower() and path.suffix in (".h", ".cpp", ".swift"):
+                for words in ("Copyright (c) 2018 Pedro Diamel", "and this permission notice shall be included in all"):
+                    self.assertTrue(words in data, path)
 
     def test_compilation_checks_the_pinned_release(self):
         major, minor, revision = self.pin.version.split(".")
@@ -123,6 +179,67 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(len(fisheye.by_constant), 12)
         self.assertIn("cv::fisheye::CALIB_FIX_FOCAL_LENGTH", cpp.definitions(self.all, "calib"))
         self.assertIn("cv::CALIB_FIX_FOCAL_LENGTH", cpp.definitions(self.all, "calib"))
+
+    def test_constants_match_a_second_reading_of_the_headers(self):
+        paths = (p for module in self.pin.modules for p, _ in source.module_headers(self.src, module))
+        independent = Counter(plain.Headers(paths).enums)
+        parsed = Counter((e.name, e.scoped, tuple(c.name for c in e.constants)) for e in self.parsed.enums)
+        self.assertEqual(independent - parsed, Counter())
+        self.assertEqual(parsed - independent, Counter())
+
+        # Count aliases separately, including the same name in different C++ scopes.
+        expected = Counter()
+        dispositions = [i for i in self.all.items if i.kind == "enum"]
+        self.assertEqual(len(dispositions), len(self.all.input_enums))
+        excluded = {name for name, _ in self.all.excluded_constants}
+        for enum, item in zip(self.all.input_enums, dispositions):
+            if item.state == "available":
+                scope = enum.name if enum.scoped else enum.name.rsplit(".", 1)[0]
+                expected.update(scope.replace(".", "::") + "::" + c.name for c in enum.constants
+                                if enum.name + "." + c.name not in excluded)
+        definitions = "\n".join(cpp.definitions(self.all, m) for m in self.all.generated)
+        self.assertEqual(Counter(re.findall(r"static_assert\(static_cast<int64_t>\(([\w:]+)\)", definitions)), expected)
+        cases = Counter()
+        for path, data in swift.files(self.all):
+            if "Enums" in path:
+                for names in re.findall(r"^ */// ((?:`\w+`(?:, )?)+)\n *(?:case |public static )", data, re.M):
+                    cases.update(re.findall(r"`(\w+)`", names))
+        self.assertEqual(cases, Counter(name.rsplit("::", 1)[1] for name in expected.elements()))
+
+    def test_every_enum_kind_is_reviewed(self):
+        for name in ("cv.SeamlessCloneFlags", "cv.ImwriteFlags", "cv.ImwriteTiffCompressionFlags", "cv.RotateFlags"):
+            self.assertFalse(self.all.enums[name].options, name)
+        for name in ("cv.ImreadModes", "cv.DrawMatchesFlags", "cv.PCA.Flags", "cv.VideoCaptureOBSensorGenerators"):
+            self.assertTrue(self.all.enums[name].options, name)
+        self.assertEqual(self.all.overrides.enums,
+                         {k: "options" if e.options else "enum" for k, e in self.all.enums.items()})
+
+    def test_unclassified_and_unknown_enum_kinds_stop_generation(self):
+        for kind in (None, "optons"):
+            overrides = model.Overrides(HERE / "overrides")
+            if kind is None:
+                del overrides.enums["cv.RotateFlags"]
+            else:
+                overrides.enums["cv.RotateFlags"] = kind
+            with self.subTest(kind), self.assertRaisesRegex(SystemExit, "cv.RotateFlags.*enum.*options"):
+                model.Model(self.parsed, overrides, self.pin.modules)
+
+    def test_usac_default_is_distinct_from_omitting_the_method(self):
+        names = self.all.enums["cv.RobustEstimationMethod"].by_constant
+        self.assertEqual(names["USAC_DEFAULT"], "usacDefault")
+        self.assertEqual(names["USAC_PARALLEL"], "usacParallel")
+        self.assertTrue(all(case.startswith("usac") for key, case in names.items() if key.startswith("USAC_")))
+        homography = next(c for c in self.all.calls["geometry"] if c.name == "findHomography")
+        method = next(p for p in homography.inputs if p.name == "method")
+        self.assertEqual((method.default, method.fallback), ("nil", "0"))
+
+    def test_adding_a_constant_does_not_rename_its_neighbours(self):
+        enum = self.all.enums["cv.PCA.Flags"].source
+        extended = dataclasses.replace(enum, constants=enum.constants + [headers.Constant("ANOTHER_FLAG", "4")])
+        names = self.all._case_names(extended)
+        self.assertEqual(names["DATA_AS_ROW"], "row")
+        self.assertEqual(names["DATA_AS_COL"], "col")
+        self.assertEqual(names["ANOTHER_FLAG"], "anotherFlag")
 
     def test_header_constants_and_approved_defaults(self):
         self.assertEqual(self.api.enums["cv.ColorConversionCodes"].by_constant["COLOR_BGR2GRAY"], "bgr2gray")
@@ -189,7 +306,7 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("Original description.", "\n".join(other))
 
     def test_native_limitations_reach_swift_and_the_coverage_report(self):
-        report = generate.coverage.report(self.all, self.pin, HERE / "overrides")
+        report = coverage.report(self.all, self.pin, HERE / "overrides")
         for module, name, phrase in [
             ("calib", "cv.calibrateMultiview", "ignores the supplied camera poses"),
             ("ptcloud", "cv.RgbdNormals.apply", "four-channel normals"),
@@ -344,6 +461,54 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("public convenience init()", swift.functions(constructors[0]))
         self.assertIn("cv::makePtr<cv::TriangleRasterizeSettings>()", cpp.function(constructors[0]))
 
+    def test_no_markup_of_the_headers_is_left_in_the_documentation(self):
+        macros = r"\\(?:fork\w*|vecthree\w*|cameramatrix|distcoeffs\w*|hdotsfor|mathbbm|bordermatrix|matTT)\b"
+        for path, data in swift.files(self.all):
+            comments = "\n".join(re.findall(r"^ *///(.*)$", data, re.M))
+            self.assertEqual(re.findall(macros, comments), [], path)
+            words = re.sub(r"```.*?```|`[^`]*`", "", comments, flags=re.S)
+            self.assertEqual(re.findall(r".*(?:[@\\][a-zA-Z]|\[(?:in|out|in, ?out)\]|(?<!\w)%[A-Z]).*", words), [], path)
+
+    def test_parameters_and_copied_texts_are_found(self):
+        doc = """@brief Reads. @details Slowly.
+            @param [out] image the frame \\f$\\vecthree{a}{b{c}}{d}\\f$
+            @param[in,out] flag a switch. @see other \\n
+            @returns a value"""
+        self.assertEqual(docs.parameter_docs(doc).keys(), {"image", "flag"})
+        text = "\n".join(docs.function(doc, [("flag", "flag")], [("image", "image")], None, "cv::read"))
+        for part in ("Reads.", "Slowly.", "flag: a switch.",
+                     r"- Returns: the frame `\begin{bmatrix} a\\ b{c}\\ d \end{bmatrix}`"):
+            self.assertIn(part, text)
+        self.assertNotIn("@", text)
+        setter = next(f for f in self.parsed.functions if f.name == "cv.VariationalRefinement.setOmega")
+        self.assertIn("Relaxation factor in SOR", docs.text(setter.doc)[0])
+
+    def test_details_after_a_parameter_describe_the_function(self):
+        doc = "@param [out] image Output pixels.\n@details Handles grayscale images."
+        self.assertEqual(docs.parameter_docs(doc), {"image": "Output pixels."})
+        self.assertEqual(docs.text(doc), ["Handles grayscale images."])
+
+    def test_destination_documentation_matches_the_handle(self):
+        zeroed = set()
+        for calls in self.all.calls.values():
+            for call in calls:
+                if not call.mats:
+                    continue
+                methods = swift.functions(call).split("\n}\n")
+                for method in methods:
+                    if not re.search(r"\binto \w+: inout Mat", method):
+                        continue
+                    comment = method.partition("func ")[0]
+                    for p in call.mats:
+                        description = next((line for line in comment.splitlines()
+                                            if f"- Parameter {p.swift}:" in line), "")
+                        self.assertTrue(description, (call.c, p.swift))
+                        if f"{p.swift}.withZeroedHandle" in method:
+                            zeroed.add(call.c)
+                            self.assertIn("replaced", description)
+                            self.assertNotIn("reuse", description.lower())
+        self.assertGreaterEqual(len(zeroed), 7)
+
     def test_initializers_of_a_base_class_are_not_inherited(self):
         files = "".join(data for path, data in swift.files(self.all) if "Classes" in path)
         declared = {m[0]: m[1] for m in re.findall(r"class (\w+): [\w. @]+\{\n(.*?)\n *}\n(?=\n|})", files, re.S)}
@@ -380,6 +545,51 @@ class GeneratorTests(unittest.TestCase):
             (Path(folder) / "core.json").write_text('{"checks": {"cv.a": ["b"]}, "checks": {}}')
             with self.assertRaisesRegex(SystemExit, r"core\.json has \['checks'\] twice"):
                 model.Overrides(Path(folder))
+
+    def test_unknown_nested_override_entries_stop_generation(self):
+        for table, key, member, value in (
+                ("arguments", "cv.dnn.Layer", "preferableTarge", "Target"),
+                ("mat_inputs", "cv.ANNIndex.knnSearch(Mat query, Mat indices, Mat dists, int knn, int search_k)",
+                 "knn", "borrow"),  # real argument, but not a matrix input
+                ("field_defaults", "cv.detail.CameraParams", "focla", "1"),
+                ("defaults", "cv.calcHist", "hist", "noArray()"),  # an output
+                ("mat_layouts", "cv.calibrateMultiview", "detctionMask", "contiguous"),
+                ("api_notes", "cv.RgbdNormals.apply", "paramters", {}),
+                ("initial_guesses", "cv.Feature2D.detectAndCompute", "outpus", ["keypoints"]),
+                ("values", "Point", "feilds", []),
+                ("parameter_names", "cv.ORB.create", "WAT_K", "wtaK")):
+            overrides = model.Overrides(HERE / "overrides")
+            getattr(overrides, table)[key][member] = value
+            with self.subTest(table), self.assertRaisesRegex(SystemExit, re.escape(member)):
+                model.Model(self.parsed, overrides, self.pin.modules)
+
+    def test_unmatched_list_entries_and_check_operands_stop_generation(self):
+        for table, key, value, typo in (
+                ("checks", "cv.add", "lcv::mat(arg_srrc).empty()", "arg_srrc"),
+                ("checks", "cv.add", "value_src1.empty()", "value_src1"),  # no converted value in the Mat overload
+                ("checks", "cv.calcHist", "value_histSizes.size() < 3", "value_histSizes"),
+                ("prefixes", "cv.DataLayout", "DNN_LAYUOT_", "DNN_LAYUOT_"),
+                ("variants", "cv.inRange", {"$typo": "Scalar"}, "$typo"),
+                ("inputs", "cv.AffineFeature.getViewParams", "tilts", "tilts")):
+            overrides = model.Overrides(HERE / "overrides")
+            getattr(overrides, table).setdefault(key, []).append(value)
+            with self.subTest(table, value=value), self.assertRaisesRegex(SystemExit, re.escape(typo)):
+                model.Model(self.parsed, overrides, self.pin.modules)
+
+    def test_invalid_nested_values_do_not_change_the_api_silently(self):
+        for table, key, member, typo in (
+                ("modes", "cv.normalize", "dst", "OUT"),
+                ("arguments", "cv.calcOpticalFlowPyrLK", "flags", "OpticalFloFlags"),
+                ("defaults", "cv.calcHist", "mask", "noArry()"),
+                ("initial_guesses", "cv.solvePnPRansac", "empty_on_failure", "yes"),
+                ("initial_guesses", "cv.Feature2D.detectAndCompute", "flag", "useProvidedKeypoint"),
+                ("values", "Point", "style", "memberwize"),
+                ("values", "Point", "fields", [["x", "int", "itn"]]),
+                ("values", "Scalar", "shape", [-4])):
+            overrides = model.Overrides(HERE / "overrides")
+            getattr(overrides, table)[key][member] = typo
+            with self.subTest(table, member=member), self.assertRaisesRegex(SystemExit, re.escape(str(typo))):
+                model.Model(self.parsed, overrides, self.pin.modules)
 
     def test_a_struct_default_that_the_headers_do_not_give_stops_generation(self):
         overrides = model.Overrides(HERE / "overrides")
@@ -507,9 +717,10 @@ class GeneratorTests(unittest.TestCase):
         self.assertNotIn(".withMutableHandle", maps)
 
     def test_exposure_alignment_returns_the_matrices_it_fills(self):
-        for call in self.all.calls["photo"]:
-            if call.source.name in ("cv.AlignExposures.process", "cv.AlignMTB.process"):
-                self.assertEqual([p.name for p in call.outputs], ["dst"])
+        expected = {"cv.AlignExposures.process": ["dst"], "cv.AlignMTB.process": ["dst"]}
+        actual = {c.source.name: [p.name for p in c.outputs]
+                  for c in self.all.calls["photo"] if c.source.name in expected}
+        self.assertEqual(actual, expected)
 
     def test_scored_circles_use_the_vector_overload(self):
         # The Python convenience wrapper takes &circles_acc.front() even for no detections.
@@ -532,6 +743,55 @@ class GeneratorTests(unittest.TestCase):
                 self.assertEqual([n for n in labels if not pattern.fullmatch(n)], [], call.source.name)
         for info in self.all.values.values():
             self.assertEqual([f.name for f in info.fields if not pattern.fullmatch(f.name)], [], info.name)
+
+    def test_only_reviewed_masks_can_be_omitted(self):
+        optional = {"cv.copyTo", "cv.calcHist", "cv.thresholdWithMask", "cv.goodFeaturesToTrack",
+                    "cv.Feature2D.detectAndCompute", "cv.warpFrame", "cv.seamlessClone", "cv.colorChange",
+                    "cv.illuminationChange", "cv.textureFlattening", "cv.findTransformECC", "cv.findTransformECCWithMask"}
+        required = {"cv.inpaint", "cv.detail.Blender.feed", "cv.detail.createWeightMap", "cv.calibrateMultiview"}
+        seen = set()
+        for calls in self.all.calls.values():
+            for call in calls:
+                name = call.source.name
+                if name in optional | required:
+                    for p in call.inputs:
+                        if p.type.is_mat and p.name.lower().endswith("mask"):
+                            seen.add(name)
+                            with self.subTest(call.c, argument=p.name):
+                                self.assertEqual(p.swift_type, "Mat?" if name in optional else "Mat")
+                                self.assertEqual(p.default, "nil" if name in optional else None)
+                                if name in optional:
+                                    self.assertIn(f"lcv::matOrEmpty(arg_{p.name})", cpp.function(call))
+        self.assertEqual(seen, optional | required)
+
+    def test_irregular_labels_and_unnamed_arguments(self):
+        labels = {(c.source.name, p.name): p.swift for calls in self.all.calls.values()
+                  for c in calls for p in c.params if p.fixed is None}
+        for name, argument, expected in (
+                ("cv.ORB.create", "WTA_K", "wtaK"), ("cv.solvePnPRefineVVS", "VVSlambda", "vvsLambda"),
+                ("cv.detail.ExposureCompensator.getMatGains", "arg1", "gains"),
+                ("cv.detail.ExposureCompensator.setMatGains", "arg1", "gains"),
+                ("cv.PyRotationWarper.setScale", "arg1", "scale"),
+                ("cv.calcOpticalFlowFarneback", "winsize", "winsize"),
+                ("cv.dnn.blobFromImage", "scalefactor", "scalefactor"),
+                ("cv.batchDistance", "crosscheck", "crosscheck")):
+            with self.subTest(name):
+                self.assertEqual(labels[name, argument], expected)
+        self.assertFalse([k for k, v in labels.items() if re.fullmatch(r"arg\d+", v)])
+        inherited = next(i for i in self.all.items if i.name.startswith("cv.detail.NoExposureCompensator.apply("))
+        self.assertEqual(inherited.reason, "inherited from cv.detail.ExposureCompensator")
+
+    def test_detect_and_compute_uses_only_keypoints_the_caller_supplied(self):
+        calls = [c for c in self.all.calls["features"] if c.source.name == "cv.Feature2D.detectAndCompute"]
+        self.assertEqual(len(calls), 2)
+        detected, supplied = calls
+        self.assertEqual([p.name for p in detected.outputs], ["keypoints", "descriptors"])
+        self.assertEqual([p.name for p in supplied.outputs], ["descriptors"])
+        for call, flag in ((detected, "false"), (supplied, "true")):
+            self.assertNotIn("useProvidedKeypoints", swift.functions(call))
+            self.assertIn(f"value_keypoints, arg_descriptors->m, {flag})", cpp.function(call))
+        self.assertIn("keypoints: inout [KeyPoint]", swift.functions(supplied))
+        self.assertIn("lcv::in<std::vector<cv::KeyPoint>>(*arg_keypoints)", cpp.function(supplied))
 
     def test_codes_have_the_type_that_the_documentation_names(self):
         types = {(call.source.name, p.name): p.type.swift
@@ -561,9 +821,10 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual([n for n in names if "." in n and n.rsplit(".", 1)[1].isupper()], [])
 
     def test_digits_of_neighbouring_words_stay_apart(self):
-        names = naming.constant_names(["DICT_4X4_50", "DICT_4X4_100", "DICT_ARUCO_ORIGINAL"])
+        names = naming.constant_names(["DICT_4X4_50", "DICT_4X4_100", "DICT_ARUCO_ORIGINAL"], ["DICT_"])
         self.assertEqual(list(names.values()), ["dict4x4_50", "dict4x4_100", "arucoOriginal"])
-        names = naming.constant_names(["COLOR_SPACE_XYZ_D65_2", "COLOR_SPACE_XYZ_D65_10", "COLOR_SPACE_REC_709_RGB"])
+        names = naming.constant_names(["COLOR_SPACE_XYZ_D65_2", "COLOR_SPACE_XYZ_D65_10", "COLOR_SPACE_REC_709_RGB"],
+                                      ["COLOR_SPACE_"])
         self.assertEqual(list(names.values()), ["xyzD65_2", "xyzD65_10", "rec709Rgb"])
 
 

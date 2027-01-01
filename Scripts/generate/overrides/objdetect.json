@@ -97,5 +97,27 @@
     "cv.mcc.CCheckerDetector.draw(vector_Ptr_CChecker checkers, Mat img, Scalar color, int thickness)": {"img": "inout"},
     "cv.mcc.CCheckerDetector.process(Mat image, int nc)": {"image": "borrow"},
     "cv.mcc.CCheckerDetector.process(Mat image, vector_Rect regionsOfInterest, int nc)": {"image": "borrow"}
+  },
+  "enums": {
+    "cv.aruco.CornerRefineMethod": "enum",
+    "cv.aruco.PredefinedDictionaryType": "enum",
+    "cv.FaceRecognizerSF.DisType": "enum",
+    "cv.mcc.ColorChart": "enum",
+    "cv.QRCodeEncoder.EncodeMode": "enum",
+    "cv.QRCodeEncoder.CorrectionLevel": "enum",
+    "cv.QRCodeEncoder.ECIEncodings": "enum",
+    "cv.ChessboardFlags": "options",
+    "cv.CirclesGridFlags": "options",
+    "cv.CirclesGridFinderParameters.GridType": "enum"
+  },
+  "prefixes": {
+    "cv.aruco.CornerRefineMethod": ["CORNER_REFINE_"],
+    "cv.aruco.PredefinedDictionaryType": ["DICT_"],
+    "cv.FaceRecognizerSF.DisType": ["FR_"],
+    "cv.QRCodeEncoder.EncodeMode": ["MODE_"],
+    "cv.QRCodeEncoder.CorrectionLevel": ["CORRECT_LEVEL_"],
+    "cv.QRCodeEncoder.ECIEncodings": ["ECI_"],
+    "cv.ChessboardFlags": ["CALIB_CB_"],
+    "cv.CirclesGridFlags": ["CALIB_CB_"]
   }
 }

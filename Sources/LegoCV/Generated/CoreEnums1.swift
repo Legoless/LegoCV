@@ -70,34 +70,22 @@ public struct NormTypes: OpenCVOptions, Bridged {
   public init(rawValue: Int) { self.rawValue = rawValue }
 
   /// ```tex
-  /// norm =  \forkthree
-  /// {\|\texttt{src1}\|_{L_{\infty}} =  \max _I | \texttt{src1} (I)|}{if  \(\texttt{normType} = \texttt{NORM_INF}\) }
-  /// {\|\texttt{src1}-\texttt{src2}\|_{L_{\infty}} =  \max _I | \texttt{src1} (I) -  \texttt{src2} (I)|}{if  \(\texttt{normType} = \texttt{NORM_INF}\) }
-  /// {\frac{\|\texttt{src1}-\texttt{src2}\|_{L_{\infty}}    }{\|\texttt{src2}\|_{L_{\infty}} }}{if  \(\texttt{normType} = \texttt{NORM_RELATIVE | NORM_INF}\) }
+  /// norm =  \begin{cases} \|\texttt{src1}\|_{L_{\infty}} = \max _I | \texttt{src1} (I)| & \text{if \(\texttt{normType} = \texttt{NORM_INF}\)}\\ \|\texttt{src1}-\texttt{src2}\|_{L_{\infty}} = \max _I | \texttt{src1} (I) - \texttt{src2} (I)| & \text{if \(\texttt{normType} = \texttt{NORM_INF}\)}\\ \frac{\|\texttt{src1}-\texttt{src2}\|_{L_{\infty}} }{\|\texttt{src2}\|_{L_{\infty}} } & \text{if \(\texttt{normType} = \texttt{NORM_RELATIVE | NORM_INF}\)} \end{cases}
   /// ```
   /// `NORM_INF`
   public static let inf: Self = Self(rawValue: 1)
   /// ```tex
-  /// norm =  \forkthree
-  /// {\| \texttt{src1} \| _{L_1} =  \sum _I | \texttt{src1} (I)|}{if  \(\texttt{normType} = \texttt{NORM_L1}\)}
-  /// { \| \texttt{src1} - \texttt{src2} \| _{L_1} =  \sum _I | \texttt{src1} (I) -  \texttt{src2} (I)|}{if  \(\texttt{normType} = \texttt{NORM_L1}\) }
-  /// { \frac{\|\texttt{src1}-\texttt{src2}\|_{L_1} }{\|\texttt{src2}\|_{L_1}} }{if  \(\texttt{normType} = \texttt{NORM_RELATIVE | NORM_L1}\) }
+  /// norm =  \begin{cases} \| \texttt{src1} \| _{L_1} = \sum _I | \texttt{src1} (I)| & \text{if \(\texttt{normType} = \texttt{NORM_L1}\)}\\ \| \texttt{src1} - \texttt{src2} \| _{L_1} = \sum _I | \texttt{src1} (I) - \texttt{src2} (I)| & \text{if \(\texttt{normType} = \texttt{NORM_L1}\)}\\ \frac{\|\texttt{src1}-\texttt{src2}\|_{L_1} }{\|\texttt{src2}\|_{L_1}} & \text{if \(\texttt{normType} = \texttt{NORM_RELATIVE | NORM_L1}\)} \end{cases}
   /// ```
   /// `NORM_L1`
   public static let l1: Self = Self(rawValue: 2)
   /// ```tex
-  /// norm =  \forkthree
-  /// { \| \texttt{src1} \| _{L_2} =  \sqrt{\sum_I \texttt{src1}(I)^2} }{if  \(\texttt{normType} = \texttt{NORM_L2}\) }
-  /// { \| \texttt{src1} - \texttt{src2} \| _{L_2} =  \sqrt{\sum_I (\texttt{src1}(I) - \texttt{src2}(I))^2} }{if  \(\texttt{normType} = \texttt{NORM_L2}\) }
-  /// { \frac{\|\texttt{src1}-\texttt{src2}\|_{L_2} }{\|\texttt{src2}\|_{L_2}} }{if  \(\texttt{normType} = \texttt{NORM_RELATIVE | NORM_L2}\) }
+  /// norm =  \begin{cases} \| \texttt{src1} \| _{L_2} = \sqrt{\sum_I \texttt{src1}(I)^2} & \text{if \(\texttt{normType} = \texttt{NORM_L2}\)}\\ \| \texttt{src1} - \texttt{src2} \| _{L_2} = \sqrt{\sum_I (\texttt{src1}(I) - \texttt{src2}(I))^2} & \text{if \(\texttt{normType} = \texttt{NORM_L2}\)}\\ \frac{\|\texttt{src1}-\texttt{src2}\|_{L_2} }{\|\texttt{src2}\|_{L_2}} & \text{if \(\texttt{normType} = \texttt{NORM_RELATIVE | NORM_L2}\)} \end{cases}
   /// ```
   /// `NORM_L2`
   public static let l2: Self = Self(rawValue: 4)
   /// ```tex
-  /// norm =  \forkthree
-  /// { \| \texttt{src1} \| _{L_2} ^{2} = \sum_I \texttt{src1}(I)^2} {if  \(\texttt{normType} = \texttt{NORM_L2SQR}\)}
-  /// { \| \texttt{src1} - \texttt{src2} \| _{L_2} ^{2} =  \sum_I (\texttt{src1}(I) - \texttt{src2}(I))^2 }{if  \(\texttt{normType} = \texttt{NORM_L2SQR}\) }
-  /// { \left(\frac{\|\texttt{src1}-\texttt{src2}\|_{L_2} }{\|\texttt{src2}\|_{L_2}}\right)^2 }{if  \(\texttt{normType} = \texttt{NORM_RELATIVE | NORM_L2SQR}\) }
+  /// norm =  \begin{cases} \| \texttt{src1} \| _{L_2} ^{2} = \sum_I \texttt{src1}(I)^2 & \text{if \(\texttt{normType} = \texttt{NORM_L2SQR}\)}\\ \| \texttt{src1} - \texttt{src2} \| _{L_2} ^{2} = \sum_I (\texttt{src1}(I) - \texttt{src2}(I))^2 & \text{if \(\texttt{normType} = \texttt{NORM_L2SQR}\)}\\ \left(\frac{\|\texttt{src1}-\texttt{src2}\|_{L_2} }{\|\texttt{src2}\|_{L_2}}\right)^2 & \text{if \(\texttt{normType} = \texttt{NORM_RELATIVE | NORM_L2SQR}\)} \end{cases}
   /// ```
   /// `NORM_L2SQR`
   public static let l2sqr: Self = Self(rawValue: 5)

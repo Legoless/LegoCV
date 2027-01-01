@@ -197,7 +197,7 @@ lcv_status lcv_ptcloud_warpFrame(const lcv_mat *arg_depth, const lcv_mat *arg_im
   return lcv::guard([&] {
     const bool depthOnly = lcv::mat(arg_image).empty();
     if (depthOnly) arg_warpedImage->m.release();
-    cv::warpFrame(lcv::mat(arg_depth), lcv::mat(arg_image), lcv::mat(arg_mask), lcv::mat(arg_Rt), lcv::mat(arg_cameraMatrix), arg_warpedDepth->m, (depthOnly ? cv::noArray() : cv::_InputOutputArray(arg_warpedImage->m)), arg_warpedMask->m);
+    cv::warpFrame(lcv::mat(arg_depth), lcv::mat(arg_image), lcv::matOrEmpty(arg_mask), lcv::mat(arg_Rt), lcv::mat(arg_cameraMatrix), arg_warpedDepth->m, (depthOnly ? cv::noArray() : cv::_InputOutputArray(arg_warpedImage->m)), arg_warpedMask->m);
   });
 }
 

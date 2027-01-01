@@ -41,7 +41,7 @@ func expectDepth(
 
   @Test func depthOnlyWarpReturnsNoColorImage() throws {
     let depth = try input("scaled"), k = try input("depthK"), motion = try input("motion")
-    let fresh = try CV.warpFrame(depth, image: Mat(), mask: Mat(), rt: motion, cameraMatrix: k)
+    let fresh = try CV.warpFrame(depth, image: Mat(), rt: motion, cameraMatrix: k)
     var warped = Mat(), color = try input("depthImage"), mask = Mat()
     try CV.warpFrame(depth, image: Mat(), mask: Mat(), rt: motion, cameraMatrix: k,
                      into: &warped, warpedImage: &color, warpedMask: &mask)

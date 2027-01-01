@@ -192,8 +192,9 @@ extension CV {
 
   /// Calculates an optical flow for a sparse feature set using the iterative Lucas-Kanade method with
   /// pyramids.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::calcOpticalFlowPyrLK`
+  /// - Parameter status: output status vector (of unsigned chars); each element of the vector is set to 1 if the flow for the corresponding features has been found, otherwise, it is set to 0. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter err: output vector of errors; each element of the vector is set to an error for the corresponding feature, type of the error measure can be set in flags parameter; if the flow wasn't found then the error is not defined (use the status parameter to find such cases). Its contents are replaced. Unwritten elements are zero.
   public static func calcOpticalFlowPyrLK(
     _ prevImg: Mat,
     nextImg: Mat,
@@ -389,7 +390,7 @@ extension CV {
     warpMatrix: inout Mat,
     motionType: MotionType,
     criteria: TermCriteria,
-    inputMask: Mat,
+    inputMask: Mat? = nil,
     gaussFiltSize: Int
   ) throws(OpenCVError) -> Double {
     let _arg_motionType = try motionType.c
@@ -461,8 +462,8 @@ extension CV {
   public static func findTransformECCWithMask(
     _ templateImage: Mat,
     inputImage: Mat,
-    templateMask: Mat,
-    inputMask: Mat,
+    templateMask: Mat? = nil,
+    inputMask: Mat? = nil,
     warpMatrix: inout Mat,
     motionType: MotionType = .affine,
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 50, epsilon: 1e-6),
@@ -578,8 +579,8 @@ extension CV {
   }
 
   /// Read a .flo file
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::readOpticalFlow`
+  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func readOpticalFlow(_ path: String, into result: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }

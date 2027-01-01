@@ -84,6 +84,30 @@
 // Copyright (C) 2026, BigVision LLC, all rights reserved.
 // Copyright (c) 2020-2021 darkliang wangberlinT Certseeds
 
+/*
+ * MIT License
+ *
+ * Copyright (c) 2018 Pedro Diamel Marrero Fernández
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 #ifndef LCV_GENERATED_H
 #define LCV_GENERATED_H
 
@@ -1431,7 +1455,8 @@ lcv_status lcv_features_Feature2D_detect(lcv_core_Algorithm *instance, const lcv
 lcv_status lcv_features_Feature2D_detect_2(lcv_core_Algorithm *instance, lcv_array arg_images, lcv_array *arg_keypoints, lcv_array arg_masks) LCV_NOEXCEPT;
 lcv_status lcv_features_Feature2D_compute(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_array *arg_keypoints, lcv_mat *arg_descriptors) LCV_NOEXCEPT;
 lcv_status lcv_features_Feature2D_compute_2(lcv_core_Algorithm *instance, lcv_array arg_images, lcv_array *arg_keypoints, lcv_array *arg_descriptors) LCV_NOEXCEPT;
-lcv_status lcv_features_Feature2D_detectAndCompute(lcv_core_Algorithm *instance, const lcv_mat *arg_image, const lcv_mat *arg_mask, lcv_array *arg_keypoints, lcv_mat *arg_descriptors, bool arg_useProvidedKeypoints) LCV_NOEXCEPT;
+lcv_status lcv_features_Feature2D_detectAndCompute(lcv_core_Algorithm *instance, const lcv_mat *arg_image, const lcv_mat *arg_mask, lcv_array *arg_keypoints, lcv_mat *arg_descriptors) LCV_NOEXCEPT;
+lcv_status lcv_features_Feature2D_detectAndCompute_guess(lcv_core_Algorithm *instance, const lcv_mat *arg_image, const lcv_mat *arg_mask, lcv_array *arg_keypoints, lcv_mat *arg_descriptors) LCV_NOEXCEPT;
 lcv_status lcv_features_Feature2D_descriptorSize(lcv_core_Algorithm *instance, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_features_Feature2D_descriptorType(lcv_core_Algorithm *instance, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_features_Feature2D_defaultNorm(lcv_core_Algorithm *instance, int32_t *result) LCV_NOEXCEPT;
@@ -2538,7 +2563,6 @@ lcv_status lcv_stitching_detail_ExposureCompensator_getMatGains(lcv_stitching_de
 lcv_status lcv_stitching_detail_ExposureCompensator_setMatGains(lcv_stitching_detail_ExposureCompensator *instance, lcv_array arg_arg1) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_ExposureCompensator_setUpdateGain(lcv_stitching_detail_ExposureCompensator *instance, bool arg_b) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_ExposureCompensator_getUpdateGain(lcv_stitching_detail_ExposureCompensator *instance, bool *result) LCV_NOEXCEPT;
-lcv_status lcv_stitching_detail_NoExposureCompensator_apply(lcv_stitching_detail_ExposureCompensator *instance, int32_t arg_arg1, lcv_core_Point arg_arg2, lcv_mat *arg_arg3, const lcv_mat *arg_arg4) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_GainCompensator_new(lcv_stitching_detail_ExposureCompensator **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_GainCompensator_new_2(int32_t arg_nr_feeds, lcv_stitching_detail_ExposureCompensator **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_GainCompensator_setNrFeeds(lcv_stitching_detail_ExposureCompensator *instance, int32_t arg_nr_feeds) LCV_NOEXCEPT;

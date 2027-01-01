@@ -121,12 +121,12 @@ extension CV.dnn {
 extension CV.dnn {
   /// Backend-independent description of a graph operation (node).
   ///
-  /// %LayerInfo carries everything needed to reason about an operation *without* executing it:
+  /// LayerInfo carries everything needed to reason about an operation *without* executing it:
   /// its parameters (`blobs` and type-specific fields of derived classes), graph wiring
   /// (`inputs` / `outputs` as Arg indices) and shape/type/layout inference. The new DNN graph
-  /// engine stores a topologically sorted sequence of %LayerInfo nodes (see Graph::prog());
+  /// engine stores a topologically sorted sequence of LayerInfo nodes (see Graph::prog());
   /// executable, backend-specific instances (Layer subclasses) are constructed from an
-  /// %LayerInfo during Net::finalizeNet().
+  /// LayerInfo during Net::finalizeNet().
   ///
   /// Each operation type registers a `static Ptr<LayerInfo> create(const LayerParams&)` factory
   /// via `CV_DNN_REGISTER_OP_CLASS`.
@@ -204,9 +204,9 @@ extension CV.dnn {
 extension CV.dnn {
   /// This interface class allows to build new Layers - are building blocks of networks.
   ///
-  /// A %Layer is the *executable*, backend-specific counterpart of a LayerInfo node: it
+  /// A Layer is the *executable*, backend-specific counterpart of a LayerInfo node: it
   /// implements forward() (and finalize()) for a particular backend/target. In the new graph
-  /// engine a %Layer is created from a LayerInfo by the executor factory; shape/type inference
+  /// engine a Layer is created from a LayerInfo by the executor factory; shape/type inference
   /// stays on the LayerInfo node.
   ///
   /// Each class, derived from Layer, must implement forward() method to compute outputs.

@@ -16,6 +16,30 @@
 // Copyright (C) 2013, OpenCV Foundation, all rights reserved.
 // Copyright (c) 2020-2021 darkliang wangberlinT Certseeds
 
+/*
+ * MIT License
+ *
+ * Copyright (c) 2018 Pedro Diamel Marrero Fernández
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 internal import CLegoCV
 
 extension CV.aruco {
@@ -145,8 +169,9 @@ extension CV.aruco {
 
     /// Given a board configuration and a set of detected markers, returns the corresponding
     /// image points and object points, can be used in solvePnP()
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::aruco::Board::matchImagePoints`
+    /// - Parameter objPoints: Vector of marker points in the board coordinate space. For any Board class the method expects std::vector<cv::Point3f> objectPoints or cv::Mat. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+    /// - Parameter imgPoints: Vector of marker points in the image coordinate space. For any Board class the method expects std::vector<cv::Point2f> objectPoints or cv::Mat. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func matchImagePoints(
       _ detectedCorners: [Mat],
       detectedIds: Mat,
@@ -186,8 +211,8 @@ extension CV.aruco {
     }
 
     /// Draw a planar board
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::aruco::Board::generateImage`
+    /// - Parameter img: output image with the board. The size of this image will be outSize and the board will be on the center, keeping the board proportions. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func generateImage(
       _ outSize: Size,
       marginSize: Int = 0,
@@ -530,8 +555,8 @@ extension CV.aruco {
     }
 
     /// Basic marker detection
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::aruco::ArucoDetector::detectMarkers`
+    /// - Parameter ids: vector of identifiers of the detected markers. The identifier is of type int (e.g. std::vector<int>). For N detected markers, the size of ids is also N. The identifiers have the same order than the markers in the imgPoints array. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func detectMarkers(
       _ image: Mat,
       into ids: inout Mat
@@ -576,8 +601,9 @@ extension CV.aruco {
     }
 
     /// Marker detection with confidence computation
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::aruco::ArucoDetector::detectMarkersWithConfidence`
+    /// - Parameter ids: vector of identifiers of the detected markers. The identifier is of type int (e.g. std::vector<int>). For N detected markers, the size of ids is also N. The identifiers have the same order than the markers in the imgPoints array. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+    /// - Parameter markersConfidence: contains the normalized confidence [0;1] of the markers' detection, defined as 1 minus the normalized uncertainty (percentage of incorrect pixel detections), with 1 describing a pixel perfect detection. The confidence values are of type float (e.g. std::vector<float>). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func detectMarkersWithConfidence(
       _ image: Mat,
       into ids: inout Mat,
@@ -619,7 +645,7 @@ extension CV.aruco {
     ///   - detectedCorners: vector of already detected marker corners.
     ///   - detectedIds: vector of already detected marker identifiers.
     ///   - rejectedCorners: vector of rejected candidates during the marker detection process.
-    ///   - cameraMatrix: optional input 3x3 floating-point camera matrix `A = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}`
+    ///   - cameraMatrix: optional input 3x3 floating-point camera matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}`
     ///   - distCoeffs: optional vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6],[s_1, s_2, s_3, s_4]])` of 4, 5, 8 or 12 elements
     /// - Returns: Optional array to returns the indexes of the recovered candidates in the original rejectedCorners array.
     public func refineDetectedMarkers(
@@ -637,8 +663,8 @@ extension CV.aruco {
     }
 
     /// Refine not detected markers based on the already detected and the board layout
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::aruco::ArucoDetector::refineDetectedMarkers`
+    /// - Parameter recoveredIdxs: Optional array to returns the indexes of the recovered candidates in the original rejectedCorners array. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func refineDetectedMarkers(
       _ image: Mat,
       board: CV.aruco.Board,
@@ -697,8 +723,9 @@ extension CV.aruco {
     }
 
     /// Basic marker detection
-    /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::aruco::ArucoDetector::detectMarkersMultiDict`
+    /// - Parameter ids: vector of identifiers of the detected markers. The identifier is of type int (e.g. std::vector<int>). For N detected markers, the size of ids is also N. The identifiers have the same order than the markers in the imgPoints array. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+    /// - Parameter dictIndices: vector of dictionary indices for each detected marker. Use getDictionaries() to get the list of corresponding dictionaries. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
     public func detectMarkersMultiDict(
       _ image: Mat,
       into ids: inout Mat,

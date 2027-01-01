@@ -47,11 +47,11 @@ extension CV.ccm {
   ///
   /// C++: `cv::ccm::InitialMethodType`
   @nonexhaustive public enum InitialMethodType: OpenCVEnum, Bridged {
-    /// The white balance method. The initial value is:\n
+    /// The white balance method. The initial value is:
     /// `INITIAL_METHOD_WHITE_BALANCE`
     case whiteBalance
-    /// `M_{CCM}= \begin{bmatrix} k_R & 0 & 0\\ 0 & k_G & 0\\ 0 & 0 & k_B\\ \end{bmatrix}`\n
-    /// where\n
+    /// `M_{CCM}= \begin{bmatrix} k_R & 0 & 0\\ 0 & k_G & 0\\ 0 & 0 & k_B\\ \end{bmatrix}` \
+    /// where \
     /// `k_R=mean(R_{li}')/mean(R_{li})\\ k_G=mean(G_{li}')/mean(G_{li})\\ k_B=mean(B_{li}')/mean(B_{li})`
     /// The least square method is an optimal solution under the linear RGB distance function
     /// `INITIAL_METHOD_LEAST_SQUARE`
@@ -498,45 +498,68 @@ extension CV.ccm {
 /// Flags for the seamlessClone algorithm
 ///
 /// C++: `cv::SeamlessCloneFlags`
-public struct SeamlessCloneFlags: OpenCVOptions, Bridged {
-  public let rawValue: Int
-  public init(rawValue: Int) { self.rawValue = rawValue }
-
+@nonexhaustive public enum SeamlessCloneFlags: OpenCVEnum, Bridged {
   /// Normal seamless cloning.
   /// This method is ideal for inserting objects with complex outlines into a new background.
   /// It preserves the original appearance and lighting of the inserted object, ensuring a natural blend.
   /// `NORMAL_CLONE`
-  public static let normalClone: Self = Self(rawValue: 1)
+  case normalClone
   /// Mixed seamless cloning.
   /// This method addresses cases where simple color-based selection or alpha masking is time-consuming
   /// and may result in undesirable halos. By combining structure from the source and texture from the
   /// destination, mixed seamless cloning is highly effective, even with loosely defined selections.
   /// `MIXED_CLONE`
-  public static let mixedClone: Self = Self(rawValue: 2)
+  case mixedClone
   /// Monochrome transfer cloning.
   /// This method allows users to replace specific features of an object, such as grayscale textures
   /// or patterns, with alternative features. It is particularly useful for artistic effects or
   /// targeted object modifications.
   /// `MONOCHROME_TRANSFER`
-  public static let monochromeTransfer: Self = Self(rawValue: 3)
+  case monochromeTransfer
   /// Enhanced normal seamless cloning.
   /// Similar to `NORMAL_CLONE`, but with an advanced approach to ROI (Region of Interest) calculation.
   /// This mode processes a larger source region by considering the entire mask area instead of only
   /// the bounding rectangle of non-zero pixels.
   /// `NORMAL_CLONE_WIDE`
-  public static let normalCloneWide: Self = Self(rawValue: 9)
+  case normalCloneWide
   /// Enhanced mixed seamless cloning.
   /// Similar to `MIXED_CLONE`, but with an advanced approach to ROI (Region of Interest) calculation.
   /// This mode processes a larger source region by considering the entire mask area instead of only
   /// the bounding rectangle of non-zero pixels.
   /// `MIXED_CLONE_WIDE`
-  public static let mixedCloneWide: Self = Self(rawValue: 10)
+  case mixedCloneWide
   /// Enhanced monochrome transfer cloning.
   /// Similar to `MONOCHROME_TRANSFER`, but with an advanced approach to ROI (Region of Interest) calculation.
   /// This mode processes a larger source region by considering the entire mask area instead of only
   /// the bounding rectangle of non-zero pixels.
   /// `MONOCHROME_TRANSFER_WIDE`
-  public static let monochromeTransferWide: Self = Self(rawValue: 11)
+  case monochromeTransferWide
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 1: self = .normalClone
+    case 2: self = .mixedClone
+    case 3: self = .monochromeTransfer
+    case 9: self = .normalCloneWide
+    case 10: self = .mixedCloneWide
+    case 11: self = .monochromeTransferWide
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .normalClone: 1
+    case .mixedClone: 2
+    case .monochromeTransfer: 3
+    case .normalCloneWide: 9
+    case .mixedCloneWide: 10
+    case .monochromeTransferWide: 11
+    case .other(let value): value
+    }
+  }
 }
 
 /// OpenCV constants in `cv`.

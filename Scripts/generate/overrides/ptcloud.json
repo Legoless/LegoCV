@@ -51,6 +51,7 @@
   },
   "// defaults": "The header always builds TSDF settings. Each of the 8192 hash blocks needs the selected type's 16-cubed grid. The dense grid is 128-cubed.",
   "defaults": {
+    "cv.warpFrame": {"mask": "noArray()"},
     "cv.Volume.Volume": {"settings": "VolumeSettings(lcv::in<cv::VolumeType>(arg_vtype))"}
   },
   "// optional": "Odometry returns an empty pointer before normals are needed and for RGB-only tracking.",
@@ -170,5 +171,28 @@
     "cv.Octree.KNNSearch(query, K, points, colors, squareDists)": "OpenCV 5.1.0 returns zero colors for colored points in KNNSearchRecurse. The points-and-distances overload and radius search with colors work.",
     "cv.detail.PoseGraph": "internal KinFu test interface with no wrapped constructor or methods, as documented in detail/pose_graph.hpp",
     "cv.viz3d.*": "window API that requires highgui. The build omits its source and header on every platform"
+  },
+  "enums": {
+    "cv.RgbdNormals.RgbdNormalsMethod": "enum",
+    "cv.RgbdPlaneMethod": "enum",
+    "cv.OdometryType": "enum",
+    "cv.OdometryAlgoType": "enum",
+    "cv.OdometryFramePyramidType": "enum",
+    "cv.slam.OdometryState": "enum",
+    "cv.Volume.BoundingBoxPrecision": "enum",
+    "cv.VolumeType": "enum",
+    "cv.GaussianSplatLayout": "enum",
+    "cv.TriangleShadingType": "enum",
+    "cv.TriangleCullingMode": "enum",
+    "cv.TriangleGlCompatibleMode": "enum"
+  },
+  "prefixes": {
+    "cv.RgbdNormals.RgbdNormalsMethod": ["RGBD_NORMALS_METHOD_"],
+    "cv.RgbdPlaneMethod": ["RGBD_"],
+    "cv.OdometryFramePyramidType": ["PYR_"],
+    "cv.GaussianSplatLayout": ["GAUSSIAN_SPLAT_"],
+    "cv.TriangleShadingType": ["RASTERIZE_SHADING_"],
+    "cv.TriangleCullingMode": ["RASTERIZE_CULLING_"],
+    "cv.TriangleGlCompatibleMode": ["RASTERIZE_COMPAT_"]
   }
 }

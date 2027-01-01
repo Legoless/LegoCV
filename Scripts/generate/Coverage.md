@@ -325,7 +325,7 @@ Each enum counts once in the table above regardless of how many constants it has
 | core | `cv.utils.testReservedKeywordConversion(int positional_argument, int lambda, int from)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.testRotatedRect(float x, float y, float w, float h, float angle)` | OpenCV binding test helper. Available to LegoCV tests only |
 | core | `cv.utils.testRotatedRectVector(float x, float y, float w, float h, float angle)` | OpenCV binding test helper. Available to LegoCV tests only |
-| dnn | `cv.dnn.Layer.run(vector_Mat inputs, vector_Mat outputs, vector_Mat internals)` | deprecated upstream and scheduled for removal. Use Layer.forward |
+| dnn | `cv.dnn.Layer.run(vector_Mat inputs, vector_Mat outputs, vector_Mat internals)` | OpenCV deprecated this layer-level entry point. Swift exposes network inference through `CV.dnn.Net.forward` |
 | photo | `cv.cuda.fastNlMeansDenoising(GpuMat src, GpuMat dst, float h, int search_window, int block_size, Stream stream)` | CUDA is not enabled in the OpenCV builds |
 | photo | `cv.cuda.fastNlMeansDenoisingColored(GpuMat src, GpuMat dst, float h_luminance, float photo_render, int search_window, int block_size, Stream stream)` | CUDA is not enabled in the OpenCV builds |
 | photo | `cv.cuda.nonLocalMeans(GpuMat src, GpuMat dst, float h, int search_window, int block_size, int borderMode, Stream stream)` | CUDA is not enabled in the OpenCV builds |
@@ -358,22 +358,33 @@ Each enum counts once in the table above regardless of how many constants it has
 
 ## Missing in the all-module plan
 
-| Module | Declaration | Reason |
+Of the 36 declarations counted as missing, 6 have an equivalent Swift call.
+The other 30 lack some or all of their behavior. Several depend on the same missing type.
+
+### Redundant overloads (6)
+
+| Module | Declaration | Swift equivalent |
+|---|---|---|
+| dnn | `cv.dnn.Net.getLayer(LayerId layerId)` | The deprecated LayerId holds an integer or a name. Swift accepts both types directly with `getLayer(_:)`. |
+| dnn | `cv.dnn.TextDetectionModel.detect(Mat frame, vector_vector_Point detections)` | Use the `detections` field of `detect(_:)` and ignore the confidences. |
+| dnn | `cv.dnn.TextDetectionModel.detectTextRectangles(Mat frame, vector_RotatedRect detections)` | Use the `detections` field of `detectTextRectangles(_:)` and ignore the confidences. |
+| dnn | `cv.dnn.blobFromImageWithParams(Mat image, Mat blob, Image2BlobParams param)` | The same conversion is available as `CV.dnn.blobFromImageWithParams(_:param:into:)`. |
+| dnn | `cv.dnn.blobFromImagesWithParams(vector_Mat images, Mat blob, Image2BlobParams param)` | The same conversion is available as `CV.dnn.blobFromImagesWithParams(_:param:into:)`. |
+| stitching | `cv.detail.resultRoi(vector_Point corners, vector_UMat images)` | OpenCV extracts only the image sizes and calls the overload exposed as `CV.detail.resultRoi(_:sizes:)`. |
+
+### Missing capabilities (30 declarations)
+
+| Module | Declaration | Missing behavior or required type |
 |---|---|---|
 | dnn | `cv.dnn.Net.addLayer(String name, String type, int dtype, LayerParams params)` | the type LayerParams |
 | dnn | `cv.dnn.Net.addLayerToPrev(String name, String type, int dtype, LayerParams params)` | the type LayerParams |
-| dnn | `cv.dnn.Net.forward(vector_Mat outputBlobs, String outputName)` | in Swift it is the same call as cv.dnn.Net.forward(String outputName) |
-| dnn | `cv.dnn.Net.getLayer(LayerId layerId)` | the type LayerId |
-| dnn | `cv.dnn.Net.getPerfProfile(vector_string names, vector_string timems, vector_string counts)` | in Swift it is the same call as cv.dnn.Net.getPerfProfile(vector_double timings) |
-| dnn | `cv.dnn.TextDetectionModel.detect(Mat frame, vector_vector_Point detections)` | in Swift it is the same call as cv.dnn.TextDetectionModel.detect(Mat frame, vector_vector_Point detections, vector_float confidences) |
-| dnn | `cv.dnn.TextDetectionModel.detectTextRectangles(Mat frame, vector_RotatedRect detections)` | in Swift it is the same call as cv.dnn.TextDetectionModel.detectTextRectangles(Mat frame, vector_RotatedRect detections, vector_float confidences) |
-| dnn | `cv.dnn.blobFromImageWithParams(Mat image, Mat blob, Image2BlobParams param)` | in Swift it is the same call as cv.dnn.blobFromImageWithParams(Mat image, Image2BlobParams param) |
-| dnn | `cv.dnn.blobFromImagesWithParams(vector_Mat images, Mat blob, Image2BlobParams param)` | in Swift it is the same call as cv.dnn.blobFromImagesWithParams(vector_Mat images, Image2BlobParams param) |
+| dnn | `cv.dnn.Net.forward(vector_Mat outputBlobs, String outputName)` | `forward(outputName:)` returns one blob. `forwardAndRetrieve(_:)` accepts explicit names, but lacks the single-name overload's default selection of multiple outputs. |
+| dnn | `cv.dnn.Net.getPerfProfile(vector_string names, vector_string timems, vector_string counts)` | The available profiling call returns ticks. It does not report names, times in milliseconds and call counts. |
 | flann | `cv.flann.Index.Index(Mat features, IndexParams params, cvflann_flann_distance_t distType)` | the type IndexParams |
 | flann | `cv.flann.Index.build(Mat features, IndexParams params, cvflann_flann_distance_t distType)` | the type IndexParams |
 | flann | `cv.flann.Index.getAlgorithm()` | the type cvflann_flann_algorithm_t |
 | flann | `cv.flann.Index.getDistance()` | the type cvflann_flann_distance_t |
-| imgcodecs | `cv.imread(String filename, Mat dst, int flags)` | in Swift it is the same call as cv.imread(String filename, int flags) |
+| imgcodecs | `cv.imread(String filename, Mat dst, int flags)` | The Swift `into:` form replaces its destination. This overload checks a preallocated buffer's size, type and continuity before decoding into it. |
 | stitching | `cv.detail.Estimator.operator ()(vector_ImageFeatures features, vector_MatchesInfo pairwise_matches, vector_CameraParams cameras)` | the type ImageFeatures |
 | stitching | `cv.detail.ExposureCompensator.feed(vector_Point corners, vector_UMat images, vector_UMat masks)` | the type UMat |
 | stitching | `cv.detail.FeatherBlender.createWeightMaps(vector_UMat masks, vector_Point corners, vector_UMat weight_maps)` | the type UMat |
@@ -394,7 +405,6 @@ Each enum counts once in the table above regardless of how many constants it has
 | stitching | `cv.detail.leaveBiggestComponent(vector_ImageFeatures features, vector_MatchesInfo pairwise_matches, float conf_threshold)` | the type ImageFeatures |
 | stitching | `cv.detail.restoreImageFromLaplacePyr(vector_UMat pyr)` | the type UMat |
 | stitching | `cv.detail.restoreImageFromLaplacePyrGpu(vector_UMat pyr)` | the type UMat |
-| stitching | `cv.detail.resultRoi(vector_Point corners, vector_UMat images)` | the type UMat |
 | videoio | `cv.VideoCapture.waitAny(vector_VideoCapture streams, vector_int readyIndex, int64 timeoutNs)` | a list of cv::VideoCapture objects held by value |
 
 ## Binding notes

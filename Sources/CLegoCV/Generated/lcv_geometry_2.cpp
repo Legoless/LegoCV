@@ -11,20 +11,6 @@
 #include "lcv_geometry.hpp"
 
 
-lcv_status lcv_geometry_recoverPose_4(const lcv_mat *arg_E, const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix, lcv_mat *arg_R, lcv_mat *arg_t, double arg_distanceThresh, lcv_mat *arg_mask, lcv_mat *arg_triangulatedPoints, int32_t *result) noexcept {
-  return lcv::guard([&] {
-    auto returned = cv::recoverPose(lcv::mat(arg_E), lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix), arg_R->m, arg_t->m, arg_distanceThresh, lcv::arrayOrNone(arg_mask), arg_triangulatedPoints->m);
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_geometry_computeCorrespondEpilines(const lcv_mat *arg_points, int32_t arg_whichImage, const lcv_mat *arg_F, lcv_mat *arg_lines) noexcept {
-  return lcv::guard([&] {
-    cv::computeCorrespondEpilines(lcv::mat(arg_points), arg_whichImage, lcv::mat(arg_F), arg_lines->m);
-  });
-}
-
 lcv_status lcv_geometry_triangulatePoints(const lcv_mat *arg_projMatr1, const lcv_mat *arg_projMatr2, const lcv_mat *arg_projPoints1, const lcv_mat *arg_projPoints2, lcv_mat *arg_points4D) noexcept {
   return lcv::guard([&] {
     cv::triangulatePoints(lcv::mat(arg_projMatr1), lcv::mat(arg_projMatr2), lcv::mat(arg_projPoints1), lcv::mat(arg_projPoints2), arg_points4D->m);

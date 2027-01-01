@@ -422,13 +422,13 @@ extension RotatedRect: Bridged {
 /// Data structure for salient point detectors.
 ///
 /// The class instance stores a keypoint, i.e. a point feature found by one of many available keypoint
-/// detectors, such as Harris corner detector, `FAST`, %StarDetector, %SURF, %SIFT etc.
+/// detectors, such as Harris corner detector, `FAST`, StarDetector, SURF, SIFT etc.
 ///
 /// The keypoint is characterized by the 2D position, scale (proportional to the diameter of the
 /// neighborhood that needs to be taken into account), orientation and some other parameters. The
 /// keypoint neighborhood is then analyzed by another algorithm that builds a descriptor (usually
 /// represented as a feature vector). The keypoints representing the same object in different images
-/// can then be matched using %KDTree or another method.
+/// can then be matched using KDTree or another method.
 ///
 /// C++: `cv::KeyPoint`
 public struct KeyPoint: Sendable, Hashable {
@@ -617,53 +617,29 @@ extension DMatch: Bridged {
 ///
 /// C++: `cv::Moments`
 public struct Moments: Sendable, Hashable {
-  /// @name spatial moments
   public var m00: Double
-  /// @name spatial moments
   public var m10: Double
-  /// @name spatial moments
   public var m01: Double
-  /// @name spatial moments
   public var m20: Double
-  /// @name spatial moments
   public var m11: Double
-  /// @name spatial moments
   public var m02: Double
-  /// @name spatial moments
   public var m30: Double
-  /// @name spatial moments
   public var m21: Double
-  /// @name spatial moments
   public var m12: Double
-  /// @name spatial moments
   public var m03: Double
-  /// @name central moments
   public var mu20: Double
-  /// @name central moments
   public var mu11: Double
-  /// @name central moments
   public var mu02: Double
-  /// @name central moments
   public var mu30: Double
-  /// @name central moments
   public var mu21: Double
-  /// @name central moments
   public var mu12: Double
-  /// @name central moments
   public var mu03: Double
-  /// @name central normalized moments
   public var nu20: Double
-  /// @name central normalized moments
   public var nu11: Double
-  /// @name central normalized moments
   public var nu02: Double
-  /// @name central normalized moments
   public var nu30: Double
-  /// @name central normalized moments
   public var nu21: Double
-  /// @name central normalized moments
   public var nu12: Double
-  /// @name central normalized moments
   public var nu03: Double
 
   public init(m00: Double = 0, m10: Double = 0, m01: Double = 0, m20: Double = 0, m11: Double = 0, m02: Double = 0, m30: Double = 0, m21: Double = 0, m12: Double = 0, m03: Double = 0, mu20: Double = 0, mu11: Double = 0, mu02: Double = 0, mu30: Double = 0, mu21: Double = 0, mu12: Double = 0, mu03: Double = 0, nu20: Double = 0, nu11: Double = 0, nu02: Double = 0, nu30: Double = 0, nu21: Double = 0, nu12: Double = 0, nu03: Double = 0) {

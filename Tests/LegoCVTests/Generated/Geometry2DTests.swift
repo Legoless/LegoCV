@@ -161,7 +161,11 @@ import Testing
                   SacMethod.ransac.rawValue, SacModelType.sphere.rawValue, DistanceTypes.huber.rawValue,
                   Subdiv2D.EdgeType.nextAroundLeft.rawValue, RobustEstimationMethod.ransac.rawValue,
                   SolvePnPMethod.epnp.rawValue, FundamentalMatMethod.fm8point.rawValue]
-    try expectNumbers(values.map(Double.init), "geometry/enums")
+    let usac: [RobustEstimationMethod] = [
+      .usacDefault, .usacParallel, .usacFm8pts, .usacFast, .usacAccurate, .usacProsac, .usacMagsac
+    ]
+    try expectNumbers((values + usac.map(\.rawValue)).map(Double.init), "geometry/enums")
+    for method in usac { #expect(RobustEstimationMethod(rawValue: method.rawValue) == method) }
     #expect(MatrixType(rawValue: values[0]) == .sparse)
     #expect(VariableType(rawValue: values[1]) == .se3)
     #expect(MSTAlgorithm(rawValue: values[2]) == .kruskal)
