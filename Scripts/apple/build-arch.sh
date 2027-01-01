@@ -24,7 +24,7 @@ esac
 # XROS selects the mobile UIKit and AVFoundation implementations. The LAPACK
 # probe also needs Accelerate on its executable link line.
 cmake --fresh -S "$work/opencv" -B "$build" -G Ninja -DXROS="$xros" \
-    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opencv \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opencv -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
     -DCMAKE_SYSTEM_NAME="$system" -DCMAKE_SYSTEM_PROCESSOR="$arch" \
     -DCMAKE_OSX_ARCHITECTURES="$arch" -DCMAKE_OSX_SYSROOT="$sdk" \
     -DCMAKE_OSX_DEPLOYMENT_TARGET="$minimum" \

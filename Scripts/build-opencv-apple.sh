@@ -54,6 +54,7 @@ build_arch() {
 }
 
 inputs=()
+notice_inputs=(--source "$src")
 for sdk in "${sdks[@]}"; do
     # Generic Xcode destinations request both architectures on both simulators.
     case "$sdk" in
@@ -83,6 +84,10 @@ for sdk in "${sdks[@]}"; do
         library="$stage/$sdk/libCOpenCV.a"
     fi
     inputs+=(-library "$library" -headers "$headers")
+    notice_inputs+=(--headers "$headers")
+    for arch in "${archs[@]}"; do
+        notice_inputs+=(--compile-commands "$work/$sdk-$arch/compile_commands.json")
+    done
     echo "$sdk: $(xcrun lipo -archs "$library"), $(stat -f %z "$library") bytes"
 done
 
@@ -114,6 +119,9 @@ OpenCV $OPENCV_VERSION ($OPENCV_COMMIT) was modified for LegoCV.
 The build removes the viz3d window API from ptcloud and remaps local build paths.
 This software is based in part on the work of the Independent JPEG Group.
 EOF
+# Some third-party notices appear only in the source files OpenCV compiled.
+nice xcrun python3 Scripts/opencv-notices.py "${notice_inputs[@]}" \
+    --output "$licenses/OpenCV-source-notices.txt"
 
 if [[ -e Artifacts/$framework ]]; then
     mv "Artifacts/$framework" "$stage/previous"
