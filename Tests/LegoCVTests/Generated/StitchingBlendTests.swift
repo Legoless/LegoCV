@@ -50,7 +50,7 @@ import Testing
       try expect(output.dst_mask, matches: "stitching/" + name + "Mask")
       #expect(throws: CVError.self) { try blender.blend() }
     }
-    try blend(Detail.Blender.createDefault(.no), "simple", useBounds: false)
+    try blend(Detail.Blender.createDefault(.none), "simple", useBounds: false)
     try blend(feather, "feather", useBounds: true)
     try blend(bands, "bands", useBounds: false)
     #expect(throws: CVError.self) { try Detail.MultiBandBlender(weight_type: .uint8) }
@@ -72,16 +72,16 @@ import Testing
         #expect(address(original[i]) != address(masks[i]))
       }
     }
-    try verify("voronoi", Detail.SeamFinder.createDefault(.voronoiSeam).find)
+    try verify("voronoi", Detail.SeamFinder.createDefault(.voronoi).find)
     let gradient = try Detail.DpSeamFinder(costFunc: "COLOR")
     try gradient.setCostFunction("COLOR_GRAD")
     try verify("gradient", gradient.find)
-    let color = try Detail.DpSeamFinder(costFunc: .colorGrad)
+    let color = try Detail.DpSeamFinder(costFunc: .colorGradient)
     try color.setCostFunction(.color)
     try verify("color", color.find)
     let cut = try Detail.GraphCutSeamFinder(cost_type: "COST_COLOR", terminal_cost: 8000, bad_region_penalty: 550)
     try verify("cut", cut.find)
-    try verify("cutGradient", Detail.GraphCutSeamFinder(cost_type: .colorGrad).find)
+    try verify("cutGradient", Detail.GraphCutSeamFinder(cost_type: .colorGradient).find)
     #expect(throws: CVError.self) { try gradient.setCostFunction("invalid") }
     #expect(throws: CVError.self) { try Detail.GraphCutSeamFinder(cost_type: "invalid") }
   }
@@ -147,8 +147,8 @@ import Testing
 
   @Test func stitchingChoices() throws {
     try expectMediaEnums([
-      Detail.Blender.Kind.multiBand, Detail.ExposureCompensator.Kind.channelsBlocks, Detail.WaveCorrectKind.horiz,
-      Detail.SeamFinder.Kind.voronoiSeam, Detail.DpSeamFinder.CostFunction.colorGrad,
+      Detail.Blender.Kind.multiBand, Detail.ExposureCompensator.Kind.channelsBlocks, Detail.WaveCorrectKind.horizontal,
+      Detail.SeamFinder.Kind.voronoi, Detail.DpSeamFinder.CostFunction.colorGradient,
       Detail.GraphCutSeamFinderBase.CostType.color, Detail.Timelapser.Kind.crop
     ], "stitching/options")
   }

@@ -1,4 +1,21 @@
 {
+  "constants": {
+    "cv.ImreadModes.IMREAD_ANYCOLOR": "anyColor",
+    "cv.ImreadModes.IMREAD_ANYDEPTH": "anyDepth",
+    "cv.ImwriteFlags.IMWRITE_PNG_ZLIBBUFFER_SIZE": "pngZlibBufferSize",
+    "cv.ImwriteFlags.IMWRITE_PAM_TUPLETYPE": "pamTupleType",
+    "cv.ImwriteFlags.IMWRITE_TIFF_ROWSPERSTRIP": "tiffRowsPerStrip",
+    "cv.ImwriteFlags.IMWRITE_GIF_COLORTABLE": "gifColorTable",
+    "cv.ImwriteTiffPredictorFlags.IMWRITE_TIFF_PREDICTOR_FLOATINGPOINT": "floatingPoint",
+    "cv.ImwriteEXRCompressionFlags.IMWRITE_EXR_COMPRESSION_NO": "none",
+    "cv.ImwritePAMFlags.IMWRITE_PAM_FORMAT_BLACKANDWHITE": "blackAndWhite",
+    "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_8": "colorTableSize8",
+    "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_16": "colorTableSize16",
+    "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_32": "colorTableSize32",
+    "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_64": "colorTableSize64",
+    "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_128": "colorTableSize128",
+    "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_256": "colorTableSize256"
+  },
   "// imread": "The dst overload validates an existing allocation. The generated into overload of the returning function replaces it.",
   "modes": {"cv.imread": {"dst": "IO"}},
   "variants": {
@@ -31,9 +48,5 @@
     "cv.ImwriteHDRCompressionFlags": "enum",
     "cv.ImwriteBMPCompressionFlags": "enum",
     "cv.ImwriteGIFCompressionFlags": "enum"
-  },
-  "constants": {
-    "cv.ImreadModes.IMREAD_ANYCOLOR": "anyColor",
-    "cv.ImreadModes.IMREAD_ANYDEPTH": "anyDepth"
   }
 }

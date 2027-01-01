@@ -12,66 +12,66 @@ internal import CLegoCV
 /// OpenCV constants in `cv`.
 public enum OpenNIProperty: OpenCVEnum, Bridged {
   /// `CAP_PROP_OPENNI_OUTPUT_MODE`
-  case openniOutputMode
+  case outputMode
   /// `CAP_PROP_OPENNI_FRAME_MAX_DEPTH`
-  case openniFrameMaxDepth
+  case frameMaxDepth
   /// `CAP_PROP_OPENNI_BASELINE`
-  case openniBaseline
+  case baseline
   /// `CAP_PROP_OPENNI_FOCAL_LENGTH`
-  case openniFocalLength
+  case focalLength
   /// `CAP_PROP_OPENNI_REGISTRATION`
-  case openniRegistration
+  case registration
   /// `CAP_PROP_OPENNI_REGISTRATION_ON`
-  public static var openniRegistrationOn: Self { .openniRegistration }
+  public static var registrationOn: Self { .registration }
   /// `CAP_PROP_OPENNI_APPROX_FRAME_SYNC`
-  case openniApproxFrameSync
+  case approxFrameSync
   /// `CAP_PROP_OPENNI_MAX_BUFFER_SIZE`
-  case openniMaxBufferSize
+  case maxBufferSize
   /// `CAP_PROP_OPENNI_CIRCLE_BUFFER`
-  case openniCircleBuffer
+  case circleBuffer
   /// `CAP_PROP_OPENNI_MAX_TIME_DURATION`
-  case openniMaxTimeDuration
+  case maxTimeDuration
   /// `CAP_PROP_OPENNI_GENERATOR_PRESENT`
-  case openniGeneratorPresent
+  case generatorPresent
   /// `CAP_PROP_OPENNI2_SYNC`
-  case openni2Sync
+  case sync
   /// `CAP_PROP_OPENNI2_MIRROR`
-  case openni2Mirror
+  case mirror
   /// A raw value not named by these headers.
   case other(Int)
 
   public init(rawValue: Int) {
     switch rawValue {
-    case 100: self = .openniOutputMode
-    case 101: self = .openniFrameMaxDepth
-    case 102: self = .openniBaseline
-    case 103: self = .openniFocalLength
-    case 104: self = .openniRegistration
-    case 105: self = .openniApproxFrameSync
-    case 106: self = .openniMaxBufferSize
-    case 107: self = .openniCircleBuffer
-    case 108: self = .openniMaxTimeDuration
-    case 109: self = .openniGeneratorPresent
-    case 110: self = .openni2Sync
-    case 111: self = .openni2Mirror
+    case 100: self = .outputMode
+    case 101: self = .frameMaxDepth
+    case 102: self = .baseline
+    case 103: self = .focalLength
+    case 104: self = .registration
+    case 105: self = .approxFrameSync
+    case 106: self = .maxBufferSize
+    case 107: self = .circleBuffer
+    case 108: self = .maxTimeDuration
+    case 109: self = .generatorPresent
+    case 110: self = .sync
+    case 111: self = .mirror
     default: self = .other(rawValue)
     }
   }
 
   public var rawValue: Int {
     switch self {
-    case .openniOutputMode: 100
-    case .openniFrameMaxDepth: 101
-    case .openniBaseline: 102
-    case .openniFocalLength: 103
-    case .openniRegistration: 104
-    case .openniApproxFrameSync: 105
-    case .openniMaxBufferSize: 106
-    case .openniCircleBuffer: 107
-    case .openniMaxTimeDuration: 108
-    case .openniGeneratorPresent: 109
-    case .openni2Sync: 110
-    case .openni2Mirror: 111
+    case .outputMode: 100
+    case .frameMaxDepth: 101
+    case .baseline: 102
+    case .focalLength: 103
+    case .registration: 104
+    case .approxFrameSync: 105
+    case .maxBufferSize: 106
+    case .circleBuffer: 107
+    case .maxTimeDuration: 108
+    case .generatorPresent: 109
+    case .sync: 110
+    case .mirror: 111
     case .other(let value): value
     }
   }
@@ -216,20 +216,20 @@ public enum OpenNIResolution: OpenCVEnum, Bridged {
 /// OpenCV constants in `cv`.
 public enum GStreamerProperty: OpenCVEnum, Bridged {
   /// `CAP_PROP_GSTREAMER_QUEUE_LENGTH`
-  case propGstreamerQueueLength
+  case queueLength
   /// A raw value not named by these headers.
   case other(Int)
 
   public init(rawValue: Int) {
     switch rawValue {
-    case 200: self = .propGstreamerQueueLength
+    case 200: self = .queueLength
     default: self = .other(rawValue)
     }
   }
 
   public var rawValue: Int {
     switch self {
-    case .propGstreamerQueueLength: 200
+    case .queueLength: 200
     case .other(let value): value
     }
   }
@@ -238,44 +238,44 @@ public enum GStreamerProperty: OpenCVEnum, Bridged {
 /// OpenCV constants in `cv`.
 public enum PvAPIProperty: OpenCVEnum, Bridged {
   /// `CAP_PROP_PVAPI_MULTICASTIP`
-  case multicastip
+  case multicastIP
   /// `CAP_PROP_PVAPI_FRAMESTARTTRIGGERMODE`
-  case framestarttriggermode
+  case frameStartTriggerMode
   /// `CAP_PROP_PVAPI_DECIMATIONHORIZONTAL`
-  case decimationhorizontal
+  case decimationHorizontal
   /// `CAP_PROP_PVAPI_DECIMATIONVERTICAL`
-  case decimationvertical
+  case decimationVertical
   /// `CAP_PROP_PVAPI_BINNINGX`
-  case binningx
+  case binningX
   /// `CAP_PROP_PVAPI_BINNINGY`
-  case binningy
+  case binningY
   /// `CAP_PROP_PVAPI_PIXELFORMAT`
-  case pixelformat
+  case pixelFormat
   /// A raw value not named by these headers.
   case other(Int)
 
   public init(rawValue: Int) {
     switch rawValue {
-    case 300: self = .multicastip
-    case 301: self = .framestarttriggermode
-    case 302: self = .decimationhorizontal
-    case 303: self = .decimationvertical
-    case 304: self = .binningx
-    case 305: self = .binningy
-    case 306: self = .pixelformat
+    case 300: self = .multicastIP
+    case 301: self = .frameStartTriggerMode
+    case 302: self = .decimationHorizontal
+    case 303: self = .decimationVertical
+    case 304: self = .binningX
+    case 305: self = .binningY
+    case 306: self = .pixelFormat
     default: self = .other(rawValue)
     }
   }
 
   public var rawValue: Int {
     switch self {
-    case .multicastip: 300
-    case .framestarttriggermode: 301
-    case .decimationhorizontal: 302
-    case .decimationvertical: 303
-    case .binningx: 304
-    case .binningy: 305
-    case .pixelformat: 306
+    case .multicastIP: 300
+    case .frameStartTriggerMode: 301
+    case .decimationHorizontal: 302
+    case .decimationVertical: 303
+    case .binningX: 304
+    case .binningY: 305
+    case .pixelFormat: 306
     case .other(let value): value
     }
   }
@@ -284,13 +284,13 @@ public enum PvAPIProperty: OpenCVEnum, Bridged {
 /// OpenCV constants in `cv`.
 public enum PvAPITriggerMode: OpenCVEnum, Bridged {
   /// `CAP_PVAPI_FSTRIGMODE_FREERUN`
-  case freerun
+  case freeRun
   /// `CAP_PVAPI_FSTRIGMODE_SYNCIN1`
-  case syncin1
+  case syncIn1
   /// `CAP_PVAPI_FSTRIGMODE_SYNCIN2`
-  case syncin2
+  case syncIn2
   /// `CAP_PVAPI_FSTRIGMODE_FIXEDRATE`
-  case fixedrate
+  case fixedRate
   /// `CAP_PVAPI_FSTRIGMODE_SOFTWARE`
   case software
   /// A raw value not named by these headers.
@@ -298,10 +298,10 @@ public enum PvAPITriggerMode: OpenCVEnum, Bridged {
 
   public init(rawValue: Int) {
     switch rawValue {
-    case 0: self = .freerun
-    case 1: self = .syncin1
-    case 2: self = .syncin2
-    case 3: self = .fixedrate
+    case 0: self = .freeRun
+    case 1: self = .syncIn1
+    case 2: self = .syncIn2
+    case 3: self = .fixedRate
     case 4: self = .software
     default: self = .other(rawValue)
     }
@@ -309,10 +309,10 @@ public enum PvAPITriggerMode: OpenCVEnum, Bridged {
 
   public var rawValue: Int {
     switch self {
-    case .freerun: 0
-    case .syncin1: 1
-    case .syncin2: 2
-    case .fixedrate: 3
+    case .freeRun: 0
+    case .syncIn1: 1
+    case .syncIn2: 2
+    case .fixedRate: 3
     case .software: 4
     case .other(let value): value
     }

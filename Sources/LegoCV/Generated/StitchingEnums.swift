@@ -23,7 +23,7 @@ extension CV.detail.Blender {
   /// OpenCV constants in `cv::detail::Blender`.
   public enum Kind: OpenCVEnum, Bridged {
     /// `NO`
-    case no
+    case none
     /// `FEATHER`
     case feather
     /// `MULTI_BAND`
@@ -33,7 +33,7 @@ extension CV.detail.Blender {
 
     public init(rawValue: Int) {
       switch rawValue {
-      case 0: self = .no
+      case 0: self = .none
       case 1: self = .feather
       case 2: self = .multiBand
       default: self = .other(rawValue)
@@ -42,7 +42,7 @@ extension CV.detail.Blender {
 
     public var rawValue: Int {
       switch self {
-      case .no: 0
+      case .none: 0
       case .feather: 1
       case .multiBand: 2
       case .other(let value): value
@@ -55,7 +55,7 @@ extension CV.detail.ExposureCompensator {
   /// OpenCV constants in `cv::detail::ExposureCompensator`.
   public enum Kind: OpenCVEnum, Bridged {
     /// `NO`
-    case no
+    case none
     /// `GAIN`
     case gain
     /// `GAIN_BLOCKS`
@@ -69,7 +69,7 @@ extension CV.detail.ExposureCompensator {
 
     public init(rawValue: Int) {
       switch rawValue {
-      case 0: self = .no
+      case 0: self = .none
       case 1: self = .gain
       case 2: self = .gainBlocks
       case 3: self = .channels
@@ -80,7 +80,7 @@ extension CV.detail.ExposureCompensator {
 
     public var rawValue: Int {
       switch self {
-      case .no: 0
+      case .none: 0
       case .gain: 1
       case .gainBlocks: 2
       case .channels: 3
@@ -95,9 +95,9 @@ extension CV.detail {
   /// C++: `cv::detail::WaveCorrectKind`
   public enum WaveCorrectKind: OpenCVEnum, Bridged {
     /// `WAVE_CORRECT_HORIZ`
-    case horiz
+    case horizontal
     /// `WAVE_CORRECT_VERT`
-    case vert
+    case vertical
     /// `WAVE_CORRECT_AUTO`
     case auto
     /// A raw value not named by these headers.
@@ -105,8 +105,8 @@ extension CV.detail {
 
     public init(rawValue: Int) {
       switch rawValue {
-      case 0: self = .horiz
-      case 1: self = .vert
+      case 0: self = .horizontal
+      case 1: self = .vertical
       case 2: self = .auto
       default: self = .other(rawValue)
       }
@@ -114,8 +114,8 @@ extension CV.detail {
 
     public var rawValue: Int {
       switch self {
-      case .horiz: 0
-      case .vert: 1
+      case .horizontal: 0
+      case .vertical: 1
       case .auto: 2
       case .other(let value): value
       }
@@ -127,28 +127,28 @@ extension CV.detail.SeamFinder {
   /// OpenCV constants in `cv::detail::SeamFinder`.
   public enum Kind: OpenCVEnum, Bridged {
     /// `NO`
-    case no
+    case none
     /// `VORONOI_SEAM`
-    case voronoiSeam
+    case voronoi
     /// `DP_SEAM`
-    case dpSeam
+    case dp
     /// A raw value not named by these headers.
     case other(Int)
 
     public init(rawValue: Int) {
       switch rawValue {
-      case 0: self = .no
-      case 1: self = .voronoiSeam
-      case 2: self = .dpSeam
+      case 0: self = .none
+      case 1: self = .voronoi
+      case 2: self = .dp
       default: self = .other(rawValue)
       }
     }
 
     public var rawValue: Int {
       switch self {
-      case .no: 0
-      case .voronoiSeam: 1
-      case .dpSeam: 2
+      case .none: 0
+      case .voronoi: 1
+      case .dp: 2
       case .other(let value): value
       }
     }
@@ -161,14 +161,14 @@ extension CV.detail.DpSeamFinder {
     /// `COLOR`
     case color
     /// `COLOR_GRAD`
-    case colorGrad
+    case colorGradient
     /// A raw value not named by these headers.
     case other(Int)
 
     public init(rawValue: Int) {
       switch rawValue {
       case 0: self = .color
-      case 1: self = .colorGrad
+      case 1: self = .colorGradient
       default: self = .other(rawValue)
       }
     }
@@ -176,7 +176,7 @@ extension CV.detail.DpSeamFinder {
     public var rawValue: Int {
       switch self {
       case .color: 0
-      case .colorGrad: 1
+      case .colorGradient: 1
       case .other(let value): value
       }
     }
@@ -189,14 +189,14 @@ extension CV.detail.GraphCutSeamFinderBase {
     /// `COST_COLOR`
     case color
     /// `COST_COLOR_GRAD`
-    case colorGrad
+    case colorGradient
     /// A raw value not named by these headers.
     case other(Int)
 
     public init(rawValue: Int) {
       switch rawValue {
       case 0: self = .color
-      case 1: self = .colorGrad
+      case 1: self = .colorGradient
       default: self = .other(rawValue)
       }
     }
@@ -204,7 +204,7 @@ extension CV.detail.GraphCutSeamFinderBase {
     public var rawValue: Int {
       switch self {
       case .color: 0
-      case .colorGrad: 1
+      case .colorGradient: 1
       case .other(let value): value
       }
     }
@@ -245,20 +245,20 @@ extension Stitcher {
     /// `OK`
     case ok
     /// `ERR_NEED_MORE_IMGS`
-    case needMoreImgs
+    case needMoreImages
     /// `ERR_HOMOGRAPHY_EST_FAIL`
-    case homographyEstFail
+    case homographyEstimationFailed
     /// `ERR_CAMERA_PARAMS_ADJUST_FAIL`
-    case cameraParamsAdjustFail
+    case cameraAdjustmentFailed
     /// A raw value not named by these headers.
     case other(Int)
 
     public init(rawValue: Int) {
       switch rawValue {
       case 0: self = .ok
-      case 1: self = .needMoreImgs
-      case 2: self = .homographyEstFail
-      case 3: self = .cameraParamsAdjustFail
+      case 1: self = .needMoreImages
+      case 2: self = .homographyEstimationFailed
+      case 3: self = .cameraAdjustmentFailed
       default: self = .other(rawValue)
       }
     }
@@ -266,9 +266,9 @@ extension Stitcher {
     public var rawValue: Int {
       switch self {
       case .ok: 0
-      case .needMoreImgs: 1
-      case .homographyEstFail: 2
-      case .cameraParamsAdjustFail: 3
+      case .needMoreImages: 1
+      case .homographyEstimationFailed: 2
+      case .cameraAdjustmentFailed: 3
       case .other(let value): value
       }
     }

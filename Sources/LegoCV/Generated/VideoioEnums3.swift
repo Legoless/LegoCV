@@ -630,20 +630,20 @@ public enum XimeaProperty: OpenCVEnum, Bridged {
 /// OpenCV constants in `cv`.
 public enum AravisProperty: OpenCVEnum, Bridged {
   /// `CAP_PROP_ARAVIS_AUTOTRIGGER`
-  case propAravisAutotrigger
+  case autoTrigger
   /// A raw value not named by these headers.
   case other(Int)
 
   public init(rawValue: Int) {
     switch rawValue {
-    case 600: self = .propAravisAutotrigger
+    case 600: self = .autoTrigger
     default: self = .other(rawValue)
     }
   }
 
   public var rawValue: Int {
     switch self {
-    case .propAravisAutotrigger: 600
+    case .autoTrigger: 600
     case .other(let value): value
     }
   }
@@ -652,20 +652,20 @@ public enum AravisProperty: OpenCVEnum, Bridged {
 /// OpenCV constants in `cv`.
 public enum AndroidCameraProperty: OpenCVEnum, Bridged {
   /// `CAP_PROP_ANDROID_DEVICE_TORCH`
-  case propAndroidDeviceTorch
+  case torch
   /// A raw value not named by these headers.
   case other(Int)
 
   public init(rawValue: Int) {
     switch rawValue {
-    case 8001: self = .propAndroidDeviceTorch
+    case 8001: self = .torch
     default: self = .other(rawValue)
     }
   }
 
   public var rawValue: Int {
     switch self {
-    case .propAndroidDeviceTorch: 8001
+    case .torch: 8001
     case .other(let value): value
     }
   }
@@ -680,7 +680,7 @@ public enum IOSCameraProperty: OpenCVEnum, Bridged {
   /// `CAP_PROP_IOS_DEVICE_FLASH`
   case flash
   /// `CAP_PROP_IOS_DEVICE_WHITEBALANCE`
-  case whitebalance
+  case whiteBalance
   /// `CAP_PROP_IOS_DEVICE_TORCH`
   case torch
   /// A raw value not named by these headers.
@@ -691,7 +691,7 @@ public enum IOSCameraProperty: OpenCVEnum, Bridged {
     case 9001: self = .focus
     case 9002: self = .exposure
     case 9003: self = .flash
-    case 9004: self = .whitebalance
+    case 9004: self = .whiteBalance
     case 9005: self = .torch
     default: self = .other(rawValue)
     }
@@ -702,7 +702,7 @@ public enum IOSCameraProperty: OpenCVEnum, Bridged {
     case .focus: 9001
     case .exposure: 9002
     case .flash: 9003
-    case .whitebalance: 9004
+    case .whiteBalance: 9004
     case .torch: 9005
     case .other(let value): value
     }
@@ -849,23 +849,23 @@ public enum IntelPerCOutput: OpenCVEnum, Bridged {
 /// OpenCV constants in `cv`.
 public enum GPhoto2Property: OpenCVEnum, Bridged {
   /// `CAP_PROP_GPHOTO2_PREVIEW`
-  case gphoto2Preview
+  case preview
   /// `CAP_PROP_GPHOTO2_WIDGET_ENUMERATE`
-  case gphoto2WidgetEnumerate
+  case widgetEnumerate
   /// `CAP_PROP_GPHOTO2_RELOAD_CONFIG`
-  case gphoto2ReloadConfig
+  case reloadConfig
   /// `CAP_PROP_GPHOTO2_RELOAD_ON_CHANGE`
-  case gphoto2ReloadOnChange
+  case reloadOnChange
   /// `CAP_PROP_GPHOTO2_COLLECT_MSGS`
-  case gphoto2CollectMsgs
+  case collectMsgs
   /// `CAP_PROP_GPHOTO2_FLUSH_MSGS`
-  case gphoto2FlushMsgs
+  case flushMsgs
   /// `CAP_PROP_SPEED`
   case speed
   /// `CAP_PROP_APERTURE`
   case aperture
   /// `CAP_PROP_EXPOSUREPROGRAM`
-  case exposureprogram
+  case exposureProgram
   /// `CAP_PROP_VIEWFINDER`
   case viewfinder
   /// A raw value not named by these headers.
@@ -873,15 +873,15 @@ public enum GPhoto2Property: OpenCVEnum, Bridged {
 
   public init(rawValue: Int) {
     switch rawValue {
-    case 17001: self = .gphoto2Preview
-    case 17002: self = .gphoto2WidgetEnumerate
-    case 17003: self = .gphoto2ReloadConfig
-    case 17004: self = .gphoto2ReloadOnChange
-    case 17005: self = .gphoto2CollectMsgs
-    case 17006: self = .gphoto2FlushMsgs
+    case 17001: self = .preview
+    case 17002: self = .widgetEnumerate
+    case 17003: self = .reloadConfig
+    case 17004: self = .reloadOnChange
+    case 17005: self = .collectMsgs
+    case 17006: self = .flushMsgs
     case 17007: self = .speed
     case 17008: self = .aperture
-    case 17009: self = .exposureprogram
+    case 17009: self = .exposureProgram
     case 17010: self = .viewfinder
     default: self = .other(rawValue)
     }
@@ -889,15 +889,15 @@ public enum GPhoto2Property: OpenCVEnum, Bridged {
 
   public var rawValue: Int {
     switch self {
-    case .gphoto2Preview: 17001
-    case .gphoto2WidgetEnumerate: 17002
-    case .gphoto2ReloadConfig: 17003
-    case .gphoto2ReloadOnChange: 17004
-    case .gphoto2CollectMsgs: 17005
-    case .gphoto2FlushMsgs: 17006
+    case .preview: 17001
+    case .widgetEnumerate: 17002
+    case .reloadConfig: 17003
+    case .reloadOnChange: 17004
+    case .collectMsgs: 17005
+    case .flushMsgs: 17006
     case .speed: 17007
     case .aperture: 17008
-    case .exposureprogram: 17009
+    case .exposureProgram: 17009
     case .viewfinder: 17010
     case .other(let value): value
     }

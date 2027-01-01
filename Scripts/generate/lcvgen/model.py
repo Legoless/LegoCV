@@ -243,7 +243,9 @@ class Model:
             kind = self.overrides.get("enums", enum.name)
             simple = enum.name.rsplit(".", 1)[-1]
             options = kind == "options" if kind else bool(re.search(r"Flags?$", simple))
-            info = existing or EnumInfo(enum, self.swift_path(enum.name), options, module)
+            swift_name = self.overrides.get("rename", enum.name)
+            path = enum.name.rsplit(".", 1)[0] + "." + swift_name if swift_name else enum.name
+            info = existing or EnumInfo(enum, self.swift_path(path), options, module)
             info.source = enum
             names = self._case_names(enum)
             seen = {}

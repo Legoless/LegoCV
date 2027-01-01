@@ -32,7 +32,7 @@ import Testing
                       "stitching/focals", tolerance: 1e-12)
     var rotations = try (0..<3).map { try fixture("stitching/roll\($0)") }
     let prior = rotations
-    try CV.detail.waveCorrect(&rotations, kind: .horiz)
+    try CV.detail.waveCorrect(&rotations, kind: .horizontal)
     try #require(rotations.count == prior.count)
     for i in rotations.indices {
       try expect(prior[i], matches: "stitching/roll\(i)")

@@ -24,7 +24,7 @@ import Testing
       ("tif", patch, [ImwriteFlags.tiffCompression.rawValue, ImwriteTiffCompressionFlags.none.rawValue]),
       ("bmp", patch, []), ("ras", patch, []), ("gif", patch, []), ("ppm", patch, []), ("pnm", patch, []),
       ("pbm", mono, []), ("pgm", mono, [ImwriteFlags.pxmBinary.rawValue, 0]),
-      ("pam", patch, [ImwriteFlags.pamTupletype.rawValue, ImwritePAMFlags.rgb.rawValue]),
+      ("pam", patch, [ImwriteFlags.pamTupleType.rawValue, ImwritePAMFlags.rgb.rawValue]),
       ("pfm", floats, []), ("hdr", floats, [ImwriteFlags.hdrCompression.rawValue, ImwriteHDRCompressionFlags.none.rawValue])
     ]
     try withMediaDirectory { directory throws in
@@ -224,7 +224,7 @@ import Testing
       ImwriteEXRTypeFlags.half, ImwriteEXRCompressionFlags.zip, ImwritePNGFlags.rle, ImwritePNGFilterFlags.fastFilters,
       ImwritePAMFlags.rgb,
       ImwriteWEBPLosslessMode.on, ImwriteHDRCompressionFlags.rle, ImwriteBMPCompressionFlags.bitfields,
-      ImwriteGIFCompressionFlags.colortableSize32, ImageMetadataType.cicp
+      ImwriteGIFCompressionFlags.colorTableSize32, ImageMetadataType.cicp
     ], "imgcodecs/options")
   }
 

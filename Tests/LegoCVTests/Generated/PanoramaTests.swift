@@ -39,7 +39,7 @@ import Testing
     try expectNumbers(settings(stitcher), "stitching/defaults")
     let failed = try stitcher.stitch([fixture("input/scene")])
     try expectMediaEnums([failed.result, Stitcher.Status.ok, Stitcher.Mode.scans], "stitching/status")
-    #expect(failed.result == .needMoreImgs)
+    #expect(failed.result == .needMoreImages)
     #expect(failed.pano.isEmpty)
     #expect(throws: CVError.self) { try stitcher.composePanorama() }
     #expect(throws: CVError.self) { try Stitcher.create(mode: .other(99)) }

@@ -158,3 +158,18 @@ class MediaTests(unittest.TestCase):
                 self.assertIn("validDescriptors", cpp.function(call))
             if call.source.name == "cv.detail.Estimator.operator ()":
                 self.assertIn("validCorrespondences", cpp.function(call))
+
+    def test_swift_media_names(self):
+        names = {
+            "cv.EdgePreservingFilter": {"RECURS_FILTER": "recursive", "NORMCONV_FILTER": "normalizedConvolution"},
+            "cv.detail.Blender.Kind": {"NO": "none"},
+            "cv.detail.SeamFinder.Kind": {"NO": "none", "VORONOI_SEAM": "voronoi", "DP_SEAM": "dp"},
+            "cv.detail.ExposureCompensator.Kind": {"NO": "none"},
+        }
+        for name, cases in names.items():
+            for constant, expected in cases.items():
+                self.assertEqual(self.api.enums[name].by_constant[constant], expected)
+        mode = self.api.enums["cv.detail.TrackerSamplerCSC.MODE"]
+        self.assertEqual(mode.swift, "CV.detail.TrackerSamplerCSC.Mode")
+        self.assertIn("flags: EdgePreservingFilter = .recursive",
+                      swift.functions(self.call("photo", "cv.edgePreservingFilter")))

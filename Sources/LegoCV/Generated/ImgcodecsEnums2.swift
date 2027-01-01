@@ -47,17 +47,17 @@ public enum ImwriteGIFCompressionFlags: OpenCVEnum, Bridged {
   /// `IMWRITE_GIF_FAST_FLOYD_DITHER`
   case fastFloydDither
   /// `IMWRITE_GIF_COLORTABLE_SIZE_8`
-  case colortableSize8
+  case colorTableSize8
   /// `IMWRITE_GIF_COLORTABLE_SIZE_16`
-  case colortableSize16
+  case colorTableSize16
   /// `IMWRITE_GIF_COLORTABLE_SIZE_32`
-  case colortableSize32
+  case colorTableSize32
   /// `IMWRITE_GIF_COLORTABLE_SIZE_64`
-  case colortableSize64
+  case colorTableSize64
   /// `IMWRITE_GIF_COLORTABLE_SIZE_128`
-  case colortableSize128
+  case colorTableSize128
   /// `IMWRITE_GIF_COLORTABLE_SIZE_256`
-  case colortableSize256
+  case colorTableSize256
   /// A raw value not named by these headers.
   case other(Int)
 
@@ -65,12 +65,12 @@ public enum ImwriteGIFCompressionFlags: OpenCVEnum, Bridged {
     switch rawValue {
     case 1: self = .fastNoDither
     case 2: self = .fastFloydDither
-    case 3: self = .colortableSize8
-    case 4: self = .colortableSize16
-    case 5: self = .colortableSize32
-    case 6: self = .colortableSize64
-    case 7: self = .colortableSize128
-    case 8: self = .colortableSize256
+    case 3: self = .colorTableSize8
+    case 4: self = .colorTableSize16
+    case 5: self = .colorTableSize32
+    case 6: self = .colorTableSize64
+    case 7: self = .colorTableSize128
+    case 8: self = .colorTableSize256
     default: self = .other(rawValue)
     }
   }
@@ -79,12 +79,12 @@ public enum ImwriteGIFCompressionFlags: OpenCVEnum, Bridged {
     switch self {
     case .fastNoDither: 1
     case .fastFloydDither: 2
-    case .colortableSize8: 3
-    case .colortableSize16: 4
-    case .colortableSize32: 5
-    case .colortableSize64: 6
-    case .colortableSize128: 7
-    case .colortableSize256: 8
+    case .colorTableSize8: 3
+    case .colorTableSize16: 4
+    case .colorTableSize32: 5
+    case .colorTableSize64: 6
+    case .colorTableSize128: 7
+    case .colorTableSize256: 8
     case .other(let value): value
     }
   }

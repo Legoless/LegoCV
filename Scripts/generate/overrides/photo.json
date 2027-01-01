@@ -1,4 +1,22 @@
 {
+  "constants": {
+    "cv.EdgePreservingFilter.RECURS_FILTER": "recursive",
+    "cv.EdgePreservingFilter.NORMCONV_FILTER": "normalizedConvolution",
+    "cv.ccm.InitialMethodType.INITIAL_METHOD_LEAST_SQUARE": "leastSquares",
+    "cv.ccm.LinearizationType.LINEARIZATION_COLORPOLYFIT": "colorPolyFit",
+    "cv.ccm.LinearizationType.LINEARIZATION_COLORLOGPOLYFIT": "colorLogPolyFit",
+    "cv.ccm.LinearizationType.LINEARIZATION_GRAYPOLYFIT": "grayPolyFit",
+    "cv.ccm.LinearizationType.LINEARIZATION_GRAYLOGPOLYFIT": "grayLogPolyFit",
+    "cv.ccm.DistanceType.DISTANCE_RGBL": "linearRgb",
+    "cv.ccm.ColorSpace.COLOR_SPACE_SRGBL": "linearSrgb",
+    "cv.ccm.ColorSpace.COLOR_SPACE_ADOBE_RGBL": "linearAdobeRgb",
+    "cv.ccm.ColorSpace.COLOR_SPACE_WIDE_GAMUT_RGBL": "linearWideGamutRgb",
+    "cv.ccm.ColorSpace.COLOR_SPACE_PRO_PHOTO_RGBL": "linearProPhotoRgb",
+    "cv.ccm.ColorSpace.COLOR_SPACE_DCI_P3_RGBL": "linearDciP3Rgb",
+    "cv.ccm.ColorSpace.COLOR_SPACE_APPLE_RGBL": "linearAppleRgb",
+    "cv.ccm.ColorSpace.COLOR_SPACE_REC_709_RGBL": "linearRec709Rgb",
+    "cv.ccm.ColorSpace.COLOR_SPACE_REC_2020_RGBL": "linearRec2020Rgb"
+  },
   "enums": {"cv.SeamlessCloneFlags": "enum"},
   "arguments": {
     "cv.ccm.ColorCorrectionModel.ColorCorrectionModel": {"constColor": "ccm_ColorCheckerType"},

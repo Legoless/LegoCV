@@ -13,19 +13,19 @@ internal import CLegoCV
 
 extension CV.detail.TrackerSamplerCSC {
   /// C++: `cv::detail::TrackerSamplerCSC::MODE`
-  public enum MODE: OpenCVEnum, Bridged {
+  public enum Mode: OpenCVEnum, Bridged {
     /// mode for init positive samples
     /// `MODE_INIT_POS`
-    case initPos
+    case initialPositive
     /// mode for init negative samples
     /// `MODE_INIT_NEG`
-    case initNeg
+    case initialNegative
     /// mode for update positive samples
     /// `MODE_TRACK_POS`
-    case trackPos
+    case trackingPositive
     /// mode for update negative samples
     /// `MODE_TRACK_NEG`
-    case trackNeg
+    case trackingNegative
     /// mode for detect samples
     /// `MODE_DETECT`
     case detect
@@ -34,10 +34,10 @@ extension CV.detail.TrackerSamplerCSC {
 
     public init(rawValue: Int) {
       switch rawValue {
-      case 1: self = .initPos
-      case 2: self = .initNeg
-      case 3: self = .trackPos
-      case 4: self = .trackNeg
+      case 1: self = .initialPositive
+      case 2: self = .initialNegative
+      case 3: self = .trackingPositive
+      case 4: self = .trackingNegative
       case 5: self = .detect
       default: self = .other(rawValue)
       }
@@ -45,10 +45,10 @@ extension CV.detail.TrackerSamplerCSC {
 
     public var rawValue: Int {
       switch self {
-      case .initPos: 1
-      case .initNeg: 2
-      case .trackPos: 3
-      case .trackNeg: 4
+      case .initialPositive: 1
+      case .initialNegative: 2
+      case .trackingPositive: 3
+      case .trackingNegative: 4
       case .detect: 5
       case .other(let value): value
       }
@@ -64,7 +64,7 @@ public struct OpticalFlowFlags: OpenCVOptions, Bridged {
   /// `OPTFLOW_USE_INITIAL_FLOW`
   public static let useInitialFlow: Self = Self(rawValue: 4)
   /// `OPTFLOW_LK_GET_MIN_EIGENVALS`
-  public static let lkGetMinEigenvals: Self = Self(rawValue: 8)
+  public static let lkGetMinEigenvalues: Self = Self(rawValue: 8)
   /// `OPTFLOW_FARNEBACK_GAUSSIAN`
   public static let farnebackGaussian: Self = Self(rawValue: 256)
 }
@@ -107,7 +107,7 @@ extension DISOpticalFlow {
   /// OpenCV constants in `cv::DISOpticalFlow`.
   public enum Preset: OpenCVEnum, Bridged {
     /// `PRESET_ULTRAFAST`
-    case ultrafast
+    case ultraFast
     /// `PRESET_FAST`
     case fast
     /// `PRESET_MEDIUM`
@@ -117,7 +117,7 @@ extension DISOpticalFlow {
 
     public init(rawValue: Int) {
       switch rawValue {
-      case 0: self = .ultrafast
+      case 0: self = .ultraFast
       case 1: self = .fast
       case 2: self = .medium
       default: self = .other(rawValue)
@@ -126,7 +126,7 @@ extension DISOpticalFlow {
 
     public var rawValue: Int {
       switch self {
-      case .ultrafast: 0
+      case .ultraFast: 0
       case .fast: 1
       case .medium: 2
       case .other(let value): value

@@ -48,7 +48,7 @@ import Testing
     try tracker.setWinSize(Size(width: 11, height: 9))
     try tracker.setMaxLevel(1)
     try tracker.setTermCriteria(TermCriteria(type: [.count, .eps], maxCount: 17, epsilon: 0.005))
-    try tracker.setFlags([.useInitialFlow, .lkGetMinEigenvals])
+    try tracker.setFlags([.useInitialFlow, .lkGetMinEigenvalues])
     try tracker.setMinEigThreshold(1e-5)
     try expectNumbers(settings(), "video/sparseSettings")
     let initial = try fixture("video/initialPoints")

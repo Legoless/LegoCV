@@ -62,7 +62,7 @@ public enum VideoCaptureAPIs: OpenCVEnum, Bridged {
   case xiapi
   /// AVFoundation framework for iOS (OS X Lion will have the same API)
   /// `CAP_AVFOUNDATION`
-  case avfoundation
+  case avFoundation
   /// Microsoft Media Foundation (via videoInput). See platform specific notes above.
   /// `CAP_MSMF`
   case msmf
@@ -126,7 +126,7 @@ public enum VideoCaptureAPIs: OpenCVEnum, Bridged {
     case 800: self = .pvapi
     case 1000: self = .android
     case 1100: self = .xiapi
-    case 1200: self = .avfoundation
+    case 1200: self = .avFoundation
     case 1400: self = .msmf
     case 1410: self = .winrt
     case 1500: self = .intelperc
@@ -156,7 +156,7 @@ public enum VideoCaptureAPIs: OpenCVEnum, Bridged {
     case .pvapi: 800
     case .android: 1000
     case .xiapi: 1100
-    case .avfoundation: 1200
+    case .avFoundation: 1200
     case .msmf: 1400
     case .winrt: 1410
     case .intelperc: 1500
@@ -572,10 +572,10 @@ public enum VideoWriterProperties: OpenCVEnum, Bridged {
   case quality
   /// (Read-only): Size of just encoded video frame. Note that the encoding order may be different from representation order.
   /// `VIDEOWRITER_PROP_FRAMEBYTES`
-  case framebytes
+  case frameBytes
   /// Number of stripes for parallel encoding. -1 for auto detection.
   /// `VIDEOWRITER_PROP_NSTRIPES`
-  case nstripes
+  case numberOfStripes
   /// If it is not zero, the encoder will expect and encode color frames, otherwise it
   /// will work with grayscale frames.
   /// `VIDEOWRITER_PROP_IS_COLOR`
@@ -632,8 +632,8 @@ public enum VideoWriterProperties: OpenCVEnum, Bridged {
     switch rawValue {
     case -1: self = .unknown
     case 1: self = .quality
-    case 2: self = .framebytes
-    case 3: self = .nstripes
+    case 2: self = .frameBytes
+    case 3: self = .numberOfStripes
     case 4: self = .isColor
     case 5: self = .depth
     case 6: self = .hwAcceleration
@@ -658,8 +658,8 @@ public enum VideoWriterProperties: OpenCVEnum, Bridged {
     switch self {
     case .unknown: -1
     case .quality: 1
-    case .framebytes: 2
-    case .nstripes: 3
+    case .frameBytes: 2
+    case .numberOfStripes: 3
     case .isColor: 4
     case .depth: 5
     case .hwAcceleration: 6

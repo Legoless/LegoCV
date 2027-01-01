@@ -1,4 +1,29 @@
 {
+  "constants": {
+    "cv.VideoCaptureAPIs.CAP_AVFOUNDATION": "avFoundation",
+    "cv.VideoWriterProperties.VIDEOWRITER_PROP_FRAMEBYTES": "frameBytes",
+    "cv.VideoWriterProperties.VIDEOWRITER_PROP_NSTRIPES": "numberOfStripes",
+    "cv.GStreamerProperty.CAP_PROP_GSTREAMER_QUEUE_LENGTH": "queueLength",
+    "cv.AravisProperty.CAP_PROP_ARAVIS_AUTOTRIGGER": "autoTrigger",
+    "cv.AndroidCameraProperty.CAP_PROP_ANDROID_DEVICE_TORCH": "torch",
+    "cv.IOSCameraProperty.CAP_PROP_IOS_DEVICE_WHITEBALANCE": "whiteBalance",
+    "cv.GPhoto2Property.CAP_PROP_EXPOSUREPROGRAM": "exposureProgram",
+    "cv.PvAPIProperty.CAP_PROP_PVAPI_MULTICASTIP": "multicastIP",
+    "cv.PvAPIProperty.CAP_PROP_PVAPI_FRAMESTARTTRIGGERMODE": "frameStartTriggerMode",
+    "cv.PvAPIProperty.CAP_PROP_PVAPI_DECIMATIONHORIZONTAL": "decimationHorizontal",
+    "cv.PvAPIProperty.CAP_PROP_PVAPI_DECIMATIONVERTICAL": "decimationVertical",
+    "cv.PvAPIProperty.CAP_PROP_PVAPI_BINNINGX": "binningX",
+    "cv.PvAPIProperty.CAP_PROP_PVAPI_BINNINGY": "binningY",
+    "cv.PvAPIProperty.CAP_PROP_PVAPI_PIXELFORMAT": "pixelFormat",
+    "cv.PvAPITriggerMode.CAP_PVAPI_FSTRIGMODE_FREERUN": "freeRun",
+    "cv.PvAPITriggerMode.CAP_PVAPI_FSTRIGMODE_SYNCIN1": "syncIn1",
+    "cv.PvAPITriggerMode.CAP_PVAPI_FSTRIGMODE_SYNCIN2": "syncIn2",
+    "cv.PvAPITriggerMode.CAP_PVAPI_FSTRIGMODE_FIXEDRATE": "fixedRate"
+  },
+  "prefixes": {
+    "cv.OpenNIProperty": ["CAP_PROP_OPENNI_", "CAP_PROP_OPENNI2_"],
+    "cv.GPhoto2Property": ["CAP_PROP_GPHOTO2_", "CAP_PROP_"]
+  },
   "arguments": {
     "cv.VideoCapture.VideoCapture": {"apiPreference": "VideoCaptureAPIs"},
     "cv.VideoCapture.open": {"apiPreference": "VideoCaptureAPIs"},

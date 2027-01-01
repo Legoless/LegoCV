@@ -19,13 +19,13 @@ import Testing
   @Test func milUpdatesAStationaryTarget() throws {
     let source = try fixture("input/scene")
     var params = try TrackerMIL.Params()
-    let mode = CV.detail.TrackerSamplerCSC.MODE.detect
+    let mode = CV.detail.TrackerSamplerCSC.Mode.detect
     let values = [Double(params.samplerInitInRadius), Double(params.samplerInitMaxNegNum),
                   Double(params.samplerSearchWinSize), Double(params.samplerTrackInRadius),
                   Double(params.samplerTrackMaxPosNum), Double(params.samplerTrackMaxNegNum),
                   Double(params.featureSetNumFeatures), Double(mode.rawValue)]
     try expectNumbers(values, "video/mil")
-    #expect(CV.detail.TrackerSamplerCSC.MODE(rawValue: mode.rawValue) == mode)
+    #expect(CV.detail.TrackerSamplerCSC.Mode(rawValue: mode.rawValue) == mode)
     // Keep just the original location in the search window. The random Haar
     // features then cannot change the coordinates of the best candidate.
     params.samplerSearchWinSize = 1

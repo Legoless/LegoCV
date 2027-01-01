@@ -60,7 +60,7 @@ import Testing
     try expect(decolored.grayscale, matches: "photo/decolor")
     try expect(decolored.color_boost, matches: "photo/boost")
     try expect(CV.ccm.gammaCorrection(source, gamma: 1.5), matches: "photo/gamma")
-    try expect(CV.edgePreservingFilter(source, flags: .normconvFilter, sigma_s: 17, sigma_r: 0.32), matches: "photo/edge")
+    try expect(CV.edgePreservingFilter(source, flags: .normalizedConvolution, sigma_s: 17, sigma_r: 0.32), matches: "photo/edge")
     try expect(CV.detailEnhance(source), matches: "photo/detail")
     let sketch = try CV.pencilSketch(source, sigma_s: 11, sigma_r: 0.12, shade_factor: 0.04)
     try expect(sketch.dst1, matches: "photo/sketch")
@@ -127,9 +127,9 @@ import Testing
 
   @Test func photoChoicesMatchTheHeaders() throws {
     try expectMediaEnums([
-      CV.ccm.CcmType.linear, CV.ccm.InitialMethodType.leastSquare, CV.ccm.ColorCheckerType.macbeth,
-      CV.ccm.ColorSpace.srgbl, CV.ccm.LinearizationType.gamma, CV.ccm.DistanceType.rgbl,
-      InpaintMethod.ns, LDR.size, SeamlessCloneFlags.mixedClone, EdgePreservingFilter.normconvFilter
+      CV.ccm.CcmType.linear, CV.ccm.InitialMethodType.leastSquares, CV.ccm.ColorCheckerType.macbeth,
+      CV.ccm.ColorSpace.linearSrgb, CV.ccm.LinearizationType.gamma, CV.ccm.DistanceType.linearRgb,
+      InpaintMethod.ns, LDR.size, SeamlessCloneFlags.mixedClone, EdgePreservingFilter.normalizedConvolution
     ], "photo/options")
   }
 }

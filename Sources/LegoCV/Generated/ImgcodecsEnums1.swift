@@ -103,7 +103,7 @@ public enum ImwriteFlags: OpenCVEnum, Bridged {
   case pngFilter
   /// For PNG with libpng, sets the size of the internal zlib compression buffer in bytes, from 6 to 1048576(1024 KiB). Default is 8192(8 KiB). For normal use, 131072(128 KiB) or 262144(256 KiB) may be sufficient. If WITH_SPNG=ON, it is not supported. For APNG, it is not supported.
   /// `IMWRITE_PNG_ZLIBBUFFER_SIZE`
-  case pngZlibbufferSize
+  case pngZlibBufferSize
   /// For PPM, PGM, or PBM, it can be a binary format flag, 0 or 1. Default value is 1.
   /// `IMWRITE_PXM_BINARY`
   case pxmBinary
@@ -127,7 +127,7 @@ public enum ImwriteFlags: OpenCVEnum, Bridged {
   case hdrCompression
   /// For PAM, sets the TUPLETYPE field to the corresponding string value that is defined for the format
   /// `IMWRITE_PAM_TUPLETYPE`
-  case pamTupletype
+  case pamTupleType
   /// For TIFF, use to specify which DPI resolution unit to set. See ImwriteTiffResolutionUnitFlags. Default is IMWRITE_TIFF_RESOLUTION_UNIT_INCH.
   /// `IMWRITE_TIFF_RESUNIT`
   case tiffResunit
@@ -145,7 +145,7 @@ public enum ImwriteFlags: OpenCVEnum, Bridged {
   case tiffCompressionLevel
   /// For TIFF, use to specify the number of rows per strip.
   /// `IMWRITE_TIFF_ROWSPERSTRIP`
-  case tiffRowsperstrip
+  case tiffRowsPerStrip
   /// For TIFF, use to specify predictor. See cv::ImwriteTiffPredictorFlags. Default is IMWRITE_TIFF_PREDICTOR_HORIZONTAL .
   /// `IMWRITE_TIFF_PREDICTOR`
   case tiffPredictor
@@ -196,7 +196,7 @@ public enum ImwriteFlags: OpenCVEnum, Bridged {
   case gifTransparency
   /// For GIF, 0 means global color table is used, 1 means local color table is used. Default is 0.
   /// `IMWRITE_GIF_COLORTABLE`
-  case gifColortable
+  case gifColorTable
   /// A raw value not named by these headers.
   case other(Int)
 
@@ -213,7 +213,7 @@ public enum ImwriteFlags: OpenCVEnum, Bridged {
     case 17: self = .pngStrategy
     case 18: self = .pngBilevel
     case 19: self = .pngFilter
-    case 20: self = .pngZlibbufferSize
+    case 20: self = .pngZlibBufferSize
     case 32: self = .pxmBinary
     case 48: self = .exrType
     case 49: self = .exrCompression
@@ -221,13 +221,13 @@ public enum ImwriteFlags: OpenCVEnum, Bridged {
     case 64: self = .webpQuality
     case 65: self = .webpLosslessMode
     case 80: self = .hdrCompression
-    case 128: self = .pamTupletype
+    case 128: self = .pamTupleType
     case 256: self = .tiffResunit
     case 257: self = .tiffXdpi
     case 258: self = .tiffYdpi
     case 259: self = .tiffCompression
     case 260: self = .tiffCompressionLevel
-    case 278: self = .tiffRowsperstrip
+    case 278: self = .tiffRowsPerStrip
     case 317: self = .tiffPredictor
     case 272: self = .jpeg2000CompressionX1000
     case 512: self = .avifQuality
@@ -244,7 +244,7 @@ public enum ImwriteFlags: OpenCVEnum, Bridged {
     case 1026: self = .gifQuality
     case 1027: self = .gifDither
     case 1028: self = .gifTransparency
-    case 1029: self = .gifColortable
+    case 1029: self = .gifColorTable
     default: self = .other(rawValue)
     }
   }
@@ -262,7 +262,7 @@ public enum ImwriteFlags: OpenCVEnum, Bridged {
     case .pngStrategy: 17
     case .pngBilevel: 18
     case .pngFilter: 19
-    case .pngZlibbufferSize: 20
+    case .pngZlibBufferSize: 20
     case .pxmBinary: 32
     case .exrType: 48
     case .exrCompression: 49
@@ -270,13 +270,13 @@ public enum ImwriteFlags: OpenCVEnum, Bridged {
     case .webpQuality: 64
     case .webpLosslessMode: 65
     case .hdrCompression: 80
-    case .pamTupletype: 128
+    case .pamTupleType: 128
     case .tiffResunit: 256
     case .tiffXdpi: 257
     case .tiffYdpi: 258
     case .tiffCompression: 259
     case .tiffCompressionLevel: 260
-    case .tiffRowsperstrip: 278
+    case .tiffRowsPerStrip: 278
     case .tiffPredictor: 317
     case .jpeg2000CompressionX1000: 272
     case .avifQuality: 512
@@ -293,7 +293,7 @@ public enum ImwriteFlags: OpenCVEnum, Bridged {
     case .gifQuality: 1026
     case .gifDither: 1027
     case .gifTransparency: 1028
-    case .gifColortable: 1029
+    case .gifColorTable: 1029
     case .other(let value): value
     }
   }
@@ -531,7 +531,7 @@ public enum ImwriteTiffPredictorFlags: OpenCVEnum, Bridged {
   case horizontal
   /// floating point predictor
   /// `IMWRITE_TIFF_PREDICTOR_FLOATINGPOINT`
-  case floatingpoint
+  case floatingPoint
   /// A raw value not named by these headers.
   case other(Int)
 
@@ -539,7 +539,7 @@ public enum ImwriteTiffPredictorFlags: OpenCVEnum, Bridged {
     switch rawValue {
     case 1: self = .none
     case 2: self = .horizontal
-    case 3: self = .floatingpoint
+    case 3: self = .floatingPoint
     default: self = .other(rawValue)
     }
   }
@@ -548,7 +548,7 @@ public enum ImwriteTiffPredictorFlags: OpenCVEnum, Bridged {
     switch self {
     case .none: 1
     case .horizontal: 2
-    case .floatingpoint: 3
+    case .floatingPoint: 3
     case .other(let value): value
     }
   }
@@ -619,7 +619,7 @@ public enum ImwriteEXRTypeFlags: OpenCVEnum, Bridged {
 public enum ImwriteEXRCompressionFlags: OpenCVEnum, Bridged {
   /// no compression
   /// `IMWRITE_EXR_COMPRESSION_NO`
-  case no
+  case none
   /// run length encoding
   /// `IMWRITE_EXR_COMPRESSION_RLE`
   case rle
@@ -652,7 +652,7 @@ public enum ImwriteEXRCompressionFlags: OpenCVEnum, Bridged {
 
   public init(rawValue: Int) {
     switch rawValue {
-    case 0: self = .no
+    case 0: self = .none
     case 1: self = .rle
     case 2: self = .zips
     case 3: self = .zip
@@ -668,7 +668,7 @@ public enum ImwriteEXRCompressionFlags: OpenCVEnum, Bridged {
 
   public var rawValue: Int {
     switch self {
-    case .no: 0
+    case .none: 0
     case .rle: 1
     case .zips: 2
     case .zip: 3
@@ -795,7 +795,7 @@ public enum ImwritePAMFlags: OpenCVEnum, Bridged {
   /// `IMWRITE_PAM_FORMAT_NULL`
   case null
   /// `IMWRITE_PAM_FORMAT_BLACKANDWHITE`
-  case blackandwhite
+  case blackAndWhite
   /// `IMWRITE_PAM_FORMAT_GRAYSCALE`
   case grayscale
   /// `IMWRITE_PAM_FORMAT_GRAYSCALE_ALPHA`
@@ -810,7 +810,7 @@ public enum ImwritePAMFlags: OpenCVEnum, Bridged {
   public init(rawValue: Int) {
     switch rawValue {
     case 0: self = .null
-    case 1: self = .blackandwhite
+    case 1: self = .blackAndWhite
     case 2: self = .grayscale
     case 3: self = .grayscaleAlpha
     case 4: self = .rgb
@@ -822,7 +822,7 @@ public enum ImwritePAMFlags: OpenCVEnum, Bridged {
   public var rawValue: Int {
     switch self {
     case .null: 0
-    case .blackandwhite: 1
+    case .blackAndWhite: 1
     case .grayscale: 2
     case .grayscaleAlpha: 3
     case .rgb: 4

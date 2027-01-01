@@ -18,10 +18,10 @@ import Testing
     try expect(chart.compute(), matches: "photo/chart", floating)
     try expect(chart.getWeights(), matches: "photo/chartWeights", floating)
 
-    let simple = try Model(src: samples, colors: target, refColorSpace: .srgbl)
+    let simple = try Model(src: samples, colors: target, refColorSpace: .linearSrgb)
     try simple.setLinearization(.identity)
     try simple.setCcmType(.affine)
-    try simple.setDistance(.rgbl)
+    try simple.setDistance(.linearRgb)
     try simple.setEpsilon(1e-12)
     try simple.setMaxCount(12000)
     // The downhill solver stops on squared error. The SVD starting points and
@@ -29,11 +29,11 @@ import Testing
     let fitted = Tolerance(maximum: 2e-6, share: 1)
     try expect(simple.compute(), matches: "photo/affine", fitted)
 
-    let weighted = try Model(src: samples, colors: target, refColorSpace: .srgbl,
+    let weighted = try Model(src: samples, colors: target, refColorSpace: .linearSrgb,
                              coloredPatchesMask: fixture("photo/coloredMask"))
     try weighted.setColorSpace(.srgb)
     try weighted.setCcmType(.linear)
-    try weighted.setDistance(.rgbl)
+    try weighted.setDistance(.linearRgb)
     try weighted.setEpsilon(1e-12)
     try weighted.setMaxCount(12000)
     try weighted.setLinearization(.gamma)

@@ -48,7 +48,7 @@ import Testing
     let mask = try Mat(rows: source.rows, cols: source.cols)
     let tiny = try Mat(rows: 1, cols: 1)
     let origin = Point()
-    let blender = try CV.detail.Blender.createDefault(.no)
+    let blender = try CV.detail.Blender.createDefault(.none)
     #expect(throws: CVError.self) { try blender.feed(source, mask: mask, tl: origin) }
     #expect(throws: CVError.self) { try blender.prepare([origin], sizes: []) }
     #expect(throws: CVError.self) { try blender.blend() }
@@ -64,7 +64,7 @@ import Testing
     #expect(throws: CVError.self) { try gain.apply(0, corner: origin, image: &image, mask: mask) }
     #expect(throws: CVError.self) { try CV.detail.BlocksGainCompensator().setBlockSize(0, height: 2) }
     var masks = [tiny]
-    let finder = try CV.detail.SeamFinder.createDefault(.voronoiSeam)
+    let finder = try CV.detail.SeamFinder.createDefault(.voronoi)
     #expect(throws: CVError.self) { try finder.find([source], corners: [origin], masks: &masks) }
     let graph = try CV.detail.GraphCutSeamFinder(cost_type: .color)
     masks = [mask]

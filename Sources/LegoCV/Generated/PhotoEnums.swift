@@ -55,14 +55,14 @@ extension CV.ccm {
     /// `k_R=mean(R_{li}')/mean(R_{li})\\ k_G=mean(G_{li}')/mean(G_{li})\\ k_B=mean(B_{li}')/mean(B_{li})`
     /// The least square method is an optimal solution under the linear RGB distance function
     /// `INITIAL_METHOD_LEAST_SQUARE`
-    case leastSquare
+    case leastSquares
     /// A raw value not named by these headers.
     case other(Int)
 
     public init(rawValue: Int) {
       switch rawValue {
       case 0: self = .whiteBalance
-      case 1: self = .leastSquare
+      case 1: self = .leastSquares
       default: self = .other(rawValue)
       }
     }
@@ -70,7 +70,7 @@ extension CV.ccm {
     public var rawValue: Int {
       switch self {
       case .whiteBalance: 0
-      case .leastSquare: 1
+      case .leastSquares: 1
       case .other(let value): value
       }
     }
@@ -122,49 +122,49 @@ extension CV.ccm {
     case srgb
     /// https://en.wikipedia.org/wiki/SRGB , linear RGB color space
     /// `COLOR_SPACE_SRGBL`
-    case srgbl
+    case linearSrgb
     /// https://en.wikipedia.org/wiki/Adobe_RGB_color_space , RGB color space
     /// `COLOR_SPACE_ADOBE_RGB`
     case adobeRgb
     /// https://en.wikipedia.org/wiki/Adobe_RGB_color_space , linear RGB color space
     /// `COLOR_SPACE_ADOBE_RGBL`
-    case adobeRgbl
+    case linearAdobeRgb
     /// https://en.wikipedia.org/wiki/Wide-gamut_RGB_color_space , RGB color space
     /// `COLOR_SPACE_WIDE_GAMUT_RGB`
     case wideGamutRgb
     /// https://en.wikipedia.org/wiki/Wide-gamut_RGB_color_space , linear RGB color space
     /// `COLOR_SPACE_WIDE_GAMUT_RGBL`
-    case wideGamutRgbl
+    case linearWideGamutRgb
     /// https://en.wikipedia.org/wiki/ProPhoto_RGB_color_space , RGB color space
     /// `COLOR_SPACE_PRO_PHOTO_RGB`
     case proPhotoRgb
     /// https://en.wikipedia.org/wiki/ProPhoto_RGB_color_space , linear RGB color space
     /// `COLOR_SPACE_PRO_PHOTO_RGBL`
-    case proPhotoRgbl
+    case linearProPhotoRgb
     /// https://en.wikipedia.org/wiki/DCI-P3 , RGB color space
     /// `COLOR_SPACE_DCI_P3_RGB`
     case dciP3Rgb
     /// https://en.wikipedia.org/wiki/DCI-P3 , linear RGB color space
     /// `COLOR_SPACE_DCI_P3_RGBL`
-    case dciP3Rgbl
+    case linearDciP3Rgb
     /// http://www.brucelindbloom.com/index.html?WorkingSpaceInfo.html , RGB color space
     /// `COLOR_SPACE_APPLE_RGB`
     case appleRgb
     /// http://www.brucelindbloom.com/index.html?WorkingSpaceInfo.html , linear RGB color space
     /// `COLOR_SPACE_APPLE_RGBL`
-    case appleRgbl
+    case linearAppleRgb
     /// https://en.wikipedia.org/wiki/Rec._709 , RGB color space
     /// `COLOR_SPACE_REC_709_RGB`
     case rec709Rgb
     /// https://en.wikipedia.org/wiki/Rec._709 , linear RGB color space
     /// `COLOR_SPACE_REC_709_RGBL`
-    case rec709Rgbl
+    case linearRec709Rgb
     /// https://en.wikipedia.org/wiki/Rec._2020 , RGB color space
     /// `COLOR_SPACE_REC_2020_RGB`
     case rec2020Rgb
     /// https://en.wikipedia.org/wiki/Rec._2020 , linear RGB color space
     /// `COLOR_SPACE_REC_2020_RGBL`
-    case rec2020Rgbl
+    case linearRec2020Rgb
     /// https://en.wikipedia.org/wiki/CIE_1931_color_space , XYZ color space, D65 illuminant, 2 degree
     /// `COLOR_SPACE_XYZ_D65_2`
     case xyzD65_2
@@ -243,21 +243,21 @@ extension CV.ccm {
     public init(rawValue: Int) {
       switch rawValue {
       case 0: self = .srgb
-      case 1: self = .srgbl
+      case 1: self = .linearSrgb
       case 2: self = .adobeRgb
-      case 3: self = .adobeRgbl
+      case 3: self = .linearAdobeRgb
       case 4: self = .wideGamutRgb
-      case 5: self = .wideGamutRgbl
+      case 5: self = .linearWideGamutRgb
       case 6: self = .proPhotoRgb
-      case 7: self = .proPhotoRgbl
+      case 7: self = .linearProPhotoRgb
       case 8: self = .dciP3Rgb
-      case 9: self = .dciP3Rgbl
+      case 9: self = .linearDciP3Rgb
       case 10: self = .appleRgb
-      case 11: self = .appleRgbl
+      case 11: self = .linearAppleRgb
       case 12: self = .rec709Rgb
-      case 13: self = .rec709Rgbl
+      case 13: self = .linearRec709Rgb
       case 14: self = .rec2020Rgb
-      case 15: self = .rec2020Rgbl
+      case 15: self = .linearRec2020Rgb
       case 16: self = .xyzD65_2
       case 17: self = .xyzD50_2
       case 18: self = .xyzD65_10
@@ -289,21 +289,21 @@ extension CV.ccm {
     public var rawValue: Int {
       switch self {
       case .srgb: 0
-      case .srgbl: 1
+      case .linearSrgb: 1
       case .adobeRgb: 2
-      case .adobeRgbl: 3
+      case .linearAdobeRgb: 3
       case .wideGamutRgb: 4
-      case .wideGamutRgbl: 5
+      case .linearWideGamutRgb: 5
       case .proPhotoRgb: 6
-      case .proPhotoRgbl: 7
+      case .linearProPhotoRgb: 7
       case .dciP3Rgb: 8
-      case .dciP3Rgbl: 9
+      case .linearDciP3Rgb: 9
       case .appleRgb: 10
-      case .appleRgbl: 11
+      case .linearAppleRgb: 11
       case .rec709Rgb: 12
-      case .rec709Rgbl: 13
+      case .linearRec709Rgb: 13
       case .rec2020Rgb: 14
-      case .rec2020Rgbl: 15
+      case .linearRec2020Rgb: 15
       case .xyzD65_2: 16
       case .xyzD50_2: 17
       case .xyzD65_10: 18
@@ -347,16 +347,16 @@ extension CV.ccm {
     case gamma
     /// polynomial fitting channels respectively; Need assign a value to deg simultaneously
     /// `LINEARIZATION_COLORPOLYFIT`
-    case colorpolyfit
+    case colorPolyFit
     /// logarithmic polynomial fitting channels respectively; Need assign a value to deg simultaneously
     /// `LINEARIZATION_COLORLOGPOLYFIT`
-    case colorlogpolyfit
+    case colorLogPolyFit
     /// grayscale polynomial fitting; Need assign a value to deg and dst_whites simultaneously
     /// `LINEARIZATION_GRAYPOLYFIT`
-    case graypolyfit
+    case grayPolyFit
     /// grayscale Logarithmic polynomial fitting;  Need assign a value to deg and dst_whites simultaneously
     /// `LINEARIZATION_GRAYLOGPOLYFIT`
-    case graylogpolyfit
+    case grayLogPolyFit
     /// A raw value not named by these headers.
     case other(Int)
 
@@ -364,10 +364,10 @@ extension CV.ccm {
       switch rawValue {
       case 0: self = .identity
       case 1: self = .gamma
-      case 2: self = .colorpolyfit
-      case 3: self = .colorlogpolyfit
-      case 4: self = .graypolyfit
-      case 5: self = .graylogpolyfit
+      case 2: self = .colorPolyFit
+      case 3: self = .colorLogPolyFit
+      case 4: self = .grayPolyFit
+      case 5: self = .grayLogPolyFit
       default: self = .other(rawValue)
       }
     }
@@ -376,10 +376,10 @@ extension CV.ccm {
       switch self {
       case .identity: 0
       case .gamma: 1
-      case .colorpolyfit: 2
-      case .colorlogpolyfit: 3
-      case .graypolyfit: 4
-      case .graylogpolyfit: 5
+      case .colorPolyFit: 2
+      case .colorLogPolyFit: 3
+      case .grayPolyFit: 4
+      case .grayLogPolyFit: 5
       case .other(let value): value
       }
     }
@@ -413,7 +413,7 @@ extension CV.ccm {
     case rgb
     /// Euclidean distance of rgbl color space
     /// `DISTANCE_RGBL`
-    case rgbl
+    case linearRgb
     /// A raw value not named by these headers.
     case other(Int)
 
@@ -426,7 +426,7 @@ extension CV.ccm {
       case 4: self = .cmc1to1
       case 5: self = .cmc2to1
       case 6: self = .rgb
-      case 7: self = .rgbl
+      case 7: self = .linearRgb
       default: self = .other(rawValue)
       }
     }
@@ -440,7 +440,7 @@ extension CV.ccm {
       case .cmc1to1: 4
       case .cmc2to1: 5
       case .rgb: 6
-      case .rgbl: 7
+      case .linearRgb: 7
       case .other(let value): value
       }
     }
@@ -565,24 +565,24 @@ public enum SeamlessCloneFlags: OpenCVEnum, Bridged {
 /// OpenCV constants in `cv`.
 public enum EdgePreservingFilter: OpenCVEnum, Bridged {
   /// `RECURS_FILTER`
-  case recursFilter
+  case recursive
   /// `NORMCONV_FILTER`
-  case normconvFilter
+  case normalizedConvolution
   /// A raw value not named by these headers.
   case other(Int)
 
   public init(rawValue: Int) {
     switch rawValue {
-    case 1: self = .recursFilter
-    case 2: self = .normconvFilter
+    case 1: self = .recursive
+    case 2: self = .normalizedConvolution
     default: self = .other(rawValue)
     }
   }
 
   public var rawValue: Int {
     switch self {
-    case .recursFilter: 1
-    case .normconvFilter: 2
+    case .recursive: 1
+    case .normalizedConvolution: 2
     case .other(let value): value
     }
   }

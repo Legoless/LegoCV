@@ -1,5 +1,16 @@
 {
-  "rename": {"cv.Tracker.init": "initialize"},
+  "constants": {
+    "cv.detail.TrackerSamplerCSC.MODE.MODE_INIT_POS": "initialPositive",
+    "cv.detail.TrackerSamplerCSC.MODE.MODE_INIT_NEG": "initialNegative",
+    "cv.detail.TrackerSamplerCSC.MODE.MODE_TRACK_POS": "trackingPositive",
+    "cv.detail.TrackerSamplerCSC.MODE.MODE_TRACK_NEG": "trackingNegative",
+    "cv.OpticalFlowFlags.OPTFLOW_LK_GET_MIN_EIGENVALS": "lkGetMinEigenvalues",
+    "cv.DISOpticalFlow.Preset.PRESET_ULTRAFAST": "ultraFast"
+  },
+  "rename": {
+    "cv.Tracker.init": "initialize",
+    "cv.detail.TrackerSamplerCSC.MODE": "Mode"
+  },
   "// tracker": "MIL samples Haar rectangles of area at least 9 and its default boost classifier always reads 250 features.",
   "checks": {
     "cv.BackgroundSubtractorKNN.setNSamples": ["arg_nN > 0"],

@@ -1,4 +1,18 @@
 {
+  "constants": {
+    "cv.detail.Blender.Kind.NO": "none",
+    "cv.detail.ExposureCompensator.Kind.NO": "none",
+    "cv.detail.SeamFinder.Kind.NO": "none",
+    "cv.detail.SeamFinder.Kind.VORONOI_SEAM": "voronoi",
+    "cv.detail.SeamFinder.Kind.DP_SEAM": "dp",
+    "cv.detail.WaveCorrectKind.WAVE_CORRECT_HORIZ": "horizontal",
+    "cv.detail.WaveCorrectKind.WAVE_CORRECT_VERT": "vertical",
+    "cv.detail.GraphCutSeamFinderBase.CostType.COST_COLOR_GRAD": "colorGradient",
+    "cv.detail.DpSeamFinder.CostFunction.COLOR_GRAD": "colorGradient",
+    "cv.Stitcher.Status.ERR_NEED_MORE_IMGS": "needMoreImages",
+    "cv.Stitcher.Status.ERR_HOMOGRAPHY_EST_FAIL": "homographyEstimationFailed",
+    "cv.Stitcher.Status.ERR_CAMERA_PARAMS_ADJUST_FAIL": "cameraAdjustmentFailed"
+  },
   "exclude": {
     "cv.PyRotationWarper.PyRotationWarper()": "leaves the native warper null. Construct it with a type and scale before mapping points",
     "cv.WarperCreator": "abstract factory without a wrapped constructor or methods. PyRotationWarper selects the concrete warper",

@@ -36,7 +36,7 @@ import Testing
     let nativeName = "V4L2"
     let nativeWriter = false
     #else
-    let native: VideoCaptureAPIs = .avfoundation
+    let native: VideoCaptureAPIs = .avFoundation
     let nativeName = "AVFOUNDATION"
     let nativeWriter = true
     #endif
@@ -237,12 +237,12 @@ import Testing
   @Test func typedBackendProperties() throws {
     try expectMediaEnums([
       VideoCaptureAPIs.images, VideoCaptureProperties.frameWidth, VideoWriterProperties.quality,
-      VideoWriterPresets.ultrafast, VideoAccelerationType.none, DC1394Mode.off, OpenNIProperty.openniOutputMode,
+      VideoWriterPresets.ultrafast, VideoAccelerationType.none, DC1394Mode.off, OpenNIProperty.outputMode,
       OpenNIGeneratorProperty.imageGeneratorPresent, OpenNIOutput.depthMap, OpenNIResolution.vga30hz,
-      GStreamerProperty.propGstreamerQueueLength, PvAPIProperty.multicastip, PvAPITriggerMode.freerun,
-      PvAPIDecimation.off, PvAPIPixelFormat.mono8, XimeaProperty.downsampling, AravisProperty.propAravisAutotrigger,
-      AndroidCameraProperty.propAndroidDeviceTorch, IOSCameraProperty.focus, GigEProperty.offsetX,
-      IntelPerCProperty.profileCount, IntelPerCOutput.depthMap, GPhoto2Property.gphoto2Preview, ImageSequenceProperty.base,
+      GStreamerProperty.queueLength, PvAPIProperty.multicastIP, PvAPITriggerMode.freeRun,
+      PvAPIDecimation.off, PvAPIPixelFormat.mono8, XimeaProperty.downsampling, AravisProperty.autoTrigger,
+      AndroidCameraProperty.torch, IOSCameraProperty.focus, GigEProperty.offsetX,
+      IntelPerCProperty.profileCount, IntelPerCOutput.depthMap, GPhoto2Property.preview, ImageSequenceProperty.base,
       VideoCaptureOBSensorDataType.depthMap, VideoCaptureOBSensorGenerators.depthGenerator,
       VideoCaptureOBSensorProperties.intrinsicFx
     ], "videoio/identifiers")
