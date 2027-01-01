@@ -72,6 +72,8 @@ def _input(t, v):
         return f"lcv::depth({v})"
     if t.kind == "mattype":
         return f"lcv::type({v})"
+    if t.kind == "list" and t.element.kind == "mattype":
+        return f"lcv::types({v})"
     if t.kind == "object":
         return f"lcv::ref<{t.cpp}>({v})"
     if t.kind == "pointer":

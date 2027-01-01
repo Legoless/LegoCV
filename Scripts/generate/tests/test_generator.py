@@ -316,6 +316,28 @@ class GeneratorTests(unittest.TestCase):
         for info in self.all.values.values():
             self.assertEqual([f.name for f in info.fields if not pattern.fullmatch(f.name)], [], info.name)
 
+    def test_codes_have_the_type_that_the_documentation_names(self):
+        types = {(call.source.name, p.name): p.type.swift
+                 for calls in self.all.calls.values() for call in calls for p in call.params if p.type}
+        backend, target = "CV.dnn.Backend", "CV.dnn.Target"
+        expected = {("cv.warpPolar", "flags"): "InterpolationFlags", ("cv.demosaicing", "code"): "ColorConversionCodes",
+                    ("cv.SIFT.create", "descriptorType"): "Mat.Depth", ("cv.ORB.create", "WTA_K"): "Int",
+                    ("cv.dnn.Net.getFLOPS", "netInputTypes"): "[MatType]",
+                    ("cv.dnn.Net.setPreferableBackend", "backendId"): backend,
+                    ("cv.dnn.Net.setPreferableTarget", "targetId"): target}
+        for name in ("FaceDetectorYN", "FaceRecognizerSF"):
+            expected |= {(f"cv.{name}.create", "backend_id"): backend, (f"cv.{name}.create", "target_id"): target}
+        for name in ("DISK", "XFeat"):
+            expected |= {(f"cv.{name}.create", "backendId"): backend, (f"cv.{name}.create", "targetId"): target}
+        expected |= {("cv.LightGlueMatcher.create", "backend"): backend, ("cv.LightGlueMatcher.create", "target"): target}
+        self.assertEqual({key: types.get(key) for key in expected}, expected)
+
+    def test_an_int_whose_documentation_names_an_enum_stops_generation(self):
+        overrides = model.Overrides(HERE / "overrides")
+        del overrides.arguments["cv.ORB.create"]
+        with self.assertRaisesRegex(SystemExit, r"cv\.ORB\.create takes WTA_K as int.*NormTypes"):
+            model.Model(self.parsed, overrides, self.pin.modules)
+
     def test_types_in_capitals_become_words(self):
         names = {info.swift for info in self.all.enums.values()}
         self.assertLessEqual({"CV.dnn.NaryEltwiseLayer.Operation", "CV.detail.TrackerSamplerCSC.Mode", "LDR"}, names)

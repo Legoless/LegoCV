@@ -50,7 +50,7 @@
     "cv.sort": {"flags": "SortFlags"},
     "cv.sortIdx": {"flags": "SortFlags"},
     "cv.gemm": {"flags": "GemmFlags"},
-    "cv.dft": {"flags": "DftFlags"},
+    "cv.dft": {"flags": "DftFlags", "nonzeroRows": "int"},
     "cv.idft": {"flags": "DftFlags"},
     "cv.dct": {"flags": "DftFlags"},
     "cv.idct": {"flags": "DftFlags"},

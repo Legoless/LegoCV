@@ -7,7 +7,10 @@
     "cv.findChessboardCorners": {"flags": "ChessboardFlags"},
     "cv.findChessboardCornersSB": {"flags": "ChessboardFlags"},
     "cv.findCirclesGrid": {"flags": "CirclesGridFlags"},
-    "cv.aruco.getPredefinedDictionary": {"dict": "aruco_PredefinedDictionaryType"}
+    "cv.aruco.getPredefinedDictionary": {"dict": "aruco_PredefinedDictionaryType"},
+    "cv.FaceDetectorYN.create": {"backend_id": "dnn_Backend", "target_id": "dnn_Target"},
+    "cv.FaceRecognizerSF.create": {"backend_id": "dnn_Backend", "target_id": "dnn_Target"},
+    "cv.aruco.DetectorParameters": {"cornerRefinementMethod": "aruco_CornerRefineMethod"}
   },
   "inputs": {
     "cv.aruco.CharucoDetector.setCharucoParameters": ["charucoParameters"],

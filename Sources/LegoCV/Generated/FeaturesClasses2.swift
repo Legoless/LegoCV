@@ -285,8 +285,8 @@ internal import CLegoCV
     maxKeypoints: Int = -1,
     scoreThreshold: Float = 0.0,
     imageSize: Size = Size(),
-    backendId: Int = 0,
-    targetId: Int = 0
+    backendId: CV.dnn.Backend = .default,
+    targetId: CV.dnn.Target = .cpu
   ) throws(OpenCVError) -> DISK {
     var _arena = Arena()
     defer { _arena.end() }
@@ -324,8 +324,8 @@ internal import CLegoCV
     maxKeypoints: Int = -1,
     scoreThreshold: Float = 0.0,
     imageSize: Size = Size(),
-    backendId: Int = 0,
-    targetId: Int = 0
+    backendId: CV.dnn.Backend = .default,
+    targetId: CV.dnn.Target = .cpu
   ) throws(OpenCVError) -> DISK {
     var _arena = Arena()
     defer { _arena.end() }
@@ -427,8 +427,8 @@ internal import CLegoCV
     maxKeypoints: Int = -1,
     scoreThreshold: Float = 0.5,
     inputSize: Size = Size(width: 640, height: 640),
-    backendId: Int = 0,
-    targetId: Int = 0
+    backendId: CV.dnn.Backend = .default,
+    targetId: CV.dnn.Target = .cpu
   ) throws(OpenCVError) -> XFeat {
     var _arena = Arena()
     defer { _arena.end() }
@@ -450,8 +450,8 @@ internal import CLegoCV
     maxKeypoints: Int = -1,
     scoreThreshold: Float = 0.5,
     inputSize: Size = Size(width: 640, height: 640),
-    backendId: Int = 0,
-    targetId: Int = 0
+    backendId: CV.dnn.Backend = .default,
+    targetId: CV.dnn.Target = .cpu
   ) throws(OpenCVError) -> XFeat {
     var _arena = Arena()
     defer { _arena.end() }

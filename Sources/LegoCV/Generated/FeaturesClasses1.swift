@@ -154,23 +154,23 @@ internal import CLegoCV
   }
 
   /// C++: `cv::Feature2D::descriptorType`
-  public func descriptorType() throws(OpenCVError) -> Int {
+  public func descriptorType() throws(OpenCVError) -> Mat.Depth {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
     try unsafe check(lcv_features_Feature2D_descriptorType(_instance, &_result))
-    return Int(_result)
+    return Mat.Depth(lcv_depth(rawValue: _result))
   }
 
   /// C++: `cv::Feature2D::defaultNorm`
-  public func defaultNorm() throws(OpenCVError) -> Int {
+  public func defaultNorm() throws(OpenCVError) -> NormTypes {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
     try unsafe check(lcv_features_Feature2D_defaultNorm(_instance, &_result))
-    return Int(_result)
+    return NormTypes(rawValue: Int(_result))
   }
 
   /// C++: `cv::Feature2D::write`
@@ -311,12 +311,12 @@ internal import CLegoCV
     contrastThreshold: Double,
     edgeThreshold: Double,
     sigma: Double,
-    descriptorType: Int,
+    descriptorType: Mat.Depth,
     enablePreciseUpscale: Bool = false
   ) throws(OpenCVError) -> SIFT {
     let _arg_nfeatures = try nfeatures.c
     let _arg_nOctaveLayers = try nOctaveLayers.c
-    let _arg_descriptorType = try descriptorType.c
+    let _arg_descriptorType = descriptorType.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_features_SIFT_create_2(_arg_nfeatures, _arg_nOctaveLayers, contrastThreshold, edgeThreshold, sigma, _arg_descriptorType, enablePreciseUpscale, &_result))
     return unsafe SIFT.lift(_result)

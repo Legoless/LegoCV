@@ -1,7 +1,8 @@
 {
   "arguments": {
     "cv.inpaint": {"flags": "InpaintMethod"},
-    "cv.edgePreservingFilter": {"flags": "EdgePreservingFilter"}
+    "cv.edgePreservingFilter": {"flags": "EdgePreservingFilter"},
+    "cv.correctChromaticAberration": {"bayer_pattern": "ColorConversionCodes"}
   },
   "unnamed": {
     "INPAINT_NS": "InpaintMethod",

@@ -241,13 +241,13 @@ extension CV.dnn {
     /// prefer target for layer forwarding
     ///
     /// C++: `cv::dnn::Layer::preferableTarget`
-    public func getPreferableTarget() throws(OpenCVError) -> Int {
+    public func getPreferableTarget() throws(OpenCVError) -> CV.dnn.Target {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
       var _result = Int32()
       try unsafe check(lcv_dnn_dnn_Layer_preferableTarget_get(_instance, &_result))
-      return Int(_result)
+      return CV.dnn.Target(rawValue: Int(_result))
     }
   }
 }

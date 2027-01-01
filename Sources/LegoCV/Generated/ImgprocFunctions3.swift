@@ -865,7 +865,7 @@ extension CV {
     dsize: Size,
     center: Point2f,
     maxRadius: Double,
-    flags: Int
+    flags: InterpolationFlags
   ) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.warpPolar(src, dsize: dsize, center: center, maxRadius: maxRadius, flags: flags, into: &_out_dst)
@@ -881,7 +881,7 @@ extension CV {
     dsize: Size,
     center: Point2f,
     maxRadius: Double,
-    flags: Int,
+    flags: InterpolationFlags,
     into dst: inout Mat
   ) throws(OpenCVError) {
     let _arg_dsize = try dsize.c

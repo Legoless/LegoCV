@@ -676,8 +676,8 @@ extension CV.aruco {
     scoreThreshold: Float = 0.9,
     nmsThreshold: Float = 0.3,
     topK: Int = 5000,
-    backendId: Int = 0,
-    targetId: Int = 0
+    backendId: CV.dnn.Backend = .default,
+    targetId: CV.dnn.Target = .cpu
   ) throws(OpenCVError) -> FaceDetectorYN {
     var _arena = Arena()
     defer { _arena.end() }
@@ -712,8 +712,8 @@ extension CV.aruco {
     scoreThreshold: Float = 0.9,
     nmsThreshold: Float = 0.3,
     topK: Int = 5000,
-    backendId: Int = 0,
-    targetId: Int = 0
+    backendId: CV.dnn.Backend = .default,
+    targetId: CV.dnn.Target = .cpu
   ) throws(OpenCVError) -> FaceDetectorYN {
     var _arena = Arena()
     defer { _arena.end() }
@@ -841,8 +841,8 @@ extension CV.aruco {
   public static func create(
     _ model: String,
     config: String,
-    backendId: Int = 0,
-    targetId: Int = 0
+    backendId: CV.dnn.Backend = .default,
+    targetId: CV.dnn.Target = .cpu
   ) throws(OpenCVError) -> FaceRecognizerSF {
     var _arena = Arena()
     defer { _arena.end() }
@@ -870,8 +870,8 @@ extension CV.aruco {
     _ framework: String,
     bufferModel: [UInt8],
     bufferConfig: [UInt8],
-    backendId: Int = 0,
-    targetId: Int = 0
+    backendId: CV.dnn.Backend = .default,
+    targetId: CV.dnn.Target = .cpu
   ) throws(OpenCVError) -> FaceRecognizerSF {
     var _arena = Arena()
     defer { _arena.end() }

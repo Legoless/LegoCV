@@ -1,4 +1,7 @@
 {
+  "combined": {
+    "cv.WarpPolarMode": "cv.InterpolationFlags"
+  },
   "mat_inputs": {
     "cv.CLAHE.apply(Mat src, Mat dst)": {"src": "borrow"},
     "cv.GeneralizedHough.detect(Mat edges, Mat dx, Mat dy, Mat positions, Mat votes)": {"dx": "borrow", "dy": "borrow", "edges": "borrow"},
@@ -42,7 +45,7 @@
     "cv.HoughLinesWithAccumulator": {"lines": "vector_Vec3f"},
     "cv.HoughLinesP": {"lines": "vector_Vec4i"},
     "cv.HoughLinesPointSet": {"lines": "vector_Vec3d", "point": "vector_Point2f"},
-    "cv.HoughCircles": {"circles": "vector_Vec3f"},
+    "cv.HoughCircles": {"circles": "vector_Vec3f", "maxRadius": "int"},
     "cv.HoughCirclesWithAccumulator": {"circles": "vector_Vec4f", "method": "HoughModes"},
     "cv.LineSegmentDetector.detect": {"lines": "vector_Vec4f", "width": "vector_double", "prec": "vector_double", "nfa": "vector_double"},
     "cv.LineSegmentDetector.drawSegments": {"lines": "vector_Vec4f"},
@@ -52,6 +55,10 @@
     "cv.drawContours": {"contours": "vector_vector_Point", "hierarchy": "vector_Vec4i"},
     "cv.fillConvexPoly": {"points": "vector_Point"},
     "cv.fillPoly": {"pts": "vector_vector_Point"},
-    "cv.polylines": {"pts": "vector_vector_Point"}
+    "cv.polylines": {"pts": "vector_vector_Point"},
+    "cv.demosaicing": {"code": "ColorConversionCodes"},
+    "cv.warpPolar": {"flags": "InterpolationFlags"},
+    "cv.getDerivKernels": {"ksize": "int"},
+    "cv.grabCut": {"iterCount": "int"}
   }
 }

@@ -1,4 +1,8 @@
 {
+  "arguments": {
+    "cv.VideoCapture.VideoCapture": {"index": "int", "apiPreference": "VideoCaptureAPIs"},
+    "cv.VideoDeviceInfo": {"cam_idx": "int"}
+  },
   "unnamed": {
     "CAP_PROP_DC1394_OFF": "DC1394Mode",
     "CAP_OPENNI_DEPTH_GENERATOR": "OpenNIGeneratorFlags",

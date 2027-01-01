@@ -761,7 +761,7 @@ extension CV {
   ///   - code: Color space conversion code (see the description below).
   ///   - dstCn: number of channels in the destination image; if the parameter is 0, the number of the channels is derived automatically from src and code.
   /// - Returns: output image of the same size and depth as src.
-  public static func demosaicing(_ src: Mat, code: Int, dstCn: Int = 0) throws(OpenCVError) -> Mat {
+  public static func demosaicing(_ src: Mat, code: ColorConversionCodes, dstCn: Int = 0) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
     try Self.demosaicing(src, code: code, dstCn: dstCn, into: &_out_dst)
     return _out_dst
@@ -770,7 +770,12 @@ extension CV {
   /// main function for all demosaicing processes
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::demosaicing`
-  public static func demosaicing(_ src: Mat, code: Int, dstCn: Int = 0, into dst: inout Mat) throws(OpenCVError) {
+  public static func demosaicing(
+    _ src: Mat,
+    code: ColorConversionCodes,
+    dstCn: Int = 0,
+    into dst: inout Mat
+  ) throws(OpenCVError) {
     let _arg_code = try code.c
     let _arg_dstCn = try dstCn.c
     try src.withHandle { _arg_src throws(OpenCVError) in

@@ -112,7 +112,7 @@ class Overrides:
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
-               "inputs", "updates", "zeroed", "checks", "field_defaults")
+               "inputs", "updates", "zeroed", "checks", "field_defaults", "combined")
     _LISTS = ("memberwise", "keeps_alive", "internal")
 
     def __init__(self, folder):
@@ -196,14 +196,19 @@ class Model:
     # Names
 
     def _make_names(self):
-        self.input_enums = []
+        self.input_enums, self._declared = [], {}
         for enum in self.headers.enums:
+            declared = enum.name
             if enum.name.endswith("<unnamed>") and enum.constants:
                 first = enum.constants[0].name
                 scope = enum.name.rsplit(".", 1)[0]
                 given = self.overrides.get("unnamed", f"{scope}.{first}") or self.overrides.get("unnamed", first)
                 if given:
                     enum = replace(enum, name=f"{scope}.{given}", named_here=True)
+            combined = self.overrides.get("combined", enum.name)
+            if combined:
+                enum = replace(enum, name=combined)
+                self._declared[id(enum)] = declared
             self.input_enums.append(enum)
         self.enum_names = {e.name for e in self.input_enums}
         exported = {c.name for c in self.headers.classes}
@@ -261,7 +266,8 @@ class Model:
             reason = self.overrides.excluded(enum.name)
             first = enum.constants[0].name if enum.constants else ""
             reason = reason or self.overrides.excluded(f"{enum.name}:{first}")
-            item = Item("enum", enum.module, f"{enum.name} ({first}, …)" if "<" in enum.name else enum.name,
+            declared = self._declared.get(id(enum))      # another enum gets these constants
+            item = Item("enum", enum.module, f"{enum.name} ({first}, …)" if "<" in enum.name else declared or enum.name,
                         "available")
             self.items.append(item)
             if reason:
@@ -284,7 +290,8 @@ class Model:
             existing = self.enums.get(enum.name)
             if existing:
                 # The fisheye header declares each flag as a separate anonymous enum.
-                if not (enum.named_here and existing.source.named_here and enum.header == existing.source.header):
+                named_here = enum.named_here and existing.source.named_here
+                if not ((declared or named_here) and enum.header == existing.source.header):
                     raise SystemExit(f"error: duplicate enum {enum.name}")
                 enum = replace(enum, constants=existing.source.constants + enum.constants)
             try:
@@ -508,6 +515,12 @@ class Model:
             return enum
         return None
 
+    def _named_enums(self, doc):
+        """The enums that a text names, or whose constants it names, with words that can't mean anything else."""
+        words = set(re.findall(r"\b(?:[A-Z][a-z]+[A-Z]\w*|[A-Z][A-Za-z0-9]*_\w+)\b", doc or ""))
+        return sorted({e.swift for name, e in self.enums.items()
+                       if name.rsplit(".", 1)[-1] in words or words & set(e.by_constant)})
+
     def _argument_type(self, source, argument, scope, doc="", given=None):
         """The type of an argument or a field, after overrides and inference."""
         name = naming.argument(argument.name)
@@ -524,6 +537,11 @@ class Model:
                                    scope, source.module)
                 if enum:
                     return enum.type(as_int=True)
+                named = self._named_enums(doc or getattr(argument, "doc", ""))
+                if named:
+                    raise SystemExit(f"error: {source.name} takes {name} as int, and its documentation names "
+                                     f"{', '.join(named)}. Choose the type in overrides/{source.module}.json "
+                                     "(arguments), or int if it is a number")
         return self.type(given or declared, scope, as_int=declared == "int")
 
     def _param(self, function, argument, scope, docs, variant):

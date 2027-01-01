@@ -129,7 +129,7 @@ lcv_status lcv_features_Feature2D_descriptorSize(lcv_core_Algorithm *instance, i
 lcv_status lcv_features_Feature2D_descriptorType(lcv_core_Algorithm *instance, int32_t *result) noexcept {
   return lcv::guard([&] {
     auto returned = lcv::ref<cv::Feature2D>(instance).descriptorType();
-    auto out_result = returned;
+    auto out_result = lcv::depthToC(returned);
     *result = out_result;
   });
 }
@@ -204,7 +204,7 @@ lcv_status lcv_features_SIFT_create(int32_t arg_nfeatures, int32_t arg_nOctaveLa
 
 lcv_status lcv_features_SIFT_create_2(int32_t arg_nfeatures, int32_t arg_nOctaveLayers, double arg_contrastThreshold, double arg_edgeThreshold, double arg_sigma, int32_t arg_descriptorType, bool arg_enable_precise_upscale, lcv_core_Algorithm **result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::SIFT::create(arg_nfeatures, arg_nOctaveLayers, arg_contrastThreshold, arg_edgeThreshold, arg_sigma, arg_descriptorType, arg_enable_precise_upscale);
+    auto returned = cv::SIFT::create(arg_nfeatures, arg_nOctaveLayers, arg_contrastThreshold, arg_edgeThreshold, arg_sigma, lcv::depth(arg_descriptorType), arg_enable_precise_upscale);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::SIFT>>(results, returned);
     results.commit();

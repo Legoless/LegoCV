@@ -58,6 +58,7 @@ returned anything else, and every declaration it returned is generated or listed
   emitted constant has a C++ static assertion, including dependencies on macros and other enums.
   In the overrides, `unnamed` gives each anonymous group a type named by its first constant.
   Qualify the constant by scope when names repeat. Several groups can share an option set.
+  `combined` adds the constants of one enum to another when OpenCV takes both in one argument.
   When only C++ can compute a default, nil requests that expression in the wrapper.
 - DNN layer parameters, FLANN parameter objects, UMat and callbacks such as IStreamReader
   need additional handling. [Coverage.md](Coverage.md) lists the exact omissions and their
@@ -127,7 +128,8 @@ untouched as a whole when it finds nothing need no entry. They are empty then.
 Update the pin one upstream release at a time and use a clean checkout of that tag.
 The header reader and model run before either emitter. Keep module-specific exceptions in
 `overrides/*.json`. Use `arguments` or `returns` for information lost to int or
-InputArray, `modes` for a missing direction, `variants` for valid alternative argument
+InputArray. An `int` whose documentation names an enum or one of its constants stops the generator until
+`arguments` gives its type, or `int` if it is a number. Use `modes` for a missing direction, `variants` for valid alternative argument
 types and `rename` for an overload. `omit` requires a C++ default. A struct field without a default
 in the headers stops the generator. Read the C++ constructor and put its value in `field_defaults`, with
 null for a field that C++ leaves uninitialised. An override that matches nothing is an error. `exclude` requires

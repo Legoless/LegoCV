@@ -154,7 +154,9 @@ internal import CLegoCV
   }
 }
 
-/// interpolation algorithm
+/// Specify the polar mapping mode
+///
+/// See also: warpPolar
 ///
 /// C++: `cv::InterpolationFlags`
 public struct InterpolationFlags: OpenCVOptions, Bridged {
@@ -197,38 +199,12 @@ public struct InterpolationFlags: OpenCVOptions, Bridged {
   public static let warpInverseMap: Self = Self(rawValue: 16)
   /// `WARP_RELATIVE_MAP`
   public static let warpRelativeMap: Self = Self(rawValue: 32)
-}
-
-/// Specify the polar mapping mode
-///
-/// See also: warpPolar
-///
-/// C++: `cv::WarpPolarMode`
-@nonexhaustive public enum WarpPolarMode: OpenCVEnum, Bridged {
   /// Remaps an image to/from polar space.
   /// `WARP_POLAR_LINEAR`
-  case linear
+  public static let warpPolarLinear: Self = []
   /// Remaps an image to/from semilog-polar space.
   /// `WARP_POLAR_LOG`
-  case log
-  /// A raw value not named by these headers.
-  case other(Int)
-
-  public init(rawValue: Int) {
-    switch rawValue {
-    case 0: self = .linear
-    case 256: self = .log
-    default: self = .other(rawValue)
-    }
-  }
-
-  public var rawValue: Int {
-    switch self {
-    case .linear: 0
-    case .log: 256
-    case .other(let value): value
-    }
-  }
+  public static let warpPolarLog: Self = Self(rawValue: 256)
 }
 
 /// C++: `cv::InterpolationMasks`

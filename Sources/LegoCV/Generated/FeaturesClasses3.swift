@@ -438,8 +438,8 @@ internal import CLegoCV
   public static func create(
     _ modelPath: String,
     scoreThreshold: Float = 0.0,
-    backend: Int = 0,
-    target: Int = 0,
+    backend: CV.dnn.Backend = .default,
+    target: CV.dnn.Target = .cpu,
     type: LightGlueType = .aliked
   ) throws(OpenCVError) -> LightGlueMatcher {
     var _arena = Arena()
@@ -466,8 +466,8 @@ internal import CLegoCV
   public static func create(
     _ modelData: [UInt8],
     scoreThreshold: Float = 0.0,
-    backend: Int = 0,
-    target: Int = 0,
+    backend: CV.dnn.Backend = .default,
+    target: CV.dnn.Target = .cpu,
     type: LightGlueType = .aliked
   ) throws(OpenCVError) -> LightGlueMatcher {
     var _arena = Arena()
@@ -538,7 +538,7 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - normalization: One of LightGlueNormalization.
-  public func setKeypointNormalization(_ normalization: Int) throws(OpenCVError) {
+  public func setKeypointNormalization(_ normalization: LightGlueNormalization) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -549,13 +549,13 @@ internal import CLegoCV
   /// Returns the keypoint normalization, one of LightGlueNormalization.
   ///
   /// C++: `cv::LightGlueMatcher::getKeypointNormalization`
-  public func getKeypointNormalization() throws(OpenCVError) -> Int {
+  public func getKeypointNormalization() throws(OpenCVError) -> LightGlueNormalization {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
     try unsafe check(lcv_features_LightGlueMatcher_getKeypointNormalization(_instance, &_result))
-    return Int(_result)
+    return LightGlueNormalization(rawValue: Int(_result))
   }
 }
 

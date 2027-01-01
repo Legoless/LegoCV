@@ -44,6 +44,12 @@ inline cv::_InputOutputArray arrayOrNone(lcv_mat *handle) {
 inline int depth(int32_t value) { return value < 0 ? -1 : cvDepth(static_cast<lcv_depth>(value)); }
 inline int32_t depthToC(int depth) { return depth < 0 ? -1 : depthFromCV(depth); }
 inline int type(lcv_type value) { return cvType(value.depth, value.channels); }
+inline std::vector<int> types(const lcv_array &value) {
+  const auto *items = static_cast<const lcv_type *>(value.data);
+  std::vector<int> result(value.count);
+  std::transform(items, items + value.count, result.begin(), type);
+  return result;
+}
 
 // MARK: Objects
 

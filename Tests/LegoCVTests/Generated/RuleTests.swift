@@ -26,6 +26,33 @@ import Testing
     #expect(throws: OpenCVError.self) { try XFeat.create([UInt8]()) }
   }
 
+  @Test func codesWithASwiftType() throws {
+    let input = try fixture("Generated/input")
+    let polar = try CV.warpPolar(input, dsize: Size(width: 16, height: 16), center: Point2f(x: 8, y: 8), maxRadius: 20,
+                                 flags: [.nearest, .warpPolarLog, .warpInverseMap])
+    try expect(polar, matches: "Generated/warpPolarLog")
+    try expect(CV.demosaicing(input, code: .bayerGb2bgr), matches: "Generated/demosaicing")
+
+    let orb = try ORB.create()
+    #expect(try orb.descriptorType() == .uint8)
+    #expect(try orb.defaultNorm() == .hamming)
+    let sift = try SIFT.create(0, nOctaveLayers: 3, contrastThreshold: 0.04, edgeThreshold: 10, sigma: 1.6,
+                               descriptorType: .uint8)
+    #expect(try sift.descriptorType() == .uint8)
+    #expect(try CV.aruco.DetectorParameters().cornerRefinementMethod == .none)
+
+    let network = try CV.dnn.readNetFromONNX(fixture("Generated/network").elements())
+    try network.setPreferableBackend(.opencv)
+    try network.setPreferableTarget(.cpu)
+    let cost = try network.getFLOPS([MatShape([1, 3])], netInputTypes: [MatType(.float32)])
+    try expectNumbers([Double(cost)], "networkCost")
+    for type in [MatType(.uint8), MatType(.float32, channels: 2)] {
+      #expect(throws: OpenCVError.self) { try network.getFLOPS([MatShape([1, 3])], netInputTypes: [type]) }
+    }
+    try network.setInput(Mat(rows: 1, cols: 3, elements: [Float(1), 2, 3]))
+    try expect(network.forward(), matches: "Generated/networkOutput")
+  }
+
   @Test func outputsThatTheHeadersDoNotMark() throws {
     let views = try AffineFeature.create(ORB.create(), maxTilt: 2, minTilt: 0).getViewParams()
     try expectNumbers((views.tilts + views.rolls).map(Double.init), "affineViews")
@@ -118,9 +145,9 @@ import Testing
     }
     let center = Point2f(x: 8, y: 8)
     try expectKept("warpPolar", filled) { d throws(OpenCVError) in
-      try CV.warpPolar(input, dsize: size, center: center, maxRadius: 20, flags: 0, into: &d)
+      try CV.warpPolar(input, dsize: size, center: center, maxRadius: 20, flags: .nearest, into: &d)
     } returning: { () throws(OpenCVError) in
-      try CV.warpPolar(input, dsize: size, center: center, maxRadius: 20, flags: 0)
+      try CV.warpPolar(input, dsize: size, center: center, maxRadius: 20, flags: .nearest)
     }
 
     let K = try Mat(rows: 3, cols: 3, elements: [Float(20), 0, 8, 0, 20, 8, 0, 0, 1])

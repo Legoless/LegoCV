@@ -42,7 +42,7 @@ extension CV.dnn {
     /// Value used in padding mode for padding.
     public var borderValue: Scalar
     /// Interpolation mode for resize. INTER_LINEAR by default
-    public var interpolation: Int
+    public var interpolation: InterpolationFlags
 
     /// C++: `cv::dnn::Image2BlobParams::Image2BlobParams`
     public init() throws(OpenCVError) {
@@ -110,6 +110,6 @@ extension CV.dnn.Image2BlobParams: Bridged {
     self.datalayout = DataLayout(rawValue: Int(value.datalayout))
     self.paddingmode = CV.dnn.ImagePaddingMode(rawValue: Int(value.paddingmode))
     self.borderValue = Scalar.lift(value.borderValue)
-    self.interpolation = Int(value.interpolation)
+    self.interpolation = InterpolationFlags(rawValue: Int(value.interpolation))
   }
 }

@@ -367,7 +367,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - backendId: backend identifier.
-    public func setPreferableBackend(_ backendId: Int) throws(OpenCVError) {
+    public func setPreferableBackend(_ backendId: CV.dnn.Backend) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -394,7 +394,7 @@ extension CV.dnn {
     ///
     /// - Parameters:
     ///   - targetId: target identifier.
-    public func setPreferableTarget(_ targetId: Int) throws(OpenCVError) {
+    public func setPreferableTarget(_ targetId: CV.dnn.Target) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -643,7 +643,7 @@ extension CV.dnn {
     /// C++: `cv::dnn::Net::getLayerShapes`
     public func getLayerShapes(
       _ netInputShapes: [MatShape],
-      netInputTypes: [Int],
+      netInputTypes: [MatType],
       layerId: Int
     ) throws(OpenCVError) -> (inLayerShapes: [MatShape], outLayerShapes: [MatShape]) {
       var _arena = Arena()
@@ -666,7 +666,7 @@ extension CV.dnn {
     ///   - netInputShapes: vector of shapes for all net inputs.
     ///   - netInputTypes: vector of types for all net inputs.
     /// - Returns: computed FLOP.
-    public func getFLOPS(_ netInputShapes: [MatShape], netInputTypes: [Int]) throws(OpenCVError) -> Int64 {
+    public func getFLOPS(_ netInputShapes: [MatShape], netInputTypes: [MatType]) throws(OpenCVError) -> Int64 {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
@@ -718,7 +718,7 @@ extension CV.dnn {
     /// - Returns: `weights`: output parameter to store resulting bytes for weights. `blobs`: output parameter to store resulting bytes for intermediate blobs.
     public func getMemoryConsumption(
       _ netInputShapes: [MatShape],
-      netInputTypes: [Int]
+      netInputTypes: [MatType]
     ) throws(OpenCVError) -> (weights: Int, blobs: Int) {
       var _arena = Arena()
       defer { _arena.end() }

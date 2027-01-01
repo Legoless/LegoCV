@@ -1,4 +1,14 @@
 {
+  "arguments": {
+    "cv.dnn.Net.setPreferableBackend": {"backendId": "Backend"},
+    "cv.dnn.Net.setPreferableTarget": {"targetId": "Target"},
+    "cv.dnn.Layer": {"preferableTarget": "Target"},
+    "cv.dnn.readNetFromONNX": {"engine": "EngineType"},
+    "cv.dnn.Image2BlobParams": {"interpolation": "InterpolationFlags"},
+    "cv.dnn.Net.getLayerShapes": {"netInputTypes": "vector_MatType"},
+    "cv.dnn.Net.getFLOPS": {"netInputTypes": "vector_MatType"},
+    "cv.dnn.Net.getMemoryConsumption": {"netInputTypes": "vector_MatType"}
+  },
   "mat_inputs": {
     "cv.dnn.ClassificationModel.classify(Mat frame, int classId, float conf)": {"frame": "borrow"},
     "cv.dnn.DetectionModel.detect(Mat frame, vector_int classIds, vector_float confidences, vector_Rect boxes, float confThreshold, float nmsThreshold)": {"frame": "borrow"},

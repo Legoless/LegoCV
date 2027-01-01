@@ -210,7 +210,7 @@ extension CV.dnn {
   /// - Returns: Network object that ready to do forward, throw an exception in failure cases.
   public static func readNetFromONNX(
     _ onnxFile: String,
-    engine: Int,
+    engine: CV.dnn.EngineType,
     mapExternalData: Bool
   ) throws(OpenCVError) -> CV.dnn.Net {
     var _arena = Arena()

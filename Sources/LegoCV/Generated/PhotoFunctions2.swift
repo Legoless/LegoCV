@@ -201,7 +201,7 @@ extension CV {
     coefficients: Mat,
     imageSize: Size,
     calibDegree: Int,
-    bayerPattern: Int = -1
+    bayerPattern: ColorConversionCodes? = nil
   ) throws(OpenCVError) -> Mat {
     var _out_outputImage = Mat()
     try Self.correctChromaticAberration(inputImage, coefficients: coefficients, imageSize: imageSize, calibDegree: calibDegree, bayerPattern: bayerPattern, into: &_out_outputImage)
@@ -216,12 +216,14 @@ extension CV {
     coefficients: Mat,
     imageSize: Size,
     calibDegree: Int,
-    bayerPattern: Int = -1,
+    bayerPattern: ColorConversionCodes? = nil,
     into outputImage: inout Mat
   ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
     let _arg_imageSize = try imageSize.c
     let _arg_calibDegree = try calibDegree.c
-    let _arg_bayerPattern = try bayerPattern.c
+    let _arg_bayerPattern = try unsafe _arena.lower(optional: bayerPattern)
     try inputImage.withHandle { _arg_inputImage throws(OpenCVError) in
       try coefficients.withHandle { _arg_coefficients throws(OpenCVError) in
         try outputImage.withOutputHandle { _arg_outputImage throws(OpenCVError) in

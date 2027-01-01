@@ -1,5 +1,6 @@
 #include "Bindings.hpp"
 
+#include <opencv2/dnn.hpp>
 #include <opencv2/features.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/objdetect.hpp>
@@ -10,6 +11,33 @@
 #include <opencv2/stitching/warpers.hpp>
 
 namespace generated {
+
+/// An ONNX model, written as protobuf fields. It multiplies a row of three floats by a 3 x 2 matrix
+/// and adds a row.
+static std::vector<uchar> networkModel() {
+  using Bytes = std::string;
+  const auto number = [](int field, int value) { return Bytes{char(field << 3), char(value)}; };
+  const auto bytes = [](int field, const Bytes &value) {
+    return Bytes{char(field << 3 | 2), char(value.size())} + value;
+  };
+  const auto tensor = [&](const Bytes &name, std::vector<int> dims, const std::vector<float> &values) {
+    Bytes result;
+    for (int dim : dims) result += number(1, dim);
+    const Bytes raw(reinterpret_cast<const char *>(values.data()), values.size() * sizeof(float));
+    return result + number(2, 1) + bytes(8, name) + bytes(9, raw);
+  };
+  const auto value = [&](const Bytes &name, int columns) {
+    const Bytes shape = bytes(1, number(1, 1)) + bytes(1, number(1, columns));
+    return bytes(1, name) + bytes(2, bytes(1, number(1, 1) + bytes(2, shape)));
+  };
+  const Bytes node = bytes(1, "x") + bytes(1, "weights") + bytes(1, "bias") + bytes(2, "y") + bytes(3, "gemm") +
+                     bytes(4, "Gemm");
+  const Bytes graph = bytes(1, node) + bytes(2, "graph") + bytes(5, tensor("weights", {3, 2}, {1, 2, 3, 4, 5, 6})) +
+                      bytes(5, tensor("bias", {1, 2}, {10, 20})) + bytes(11, value("x", 3)) + bytes(12, value("y", 2));
+  const Bytes model = number(1, 8) + Bytes{7 << 3 | 2, char(graph.size() | 0x80), char(graph.size() >> 7)} + graph +
+                      bytes(8, number(2, 13));
+  return {model.begin(), model.end()};
+}
 
 /// Declarations that hdr_parser drops or that depend on another module being built.
 static void recovered(Fixtures &f) {
@@ -134,7 +162,26 @@ static void structDefaults(Fixtures &f) {
            double(matches.dst_img_idx), double(matches.num_inliers), matches.confidence, moments.m00, moments.nu03});
 }
 
+/// Codes that C++ declares as int and Swift as an enum.
+static void codes(Fixtures &f) {
+  cv::Mat source, r;
+  cv::cvtColor(f.scene(cv::Rect(5, 3, 16, 16)), source, cv::COLOR_BGR2GRAY);
+  cv::warpPolar(source, r, {16, 16}, {8, 8}, 20, cv::INTER_NEAREST | cv::WARP_POLAR_LOG | cv::WARP_INVERSE_MAP);
+  f.write("Generated/warpPolarLog", r);
+  cv::demosaicing(source, r, cv::COLOR_BayerGB2BGR);
+  f.write("Generated/demosaicing", r);
+
+  const std::vector<uchar> model = networkModel();
+  f.write("Generated/network", cv::Mat(model, true).t());
+  cv::dnn::Net net = cv::dnn::readNetFromONNX(model);
+  const std::vector<cv::MatShape> shapes{cv::MatShape({1, 3})};
+  numbers(f, "networkCost", {double(net.getFLOPS(shapes, {CV_32F}))});
+  net.setInput(cv::Mat_<float>({1, 3}, {1, 2, 3}));
+  f.write("Generated/networkOutput", net.forward());
+}
+
 void rules(Fixtures &f) {
+  codes(f);
   structDefaults(f);
   recovered(f);
   keptContent(f);

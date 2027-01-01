@@ -198,6 +198,10 @@ public struct MatType: Sendable, Hashable {
   }
   var c: lcv_type { get throws(OpenCVError) { lcv_type(depth: depth.cValue, channels: try channels.c) } }
 }
+extension MatType: Bridged {
+  func lower(_ arena: inout Arena) throws(OpenCVError) -> lcv_type { try c }
+  static func lift(_ value: lcv_type) -> MatType { MatType(Mat.Depth(value.depth), channels: Int(value.channels)) }
+}
 
 // MARK: Shapes
 

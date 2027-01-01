@@ -1,4 +1,18 @@
 {
+  "arguments": {
+    "cv.SIFT.create": {"descriptorType": "Depth"},
+    "cv.ORB.create": {"WTA_K": "int"},
+    "cv.ALIKED.Params": {"engine": "dnn_EngineType", "backend": "dnn_Backend", "target": "dnn_Target"},
+    "cv.DISK.create": {"backendId": "dnn_Backend", "targetId": "dnn_Target"},
+    "cv.XFeat.create": {"backendId": "dnn_Backend", "targetId": "dnn_Target"},
+    "cv.LightGlueMatcher.create": {"backend": "dnn_Backend", "target": "dnn_Target"},
+    "cv.LightGlueMatcher.setKeypointNormalization": {"normalization": "LightGlueNormalization"}
+  },
+  "returns": {
+    "cv.Feature2D.descriptorType": "Depth",
+    "cv.Feature2D.defaultNorm": "NormTypes",
+    "cv.LightGlueMatcher.getKeypointNormalization": "LightGlueNormalization"
+  },
   "unnamed": {
     "THRESHOLD": "Property"
   },

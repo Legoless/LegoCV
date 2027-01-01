@@ -107,9 +107,9 @@ extension ALIKED {
   public struct Params: Sendable, Hashable {
     public var inputSize: Size
     public var normalizeDescriptors: Bool
-    public var engine: Int
-    public var backend: Int
-    public var target: Int
+    public var engine: CV.dnn.EngineType
+    public var backend: CV.dnn.Backend
+    public var target: CV.dnn.Target
 
     /// C++: `cv::ALIKED::Params::Params`
     public init() throws(OpenCVError) {
@@ -140,8 +140,8 @@ extension ALIKED.Params: Bridged {
   private init(lifting value: lcv_features_ALIKED_Params) {
     self.inputSize = Size.lift(value.inputSize)
     self.normalizeDescriptors = value.normalizeDescriptors
-    self.engine = Int(value.engine)
-    self.backend = Int(value.backend)
-    self.target = Int(value.target)
+    self.engine = CV.dnn.EngineType(rawValue: Int(value.engine))
+    self.backend = CV.dnn.Backend(rawValue: Int(value.backend))
+    self.target = CV.dnn.Target(rawValue: Int(value.target))
   }
 }

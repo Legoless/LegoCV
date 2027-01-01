@@ -517,7 +517,7 @@ lcv_status lcv_dnn_dnn_Net_getUnconnectedOutLayersNames(lcv_dnn_dnn_Net *instanc
 lcv_status lcv_dnn_dnn_Net_getLayerShapes(lcv_dnn_dnn_Net *instance, lcv_array arg_netInputShapes, lcv_array arg_netInputTypes, int32_t arg_layerId, lcv_array *arg_inLayerShapes, lcv_array *arg_outLayerShapes) noexcept {
   return lcv::guard([&] {
     auto value_netInputShapes = lcv::in<std::vector<cv::MatShape>>(arg_netInputShapes);
-    auto value_netInputTypes = lcv::in<std::vector<int>>(arg_netInputTypes);
+    auto value_netInputTypes = lcv::types(arg_netInputTypes);
     std::vector<cv::MatShape> value_inLayerShapes{};
     std::vector<cv::MatShape> value_outLayerShapes{};
     lcv::ref<cv::dnn::Net>(instance).getLayerShapes(value_netInputShapes, value_netInputTypes, arg_layerId, value_inLayerShapes, value_outLayerShapes);
@@ -533,7 +533,7 @@ lcv_status lcv_dnn_dnn_Net_getLayerShapes(lcv_dnn_dnn_Net *instance, lcv_array a
 lcv_status lcv_dnn_dnn_Net_getFLOPS(lcv_dnn_dnn_Net *instance, lcv_array arg_netInputShapes, lcv_array arg_netInputTypes, int64_t *result) noexcept {
   return lcv::guard([&] {
     auto value_netInputShapes = lcv::in<std::vector<cv::MatShape>>(arg_netInputShapes);
-    auto value_netInputTypes = lcv::in<std::vector<int>>(arg_netInputTypes);
+    auto value_netInputTypes = lcv::types(arg_netInputTypes);
     auto returned = lcv::ref<cv::dnn::Net>(instance).getFLOPS(value_netInputShapes, value_netInputTypes);
     auto out_result = returned;
     *result = out_result;
@@ -562,7 +562,7 @@ lcv_status lcv_dnn_dnn_Net_getLayersCount(lcv_dnn_dnn_Net *instance, lcv_array a
 lcv_status lcv_dnn_dnn_Net_getMemoryConsumption(lcv_dnn_dnn_Net *instance, lcv_array arg_netInputShapes, lcv_array arg_netInputTypes, size_t *arg_weights, size_t *arg_blobs) noexcept {
   return lcv::guard([&] {
     auto value_netInputShapes = lcv::in<std::vector<cv::MatShape>>(arg_netInputShapes);
-    auto value_netInputTypes = lcv::in<std::vector<int>>(arg_netInputTypes);
+    auto value_netInputTypes = lcv::types(arg_netInputTypes);
     size_t value_weights{};
     size_t value_blobs{};
     lcv::ref<cv::dnn::Net>(instance).getMemoryConsumption(value_netInputShapes, value_netInputTypes, value_weights, value_blobs);

@@ -2338,7 +2338,7 @@ lcv_status lcv_photo_edgePreservingFilter(const lcv_mat *arg_src, lcv_mat *arg_d
 lcv_status lcv_photo_detailEnhance(const lcv_mat *arg_src, lcv_mat *arg_dst, float arg_sigma_s, float arg_sigma_r) LCV_NOEXCEPT;
 lcv_status lcv_photo_pencilSketch(const lcv_mat *arg_src, lcv_mat *arg_dst1, lcv_mat *arg_dst2, float arg_sigma_s, float arg_sigma_r, float arg_shade_factor) LCV_NOEXCEPT;
 lcv_status lcv_photo_stylization(const lcv_mat *arg_src, lcv_mat *arg_dst, float arg_sigma_s, float arg_sigma_r) LCV_NOEXCEPT;
-lcv_status lcv_photo_correctChromaticAberration(const lcv_mat *arg_input_image, const lcv_mat *arg_coefficients, lcv_mat *arg_output_image, lcv_core_Size arg_image_size, int32_t arg_calib_degree, int32_t arg_bayer_pattern) LCV_NOEXCEPT;
+lcv_status lcv_photo_correctChromaticAberration(const lcv_mat *arg_input_image, const lcv_mat *arg_coefficients, lcv_mat *arg_output_image, lcv_core_Size arg_image_size, int32_t arg_calib_degree, const int32_t *arg_bayer_pattern) LCV_NOEXCEPT;
 lcv_status lcv_photo_loadChromaticAberrationParams(lcv_core_FileNode *arg_node, lcv_mat *arg_coeffMat, lcv_core_Size *arg_calib_size, int32_t *arg_degree) LCV_NOEXCEPT;
 
 // MARK: video

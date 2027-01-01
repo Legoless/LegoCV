@@ -63,7 +63,7 @@ extension CV.aruco {
     /// The average distance between the corners of the two markers is calculated relative to its module size (default 0.21).
     public var minGroupDistance: Float
     /// default value CORNER_REFINE_NONE
-    public var cornerRefinementMethod: Int
+    public var cornerRefinementMethod: CV.aruco.CornerRefineMethod
     /// maximum window size for the corner refinement process (in pixels) (default 5).
     ///
     /// The window size may decrease if the ArUco marker is too small, check relativeCornerRefinmentWinSize.
@@ -211,7 +211,7 @@ extension CV.aruco.DetectorParameters: Bridged {
     self.minDistanceToBorder = Int(value.minDistanceToBorder)
     self.minMarkerDistanceRate = value.minMarkerDistanceRate
     self.minGroupDistance = value.minGroupDistance
-    self.cornerRefinementMethod = Int(value.cornerRefinementMethod)
+    self.cornerRefinementMethod = CV.aruco.CornerRefineMethod(rawValue: Int(value.cornerRefinementMethod))
     self.cornerRefinementWinSize = Int(value.cornerRefinementWinSize)
     self.relativeCornerRefinmentWinSize = value.relativeCornerRefinmentWinSize
     self.cornerRefinementMaxIterations = Int(value.cornerRefinementMaxIterations)

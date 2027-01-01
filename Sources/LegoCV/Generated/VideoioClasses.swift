@@ -71,7 +71,7 @@ internal import CLegoCV
   ///   See cv::VideoCaptureProperties
   ///
   /// C++: `cv::VideoCapture::VideoCapture`
-  public convenience init(filename: String, apiPreference: Int, params: [Int]) throws(OpenCVError) {
+  public convenience init(filename: String, apiPreference: VideoCaptureAPIs, params: [Int]) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
@@ -105,7 +105,7 @@ internal import CLegoCV
   ///   See cv::VideoCaptureProperties
   ///
   /// C++: `cv::VideoCapture::VideoCapture`
-  public convenience init(index: Int, apiPreference: Int, params: [Int]) throws(OpenCVError) {
+  public convenience init(index: Int, apiPreference: VideoCaptureAPIs, params: [Int]) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_index = try index.c
