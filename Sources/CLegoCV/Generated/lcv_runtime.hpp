@@ -209,6 +209,11 @@ inline bool flannFeatures(const cv::Mat &features) {
 template <class Index> struct SearchIndex : Index {
   static bool built(const Index &object) { return object.*&SearchIndex::index; }
   static int columns(const Index &object) { return (object.*&SearchIndex::features_clone).cols; }
+  static void requireBuilt(const Index &object, const char *function) {
+    if (!built(object))
+      fail(cv::Error::StsBadArg, "Could not load the saved FLANN index. Check the file and the training matrix size and type.",
+           function);
+  }
 };
 
 /// What cv::Subdiv2D keeps in protected members. An edge number contains its rotation.

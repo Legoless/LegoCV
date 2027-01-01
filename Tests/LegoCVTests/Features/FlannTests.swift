@@ -112,6 +112,33 @@ import Testing
                                          Double($0.distance)] }, "flann/matches")
   }
 
+  @Test func savedIndexFailuresSurfaceDuringConstructionAndBuild() throws {
+    let train = try training(), query = try queries()
+    try withMediaDirectory { directory in
+      let path = directory.appendingPathComponent("linear.idx").path
+      let missing = directory.appendingPathComponent("missing.idx").path
+      let source = try CV.flann.Index(features: train, params: CV.flann.LinearIndexParams())
+      try source.save(path)
+      let wrongWidth = try train.region(rows: 0..<6, cols: 0..<2).copy()
+      let wrongDepth = try Mat(rows: train.rows, cols: train.cols, depth: .float64)
+      for (features, file) in [(train, missing), (query, path), (wrongWidth, path), (wrongDepth, path)] {
+        let saved = try CV.flann.SavedIndexParams(filename: file)
+        expectError(code: Code.badArgument, containing: "saved FLANN index") {
+          _ = try CV.flann.Index(features: features, params: saved)
+        }
+        let index = try CV.flann.Index(features: train, params: CV.flann.LinearIndexParams())
+        expectError(code: Code.badArgument, containing: "saved FLANN index") {
+          try index.build(features, params: saved)
+        }
+        #expect(try !index.load(features, filename: file))
+        try index.build(train, params: CV.flann.SavedIndexParams(filename: path))
+        let result = try index.knnSearch(query, knn: 3)
+        try expect(result.indices, matches: "Generated/flann/nearest")
+        try expect(result.dists, matches: "Generated/flann/squared")
+      }
+    }
+  }
+
   @Test func shortBinaryRowsCannotBeReadAsFullBlocks() throws {
     let bits = try Mat(rows: 3, cols: 4, elements: [UInt8(1), 7, 10, 52, 33, 86, 220, 8, 6, 8, 1, 4])
     let params = try CV.flann.LshIndexParams(tableNumber: 4, keySize: 5, multiProbeLevel: 1)

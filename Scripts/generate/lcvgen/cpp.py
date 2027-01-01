@@ -402,6 +402,11 @@ def function(call):
             outputs.append(("result", _output(call.result, "returned"), False))
     body = before
     body.append(expression + ";")
+    if source.name in ("cv.flann.Index.Index", "cv.flann.Index.build") and args:
+        # Both entry points discard the result of OpenCV's saved-index load.
+        # Check before publishing a handle. Explicit Index.load still returns bool.
+        index = "*returned" if call.constructor else "*instance->object"
+        body.append(f'lcv::SearchIndex<cv::flann::Index>::requireBuilt({index}, "{source.name.replace(".", "::")}");')
     if call.empty_on_failure:
         body.append("if (!returned) {")
         body.extend(f"  arg_{p.name}->m.release();" for p in call.empty_on_failure)
