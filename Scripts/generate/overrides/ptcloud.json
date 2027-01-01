@@ -40,7 +40,22 @@
   "// rasterization": "The OpenCV vertex index bounds check is a debug-only assertion. Check each scalar index before drawing in every build.",
   "// depth": "Depth projection indexes the mask and sparse pixel coordinates directly. Normals use the configured rows and columns, and plane tiles require a positive block size.",
   "// volume": "The native setters store unchecked dimensions, divisors and ray increments. A zero increment prevents raycasting from advancing.",
+  "// files": "The readers log missing files. Writers may truncate a file before reporting invalid attributes, and the PLY writer indexes every attribute by vertex.",
   "checks": {
+    "cv.loadPointCloud": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))"],
+    "cv.loadMesh": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))"],
+    "cv.loadGaussianSplats": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))"],
+    "cv.savePointCloud": [
+      "!lcv::mat(arg_vertices).empty()",
+      "lcv::matOrEmpty(arg_normals).empty() || lcv::matOrEmpty(arg_normals).total() == lcv::mat(arg_vertices).total()",
+      "lcv::matOrEmpty(arg_rgb).empty() || lcv::matOrEmpty(arg_rgb).total() == lcv::mat(arg_vertices).total()"
+    ],
+    "cv.saveMesh": [
+      "!lcv::mat(arg_vertices).empty()",
+      "lcv::matOrEmpty(arg_normals).empty() || lcv::matOrEmpty(arg_normals).total() == lcv::mat(arg_vertices).total()",
+      "lcv::matOrEmpty(arg_colors).empty() || lcv::matOrEmpty(arg_colors).total() == lcv::mat(arg_vertices).total()",
+      "lcv::matOrEmpty(arg_texCoords).empty() || lcv::matOrEmpty(arg_texCoords).total() == lcv::mat(arg_vertices).total()"
+    ],
     "cv.VolumeSettings.setVolumeResolution": [
       "lcv::mat(arg_val).empty() || (lcv::mat(arg_val).total() * lcv::mat(arg_val).channels() == 3 && cv::checkRange(lcv::mat(arg_val), true, nullptr, 1, INT_MAX))"
     ],
@@ -94,7 +109,7 @@
     "cv.slam.VisualOdometry.processFrame(Mat image)": {"image": "borrow"}
   },
   "exclude": {
-    "cv.Octree.KNNSearch(query, K, points, colors, squareDists)": "OpenCV 5.1.0 returns zero colors for colored points in KNNSearchRecurse. The distance-only overload and radius search with colors work.",
+    "cv.Octree.KNNSearch(query, K, points, colors, squareDists)": "OpenCV 5.1.0 returns zero colors for colored points in KNNSearchRecurse. The points-and-distances overload and radius search with colors work.",
     "cv.detail.PoseGraph": "internal KinFu test interface with no wrapped constructor or methods, as documented in detail/pose_graph.hpp",
     "cv.viz3d.*": "window API that requires highgui. The build omits its source and header on every platform"
   }

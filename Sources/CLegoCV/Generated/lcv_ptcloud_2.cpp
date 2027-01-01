@@ -377,6 +377,7 @@ lcv_status lcv_ptcloud_VolumeSettings_getCameraRaycastIntrinsics(lcv_ptcloud_Vol
 lcv_status lcv_ptcloud_loadPointCloud(lcv_array arg_filename, lcv_mat *arg_vertices, lcv_mat *arg_normals, lcv_mat *arg_rgb) noexcept {
   return lcv::guard([&] {
     (void)cv::utils::fs::exists(".");
+    CV_Assert(cv::utils::fs::exists(lcv::in<std::string>(arg_filename)));
     cv::loadPointCloud(lcv::in<std::string>(arg_filename), arg_vertices->m, arg_normals->m, arg_rgb->m);
   });
 }
@@ -384,6 +385,9 @@ lcv_status lcv_ptcloud_loadPointCloud(lcv_array arg_filename, lcv_mat *arg_verti
 lcv_status lcv_ptcloud_savePointCloud(lcv_array arg_filename, const lcv_mat *arg_vertices, const lcv_mat *arg_normals, const lcv_mat *arg_rgb) noexcept {
   return lcv::guard([&] {
     (void)cv::utils::fs::exists(".");
+    CV_Assert(!lcv::mat(arg_vertices).empty());
+    CV_Assert(lcv::matOrEmpty(arg_normals).empty() || lcv::matOrEmpty(arg_normals).total() == lcv::mat(arg_vertices).total());
+    CV_Assert(lcv::matOrEmpty(arg_rgb).empty() || lcv::matOrEmpty(arg_rgb).total() == lcv::mat(arg_vertices).total());
     cv::savePointCloud(lcv::in<std::string>(arg_filename), lcv::mat(arg_vertices), lcv::matOrEmpty(arg_normals), lcv::matOrEmpty(arg_rgb));
   });
 }
@@ -473,6 +477,7 @@ lcv_status lcv_ptcloud_loadGaussianSplats(lcv_array arg_filename, lcv_mat *arg_s
   return lcv::guard([&] {
     auto value_ply_properties = lcv::in<std::vector<std::string>>(arg_ply_properties);
     (void)cv::utils::fs::exists(".");
+    CV_Assert(cv::utils::fs::exists(lcv::in<std::string>(arg_filename)));
     cv::loadGaussianSplats(lcv::in<std::string>(arg_filename), arg_splats->m, value_ply_properties);
   });
 }
@@ -481,6 +486,7 @@ lcv_status lcv_ptcloud_loadMesh(lcv_array arg_filename, lcv_mat *arg_vertices, l
   return lcv::guard([&] {
     std::vector<std::vector<int>> value_indices{};
     (void)cv::utils::fs::exists(".");
+    CV_Assert(cv::utils::fs::exists(lcv::in<std::string>(arg_filename)));
     cv::loadMesh(lcv::in<std::string>(arg_filename), arg_vertices->m, value_indices, arg_normals->m, arg_colors->m, arg_texCoords->m);
     lcv::Results results;
     auto out_arg_indices = lcv::out<std::vector<std::vector<int>>>(results, value_indices);
@@ -493,6 +499,10 @@ lcv_status lcv_ptcloud_saveMesh(lcv_array arg_filename, const lcv_mat *arg_verti
   return lcv::guard([&] {
     auto value_indices = lcv::in<std::vector<std::vector<int>>>(arg_indices);
     (void)cv::utils::fs::exists(".");
+    CV_Assert(!lcv::mat(arg_vertices).empty());
+    CV_Assert(lcv::matOrEmpty(arg_normals).empty() || lcv::matOrEmpty(arg_normals).total() == lcv::mat(arg_vertices).total());
+    CV_Assert(lcv::matOrEmpty(arg_colors).empty() || lcv::matOrEmpty(arg_colors).total() == lcv::mat(arg_vertices).total());
+    CV_Assert(lcv::matOrEmpty(arg_texCoords).empty() || lcv::matOrEmpty(arg_texCoords).total() == lcv::mat(arg_vertices).total());
     cv::saveMesh(lcv::in<std::string>(arg_filename), lcv::mat(arg_vertices), value_indices, lcv::matOrEmpty(arg_normals), lcv::matOrEmpty(arg_colors), lcv::matOrEmpty(arg_texCoords));
   });
 }

@@ -69,6 +69,27 @@ import Testing
     }
   }
 
+  @Test func rejectsMissingFilesEmptyVerticesAndInconsistentAttributes() throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let obj = directory.appendingPathComponent("invalid.obj")
+    let ply = directory.appendingPathComponent("invalid.ply")
+    #expect(throws: CVError.self) { try CV.loadPointCloud(ply.path) }
+    #expect(throws: CVError.self) { try CV.loadMesh(obj.path) }
+    #expect(throws: CVError.self) { try CV.loadGaussianSplats(ply.path) }
+    #expect(throws: CVError.self) { try CV.savePointCloud(ply.path, vertices: Mat()) }
+    let colors = try input("fileColors").region(rows: 0..<1, cols: 0..<2)
+    #expect(throws: CVError.self) {
+      try CV.saveMesh(obj.path, vertices: input("fileVertices"), indices: [[0, 1, 2]], colors: colors)
+    }
+    #expect(throws: CVError.self) {
+      try CV.savePointCloud(ply.path, vertices: input("fileVertices"), normals: colors)
+    }
+    #expect(!FileManager.default.fileExists(atPath: obj.path))
+    #expect(!FileManager.default.fileExists(atPath: ply.path))
+  }
+
   @Test func gaussianAttributesAndPackedRecords() throws {
     let names = try CV.getGaussianSplatPlyPropNames()
     #expect(try names.joined(separator: "\n") + "\n" == referenceString("ptcloud/properties"))
