@@ -35,6 +35,11 @@
     "LDR_SIZE": "LDR",
     "RECURS_FILTER": "EdgePreservingFilter"
   },
+  "// contiguous": "Both calibrators index entire images from ptr(0). Robertson passes the response directly to LUT.",
+  "contiguous": {
+    "cv.CalibrateCRF.process": ["src"],
+    "cv.MergeExposures.process": ["response"]
+  },
   "// masks": "The Poisson editing routines erode and invert a single-channel mask in place.",
   "mat_inputs": {
     "cv.seamlessClone(Mat src, Mat dst, Mat mask, Point p, Mat blend, int flags)": {"src": "borrow", "dst": "borrow", "mask": "clone"},

@@ -78,4 +78,28 @@ struct PaddedInputTests {
       try expect(flow, matches: "video/disMedium", Tolerance(maximum: 3e-6, share: 1))
     }
   }
+
+  @Test func exposureCalibrationWithStridedFrames() throws {
+    let frames = try (0..<3).map { try fixture("photo/exposure\($0)") }
+    let times = try fixture("photo/times")
+    let gray = try frames.map { try padded(CV.extractChannel($0, coi: 0)) }
+    let debevec = try CV.createCalibrateDebevec(samples: 64, lambda: 5)
+    // The Float SVD differs by up to 0.00084 between Accelerate and the Linux solver.
+    try expect(debevec.process(gray, times: times), matches: "photo/debevecCurve", Tolerance(maximum: 0.001, share: 1))
+    let mixed = try [frames[0], padded(frames[1]), frames[2]]
+    let robertson = try CV.createCalibrateRobertson(maxIter: 3, threshold: 0.002)
+    // Repeated Float sums can round differently with fused multiply-add.
+    let rounding = Tolerance(maximum: 1e-6, share: 1)
+    try expect(robertson.process(mixed, times: times), matches: "photo/robertsonCurve", rounding)
+    try expect(robertson.getRadiance(), matches: "photo/radiance", rounding)
+    for i in mixed.indices { try expect(mixed[i], matches: "photo/exposure\(i)") }
+  }
+
+  @Test func mergingUsesTheWholeResponseCurve() throws {
+    let frames = try (0..<3).map { try fixture("photo/exposure\($0)") }
+    let curve = try padded(fixture("photo/robertsonCurve"))
+    let merged = try CV.createMergeRobertson().process(frames, times: fixture("photo/times"), response: curve)
+    // The weighted sum of Float radiances can use fused multiply-add.
+    try expect(merged, matches: "photo/linearCurveMerge", Tolerance(maximum: 1e-6, share: 1))
+  }
 }

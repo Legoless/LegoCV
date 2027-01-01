@@ -693,6 +693,8 @@ lcv_status lcv_photo_createAlignMTB(int32_t arg_max_bits, int32_t arg_exclude_ra
 lcv_status lcv_photo_CalibrateCRF_process(lcv_core_Algorithm *instance, lcv_array arg_src, lcv_mat *arg_dst, const lcv_mat *arg_times) noexcept {
   return lcv::guard([&] {
     auto value_src = lcv::in<std::vector<cv::Mat>>(arg_src);
+    for (auto &image : value_src)
+      if (!image.isContinuous()) image = image.clone();
     CV_Assert(!value_src.empty() && lcv::mat(arg_times).type() == CV_32F);
     CV_Assert(!dynamic_cast<cv::CalibrateRobertson *>(instance->object.get()) || value_src.front().type() == CV_8UC3);
     lcv::ref<cv::CalibrateCRF>(instance).process(value_src, arg_dst->m, lcv::mat(arg_times));

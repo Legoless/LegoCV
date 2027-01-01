@@ -102,7 +102,9 @@ lcv_status lcv_photo_createCalibrateRobertson(int32_t arg_max_iter, float arg_th
 lcv_status lcv_photo_MergeExposures_process(lcv_core_Algorithm *instance, lcv_array arg_src, lcv_mat *arg_dst, const lcv_mat *arg_times, const lcv_mat *arg_response) noexcept {
   return lcv::guard([&] {
     auto value_src = lcv::in<std::vector<cv::Mat>>(arg_src);
-    lcv::ref<cv::MergeExposures>(instance).process(value_src, arg_dst->m, lcv::mat(arg_times), lcv::mat(arg_response));
+    auto value_response = lcv::mat(arg_response);
+    if (!value_response.isContinuous()) value_response = value_response.clone();
+    lcv::ref<cv::MergeExposures>(instance).process(value_src, arg_dst->m, lcv::mat(arg_times), value_response);
   });
 }
 
