@@ -48,11 +48,8 @@ extension Mat {
     defer { withExtendedLifetime(storage) {} }
     let row = try unsafe elements(inRow: indices, of: type)
     if E.self == Bool.self {
-      var copy = unsafe Array(UnsafeRawBufferPointer(row))
-      return try copy.withUnsafeMutableBytes { bytes in
-        unsafe makeValidBools(bytes)
-        return try unsafe body(UnsafeBufferPointer(bytes.bindMemory(to: E.self)).span)
-      }
+      let values = unsafe UnsafeRawBufferPointer(row).map { $0 != 0 } as! [E]
+      return try values.withUnsafeBufferPointer { buffer in try unsafe body(buffer.span) }
     }
     return try unsafe body(UnsafeBufferPointer(row).span)
   }

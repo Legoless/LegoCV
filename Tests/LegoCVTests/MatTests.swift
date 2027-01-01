@@ -54,6 +54,53 @@ import Testing
     expectError(code: Code.outOfRange, containing: "32-bit") { _ = try Mat(rows: 1, cols: 1, channels: .max) }
   }
 
+  /// Every way to make a matrix checks its sizes before OpenCV sees them. On Linux
+  /// `cv::Mat::zeros(-1, 5, …)` crashes instead of throwing.
+  @Test func sizesThatDoNotFit() throws {
+    // One size is negative, too large for OpenCV's `int`, or the byte count is more than `Int.max`.
+    let shapes: [(shape: [Int], message: String)] = [
+      ([-1, 5], "Size -1"), ([5, -1], "Size -1 of dimension 1"), ([2, 3, -4], "Size -4"), ([.min, 1], "Size"),
+      ([1 << 31, 1], "Size 2147483648"), ([1, .max], "Size"),
+      ([1 << 30, 1 << 30, 1 << 30], "too large"), ([Int(Int32.max), Int(Int32.max), 4], "too large"),
+    ]
+    let owner = WrappingTests.Owner([UInt8](repeating: 0, count: 16))
+    let source = try counting(rows: 4, cols: 4)
+    for (shape, message) in shapes {
+      expectError(code: Code.outOfRange, containing: message) { _ = try Mat(shape: shape) }
+      expectError(code: Code.outOfRange, containing: message) { _ = try Mat(shape: shape, elements: [UInt8]()) }
+      expectError(code: Code.outOfRange, containing: message) { _ = try source.reshaped(to: shape) }
+      if shape.count == 2 {
+        expectError(code: Code.outOfRange, containing: message) {
+          _ = try Mat(rows: shape[0], cols: shape[1], depth: .float64, channels: 2)
+        }
+        expectError(code: Code.outOfRange, containing: message) {
+          _ = try Mat(rows: shape[0], cols: shape[1], elements: [Float]())
+        }
+        expectError(code: Code.outOfRange, containing: message) {
+          _ = try Mat(
+            wrapping: UnsafeRawBufferPointer(owner.bytes), rows: shape[0], cols: shape[1], bytesPerRow: 16, owner: owner)
+        }
+      }
+    }
+    // Sizes that fit, but whose bytes don't: 8 bytes in each of 128 channels.
+    let huge = Int(Int32.max)
+    expectError(code: Code.outOfRange, containing: "too large") {
+      _ = try Mat(rows: huge, cols: huge, depth: .float64, channels: 128)
+    }
+    expectError(code: Code.outOfRange, containing: "too large") {
+      _ = try Mat(
+        wrapping: UnsafeRawBufferPointer(owner.bytes), rows: huge, cols: huge, depth: .float64, channels: 128,
+        owner: owner)
+    }
+    expectError(code: Code.outOfRange, containing: "too large") {
+      _ = try source.reshaped(to: [huge, huge], channels: 128)
+    }
+    // A region lies inside its matrix, so only its ranges can be wrong.
+    for ranges in [[-1..<2, 0..<1], [0..<1, 0..<5], [0..<1, Int.min..<Int.max], [Int.max - 1..<Int.max, 0..<1]] {
+      expectError(code: Code.outOfRange, containing: "is outside dimension") { _ = try source.region(ranges) }
+    }
+  }
+
   @Test(arguments: [[], [7], [2, 3], [2, 3, 4], [2, 1, 3, 1, 2], [Int](repeating: 2, count: 10)])
   func dimensions(shape: [Int]) throws {
     let count = shape.reduce(1, *)
@@ -98,7 +145,9 @@ import Testing
     try check([.min, -1, 1, .max] as [Int32], name: "CV_32S")
     try check([0, 1, 1 << 63, .max] as [UInt64], name: "CV_64U")
     try check([.min, -1, 1, .max] as [Int64], name: "CV_64S")
+    #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     try check([-0.5, 1, .infinity, 65504] as [Float16], name: "CV_16F")
+    #endif
     try check([-0.5, 1, .infinity, .greatestFiniteMagnitude] as [Float], name: "CV_32F")
     try check([-0.5, 1, .infinity, .pi] as [Double], name: "CV_64F")
     try check([true, false, false, true], name: "CV_Bool")
@@ -453,8 +502,9 @@ import Testing
 
   /// More than any address space has. Sanitizers need `allocator_may_return_null=1`, see Scripts/test.sh.
   @Test func outOfMemory() {
+    // The product is exactly `Int.max` bytes, the largest size LegoCV passes on to OpenCV.
     expectError(code: Code.noMemory, containing: "Failed to allocate") {
-      _ = try Mat(rows: 1 << 30, cols: 1 << 30, channels: 4)
+      _ = try Mat(shape: [7, 7, 73, 127, 337, 92737, 649657])
     }
   }
 
