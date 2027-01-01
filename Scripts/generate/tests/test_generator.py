@@ -138,7 +138,8 @@ class GeneratorTests(unittest.TestCase):
                 for call in calls:
                     for raw, param in zip(call.source.arguments, call.params):
                         if raw.default and param.mode == "I" and param.fixed is None:
-                            self.assertIsNotNone(param.default, (call.c, param.name, raw.default))
+                            required = param.name in api.overrides.required.get(call.source.name, [])
+                            self.assertEqual(param.default is None, required, (call.c, param.name, raw.default))
 
     def test_c_symbols_and_swift_overloads(self):
         for api in (self.api, self.all):
@@ -167,6 +168,106 @@ class GeneratorTests(unittest.TestCase):
             self.assertNotIn(marker, info.by_constant)
             self.assertNotIn(marker, swift.enum(info))
             self.assertTrue(self.all.overrides.excluded(enum + "." + marker))
+
+    def test_empty_octree_and_invalid_polygon_inputs(self):
+        tree = self.all.classes["cv.Octree"]
+        self.assertFalse(any(c.constructor for c in tree.functions))
+        polygon = next(c for c in self.all.calls["geometry"] if c.name == "minEnclosingConvexPolygon")
+        self.assertIn("checkVector(2, CV_32F)", cpp.function(polygon))
+        self.assertIn("cv::checkRange", cpp.function(polygon))
+
+    def test_scale_pointer_changes_the_affine_fit(self):
+        calls = {c.name: c for c in self.all.calls["geometry"] if c.source.name == "cv.estimateAffine3D"}
+        self.assertEqual(set(calls), {"estimateAffine3D", "estimateAffine3DWithScale", "estimateAffine3DWithoutScale"})
+        self.assertIn("&value_scale", cpp.function(calls["estimateAffine3DWithScale"]))
+        self.assertIn("nullptr, arg_force_rotation", cpp.function(calls["estimateAffine3DWithoutScale"]))
+        self.assertEqual(calls["estimateAffine3DWithoutScale"].outputs, [])
+
+    def test_initial_pose_selects_the_read_write_overload(self):
+        for name in ("cv.solvePnP", "cv.solvePnPRansac", "cv.fisheye.solvePnP", "cv.fisheye.solvePnPRansac"):
+            pair = [c for c in self.all.calls["geometry"] if c.source.name == name
+                    and any(p.name == "useExtrinsicGuess" for p in c.params)]
+            self.assertEqual(len(pair), 2)
+            fresh, seeded = pair
+            self.assertNotIn("useExtrinsicGuess", [p.name for p in fresh.inputs + seeded.inputs])
+            self.assertEqual([p.name for p in fresh.outputs][:2], ["rvec", "tvec"])
+            self.assertEqual([p.name for p in seeded.inputs if p.mode == "IO"], ["rvec", "tvec"])
+            self.assertIn("rvec.withMutableHandle", swift.functions(seeded))
+            self.assertIn("tvec.withMutableHandle", swift.functions(seeded))
+            if name.endswith("Ransac"):
+                for vector in ("rvec", "tvec"):
+                    self.assertIn(f"{vector}.withZeroedHandle", swift.functions(fresh))
+                    self.assertIn(f"arg_{vector}->m.release()", cpp.function(fresh))
+                    self.assertNotIn(f"arg_{vector}->m.release()", cpp.function(seeded))
+                self.assertIn("if (!returned)", cpp.function(fresh))
+                self.assertIn("are empty", swift.functions(fresh))
+
+    def test_check_arguments_before_native_indexing(self):
+        for module, name, test in [
+            ("calib", "cv.calibrateMultiview", "camera.size() == value_objPoints.size()"),
+            ("calib", "cv.fisheye.stereoCalibrate", "value_imagePoints1.size() == value_imagePoints2.size()"),
+            ("ptcloud", "cv.Octree.KNNSearch", "arg_K > 0"),
+            ("ptcloud", "cv.Octree.isPointInBound", "!lcv::ref<cv::Octree>(instance).empty()"),
+            ("ptcloud", "cv.OdometryFrame.getPyramidAt", "arg_pyrType >= 0"),
+            ("ptcloud", "cv.depthTo3dSparse", "cv::checkRange("),
+            ("ptcloud", "cv.depthTo3d", "lcv::matOrEmpty(arg_mask).size()"),
+            ("ptcloud", "cv.RgbdNormals.apply", "getRows()"),
+            ("ptcloud", "cv.findPlanes", "arg_block_size > 0"),
+            ("ptcloud", "cv.triangleRasterize", "cv::checkRange("),
+            ("ptcloud", "cv.triangleRasterizeDepth", "cv::checkRange("),
+            ("ptcloud", "cv.triangleRasterizeColor", "cv::checkRange("),
+        ]:
+            calls = [c for c in self.all.calls[module] if c.source.name == name]
+            self.assertTrue(calls)
+            for call in calls:
+                body = cpp.function(call)
+                self.assertIn(test, body)
+                self.assertLess(body.index(test), body.index(call.source.simple_name + "(", body.index("lcv::guard")))
+
+    def test_only_the_color_volume_overload_has_an_image_to_check(self):
+        calls = [c for c in self.all.calls["ptcloud"] if c.source.name == "cv.Volume.integrate"]
+        self.assertEqual(len(calls), 3)
+        for call in calls:
+            has_image = any(p.name == "image" for p in call.inputs)
+            self.assertEqual("lcv::mat(arg_image).size()" in cpp.function(call), has_image)
+            self.assertIn("lcv::mat(arg_pose).size()", cpp.function(call))
+
+    def test_volume_defaults_follow_the_selected_storage_type(self):
+        constructor = next(c for c in self.all.calls["ptcloud"] if c.source.name == "cv.Volume.Volume")
+        # A dense volume's 128-cubed grid is unsuitable for each of the 8192 hash units.
+        self.assertIn("VolumeSettings(lcv::in<cv::VolumeType>(arg_vtype))", cpp.function(constructor))
+        self.assertIn("settings: VolumeSettings? = nil", swift.functions(constructor))
+
+    def test_file_apis_report_a_disabled_opencv_filesystem(self):
+        names = {"loadMesh", "saveMesh", "loadPointCloud", "savePointCloud", "loadGaussianSplats"}
+        probed = {c.name for c in self.all.calls["ptcloud"] if "cv::utils::fs::exists" in cpp.function(c)}
+        self.assertEqual(probed, names)
+        self.assertIn("opencv2/core/utils/filesystem.hpp", cpp.bridge(self.all, "ptcloud"))
+
+    def test_odometry_can_have_no_normals_computer(self):
+        getter = next(c for c in self.all.calls["ptcloud"] if c.source.name == "cv.Odometry.getNormalsComputer")
+        self.assertIn("-> RgbdNormals?", swift.functions(getter))
+        self.assertIn(": nullptr", cpp.function(getter))
+        factory = next(c for c in self.all.calls["ptcloud"] if c.source.name == "cv.RgbdNormals.create")
+        self.assertNotIn("-> RgbdNormals?", swift.functions(factory))
+
+    def test_normals_require_a_valid_camera_and_floating_point_depth(self):
+        factory = next(c for c in self.all.calls["ptcloud"] if c.source.name == "cv.RgbdNormals.create")
+        self.assertEqual([p.name for p in factory.inputs if p.default is None], ["rows", "cols", "depth", "K"])
+        self.assertEqual(factory.inputs[2].swift_type, "Mat.Depth")
+        self.assertEqual(factory.inputs[3].swift_type, "Mat")
+
+    def test_geometry_modules_resolve_overloads(self):
+        for module in ("calib", "geometry", "stereo", "ptcloud"):
+            missing = [i.name for i in self.all.items if i.module == module and i.state == "missing"]
+            self.assertEqual(missing, [], module)
+
+    def test_rasterizer_settings_can_be_created_before_calling_the_setters(self):
+        settings = self.all.classes["cv.TriangleRasterizeSettings"]
+        constructors = [c for c in settings.functions if c.constructor]
+        self.assertEqual(len(constructors), 1)
+        self.assertIn("public convenience init()", swift.functions(constructors[0]))
+        self.assertIn("cv::makePtr<cv::TriangleRasterizeSettings>()", cpp.function(constructors[0]))
 
     def test_initializers_of_a_base_class_are_not_inherited(self):
         files = "".join(data for path, data in swift.files(self.all) if "Classes" in path)
@@ -257,6 +358,27 @@ class GeneratorTests(unittest.TestCase):
                     continue
                 with self.subTest(call.source.name):
                     self.assertTrue([p for p in call.mats if p.unwritten] or call.source.name in overwritten)
+
+    def test_unwritten_camera_outputs_are_zero_in_every_overload(self):
+        for module, name, output in (
+            ("geometry", "cv.findFundamentalMat", "mask"),
+            ("geometry", "cv.findEssentialMat", "mask"),
+            ("geometry", "cv.estimateAffine3D", "inliers"),
+            ("geometry", "cv.estimateTranslation3D", "inliers"),
+            ("geometry", "cv.solvePnPRansac", "inliers"),
+            ("geometry", "cv.fisheye.solvePnPRansac", "inliers"),
+            ("geometry", "cv.projectPoints", "jacobian"),
+            ("geometry", "cv.fisheye.projectPoints", "jacobian"),
+            ("stereo", "cv.StereoMatcher.compute", "disparity"),
+            ("ptcloud", "cv.RgbdNormals.apply", "normals"),
+            ("imgproc", "cv.initInverseRectificationMap", "map2"),
+        ):
+            with self.subTest(name):
+                calls = [c for c in self.all.calls[module] if c.source.name == name
+                         and any(p.name == output for p in c.mats)]
+                self.assertTrue(calls)
+                for call in calls:
+                    self.assertIn(f"{output}.withZeroedHandle", swift.functions(call))
 
     def test_partly_written_outputs_must_be_matrices(self):
         for table, name, argument in (("updates", "cv.copyTo", "src"), ("zeroed", "cv.solveCubic", "coeffs")):

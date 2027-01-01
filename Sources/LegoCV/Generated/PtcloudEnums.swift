@@ -4,7 +4,6 @@
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
 // modules/ptcloud/include/opencv2/ptcloud.hpp
 // modules/ptcloud/include/opencv2/ptcloud/depth.hpp
-// modules/ptcloud/include/opencv2/ptcloud/detail/pose_graph.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_frame.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_settings.hpp
@@ -56,20 +55,20 @@ extension RgbdNormals {
 /// C++: `cv::RgbdPlaneMethod`
 @nonexhaustive public enum RgbdPlaneMethod: OpenCVEnum, Bridged {
   /// `RGBD_PLANE_METHOD_DEFAULT`
-  case planeMethodDefault
+  case `default`
   /// A raw value not named by these headers.
   case other(Int)
 
   public init(rawValue: Int) {
     switch rawValue {
-    case 0: self = .planeMethodDefault
+    case 0: self = .default
     default: self = .other(rawValue)
     }
   }
 
   public var rawValue: Int {
     switch self {
-    case .planeMethodDefault: 0
+    case .default: 0
     case .other(let value): value
     }
   }
@@ -153,19 +152,19 @@ extension RgbdNormals {
   case cloud
   /// The pyramid of dI/dx derivative images
   /// `PYR_DIX`
-  case dix
+  case gradientX
   /// The pyramid of dI/dy derivative images
   /// `PYR_DIY`
-  case diy
+  case gradientY
   /// The pyramid of "textured" masks (i.e. additional masks for normals or grayscale images)
   /// `PYR_TEXMASK`
-  case texmask
+  case textureMask
   /// The pyramid of normals
   /// `PYR_NORM`
-  case norm
+  case normals
   /// The pyramid of normals masks
   /// `PYR_NORMMASK`
-  case normmask
+  case normalMask
   /// A raw value not named by these headers.
   case other(Int)
 
@@ -175,11 +174,11 @@ extension RgbdNormals {
     case 1: self = .depth
     case 2: self = .mask
     case 3: self = .cloud
-    case 4: self = .dix
-    case 5: self = .diy
-    case 6: self = .texmask
-    case 7: self = .norm
-    case 8: self = .normmask
+    case 4: self = .gradientX
+    case 5: self = .gradientY
+    case 6: self = .textureMask
+    case 7: self = .normals
+    case 8: self = .normalMask
     default: self = .other(rawValue)
     }
   }
@@ -190,11 +189,11 @@ extension RgbdNormals {
     case .depth: 1
     case .mask: 2
     case .cloud: 3
-    case .dix: 4
-    case .diy: 5
-    case .texmask: 6
-    case .norm: 7
-    case .normmask: 8
+    case .gradientX: 4
+    case .gradientY: 5
+    case .textureMask: 6
+    case .normals: 7
+    case .normalMask: 8
     case .other(let value): value
     }
   }
@@ -305,10 +304,10 @@ extension Volume {
   case stride
   /// First column of the position, 3 floats: x, y, z.
   /// `GAUSSIAN_SPLAT_POS`
-  case pos
+  case position
   /// First column of the covariance upper triangle, 6 floats: xx, xy, xz, yy, yz, zz.
   /// `GAUSSIAN_SPLAT_COV`
-  case cov
+  case covariance
   /// First column of the color, 3 floats in [0, 1].
   /// `GAUSSIAN_SPLAT_RGB`
   case rgb
@@ -321,8 +320,8 @@ extension Volume {
   public init(rawValue: Int) {
     switch rawValue {
     case 13: self = .stride
-    case 0: self = .pos
-    case 3: self = .cov
+    case 0: self = .position
+    case 3: self = .covariance
     case 9: self = .rgb
     case 12: self = .alpha
     default: self = .other(rawValue)
@@ -332,8 +331,8 @@ extension Volume {
   public var rawValue: Int {
     switch self {
     case .stride: 13
-    case .pos: 0
-    case .cov: 3
+    case .position: 0
+    case .covariance: 3
     case .rgb: 9
     case .alpha: 12
     case .other(let value): value
@@ -423,14 +422,14 @@ extension Volume {
   /// In this mode the input/output depthBuf is considered to be in this format,
   /// therefore it's faster since there're no conversions performed
   /// `RASTERIZE_COMPAT_INVDEPTH`
-  case invdepth
+  case inverseDepth
   /// A raw value not named by these headers.
   case other(Int)
 
   public init(rawValue: Int) {
     switch rawValue {
     case 0: self = .disabled
-    case 1: self = .invdepth
+    case 1: self = .inverseDepth
     default: self = .other(rawValue)
     }
   }
@@ -438,7 +437,7 @@ extension Volume {
   public var rawValue: Int {
     switch self {
     case .disabled: 0
-    case .invdepth: 1
+    case .inverseDepth: 1
     case .other(let value): value
     }
   }

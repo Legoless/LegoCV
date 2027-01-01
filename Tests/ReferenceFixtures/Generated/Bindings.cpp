@@ -174,6 +174,17 @@ void bindings(Fixtures &f) {
   generated::algorithms(f);
   generated::bindingImages(f);
   generated::conversions(f);
+  generated::stereo(f);
+  generated::geometry2D(f);
+  generated::geometryEstimation(f);
+  generated::geometryEpipolar(f);
+  generated::calibration(f);
+  generated::pointCloud(f);
+  generated::pointFiles(f);
+  generated::pointDepth(f);
+  generated::pointVolume(f);
+  generated::pointSlam(f);
+  generated::geometryPose(f);
   generated::modules(f);
   generated::rules(f);
 }

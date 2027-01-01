@@ -4,7 +4,6 @@
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
 // modules/ptcloud/include/opencv2/ptcloud.hpp
 // modules/ptcloud/include/opencv2/ptcloud/depth.hpp
-// modules/ptcloud/include/opencv2/ptcloud/detail/pose_graph.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_frame.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_settings.hpp
@@ -301,6 +300,53 @@ internal import CLegoCV
       return try squareDists.withOutputHandle { _arg_squareDists throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_Octree_radiusNNSearch(_instance, _arg_query, radius, _arg_points, _arg_squareDists, &_result))
         return Int(_result)
+      }
+    }
+  }
+
+  ///  Radius Nearest Neighbor Search in Octree.
+  ///
+  /// Search all points that are less than or equal to radius.
+  /// And return the number of searched points.
+  ///
+  /// C++: `cv::Octree::radiusNNSearch`
+  ///
+  /// - Parameters:
+  ///   - query: Query point.
+  ///   - radius: Retrieved radius value.
+  /// - Returns: `result`: the number of searched points. `points`: Point output. Contains searched points in 3-float format, and output vector is not in order, can be replaced by noArray() if not needed. `colors`: Color output. Contains colors corresponding to points in pointSet, can be replaced by noArray() if not needed. `squareDists`: Dist output. Contains searched squared distance in floats, and output vector is not in order, can be replaced by noArray() if not needed.
+  public func radiusNNSearchWithColors(
+    _ query: Point3f,
+    radius: Float
+  ) throws(OpenCVError) -> (result: Int, points: Mat, colors: Mat, squareDists: Mat) {
+    var _out_points = Mat()
+    var _out_colors = Mat()
+    var _out_squareDists = Mat()
+    let _other = try self.radiusNNSearchWithColors(query, radius: radius, into: &_out_points, colors: &_out_colors, squareDists: &_out_squareDists)
+    return (result: _other, points: _out_points, colors: _out_colors, squareDists: _out_squareDists)
+  }
+
+  ///  Radius Nearest Neighbor Search in Octree.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::Octree::radiusNNSearch`
+  public func radiusNNSearchWithColors(
+    _ query: Point3f,
+    radius: Float,
+    into points: inout Mat,
+    colors: inout Mat,
+    squareDists: inout Mat
+  ) throws(OpenCVError) -> Int {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = unsafe self.lower(&_arena)
+    let _arg_query = try query.c
+    var _result = Int32()
+    return try points.withOutputHandle { _arg_points throws(OpenCVError) in
+      return try colors.withOutputHandle { _arg_colors throws(OpenCVError) in
+        return try squareDists.withOutputHandle { _arg_squareDists throws(OpenCVError) in
+          try unsafe check(lcv_ptcloud_Octree_radiusNNSearch_2(_instance, _arg_query, radius, _arg_points, _arg_colors, _arg_squareDists, &_result))
+          return Int(_result)
+        }
       }
     }
   }

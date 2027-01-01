@@ -69,10 +69,21 @@ class MediaTests(unittest.TestCase):
         self.assertIn("(result: Bool, readyIndex: [Int])", method)
         body = cpp.function(call)
         self.assertLess(body.index("isOpened()"), body.index("cv::VideoCapture::waitAny("))
+
+    def test_video_backend_is_typed_with_and_without_parameters(self):
+        signatures = {}
         for call in self.api.calls["videoio"]:
             for param in call.inputs:
                 if param.name == "apiPreference":
                     self.assertEqual(param.type.swift, "VideoCaptureAPIs", call.c)
+                    self.assertIn("apiPreference: VideoCaptureAPIs", swift.functions(call))
+                    names = [p.name for p in call.inputs]
+                    signatures.setdefault(call.source.name, []).append((names[0], "params" in names))
+        for owner, sources in (("VideoCapture", ["filename", "index"]), ("VideoWriter", ["filename"])):
+            for operation in (owner, "open"):
+                name = f"cv.{owner}.{operation}"
+                with self.subTest(name):
+                    self.assertCountEqual(signatures[name], [(s, params) for s in sources for params in (False, True)])
 
     def test_existing_image_and_metadata_types(self):
         read = self.call("imgcodecs", "cv.imread", "filename", "dst", "flags")

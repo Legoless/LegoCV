@@ -4,7 +4,6 @@
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
 // modules/ptcloud/include/opencv2/ptcloud.hpp
 // modules/ptcloud/include/opencv2/ptcloud/depth.hpp
-// modules/ptcloud/include/opencv2/ptcloud/detail/pose_graph.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_frame.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_settings.hpp
@@ -192,7 +191,7 @@ internal import CLegoCV
   ///   - width: the width of result image
   ///   - K: camera raycast intrinsics
   /// - Returns: `points`: image to store rendered points. `normals`: image to store rendered normals corresponding to points.
-  public func raycastEx(
+  public func raycast(
     _ cameraPose: Mat,
     height: Int,
     width: Int,
@@ -200,14 +199,14 @@ internal import CLegoCV
   ) throws(OpenCVError) -> (points: Mat, normals: Mat) {
     var _out_points = Mat()
     var _out_normals = Mat()
-    try self.raycastEx(cameraPose, height: height, width: width, K: K, into: &_out_points, normals: &_out_normals)
+    try self.raycast(cameraPose, height: height, width: width, K: K, into: &_out_points, normals: &_out_normals)
     return (points: _out_points, normals: _out_normals)
   }
 
   /// Renders the volume contents into an image. The resulting points and normals are in camera's coordinate system.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Volume::raycast`
-  public func raycastEx(
+  public func raycast(
     _ cameraPose: Mat,
     height: Int,
     width: Int,
@@ -243,7 +242,7 @@ internal import CLegoCV
   ///   - width: the width of result image
   ///   - K: camera raycast intrinsics
   /// - Returns: `points`: image to store rendered points. `normals`: image to store rendered normals corresponding to points. `colors`: image to store rendered colors corresponding to points (only for ColorTSDF and ColorHashTSDF).
-  public func raycast(
+  public func raycastColor(
     _ cameraPose: Mat,
     height: Int,
     width: Int,
@@ -252,14 +251,14 @@ internal import CLegoCV
     var _out_points = Mat()
     var _out_normals = Mat()
     var _out_colors = Mat()
-    try self.raycast(cameraPose, height: height, width: width, K: K, into: &_out_points, normals: &_out_normals, colors: &_out_colors)
+    try self.raycastColor(cameraPose, height: height, width: width, K: K, into: &_out_points, normals: &_out_normals, colors: &_out_colors)
     return (points: _out_points, normals: _out_normals, colors: _out_colors)
   }
 
   /// Renders the volume contents into an image. The resulting points and normals are in camera's coordinate system.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Volume::raycast`
-  public func raycast(
+  public func raycastColor(
     _ cameraPose: Mat,
     height: Int,
     width: Int,
@@ -413,7 +412,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - precision: bounding box calculation precision
   /// - Returns: 6-float 1d array containing (min_x, min_y, min_z, max_x, max_y, max_z) in volume coordinates
-  public func getBoundingBox(_ precision: Int) throws(OpenCVError) -> Mat {
+  public func getBoundingBox(_ precision: Volume.BoundingBoxPrecision) throws(OpenCVError) -> Mat {
     var _out_bb = Mat()
     try self.getBoundingBox(precision, into: &_out_bb)
     return _out_bb
@@ -424,7 +423,7 @@ internal import CLegoCV
   /// VOXEL - up to voxel (currently not supported)
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::Volume::getBoundingBox`
-  public func getBoundingBox(_ precision: Int, into bb: inout Mat) throws(OpenCVError) {
+  public func getBoundingBox(_ precision: Volume.BoundingBoxPrecision, into bb: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)

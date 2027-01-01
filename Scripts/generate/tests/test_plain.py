@@ -110,6 +110,21 @@ class PlainTests(unittest.TestCase):
                 cls.unknown.append(call)
 
     @classmethod
+    def expected_default(cls, call, parameter):
+        """Check the exact expression where an override deliberately changes a C++ default."""
+        target = call.target.replace("::", ".")
+        if call.target in cls.headers.fields:
+            target += "." + target.rpartition(".")[2]
+        for table in cls.overrides:
+            guess = table.get("initial_guesses", {}).get(target)
+            if guess and guess["flag"] == parameter.name and call.name.endswith("_guess"):
+                return "true"
+            defaults = table.get("defaults", {}).get(target, {})
+            if parameter.name in defaults:
+                return defaults[parameter.name]
+        return parameter.default
+
+    @classmethod
     def declaration(cls, call):
         """The overload that a call means: the same names in the same order, and types that fit best."""
         overloads = cls.headers.overloads(call.target)
@@ -119,7 +134,7 @@ class PlainTests(unittest.TestCase):
         for declared in overloads:
             declared = [p._replace(name=p.name or f"arg{i + 1}") for i, p in enumerate(declared)]
             if len(given) <= len(declared) and all(p.default for p in declared[len(given):]) and all(
-                    key(p.name) in call.names(i) or not call.names(i) and words(" ".join(given[i])) == words(p.default)
+                    key(p.name) in call.names(i) or not call.names(i) and words(" ".join(given[i])) == words(cls.expected_default(call, p))
                     for i, p in enumerate(declared[:len(given)])):
                 found.append(declared)
         return min(found, key=lambda declared: len(cls.differences(call, declared)), default=None)
@@ -235,8 +250,9 @@ class PlainTests(unittest.TestCase):
                 fallback = re.search(r" \? .* : (.*)", " ".join(plain.tokens(local.group(1)) if local else argument))
                 if fallback and parameter.default and "noArray" not in parameter.default:
                     with self.subTest(call.name, parameter=parameter.name):
-                        header, given = words(parameter.default), words(fallback.group(1))
-                        self.assertIn(" ".join(header), " ".join(given))
+                        expected = words(self.expected_default(call, parameter))
+                        given = words(fallback.group(1))
+                        self.assertIn(" ".join(expected), " ".join(given))
                         checked += 1
         self.assertGreater(checked, 30)
 

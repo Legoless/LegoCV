@@ -49,14 +49,14 @@ extension StereoBM {
     /// `PREFILTER_NORMALIZED_RESPONSE`
     case normalizedResponse
     /// `PREFILTER_XSOBEL`
-    case xsobel
+    case xSobel
     /// A raw value not named by these headers.
     case other(Int)
 
     public init(rawValue: Int) {
       switch rawValue {
       case 0: self = .normalizedResponse
-      case 1: self = .xsobel
+      case 1: self = .xSobel
       default: self = .other(rawValue)
       }
     }
@@ -64,7 +64,7 @@ extension StereoBM {
     public var rawValue: Int {
       switch self {
       case .normalizedResponse: 0
-      case .xsobel: 1
+      case .xSobel: 1
       case .other(let value): value
       }
     }
@@ -79,7 +79,7 @@ extension StereoSGBM {
     /// `MODE_HH`
     case hh
     /// `MODE_SGBM_3WAY`
-    case sgbm3way
+    case sgbm3Way
     /// `MODE_HH4`
     case hh4
     /// A raw value not named by these headers.
@@ -89,7 +89,7 @@ extension StereoSGBM {
       switch rawValue {
       case 0: self = .sgbm
       case 1: self = .hh
-      case 2: self = .sgbm3way
+      case 2: self = .sgbm3Way
       case 3: self = .hh4
       default: self = .other(rawValue)
       }
@@ -99,7 +99,7 @@ extension StereoSGBM {
       switch self {
       case .sgbm: 0
       case .hh: 1
-      case .sgbm3way: 2
+      case .sgbm3Way: 2
       case .hh4: 3
       case .other(let value): value
       }

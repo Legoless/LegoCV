@@ -55,6 +55,9 @@ class Call:
     constructor: bool = False
     fluent: bool = False      # returns self
     variant: int = 0
+    initial_guess: bool = False
+    empty_on_failure: tuple = ()  # unseeded outputs without a defined value when the call returns false
+    requires_filesystem: bool = False
     override: bool = False
     overridden: bool = False
     internal: bool = False
@@ -123,8 +126,9 @@ class Overrides:
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
-               "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "parameter_names")
-    _LISTS = ("memberwise", "keeps_alive", "internal", "readonly", "value_initializers")
+               "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "parameter_names",
+               "initial_guesses", "required", "defaults")
+    _LISTS = ("memberwise", "keeps_alive", "internal", "readonly", "default_constructors", "requires_filesystem")
 
     def __init__(self, folder):
         for key in self._TABLES:
@@ -175,7 +179,8 @@ class Overrides:
             for key in getattr(self, table):
                 if (table, key) not in self.used and not key.startswith("//"):
                     unused.append(f"{table}: {key}")
-        for table in ("arguments", "modes", "omit", "inputs", "updates", "zeroed", "variants", "parameter_names"):
+        for table in ("arguments", "modes", "omit", "inputs", "updates", "zeroed", "variants", "parameter_names",
+                      "required", "defaults"):
             for key, given in getattr(self, table).items():
                 names = {n for item in (given if table == "variants" else [given]) for n in item}
                 unused += [f"{table}: {key}: {n}" for n in sorted(names - arguments.get(key, names))
@@ -563,11 +568,13 @@ class Model:
         name = naming.argument(argument.name)
         mode = self.overrides.get("modes", function.name, {}).get(name, argument.mode)
         unreviewed = argument.writable and mode == "I" and name not in self.overrides.get("inputs", function.name, [])
-        if name in self.overrides.get("omit", function.name, []):
+        use_default = name in variant and variant[name] is None
+        if use_default or name in self.overrides.get("omit", function.name, []):
             if not argument.default:
                 raise SystemExit(f"error: {function.name} omits {name}, which has no default")
-            self.notes.append((function.module, f"`{function.name}` uses the default `{argument.default}` "
-                                                f"for `{name}` ({argument.type})"))
+            if not use_default:  # Other variants still expose the parameter.
+                self.notes.append((function.module, f"`{function.name}` uses the default `{argument.default}` "
+                                                    f"for `{name}` ({argument.type})"))
             return Param(name, None, "I", fixed=argument.default)
         declared, pointer = argument.type, False
         if function.name == "cv.MatShape.erase" and declared == "int*":
@@ -597,8 +604,12 @@ class Model:
                 if mode != "O" or not type_.is_mat:
                     raise SystemExit(f"error: {table} lists {name} of {function.name}, which is not an output matrix")
                 param.unwritten = table
-        if argument.default and mode != "O":
-            self._set_default(param, argument.default.strip())
+        if name in self.overrides.get("required", function.name, []):
+            if not argument.default or mode != "I":
+                raise SystemExit(f"error: {function.name} requires {name}, which is not an optional input")
+        elif argument.default and mode != "O":
+            default = self.overrides.get("defaults", function.name, {}).get(name, argument.default)
+            self._set_default(param, default.strip())
         elif argument.default and type_.is_mat:
             param.nullable = True
         if type_.kind == "floatref" and mode != "IO":
@@ -660,18 +671,21 @@ class Model:
                 self.calls[function.module].append(call)
                 if call.owner:
                     call.owner.functions.append(call)
-        # These value types have a public default constructor outside the
-        # wrapped declarations. Keep the Swift memberwise initializer as well.
-        for qualified, value in self.values.items():
-            if not self.overrides.listed("value_initializers", qualified):
+        # These public constructors are absent from the wrapped header inventory.
+        # Value types also keep their Swift memberwise initializer.
+        for qualified in self.overrides.default_constructors:
+            info = self.classes.get(qualified) or self.values.get(qualified)
+            if info is None:
                 continue
-            if any(call.constructor for call in value.functions):
+            if any(call.constructor for call in info.functions):
                 raise SystemExit(f"error: {qualified} already has a wrapped constructor")
+            self.overrides.used.add(("default_constructors", qualified))
             name = qualified + "." + qualified.rsplit(".", 1)[-1]
-            init = Function(value.module, value.header, name, "", "", [], "", False, False, False, owner=qualified)
+            cls = info.source
+            init = Function(cls.module, cls.header, name, "", "", [], "", False, False, False, owner=qualified)
             call, = self._calls(init, names)
-            value.functions.insert(0, call)
-            self.calls[value.module].append(call)
+            info.functions.insert(0, call)
+            self.calls[cls.module].append(call)
         for c in self.classes.values():
             if c.cpp == "cv::detail::SphericalProjector":
                 # No wrapped constructor. The mapping methods need both the scale
@@ -762,19 +776,25 @@ class Model:
                     variants.append({"src1": "Scalar"})
         known = {naming.argument(a.name) for a in function.arguments}
         result, plans = [], set()
-        for index, variant in enumerate(variants):
+        for variant in variants:
+            name = variant.get("$name") or self._name(function)
             variant = {k: v for k, v in variant.items() if k in known}
             if tuple(sorted(variant.items())) in plans:
                 continue        # written for another overload
             plans.add(tuple(sorted(variant.items())))
             params = [self._param(function, a, scope, docs, variant) for a in function.arguments]
-            call = Call(function, owner, self._name(function), "", params, variant=len(result))
+            call = Call(function, owner, name, "", params, variant=len(result))
+            call.requires_filesystem = self.overrides.listed("requires_filesystem", function.name)
             call.internal = self.overrides.listed("internal", function.name)
             call.checks = self.overrides.get("checks", _signature(function)) or self.overrides.get("checks", function.name, ())
             call.constructor = function.is_constructor
             if not call.constructor and function.returns not in ("", "void"):
                 given = self.overrides.get("returns", function.name)
-                call.result = self.type(given or function.returns, scope, as_int=function.returns == "int")
+                if given and given.startswith("Ptr_") and given.endswith("?"):
+                    pointer = self.type(given[:-1], scope)
+                    call.result = replace(pointer, swift=pointer.swift + "?")
+                else:
+                    call.result = self.type(given or function.returns, scope, as_int=function.returns == "int")
                 if call.result.kind == "object" and not (function.static or function.const) and owner \
                         and isinstance(owner, ClassInfo) and call.result.of in _ancestors(owner):
                     call.fluent = True
@@ -786,7 +806,26 @@ class Model:
                 base = c_name(function.module, f"{function.owner}.{function.alias}")
             names[base] = names.get(base, 0) + 1
             call.c = base if names[base] == 1 else f"{base}_{names[base]}"
-            result.append(call)
+            # Some OutputArrays are read before being filled when a boolean is true.
+            # Make supplying initial values select that mode, so a fresh output is never read.
+            guesses = self.overrides.get("initial_guesses", function.name)
+            if guesses and guesses["flag"] in known:
+                flag = guesses["flag"]
+                initial = set(guesses["outputs"])
+                if not initial <= {p.name for p in call.mats}:
+                    raise SystemExit(f"error: {function.name} needs matrix outputs for {sorted(initial)}")
+                call.params = [replace(p, fixed="false") if p.name == flag else p for p in params]
+                seeded = [replace(p, fixed="true") if p.name == flag else
+                          replace(p, mode="IO", unwritten="") if p.name in initial else p for p in params]
+                guess = replace(call, c=call.c + "_guess", params=seeded, initial_guess=True, variant=1)
+                self._label(guess)
+                if guesses.get("empty_on_failure"):
+                    if not call.result or call.result.cpp != "bool":
+                        raise SystemExit(f"error: {function.name} needs a boolean result for empty_on_failure")
+                    call.empty_on_failure = tuple(p for p in call.mats if p.name in initial)
+                result.extend([call, guess])
+            else:
+                result.append(call)
         return result
 
     def _name(self, function):

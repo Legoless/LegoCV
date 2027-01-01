@@ -4,7 +4,6 @@
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
 // modules/ptcloud/include/opencv2/ptcloud.hpp
 // modules/ptcloud/include/opencv2/ptcloud/depth.hpp
-// modules/ptcloud/include/opencv2/ptcloud/detail/pose_graph.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_frame.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_settings.hpp
@@ -579,6 +578,13 @@ internal import CLegoCV
     return unsafe handle
   }
   static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
+
+  /// C++: `cv::TriangleRasterizeSettings::TriangleRasterizeSettings`
+  public convenience init() throws(OpenCVError) {
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_ptcloud_TriangleRasterizeSettings_new(&_result))
+    unsafe self.init(adopting: _result!)
+  }
 
   /// C++: `cv::TriangleRasterizeSettings::setShadingType`
   @discardableResult

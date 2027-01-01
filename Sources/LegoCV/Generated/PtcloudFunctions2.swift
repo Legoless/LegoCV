@@ -4,7 +4,6 @@
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
 // modules/ptcloud/include/opencv2/ptcloud.hpp
 // modules/ptcloud/include/opencv2/ptcloud/depth.hpp
-// modules/ptcloud/include/opencv2/ptcloud/detail/pose_graph.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_frame.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_settings.hpp
@@ -16,6 +15,47 @@
 // Copyright (C) 2026, BigVision LLC, all rights reserved.
 
 internal import CLegoCV
+
+extension CV {
+  /// Saves a mesh to a specified file.
+  ///
+  /// The function saves mesh to the specified file.
+  /// File format is chosen based on the filename extension.
+  ///
+  /// C++: `cv::saveMesh`
+  ///
+  /// - Parameters:
+  ///   - filename: Name of the file.
+  ///   - vertices: vertex coordinates, each value contains 3 floats
+  ///   - indices: per-face list of vertices, each value is a vector of ints
+  ///   - normals: per-vertex normals, each value contains 3 floats
+  ///   - colors: per-vertex colors, each value contains 3 floats
+  ///   - texCoords: per-vertex texture coordinates, each value contains 2 or 3 floats
+  ///
+  /// - Throws: `OpenCVError` with `stsNotImplemented` when OpenCV has no filesystem support.
+  public static func saveMesh(
+    _ filename: String,
+    vertices: Mat,
+    indices: [[Int]],
+    normals: Mat? = nil,
+    colors: Mat? = nil,
+    texCoords: Mat? = nil
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_filename = try unsafe _arena.lower(filename)
+    let _arg_indices = try unsafe _arena.lower(indices)
+    try vertices.withHandle { _arg_vertices throws(OpenCVError) in
+      try normals.withHandle { _arg_normals throws(OpenCVError) in
+        try colors.withHandle { _arg_colors throws(OpenCVError) in
+          try texCoords.withHandle { _arg_texCoords throws(OpenCVError) in
+            try unsafe check(lcv_ptcloud_saveMesh(_arg_filename, _arg_vertices, _arg_indices, _arg_normals, _arg_colors, _arg_texCoords))
+          }
+        }
+      }
+    }
+  }
+}
 
 extension CV {
   /// Renders a set of triangles on a depth and color image

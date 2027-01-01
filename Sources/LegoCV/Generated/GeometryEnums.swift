@@ -391,13 +391,13 @@ extension Subdiv2D {
 /// C++: `cv::LocalOptimMethod`
 @nonexhaustive public enum LocalOptimMethod: OpenCVEnum, Bridged {
   /// `LOCAL_OPTIM_NULL`
-  case null
+  case none
   /// `LOCAL_OPTIM_INNER_LO`
-  case innerLo
+  case inner
   /// `LOCAL_OPTIM_INNER_AND_ITER_LO`
-  case innerAndIterLo
+  case innerAndIterative
   /// `LOCAL_OPTIM_GC`
-  case gc
+  case graphCut
   /// `LOCAL_OPTIM_SIGMA`
   case sigma
   /// A raw value not named by these headers.
@@ -405,10 +405,10 @@ extension Subdiv2D {
 
   public init(rawValue: Int) {
     switch rawValue {
-    case 0: self = .null
-    case 1: self = .innerLo
-    case 2: self = .innerAndIterLo
-    case 3: self = .gc
+    case 0: self = .none
+    case 1: self = .inner
+    case 2: self = .innerAndIterative
+    case 3: self = .graphCut
     case 4: self = .sigma
     default: self = .other(rawValue)
     }
@@ -416,10 +416,10 @@ extension Subdiv2D {
 
   public var rawValue: Int {
     switch self {
-    case .null: 0
-    case .innerLo: 1
-    case .innerAndIterLo: 2
-    case .gc: 3
+    case .none: 0
+    case .inner: 1
+    case .innerAndIterative: 2
+    case .graphCut: 3
     case .sigma: 4
     case .other(let value): value
     }
@@ -493,32 +493,32 @@ extension Subdiv2D {
 /// C++: `cv::PolishingMethod`
 @nonexhaustive public enum PolishingMethod: OpenCVEnum, Bridged {
   /// `NONE_POLISHER`
-  case nonePolisher
+  case none
   /// `LSQ_POLISHER`
-  case lsqPolisher
+  case leastSquares
   /// `MAGSAC`
   case magsac
   /// `COV_POLISHER`
-  case covPolisher
+  case covariance
   /// A raw value not named by these headers.
   case other(Int)
 
   public init(rawValue: Int) {
     switch rawValue {
-    case 0: self = .nonePolisher
-    case 1: self = .lsqPolisher
+    case 0: self = .none
+    case 1: self = .leastSquares
     case 2: self = .magsac
-    case 3: self = .covPolisher
+    case 3: self = .covariance
     default: self = .other(rawValue)
     }
   }
 
   public var rawValue: Int {
     switch self {
-    case .nonePolisher: 0
-    case .lsqPolisher: 1
+    case .none: 0
+    case .leastSquares: 1
     case .magsac: 2
-    case .covPolisher: 3
+    case .covariance: 3
     case .other(let value): value
     }
   }
@@ -632,20 +632,20 @@ extension Subdiv2D {
 @nonexhaustive public enum SacMethod: OpenCVEnum, Bridged {
   /// The RANSAC algorithm described in (fischler1981random).
   /// `SAC_METHOD_RANSAC`
-  case methodRansac
+  case ransac
   /// A raw value not named by these headers.
   case other(Int)
 
   public init(rawValue: Int) {
     switch rawValue {
-    case 0: self = .methodRansac
+    case 0: self = .ransac
     default: self = .other(rawValue)
     }
   }
 
   public var rawValue: Int {
     switch self {
-    case .methodRansac: 0
+    case .ransac: 0
     case .other(let value): value
     }
   }

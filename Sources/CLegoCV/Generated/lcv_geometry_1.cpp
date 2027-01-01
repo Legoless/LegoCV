@@ -359,6 +359,8 @@ lcv_status lcv_geometry_minEnclosingTriangle(const lcv_mat *arg_points, lcv_mat 
 
 lcv_status lcv_geometry_minEnclosingConvexPolygon(const lcv_mat *arg_points, lcv_mat *arg_polygon, int32_t arg_k, double *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_k >= 3 && lcv::mat(arg_points).checkVector(2, CV_32F) >= arg_k);
+    CV_Assert(cv::checkRange(lcv::mat(arg_points)));
     auto returned = cv::minEnclosingConvexPolygon(lcv::mat(arg_points), arg_polygon->m, arg_k);
     auto out_result = returned;
     *result = out_result;
@@ -601,17 +603,45 @@ lcv_status lcv_geometry_projectPoints_2(const lcv_mat *arg_objectPoints, const l
   });
 }
 
-lcv_status lcv_geometry_solvePnP(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, bool arg_useExtrinsicGuess, int32_t arg_flags, bool *result) noexcept {
+lcv_status lcv_geometry_solvePnP(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_flags, bool *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::solvePnP(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, arg_useExtrinsicGuess, arg_flags);
+    using namespace cv;
+    auto returned = cv::solvePnP(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, false, arg_flags);
     auto out_result = returned;
     *result = out_result;
   });
 }
 
-lcv_status lcv_geometry_solvePnPRansac(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, bool arg_useExtrinsicGuess, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, bool *result) noexcept {
+lcv_status lcv_geometry_solvePnP_guess(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_flags, bool *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, arg_useExtrinsicGuess, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags);
+    using namespace cv;
+    auto returned = cv::solvePnP(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, true, arg_flags);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_solvePnPRansac(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, bool *result) noexcept {
+  return lcv::guard([&] {
+    using namespace cv;
+    auto returned = cv::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, false, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags);
+    if (!returned) {
+      arg_rvec->m.release();
+      arg_tvec->m.release();
+    }
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_solvePnPRansac_guess(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, bool *result) noexcept {
+  return lcv::guard([&] {
+    using namespace cv;
+    CV_Assert((arg_rvec->m.type() == CV_32F || arg_rvec->m.type() == CV_64F) && arg_rvec->m.checkVector(1) == 3);
+    arg_rvec->m.reshape(1, 3).convertTo(arg_rvec->m, CV_64F);
+    CV_Assert((arg_tvec->m.type() == CV_32F || arg_tvec->m.type() == CV_64F) && arg_tvec->m.checkVector(1) == 3);
+    arg_tvec->m.reshape(1, 3).convertTo(arg_tvec->m, CV_64F);
+    auto returned = cv::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, true, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags);
     auto out_result = returned;
     *result = out_result;
   });
@@ -760,19 +790,5 @@ lcv_status lcv_geometry_recoverPose_3(const lcv_mat *arg_E, const lcv_mat *arg_p
     auto returned = cv::recoverPose(lcv::mat(arg_E), lcv::mat(arg_points1), lcv::mat(arg_points2), arg_R->m, arg_t->m, arg_focal, value_pp, lcv::arrayOrNone(arg_mask));
     auto out_result = returned;
     *result = out_result;
-  });
-}
-
-lcv_status lcv_geometry_recoverPose_4(const lcv_mat *arg_E, const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix, lcv_mat *arg_R, lcv_mat *arg_t, double arg_distanceThresh, lcv_mat *arg_mask, lcv_mat *arg_triangulatedPoints, int32_t *result) noexcept {
-  return lcv::guard([&] {
-    auto returned = cv::recoverPose(lcv::mat(arg_E), lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix), arg_R->m, arg_t->m, arg_distanceThresh, lcv::arrayOrNone(arg_mask), arg_triangulatedPoints->m);
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_geometry_computeCorrespondEpilines(const lcv_mat *arg_points, int32_t arg_whichImage, const lcv_mat *arg_F, lcv_mat *arg_lines) noexcept {
-  return lcv::guard([&] {
-    cv::computeCorrespondEpilines(lcv::mat(arg_points), arg_whichImage, lcv::mat(arg_F), arg_lines->m);
   });
 }

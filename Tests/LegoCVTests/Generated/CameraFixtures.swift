@@ -1,0 +1,38 @@
+import LegoCV
+import Testing
+
+/// The C++ program stacks equal-shaped matrices along an extra leading dimension.
+func expectViews(
+  _ matrices: [Mat], matches name: String, _ tolerance: Double,
+  sourceLocation: SourceLocation = #_sourceLocation
+) throws {
+  let stack = try fixture("Generated/\(name)")
+  try #require(stack.shape.first == matrices.count, "\(name) count", sourceLocation: sourceLocation)
+  let reference = try doubles(stack)
+  for (index, matrix) in matrices.enumerated() {
+    try #require([matrices.count] + matrix.shape == stack.shape, "\(name) shape", sourceLocation: sourceLocation)
+    try #require(matrix.channels == stack.channels && matrix.depth == stack.depth,
+                 "\(name) type", sourceLocation: sourceLocation)
+    let values = try doubles(matrix)
+    let expected = reference[(index * values.count)..<((index + 1) * values.count)]
+    let differences = zip(values, expected).map { abs($0 - $1) }
+    #expect(differences.allSatisfy { $0 <= tolerance },
+            "\(name)[\(index)] differs by up to \(differences.max() ?? 0)", sourceLocation: sourceLocation)
+  }
+}
+
+/// A homogeneous vector or projective matrix and any nonzero multiple encode
+/// the same result. Use the largest reference coefficient to fix the scale.
+func expectProjective(
+  _ matrix: Mat, matches name: String, tolerance: Double, sourceLocation: SourceLocation = #_sourceLocation
+) throws {
+  let reference = try fixture("Generated/\(name)")
+  try #require(matrix.shape == reference.shape && matrix.channels == reference.channels && matrix.depth == reference.depth,
+               "\(name) layout", sourceLocation: sourceLocation)
+  let a = try doubles(matrix), b = try doubles(reference)
+  let i = try #require(b.indices.max { abs(b[$0]) < abs(b[$1]) }, sourceLocation: sourceLocation)
+  try #require(a[i] != 0 && b[i] != 0, sourceLocation: sourceLocation)
+  let differences = a.indices.map { abs(a[$0] / a[i] - b[$0] / b[i]) }
+  #expect(differences.allSatisfy { $0 <= tolerance },
+          "\(name) differs by up to \(differences.max() ?? 0)", sourceLocation: sourceLocation)
+}

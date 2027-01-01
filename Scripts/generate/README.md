@@ -78,6 +78,12 @@ JOBS=6 Scripts/test.sh debug release address
 JOBS=6 Scripts/generate/test-all.sh
 ```
 
+Run `Scripts/untested.py geometry calib` (or any list of modules) to run the tests with
+coverage and print each uncalled public Swift function and initializer. This counts Swift
+overloads and `into:` forms separately. A forwarding call counts as execution. It does
+not prove a test checked the result. To reuse SwiftPM’s matching `llvm-cov export` JSON
+without rebuilding, pass `--coverage "$(swift test --show-codecov-path)"`.
+
 When using an OpenCV archive built with AddressSanitizer, enable the same libc++ container
 annotations for the bridge. On Apple Swift 6.4.4, add `-Xcc -U__SANITIZER_DISABLE_CONTAINER_OVERFLOW__`
 to `swift test --sanitize address` if the native library uses those annotations.
@@ -145,13 +151,30 @@ The checks cover empty and mismatched matrices, codes that OpenCV doesn't expect
 They don't cover sizes, distances or iteration counts near the limits of `int`, infinities, or nested text
 expressions. Some of those still run out of memory, take forever or read outside a matrix in OpenCV 5.1.0.
 
+## Additional override rules
+
 A `vector_int` can carry enum values, for example image metadata types. Use
 `parameter_names` for unnamed parameters or irregular Swift spellings. Keys in
 the other overrides and checks still use the original C++ names. Use `readonly`
-for value getters missing C++ `const`. The `value_initializers` list adds a native
-default initializer beside a Swift memberwise initializer for value types with an
-unwrapped constructor. The spherical projector has one extra initializer to set the
-scale and camera matrices before mapping a point. It adds no parsed declaration.
+for value getters missing C++ `const`.
+
+A variant can set a parameter to `null` to use its C++ default in just that form, with
+`$name` to give the Swift overload a distinct name. For example, omitting the scale
+pointer from `estimateAffine3D` fixes the scale at one and changes the translation.
+
+- `initial_guesses` adds an inout form when a flag makes output matrices inputs too.
+  Its `empty_on_failure` option discards the unseeded outputs when the solver returns
+  false. OpenCV can assign uninitialized temporary pose vectors over a zeroed buffer.
+- `required` removes invalid defaults. `defaults` can replace a C++ default that depends
+  on another argument, as with the settings for a hash volume.
+- `default_constructors` exposes reviewed public default constructors that lack
+  `CV_WRAP` for both classes and value types. Value types retain their Swift
+  memberwise initializer. The spherical projector has a separate initializer
+  that sets the scale and camera matrices before mapping a point. These extra
+  initializers do not change the parsed declaration count.
+- A `Ptr_Type?` result allows a documented empty smart pointer.
+- `requires_filesystem` makes calls that only log a warning without filesystem support
+  throw `OpenCVError` with `stsNotImplemented` on the OpenCV 5.1.0 visionOS build.
 
 ## Updating OpenCV
 

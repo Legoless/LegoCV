@@ -600,7 +600,7 @@ extension CV.fisheye {
   ///   - flags: Different flags that may be zero or a combination of the following values: - `cv::CALIB_FIX_INTRINSIC` Fix K1, K2? and D1, D2? so that only R, T matrices are estimated. - `cv::CALIB_USE_INTRINSIC_GUESS` K1, K2, D1, D2 contain valid initial values of fx, fy, cx, cy, skew and k1..k4 that are optimized further. Otherwise, (cx, cy) is initially set to the image center (imageSize is used), and `f_x = f_y = max(width,height)/2`. - `cv::CALIB_RECOMPUTE_EXTRINSIC` Extrinsic will be recomputed after each iteration of intrinsic optimization. - `cv::CALIB_CHECK_COND` The functions will check validity of condition number. - `cv::CALIB_FIX_SKEW` Skew coefficient (alpha) is set to zero and stay zero. - `cv::CALIB_FIX_K1`,..., `cv::CALIB_FIX_K4` Selected distortion coefficients are set to zeros and stay zero. They have no effect with `cv::CALIB_FIX_INTRINSIC`, which keeps D1 and D2 as given.
   ///   - criteria: Termination criteria for the iterative optimization algorithm.
   /// - Returns: `R`: Output rotation matrix between the 1st and the 2nd camera coordinate systems. `T`: Output translation vector between the coordinate systems of the cameras. `rvecs`: Output vector of rotation vectors ( `Rodrigues` ) estimated for each pattern view in the coordinate system of the first camera of the stereo pair (e.g. std::vector<cv::Mat>). More in detail, each i-th rotation vector together with the corresponding i-th translation vector (see the next output parameter description) brings the calibration pattern from the object coordinate space (in which object points are specified) to the camera coordinate space of the first camera of the stereo pair. In more technical terms, the tuple of the i-th rotation and translation vector performs a change of basis from object coordinate space to camera coordinate space of the first camera of the stereo pair. `tvecs`: Output vector of translation vectors estimated for each pattern view, see parameter description of previous output parameter ( rvecs ).
-  public static func stereoCalibrate(
+  public static func stereoCalibrateExtended(
     _ objectPoints: [Mat],
     imagePoints1: [Mat],
     imagePoints2: [Mat],
@@ -614,14 +614,14 @@ extension CV.fisheye {
   ) throws(OpenCVError) -> (result: Double, R: Mat, T: Mat, rvecs: [Mat], tvecs: [Mat]) {
     var _out_R = Mat()
     var _out_T = Mat()
-    let _other = try Self.stereoCalibrate(objectPoints, imagePoints1: imagePoints1, imagePoints2: imagePoints2, K1: &K1, D1: &D1, K2: &K2, D2: &D2, imageSize: imageSize, flags: flags, criteria: criteria, into: &_out_R, T: &_out_T)
+    let _other = try Self.stereoCalibrateExtended(objectPoints, imagePoints1: imagePoints1, imagePoints2: imagePoints2, K1: &K1, D1: &D1, K2: &K2, D2: &D2, imageSize: imageSize, flags: flags, criteria: criteria, into: &_out_R, T: &_out_T)
     return (result: _other.result, R: _out_R, T: _out_T, rvecs: _other.rvecs, tvecs: _other.tvecs)
   }
 
   /// Performs stereo calibration
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::fisheye::stereoCalibrate`
-  public static func stereoCalibrate(
+  public static func stereoCalibrateExtended(
     _ objectPoints: [Mat],
     imagePoints1: [Mat],
     imagePoints2: [Mat],
@@ -657,6 +657,74 @@ extension CV.fisheye {
                     return try T.withOutputHandle { _arg_T throws(OpenCVError) in
                       try unsafe check(lcv_calib_fisheye_stereoCalibrate(_arg_objectPoints, _arg_imagePoints1, _arg_imagePoints2, _arg_K1, _arg_D1, _arg_K2, _arg_D2, _arg_imageSize, _arg_R, _arg_T, &_arg_rvecs, &_arg_tvecs, _arg_flags, _arg_criteria, &_result))
                       return (result: _result, rvecs: try unsafe Mat.liftArray(_arg_rvecs), tvecs: try unsafe Mat.liftArray(_arg_tvecs))
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV.fisheye {
+  /// C++: `cv::fisheye::stereoCalibrate`
+  public static func stereoCalibrate(
+    _ objectPoints: [Mat],
+    imagePoints1: [Mat],
+    imagePoints2: [Mat],
+    K1: inout Mat,
+    D1: inout Mat,
+    K2: inout Mat,
+    D2: inout Mat,
+    imageSize: Size,
+    flags: CV.fisheye.CalibrationFlags = .fixIntrinsic,
+    criteria: TermCriteria? = nil
+  ) throws(OpenCVError) -> (result: Double, R: Mat, T: Mat) {
+    var _out_R = Mat()
+    var _out_T = Mat()
+    let _other = try Self.stereoCalibrate(objectPoints, imagePoints1: imagePoints1, imagePoints2: imagePoints2, K1: &K1, D1: &D1, K2: &K2, D2: &D2, imageSize: imageSize, flags: flags, criteria: criteria, into: &_out_R, T: &_out_T)
+    return (result: _other, R: _out_R, T: _out_T)
+  }
+
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::fisheye::stereoCalibrate`
+  public static func stereoCalibrate(
+    _ objectPoints: [Mat],
+    imagePoints1: [Mat],
+    imagePoints2: [Mat],
+    K1: inout Mat,
+    D1: inout Mat,
+    K2: inout Mat,
+    D2: inout Mat,
+    imageSize: Size,
+    flags: CV.fisheye.CalibrationFlags = .fixIntrinsic,
+    criteria: TermCriteria? = nil,
+    into R: inout Mat,
+    T: inout Mat
+  ) throws(OpenCVError) -> Double {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_imageSize = try imageSize.c
+    let _arg_flags = try flags.c
+    let _arg_criteria = try unsafe _arena.lower(optional: criteria)
+    var _result = Double()
+    return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(OpenCVError) in
+      let _arg_objectPoints = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_objectPoints_items), count: _arg_objectPoints_count)
+      return try imagePoints1.withHandles { _arg_imagePoints1_items, _arg_imagePoints1_count throws(OpenCVError) in
+        let _arg_imagePoints1 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints1_items), count: _arg_imagePoints1_count)
+        return try imagePoints2.withHandles { _arg_imagePoints2_items, _arg_imagePoints2_count throws(OpenCVError) in
+          let _arg_imagePoints2 = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_imagePoints2_items), count: _arg_imagePoints2_count)
+          return try K1.withMutableHandle { _arg_K1 throws(OpenCVError) in
+            return try D1.withMutableHandle { _arg_D1 throws(OpenCVError) in
+              return try K2.withMutableHandle { _arg_K2 throws(OpenCVError) in
+                return try D2.withMutableHandle { _arg_D2 throws(OpenCVError) in
+                  return try R.withOutputHandle { _arg_R throws(OpenCVError) in
+                    return try T.withOutputHandle { _arg_T throws(OpenCVError) in
+                      try unsafe check(lcv_calib_fisheye_stereoCalibrate_2(_arg_objectPoints, _arg_imagePoints1, _arg_imagePoints2, _arg_K1, _arg_D1, _arg_K2, _arg_D2, _arg_imageSize, _arg_R, _arg_T, _arg_flags, _arg_criteria, &_result))
+                      return _result
                     }
                   }
                 }

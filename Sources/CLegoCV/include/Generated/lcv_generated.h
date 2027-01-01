@@ -44,7 +44,6 @@
 // modules/stereo/include/opencv2/stereo.hpp
 // modules/ptcloud/include/opencv2/ptcloud.hpp
 // modules/ptcloud/include/opencv2/ptcloud/depth.hpp
-// modules/ptcloud/include/opencv2/ptcloud/detail/pose_graph.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_frame.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_settings.hpp
@@ -142,8 +141,6 @@ typedef struct lcv_photo_segmentation_IntelligentScissorsMB lcv_photo_segmentati
 void lcv_photo_segmentation_IntelligentScissorsMB_free(lcv_photo_segmentation_IntelligentScissorsMB *instance) LCV_NOEXCEPT;
 typedef struct lcv_ptcloud_RgbdNormals lcv_ptcloud_RgbdNormals;
 void lcv_ptcloud_RgbdNormals_free(lcv_ptcloud_RgbdNormals *instance) LCV_NOEXCEPT;
-typedef struct lcv_ptcloud_detail_PoseGraph lcv_ptcloud_detail_PoseGraph;
-void lcv_ptcloud_detail_PoseGraph_free(lcv_ptcloud_detail_PoseGraph *instance) LCV_NOEXCEPT;
 typedef struct lcv_ptcloud_Odometry lcv_ptcloud_Odometry;
 void lcv_ptcloud_Odometry_free(lcv_ptcloud_Odometry *instance) LCV_NOEXCEPT;
 typedef struct lcv_ptcloud_OdometryFrame lcv_ptcloud_OdometryFrame;
@@ -1376,8 +1373,10 @@ lcv_status lcv_geometry_matMulDeriv(const lcv_mat *arg_A, const lcv_mat *arg_B, 
 lcv_status lcv_geometry_composeRT(const lcv_mat *arg_rvec1, const lcv_mat *arg_tvec1, const lcv_mat *arg_rvec2, const lcv_mat *arg_tvec2, lcv_mat *arg_rvec3, lcv_mat *arg_tvec3, lcv_mat *arg_dr3dr1, lcv_mat *arg_dr3dt1, lcv_mat *arg_dr3dr2, lcv_mat *arg_dr3dt2, lcv_mat *arg_dt3dr1, lcv_mat *arg_dt3dt1, lcv_mat *arg_dt3dr2, lcv_mat *arg_dt3dt2) LCV_NOEXCEPT;
 lcv_status lcv_geometry_projectPoints(const lcv_mat *arg_objectPoints, const lcv_mat *arg_rvec, const lcv_mat *arg_tvec, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_imagePoints, lcv_mat *arg_jacobian, double arg_aspectRatio) LCV_NOEXCEPT;
 lcv_status lcv_geometry_projectPoints_2(const lcv_mat *arg_objectPoints, const lcv_mat *arg_rvec, const lcv_mat *arg_tvec, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_imagePoints, lcv_mat *arg_dpdr, lcv_mat *arg_dpdt, lcv_mat *arg_dpdf, lcv_mat *arg_dpdc, lcv_mat *arg_dpdk, lcv_mat *arg_dpdo, double arg_aspectRatio) LCV_NOEXCEPT;
-lcv_status lcv_geometry_solvePnP(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, bool arg_useExtrinsicGuess, int32_t arg_flags, bool *result) LCV_NOEXCEPT;
-lcv_status lcv_geometry_solvePnPRansac(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, bool arg_useExtrinsicGuess, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, bool *result) LCV_NOEXCEPT;
+lcv_status lcv_geometry_solvePnP(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_flags, bool *result) LCV_NOEXCEPT;
+lcv_status lcv_geometry_solvePnP_guess(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_flags, bool *result) LCV_NOEXCEPT;
+lcv_status lcv_geometry_solvePnPRansac(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, bool *result) LCV_NOEXCEPT;
+lcv_status lcv_geometry_solvePnPRansac_guess(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_solvePnPRansac_2(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, lcv_mat *arg_inliers, const lcv_geometry_UsacParams *arg_params, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_solveP3P(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_array *arg_rvecs, lcv_array *arg_tvecs, int32_t arg_flags, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_solvePnPRefineLM(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, const lcv_core_TermCriteria *arg_criteria) LCV_NOEXCEPT;
@@ -1402,6 +1401,8 @@ lcv_status lcv_geometry_triangulatePoints(const lcv_mat *arg_projMatr1, const lc
 lcv_status lcv_geometry_correctMatches(const lcv_mat *arg_F, const lcv_mat *arg_points1, const lcv_mat *arg_points2, lcv_mat *arg_newPoints1, lcv_mat *arg_newPoints2) LCV_NOEXCEPT;
 lcv_status lcv_geometry_sampsonDistance(const lcv_mat *arg_pt1, const lcv_mat *arg_pt2, const lcv_mat *arg_F, double *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_estimateAffine3D(const lcv_mat *arg_src, const lcv_mat *arg_dst, lcv_mat *arg_out, lcv_mat *arg_inliers, double arg_ransacThreshold, double arg_confidence, bool *result) LCV_NOEXCEPT;
+lcv_status lcv_geometry_estimateAffine3D_2(const lcv_mat *arg_src, const lcv_mat *arg_dst, double *arg_scale, bool arg_force_rotation, lcv_mat *result) LCV_NOEXCEPT;
+lcv_status lcv_geometry_estimateAffine3D_3(const lcv_mat *arg_src, const lcv_mat *arg_dst, bool arg_force_rotation, lcv_mat *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_estimateTranslation3D(const lcv_mat *arg_src, const lcv_mat *arg_dst, lcv_mat *arg_out, lcv_mat *arg_inliers, double arg_ransacThreshold, double arg_confidence, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_estimateAffine2D(const lcv_mat *arg_from, const lcv_mat *arg_to, lcv_mat *arg_inliers, int32_t arg_method, double arg_ransacReprojThreshold, size_t arg_maxIters, double arg_confidence, size_t arg_refineIters, lcv_mat *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_estimateAffine2D_2(const lcv_mat *arg_pts1, const lcv_mat *arg_pts2, lcv_mat *arg_inliers, lcv_geometry_UsacParams arg_params, lcv_mat *result) LCV_NOEXCEPT;
@@ -1419,8 +1420,10 @@ lcv_status lcv_geometry_fisheye_distortPoints(const lcv_mat *arg_undistorted, lc
 lcv_status lcv_geometry_fisheye_distortPoints_2(const lcv_mat *arg_undistorted, lcv_mat *arg_distorted, const lcv_mat *arg_Kundistorted, const lcv_mat *arg_K, const lcv_mat *arg_D, double arg_alpha) LCV_NOEXCEPT;
 lcv_status lcv_geometry_fisheye_undistortPoints(const lcv_mat *arg_distorted, lcv_mat *arg_undistorted, const lcv_mat *arg_K, const lcv_mat *arg_D, const lcv_mat *arg_R, const lcv_mat *arg_P, lcv_core_TermCriteria arg_criteria) LCV_NOEXCEPT;
 lcv_status lcv_geometry_fisheye_estimateNewCameraMatrixForUndistortRectify(const lcv_mat *arg_K, const lcv_mat *arg_D, lcv_core_Size arg_image_size, const lcv_mat *arg_R, lcv_mat *arg_P, double arg_balance, lcv_core_Size arg_new_size, double arg_fov_scale) LCV_NOEXCEPT;
-lcv_status lcv_geometry_fisheye_solvePnP(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, bool arg_useExtrinsicGuess, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, bool *result) LCV_NOEXCEPT;
-lcv_status lcv_geometry_fisheye_solvePnPRansac(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, bool arg_useExtrinsicGuess, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, bool *result) LCV_NOEXCEPT;
+lcv_status lcv_geometry_fisheye_solvePnP(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, bool *result) LCV_NOEXCEPT;
+lcv_status lcv_geometry_fisheye_solvePnP_guess(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, bool *result) LCV_NOEXCEPT;
+lcv_status lcv_geometry_fisheye_solvePnPRansac(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, bool *result) LCV_NOEXCEPT;
+lcv_status lcv_geometry_fisheye_solvePnPRansac_guess(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_buildMST(int32_t arg_numNodes, lcv_array arg_inputEdges, lcv_array *arg_resultingEdges, int32_t arg_algorithm, int32_t arg_root, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_geometry_normalEstimate(lcv_mat *arg_normals, lcv_mat *arg_curvatures, const lcv_mat *arg_input_pts, lcv_array arg_nn_idx, int32_t arg_max_neighbor_num) LCV_NOEXCEPT;
 
@@ -1684,6 +1687,7 @@ lcv_status lcv_calib_calibrateHandEye(lcv_array arg_R_gripper2base, lcv_array ar
 lcv_status lcv_calib_calibrateRobotWorldHandEye(lcv_array arg_R_world2cam, lcv_array arg_t_world2cam, lcv_array arg_R_base2gripper, lcv_array arg_t_base2gripper, lcv_mat *arg_R_base2world, lcv_mat *arg_t_base2world, lcv_mat *arg_R_gripper2cam, lcv_mat *arg_t_gripper2cam, int32_t arg_method) LCV_NOEXCEPT;
 lcv_status lcv_calib_fisheye_calibrate(lcv_array arg_objectPoints, lcv_array arg_imagePoints, lcv_core_Size arg_image_size, lcv_mat *arg_K, lcv_mat *arg_D, lcv_array *arg_rvecs, lcv_array *arg_tvecs, int32_t arg_flags, const lcv_core_TermCriteria *arg_criteria, double *result) LCV_NOEXCEPT;
 lcv_status lcv_calib_fisheye_stereoCalibrate(lcv_array arg_objectPoints, lcv_array arg_imagePoints1, lcv_array arg_imagePoints2, lcv_mat *arg_K1, lcv_mat *arg_D1, lcv_mat *arg_K2, lcv_mat *arg_D2, lcv_core_Size arg_imageSize, lcv_mat *arg_R, lcv_mat *arg_T, lcv_array *arg_rvecs, lcv_array *arg_tvecs, int32_t arg_flags, const lcv_core_TermCriteria *arg_criteria, double *result) LCV_NOEXCEPT;
+lcv_status lcv_calib_fisheye_stereoCalibrate_2(lcv_array arg_objectPoints, lcv_array arg_imagePoints1, lcv_array arg_imagePoints2, lcv_mat *arg_K1, lcv_mat *arg_D1, lcv_mat *arg_K2, lcv_mat *arg_D2, lcv_core_Size arg_imageSize, lcv_mat *arg_R, lcv_mat *arg_T, int32_t arg_flags, const lcv_core_TermCriteria *arg_criteria, double *result) LCV_NOEXCEPT;
 
 // MARK: dnn
 
@@ -2105,8 +2109,8 @@ lcv_status lcv_ptcloud_OdometryFrame_getPyramidAt(lcv_ptcloud_OdometryFrame *ins
 lcv_status lcv_ptcloud_OdometrySettings_new(lcv_ptcloud_OdometrySettings **result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_OdometrySettings_setCameraMatrix(lcv_ptcloud_OdometrySettings *instance, const lcv_mat *arg_val) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_OdometrySettings_getCameraMatrix(lcv_ptcloud_OdometrySettings *instance, lcv_mat *arg_val) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_OdometrySettings_setIterCounts(lcv_ptcloud_OdometrySettings *instance, const lcv_mat *arg_val) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_OdometrySettings_getIterCounts(lcv_ptcloud_OdometrySettings *instance, lcv_mat *arg_val) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_OdometrySettings_setIterCounts(lcv_ptcloud_OdometrySettings *instance, lcv_array arg_val) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_OdometrySettings_getIterCounts(lcv_ptcloud_OdometrySettings *instance, lcv_array *arg_val) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_OdometrySettings_setMinDepth(lcv_ptcloud_OdometrySettings *instance, float arg_val) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_OdometrySettings_getMinDepth(lcv_ptcloud_OdometrySettings *instance, float *result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_OdometrySettings_setMaxDepth(lcv_ptcloud_OdometrySettings *instance, float arg_val) LCV_NOEXCEPT;
@@ -2133,8 +2137,8 @@ lcv_status lcv_ptcloud_OdometrySettings_setMaxRotation(lcv_ptcloud_OdometrySetti
 lcv_status lcv_ptcloud_OdometrySettings_getMaxRotation(lcv_ptcloud_OdometrySettings *instance, float *result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_OdometrySettings_setMinGradientMagnitude(lcv_ptcloud_OdometrySettings *instance, float arg_val) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_OdometrySettings_getMinGradientMagnitude(lcv_ptcloud_OdometrySettings *instance, float *result) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_OdometrySettings_setMinGradientMagnitudes(lcv_ptcloud_OdometrySettings *instance, const lcv_mat *arg_val) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_OdometrySettings_getMinGradientMagnitudes(lcv_ptcloud_OdometrySettings *instance, lcv_mat *arg_val) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_OdometrySettings_setMinGradientMagnitudes(lcv_ptcloud_OdometrySettings *instance, lcv_array arg_val) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_OdometrySettings_getMinGradientMagnitudes(lcv_ptcloud_OdometrySettings *instance, lcv_array *arg_val) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_slam_OdometryParams_new(lcv_ptcloud_slam_OdometryParams *result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_slam_VisualOdometry_create(lcv_core_Algorithm *arg_detector, lcv_core_Algorithm *arg_matcher, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, const lcv_ptcloud_slam_OdometryParams *arg_params, lcv_ptcloud_slam_VisualOdometry **result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_slam_VisualOdometry_processFrame(lcv_ptcloud_slam_VisualOdometry *instance, const lcv_mat *arg_image, bool *result) LCV_NOEXCEPT;
@@ -2231,7 +2235,9 @@ lcv_status lcv_ptcloud_Octree_clear(lcv_ptcloud_Octree *instance) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_deletePoint(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_point, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_getPointCloudByOctree(lcv_ptcloud_Octree *instance, lcv_mat *arg_restoredPointCloud, lcv_mat *arg_restoredColor) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_radiusNNSearch(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_query, float arg_radius, lcv_mat *arg_points, lcv_mat *arg_squareDists, int32_t *result) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_Octree_radiusNNSearch_2(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_query, float arg_radius, lcv_mat *arg_points, lcv_mat *arg_colors, lcv_mat *arg_squareDists, int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_KNNSearch(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_query, int32_t arg_K, lcv_mat *arg_points, lcv_mat *arg_squareDists) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_TriangleRasterizeSettings_new(lcv_ptcloud_TriangleRasterizeSettings **result) LCV_NOEXCEPT;
 
 // MARK: photo
 

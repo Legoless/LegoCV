@@ -11,6 +11,41 @@
 internal import CLegoCV
 
 extension CV {
+  /// Calculates the Sampson Distance between two points.
+  ///
+  /// The function cv::sampsonDistance calculates and returns the first order approximation of the geometric error as:
+  /// ```tex
+  /// sd( \texttt{pt1} , \texttt{pt2} )=
+  /// \frac{(\texttt{pt2}^t \cdot \texttt{F} \cdot \texttt{pt1})^2}
+  /// {((\texttt{F} \cdot \texttt{pt1})(0))^2 +
+  /// ((\texttt{F} \cdot \texttt{pt1})(1))^2 +
+  /// ((\texttt{F}^t \cdot \texttt{pt2})(0))^2 +
+  /// ((\texttt{F}^t \cdot \texttt{pt2})(1))^2}
+  /// ```
+  ///
+  /// The fundamental matrix may be calculated using the `findFundamentalMat` function. See (HartleyZ00) 11.4.3 for details.
+  ///
+  /// C++: `cv::sampsonDistance`
+  ///
+  /// - Parameters:
+  ///   - pt1: first homogeneous 2d point
+  ///   - pt2: second homogeneous 2d point
+  ///   - F: fundamental matrix
+  /// - Returns: The computed Sampson distance.
+  public static func sampsonDistance(_ pt1: Mat, _ pt2: Mat, F: Mat) throws(OpenCVError) -> Double {
+    var _result = Double()
+    return try pt1.withHandle { _arg_pt1 throws(OpenCVError) in
+      return try pt2.withHandle { _arg_pt2 throws(OpenCVError) in
+        return try F.withHandle { _arg_F throws(OpenCVError) in
+          try unsafe check(lcv_geometry_sampsonDistance(_arg_pt1, _arg_pt2, _arg_F, &_result))
+          return _result
+        }
+      }
+    }
+  }
+}
+
+extension CV {
   /// Computes an optimal affine transformation between two 3D point sets.
   ///
   /// It computes
@@ -77,10 +112,90 @@ extension CV {
     return try src.withHandle { _arg_src throws(OpenCVError) in
       return try dst.withHandle { _arg_dst throws(OpenCVError) in
         return try out.withOutputHandle { _arg_out throws(OpenCVError) in
-          return try inliers.withOutputHandle { _arg_inliers throws(OpenCVError) in
+          return try inliers.withZeroedHandle { _arg_inliers throws(OpenCVError) in
             try unsafe check(lcv_geometry_estimateAffine3D(_arg_src, _arg_dst, _arg_out, _arg_inliers, ransacThreshold, confidence, &_result))
             return _result
           }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Computes an optimal affine transformation between two 3D point sets.
+  ///
+  /// It computes `R,s,t` minimizing `\sum{i} dst_i - c \cdot R \cdot src_i`
+  /// where `R` is a 3x3 rotation matrix, `t` is a 3x1 translation vector and `s` is a
+  /// scalar size value. This is an implementation of the algorithm by Umeyama (umeyama1991least) .
+  /// The estimated affine transform has a homogeneous scale which is a subclass of affine
+  /// transformations with 7 degrees of freedom. The paired point sets need to comprise at least 3
+  /// points each.
+  ///
+  /// C++: `cv::estimateAffine3D`
+  ///
+  /// - Parameters:
+  ///   - src: First input 3D point set.
+  ///   - dst: Second input 3D point set.
+  ///   - forceRotation: If true, the returned rotation will never be a reflection. This might be unwanted, e.g. when optimizing a transform between a right- and a left-handed coordinate system.
+  /// - Returns: `result`: 3D affine transformation matrix `3 \times 4` of the form `T = \begin{bmatrix} R & t\\ \end{bmatrix}`. `scale`: If null is passed, the scale parameter c will be assumed to be 1.0. Else the pointed-to variable will be set to the optimal scale.
+  public static func estimateAffine3DWithScale(
+    _ src: Mat,
+    dst: Mat,
+    forceRotation: Bool = true
+  ) throws(OpenCVError) -> (result: Mat, scale: Double) {
+    var _out_result = Mat()
+    let _other = try Self.estimateAffine3DWithScale(src, dst: dst, forceRotation: forceRotation, into: &_out_result)
+    return (result: _out_result, scale: _other)
+  }
+
+  /// Computes an optimal affine transformation between two 3D point sets.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::estimateAffine3D`
+  public static func estimateAffine3DWithScale(
+    _ src: Mat,
+    dst: Mat,
+    forceRotation: Bool = true,
+    into result: inout Mat
+  ) throws(OpenCVError) -> Double {
+    var _arg_scale = Double()
+    return try src.withHandle { _arg_src throws(OpenCVError) in
+      return try dst.withHandle { _arg_dst throws(OpenCVError) in
+        return try result.withOutputHandle { _result throws(OpenCVError) in
+          try unsafe check(lcv_geometry_estimateAffine3D_2(_arg_src, _arg_dst, &_arg_scale, forceRotation, _result))
+          return _arg_scale
+        }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Computes an optimal affine transformation between two 3D point sets.
+  /// C++: `cv::estimateAffine3D`
+  public static func estimateAffine3DWithoutScale(
+    _ src: Mat,
+    dst: Mat,
+    forceRotation: Bool = true
+  ) throws(OpenCVError) -> Mat {
+    var _out_result = Mat()
+    try Self.estimateAffine3DWithoutScale(src, dst: dst, forceRotation: forceRotation, into: &_out_result)
+    return _out_result
+  }
+
+  /// Computes an optimal affine transformation between two 3D point sets.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::estimateAffine3D`
+  public static func estimateAffine3DWithoutScale(
+    _ src: Mat,
+    dst: Mat,
+    forceRotation: Bool = true,
+    into result: inout Mat
+  ) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withHandle { _arg_dst throws(OpenCVError) in
+        try result.withOutputHandle { _result throws(OpenCVError) in
+          try unsafe check(lcv_geometry_estimateAffine3D_3(_arg_src, _arg_dst, forceRotation, _result))
         }
       }
     }
@@ -149,7 +264,7 @@ extension CV {
     return try src.withHandle { _arg_src throws(OpenCVError) in
       return try dst.withHandle { _arg_dst throws(OpenCVError) in
         return try out.withOutputHandle { _arg_out throws(OpenCVError) in
-          return try inliers.withOutputHandle { _arg_inliers throws(OpenCVError) in
+          return try inliers.withZeroedHandle { _arg_inliers throws(OpenCVError) in
             try unsafe check(lcv_geometry_estimateTranslation3D(_arg_src, _arg_dst, _arg_out, _arg_inliers, ransacThreshold, confidence, &_result))
             return _result
           }
@@ -724,188 +839,5 @@ extension CV {
         }
       }
     }
-  }
-}
-
-extension CV {
-  /// Computes the ideal point coordinates from the observed point coordinates.
-  ///
-  /// The function is similar to `undistort` and `initUndistortRectifyMap` but it operates on a
-  /// sparse set of points instead of a raster image. Also the function performs a reverse transformation
-  /// to  `projectPoints`. In case of a 3D object, it does not reconstruct its 3D coordinates, but for a
-  /// planar object, it does, up to a translation vector, if the proper R is specified.
-  ///
-  /// For each observed point coordinate `(u, v)` the function computes:
-  /// ```tex
-  /// \begin{array}{l}
-  /// x^{"}  \leftarrow (u - c_x)/f_x  \\
-  /// y^{"}  \leftarrow (v - c_y)/f_y  \\
-  /// (x',y') = undistort(x^{"},y^{"}, \texttt{distCoeffs}) \\
-  /// {[X\,Y\,W]} ^T  \leftarrow R*[x' \, y' \, 1]^T  \\
-  /// x  \leftarrow X/W  \\
-  /// y  \leftarrow Y/W  \\
-  /// \text{only performed if P is specified:} \\
-  /// u'  \leftarrow x {f'}_x + {c'}_x  \\
-  /// v'  \leftarrow y {f'}_y + {c'}_y
-  /// \end{array}
-  /// ```
-  ///
-  /// where *undistort* is an approximate iterative algorithm that estimates the normalized original
-  /// point coordinates out of the normalized distorted point coordinates ("normalized" means that the
-  /// coordinates do not depend on the camera matrix).
-  ///
-  /// The function can be used for both a stereo camera head or a monocular camera (when R is empty).
-  ///
-  /// Note: By default the function runs exactly 5 iterations and does not check convergence: the
-  /// error is computed only when TermCriteria::EPS is set, so the 0.01 in the default criteria is not
-  /// used. With strong distortion this leaves a visible error towards the image corners. To iterate
-  /// until convergence, pass for example `TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 20, 1e-6)`.
-  /// `fisheye::undistortPoints` uses `TermCriteria(TermCriteria::MAX_ITER + TermCriteria::EPS, 10, 1e-8)`
-  /// by default; note that its epsilon is a threshold on the angle `\theta` (radians), not a pixel
-  /// reprojection error like this function's, so the two numbers are not directly comparable.
-  ///
-  /// Note: **Coordinate Systems:**
-  /// - **Input (`src`)**: Points are expected in **pixel coordinates** of the distorted image, i.e.,
-  ///   coordinates `(u, v)` measured in pixels from the top-left corner of the image.
-  /// - **Output (`dst`)**: The coordinate system of output points depends on parameter `P`:
-  ///   - If `P` is provided (not empty): Output points are in **pixel coordinates** of the rectified/undistorted image plane, using the camera matrix `P`.
-  ///   - If `P` is empty or identity: Output points are in **normalized camera coordinates** (also called "normalized image coordinates"),
-  ///   which are dimensionless coordinates `(x, y)` in the camera's focal plane, related to pixel coordinates by:
-  ///   `x = (u - c_x) / f_x` and `y = (v - c_y) / f_y`. These normalized coordinates are independent of the camera's intrinsic parameters and are useful for 3D reconstruction or epipolar geometry.
-  ///
-  /// C++: `cv::undistortPoints`
-  ///
-  /// - Parameters:
-  ///   - src: Observed point coordinates in **pixel coordinates** of the distorted image, 2xN/Nx2 1-channel or 1xN/Nx1 2-channel (CV_32FC2 or CV_64FC2) (or vector\<Point2f\> ).
-  ///   - cameraMatrix: Camera matrix `\vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}` .
-  ///   - distCoeffs: Input vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])` of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-  ///   - R: Rectification transformation in the object space (3x3 matrix). R1 or R2 computed by `stereoRectify` can be passed here. If the matrix is empty, the identity transformation is used.
-  ///   - P: New camera matrix (3x3) or new projection matrix (3x4) `\begin{bmatrix} {f'}_x & 0 & {c'}_x & t_x \\ 0 & {f'}_y & {c'}_y & t_y \\ 0 & 0 & 1 & t_z \end{bmatrix}`. P1 or P2 computed by `stereoRectify` can be passed here. If the matrix is empty, the identity new camera matrix is used and output will be in normalized coordinates.
-  ///   - criteria: Termination criteria for the iterative point undistortion algorithm. The default runs a fixed 5 iterations, see the note above. Keep TermCriteria::COUNT in the type when using TermCriteria::EPS: with EPS alone there is no iteration limit.
-  /// - Returns: Output ideal point coordinates (1xN/Nx1 2-channel or vector\<Point2f\> ) after undistortion and reverse perspective transformation. If matrix P is identity or omitted, dst will contain normalized point coordinates.
-  public static func undistortPoints(
-    _ src: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    R: Mat? = nil,
-    P: Mat? = nil,
-    criteria: TermCriteria = TermCriteria(type: .maxIter, maxCount: 5, epsilon: 0.01)
-  ) throws(OpenCVError) -> Mat {
-    var _out_dst = Mat()
-    try Self.undistortPoints(src, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, R: R, P: P, criteria: criteria, into: &_out_dst)
-    return _out_dst
-  }
-
-  /// Computes the ideal point coordinates from the observed point coordinates.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::undistortPoints`
-  public static func undistortPoints(
-    _ src: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    R: Mat? = nil,
-    P: Mat? = nil,
-    criteria: TermCriteria = TermCriteria(type: .maxIter, maxCount: 5, epsilon: 0.01),
-    into dst: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_criteria = try criteria.c
-    try src.withHandle { _arg_src throws(OpenCVError) in
-      try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
-        try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-          try R.withHandle { _arg_R throws(OpenCVError) in
-            try P.withHandle { _arg_P throws(OpenCVError) in
-              try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
-                try unsafe check(lcv_geometry_undistortPoints(_arg_src, _arg_dst, _arg_cameraMatrix, _arg_distCoeffs, _arg_R, _arg_P, _arg_criteria))
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Compute undistorted image points position
-  ///
-  /// C++: `cv::undistortImagePoints`
-  ///
-  /// - Parameters:
-  ///   - src: Observed points position, 2xN/Nx2 1-channel or 1xN/Nx1 2-channel (CV_32FC2 or CV_64FC2) (or vector\<Point2f\> ).
-  ///   - cameraMatrix: Camera matrix `\vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}` .
-  ///   - distCoeffs: Distortion coefficients
-  ///   - criteria: Termination criteria for the iterative undistortion, as in `undistortPoints`. The default runs a fixed 5 iterations and ignores epsilon.
-  /// - Returns: Output undistorted points position (1xN/Nx1 2-channel or vector\<Point2f\> ).
-  public static func undistortImagePoints(
-    _ src: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    criteria: TermCriteria = TermCriteria(type: .maxIter, maxCount: 5, epsilon: 0.01)
-  ) throws(OpenCVError) -> Mat {
-    var _out_dst = Mat()
-    try Self.undistortImagePoints(src, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, criteria: criteria, into: &_out_dst)
-    return _out_dst
-  }
-
-  /// Compute undistorted image points position
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::undistortImagePoints`
-  public static func undistortImagePoints(
-    _ src: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    criteria: TermCriteria = TermCriteria(type: .maxIter, maxCount: 5, epsilon: 0.01),
-    into dst: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_criteria = try criteria.c
-    try src.withHandle { _arg_src throws(OpenCVError) in
-      try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
-        try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-          try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
-            try unsafe check(lcv_geometry_undistortImagePoints(_arg_src, _arg_dst, _arg_cameraMatrix, _arg_distCoeffs, _arg_criteria))
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Builds a Minimum Spanning Tree (MST) using the specified algorithm (see `MSTAlgorithm`).
-  ///
-  /// Supports graphs with negative edge weights. Self-loop edges (edges where source and target are the
-  /// same) are ignored. If multiple edges exist between the same pair of nodes, only the one with the
-  /// lowest weight is considered. If the graph is disconnected or input is invalid, the function
-  /// returns false.
-  ///
-  /// Note: The `root` parameter is ignored for algorithms that do not require a starting node.
-  ///
-  /// Note: Additional MST algorithms may be supported in the future via the `algorithm` parameter
-  /// (see `MSTAlgorithm`).
-  ///
-  /// C++: `cv::buildMST`
-  ///
-  /// - Parameters:
-  ///   - numNodes: Number of nodes in the graph (must be greater than 0).
-  ///   - inputEdges: Input vector of edges representing the graph.
-  ///   - algorithm: Specifies which algorithm to use to compute the MST (see `MSTAlgorithm`).
-  ///   - root: Starting node for the MST algorithm (only used for certain algorithms).
-  /// - Returns: `result`: true if a valid MST was successfully built; false otherwise. @throws cv::Error (StsBadArg) if an invalid algorithm is specified. `resultingEdges`: Output vector to store the edges of the resulting MST.
-  public static func buildMST(
-    _ numNodes: Int,
-    inputEdges: [MSTEdge],
-    algorithm: MSTAlgorithm,
-    root: Int = 0
-  ) throws(OpenCVError) -> (result: Bool, resultingEdges: [MSTEdge]) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_numNodes = try numNodes.c
-    let _arg_inputEdges = try unsafe _arena.lower(inputEdges)
-    var _arg_resultingEdges = unsafe lcv_array()
-    let _arg_algorithm = try algorithm.c
-    let _arg_root = try root.c
-    var _result = Bool()
-    try unsafe check(lcv_geometry_buildMST(_arg_numNodes, _arg_inputEdges, &_arg_resultingEdges, _arg_algorithm, _arg_root, &_result))
-    return (result: _result, resultingEdges: try unsafe [MSTEdge].lift(_arg_resultingEdges))
   }
 }

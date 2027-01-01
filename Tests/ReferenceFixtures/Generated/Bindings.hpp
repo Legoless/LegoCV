@@ -10,6 +10,17 @@ void numbers(Fixtures &f, const std::string &name, const std::vector<double> &va
 void text(Fixtures &f, const std::string &name, const std::string &value);
 void bindingImages(Fixtures &f);
 void conversions(Fixtures &f);
+void stereo(Fixtures &f);
+void geometry2D(Fixtures &f);
+void geometryEstimation(Fixtures &f);
+void geometryEpipolar(Fixtures &f);
+void calibration(Fixtures &f);
+void pointCloud(Fixtures &f);
+void pointFiles(Fixtures &f);
+void pointDepth(Fixtures &f);
+void pointVolume(Fixtures &f);
+void pointSlam(Fixtures &f);
+void geometryPose(Fixtures &f);
 void modules(Fixtures &f);
 void rules(Fixtures &f);
 

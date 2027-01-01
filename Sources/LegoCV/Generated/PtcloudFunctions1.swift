@@ -4,7 +4,6 @@
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
 // modules/ptcloud/include/opencv2/ptcloud.hpp
 // modules/ptcloud/include/opencv2/ptcloud/depth.hpp
-// modules/ptcloud/include/opencv2/ptcloud/detail/pose_graph.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_frame.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_settings.hpp
@@ -166,7 +165,11 @@ extension CV {
   ///   - type: the desired output depth (CV_32F or CV_64F)
   ///   - depthFactor: (optional) factor by which depth is converted to distance (by default = 1000.0 for Kinect sensor)
   /// - Returns: The rescaled float depth image
-  public static func rescaleDepth(_ `in`: Mat, type: Int, depthFactor: Double = 1000.0) throws(OpenCVError) -> Mat {
+  public static func rescaleDepth(
+    _ `in`: Mat,
+    type: Mat.Depth,
+    depthFactor: Double = 1000.0
+  ) throws(OpenCVError) -> Mat {
     var _out_out = Mat()
     try Self.rescaleDepth(`in`, type: type, depthFactor: depthFactor, into: &_out_out)
     return _out_out
@@ -179,11 +182,11 @@ extension CV {
   /// C++: `cv::rescaleDepth`
   public static func rescaleDepth(
     _ `in`: Mat,
-    type: Int,
+    type: Mat.Depth,
     depthFactor: Double = 1000.0,
     into out: inout Mat
   ) throws(OpenCVError) {
-    let _arg_type = try type.c
+    let _arg_type = type.c
     try `in`.withHandle { _arg_in throws(OpenCVError) in
       try out.withOutputHandle { _arg_out throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_rescaleDepth(_arg_in, _arg_type, _arg_out, depthFactor))
@@ -280,7 +283,7 @@ extension CV {
     sensorErrorA: Double = 0,
     sensorErrorB: Double = 0,
     sensorErrorC: Double = 0,
-    method: RgbdPlaneMethod = .planeMethodDefault
+    method: RgbdPlaneMethod = .default
   ) throws(OpenCVError) -> (mask: Mat, planeCoefficients: Mat) {
     var _out_mask = Mat()
     var _out_planeCoefficients = Mat()
@@ -300,7 +303,7 @@ extension CV {
     sensorErrorA: Double = 0,
     sensorErrorB: Double = 0,
     sensorErrorC: Double = 0,
-    method: RgbdPlaneMethod = .planeMethodDefault,
+    method: RgbdPlaneMethod = .default,
     into mask: inout Mat,
     planeCoefficients: inout Mat
   ) throws(OpenCVError) {
@@ -339,6 +342,8 @@ extension CV {
   /// - Parameters:
   ///   - filename: Name of the file
   /// - Returns: `vertices`: vertex coordinates, each value contains 3 floats. `normals`: per-vertex normals, each value contains 3 floats. `rgb`: per-vertex colors, each value contains 3 floats.
+  ///
+  /// - Throws: `OpenCVError` with `stsNotImplemented` when OpenCV has no filesystem support.
   public static func loadPointCloud(
     _ filename: String
   ) throws(OpenCVError) -> (vertices: Mat, normals: Mat, rgb: Mat) {
@@ -352,6 +357,8 @@ extension CV {
   /// Loads a point cloud from a file.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::loadPointCloud`
+  ///
+  /// - Throws: `OpenCVError` with `stsNotImplemented` when OpenCV has no filesystem support.
   public static func loadPointCloud(
     _ filename: String,
     into vertices: inout Mat,
@@ -384,6 +391,8 @@ extension CV {
   ///   - vertices: vertex coordinates, each value contains 3 floats
   ///   - normals: per-vertex normals, each value contains 3 floats
   ///   - rgb: per-vertex colors, each value contains 3 floats
+  ///
+  /// - Throws: `OpenCVError` with `stsNotImplemented` when OpenCV has no filesystem support.
   public static func savePointCloud(
     _ filename: String,
     vertices: Mat,
@@ -813,6 +822,8 @@ extension CV {
   ///   - filename: Name of the file, the format is chosen from its extension.
   ///   - plyProperties: Vertex property names to read from a PLY file, in the column order of cv::getGaussianSplatPlyPropNames. Empty selects that default list. Unused for `.splat` files.
   /// - Returns: Decoded scene in the layout cv::viz3d::showGaussianSplats expects, see `GaussianSplatLayout`, or empty on failure.
+  ///
+  /// - Throws: `OpenCVError` with `stsNotImplemented` when OpenCV has no filesystem support.
   public static func loadGaussianSplats(_ filename: String, plyProperties: [String] = []) throws(OpenCVError) -> Mat {
     var _out_splats = Mat()
     try Self.loadGaussianSplats(filename, plyProperties: plyProperties, into: &_out_splats)
@@ -822,6 +833,8 @@ extension CV {
   /// Loads a 3D Gaussian Splatting scene from a PLY or `.splat` file.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::loadGaussianSplats`
+  ///
+  /// - Throws: `OpenCVError` with `stsNotImplemented` when OpenCV has no filesystem support.
   public static func loadGaussianSplats(
     _ filename: String,
     plyProperties: [String] = [],
@@ -856,9 +869,11 @@ extension CV {
   /// - Parameters:
   ///   - filename: Name of the file
   /// - Returns: `vertices`: vertex coordinates, each value contains 3 floats. `indices`: per-face list of vertices, each value is a vector of ints. `normals`: per-vertex normals, each value contains 3 floats. `colors`: per-vertex colors, each value contains 3 floats. `texCoords`: per-vertex texture coordinates, each value contains 2 or 3 floats.
+  ///
+  /// - Throws: `OpenCVError` with `stsNotImplemented` when OpenCV has no filesystem support.
   public static func loadMesh(
     _ filename: String
-  ) throws(OpenCVError) -> (vertices: Mat, indices: [Mat], normals: Mat, colors: Mat, texCoords: Mat) {
+  ) throws(OpenCVError) -> (vertices: Mat, indices: [[Int]], normals: Mat, colors: Mat, texCoords: Mat) {
     var _out_vertices = Mat()
     var _out_normals = Mat()
     var _out_colors = Mat()
@@ -870,13 +885,15 @@ extension CV {
   /// Loads a mesh from a file.
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::loadMesh`
+  ///
+  /// - Throws: `OpenCVError` with `stsNotImplemented` when OpenCV has no filesystem support.
   public static func loadMesh(
     _ filename: String,
     into vertices: inout Mat,
     normals: inout Mat,
     colors: inout Mat,
     texCoords: inout Mat
-  ) throws(OpenCVError) -> [Mat] {
+  ) throws(OpenCVError) -> [[Int]] {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_filename = try unsafe _arena.lower(filename)
@@ -886,48 +903,7 @@ extension CV {
         return try colors.withOutputHandle { _arg_colors throws(OpenCVError) in
           return try texCoords.withOutputHandle { _arg_texCoords throws(OpenCVError) in
             try unsafe check(lcv_ptcloud_loadMesh(_arg_filename, _arg_vertices, &_arg_indices, _arg_normals, _arg_colors, _arg_texCoords))
-            return try unsafe Mat.liftArray(_arg_indices)
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Saves a mesh to a specified file.
-  ///
-  /// The function saves mesh to the specified file.
-  /// File format is chosen based on the filename extension.
-  ///
-  /// C++: `cv::saveMesh`
-  ///
-  /// - Parameters:
-  ///   - filename: Name of the file.
-  ///   - vertices: vertex coordinates, each value contains 3 floats
-  ///   - indices: per-face list of vertices, each value is a vector of ints
-  ///   - normals: per-vertex normals, each value contains 3 floats
-  ///   - colors: per-vertex colors, each value contains 3 floats
-  ///   - texCoords: per-vertex texture coordinates, each value contains 2 or 3 floats
-  public static func saveMesh(
-    _ filename: String,
-    vertices: Mat,
-    indices: [Mat],
-    normals: Mat? = nil,
-    colors: Mat? = nil,
-    texCoords: Mat? = nil
-  ) throws(OpenCVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_filename = try unsafe _arena.lower(filename)
-    try vertices.withHandle { _arg_vertices throws(OpenCVError) in
-      try indices.withHandles { _arg_indices_items, _arg_indices_count throws(OpenCVError) in
-        let _arg_indices = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_indices_items), count: _arg_indices_count)
-        try normals.withHandle { _arg_normals throws(OpenCVError) in
-          try colors.withHandle { _arg_colors throws(OpenCVError) in
-            try texCoords.withHandle { _arg_texCoords throws(OpenCVError) in
-              try unsafe check(lcv_ptcloud_saveMesh(_arg_filename, _arg_vertices, _arg_indices, _arg_normals, _arg_colors, _arg_texCoords))
-            }
+            return try unsafe [[Int]].lift(_arg_indices)
           }
         }
       }

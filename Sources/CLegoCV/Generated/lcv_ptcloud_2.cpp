@@ -4,7 +4,6 @@
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
 // modules/ptcloud/include/opencv2/ptcloud.hpp
 // modules/ptcloud/include/opencv2/ptcloud/depth.hpp
-// modules/ptcloud/include/opencv2/ptcloud/detail/pose_graph.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_frame.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_settings.hpp
@@ -28,7 +27,7 @@ lcv_status lcv_ptcloud_slam_VisualOdometry_setParams(lcv_ptcloud_slam_VisualOdom
 lcv_status lcv_ptcloud_Volume_new(int32_t arg_vtype, lcv_ptcloud_VolumeSettings *arg_settings, lcv_ptcloud_Volume **result) noexcept {
   return lcv::guard([&] {
     using namespace cv;
-    auto returned = cv::makePtr<cv::Volume>(lcv::in<cv::VolumeType>(arg_vtype), (arg_settings ? lcv::ref<cv::VolumeSettings>(arg_settings) : VolumeSettings(VolumeType::TSDF)));
+    auto returned = cv::makePtr<cv::Volume>(lcv::in<cv::VolumeType>(arg_vtype), (arg_settings ? lcv::ref<cv::VolumeSettings>(arg_settings) : VolumeSettings(lcv::in<cv::VolumeType>(arg_vtype))));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::Volume>>(results, returned);
     results.commit();
@@ -38,18 +37,22 @@ lcv_status lcv_ptcloud_Volume_new(int32_t arg_vtype, lcv_ptcloud_VolumeSettings 
 
 lcv_status lcv_ptcloud_Volume_integrate(lcv_ptcloud_Volume *instance, lcv_ptcloud_OdometryFrame *arg_frame, const lcv_mat *arg_pose) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_pose).size() == cv::Size(4, 4));
     lcv::ref<cv::Volume>(instance).integrate(lcv::ref<cv::OdometryFrame>(arg_frame), lcv::mat(arg_pose));
   });
 }
 
 lcv_status lcv_ptcloud_Volume_integrate_2(lcv_ptcloud_Volume *instance, const lcv_mat *arg_depth, const lcv_mat *arg_pose) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_pose).size() == cv::Size(4, 4));
     lcv::ref<cv::Volume>(instance).integrate(lcv::mat(arg_depth), lcv::mat(arg_pose));
   });
 }
 
 lcv_status lcv_ptcloud_Volume_integrate_3(lcv_ptcloud_Volume *instance, const lcv_mat *arg_depth, const lcv_mat *arg_image, const lcv_mat *arg_pose) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_pose).size() == cv::Size(4, 4));
+    CV_Assert(!lcv::mat(arg_depth).empty() && lcv::mat(arg_image).size() == lcv::mat(arg_depth).size());
     lcv::ref<cv::Volume>(instance).integrate(lcv::mat(arg_depth), lcv::mat(arg_image), lcv::mat(arg_pose));
   });
 }
@@ -206,6 +209,7 @@ lcv_status lcv_ptcloud_VolumeSettings_getRaycastHeight(lcv_ptcloud_VolumeSetting
 
 lcv_status lcv_ptcloud_VolumeSettings_setDepthFactor(lcv_ptcloud_VolumeSettings *instance, float arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_val > 0 && std::isfinite(arg_val));
     lcv::ref<cv::VolumeSettings>(instance).setDepthFactor(arg_val);
   });
 }
@@ -220,6 +224,7 @@ lcv_status lcv_ptcloud_VolumeSettings_getDepthFactor(lcv_ptcloud_VolumeSettings 
 
 lcv_status lcv_ptcloud_VolumeSettings_setVoxelSize(lcv_ptcloud_VolumeSettings *instance, float arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_val > 0 && std::isfinite(arg_val));
     lcv::ref<cv::VolumeSettings>(instance).setVoxelSize(arg_val);
   });
 }
@@ -234,6 +239,7 @@ lcv_status lcv_ptcloud_VolumeSettings_getVoxelSize(lcv_ptcloud_VolumeSettings *i
 
 lcv_status lcv_ptcloud_VolumeSettings_setTsdfTruncateDistance(lcv_ptcloud_VolumeSettings *instance, float arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_val > 0 && std::isfinite(arg_val));
     lcv::ref<cv::VolumeSettings>(instance).setTsdfTruncateDistance(arg_val);
   });
 }
@@ -304,6 +310,7 @@ lcv_status lcv_ptcloud_VolumeSettings_getMaxWeight(lcv_ptcloud_VolumeSettings *i
 
 lcv_status lcv_ptcloud_VolumeSettings_setRaycastStepFactor(lcv_ptcloud_VolumeSettings *instance, float arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_val > 0 && std::isfinite(arg_val));
     lcv::ref<cv::VolumeSettings>(instance).setRaycastStepFactor(arg_val);
   });
 }
@@ -330,6 +337,7 @@ lcv_status lcv_ptcloud_VolumeSettings_getVolumePose(lcv_ptcloud_VolumeSettings *
 
 lcv_status lcv_ptcloud_VolumeSettings_setVolumeResolution(lcv_ptcloud_VolumeSettings *instance, const lcv_mat *arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_val).empty() || (lcv::mat(arg_val).total() * lcv::mat(arg_val).channels() == 3 && cv::checkRange(lcv::mat(arg_val), true, nullptr, 1, INT_MAX)));
     lcv::ref<cv::VolumeSettings>(instance).setVolumeResolution(lcv::mat(arg_val));
   });
 }
@@ -372,12 +380,18 @@ lcv_status lcv_ptcloud_VolumeSettings_getCameraRaycastIntrinsics(lcv_ptcloud_Vol
 
 lcv_status lcv_ptcloud_loadPointCloud(lcv_array arg_filename, lcv_mat *arg_vertices, lcv_mat *arg_normals, lcv_mat *arg_rgb) noexcept {
   return lcv::guard([&] {
+    (void)cv::utils::fs::exists(".");
+    CV_Assert(cv::utils::fs::exists(lcv::in<std::string>(arg_filename)));
     cv::loadPointCloud(lcv::in<std::string>(arg_filename), arg_vertices->m, arg_normals->m, arg_rgb->m);
   });
 }
 
 lcv_status lcv_ptcloud_savePointCloud(lcv_array arg_filename, const lcv_mat *arg_vertices, const lcv_mat *arg_normals, const lcv_mat *arg_rgb) noexcept {
   return lcv::guard([&] {
+    (void)cv::utils::fs::exists(".");
+    CV_Assert(!lcv::mat(arg_vertices).empty());
+    CV_Assert(lcv::matOrEmpty(arg_normals).empty() || lcv::matOrEmpty(arg_normals).total() == lcv::mat(arg_vertices).total());
+    CV_Assert(lcv::matOrEmpty(arg_rgb).empty() || lcv::matOrEmpty(arg_rgb).total() == lcv::mat(arg_vertices).total());
     cv::savePointCloud(lcv::in<std::string>(arg_filename), lcv::mat(arg_vertices), lcv::matOrEmpty(arg_normals), lcv::matOrEmpty(arg_rgb));
   });
 }
@@ -465,17 +479,21 @@ lcv_status lcv_ptcloud_decodeGaussianSplatsPacked(const lcv_mat *arg_buf, lcv_ma
 
 lcv_status lcv_ptcloud_loadGaussianSplats(lcv_array arg_filename, lcv_mat *arg_splats, lcv_array arg_ply_properties) noexcept {
   return lcv::guard([&] {
+    (void)cv::utils::fs::exists(".");
     auto value_ply_properties = lcv::in<std::vector<std::string>>(arg_ply_properties);
+    CV_Assert(cv::utils::fs::exists(lcv::in<std::string>(arg_filename)));
     cv::loadGaussianSplats(lcv::in<std::string>(arg_filename), arg_splats->m, value_ply_properties);
   });
 }
 
 lcv_status lcv_ptcloud_loadMesh(lcv_array arg_filename, lcv_mat *arg_vertices, lcv_array *arg_indices, lcv_mat *arg_normals, lcv_mat *arg_colors, lcv_mat *arg_texCoords) noexcept {
   return lcv::guard([&] {
-    std::vector<cv::Mat> value_indices{};
+    (void)cv::utils::fs::exists(".");
+    std::vector<std::vector<int>> value_indices{};
+    CV_Assert(cv::utils::fs::exists(lcv::in<std::string>(arg_filename)));
     cv::loadMesh(lcv::in<std::string>(arg_filename), arg_vertices->m, value_indices, arg_normals->m, arg_colors->m, arg_texCoords->m);
     lcv::Results results;
-    auto out_arg_indices = lcv::take(results, std::move(value_indices));
+    auto out_arg_indices = lcv::out<std::vector<std::vector<int>>>(results, value_indices);
     results.commit();
     *arg_indices = out_arg_indices;
   });
@@ -483,7 +501,12 @@ lcv_status lcv_ptcloud_loadMesh(lcv_array arg_filename, lcv_mat *arg_vertices, l
 
 lcv_status lcv_ptcloud_saveMesh(lcv_array arg_filename, const lcv_mat *arg_vertices, lcv_array arg_indices, const lcv_mat *arg_normals, const lcv_mat *arg_colors, const lcv_mat *arg_texCoords) noexcept {
   return lcv::guard([&] {
-    auto value_indices = lcv::in<std::vector<cv::Mat>>(arg_indices);
+    (void)cv::utils::fs::exists(".");
+    auto value_indices = lcv::in<std::vector<std::vector<int>>>(arg_indices);
+    CV_Assert(!lcv::mat(arg_vertices).empty());
+    CV_Assert(lcv::matOrEmpty(arg_normals).empty() || lcv::matOrEmpty(arg_normals).total() == lcv::mat(arg_vertices).total());
+    CV_Assert(lcv::matOrEmpty(arg_colors).empty() || lcv::matOrEmpty(arg_colors).total() == lcv::mat(arg_vertices).total());
+    CV_Assert(lcv::matOrEmpty(arg_texCoords).empty() || lcv::matOrEmpty(arg_texCoords).total() == lcv::mat(arg_vertices).total());
     cv::saveMesh(lcv::in<std::string>(arg_filename), lcv::mat(arg_vertices), value_indices, lcv::matOrEmpty(arg_normals), lcv::matOrEmpty(arg_colors), lcv::matOrEmpty(arg_texCoords));
   });
 }
@@ -509,6 +532,7 @@ lcv_status lcv_ptcloud_TriangleRasterizeSettings_setGlCompatibleMode(lcv_ptcloud
 lcv_status lcv_ptcloud_triangleRasterize(const lcv_mat *arg_vertices, const lcv_mat *arg_indices, const lcv_mat *arg_colors, lcv_mat *arg_colorBuf, lcv_mat *arg_depthBuf, const lcv_mat *arg_world2cam, double arg_fovY, double arg_zNear, double arg_zFar, lcv_ptcloud_TriangleRasterizeSettings *arg_settings) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    CV_Assert(lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3));
     cv::triangleRasterize(lcv::mat(arg_vertices), lcv::mat(arg_indices), lcv::mat(arg_colors), arg_colorBuf->m, arg_depthBuf->m, lcv::mat(arg_world2cam), arg_fovY, arg_zNear, arg_zFar, (arg_settings ? lcv::ref<cv::TriangleRasterizeSettings>(arg_settings) : TriangleRasterizeSettings()));
   });
 }
@@ -516,6 +540,7 @@ lcv_status lcv_ptcloud_triangleRasterize(const lcv_mat *arg_vertices, const lcv_
 lcv_status lcv_ptcloud_triangleRasterizeDepth(const lcv_mat *arg_vertices, const lcv_mat *arg_indices, lcv_mat *arg_depthBuf, const lcv_mat *arg_world2cam, double arg_fovY, double arg_zNear, double arg_zFar, lcv_ptcloud_TriangleRasterizeSettings *arg_settings) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    CV_Assert(lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3));
     cv::triangleRasterizeDepth(lcv::mat(arg_vertices), lcv::mat(arg_indices), arg_depthBuf->m, lcv::mat(arg_world2cam), arg_fovY, arg_zNear, arg_zFar, (arg_settings ? lcv::ref<cv::TriangleRasterizeSettings>(arg_settings) : TriangleRasterizeSettings()));
   });
 }
@@ -523,6 +548,7 @@ lcv_status lcv_ptcloud_triangleRasterizeDepth(const lcv_mat *arg_vertices, const
 lcv_status lcv_ptcloud_triangleRasterizeColor(const lcv_mat *arg_vertices, const lcv_mat *arg_indices, const lcv_mat *arg_colors, lcv_mat *arg_colorBuf, const lcv_mat *arg_world2cam, double arg_fovY, double arg_zNear, double arg_zFar, lcv_ptcloud_TriangleRasterizeSettings *arg_settings) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    CV_Assert(lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3));
     cv::triangleRasterizeColor(lcv::mat(arg_vertices), lcv::mat(arg_indices), lcv::mat(arg_colors), arg_colorBuf->m, lcv::mat(arg_world2cam), arg_fovY, arg_zNear, arg_zFar, (arg_settings ? lcv::ref<cv::TriangleRasterizeSettings>(arg_settings) : TriangleRasterizeSettings()));
   });
 }

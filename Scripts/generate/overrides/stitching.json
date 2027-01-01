@@ -32,7 +32,7 @@
     "cv.detail.NoExposureCompensator.apply": {"arg1": "index", "arg2": "corner", "arg3": "image", "arg4": "mask"},
     "cv.PyRotationWarper.setScale": {"arg1": "scale"}
   },
-  "value_initializers": ["cv.detail.CameraParams", "cv.detail.ImageFeatures", "cv.detail.MatchesInfo"],
+  "default_constructors": ["cv.detail.CameraParams", "cv.detail.ImageFeatures", "cv.detail.MatchesInfo"],
   "variants": {
     "cv.detail.DpSeamFinder.DpSeamFinder": [{}, {"costFunc": "DpSeamFinder_CostFunction"}],
     "cv.detail.DpSeamFinder.setCostFunction": [{}, {"val": "DpSeamFinder_CostFunction"}],

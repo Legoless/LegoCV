@@ -4,7 +4,6 @@
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
 // modules/ptcloud/include/opencv2/ptcloud.hpp
 // modules/ptcloud/include/opencv2/ptcloud/depth.hpp
-// modules/ptcloud/include/opencv2/ptcloud/detail/pose_graph.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_frame.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_settings.hpp
@@ -52,17 +51,17 @@ internal import CLegoCV
   ///   - diffThreshold: threshold in depth difference, used in LINEMOD algirithm
   ///   - method: one of the methods to use: RGBD_NORMALS_METHOD_SRI, RGBD_NORMALS_METHOD_FALS
   public static func create(
-    rows: Int = 0,
-    cols: Int = 0,
-    depth: Int = 0,
-    K: Mat? = nil,
+    _ rows: Int,
+    cols: Int,
+    depth: Mat.Depth,
+    K: Mat,
     windowSize: Int = 5,
     diffThreshold: Float = 50.0,
     method: RgbdNormals.RgbdNormalsMethod = .fals
   ) throws(OpenCVError) -> RgbdNormals {
     let _arg_rows = try rows.c
     let _arg_cols = try cols.c
-    let _arg_depth = try depth.c
+    let _arg_depth = depth.c
     let _arg_windowSize = try windowSize.c
     let _arg_method = try method.c
     var _result = unsafe OpaquePointer?.none
@@ -93,7 +92,7 @@ internal import CLegoCV
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     try points.withArgumentHandle("RgbdNormals.apply", keeping: .no) { _arg_points throws(OpenCVError) in
-      try normals.withOutputHandle { _arg_normals throws(OpenCVError) in
+      try normals.withZeroedHandle { _arg_normals throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_RgbdNormals_apply(_instance, _arg_points, _arg_normals))
       }
     }
@@ -168,13 +167,13 @@ internal import CLegoCV
   }
 
   /// C++: `cv::RgbdNormals::getDepth`
-  public func getDepth() throws(OpenCVError) -> Int {
+  public func getDepth() throws(OpenCVError) -> Mat.Depth {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
     try unsafe check(lcv_ptcloud_RgbdNormals_getDepth(_instance, &_result))
-    return Int(_result)
+    return Mat.Depth(lcv_depth(rawValue: _result))
   }
 
   /// C++: `cv::RgbdNormals::getK`
@@ -213,21 +212,6 @@ internal import CLegoCV
     var _result = Int32()
     try unsafe check(lcv_ptcloud_RgbdNormals_getMethod(_instance, &_result))
     return RgbdNormals.RgbdNormalsMethod(rawValue: Int(_result))
-  }
-}
-
-extension CV.detail {
-  /// C++: `cv::detail::PoseGraph`
-  @safe public final class PoseGraph: @unsafe Bridged {
-    let handle: OpaquePointer
-    init(adopting handle: OpaquePointer) { unsafe self.handle = handle }
-    deinit { unsafe lcv_ptcloud_detail_PoseGraph_free(handle) }
-
-    func lower(_ arena: inout Arena) -> OpaquePointer? {
-      arena.keep(self)
-      return unsafe handle
-    }
-    static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
   }
 }
 
@@ -429,13 +413,13 @@ extension CV.detail {
   /// but not presented by a user. Re-generated each time the related settings change or a new frame arrives with the different size.
   ///
   /// C++: `cv::Odometry::getNormalsComputer`
-  public func getNormalsComputer() throws(OpenCVError) -> RgbdNormals {
+  public func getNormalsComputer() throws(OpenCVError) -> RgbdNormals? {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_ptcloud_Odometry_getNormalsComputer(_instance, &_result))
-    return unsafe RgbdNormals.lift(_result)
+    return unsafe _result.map { unsafe RgbdNormals.lift($0) }
   }
 }
 

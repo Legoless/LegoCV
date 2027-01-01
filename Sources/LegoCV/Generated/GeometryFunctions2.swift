@@ -674,7 +674,7 @@ extension CV {
           try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
             try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
               try imagePoints.withOutputHandle { _arg_imagePoints throws(OpenCVError) in
-                try jacobian.withOutputHandle { _arg_jacobian throws(OpenCVError) in
+                try jacobian.withZeroedHandle { _arg_jacobian throws(OpenCVError) in
                   try unsafe check(lcv_geometry_projectPoints(_arg_objectPoints, _arg_rvec, _arg_tvec, _arg_cameraMatrix, _arg_distCoeffs, _arg_imagePoints, _arg_jacobian, aspectRatio))
                 }
               }
@@ -807,7 +807,6 @@ extension CV {
   ///   - imagePoints: Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel, where N is the number of points. vector\<Point2d\> can be also passed here.
   ///   - cameraMatrix: Input camera intrinsic matrix `\cameramatrix{A}` .
   ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-  ///   - useExtrinsicGuess: Parameter used for `SOLVEPNP_ITERATIVE`. If true (1), the function uses the provided rvec and tvec values as initial approximations of the rotation and translation vectors, respectively, and further optimizes them.
   ///   - flags: Method for solving a PnP problem: see `calib3d_solvePnP_flags`
   /// - Returns: `rvec`: Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. `tvec`: Output translation vector.
   public static func solvePnP(
@@ -815,12 +814,11 @@ extension CV {
     imagePoints: Mat,
     cameraMatrix: Mat,
     distCoeffs: Mat,
-    useExtrinsicGuess: Bool = false,
     flags: SolvePnPMethod = .iterative
   ) throws(OpenCVError) -> (result: Bool, rvec: Mat, tvec: Mat) {
     var _out_rvec = Mat()
     var _out_tvec = Mat()
-    let _other = try Self.solvePnP(objectPoints, imagePoints: imagePoints, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, useExtrinsicGuess: useExtrinsicGuess, flags: flags, into: &_out_rvec, tvec: &_out_tvec)
+    let _other = try Self.solvePnP(objectPoints, imagePoints: imagePoints, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, flags: flags, into: &_out_rvec, tvec: &_out_tvec)
     return (result: _other, rvec: _out_rvec, tvec: _out_tvec)
   }
 
@@ -832,7 +830,6 @@ extension CV {
     imagePoints: Mat,
     cameraMatrix: Mat,
     distCoeffs: Mat,
-    useExtrinsicGuess: Bool = false,
     flags: SolvePnPMethod = .iterative,
     into rvec: inout Mat,
     tvec: inout Mat
@@ -845,7 +842,39 @@ extension CV {
           return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
             return try rvec.withOutputHandle { _arg_rvec throws(OpenCVError) in
               return try tvec.withOutputHandle { _arg_tvec throws(OpenCVError) in
-                try unsafe check(lcv_geometry_solvePnP(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, useExtrinsicGuess, _arg_flags, &_result))
+                try unsafe check(lcv_geometry_solvePnP(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_flags, &_result))
+                return _result
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences:
+  /// Uses `rvec`, `tvec` as the initial estimate and replaces them with the solution.
+  /// C++: `cv::solvePnP`
+  public static func solvePnP(
+    _ objectPoints: Mat,
+    imagePoints: Mat,
+    cameraMatrix: Mat,
+    distCoeffs: Mat,
+    rvec: inout Mat,
+    tvec: inout Mat,
+    flags: SolvePnPMethod = .iterative
+  ) throws(OpenCVError) -> Bool {
+    let _arg_flags = try flags.c
+    var _result = Bool()
+    return try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
+      return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
+        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+          return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+            return try rvec.withMutableHandle { _arg_rvec throws(OpenCVError) in
+              return try tvec.withMutableHandle { _arg_tvec throws(OpenCVError) in
+                try unsafe check(lcv_geometry_solvePnP_guess(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_flags, &_result))
                 return _result
               }
             }

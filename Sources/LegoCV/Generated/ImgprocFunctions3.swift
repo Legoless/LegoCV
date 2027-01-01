@@ -709,7 +709,7 @@ extension CV {
         try R.withHandle { _arg_R throws(OpenCVError) in
           try newCameraMatrix.withHandle { _arg_newCameraMatrix throws(OpenCVError) in
             try map1.withOutputHandle { _arg_map1 throws(OpenCVError) in
-              try map2.withOutputHandle { _arg_map2 throws(OpenCVError) in
+              try map2.withZeroedHandle { _arg_map2 throws(OpenCVError) in
                 try unsafe check(lcv_imgproc_initInverseRectificationMap(_arg_cameraMatrix, _arg_distCoeffs, _arg_R, _arg_newCameraMatrix, _arg_size, _arg_m1type, _arg_map1, _arg_map2))
               }
             }

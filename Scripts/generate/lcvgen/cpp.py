@@ -90,6 +90,8 @@ def _input(t, v):
 
 
 def _output(t, v, *, field=False):
+    if t.kind == "pointer" and t.swift.endswith("?"):
+        return f"{v} ? lcv::out<{t.cpp}>(results, {v}) : nullptr"
     if t.kind == "depth":
         return f"lcv::depthToC({v})"
     if t.kind == "object":
@@ -118,6 +120,8 @@ def _value_bridge(info):
 def _includes(model, module):
     """Use only the headers that actually supply declarations to this module."""
     headers = [c.source.header for c in model.calls[module]]
+    if any(c.requires_filesystem for c in model.calls[module]):
+        headers.append("opencv2/core/utils/filesystem.hpp")
     headers += [c.source.header for c in model.classes.values() if c.source.module == module]
     headers += [v.header for v in model.values.values() if v.module == module]
     headers += [e.source.header for e in model.enums.values() if e.module == module]
@@ -315,6 +319,17 @@ def function(call):
         if source.name == "cv.FileStorage.endWriteStruct":
             before.append("CV_Assert(instance->structures > 0);")
         name = f"lcv::ref<{owner.cpp}>(instance).{source.simple_name}"
+    if call.initial_guess and source.name in ("cv.solvePnPRansac", "cv.fisheye.solvePnPRansac"):
+        # solvePnPRansac calls create(3, 1, CV_64F) before reading the guess. Any other
+        # layout would be replaced by an uninitialized buffer. Normalize valid vectors.
+        for vector in ("arg_rvec->m", "arg_tvec->m"):
+            before += [f"CV_Assert(({vector}.type() == CV_32F || {vector}.type() == CV_64F) &&"
+                       f" {vector}.checkVector(1) == 3);",
+                       f"{vector}.reshape(1, 3).convertTo({vector}, CV_64F);"]
+    if call.requires_filesystem:
+        # OpenCV's disabled file readers and writers can silently return success.
+        # The public filesystem API throws StsNotImplemented for that same build.
+        before.append('(void)cv::utils::fs::exists(".");')
     args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
     if source.name in ("cv.imencodeanimation", "cv.imwriteanimation"):
         before.append("lcv::prepareFrames(value_animation.frames);")
@@ -379,6 +394,10 @@ def function(call):
             outputs.append(("result", _output(call.result, "returned"), False))
     body = before
     body.append(expression + ";")
+    if call.empty_on_failure:
+        body.append("if (!returned) {")
+        body.extend(f"  arg_{p.name}->m.release();" for p in call.empty_on_failure)
+        body.append("}")
     if source.name == "cv.FileStorage.startWriteStruct":
         body.append("++instance->structures;")
     elif source.name == "cv.FileStorage.endWriteStruct":

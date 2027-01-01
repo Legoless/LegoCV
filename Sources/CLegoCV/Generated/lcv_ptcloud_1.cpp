@@ -4,7 +4,6 @@
 // See Scripts/generate/OpenCV-NOTICES.txt for the license and upstream notices.
 // modules/ptcloud/include/opencv2/ptcloud.hpp
 // modules/ptcloud/include/opencv2/ptcloud/depth.hpp
-// modules/ptcloud/include/opencv2/ptcloud/detail/pose_graph.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_frame.hpp
 // modules/ptcloud/include/opencv2/ptcloud/odometry_settings.hpp
@@ -61,7 +60,6 @@ static_assert(static_cast<int64_t>(cv::RASTERIZE_COMPAT_DISABLED) == 0);
 static_assert(static_cast<int64_t>(cv::RASTERIZE_COMPAT_INVDEPTH) == 1);
 
 void lcv_ptcloud_RgbdNormals_free(lcv_ptcloud_RgbdNormals *instance) noexcept { delete instance; }
-void lcv_ptcloud_detail_PoseGraph_free(lcv_ptcloud_detail_PoseGraph *instance) noexcept { delete instance; }
 void lcv_ptcloud_Odometry_free(lcv_ptcloud_Odometry *instance) noexcept { delete instance; }
 void lcv_ptcloud_OdometryFrame_free(lcv_ptcloud_OdometryFrame *instance) noexcept { delete instance; }
 void lcv_ptcloud_OdometrySettings_free(lcv_ptcloud_OdometrySettings *instance) noexcept { delete instance; }
@@ -73,7 +71,7 @@ void lcv_ptcloud_Octree_free(lcv_ptcloud_Octree *instance) noexcept { delete ins
 
 lcv_status lcv_ptcloud_RgbdNormals_create(int32_t arg_rows, int32_t arg_cols, int32_t arg_depth, const lcv_mat *arg_K, int32_t arg_window_size, float arg_diff_threshold, int32_t arg_method, lcv_ptcloud_RgbdNormals **result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::RgbdNormals::create(arg_rows, arg_cols, arg_depth, lcv::matOrEmpty(arg_K), arg_window_size, arg_diff_threshold, lcv::in<cv::RgbdNormals::RgbdNormalsMethod>(arg_method));
+    auto returned = cv::RgbdNormals::create(arg_rows, arg_cols, lcv::depth(arg_depth), lcv::mat(arg_K), arg_window_size, arg_diff_threshold, lcv::in<cv::RgbdNormals::RgbdNormalsMethod>(arg_method));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::RgbdNormals>>(results, returned);
     results.commit();
@@ -83,6 +81,7 @@ lcv_status lcv_ptcloud_RgbdNormals_create(int32_t arg_rows, int32_t arg_cols, in
 
 lcv_status lcv_ptcloud_RgbdNormals_apply(lcv_ptcloud_RgbdNormals *instance, const lcv_mat *arg_points, lcv_mat *arg_normals) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_points).rows == lcv::ref<cv::RgbdNormals>(instance).getRows() && lcv::mat(arg_points).cols == lcv::ref<cv::RgbdNormals>(instance).getCols());
     lcv::ref<cv::RgbdNormals>(instance).apply(lcv::mat(arg_points), arg_normals->m);
   });
 }
@@ -138,7 +137,7 @@ lcv_status lcv_ptcloud_RgbdNormals_setWindowSize(lcv_ptcloud_RgbdNormals *instan
 lcv_status lcv_ptcloud_RgbdNormals_getDepth(lcv_ptcloud_RgbdNormals *instance, int32_t *result) noexcept {
   return lcv::guard([&] {
     auto returned = lcv::ref<cv::RgbdNormals>(instance).getDepth();
-    auto out_result = returned;
+    auto out_result = lcv::depthToC(returned);
     *result = out_result;
   });
 }
@@ -151,6 +150,7 @@ lcv_status lcv_ptcloud_RgbdNormals_getK(lcv_ptcloud_RgbdNormals *instance, lcv_m
 
 lcv_status lcv_ptcloud_RgbdNormals_setK(lcv_ptcloud_RgbdNormals *instance, const lcv_mat *arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_val).size() == cv::Size(3, 3) && (lcv::mat(arg_val).type() == CV_32F || lcv::mat(arg_val).type() == CV_64F));
     lcv::ref<cv::RgbdNormals>(instance).setK(lcv::mat(arg_val));
   });
 }
@@ -174,19 +174,24 @@ lcv_status lcv_ptcloud_registerDepth(const lcv_mat *arg_unregisteredCameraMatrix
 
 lcv_status lcv_ptcloud_depthTo3dSparse(const lcv_mat *arg_depth, const lcv_mat *arg_in_K, const lcv_mat *arg_in_points, lcv_mat *arg_points3d) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_in_K).size() == cv::Size(3, 3) && lcv::mat(arg_depth).channels() == 1);
+    CV_Assert(lcv::mat(arg_in_points).channels() == 2 && !lcv::mat(arg_in_points).empty());
+    CV_Assert(cv::checkRange(lcv::mat(arg_in_points).reshape(1, (int)lcv::mat(arg_in_points).total()).col(0), true, nullptr, 0, lcv::mat(arg_depth).cols));
+    CV_Assert(cv::checkRange(lcv::mat(arg_in_points).reshape(1, (int)lcv::mat(arg_in_points).total()).col(1), true, nullptr, 0, lcv::mat(arg_depth).rows));
     cv::depthTo3dSparse(lcv::mat(arg_depth), lcv::mat(arg_in_K), lcv::mat(arg_in_points), arg_points3d->m);
   });
 }
 
 lcv_status lcv_ptcloud_depthTo3d(const lcv_mat *arg_depth, const lcv_mat *arg_K, lcv_mat *arg_points3d, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size() == lcv::mat(arg_depth).size());
     cv::depthTo3d(lcv::mat(arg_depth), lcv::mat(arg_K), arg_points3d->m, lcv::matOrEmpty(arg_mask));
   });
 }
 
 lcv_status lcv_ptcloud_rescaleDepth(const lcv_mat *arg_in, int32_t arg_type, lcv_mat *arg_out, double arg_depth_factor) noexcept {
   return lcv::guard([&] {
-    cv::rescaleDepth(lcv::mat(arg_in), arg_type, arg_out->m, arg_depth_factor);
+    cv::rescaleDepth(lcv::mat(arg_in), lcv::depth(arg_type), arg_out->m, arg_depth_factor);
   });
 }
 
@@ -199,6 +204,8 @@ lcv_status lcv_ptcloud_warpFrame(const lcv_mat *arg_depth, const lcv_mat *arg_im
 lcv_status lcv_ptcloud_findPlanes(const lcv_mat *arg_points3d, const lcv_mat *arg_normals, lcv_mat *arg_mask, lcv_mat *arg_plane_coefficients, int32_t arg_block_size, const int32_t *arg_min_size, double arg_threshold, double arg_sensor_error_a, double arg_sensor_error_b, double arg_sensor_error_c, int32_t arg_method) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    CV_Assert(arg_block_size > 0);
+    CV_Assert(lcv::mat(arg_normals).empty() || lcv::mat(arg_normals).size() == lcv::mat(arg_points3d).size());
     cv::findPlanes(lcv::mat(arg_points3d), lcv::mat(arg_normals), arg_mask->m, arg_plane_coefficients->m, arg_block_size, (arg_min_size ? *arg_min_size : 40*40), arg_threshold, arg_sensor_error_a, arg_sensor_error_b, arg_sensor_error_c, lcv::in<cv::RgbdPlaneMethod>(arg_method));
   });
 }
@@ -273,7 +280,7 @@ lcv_status lcv_ptcloud_Odometry_getNormalsComputer(lcv_ptcloud_Odometry *instanc
   return lcv::guard([&] {
     auto returned = lcv::ref<cv::Odometry>(instance).getNormalsComputer();
     lcv::Results results;
-    auto out_result = lcv::out<cv::Ptr<cv::RgbdNormals>>(results, returned);
+    auto out_result = returned ? lcv::out<cv::Ptr<cv::RgbdNormals>>(results, returned) : nullptr;
     results.commit();
     *result = out_result;
   });
@@ -281,6 +288,7 @@ lcv_status lcv_ptcloud_Odometry_getNormalsComputer(lcv_ptcloud_Odometry *instanc
 
 lcv_status lcv_ptcloud_OdometryFrame_new(const lcv_mat *arg_depth, const lcv_mat *arg_image, const lcv_mat *arg_mask, const lcv_mat *arg_normals, lcv_ptcloud_OdometryFrame **result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::matOrEmpty(arg_depth).empty() || lcv::matOrEmpty(arg_image).empty() || lcv::matOrEmpty(arg_depth).size() == lcv::matOrEmpty(arg_image).size());
     auto returned = cv::makePtr<cv::OdometryFrame>(lcv::matOrEmpty(arg_depth), lcv::matOrEmpty(arg_image), lcv::matOrEmpty(arg_mask), lcv::matOrEmpty(arg_normals));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::OdometryFrame>>(results, returned);
@@ -335,6 +343,7 @@ lcv_status lcv_ptcloud_OdometryFrame_getPyramidLevels(lcv_ptcloud_OdometryFrame 
 
 lcv_status lcv_ptcloud_OdometryFrame_getPyramidAt(lcv_ptcloud_OdometryFrame *instance, lcv_mat *arg_img, int32_t arg_pyrType, size_t arg_level) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_pyrType >= 0);
     lcv::ref<cv::OdometryFrame>(instance).getPyramidAt(arg_img->m, lcv::in<cv::OdometryFramePyramidType>(arg_pyrType), arg_level);
   });
 }
@@ -361,15 +370,21 @@ lcv_status lcv_ptcloud_OdometrySettings_getCameraMatrix(lcv_ptcloud_OdometrySett
   });
 }
 
-lcv_status lcv_ptcloud_OdometrySettings_setIterCounts(lcv_ptcloud_OdometrySettings *instance, const lcv_mat *arg_val) noexcept {
+lcv_status lcv_ptcloud_OdometrySettings_setIterCounts(lcv_ptcloud_OdometrySettings *instance, lcv_array arg_val) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::OdometrySettings>(instance).setIterCounts(lcv::mat(arg_val));
+    auto value_val = lcv::in<std::vector<int>>(arg_val);
+    lcv::ref<cv::OdometrySettings>(instance).setIterCounts(value_val);
   });
 }
 
-lcv_status lcv_ptcloud_OdometrySettings_getIterCounts(lcv_ptcloud_OdometrySettings *instance, lcv_mat *arg_val) noexcept {
+lcv_status lcv_ptcloud_OdometrySettings_getIterCounts(lcv_ptcloud_OdometrySettings *instance, lcv_array *arg_val) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::OdometrySettings>(instance).getIterCounts(arg_val->m);
+    std::vector<int> value_val{};
+    lcv::ref<cv::OdometrySettings>(instance).getIterCounts(value_val);
+    lcv::Results results;
+    auto out_arg_val = lcv::out<std::vector<int>>(results, value_val);
+    results.commit();
+    *arg_val = out_arg_val;
   });
 }
 
@@ -557,15 +572,21 @@ lcv_status lcv_ptcloud_OdometrySettings_getMinGradientMagnitude(lcv_ptcloud_Odom
   });
 }
 
-lcv_status lcv_ptcloud_OdometrySettings_setMinGradientMagnitudes(lcv_ptcloud_OdometrySettings *instance, const lcv_mat *arg_val) noexcept {
+lcv_status lcv_ptcloud_OdometrySettings_setMinGradientMagnitudes(lcv_ptcloud_OdometrySettings *instance, lcv_array arg_val) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::OdometrySettings>(instance).setMinGradientMagnitudes(lcv::mat(arg_val));
+    auto value_val = lcv::in<std::vector<float>>(arg_val);
+    lcv::ref<cv::OdometrySettings>(instance).setMinGradientMagnitudes(value_val);
   });
 }
 
-lcv_status lcv_ptcloud_OdometrySettings_getMinGradientMagnitudes(lcv_ptcloud_OdometrySettings *instance, lcv_mat *arg_val) noexcept {
+lcv_status lcv_ptcloud_OdometrySettings_getMinGradientMagnitudes(lcv_ptcloud_OdometrySettings *instance, lcv_array *arg_val) noexcept {
   return lcv::guard([&] {
-    lcv::ref<cv::OdometrySettings>(instance).getMinGradientMagnitudes(arg_val->m);
+    std::vector<float> value_val{};
+    lcv::ref<cv::OdometrySettings>(instance).getMinGradientMagnitudes(value_val);
+    lcv::Results results;
+    auto out_arg_val = lcv::out<std::vector<float>>(results, value_val);
+    results.commit();
+    *arg_val = out_arg_val;
   });
 }
 

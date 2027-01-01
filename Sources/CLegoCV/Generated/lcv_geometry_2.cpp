@@ -11,6 +11,20 @@
 #include "lcv_geometry.hpp"
 
 
+lcv_status lcv_geometry_recoverPose_4(const lcv_mat *arg_E, const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix, lcv_mat *arg_R, lcv_mat *arg_t, double arg_distanceThresh, lcv_mat *arg_mask, lcv_mat *arg_triangulatedPoints, int32_t *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::recoverPose(lcv::mat(arg_E), lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix), arg_R->m, arg_t->m, arg_distanceThresh, lcv::arrayOrNone(arg_mask), arg_triangulatedPoints->m);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_computeCorrespondEpilines(const lcv_mat *arg_points, int32_t arg_whichImage, const lcv_mat *arg_F, lcv_mat *arg_lines) noexcept {
+  return lcv::guard([&] {
+    cv::computeCorrespondEpilines(lcv::mat(arg_points), arg_whichImage, lcv::mat(arg_F), arg_lines->m);
+  });
+}
+
 lcv_status lcv_geometry_triangulatePoints(const lcv_mat *arg_projMatr1, const lcv_mat *arg_projMatr2, const lcv_mat *arg_projPoints1, const lcv_mat *arg_projPoints2, lcv_mat *arg_points4D) noexcept {
   return lcv::guard([&] {
     cv::triangulatePoints(lcv::mat(arg_projMatr1), lcv::mat(arg_projMatr2), lcv::mat(arg_projPoints1), lcv::mat(arg_projPoints2), arg_points4D->m);
@@ -36,6 +50,22 @@ lcv_status lcv_geometry_estimateAffine3D(const lcv_mat *arg_src, const lcv_mat *
     auto returned = cv::estimateAffine3D(lcv::mat(arg_src), lcv::mat(arg_dst), arg_out->m, arg_inliers->m, arg_ransacThreshold, arg_confidence);
     auto out_result = returned;
     *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_estimateAffine3D_2(const lcv_mat *arg_src, const lcv_mat *arg_dst, double *arg_scale, bool arg_force_rotation, lcv_mat *result) noexcept {
+  return lcv::guard([&] {
+    double value_scale{};
+    lcv::assign(result, cv::estimateAffine3D(lcv::mat(arg_src), lcv::mat(arg_dst), &value_scale, arg_force_rotation));
+    auto out_arg_scale = value_scale;
+    *arg_scale = out_arg_scale;
+  });
+}
+
+lcv_status lcv_geometry_estimateAffine3D_3(const lcv_mat *arg_src, const lcv_mat *arg_dst, bool arg_force_rotation, lcv_mat *result) noexcept {
+  return lcv::guard([&] {
+    using namespace cv;
+    lcv::assign(result, cv::estimateAffine3D(lcv::mat(arg_src), lcv::mat(arg_dst), nullptr, arg_force_rotation));
   });
 }
 
@@ -194,19 +224,53 @@ lcv_status lcv_geometry_fisheye_estimateNewCameraMatrixForUndistortRectify(const
   });
 }
 
-lcv_status lcv_geometry_fisheye_solvePnP(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, bool arg_useExtrinsicGuess, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, bool *result) noexcept {
+lcv_status lcv_geometry_fisheye_solvePnP(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, bool *result) noexcept {
   return lcv::guard([&] {
+    using namespace cv;
+    using namespace cv::fisheye;
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
-    auto returned = cv::fisheye::solvePnP(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, arg_useExtrinsicGuess, arg_flags, value_criteria);
+    auto returned = cv::fisheye::solvePnP(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, false, arg_flags, value_criteria);
     auto out_result = returned;
     *result = out_result;
   });
 }
 
-lcv_status lcv_geometry_fisheye_solvePnPRansac(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, bool arg_useExtrinsicGuess, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, bool *result) noexcept {
+lcv_status lcv_geometry_fisheye_solvePnP_guess(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, bool *result) noexcept {
   return lcv::guard([&] {
+    using namespace cv;
+    using namespace cv::fisheye;
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
-    auto returned = cv::fisheye::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, arg_useExtrinsicGuess, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags, value_criteria);
+    auto returned = cv::fisheye::solvePnP(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, true, arg_flags, value_criteria);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_fisheye_solvePnPRansac(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, bool *result) noexcept {
+  return lcv::guard([&] {
+    using namespace cv;
+    using namespace cv::fisheye;
+    auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
+    auto returned = cv::fisheye::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, false, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags, value_criteria);
+    if (!returned) {
+      arg_rvec->m.release();
+      arg_tvec->m.release();
+    }
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_fisheye_solvePnPRansac_guess(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, bool *result) noexcept {
+  return lcv::guard([&] {
+    using namespace cv;
+    using namespace cv::fisheye;
+    CV_Assert((arg_rvec->m.type() == CV_32F || arg_rvec->m.type() == CV_64F) && arg_rvec->m.checkVector(1) == 3);
+    arg_rvec->m.reshape(1, 3).convertTo(arg_rvec->m, CV_64F);
+    CV_Assert((arg_tvec->m.type() == CV_32F || arg_tvec->m.type() == CV_64F) && arg_tvec->m.checkVector(1) == 3);
+    arg_tvec->m.reshape(1, 3).convertTo(arg_tvec->m, CV_64F);
+    auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
+    auto returned = cv::fisheye::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, true, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags, value_criteria);
     auto out_result = returned;
     *result = out_result;
   });
