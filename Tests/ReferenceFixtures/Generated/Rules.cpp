@@ -188,6 +188,12 @@ void rules(Fixtures &f) {
   CV_Assert(cv::countNonZero(range) > 0 && cv::countNonZero(range) < 64);
   f.write("Generated/columnBounds", range);
 
+  const cv::Mat k = cv::Mat_<double>({3, 3}, {4.5, 0, 3.5, 0, 6, 3, 0, 0, 1});
+  const cv::Mat distortion = cv::Mat_<double>({4, 1}, {0.09, -0.06, 0.008, 0.002});
+  cv::Mat corrected;
+  cv::fisheye::undistortImage(f.scene(cv::Rect(5, 3, 8, 8)), corrected, k, distortion, k);
+  f.write("Generated/fisheyeImage", corrected);
+
   codes(f);
   structDefaults(f);
   recovered(f);

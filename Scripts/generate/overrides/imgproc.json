@@ -63,6 +63,11 @@
   "combined": {
     "cv.WarpPolarMode": "cv.InterpolationFlags"
   },
+  "// contiguous": "Both fisheye paths read the distortion coefficients as one Vec4 at the first pixel.",
+  "contiguous": {
+    "cv.fisheye.initUndistortRectifyMap": ["D"],
+    "cv.fisheye.undistortImage": ["D"]
+  },
   "mat_inputs": {
     "cv.CLAHE.apply(Mat src, Mat dst)": {"src": "borrow"},
     "cv.GeneralizedHough.detect(Mat edges, Mat dx, Mat dy, Mat positions, Mat votes)": {"dx": "borrow", "dy": "borrow", "edges": "borrow"},
