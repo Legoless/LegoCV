@@ -119,7 +119,7 @@ build_slice() {
     } | "$triple-ar" -M
     # NASM records absolute filenames even with GCC's prefix maps.
     "$triple-strip" --strip-debug "$archive"
-    python3 /scripts/opencv-symbols.py "$archive" "$build" "$install/lib/opencv5/3rdparty"
+    python3 /scripts/opencv-symbols.py "$archive" "$build"
     # Force the linker to check every object for unresolved symbols and non-PIC code.
     "$triple-g++" -shared -Wl,-z,defs -Wl,--whole-archive "$archive" -Wl,--no-whole-archive \
         -o "$build/audit.so"

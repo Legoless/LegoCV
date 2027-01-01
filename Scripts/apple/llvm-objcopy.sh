@@ -7,9 +7,11 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 case "$(uname -m)" in
     arm64)
         arch=aarch64
+        tool_sha=278983145c8028326b21a6ee602cf66f216bfc1bae35e9bc44d496f0b2a8b679
         sha=c4ec87d184c806582cde0314698f88b60ac4f63dbc8857a16314726e1d43585a ;;
     x86_64)
         arch=x86_64
+        tool_sha=332f28f227512d0d2fa921165f938c5902075184c4e63b1729aa2fee160262a6
         sha=8b701394bbb3d47160e42237fb00365b7a3cbd3f5aec152a1d7abd315ceccd47 ;;
     *) echo "Unsupported Mac host architecture" >&2; exit 1 ;;
 esac
@@ -28,4 +30,5 @@ if [[ ! -x "$cache/llvm-objcopy" ]]; then
     rm -rf "$tmp"
     trap - EXIT
 fi
+echo "$tool_sha  $cache/llvm-objcopy" | shasum -a 256 -c --quiet -
 exec "$cache/llvm-objcopy" "$@"

@@ -38,7 +38,6 @@ class AppleTests(unittest.TestCase):
         self.stub("cmake", """if [[ $1 == --fresh ]]; then
     printf '%s\\n' "$@" > "$5.args"
     mkdir -p "$5"
-    echo '[]' > "$5/compile_commands.json"
     if [[ -n $BLOCK ]]; then echo "$$ $PPID" > "$5.pid"; exec sleep 30; fi
 fi""")
 
@@ -46,6 +45,30 @@ fi""")
         tool = self.root / name
         tool.write_text("#!/bin/bash\n" + body + "\n")
         tool.chmod(0o700)
+
+    def test_cached_objcopy_is_verified_before_execution(self):
+        arch = "aarch64" if os.uname().machine == "arm64" else "x86_64"
+        cache = self.work / f"llvm-tools-1.93.0-{arch}-apple-darwin"
+        cache.mkdir()
+        self.stub(cache / "llvm-objcopy", 'touch ran-unverified-tool')
+        result = subprocess.run([self.root / "Scripts/apple/llvm-objcopy.sh", "--version"],
+                                cwd=self.root, capture_output=True)
+        self.assertFalse((self.root / "ran-unverified-tool").exists())
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_symbol_audit_checks_the_non_native_architecture(self):
+        for arch in ("arm64", "x86_64"):
+            name = "legocv_private" if arch == os.uname().machine else "missed_dependency"
+            subprocess.run(["xcrun", "--sdk", "macosx", "clang", "-arch", arch, "-xc", "-c", "-",
+                            "-o", arch + ".o"], input=f"int {name}(void) {{ return 1; }}",
+                           cwd=self.root, text=True, check=True)
+            subprocess.run(["xcrun", "ar", "rcs", arch + ".a", arch + ".o"], cwd=self.root, check=True)
+        subprocess.run(["xcrun", "lipo", "-create", "arm64.a", "x86_64.a", "-output", "both.a"],
+                       cwd=self.root, check=True)
+        result = subprocess.run(["xcrun", "python3", "Scripts/opencv-symbols.py", "--check", "both.a"],
+                                cwd=self.root, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("missed_dependency", result.stderr)
 
     def test_changed_ptcloud_header(self):
         include = self.root / "include/opencv2"

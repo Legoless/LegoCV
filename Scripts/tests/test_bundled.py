@@ -1,6 +1,5 @@
 """Verify symbol ownership and the final archive check with real object files."""
 
-import json
 import os
 from pathlib import Path
 import subprocess
@@ -20,8 +19,11 @@ class BundledTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory(prefix="link check ", dir=ROOT / "local")
         self.addCleanup(tmp.cleanup)
         self.work = Path(tmp.name).resolve()
-        (self.work / "deps").mkdir()
-        (self.work / "3rdparty").mkdir()
+        (self.work / "fruit").mkdir()
+        (self.work / "fruit/api.h").write_text("""
+            namespace orchard { int header_only() { return 4; } }
+            namespace grove { int from_header() { return 5; } }
+        """)
         self.tool = os.environ.get("LLVM_OBJCOPY", str(ROOT / "Scripts/apple/llvm-objcopy.sh") if APPLE else "llvm-objcopy")
         self.compile("vendor.o", """
             #include <utility>
@@ -29,49 +31,115 @@ class BundledTests(unittest.TestCase):
             auto swap_berry = &std::swap<Berry>;
             auto swap_int = &std::swap<int>;
             namespace orchard { int peel() { return 1; } }
-            namespace cv { int keep() { return 2; } }
+            namespace cv { struct Value { int n; }; int keep() { return 2; } }
+            namespace cvflann { int public_api() { return 3; } }
+            auto swap_cv = &std::swap<cv::Value>;
             extern "C" int __attribute__((weak)) future_codec() { return 3; }
         """)
-        self.compile("3rdparty/direct.o", "int direct_data __attribute__((common));", "c")
+        self.compile("unknown.o", "int direct_data __attribute__((common)); int novel_codec(void) { return 23; }", "c")
         self.compile("caller.o", """
+            #include "fruit/api.h"
+            #include <utility>
             extern "C" int future_codec();
             extern "C" const char* zlibVersion();
             extern "C" int direct_data;
-            namespace orchard { int header_only() { return 4; } }
-            namespace grove { int from_header() { return 5; } }
-            namespace cv { int client() { return future_codec() + direct_data + *zlibVersion(); } }
+            namespace harvest {
+                int next() { return 6; }
+                thread_local int counter = next();
+                int read() { return counter; }
+                __attribute__((weak, noinline)) int weight() { return 7; }
+            }
+            struct Plum { int n; };
+            using Pair = std::pair<int, Plum>;
+            void pair_swap(Pair& a, Pair& b) { a.swap(b); }
+            namespace cv {
+                int next() { return 1; }
+                thread_local int marker = next();
+                int read() { return marker; }
+                int from_library() { return harvest::weight(); }
+                int (*provider())() { return &harvest::weight; }
+            }
+            namespace cv {
+                int imported();
+                int client() { return future_codec() + direct_data + *zlibVersion() + imported(); }
+            }
         """)
-        for archive, members in [("deps/vendor.a", ["vendor.o"]), ("combined.a", ["vendor.o", "3rdparty/direct.o", "caller.o"])]:
-            subprocess.run(TOOLS + ["ar", "rcs", archive, *members], cwd=self.work, check=True)
-        (self.work / "compile_commands.json").write_text(json.dumps([
-            {"directory": str(self.work), "command": "clang -c direct.c -o 3rdparty/direct.o"},
-            {"directory": str(self.work), "command": "clang -I/source/3rdparty/grove/include", "output": "caller.o"}
-        ]))
+        self.compile("importer.o", "namespace cv { int imported() { return 5; } }")
+        self.archive("rcs", "vendor.o", "caller.o", "unknown.o", "importer.o")
+
+    def archive(self, action, *objects):
+        subprocess.run(TOOLS + ["ar", action, "combined.a", *objects], cwd=self.work, check=True)
 
     def compile(self, name, source, language="c++"):
         subprocess.run(TOOLS + ["clang", "-x", language, "-c", "-", "-o", name], cwd=self.work,
                        input=source, text=True, check=True)
 
     def rewrite(self, *args):
-        return subprocess.run([sys.executable, "-B", ROOT / "Scripts/opencv-symbols.py", "combined.a", ".", "deps", *args],
+        return subprocess.run([sys.executable, "-B", ROOT / "Scripts/opencv-symbols.py", "combined.a", *args],
                               env=dict(os.environ, LLVM_OBJCOPY=self.tool), cwd=self.work, text=True, capture_output=True)
 
     def test_definitions_and_calls(self):
         self.assertIn("Unrenamed bundled symbol", self.rewrite("--check").stderr)
         result = self.rewrite()
         self.assertEqual(result.returncode, 0, result.stderr)
+        (self.work / "bundled-symbols.map").unlink()
         self.assertEqual(self.rewrite("--check").returncode, 0)
         nm = subprocess.check_output(TOOLS + ["llvm-nm", "-g", "-j", "combined.a"], cwd=self.work, text=True)
-        for fragment in ("future_codec", "direct_data", "orchard", "grove", "5Berry"):
-            matches = [line for line in nm.splitlines() if fragment in line]
-            self.assertTrue(matches, fragment)
-            self.assertTrue(all("legocv_" in line for line in matches), matches)
+        for fragment in ("future_codec", "direct_data", "orchard", "grove", "5Berry",
+                         "novel_codec", "harvest", "TWN7harvest", "pairIi4Plum"):
+            with self.subTest(fragment=fragment):
+                matches = [line for line in nm.splitlines() if fragment in line]
+                self.assertTrue(matches, fragment)
+                self.assertTrue(all("legocv_" in line for line in matches), matches)
         self.assertIn("_zlibVersion" if APPLE else "zlibVersion", nm.splitlines())
         demangled = subprocess.check_output(TOOLS + ["llvm-nm", "-g", "-j", "-C", "combined.a"],
                                             cwd=self.work, text=True)
         self.assertIn("cv::keep()", demangled)
         self.assertIn("cv::client()", demangled)
+        self.assertIn("cvflann::public_api()", demangled)
+        self.assertIn("TWN2cv", nm)
+        self.assertNotRegex(nm, r"legocv_.*TWN2cv")
         self.assertRegex(demangled, r"::swap(?:\[abi:\w+\])?<int>")
+        self.assertRegex(demangled, r"::swap(?:\[abi:\w+\])?<cv::Value>")
+
+    def test_application_and_library_call_their_own_definition(self):
+        result = self.rewrite()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.compile("app.o", """
+            namespace cv { int from_library(); int (*provider())(); }
+            namespace harvest { int weight() { return 37; } }
+            extern "C" const char* zlibVersion() { return "app"; }
+            int main() {
+                if (cv::provider() == &harvest::weight) return 1;
+                return harvest::weight() == 37 && cv::from_library() == 7 ? 0 : 2;
+            }
+        """)
+        archive = (["-Wl,-force_load,combined.a"] if APPLE else
+                   ["-Wl,--whole-archive", "combined.a", "-Wl,--no-whole-archive"])
+        for inputs in (["app.o", *archive], [*archive, "app.o"]):
+            subprocess.run(TOOLS + ["clang++", *inputs, "-o", "app"], cwd=self.work, check=True)
+            subprocess.run([self.work / "app"], check=True)
+
+    def test_audit_rejects_stale_call_and_missing_member(self):
+        def rejected(fragment):
+            audit = self.rewrite("--check")
+            self.assertNotEqual(audit.returncode, 0)
+            self.assertIn(fragment, audit.stderr)
+
+        result = self.rewrite()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        (self.work / "bundled-symbols.map").unlink()
+        self.compile("stale.o", """
+            namespace grove { int from_header(); }
+            namespace cv { int stale() { return grove::from_header(); } }
+        """)
+        self.archive("rcs", "stale.o")
+        rejected("Unrenamed reference")
+        self.archive("d", "stale.o", "importer.o")
+        rejected("imported")
+        self.archive("rcs", "importer.o")
+        self.archive("d", "unknown.o")
+        rejected("legocv_direct_data")
 
     def test_incomplete_rewrite_keeps_original(self):
         # Simulate a tool that succeeds without changing any symbol.
@@ -84,6 +152,7 @@ class BundledTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Unrenamed bundled symbol", result.stderr)
         self.assertEqual((self.work / "combined.a").read_bytes(), original)
+        self.assertFalse((self.work / "bundled-symbols.map").exists())
 
 
 if __name__ == "__main__":
