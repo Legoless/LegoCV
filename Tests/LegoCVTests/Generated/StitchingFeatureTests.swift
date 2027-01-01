@@ -201,4 +201,17 @@ import Testing
     invalid[1].num_inliers -= 1
     reject(invalid)
   }
+
+  @Test func nestedFeaturesReleaseDescriptorsAndKeypoints() throws {
+    let source = try fixture("input/corners")
+    try expectNoLeaks {
+      for _ in 0..<16 {
+        let orb = try ORB.create(nfeatures: 12, nlevels: 1)
+        let pair = try Detail.computeImageFeatures(orb, images: [source, source])
+        try #require(pair.count == 2)
+        #expect(address(pair[0].descriptors) != address(pair[1].descriptors))
+        #expect(try pair[0].getKeypoints() == pair[1].keypoints)
+      }
+    }
+  }
 }

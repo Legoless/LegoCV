@@ -227,4 +227,17 @@ import Testing
       ImwriteGIFCompressionFlags.colortableSize32, ImageMetadataType.cicp
     ], "imgcodecs/options")
   }
+
+  @Test func animatedBuffersAreReleasedAfterSuccessAndFailure() throws {
+    let bytes = try referenceBytes("animation-png-encoded")
+    try expectNoLeaks {
+      for _ in 0..<16 {
+        let decoded = try CV.imdecodeanimation(bytes)
+        try #require(decoded.result && decoded.animation.frames.count == 3)
+        var invalid = decoded.animation
+        invalid.durations.removeLast()
+        #expect(throws: CVError.self) { try CV.imencodeanimation(".png", animation: invalid) }
+      }
+    }
+  }
 }
