@@ -1,10 +1,20 @@
 #include "Dnn.hpp"
 
+#include <opencv2/dnn/all_layers.hpp>
+
 namespace generated {
 
 void dnnLayers(Fixtures &f) {
   using namespace cv;
   using namespace cv::dnn;
+
+  numbers(f, "dnn/enums", {
+      double(AUTO_PAD_SAME_LOWER), double(Reduce2Layer::ReduceType::LOG_SUM_EXP), double(ACTIV_GELU_APPROX),
+      double(NaryEltwiseLayer::OPERATION::BITWISE_XOR), double(LOSS_REDUCTION_SUM),
+      double(DNN_BACKEND_OPENCV), double(DNN_TARGET_CPU_FP16), double(DNN_TRACE_OP),
+      double(DNN_PROFILE_DETAILED), double(DNN_MODEL_TFLITE), double(DNN_ARG_TEMP),
+      double(ENGINE_ORT), double(DNN_PMODE_LETTERBOX), double(SoftNMSMethod::SOFTNMS_GAUSSIAN),
+  });
 
   const DictValue axis(1), slope(0.25), name("gain");
   std::vector<double> kinds;

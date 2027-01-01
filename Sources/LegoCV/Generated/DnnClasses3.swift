@@ -747,17 +747,15 @@ extension CV.dnn {
     ///   - frame: The input image
     ///   - roiRects: List of text detection regions of interest (cv::Rect, CV_32SC4). ROIs is be cropped as the network inputs
     /// - Returns: A set of text recognition results.
-    public func recognize(_ frame: Mat, roiRects: [Mat]) throws(OpenCVError) -> [String] {
+    public func recognize(_ frame: Mat, roiRects: [Rect]) throws(OpenCVError) -> [String] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
+      let _arg_roiRects = try unsafe _arena.lower(roiRects)
       var _arg_results = unsafe lcv_array()
       return try frame.withArgumentHandle("dnn.TextRecognitionModel.recognize", keeping: .no) { _arg_frame throws(OpenCVError) in
-        return try roiRects.withArgumentHandles("dnn.TextRecognitionModel.recognize", keeping: .no) { _arg_roiRects_items, _arg_roiRects_count throws(OpenCVError) in
-          let _arg_roiRects = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_roiRects_items), count: _arg_roiRects_count)
-          try unsafe check(lcv_dnn_dnn_TextRecognitionModel_recognize_2(_instance, _arg_frame, _arg_roiRects, &_arg_results))
-          return try unsafe [String].lift(_arg_results)
-        }
+        try unsafe check(lcv_dnn_dnn_TextRecognitionModel_recognize_2(_instance, _arg_frame, _arg_roiRects, &_arg_results))
+        return try unsafe [String].lift(_arg_results)
       }
     }
   }

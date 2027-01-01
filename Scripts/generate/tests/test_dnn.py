@@ -49,3 +49,8 @@ class DnnTests(unittest.TestCase):
                   if c.name in ("addLayer", "addLayerToPrev")}
         for name in ("addLayer", "addLayerToPrev"):
             self.assertEqual(layers[name], ["String", "String", "Mat.Depth", "CV.dnn.LayerParams"])
+
+    def test_text_recognition_takes_rectangles(self):
+        regions, = (c for c in self.api.calls["dnn"] if c.name == "recognize" and len(c.inputs) == 2)
+        self.assertEqual(regions.inputs[1].type.swift, "[Rect]")
+        self.assertEqual(regions.outputs[0].type.swift, "[String]")

@@ -3,6 +3,15 @@ import Testing
 @testable import LegoCV
 
 @Suite(.checksKeptArguments) struct DnnLayerTests {
+  @Test func enumRawValuesRoundTrip() throws {
+    try expectMediaEnums([
+      CV.dnn.AutoPadding.sameLower, CV.dnn.Reduce2Layer.ReduceType.logSumExp, CV.dnn.ActivationType.geluApprox,
+      CV.dnn.NaryEltwiseLayer.Operation.bitwiseXor, CV.dnn.LossReduction.sum, CV.dnn.Backend.opencv,
+      CV.dnn.Target.cpuFp16, CV.dnn.TracingMode.op, CV.dnn.ProfilingMode.detailed, CV.dnn.ModelFormat.tflite,
+      CV.dnn.ArgKind.temp, CV.dnn.EngineType.ort, CV.dnn.ImagePaddingMode.letterbox, CV.dnn.SoftNMSMethod.gaussian,
+    ], "dnn/enums")
+  }
+
   @Test func scalarLayerParameters() throws {
     let axis = try CV.dnn.DictValue(i: 1)
     let slope = try CV.dnn.DictValue(p: 0.25)

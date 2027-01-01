@@ -446,7 +446,7 @@ lcv_status lcv_dnn_dnn_TextRecognitionModel_recognize(lcv_dnn_dnn_Model *instanc
 
 lcv_status lcv_dnn_dnn_TextRecognitionModel_recognize_2(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, lcv_array arg_roiRects, lcv_array *arg_results) noexcept {
   return lcv::guard([&] {
-    auto value_roiRects = lcv::in<std::vector<cv::Mat>>(arg_roiRects);
+    auto value_roiRects = lcv::in<std::vector<cv::Rect>>(arg_roiRects);
     std::vector<std::string> value_results{};
     lcv::ref<cv::dnn::TextRecognitionModel>(instance).recognize(lcv::mat(arg_frame), value_roiRects, value_results);
     lcv::Results results;

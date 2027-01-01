@@ -102,6 +102,8 @@ int main(int argc, char **argv) {
     generated::dnnLayers(f);
     generated::dnnGraphs(f);
     generated::dnnImages(f);
+    generated::dnnModels(f);
+    generated::dnnText(f);
   } catch (const std::exception &e) {
     std::fprintf(stderr, "%s\n", e.what());
     return 1;

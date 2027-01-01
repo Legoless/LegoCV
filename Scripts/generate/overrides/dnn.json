@@ -37,6 +37,7 @@
     "cv.dnn.TextRecognitionModel.setDecodeOptsCTCPrefixBeamSearch": ["arg_vocPruneSize <= 0 || size_t(arg_vocPruneSize) <= lcv::ref<cv::dnn::TextRecognitionModel>(instance).getVocabulary().size() + 1"]
   },
   "arguments": {
+    "cv.dnn.TextRecognitionModel.recognize": {"roiRects": "vector_Rect"},
     "cv.dnn.Net.setPreferableBackend": {"backendId": "Backend"},
     "cv.dnn.Net.setPreferableTarget": {"targetId": "Target"},
     "cv.dnn.Layer": {"preferableTarget": "Target"},
@@ -64,7 +65,7 @@
     "cv.dnn.TextDetectionModel.detectTextRectangles(Mat frame, vector_RotatedRect detections)": {"frame": "borrow"},
     "cv.dnn.TextDetectionModel.detectTextRectangles(Mat frame, vector_RotatedRect detections, vector_float confidences)": {"frame": "borrow"},
     "cv.dnn.TextRecognitionModel.recognize(Mat frame)": {"frame": "borrow"},
-    "cv.dnn.TextRecognitionModel.recognize(Mat frame, vector_Mat roiRects, vector_string results)": {"frame": "borrow", "roiRects": "borrow"}
+    "cv.dnn.TextRecognitionModel.recognize(Mat frame, vector_Mat roiRects, vector_string results)": {"frame": "borrow"}
   },
   "modes": {"cv.dnn.Layer.finalize": {"outputs": "I"}},
   "exclude": {

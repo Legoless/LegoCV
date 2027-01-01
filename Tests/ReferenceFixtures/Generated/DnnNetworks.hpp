@@ -48,4 +48,51 @@ inline std::vector<uchar> cache() {
   return model(graph);
 }
 
+inline std::vector<uchar> vision() {
+  // Dense class scores and their spatial averages, from the same three channels.
+  Bytes graph = message(2, "vision") + message(11, tensor("pixels", {1, 3, 2, 4}));
+  graph += node("Relu", {"pixels"}, "heat");
+  graph += node("GlobalAveragePool", {"heat"}, "classes");
+  graph += message(12, tensor("heat", {1, 3, 2, 4}));
+  graph += message(12, tensor("classes", {1, 3, 1, 1}));
+  return model(graph);
+}
+
+inline std::vector<uchar> detector() {
+  // OpenCV's DetectionOutput extension expects offsets, class probabilities
+  // and prior boxes. The two predictions have different classes and sizes.
+  Bytes graph = message(2, "detector") + message(11, tensor("offsets", {1, 1, 2, 4}));
+  graph += message(5, floats("prob", {1, 6}, {0, 0.875f, 0.125f, 0.125f, 0.25f, 0.625f}));
+  graph += message(5, floats("priors", {1, 1, 8}, {0.125f, 0.25f, 0.5f, 0.75f, 0.625f, 0, 0.875f, 0.5f}));
+  const float threshold = 0.5f;
+  const Bytes raw(reinterpret_cast<const char *>(&threshold), sizeof(float));
+  const auto options = message(3, "boxes") + attribute("num_classes", 3) + attribute("keep_top_k", 2) +
+                       attribute("background_label_id", 0) + attribute("share_location", 1) +
+                       attribute("variance_encoded_in_target", 1) + attribute("code_type", 1) +
+                       message(5, message(1, "nms_threshold") + Bytes(1, 21) + raw + integer(20, 1));
+  graph += node("DetectionOutput", {"offsets", "prob", "priors"}, "boxes", options);
+  graph += message(12, tensor("boxes", {1, 1, 2, 7}));
+  return model(graph);
+}
+
+inline std::vector<uchar> reshapeImage(int rows, int cols, const std::vector<int> &dims) {
+  Bytes graph = message(2, "reshape") + message(11, tensor("image", {1, 1, rows, cols}));
+  graph += shape("layout", dims);
+  graph += node("Reshape", {"image", "layout"}, "result");
+  graph += message(12, tensor("result", dims));
+  return model(graph);
+}
+
+inline std::vector<uchar> east() {
+  // Score each pixel and predict four distances and an angle at each location.
+  Bytes graph = message(2, "east") + message(11, tensor("image", {1, 1, 3, 5}));
+  graph += node("Sub", {"image", "image"}, "zero");
+  graph += message(5, floats("distances", {1, 5, 1, 1}, {1, 4, 2, 3, 0}));
+  graph += node("Add", {"zero", "distances"}, "geometry");
+  graph += node("Relu", {"image"}, "scores");
+  graph += message(12, tensor("geometry", {1, 5, 3, 5}));
+  graph += message(12, tensor("scores", {1, 1, 3, 5}));
+  return model(graph);
+}
+
 }  // namespace generated::network
