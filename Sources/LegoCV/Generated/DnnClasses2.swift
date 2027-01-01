@@ -137,16 +137,18 @@ extension CV.dnn {
       try unsafe check(lcv_dnn_dnn_Net_dumpToPbtxt(_instance, _arg_path))
     }
 
-    /// Adds new layer to the net.
+    /// Adds a layer to a classic network without connecting it.
+    ///
+    /// Throws `OpenCVError` on an imported graph. Use `Net()` to build a classic network.
     ///
     /// C++: `cv::dnn::Net::addLayer`
     ///
     /// - Parameters:
-    ///   - name: unique name of the adding layer.
-    ///   - type: typename of the adding layer (type must be registered in LayerRegister).
-    ///   - dtype: datatype of output blobs.
-    ///   - params: parameters which will be used to initialize the creating layer.
-    /// - Returns: unique identifier of created layer, or -1 if a failure will happen.
+    ///   - name: Unique layer name.
+    ///   - type: Registered OpenCV layer type.
+    ///   - dtype: Depth of the output blobs.
+    ///   - params: Layer settings and weights.
+    /// - Returns: The new layer identifier.
     public func addLayer(
       _ name: String,
       type: String,
@@ -165,11 +167,12 @@ extension CV.dnn {
       return Int(_result)
     }
 
-    /// Adds new layer and connects its first input to the first output of previously added layer.
+    /// Adds a classic layer and connects its first input to the previous layer's first output.
     ///
-    /// See also: addLayer()
+    /// Throws `OpenCVError` on an imported graph. Use `Net()` to build a classic network.
     ///
     /// C++: `cv::dnn::Net::addLayerToPrev`
+    /// - Returns: The new layer identifier.
     public func addLayerToPrev(
       _ name: String,
       type: String,
@@ -239,7 +242,9 @@ extension CV.dnn {
       return unsafe CV.dnn.Layer.lift(_result)
     }
 
-    /// Deprecated: to be removed
+    /// Looks up a layer in a classic network. Throws `OpenCVError` on an imported graph.
+    ///
+    /// Deprecated: Use an integer layer identifier instead.
     ///
     /// C++: `cv::dnn::Net::getLayer`
     @available(*, deprecated)
@@ -333,28 +338,19 @@ extension CV.dnn {
       try unsafe check(lcv_dnn_dnn_Net_setInputShape(_instance, _arg_inputName, _arg_shape))
     }
 
-    /// Runs forward pass to compute output of layer with name `outputName`.
-    ///
-    /// Note: In Python, CV_16BF / CV_8F_E4M3FN / CV_8F_E4M3FNUZ output blobs are
-    ///  returned as NumPy float32 arrays by default. To preserve their exact dtypes,
-    ///  import the optional ml_dtypes package and call
-    ///  `cv.setUseExactNumpyDtypes(True)` before forward(). This process-wide
-    ///  setting affects outputs only; registered bfloat16 / float8 input arrays are
-    ///  accepted regardless of it. It belongs to the application: libraries should not
-    ///  change it. See `tutorial_py_bindings_basics` for details.
+    /// Returns one tensor from an imported graph or the first output of a classic layer.
     ///
     /// C++: `cv::dnn::Net::forward`
     ///
     /// - Parameters:
-    ///   - outputName: name for layer which output is needed to get
-    /// - Returns: blob for first output of specified layer. @details By default runs forward pass for the whole network.
+    ///   - outputName: A tensor name for a graph or a layer name for a classic network. Omit it for the first graph output or the last classic layer.
     public func forward(outputName: String = "") throws(OpenCVError) -> Mat {
       var _out_result = Mat()
       try self.forward(outputName: outputName, into: &_out_result)
       return _out_result
     }
 
-    /// Runs forward pass to compute output of layer with name `outputName`.
+    /// Returns one tensor from an imported graph or the first output of a classic layer.
     /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
     /// C++: `cv::dnn::Net::forward`
     public func forward(outputName: String = "", into result: inout Mat) throws(OpenCVError) {
@@ -386,15 +382,19 @@ extension CV.dnn {
       return unsafe AsyncArray.lift(_result)
     }
 
-    /// Runs forward pass to compute output of layer with name `outputName`.
+    /// Runs inference and returns the selected outputs.
     ///
-    /// Note: Python output dtype handling is described in forward(const String&).
+    /// For an imported graph, omit the name to get all graph outputs in model order.
+    /// Passing a tensor name returns one tensor, even when its layer produces several.
+    /// `getUnconnectedOutLayersNames()` lists graph outputs. The operation names from
+    /// `getLayerNames()` can differ from the tensor names.
+    ///
+    /// For a classic network, this returns all outputs of the named layer or the last layer by default.
     ///
     /// C++: `cv::dnn::Net::forward`
     ///
     /// - Parameters:
-    ///   - outputName: name for layer which output is needed to get @details If `outputName` is empty, runs forward pass for the whole network.
-    /// - Returns: contains all output blobs for specified layer.
+    ///   - outputName: An optional graph tensor name or classic layer name.
     public func forwardOutputs(outputName: String = "") throws(OpenCVError) -> [Mat] {
       var _arena = Arena()
       defer { _arena.end() }
@@ -405,15 +405,12 @@ extension CV.dnn {
       return try unsafe Mat.liftArray(_arg_outputBlobs)
     }
 
-    /// Runs forward pass to compute outputs of layers listed in `outBlobNames`.
-    ///
-    /// Note: Python output dtype handling is described in forward(const String&).
+    /// Returns the requested graph outputs or the first output of each requested classic layer.
     ///
     /// C++: `cv::dnn::Net::forward`
     ///
     /// - Parameters:
-    ///   - outBlobNames: names for layers which outputs are needed to get
-    /// - Returns: contains blobs for first outputs of specified layers.
+    ///   - outBlobNames: Graph output tensor names or classic layer names in the desired order.
     public func forward(_ outBlobNames: [String]) throws(OpenCVError) -> [Mat] {
       var _arena = Arena()
       defer { _arena.end() }
@@ -424,15 +421,12 @@ extension CV.dnn {
       return try unsafe Mat.liftArray(_arg_outputBlobs)
     }
 
-    /// Runs forward pass to compute outputs of layers listed in `outBlobNames`.
+    /// Returns one group of outputs per request.
     ///
-    /// Note: Python output dtype handling is described in forward(const String&).
+    /// In an imported graph, pass tensor names. Each group includes all outputs of the
+    /// operation that produced the named tensor. For a classic network, pass layer names.
     ///
     /// C++: `cv::dnn::Net::forward`
-    ///
-    /// - Parameters:
-    ///   - outBlobNames: names for layers which outputs are needed to get
-    /// - Returns: contains all output blobs for each layer specified in `outBlobNames`.
     public func forwardAndRetrieve(_ outBlobNames: [String]) throws(OpenCVError) -> [[Mat]] {
       var _arena = Arena()
       defer { _arena.end() }
@@ -569,23 +563,18 @@ extension CV.dnn {
       return CV.dnn.ModelFormat(rawValue: Int(_result))
     }
 
-    /// Sets the new input value for the network
+    /// Sets an input for the next forward pass.
     ///
-    /// See also: connect(String, String) to know format of the descriptor.
-    ///
-    ///  If scale or mean values are specified, a final input blob is computed
-    ///  as:
-    /// ```tex
-    /// input(n,c,h,w) = scalefactor \times (blob(n,c,h,w) - mean_c)
-    /// ```
+    /// On an imported graph an exact tensor name takes priority over an index. An invalid
+    /// name or index throws `OpenCVError` before changing the input.
     ///
     /// C++: `cv::dnn::Net::setInput`
     ///
     /// - Parameters:
-    ///   - blob: A new blob. Should have CV_32F or CV_8U depth.
-    ///   - name: A name of input layer.
-    ///   - scalefactor: An optional normalization scale.
-    ///   - mean: An optional mean subtraction values.
+    ///   - blob: Input data. Padded rows are packed before the call.
+    ///   - name: Input tensor name or zero-based decimal index in a graph. Omit it for a single input.
+    ///   - scalefactor: Classic network multiplier applied after subtracting the mean. Use 1 for graphs.
+    ///   - mean: Classic network channel means. Use zero for graphs.
     public func setInput(
       _ blob: Mat,
       name: String = "",

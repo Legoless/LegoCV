@@ -328,15 +328,15 @@ extension CV.dnn {
     /// C++: `cv::dnn::Tokenizer::encode`
     ///
     /// - Parameters:
-    ///   - textChunks: UTF-8 input chunks; must not be empty.
+    ///   - chunks: UTF-8 input chunks; must not be empty.
     /// - Returns: Vector of token ids. Throws cv::Exception if `textChunks` is empty, or if it holds more than one chunk and the loaded tokenizer has no pair template.
-    public func encode(_ textChunks: [String]) throws(OpenCVError) -> [Int] {
+    public func encode(chunks: [String]) throws(OpenCVError) -> [Int] {
       var _arena = Arena()
       defer { _arena.end() }
       let _instance = unsafe self.lower(&_arena)
-      let _arg_textChunks = try unsafe _arena.lower(textChunks)
+      let _arg_chunks = try unsafe _arena.lower(chunks)
       var _result = unsafe lcv_array()
-      try unsafe check(lcv_dnn_dnn_Tokenizer_encode_2(_instance, _arg_textChunks, &_result))
+      try unsafe check(lcv_dnn_dnn_Tokenizer_encode_2(_instance, _arg_chunks, &_result))
       return try unsafe [Int].lift(_result)
     }
 

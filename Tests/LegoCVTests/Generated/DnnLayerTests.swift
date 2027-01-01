@@ -94,6 +94,10 @@ import Testing
     try expect(updated, matches: "dnn/updatedGain")
     try net.setInput(input, name: "values", scalefactor: 0.5, mean: Scalar(2, 4, 1))
     try expect(net.forward(outputName: "result"), matches: "dnn/scaled")
+    try net.setInput(input, name: "values", scalefactor: 0.5, mean: Scalar(2, 4, 1))
+    let last = try net.forwardOutputs()
+    try #require(last.count == 1)
+    try expect(last[0], matches: "dnn/scaled")
     try expect(input, matches: "dnn/values")
 
     let names = try [

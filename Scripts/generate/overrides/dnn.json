@@ -6,6 +6,64 @@
     "cv.dnn.TextDetectionModel.detect(frame, detections)": "detectPolygons",
     "cv.dnn.TextDetectionModel.detectTextRectangles(frame, detections)": "detectRectangles"
   },
+  "documentation": {
+    "cv.dnn.Net.forward(outputName)": [
+      "Returns one tensor from an imported graph or the first output of a classic layer.",
+      "",
+      "@param outputName A tensor name for a graph or a layer name for a classic network. Omit it for the first graph output or the last classic layer."
+    ],
+    "cv.dnn.Net.forward(outputBlobs, outputName)": [
+      "Runs inference and returns the selected outputs.",
+      "",
+      "For an imported graph, omit the name to get all graph outputs in model order.",
+      "Passing a tensor name returns one tensor, even when its layer produces several.",
+      "`getUnconnectedOutLayersNames()` lists graph outputs. The operation names from",
+      "`getLayerNames()` can differ from the tensor names.",
+      "",
+      "For a classic network, this returns all outputs of the named layer or the last layer by default.",
+      "@param outputName An optional graph tensor name or classic layer name."
+    ],
+    "cv.dnn.Net.forward(vector_Mat outputBlobs, vector_String outBlobNames)": [
+      "Returns the requested graph outputs or the first output of each requested classic layer.",
+      "@param outBlobNames Graph output tensor names or classic layer names in the desired order."
+    ],
+    "cv.dnn.Net.forward(vector_vector_Mat outputBlobs, vector_String outBlobNames)": [
+      "Returns one group of outputs per request.",
+      "",
+      "In an imported graph, pass tensor names. Each group includes all outputs of the",
+      "operation that produced the named tensor. For a classic network, pass layer names."
+    ],
+    "cv.dnn.Net.addLayer": [
+      "Adds a layer to a classic network without connecting it.",
+      "",
+      "Throws `OpenCVError` on an imported graph. Use `Net()` to build a classic network.",
+      "@param name Unique layer name.",
+      "@param type Registered OpenCV layer type.",
+      "@param dtype Depth of the output blobs.",
+      "@param params Layer settings and weights.",
+      "@return The new layer identifier."
+    ],
+    "cv.dnn.Net.addLayerToPrev": [
+      "Adds a classic layer and connects its first input to the previous layer's first output.",
+      "",
+      "Throws `OpenCVError` on an imported graph. Use `Net()` to build a classic network.",
+      "@return The new layer identifier."
+    ],
+    "cv.dnn.Net.getLayer(LayerId layerId)": [
+      "Looks up a layer in a classic network. Throws `OpenCVError` on an imported graph.",
+      "@deprecated Use an integer layer identifier instead."
+    ],
+    "cv.dnn.Net.setInput": [
+      "Sets an input for the next forward pass.",
+      "",
+      "On an imported graph an exact tensor name takes priority over an index. An invalid",
+      "name or index throws `OpenCVError` before changing the input.",
+      "@param blob Input data. Padded rows are packed before the call.",
+      "@param name Input tensor name or zero-based decimal index in a graph. Omit it for a single input.",
+      "@param scalefactor Classic network multiplier applied after subtracting the mean. Use 1 for graphs.",
+      "@param mean Classic network channel means. Use zero for graphs."
+    ]
+  },
   "default_constructors": ["cv.dnn.LayerParams"],
   "readonly": [
     "cv.dnn.Image2BlobParams.blobRectToImageRect",
@@ -13,9 +71,11 @@
   ],
   "label_first": [
     "cv.dnn.readNetFromONNX(buffer, engine)",
-    "cv.dnn.readNetFromTFLite(bufferModel, engine)"
+    "cv.dnn.readNetFromTFLite(bufferModel, engine)",
+    "cv.dnn.Tokenizer.encode(textChunks)"
   ],
   "parameter_names": {
+    "cv.dnn.Tokenizer.encode": {"textChunks": "chunks"},
     "cv.dnn.readNetFromTFLite": {"bufferModel": "buffer"},
     "cv.dnn.Net.getPerfProfile": {"timems": "timeMs"}
   },

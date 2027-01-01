@@ -79,7 +79,7 @@ import Testing
       _ = try dnnFile(directory, "tokenizer.json")
       let tokenizer = try CV.dnn.Tokenizer.load(directory.path + "/")
       let single = try tokenizer.encode("Sunny sky!")
-      let pair = try tokenizer.encode(["Clouds", "Sunny sky!"])
+      let pair = try tokenizer.encode(chunks: ["Clouds", "Sunny sky!"])
       #expect(try single == fixture("dnn/single").elements(as: Int32.self).map(Int.init))
       #expect(try pair == fixture("dnn/pair").elements(as: Int32.self).map(Int.init))
       #expect(try tokenizer.decode(pair) == referenceString("dnn/decoded"))

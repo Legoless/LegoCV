@@ -35,6 +35,8 @@ accept '_ = try CV.dnn.TextDetectionModel_DB(model: "")'
 accept '_ = try CV.dnn.NMSBoxes([], scores: [], scoreThreshold: 0.6, nmsThreshold: 0.3)'
 accept '_ = try CV.dnn.readNetFromONNX(.init())'
 accept '_ = try CV.dnn.readNetFromTFLite(.init())'
+accept 'func encode(_ tokenizer: CV.dnn.Tokenizer) throws { _ = try tokenizer.encode(.init()) }'
+accept 'func encode(_ tokenizer: CV.dnn.Tokenizer) throws { _ = try tokenizer.encode(chunks: ["a", "b"]) }'
 accept 'func send<T: Sendable>(_: T.Type) {}; send(CV.dnn.Image2BlobParams.self)'
 reject 'func send<T: Sendable>(_: T.Type) {}; send(CV.dnn.Net.self)' "type .* does not conform to the 'Sendable' protocol"
 reject 'func send<T: Sendable>(_: T.Type) {}; send(CV.dnn.Model.self)' "type .* does not conform to the 'Sendable' protocol"

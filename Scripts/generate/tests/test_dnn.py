@@ -7,7 +7,7 @@ import unittest
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 
-from lcvgen import headers, model, source
+from lcvgen import headers, model, source, swift
 
 
 class DnnTests(unittest.TestCase):
@@ -54,3 +54,18 @@ class DnnTests(unittest.TestCase):
         regions, = (c for c in self.api.calls["dnn"] if c.name == "recognize" and len(c.inputs) == 2)
         self.assertEqual(regions.inputs[1].type.swift, "[Rect]")
         self.assertEqual(regions.outputs[0].type.swift, "[String]")
+
+    def test_graph_forwarding_docs_distinguish_tensors_from_layers(self):
+        calls = {c.name: swift.functions(c) for c in self.api.calls["dnn"] if c.source.name == "cv.dnn.Net.forward"}
+        text = calls["forwardOutputs"]
+        for phrase in ("one tensor", "tensor name", "getLayerNames()", "last layer"):
+            self.assertIn(phrase, text)
+        self.assertIn("tensor names", calls["forwardAndRetrieve"])
+        for c in self.api.calls["dnn"]:
+            if c.name in ("addLayer", "addLayerToPrev"):
+                self.assertIn("classic", swift.functions(c))
+
+    def test_tokenizer_labels_only_the_chunk_overload(self):
+        signatures = {(c.inputs[0].label, c.inputs[0].type.swift) for c in self.api.calls["dnn"]
+                      if c.source.name == "cv.dnn.Tokenizer.encode"}
+        self.assertEqual(signatures, {("_", "String"), ("chunks", "[String]")})

@@ -51,16 +51,20 @@ produces two tensors with different widths.
 |---|---|
 | `net.forward()` | First graph output |
 | `net.forward(outputName: "delta")` | One named tensor, including an intermediate result |
-| `net.forwardOutputs()` | All graph outputs in model order |
+| `net.forwardOutputs()` | All graph outputs in model order, or all outputs of the last classic layer |
+| `net.forwardOutputs(outputName: "long")` | One named graph tensor, or all outputs of a named classic layer |
 | `net.forward(["short", "reverse", "long"])` | Selected graph outputs in the requested order |
 | `net.forwardAndRetrieve(["short", "reverse"])` | One array per requested layer, including both outputs of the split |
+
+Imported graphs use tensor names for these calls. `getUnconnectedOutLayersNames()`
+lists graph output tensors. `getLayerNames()` lists operations, whose names can differ.
 
 An earlier result remains valid after another pass. Set `setProfilingMode(.detailed)`
 or `.summary` before inference. Afterward `getPerfProfile()` returns ticks and
 `getPerfProfileReport()` returns labels, milliseconds and counts as strings.
-The tests compare labels and counts after sorting, since run times determine row
-order. They check the total against the measured ticks and allow half a microsecond
-per row for OpenCV's three-decimal millisecond formatting.
+The tests match each name to its layer's ticks, or sum the ticks and counts by
+type for a summary. They allow half a microsecond per row for OpenCV's three-decimal
+millisecond formatting and four floating-point units in the last place for addition.
 
 The quantization case checks 8-bit codes, saturation at both ends and reconstructed
 floats. The attention case reserves a key/value cache and checks two tokens before
@@ -123,14 +127,16 @@ and querying costs on an empty network all have error tests.
   rotated rectangles. `detect` and `detectTextRectangles` include confidences.
   `detectPolygons` and `detectRectangles` omit them. Recognition uses greedy and prefix
   beam CTC decoding and takes an ordered `[Rect]` for regions. A tiny WordPiece
-  vocabulary exercises single and paired inputs and decoding.
+  vocabulary exercises `encode(_:)` for a single string, `encode(chunks:)` for
+  multiple strings and `decode(_:)` for token IDs.
 
 ## Reproducing the references
 
 Follow [the fixture instructions](README.md) to regenerate the expected results.
 The [ONNX builders](ReferenceFixtures/Generated/DnnNetworks.hpp) use the same
 protobuf helpers as the media tests. The [TFLite builder](../Scripts/generate/tflite.cpp)
-uses the FlatBuffers headers from the pinned OpenCV checkout. Its output is committed
+uses the FlatBuffers headers from the pinned OpenCV checkout to create one working
+graph and two rejected inputs. Its output is committed
 so neither building nor running the tests needs a model download or an extra library.
 To reproduce that header from the package root after running the binding generator, run
 

@@ -73,7 +73,12 @@ void dnnLayers(Fixtures &f) {
   layer->blobs = {Mat_<float>({1, 3}, {3, 0.5f, -2})};
   f.write("dnn/updatedGain", layer->blobs.at(0));
   net.setInput(input, "values", 0.5, Scalar(2, 4, 1));
-  f.write("dnn/scaled", net.forward("result"));
+  const auto predicted = net.forward("result").clone();
+  f.write("dnn/scaled", predicted);
+  net.setInput(input, "values", 0.5, Scalar(2, 4, 1));
+  std::vector<Mat> last;
+  net.forward(last);
+  CV_Assert(last.size() == 1 && norm(predicted, last[0]) == 0);
 
   std::vector<String> types;
   net.getLayerTypes(types);

@@ -233,12 +233,15 @@ void errors(Fixtures &f, const MediaDirectory &directory, const Mat &input) {
   const std::vector<uchar> damaged{8, 8, 7, 9, 10, 1, 1};
   const auto missing = directory.file("missing.onnx");
   auto net = readNetFromONNX(network::branches());
+  const auto opName = net.getLayerNames().back();
+  std::vector<Mat> outputs;
   numbers(f, "dnn/errors", {
       dnnError([&] { readNetFromONNX(missing); }),
       dnnError([&] { readNetFromONNX(damaged); }),
       dnnError([&] { readNetFromTFLite(damaged); }),
       dnnError([&] { net.getLayer("missing"); }),
       dnnError([&] { net.forward("missing"); }),
+      dnnError([&] { net.forward(outputs, opName); }),
       dnnError([&] { net.setInput(input, "missing"); }),
       dnnError([&] { net.forwardAsync(); }),
       dnnError([&] { net.reserveKVCache(64); }),

@@ -261,12 +261,14 @@ func dnnError<T>(
       let net = try CV.dnn.readNetFromONNX(buffer: dnnBytes("branches.onnx"))
       let input = try fixture("dnn/left")
       let missing = directory.appendingPathComponent("missing.onnx").path
+      let opName = try #require(net.getLayerNames().last)
       try expectNumbers([
         dnnError { try CV.dnn.readNetFromONNX(missing) },
         dnnError { try CV.dnn.readNetFromONNX(buffer: damaged) },
         dnnError { try CV.dnn.readNetFromTFLite(buffer: damaged) },
         dnnError { try net.getLayer("missing") },
         dnnError { try net.forward(outputName: "missing") },
+        dnnError { try net.forwardOutputs(outputName: opName) },
         dnnError { try net.setInput(input, name: "missing") },
         dnnError { try net.forwardAsync() },
         dnnError { try net.reserveKVCache(64) },

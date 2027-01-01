@@ -125,7 +125,7 @@ def _once(name, pairs):
 class Overrides:
     """The decisions that the headers cannot answer. README.md describes the keys."""
 
-    _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
+    _TABLES = ("exclude", "rename", "documentation", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
                "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "parameter_names",
                "initial_guesses", "required", "defaults", "mat_layouts")
@@ -162,6 +162,11 @@ class Overrides:
             self.used.add((table, name))
             return getattr(self, table)[name]
         return default
+
+    def overload(self, table, function, default=None):
+        """Prefer the typed overload, then argument names, then the whole function."""
+        return (self.get(table, _signature(function, typed=True))
+                or self.get(table, _signature(function)) or self.get(table, function.name, default))
 
     def listed(self, table, name):
         """Whether a list names `name`, possibly with a pattern."""
@@ -794,6 +799,9 @@ class Model:
             function = replace(function, const=True)
         scope = function.owner or function.name.rsplit(".", 1)[0]
         docs = parameter_docs(function.doc)
+        documentation = self.overrides.overload("documentation", function)
+        if documentation:
+            function = replace(function, doc="\n".join(documentation))
         variants = self.overrides.get("variants", function.name)
         if variants is None:
             operands = [naming.argument(a.name) for a in function.arguments if a.operand and a.type == "Mat"]
@@ -814,9 +822,7 @@ class Model:
             call = Call(function, owner, name, "", params, variant=len(result))
             call.requires_filesystem = self.overrides.listed("requires_filesystem", function.name)
             call.internal = self.overrides.listed("internal", function.name)
-            call.checks = (self.overrides.get("checks", _signature(function, typed=True))
-                           or self.overrides.get("checks", _signature(function))
-                           or self.overrides.get("checks", function.name, ()))
+            call.checks = self.overrides.overload("checks", function, ())
             call.constructor = function.is_constructor
             if not call.constructor and function.returns not in ("", "void"):
                 given = self.overrides.get("returns", function.name)
@@ -859,8 +865,7 @@ class Model:
         return result
 
     def _name(self, function):
-        given = (self.overrides.get("rename", _signature(function, typed=True))
-                 or self.overrides.get("rename", _signature(function)) or self.overrides.get("rename", function.name))
+        given = self.overrides.overload("rename", function)
         name = given or function.simple_name
         return name if re.match(r"^\w+$", name) else function.alias
 
