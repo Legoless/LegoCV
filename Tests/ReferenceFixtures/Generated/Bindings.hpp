@@ -21,6 +21,7 @@ void coreValues(Fixtures &f);
 void imageFilters(Fixtures &f);
 void imageStatistics(Fixtures &f);
 void regionsAndMaps(Fixtures &f);
+void drawings(Fixtures &f);
 void conversions(Fixtures &f);
 void stereo(Fixtures &f);
 void geometry2D(Fixtures &f);
