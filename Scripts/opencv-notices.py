@@ -57,8 +57,8 @@ REQUIRED = {
     "StackBlur (Klingemann)": r"Klingemann",
     "ZXing": r"\bZXing\b",
     "Microsoft": r"\bMicrosoft\b",
-    "libjpeg-turbo SIMD": r"jsimdext\.inc - common declarations",
 }
+JPEG_SIMD_NOTICES = {"jsimdext.inc", "jdct.inc", "jcolsamp.inc"}
 
 SOURCE_SUFFIXES = {".c", ".cc", ".cpp", ".cxx", ".m", ".mm", ".s", ".S", ".asm"}
 INCLUDE = re.compile(r'^[ \t]*([#%])[ \t]*(?:include|define[ \t]+\w+)[ \t]*([<"])([^>"\n]+)[>"]', re.M)
@@ -280,6 +280,7 @@ def main():
     cache = {}
     compiled = set()
     nasm = set()
+    required_nasm = set()
     for unit, paths in sorted(set(units)):
         compiled.add(unit)
         if unit.endswith(".asm"):
@@ -295,6 +296,10 @@ def main():
                 files[current] = read_text(current)
             for directive, kind, name in INCLUDE.findall(files[current]):
                 found = resolve(name.strip(), kind, current, paths, source, cache)
+                if directive == "%" and os.path.basename(name) in JPEG_SIMD_NOTICES:
+                    if found is None:
+                        raise SystemExit("Missing libjpeg-turbo SIMD include: " + name)
+                    required_nasm.add(found)
                 if found is None:
                     continue
                 # Both NASM and C++ use .inc files. Follow the include syntax.
@@ -366,15 +371,15 @@ def main():
     output = "\n".join(out) + "\n"
 
     missing = []
+    for path in sorted(required_nasm):
+        if not any(labels[path] in where and os.path.basename(path) in text for text, where in notices.items()):
+            missing.append("libjpeg-turbo SIMD: " + labels[path])
     required = dict(REQUIRED)
     required.update({name: re.escape(name) for name in options.require})
     notice_text = "\n".join(notices)
     for label, pattern in sorted(required.items()):
         expression = re.compile(pattern, re.I)
         present = sorted(labels[p] for p in files if expression.search(files[p]))
-        if label == "libjpeg-turbo SIMD" and not present:
-            # A missing include path must not make the entire NASM licence disappear.
-            present = sorted(labels[p] for p in nasm if "jsimdext.inc" in files[p])
         if present and not expression.search(notice_text):
             missing.append("%s (in %s)" % (label, ", ".join(present[:3])))
         elif not present:

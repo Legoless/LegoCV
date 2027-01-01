@@ -43,7 +43,8 @@ cleanup_stage() {
     trap '' INT TERM HUP
     trap - EXIT
     if [[ -n $output ]]; then
-        if [[ $installed == 0 && -d "$output/previous" ]]; then
+        # A relative symlink can be dangling while it is in the staging folder.
+        if [[ $installed == 0 && ( -e "$output/previous" || -L "$output/previous" ) ]]; then
             rm -rf "Artifacts/$framework"
             mv "$output/previous" "Artifacts/$framework" || return 1
         fi
@@ -130,7 +131,7 @@ EOF
 nice xcrun python3 Scripts/opencv-notices.py "${notice_inputs[@]}" \
     --output "$licenses/OpenCV-source-notices.txt"
 
-if [[ -e Artifacts/$framework ]]; then
+if [[ -e Artifacts/$framework || -L Artifacts/$framework ]]; then
     mv "Artifacts/$framework" "$output/previous"
 fi
 mv "$output/$framework" "Artifacts/$framework"

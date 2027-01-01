@@ -47,20 +47,36 @@ prefixes = (
     b"/buildfarm/", b"/build/", b"/builds/", b"/workspace/", b"/root/", b"/mnt/",
 )
 private_path = re.compile(b"(?:" + b"|".join(map(re.escape, prefixes)) + rb")[^\0]*")
-# OpenCV's runtime defaults and relative CUDA header name contain these prefixes.
-allowed = (b"/tmp/", b"/tmp/__opencv_temp.XXXXXX", b"opencv2/core/private/cuda_stubs.hpp",
+section = re.compile(r"sectname (?:__cstring|__const|__data|__debug_str|__debug_line(?:_str)?|__debug_info)"
+                     r"\s+segname \S+\s+addr \S+\s+size (0x[\da-f]+)\s+offset (\d+)")
+absolute = re.compile(rb"(?:-I|(?<![\w./+-]))(/[\w.~+-][^/\0\r\n]*/[^\0\r\n]*)")
+# OpenCV's runtime defaults, virtual build directory and relative CUDA header.
+allowed = (b"/tmp/", b"/tmp/__opencv_temp.XXXXXX", b"/opencv/build", b"opencv2/core/private/cuda_stubs.hpp",
            b"opencv/modules/core/include/opencv2/core/private/cuda_stubs.hpp")
 for (name, data), obj in zip(members, objects):
     found = version.findall(obj)
     if found != [(platform, minimum)]:
         sys.exit(f"{name}: expected LC_BUILD_VERSION {platform} {minimum}, got {found}")
-    # A path may follow arbitrary machine code or be embedded in a longer string.
     raw = bytes(data)
-    for literal in allowed:
-        raw = raw.replace(b"\0" + literal + b"\0", b"\0")
-    match = private_path.search(raw)
-    if match:
-        sys.exit(f"{name}: private path {match.group().decode(errors='replace')}")
+    strings = [(int(offset), int(size, 16)) for size, offset in section.findall(obj)]
+    # Known private prefixes can occur anywhere. Exempt only whole literals,
+    # including the first string after machine code and repeated literals.
+    for match in private_path.finditer(raw):
+        start = raw.rfind(b"\0", 0, match.start()) + 1
+        for offset, size in strings:
+            if start < offset <= match.start() < offset + size:
+                start = offset
+        if raw[start:match.end()] not in allowed:
+            sys.exit(f"{name}: private path {match.group().decode(errors='replace')}")
+    # Unknown roots are meaningful in strings, but slashes in instructions
+    # are common. Include DWARF paths even in objects with no C literals.
+    for offset, size in strings:
+        for path in absolute.findall(raw[offset:offset + size]):
+            if path in allowed or path.startswith((b"/System/Library/", b"/usr/lib/", b"/dev/")):
+                continue
+            value = path.decode(errors="surrogateescape")
+            if value.isprintable():
+                sys.exit(f"{name}: non-system absolute path {value}")
 
 if re.search(r"viz3d|highgui|imshow|namedWindow", inspect("nm", "-gj")):
     sys.exit(f"{sdk}: found a window API")

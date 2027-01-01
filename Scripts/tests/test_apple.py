@@ -54,7 +54,7 @@ fi""")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(b"viz3d", result.stderr)
 
-    def build_arch(self, target="macos15.0", value="ok", arch="x86_64", code=None):
+    def build_arch(self, target="macos15.0", value="ok", arch="x86_64", code=None, flags=()):
         lib = self.root / "install/lib"
         for folder, name, triple in [(lib, "first", "macos15.0"), (lib / "opencv5/3rdparty", "last", target)]:
             folder.mkdir(parents=True, exist_ok=True)
@@ -63,7 +63,8 @@ fi""")
             if code and name == "last":
                 source = code.replace("PATH", value)
             sdk = "iphonesimulator" if triple.endswith("-simulator") else "macosx"
-            subprocess.run(["xcrun", "--sdk", sdk, "clang", "-O2", "-target", arch + "-apple-" + triple, "-xc", "-c", "-",
+            extra = flags if name == "last" else ()
+            subprocess.run(["xcrun", "--sdk", sdk, "clang", "-O2", "-target", arch + "-apple-" + triple, *extra, "-xc", "-c", "-",
                             "-o", name + ".o"], input=source, cwd=self.root, text=True, check=True)
             subprocess.run(["xcrun", "ar", "rcs", folder / (name + ".a"), name + ".o"], cwd=self.root, check=True)
         return subprocess.run([self.link / "Scripts/apple/build-arch.sh", "macosx", arch, "1",
@@ -119,6 +120,31 @@ fi""")
             for value, code in cases:
                 with self.subTest(arch=arch, value=value):
                     self.assert_path_rejected(value, arch=arch, code=code)
+
+    def test_unfamiliar_paths_in_literals_and_debug_info(self):
+        for arch in ("arm64", "x86_64"):
+            for path in ("/custom-build/worktree/generated/a.cpp", "/runner/_work/LegoCV/deps/OpenCV",
+                         "/Developer/Xcode.app/SDKs/MacOSX.sdk/usr/include/header.h"):
+                with self.subTest(arch=arch, path=path):
+                    self.assert_path_rejected(path, arch=arch, code='#line 1 "PATH"\nconst char *f(void) { return __FILE__; }')
+            self.assert_path_rejected("/unusual root/paths/constant.cc", arch=arch)
+            # DWARF 4 stores the directory of a #line directive in __debug_line.
+            self.assert_path_rejected("/staging/build", arch=arch,
+                                      code='#line 1 "PATH/unit.cc"\nint f(void) { return 1; }',
+                                      flags=("-g", "-gdwarf-4", "-isysroot", "/", "-fdebug-compilation-dir=."))
+            directory = "/Library/BuildAgent/work/7be4d2"
+            with self.subTest(arch=arch, directory=directory):
+                self.assert_path_rejected(directory, arch=arch, code="int f(void) { return 1; }",
+                                          flags=("-g", "-isysroot", "/", "-fdebug-compilation-dir=" + directory))
+
+    def test_allowed_paths(self):
+        for arch in ("arm64", "x86_64"):
+            for code in ('const char *f(void) { return "/tmp/"; }',
+                         r'const char a[] = "ok\0/tmp/\0/tmp/\0/tmp/__opencv_temp.XXXXXX";',
+                         r'const char a[] = "/opencv/build\0/usr/lib/libz.1.dylib\0/System/Library/Frameworks/Foundation.framework";'):
+                with self.subTest(arch=arch, code=code):
+                    result = self.build_arch(arch=arch, code=code)
+                    self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_jpeg_simd(self):
         for arch, setting in [("arm64", "ON"), ("x86_64", "OFF")]:
@@ -211,11 +237,28 @@ echo "--     Configuration: Release"''')
                 self.assertEqual(result.stderr.strip(), "log for " + arch)
                 self.assertFalse(list(self.work.glob("stage.*")))
 
-    def test_interrupted_install_restores_previous_framework(self):
+    def stub_packaging(self):
         self.stub("Scripts/apple/build-arch.sh", 'echo "--     Configuration: Release"\nmkdir -p "$4/include/opencv5"')
         self.stub("xcrun", 'if [[ $1 == lipo && $2 == -create ]]; then touch "${@: -1}"; fi')
         self.stub("xcodebuild", 'mkdir -p "${@: -1}"')
         self.stub("cp", "exit 0")
+        self.stub("rm", 'if [[ $2 == */stage.* ]]; then echo cleanup >> local/apple/cleanups; fi\nexec /bin/rm "$@"')
+
+    def test_interrupt_after_backing_up_relative_symlink(self):
+        self.stub_packaging()
+        self.stub("mv", '/bin/mv "$@" || exit 1\nif [[ $2 == */previous ]]; then kill -INT "$PPID"; fi')
+        old = self.root / "Artifacts/COpenCV.xcframework"
+        (old.parent / "good").mkdir(parents=True)
+        old.symlink_to("good")
+        result = subprocess.run(self.driver(), env=self.env, preexec_fn=reset_signals, capture_output=True)
+        self.assertEqual(result.returncode, 130, result.stderr)
+        self.assertTrue(old.is_symlink())
+        self.assertEqual(os.readlink(old), "good")
+        self.assertTrue(old.is_dir())
+        self.assertEqual((self.work / "cleanups").read_text().splitlines(), ["cleanup"])
+
+    def test_interrupted_install_restores_previous_framework(self):
+        self.stub_packaging()
         # Simulate a partially copied destination, then another Ctrl-C during rollback.
         self.stub("mv", '''case "$1" in
     /*/COpenCV.xcframework) mkdir -p Artifacts/COpenCV.xcframework/partial
@@ -231,6 +274,7 @@ exec /bin/mv "$@"''')
         self.assertEqual(list(old.iterdir()), [old / "original"])
         self.assertFalse(list(self.work.glob("stage.*")))
         self.assertFalse(list(old.parent.glob(".opencv.*")))
+        self.assertEqual((self.work / "cleanups").read_text().splitlines(), ["cleanup"])
 
     def test_interrupt_during_configuration(self):
         driver = self.driver()

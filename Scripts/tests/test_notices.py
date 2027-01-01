@@ -32,13 +32,26 @@ class NoticeTests(unittest.TestCase):
         self.assertIn("Copyright Table Authors", (self.root / "notices").read_text())
 
     def test_missing_jpeg_simd_terms(self):
-        (self.root / "codec.asm").write_text('%include "jsimdext.inc"\n')
-        result = self.collect("codec.asm")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("libjpeg-turbo SIMD", result.stderr)
-        (self.root / "jsimdext.inc").write_text("; jsimdext.inc - common declarations\n; Copyright SIMD Authors\n")
+        names = ("jsimdext.inc", "jdct.inc", "jcolsamp.inc")
+        (self.root / "codec.asm").write_text("".join(f'%include "{name}"\n' for name in names))
+        for name in names:
+            (self.root / name).write_text(f"; {name} - common declarations\n; Copyright SIMD Authors\n")
         self.assertEqual(self.collect("codec.asm").returncode, 0)
-        self.assertIn("Copyright SIMD Authors", (self.root / "notices").read_text())
+        notices = (self.root / "notices").read_text()
+        for name in names:
+            path = self.root / name
+            text = path.read_text()
+            self.assertIn(name, notices)
+            for missing in ("file", "notice"):
+                with self.subTest(name=name, missing=missing):
+                    if missing == "file":
+                        path.unlink()
+                    else:
+                        path.write_text("; No attribution\n")
+                    result = self.collect("codec.asm")
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(name, result.stderr)
+            path.write_text(text)
 
 
 if __name__ == "__main__":
