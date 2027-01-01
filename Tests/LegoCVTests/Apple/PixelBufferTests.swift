@@ -1,0 +1,208 @@
+#if canImport(CoreVideo)
+import CoreVideo
+import Foundation
+import LegoCV
+import Testing
+
+/// Request padding even for tiny rows. The fixtures below use widths well under 64 bytes.
+func testBuffer(_ type: OSType, width: Int, height: Int) throws -> CVPixelBuffer {
+  let attributes = [kCVPixelBufferBytesPerRowAlignmentKey: 64] as CFDictionary
+  var output: CVPixelBuffer?
+  let status = CVPixelBufferCreate(nil, width, height, type, attributes, &output)
+  try #require(status == kCVReturnSuccess)
+  return try #require(output)
+}
+
+private func withTestRows<R>(
+  _ buffer: CVPixelBuffer, plane: Int?, flags: CVPixelBufferLockFlags,
+  _ body: (UnsafeMutableRawBufferPointer, Int, Int) throws -> R
+) throws -> R {
+  try #require(CVPixelBufferLockBaseAddress(buffer, flags) == kCVReturnSuccess)
+  defer { #expect(CVPixelBufferUnlockBaseAddress(buffer, flags) == kCVReturnSuccess) }
+  let data: UnsafeMutableRawPointer?
+  let stride, height: Int
+  if let plane {
+    data = CVPixelBufferGetBaseAddressOfPlane(buffer, plane)
+    stride = CVPixelBufferGetBytesPerRowOfPlane(buffer, plane)
+    height = CVPixelBufferGetHeightOfPlane(buffer, plane)
+  } else {
+    data = CVPixelBufferGetBaseAddress(buffer)
+    stride = CVPixelBufferGetBytesPerRow(buffer)
+    height = CVPixelBufferGetHeight(buffer)
+  }
+  let start = try #require(data)
+  return try body(UnsafeMutableRawBufferPointer(start: start, count: stride * height), stride, height)
+}
+
+/// Fill padding with a sentinel so counting it as pixels or overwriting it is visible.
+func setTestPixels(_ buffer: CVPixelBuffer, plane: Int? = nil, bytes: [UInt8]) throws {
+  try withTestRows(buffer, plane: plane, flags: []) { memory, stride, height in
+    let active = bytes.count / height
+    try #require(active * height == bytes.count && active < stride)
+    memory.initializeMemory(as: UInt8.self, repeating: 222)
+    for row in 0..<height {
+      let start = row * active
+      memory[(row * stride)..<(row * stride + active)].copyBytes(from: bytes[start..<(start + active)])
+    }
+  }
+}
+
+func testPixels(
+  _ buffer: CVPixelBuffer, plane: Int? = nil, active: Int, checkPadding: Bool = false
+) throws -> [UInt8] {
+  try withTestRows(buffer, plane: plane, flags: .readOnly) { memory, stride, height in
+    try #require(stride >= active)
+    var bytes: [UInt8] = []
+    for row in 0..<height {
+      let start = row * stride
+      bytes += memory[start..<(start + active)]
+      if checkPadding { #expect(memory[(start + active)..<(start + stride)].allSatisfy { $0 == 222 }) }
+    }
+    return bytes
+  }
+}
+
+@Suite struct PixelBufferTests {
+  @Test func paddedBGRAAndSharedWrites() throws {
+    let buffer = try testBuffer(kCVPixelFormatType_32BGRA, width: 1, height: 2)
+    let native: [UInt8] = [10, 20, 30, 128, 40, 50, 60, 255]
+    try setTestPixels(buffer, bytes: native)
+    let copy = try Mat(copying: buffer)
+    var view = try Mat(wrapping: buffer)
+    #expect(copy.bytesPerRow == 4)
+    #expect(view.bytesPerRow == CVPixelBufferGetBytesPerRow(buffer))
+    #expect(address(copy) != address(view))
+    #expect(address(view) == UInt(bitPattern: CVPixelBufferGetBaseAddress(buffer)))
+    #expect(try copy.elements(as: UInt8.self) == native)
+    #expect(try view.elements(as: UInt8.self) == native)
+    #expect(try Mat(copying: buffer, layout: .rgba).elements(as: UInt8.self) == [30, 20, 10, 128, 60, 50, 40, 255])
+    #expect(try Mat(copying: buffer, layout: .rgb).elements(as: UInt8.self) == [30, 20, 10, 60, 50, 40])
+    #expect(try Mat(copying: buffer, layout: .bgr).elements(as: UInt8.self) == [10, 20, 30, 40, 50, 60])
+    #expect(try Mat(copying: buffer, layout: .gray).elements(as: UInt8.self) == [22, 52])
+    try view.setElement(UInt8(99), at: [1, 0])
+    #expect(view.bytesPerRow == 4)
+    #expect(try view.element(at: [1, 0]) == UInt8(99))
+    #expect(try testPixels(buffer, active: 4, checkPadding: true) == native)
+    try setTestPixels(buffer, bytes: Array(repeating: 0, count: 8))
+    #expect(try copy.elements(as: UInt8.self) == native)
+  }
+
+  @Test func outputAndPoolWriteRespectBothStrides() throws {
+    let parent = try Mat(
+      rows: 2, cols: 2, channels: 4, elements: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] as [UInt8])
+    let region = try parent.region(rows: 0..<2, cols: 1..<2)
+    let output = try region.pixelBuffer()
+    #expect(CVPixelBufferGetPixelFormatType(output) == kCVPixelFormatType_32BGRA)
+    #expect(try testPixels(output, active: 4) == [5, 6, 7, 8, 13, 14, 15, 16])
+    let pool = try testBuffer(kCVPixelFormatType_32BGRA, width: 1, height: 2)
+    try setTestPixels(pool, bytes: Array(repeating: 0, count: 8))
+    try region.write(to: pool, layout: .rgba)
+    #expect(try testPixels(pool, active: 4, checkPadding: true) == [7, 6, 5, 8, 15, 14, 13, 16])
+    try region.write(to: pool)
+    #expect(try testPixels(pool, active: 4, checkPadding: true) == [5, 6, 7, 8, 13, 14, 15, 16])
+    let rgb = try Mat(rows: 2, cols: 1, channels: 3, elements: [1, 2, 3, 4, 5, 6] as [UInt8])
+    try rgb.write(to: pool, layout: .rgb)
+    #expect(try testPixels(pool, active: 4, checkPadding: true) == [3, 2, 1, 255, 6, 5, 4, 255])
+  }
+
+  @Test func oneComponent() throws {
+    let buffer = try testBuffer(kCVPixelFormatType_OneComponent8, width: 2, height: 2)
+    try setTestPixels(buffer, bytes: [0, 100, 150, 255])
+    let gray = try Mat(copying: buffer)
+    #expect(gray.channels == 1)
+    #expect(try gray.elements(as: UInt8.self) == [0, 100, 150, 255])
+    let view = try Mat(wrapping: buffer)
+    #expect(try view.elements(as: UInt8.self) == [0, 100, 150, 255])
+    #expect(view.bytesPerRow == CVPixelBufferGetBytesPerRow(buffer))
+    let output = try view.pixelBuffer()
+    #expect(CVPixelBufferGetPixelFormatType(output) == kCVPixelFormatType_OneComponent8)
+    #expect(try testPixels(output, active: 2) == [0, 100, 150, 255])
+    let color = try Mat(copying: buffer, layout: .rgba)
+    #expect(try color.elements(as: UInt8.self) == [
+      0, 0, 0, 255, 100, 100, 100, 255, 150, 150, 150, 255, 255, 255, 255, 255,
+    ])
+    let destination = try testBuffer(kCVPixelFormatType_OneComponent8, width: 2, height: 2)
+    try setTestPixels(destination, bytes: [0, 0, 0, 0])
+    let bgr = try Mat(
+      rows: 2, cols: 2, channels: 3, elements: [255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255, 255] as [UInt8])
+    try bgr.write(to: destination)
+    #expect(try testPixels(destination, active: 2, checkPadding: true) == [29, 150, 76, 255])
+  }
+
+  @Test func rgbaWhereRegistered() throws {
+    let type = kCVPixelFormatType_32RGBA
+    let mat = try Mat(rows: 2, cols: 1, channels: 4, elements: [1, 2, 3, 4, 5, 6, 7, 8] as [UInt8])
+    // Some SDKs define RGBA without registering it. Exercise the failure and supply a test-only
+    // description on those systems so that every system also runs all the positive cases below.
+    if CVPixelFormatDescriptionCreateWithPixelFormatType(nil, type) == nil {
+      #expect(throws: CVError.self) { try mat.pixelBuffer(pixelFormat: type) }
+      let description: [CFString: Any] = [
+        kCVPixelFormatName: "Test RGBA", kCVPixelFormatConstant: type, kCVPixelFormatContainsRGB: true,
+        kCVPixelFormatContainsAlpha: true, kCVPixelFormatBitsPerBlock: 32, kCVPixelFormatBitsPerComponent: 8,
+        kCVPixelFormatBlackBlock: Data([0, 0, 0, 255]),
+      ]
+      CVPixelFormatDescriptionRegisterDescriptionWithPixelFormatType(description as CFDictionary, type)
+    }
+    let buffer = try mat.pixelBuffer(pixelFormat: type)
+    let rgba: [UInt8] = [3, 2, 1, 4, 7, 6, 5, 8]
+    #expect(try testPixels(buffer, active: 4) == rgba)
+    #expect(try Mat(wrapping: buffer).elements(as: UInt8.self) == rgba)
+    #expect(try Mat(copying: buffer, layout: .rgba).elements(as: UInt8.self) == rgba)
+    #expect(try Mat(copying: buffer).elements(as: UInt8.self) == [1, 2, 3, 4, 5, 6, 7, 8])
+    let pool = try testBuffer(type, width: 1, height: 2)
+    try setTestPixels(pool, bytes: Array(repeating: 0, count: 8))
+    try mat.write(to: pool, layout: .rgba)
+    #expect(try testPixels(pool, active: 4, checkPadding: true) == [1, 2, 3, 4, 5, 6, 7, 8])
+  }
+
+  @Test func taggedPremultipliedAlpha() throws {
+    let buffer = try testBuffer(kCVPixelFormatType_32BGRA, width: 2, height: 1)
+    CVBufferSetAttachment(
+      buffer, kCVImageBufferAlphaChannelModeKey, kCVImageBufferAlphaChannelMode_PremultipliedAlpha, .shouldPropagate)
+    let bytes: [UInt8] = [128, 64, 32, 128, 0, 0, 0, 0]
+    try setTestPixels(buffer, bytes: bytes)
+    #expect(try Mat(wrapping: buffer).elements(as: UInt8.self) == bytes)
+    let copy = try Mat(copying: buffer, layout: .rgba)
+    #expect(try copy.elements(as: UInt8.self) == [64, 128, 255, 128, 0, 0, 0, 0])
+    try setTestPixels(buffer, bytes: Array(repeating: 0, count: 8))
+    try copy.write(to: buffer, layout: .rgba)
+    #expect(try testPixels(buffer, active: 8, checkPadding: true) == bytes)
+  }
+
+  @Test func lastRegionKeepsBufferAlive() throws {
+    weak var original: CVPixelBuffer?
+    var view = try autoreleasepool {
+      let buffer = try testBuffer(kCVPixelFormatType_32BGRA, width: 1, height: 2)
+      try setTestPixels(buffer, bytes: [1, 2, 3, 4, 5, 6, 7, 8])
+      original = buffer
+      return try Mat(wrapping: buffer).region(rows: 1..<2, cols: 0..<1)
+    }
+    #expect(original != nil)
+    #expect(try view.elements(as: UInt8.self) == [5, 6, 7, 8])
+    try view.withUnsafeMutableBytes { bytes, _ in bytes[0] = 77 }
+    #expect(original == nil)
+    #expect(try view.elements(as: UInt8.self) == [77, 6, 7, 8])
+  }
+
+  @Test func errorsLeaveBuffersAlone() throws {
+    let mat = try Mat(rows: 2, cols: 1)
+    let argb = try testBuffer(kCVPixelFormatType_32ARGB, width: 1, height: 2)
+    #expect(throws: CVError.self) { try Mat(copying: argb) }
+    #expect(throws: CVError.self) { try Mat(wrapping: argb) }
+    #expect(throws: CVError.self) { try mat.write(to: argb) }
+    #expect(throws: CVError.self) { try mat.pixelBuffer(pixelFormat: kCVPixelFormatType_32ARGB) }
+    #expect(throws: CVError.self) { try mat.pixelBuffer(layout: .bgr) }
+    #expect(throws: CVError.self) { try Mat(rows: 1, cols: 2, depth: .float32).pixelBuffer() }
+    let buffer = try testBuffer(kCVPixelFormatType_32BGRA, width: 1, height: 2)
+    let bytes: [UInt8] = [1, 2, 3, 4, 5, 6, 7, 8]
+    try setTestPixels(buffer, bytes: bytes)
+    #expect(throws: CVError.self) { try Mat.wrappingPlanes(of: buffer) }
+    #expect(throws: CVError.self) { try Mat(rows: 2, cols: 2).write(to: buffer) }
+    #expect(throws: CVError.self) { try mat.write(to: buffer, layout: .rgba) }
+    CVBufferSetAttachment(buffer, kCVImageBufferAlphaChannelModeKey, "unknown" as CFString, .shouldPropagate)
+    #expect(throws: CVError.self) { try Mat(copying: buffer) }
+    #expect(throws: CVError.self) { try mat.write(to: buffer) }
+    #expect(try testPixels(buffer, active: 4, checkPadding: true) == bytes)
+  }
+}
+#endif
