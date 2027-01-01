@@ -58,7 +58,12 @@ extension CV {
   ///   - inpaintRadius: Radius of a circular neighborhood of each point inpainted that is considered by the algorithm.
   ///   - flags: Inpainting method that could be cv::INPAINT_NS or cv::INPAINT_TELEA
   /// - Returns: Output image with the same size and type as src .
-  public static func inpaint(_ src: Mat, inpaintMask: Mat, inpaintRadius: Double, flags: Int) throws(CVError) -> Mat {
+  public static func inpaint(
+    _ src: Mat,
+    inpaintMask: Mat,
+    inpaintRadius: Double,
+    flags: InpaintMethod
+  ) throws(CVError) -> Mat {
     var _out_dst = Mat()
     try Self.inpaint(src, inpaintMask: inpaintMask, inpaintRadius: inpaintRadius, flags: flags, into: &_out_dst)
     return _out_dst
@@ -71,7 +76,7 @@ extension CV {
     _ src: Mat,
     inpaintMask: Mat,
     inpaintRadius: Double,
-    flags: Int,
+    flags: InpaintMethod,
     into dst: inout Mat
   ) throws(CVError) {
     let _arg_flags = try flags.c

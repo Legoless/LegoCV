@@ -375,6 +375,44 @@ extension QRCodeEncoder {
   }
 }
 
+/// OpenCV constants in `cv`.
+public struct ChessboardFlags: OpenCVOptions, Bridged {
+  public let rawValue: Int
+  public init(rawValue: Int) { self.rawValue = rawValue }
+
+  /// `CALIB_CB_ADAPTIVE_THRESH`
+  public static let adaptiveThresh: Self = Self(rawValue: 1)
+  /// `CALIB_CB_NORMALIZE_IMAGE`
+  public static let normalizeImage: Self = Self(rawValue: 2)
+  /// `CALIB_CB_FILTER_QUADS`
+  public static let filterQuads: Self = Self(rawValue: 4)
+  /// `CALIB_CB_FAST_CHECK`
+  public static let fastCheck: Self = Self(rawValue: 8)
+  /// `CALIB_CB_EXHAUSTIVE`
+  public static let exhaustive: Self = Self(rawValue: 16)
+  /// `CALIB_CB_ACCURACY`
+  public static let accuracy: Self = Self(rawValue: 32)
+  /// `CALIB_CB_LARGER`
+  public static let larger: Self = Self(rawValue: 64)
+  /// `CALIB_CB_MARKER`
+  public static let marker: Self = Self(rawValue: 128)
+  /// `CALIB_CB_PLAIN`
+  public static let plain: Self = Self(rawValue: 256)
+}
+
+/// OpenCV constants in `cv`.
+public struct CirclesGridFlags: OpenCVOptions, Bridged {
+  public let rawValue: Int
+  public init(rawValue: Int) { self.rawValue = rawValue }
+
+  /// `CALIB_CB_SYMMETRIC_GRID`
+  public static let symmetricGrid: Self = Self(rawValue: 1)
+  /// `CALIB_CB_ASYMMETRIC_GRID`
+  public static let asymmetricGrid: Self = Self(rawValue: 2)
+  /// `CALIB_CB_CLUSTERING`
+  public static let clustering: Self = Self(rawValue: 4)
+}
+
 extension CirclesGridFinderParameters {
   /// C++: `cv::CirclesGridFinderParameters::GridType`
   public enum GridType: OpenCVEnum, Bridged {
@@ -401,22 +439,4 @@ extension CirclesGridFinderParameters {
       }
     }
   }
-}
-
-extension CV {
-  public static let CALIB_CB_ADAPTIVE_THRESH = 1
-  public static let CALIB_CB_NORMALIZE_IMAGE = 2
-  public static let CALIB_CB_FILTER_QUADS = 4
-  public static let CALIB_CB_FAST_CHECK = 8
-  public static let CALIB_CB_EXHAUSTIVE = 16
-  public static let CALIB_CB_ACCURACY = 32
-  public static let CALIB_CB_LARGER = 64
-  public static let CALIB_CB_MARKER = 128
-  public static let CALIB_CB_PLAIN = 256
-}
-
-extension CV {
-  public static let CALIB_CB_SYMMETRIC_GRID = 1
-  public static let CALIB_CB_ASYMMETRIC_GRID = 2
-  public static let CALIB_CB_CLUSTERING = 4
 }

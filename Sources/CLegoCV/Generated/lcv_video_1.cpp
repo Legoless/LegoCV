@@ -408,21 +408,19 @@ lcv_status lcv_video_findTransformECC(const lcv_mat *arg_templateImage, const lc
   });
 }
 
-lcv_status lcv_video_findTransformECC_2(const lcv_mat *arg_templateImage, const lcv_mat *arg_inputImage, lcv_mat *arg_warpMatrix, const int32_t *arg_motionType, lcv_core_TermCriteria arg_criteria, const lcv_mat *arg_inputMask, double *result) noexcept {
+lcv_status lcv_video_findTransformECC_2(const lcv_mat *arg_templateImage, const lcv_mat *arg_inputImage, lcv_mat *arg_warpMatrix, int32_t arg_motionType, lcv_core_TermCriteria arg_criteria, const lcv_mat *arg_inputMask, double *result) noexcept {
   return lcv::guard([&] {
-    using namespace cv;
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
-    auto returned = cv::findTransformECC(lcv::mat(arg_templateImage), lcv::mat(arg_inputImage), arg_warpMatrix->m, (arg_motionType ? *arg_motionType : MOTION_AFFINE), value_criteria, lcv::matOrEmpty(arg_inputMask));
+    auto returned = cv::findTransformECC(lcv::mat(arg_templateImage), lcv::mat(arg_inputImage), arg_warpMatrix->m, arg_motionType, value_criteria, lcv::matOrEmpty(arg_inputMask));
     auto out_result = returned;
     *result = out_result;
   });
 }
 
-lcv_status lcv_video_findTransformECCWithMask(const lcv_mat *arg_templateImage, const lcv_mat *arg_inputImage, const lcv_mat *arg_templateMask, const lcv_mat *arg_inputMask, lcv_mat *arg_warpMatrix, const int32_t *arg_motionType, lcv_core_TermCriteria arg_criteria, int32_t arg_gaussFiltSize, double *result) noexcept {
+lcv_status lcv_video_findTransformECCWithMask(const lcv_mat *arg_templateImage, const lcv_mat *arg_inputImage, const lcv_mat *arg_templateMask, const lcv_mat *arg_inputMask, lcv_mat *arg_warpMatrix, int32_t arg_motionType, lcv_core_TermCriteria arg_criteria, int32_t arg_gaussFiltSize, double *result) noexcept {
   return lcv::guard([&] {
-    using namespace cv;
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
-    auto returned = cv::findTransformECCWithMask(lcv::mat(arg_templateImage), lcv::mat(arg_inputImage), lcv::mat(arg_templateMask), lcv::mat(arg_inputMask), arg_warpMatrix->m, (arg_motionType ? *arg_motionType : MOTION_AFFINE), value_criteria, arg_gaussFiltSize);
+    auto returned = cv::findTransformECCWithMask(lcv::mat(arg_templateImage), lcv::mat(arg_inputImage), lcv::mat(arg_templateMask), lcv::mat(arg_inputMask), arg_warpMatrix->m, arg_motionType, value_criteria, arg_gaussFiltSize);
     auto out_result = returned;
     *result = out_result;
   });
@@ -458,10 +456,9 @@ lcv_status lcv_video_KalmanFilter_new(lcv_video_KalmanFilter **result) noexcept 
   });
 }
 
-lcv_status lcv_video_KalmanFilter_new_2(int32_t arg_dynamParams, int32_t arg_measureParams, int32_t arg_controlParams, const int32_t *arg_type, lcv_video_KalmanFilter **result) noexcept {
+lcv_status lcv_video_KalmanFilter_new_2(int32_t arg_dynamParams, int32_t arg_measureParams, int32_t arg_controlParams, int32_t arg_type, lcv_video_KalmanFilter **result) noexcept {
   return lcv::guard([&] {
-    using namespace cv;
-    auto returned = cv::makePtr<cv::KalmanFilter>(arg_dynamParams, arg_measureParams, arg_controlParams, (arg_type ? *arg_type : CV_32F));
+    auto returned = cv::makePtr<cv::KalmanFilter>(arg_dynamParams, arg_measureParams, arg_controlParams, lcv::depth(arg_type));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::KalmanFilter>>(results, returned);
     results.commit();

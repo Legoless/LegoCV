@@ -1,5 +1,12 @@
 {
+  "unnamed": {
+    "CALIB_CB_ADAPTIVE_THRESH": "ChessboardFlags",
+    "CALIB_CB_SYMMETRIC_GRID": "CirclesGridFlags"
+  },
   "arguments": {
+    "cv.findChessboardCorners": {"flags": "ChessboardFlags"},
+    "cv.findChessboardCornersSB": {"flags": "ChessboardFlags"},
+    "cv.findCirclesGrid": {"flags": "CirclesGridFlags"},
     "cv.aruco.getPredefinedDictionary": {"dict": "aruco_PredefinedDictionaryType"}
   },
   "mat_inputs": {

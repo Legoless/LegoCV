@@ -126,7 +126,7 @@ extension CV {
     imageSize: Size,
     cameraMatrix: inout Mat,
     distCoeffs: inout Mat,
-    flags: Int = 0,
+    flags: CalibrationFlags = [],
     criteria: TermCriteria? = nil
   ) throws(CVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat], stdDeviationsIntrinsics: Mat, stdDeviationsExtrinsics: Mat, perViewErrors: Mat) {
     var _out_stdDeviationsIntrinsics = Mat()
@@ -146,7 +146,7 @@ extension CV {
     imageSize: Size,
     cameraMatrix: inout Mat,
     distCoeffs: inout Mat,
-    flags: Int = 0,
+    flags: CalibrationFlags = [],
     criteria: TermCriteria? = nil,
     into stdDeviationsIntrinsics: inout Mat,
     stdDeviationsExtrinsics: inout Mat,
@@ -189,7 +189,7 @@ extension CV {
     imageSize: Size,
     cameraMatrix: inout Mat,
     distCoeffs: inout Mat,
-    flags: Int = 0,
+    flags: CalibrationFlags = [],
     criteria: TermCriteria? = nil
   ) throws(CVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
     var _arena = Arena()
@@ -251,7 +251,7 @@ extension CV {
     iFixedPoint: Int,
     cameraMatrix: inout Mat,
     distCoeffs: inout Mat,
-    flags: Int = 0,
+    flags: CalibrationFlags = [],
     criteria: TermCriteria? = nil
   ) throws(CVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat], newObjPoints: Mat, stdDeviationsIntrinsics: Mat, stdDeviationsExtrinsics: Mat, stdDeviationsObjPoints: Mat, perViewErrors: Mat) {
     var _out_newObjPoints = Mat()
@@ -273,7 +273,7 @@ extension CV {
     iFixedPoint: Int,
     cameraMatrix: inout Mat,
     distCoeffs: inout Mat,
-    flags: Int = 0,
+    flags: CalibrationFlags = [],
     criteria: TermCriteria? = nil,
     into newObjPoints: inout Mat,
     stdDeviationsIntrinsics: inout Mat,
@@ -324,7 +324,7 @@ extension CV {
     iFixedPoint: Int,
     cameraMatrix: inout Mat,
     distCoeffs: inout Mat,
-    flags: Int = 0,
+    flags: CalibrationFlags = [],
     criteria: TermCriteria? = nil
   ) throws(CVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat], newObjPoints: Mat) {
     var _out_newObjPoints = Mat()
@@ -341,7 +341,7 @@ extension CV {
     iFixedPoint: Int,
     cameraMatrix: inout Mat,
     distCoeffs: inout Mat,
-    flags: Int = 0,
+    flags: CalibrationFlags = [],
     criteria: TermCriteria? = nil,
     into newObjPoints: inout Mat
   ) throws(CVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
@@ -466,7 +466,7 @@ extension CV {
     imageSize: Size,
     R: inout Mat,
     T: inout Mat,
-    flags: Int? = nil,
+    flags: CalibrationFlags = .fixIntrinsic,
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 100, epsilon: 1e-6)
   ) throws(CVError) -> (result: Double, E: Mat, F: Mat, rvecs: [Mat], tvecs: [Mat], perViewErrors: Mat) {
     var _out_E = Mat()
@@ -491,18 +491,16 @@ extension CV {
     imageSize: Size,
     R: inout Mat,
     T: inout Mat,
-    flags: Int? = nil,
+    flags: CalibrationFlags = .fixIntrinsic,
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 100, epsilon: 1e-6),
     into E: inout Mat,
     F: inout Mat,
     perViewErrors: inout Mat
   ) throws(CVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
-    var _arena = Arena()
-    defer { _arena.end() }
     let _arg_imageSize = try imageSize.c
     var _arg_rvecs = unsafe lcv_array()
     var _arg_tvecs = unsafe lcv_array()
-    let _arg_flags = try unsafe _arena.lower(optional: flags)
+    let _arg_flags = try flags.c
     let _arg_criteria = try criteria.c
     var _result = Double()
     return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(CVError) in
@@ -548,7 +546,7 @@ extension CV {
     cameraMatrix2: inout Mat,
     distCoeffs2: inout Mat,
     imageSize: Size,
-    flags: Int? = nil,
+    flags: CalibrationFlags = .fixIntrinsic,
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 100, epsilon: 1e-6)
   ) throws(CVError) -> (result: Double, R: Mat, T: Mat, E: Mat, F: Mat) {
     var _out_R = Mat()
@@ -570,17 +568,15 @@ extension CV {
     cameraMatrix2: inout Mat,
     distCoeffs2: inout Mat,
     imageSize: Size,
-    flags: Int? = nil,
+    flags: CalibrationFlags = .fixIntrinsic,
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 100, epsilon: 1e-6),
     into R: inout Mat,
     T: inout Mat,
     E: inout Mat,
     F: inout Mat
   ) throws(CVError) -> Double {
-    var _arena = Arena()
-    defer { _arena.end() }
     let _arg_imageSize = try imageSize.c
-    let _arg_flags = try unsafe _arena.lower(optional: flags)
+    let _arg_flags = try flags.c
     let _arg_criteria = try criteria.c
     var _result = Double()
     return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(CVError) in
@@ -626,7 +622,7 @@ extension CV {
     imageSize: Size,
     R: inout Mat,
     T: inout Mat,
-    flags: Int? = nil,
+    flags: CalibrationFlags = .fixIntrinsic,
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 30, epsilon: 1e-6)
   ) throws(CVError) -> (result: Double, E: Mat, F: Mat, perViewErrors: Mat) {
     var _out_E = Mat()
@@ -649,16 +645,14 @@ extension CV {
     imageSize: Size,
     R: inout Mat,
     T: inout Mat,
-    flags: Int? = nil,
+    flags: CalibrationFlags = .fixIntrinsic,
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 30, epsilon: 1e-6),
     into E: inout Mat,
     F: inout Mat,
     perViewErrors: inout Mat
   ) throws(CVError) -> Double {
-    var _arena = Arena()
-    defer { _arena.end() }
     let _arg_imageSize = try imageSize.c
-    let _arg_flags = try unsafe _arena.lower(optional: flags)
+    let _arg_flags = try flags.c
     let _arg_criteria = try criteria.c
     var _result = Double()
     return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(CVError) in
@@ -740,7 +734,7 @@ extension CV {
     cameraModel2: CameraModel,
     R: inout Mat,
     T: inout Mat,
-    flags: Int = 0,
+    flags: CalibrationFlags = [],
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 100, epsilon: 1e-6)
   ) throws(CVError) -> (result: Double, E: Mat, F: Mat, rvecs: [Mat], tvecs: [Mat], perViewErrors: Mat) {
     var _out_E = Mat()
@@ -766,7 +760,7 @@ extension CV {
     cameraModel2: CameraModel,
     R: inout Mat,
     T: inout Mat,
-    flags: Int = 0,
+    flags: CalibrationFlags = [],
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 100, epsilon: 1e-6),
     into E: inout Mat,
     F: inout Mat,
@@ -829,7 +823,7 @@ extension CV {
     cameraModel2: CameraModel,
     R: inout Mat,
     T: inout Mat,
-    flags: Int = 0,
+    flags: CalibrationFlags = [],
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 100, epsilon: 1e-6)
   ) throws(CVError) -> (result: Double, E: Mat, F: Mat, perViewErrors: Mat) {
     var _out_E = Mat()
@@ -854,7 +848,7 @@ extension CV {
     cameraModel2: CameraModel,
     R: inout Mat,
     T: inout Mat,
-    flags: Int = 0,
+    flags: CalibrationFlags = [],
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 100, epsilon: 1e-6),
     into E: inout Mat,
     F: inout Mat,

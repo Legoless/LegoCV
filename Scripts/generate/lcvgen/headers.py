@@ -88,6 +88,7 @@ class Enum:
     scoped: bool       # enum class / enum struct
     constants: list = field(default_factory=list)
     doc: str = ""
+    named_here: bool = False
 
 
 class Headers:

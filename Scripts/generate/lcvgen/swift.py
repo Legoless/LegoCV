@@ -24,7 +24,7 @@ def namespaces(model):
     filled = {"CV"} | {info.swift for table in (model.enums, model.classes, model.values)
                        for info in table.values()}
     names = set()
-    for path in filled | {path for _, path, _ in model.constants} | {
+    for path in filled | {
         model.swift_path(c.source.name.rsplit(".", 1)[0]) for calls in model.calls.values()
         for c in calls if not c.owner
     }:
@@ -40,6 +40,9 @@ def namespaces(model):
 def enum(info):
     simple = info.swift.split(".")[-1]
     result = _comment(info.source.doc, info.cpp)
+    if info.source.named_here:
+        group = info.cpp.rsplit("::", 1)[0]
+        result = docs.comment([f"OpenCV constants in `{group}`."], 0)
     kind = "struct" if info.options else "enum"
     protocol = "OpenCVOptions" if info.options else "OpenCVEnum"
     lines = [f"public {kind} {simple}: {protocol}, Bridged {{"]
@@ -448,11 +451,6 @@ def files(model):
     for module, calls in model.calls.items():
         name = module[:1].upper() + module[1:]
         enums = [enum(e) for e in model.enums.values() if e.module == module]
-        for e, scope, constants in model.constants:
-            if e.module == module:
-                lines = [f"extension {scope} {{"]
-                lines += [f"  public static let {k} = {v}" for k, v in constants.items()]
-                enums.append("\n".join(lines + ["}", ""]))
         yield from _chunks(name + "Enums", enums)
         values = [value(v) for v in model.values.values() if v.module == module and v.style != "handwritten"]
         yield from _chunks(name + "Values", values)

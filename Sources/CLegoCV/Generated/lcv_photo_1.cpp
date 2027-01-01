@@ -72,15 +72,15 @@ static_assert(static_cast<int64_t>(cv::ccm::DISTANCE_CMC_1TO1) == 4);
 static_assert(static_cast<int64_t>(cv::ccm::DISTANCE_CMC_2TO1) == 5);
 static_assert(static_cast<int64_t>(cv::ccm::DISTANCE_RGB) == 6);
 static_assert(static_cast<int64_t>(cv::ccm::DISTANCE_RGBL) == 7);
+static_assert(static_cast<int64_t>(cv::INPAINT_NS) == 0);
+static_assert(static_cast<int64_t>(cv::INPAINT_TELEA) == 1);
+static_assert(static_cast<int64_t>(cv::LDR_SIZE) == 256);
 static_assert(static_cast<int64_t>(cv::NORMAL_CLONE) == 1);
 static_assert(static_cast<int64_t>(cv::MIXED_CLONE) == 2);
 static_assert(static_cast<int64_t>(cv::MONOCHROME_TRANSFER) == 3);
 static_assert(static_cast<int64_t>(cv::NORMAL_CLONE_WIDE) == 9);
 static_assert(static_cast<int64_t>(cv::MIXED_CLONE_WIDE) == 10);
 static_assert(static_cast<int64_t>(cv::MONOCHROME_TRANSFER_WIDE) == 11);
-static_assert(static_cast<int64_t>(cv::INPAINT_NS) == 0);
-static_assert(static_cast<int64_t>(cv::INPAINT_TELEA) == 1);
-static_assert(static_cast<int64_t>(cv::LDR_SIZE) == 256);
 static_assert(static_cast<int64_t>(cv::RECURS_FILTER) == 1);
 static_assert(static_cast<int64_t>(cv::NORMCONV_FILTER) == 2);
 

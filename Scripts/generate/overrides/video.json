@@ -1,4 +1,25 @@
 {
+  "returns": {
+    "cv.FarnebackOpticalFlow.getFlags": "OpticalFlowFlags",
+    "cv.SparsePyrLKOpticalFlow.getFlags": "OpticalFlowFlags"
+  },
+  "arguments": {
+    "cv.calcOpticalFlowPyrLK": {"flags": "OpticalFlowFlags"},
+    "cv.calcOpticalFlowFarneback": {"flags": "OpticalFlowFlags"},
+    "cv.FarnebackOpticalFlow.create": {"flags": "OpticalFlowFlags"},
+    "cv.FarnebackOpticalFlow.setFlags": {"flags": "OpticalFlowFlags"},
+    "cv.SparsePyrLKOpticalFlow.create": {"flags": "OpticalFlowFlags"},
+    "cv.SparsePyrLKOpticalFlow.setFlags": {"flags": "OpticalFlowFlags"},
+    "cv.findTransformECC": {"motionType": "MotionType"},
+    "cv.findTransformECCWithMask": {"motionType": "MotionType"},
+    "cv.DISOpticalFlow.create": {"preset": "DISOpticalFlow_Preset"},
+    "cv.KalmanFilter.KalmanFilter": {"type": "Depth"}
+  },
+  "unnamed": {
+    "OPTFLOW_USE_INITIAL_FLOW": "OpticalFlowFlags",
+    "MOTION_TRANSLATION": "MotionType",
+    "PRESET_ULTRAFAST": "Preset"
+  },
   "mat_inputs": {
     "cv.BackgroundSubtractor.apply(Mat image, Mat fgmask, double learningRate)": {"image": "borrow"},
     "cv.BackgroundSubtractor.apply(Mat image, Mat knownForegroundMask, Mat fgmask, double learningRate)": {"image": "borrow", "knownForegroundMask": "borrow"},

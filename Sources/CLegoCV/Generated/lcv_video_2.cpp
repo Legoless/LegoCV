@@ -294,10 +294,9 @@ lcv_status lcv_video_DISOpticalFlow_setUseSpatialPropagation(lcv_core_Algorithm 
   });
 }
 
-lcv_status lcv_video_DISOpticalFlow_create(const int32_t *arg_preset, lcv_core_Algorithm **result) noexcept {
+lcv_status lcv_video_DISOpticalFlow_create(int32_t arg_preset, lcv_core_Algorithm **result) noexcept {
   return lcv::guard([&] {
-    using namespace cv;
-    auto returned = cv::DISOpticalFlow::create((arg_preset ? *arg_preset : DISOpticalFlow::PRESET_FAST));
+    auto returned = cv::DISOpticalFlow::create(arg_preset);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::DISOpticalFlow>>(results, returned);
     results.commit();

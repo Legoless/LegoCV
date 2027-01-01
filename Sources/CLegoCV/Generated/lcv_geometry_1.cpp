@@ -22,6 +22,29 @@ static_assert(static_cast<int64_t>(cv::DIST_L12) == 4);
 static_assert(static_cast<int64_t>(cv::DIST_FAIR) == 5);
 static_assert(static_cast<int64_t>(cv::DIST_WELSCH) == 6);
 static_assert(static_cast<int64_t>(cv::DIST_HUBER) == 7);
+static_assert(static_cast<int64_t>(cv::Subdiv2D::PTLOC_ERROR) == -2);
+static_assert(static_cast<int64_t>(cv::Subdiv2D::PTLOC_OUTSIDE_RECT) == -1);
+static_assert(static_cast<int64_t>(cv::Subdiv2D::PTLOC_INSIDE) == 0);
+static_assert(static_cast<int64_t>(cv::Subdiv2D::PTLOC_VERTEX) == 1);
+static_assert(static_cast<int64_t>(cv::Subdiv2D::PTLOC_ON_EDGE) == 2);
+static_assert(static_cast<int64_t>(cv::Subdiv2D::NEXT_AROUND_ORG) == 0);
+static_assert(static_cast<int64_t>(cv::Subdiv2D::NEXT_AROUND_DST) == 34);
+static_assert(static_cast<int64_t>(cv::Subdiv2D::PREV_AROUND_ORG) == 17);
+static_assert(static_cast<int64_t>(cv::Subdiv2D::PREV_AROUND_DST) == 51);
+static_assert(static_cast<int64_t>(cv::Subdiv2D::NEXT_AROUND_LEFT) == 19);
+static_assert(static_cast<int64_t>(cv::Subdiv2D::NEXT_AROUND_RIGHT) == 49);
+static_assert(static_cast<int64_t>(cv::Subdiv2D::PREV_AROUND_LEFT) == 32);
+static_assert(static_cast<int64_t>(cv::Subdiv2D::PREV_AROUND_RIGHT) == 2);
+static_assert(static_cast<int64_t>(cv::LMEDS) == 4);
+static_assert(static_cast<int64_t>(cv::RANSAC) == 8);
+static_assert(static_cast<int64_t>(cv::RHO) == 16);
+static_assert(static_cast<int64_t>(cv::USAC_DEFAULT) == 32);
+static_assert(static_cast<int64_t>(cv::USAC_PARALLEL) == 33);
+static_assert(static_cast<int64_t>(cv::USAC_FM_8PTS) == 34);
+static_assert(static_cast<int64_t>(cv::USAC_FAST) == 35);
+static_assert(static_cast<int64_t>(cv::USAC_ACCURATE) == 36);
+static_assert(static_cast<int64_t>(cv::USAC_PROSAC) == 37);
+static_assert(static_cast<int64_t>(cv::USAC_MAGSAC) == 38);
 static_assert(static_cast<int64_t>(cv::SOLVEPNP_ITERATIVE) == 0);
 static_assert(static_cast<int64_t>(cv::SOLVEPNP_EPNP) == 1);
 static_assert(static_cast<int64_t>(cv::SOLVEPNP_P3P) == 2);
@@ -30,6 +53,10 @@ static_assert(static_cast<int64_t>(cv::SOLVEPNP_IPPE) == 4);
 static_assert(static_cast<int64_t>(cv::SOLVEPNP_IPPE_SQUARE) == 5);
 static_assert(static_cast<int64_t>(cv::SOLVEPNP_SQPNP) == 6);
 static_assert(static_cast<int64_t>(cv::SOLVEPNP_MAX_COUNT) == 7);
+static_assert(static_cast<int64_t>(cv::FM_7POINT) == 1);
+static_assert(static_cast<int64_t>(cv::FM_8POINT) == 2);
+static_assert(static_cast<int64_t>(cv::FM_LMEDS) == 4);
+static_assert(static_cast<int64_t>(cv::FM_RANSAC) == 8);
 static_assert(static_cast<int64_t>(cv::SAMPLING_UNIFORM) == 0);
 static_assert(static_cast<int64_t>(cv::SAMPLING_PROGRESSIVE_NAPSAC) == 1);
 static_assert(static_cast<int64_t>(cv::SAMPLING_NAPSAC) == 2);
@@ -61,33 +88,6 @@ static_assert(static_cast<int64_t>(cv::MST_KRUSKAL) == 1);
 static_assert(static_cast<int64_t>(cv::SAC_METHOD_RANSAC) == 0);
 static_assert(static_cast<int64_t>(cv::SAC_MODEL_PLANE) == 0);
 static_assert(static_cast<int64_t>(cv::SAC_MODEL_SPHERE) == 1);
-static_assert(static_cast<int64_t>(cv::Subdiv2D::PTLOC_ERROR) == -2);
-static_assert(static_cast<int64_t>(cv::Subdiv2D::PTLOC_OUTSIDE_RECT) == -1);
-static_assert(static_cast<int64_t>(cv::Subdiv2D::PTLOC_INSIDE) == 0);
-static_assert(static_cast<int64_t>(cv::Subdiv2D::PTLOC_VERTEX) == 1);
-static_assert(static_cast<int64_t>(cv::Subdiv2D::PTLOC_ON_EDGE) == 2);
-static_assert(static_cast<int64_t>(cv::Subdiv2D::NEXT_AROUND_ORG) == 0);
-static_assert(static_cast<int64_t>(cv::Subdiv2D::NEXT_AROUND_DST) == 34);
-static_assert(static_cast<int64_t>(cv::Subdiv2D::PREV_AROUND_ORG) == 17);
-static_assert(static_cast<int64_t>(cv::Subdiv2D::PREV_AROUND_DST) == 51);
-static_assert(static_cast<int64_t>(cv::Subdiv2D::NEXT_AROUND_LEFT) == 19);
-static_assert(static_cast<int64_t>(cv::Subdiv2D::NEXT_AROUND_RIGHT) == 49);
-static_assert(static_cast<int64_t>(cv::Subdiv2D::PREV_AROUND_LEFT) == 32);
-static_assert(static_cast<int64_t>(cv::Subdiv2D::PREV_AROUND_RIGHT) == 2);
-static_assert(static_cast<int64_t>(cv::LMEDS) == 4);
-static_assert(static_cast<int64_t>(cv::RANSAC) == 8);
-static_assert(static_cast<int64_t>(cv::RHO) == 16);
-static_assert(static_cast<int64_t>(cv::USAC_DEFAULT) == 32);
-static_assert(static_cast<int64_t>(cv::USAC_PARALLEL) == 33);
-static_assert(static_cast<int64_t>(cv::USAC_FM_8PTS) == 34);
-static_assert(static_cast<int64_t>(cv::USAC_FAST) == 35);
-static_assert(static_cast<int64_t>(cv::USAC_ACCURATE) == 36);
-static_assert(static_cast<int64_t>(cv::USAC_PROSAC) == 37);
-static_assert(static_cast<int64_t>(cv::USAC_MAGSAC) == 38);
-static_assert(static_cast<int64_t>(cv::FM_7POINT) == 1);
-static_assert(static_cast<int64_t>(cv::FM_8POINT) == 2);
-static_assert(static_cast<int64_t>(cv::FM_LMEDS) == 4);
-static_assert(static_cast<int64_t>(cv::FM_RANSAC) == 8);
 
 void lcv_geometry_Subdiv2D_free(lcv_geometry_Subdiv2D *instance) noexcept { delete instance; }
 
@@ -542,9 +542,10 @@ lcv_status lcv_geometry_Rodrigues(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_
   });
 }
 
-lcv_status lcv_geometry_findHomography(const lcv_mat *arg_srcPoints, const lcv_mat *arg_dstPoints, int32_t arg_method, double arg_ransacReprojThreshold, lcv_mat *arg_mask, int32_t arg_maxIters, double arg_confidence, lcv_mat *result) noexcept {
+lcv_status lcv_geometry_findHomography(const lcv_mat *arg_srcPoints, const lcv_mat *arg_dstPoints, const int32_t *arg_method, double arg_ransacReprojThreshold, lcv_mat *arg_mask, int32_t arg_maxIters, double arg_confidence, lcv_mat *result) noexcept {
   return lcv::guard([&] {
-    lcv::assign(result, cv::findHomography(lcv::mat(arg_srcPoints), lcv::mat(arg_dstPoints), arg_method, arg_ransacReprojThreshold, arg_mask->m, arg_maxIters, arg_confidence));
+    using namespace cv;
+    lcv::assign(result, cv::findHomography(lcv::mat(arg_srcPoints), lcv::mat(arg_dstPoints), (arg_method ? *arg_method : 0), arg_ransacReprojThreshold, arg_mask->m, arg_maxIters, arg_confidence));
   });
 }
 
@@ -687,10 +688,9 @@ lcv_status lcv_geometry_findFundamentalMat(const lcv_mat *arg_points1, const lcv
   });
 }
 
-lcv_status lcv_geometry_findFundamentalMat_2(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const int32_t *arg_method, double arg_ransacReprojThreshold, double arg_confidence, lcv_mat *arg_mask, lcv_mat *result) noexcept {
+lcv_status lcv_geometry_findFundamentalMat_2(const lcv_mat *arg_points1, const lcv_mat *arg_points2, int32_t arg_method, double arg_ransacReprojThreshold, double arg_confidence, lcv_mat *arg_mask, lcv_mat *result) noexcept {
   return lcv::guard([&] {
-    using namespace cv;
-    lcv::assign(result, cv::findFundamentalMat(lcv::mat(arg_points1), lcv::mat(arg_points2), (arg_method ? *arg_method : FM_RANSAC), arg_ransacReprojThreshold, arg_confidence, arg_mask->m));
+    lcv::assign(result, cv::findFundamentalMat(lcv::mat(arg_points1), lcv::mat(arg_points2), arg_method, arg_ransacReprojThreshold, arg_confidence, arg_mask->m));
   });
 }
 
@@ -701,25 +701,22 @@ lcv_status lcv_geometry_findFundamentalMat_3(const lcv_mat *arg_points1, const l
   });
 }
 
-lcv_status lcv_geometry_findEssentialMat(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix, const int32_t *arg_method, double arg_prob, double arg_threshold, int32_t arg_maxIters, lcv_mat *arg_mask, lcv_mat *result) noexcept {
+lcv_status lcv_geometry_findEssentialMat(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix, int32_t arg_method, double arg_prob, double arg_threshold, int32_t arg_maxIters, lcv_mat *arg_mask, lcv_mat *result) noexcept {
   return lcv::guard([&] {
-    using namespace cv;
-    lcv::assign(result, cv::findEssentialMat(lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix), (arg_method ? *arg_method : RANSAC), arg_prob, arg_threshold, arg_maxIters, arg_mask->m));
+    lcv::assign(result, cv::findEssentialMat(lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix), arg_method, arg_prob, arg_threshold, arg_maxIters, arg_mask->m));
   });
 }
 
-lcv_status lcv_geometry_findEssentialMat_2(const lcv_mat *arg_points1, const lcv_mat *arg_points2, double arg_focal, lcv_core_Point2d arg_pp, const int32_t *arg_method, double arg_prob, double arg_threshold, int32_t arg_maxIters, lcv_mat *arg_mask, lcv_mat *result) noexcept {
+lcv_status lcv_geometry_findEssentialMat_2(const lcv_mat *arg_points1, const lcv_mat *arg_points2, double arg_focal, lcv_core_Point2d arg_pp, int32_t arg_method, double arg_prob, double arg_threshold, int32_t arg_maxIters, lcv_mat *arg_mask, lcv_mat *result) noexcept {
   return lcv::guard([&] {
-    using namespace cv;
     auto value_pp = lcv::in<cv::Point2d>(arg_pp);
-    lcv::assign(result, cv::findEssentialMat(lcv::mat(arg_points1), lcv::mat(arg_points2), arg_focal, value_pp, (arg_method ? *arg_method : RANSAC), arg_prob, arg_threshold, arg_maxIters, arg_mask->m));
+    lcv::assign(result, cv::findEssentialMat(lcv::mat(arg_points1), lcv::mat(arg_points2), arg_focal, value_pp, arg_method, arg_prob, arg_threshold, arg_maxIters, arg_mask->m));
   });
 }
 
-lcv_status lcv_geometry_findEssentialMat_3(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix1, const lcv_mat *arg_distCoeffs1, const lcv_mat *arg_cameraMatrix2, const lcv_mat *arg_distCoeffs2, const int32_t *arg_method, double arg_prob, double arg_threshold, lcv_mat *arg_mask, lcv_mat *result) noexcept {
+lcv_status lcv_geometry_findEssentialMat_3(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix1, const lcv_mat *arg_distCoeffs1, const lcv_mat *arg_cameraMatrix2, const lcv_mat *arg_distCoeffs2, int32_t arg_method, double arg_prob, double arg_threshold, lcv_mat *arg_mask, lcv_mat *result) noexcept {
   return lcv::guard([&] {
-    using namespace cv;
-    lcv::assign(result, cv::findEssentialMat(lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix1), lcv::mat(arg_distCoeffs1), lcv::mat(arg_cameraMatrix2), lcv::mat(arg_distCoeffs2), (arg_method ? *arg_method : RANSAC), arg_prob, arg_threshold, arg_mask->m));
+    lcv::assign(result, cv::findEssentialMat(lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix1), lcv::mat(arg_distCoeffs1), lcv::mat(arg_cameraMatrix2), lcv::mat(arg_distCoeffs2), arg_method, arg_prob, arg_threshold, arg_mask->m));
   });
 }
 
@@ -736,10 +733,9 @@ lcv_status lcv_geometry_decomposeEssentialMat(const lcv_mat *arg_E, lcv_mat *arg
   });
 }
 
-lcv_status lcv_geometry_recoverPose(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix1, const lcv_mat *arg_distCoeffs1, const lcv_mat *arg_cameraMatrix2, const lcv_mat *arg_distCoeffs2, lcv_mat *arg_E, lcv_mat *arg_R, lcv_mat *arg_t, const int32_t *arg_method, double arg_prob, double arg_threshold, lcv_mat *arg_mask, int32_t *result) noexcept {
+lcv_status lcv_geometry_recoverPose(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix1, const lcv_mat *arg_distCoeffs1, const lcv_mat *arg_cameraMatrix2, const lcv_mat *arg_distCoeffs2, lcv_mat *arg_E, lcv_mat *arg_R, lcv_mat *arg_t, int32_t arg_method, double arg_prob, double arg_threshold, lcv_mat *arg_mask, int32_t *result) noexcept {
   return lcv::guard([&] {
-    using namespace cv;
-    auto returned = cv::recoverPose(lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix1), lcv::mat(arg_distCoeffs1), lcv::mat(arg_cameraMatrix2), lcv::mat(arg_distCoeffs2), arg_E->m, arg_R->m, arg_t->m, (arg_method ? *arg_method : cv::RANSAC), arg_prob, arg_threshold, lcv::arrayOrNone(arg_mask));
+    auto returned = cv::recoverPose(lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix1), lcv::mat(arg_distCoeffs1), lcv::mat(arg_cameraMatrix2), lcv::mat(arg_distCoeffs2), arg_E->m, arg_R->m, arg_t->m, arg_method, arg_prob, arg_threshold, lcv::arrayOrNone(arg_mask));
     auto out_result = returned;
     *result = out_result;
   });

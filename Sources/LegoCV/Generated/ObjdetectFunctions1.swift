@@ -585,7 +585,7 @@ extension CV {
   public static func findChessboardCorners(
     _ image: Mat,
     patternSize: Size,
-    flags: Int? = nil
+    flags: ChessboardFlags = [.adaptiveThresh, .normalizeImage]
   ) throws(CVError) -> (result: Bool, corners: Mat) {
     var _out_corners = Mat()
     let _other = try Self.findChessboardCorners(image, patternSize: patternSize, flags: flags, into: &_out_corners)
@@ -598,13 +598,11 @@ extension CV {
   public static func findChessboardCorners(
     _ image: Mat,
     patternSize: Size,
-    flags: Int? = nil,
+    flags: ChessboardFlags = [.adaptiveThresh, .normalizeImage],
     into corners: inout Mat
   ) throws(CVError) -> Bool {
-    var _arena = Arena()
-    defer { _arena.end() }
     let _arg_patternSize = try patternSize.c
-    let _arg_flags = try unsafe _arena.lower(optional: flags)
+    let _arg_flags = try flags.c
     var _result = Bool()
     return try image.withHandle { _arg_image throws(CVError) in
       return try corners.withOutputHandle { _arg_corners throws(CVError) in
@@ -675,7 +673,7 @@ extension CV {
   public static func findChessboardCornersSBWithMeta(
     _ image: Mat,
     patternSize: Size,
-    flags: Int
+    flags: ChessboardFlags
   ) throws(CVError) -> (result: Bool, corners: Mat, meta: Mat) {
     var _out_corners = Mat()
     var _out_meta = Mat()
@@ -689,7 +687,7 @@ extension CV {
   public static func findChessboardCornersSBWithMeta(
     _ image: Mat,
     patternSize: Size,
-    flags: Int,
+    flags: ChessboardFlags,
     into corners: inout Mat,
     meta: inout Mat
   ) throws(CVError) -> Bool {
@@ -712,7 +710,7 @@ extension CV {
   public static func findChessboardCornersSB(
     _ image: Mat,
     patternSize: Size,
-    flags: Int = 0
+    flags: ChessboardFlags = []
   ) throws(CVError) -> (result: Bool, corners: Mat) {
     var _out_corners = Mat()
     let _other = try Self.findChessboardCornersSB(image, patternSize: patternSize, flags: flags, into: &_out_corners)
@@ -724,7 +722,7 @@ extension CV {
   public static func findChessboardCornersSB(
     _ image: Mat,
     patternSize: Size,
-    flags: Int = 0,
+    flags: ChessboardFlags = [],
     into corners: inout Mat
   ) throws(CVError) -> Bool {
     let _arg_patternSize = try patternSize.c
@@ -901,7 +899,7 @@ extension CV {
   public static func findCirclesGrid(
     _ image: Mat,
     patternSize: Size,
-    flags: Int,
+    flags: CirclesGridFlags,
     blobDetector: Feature2D,
     parameters: CirclesGridFinderParameters
   ) throws(CVError) -> (result: Bool, centers: Mat) {
@@ -916,7 +914,7 @@ extension CV {
   public static func findCirclesGrid(
     _ image: Mat,
     patternSize: Size,
-    flags: Int,
+    flags: CirclesGridFlags,
     blobDetector: Feature2D,
     parameters: CirclesGridFinderParameters,
     into centers: inout Mat

@@ -178,7 +178,7 @@ extension CV {
     imagePoints: Mat,
     cameraMatrix: Mat,
     distCoeffs: Mat,
-    flags: Int
+    flags: SolvePnPMethod
   ) throws(CVError) -> (result: Int, rvecs: [Mat], tvecs: [Mat]) {
     var _arg_rvecs = unsafe lcv_array()
     var _arg_tvecs = unsafe lcv_array()
@@ -532,7 +532,7 @@ extension CV {
   public static func findFundamentalMat(
     _ points1: Mat,
     _ points2: Mat,
-    method: Int,
+    method: FundamentalMatMethod,
     ransacReprojThreshold: Double,
     confidence: Double,
     maxIters: Int
@@ -549,7 +549,7 @@ extension CV {
   public static func findFundamentalMat(
     _ points1: Mat,
     _ points2: Mat,
-    method: Int,
+    method: FundamentalMatMethod,
     ransacReprojThreshold: Double,
     confidence: Double,
     maxIters: Int,
@@ -575,7 +575,7 @@ extension CV {
   public static func findFundamentalMat(
     _ points1: Mat,
     _ points2: Mat,
-    method: Int? = nil,
+    method: FundamentalMatMethod = .ransac,
     ransacReprojThreshold: Double = 3.0,
     confidence: Double = 0.99
   ) throws(CVError) -> (result: Mat, mask: Mat) {
@@ -590,15 +590,13 @@ extension CV {
   public static func findFundamentalMat(
     _ points1: Mat,
     _ points2: Mat,
-    method: Int? = nil,
+    method: FundamentalMatMethod = .ransac,
     ransacReprojThreshold: Double = 3.0,
     confidence: Double = 0.99,
     into result: inout Mat,
     mask: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_method = try unsafe _arena.lower(optional: method)
+    let _arg_method = try method.c
     try points1.withHandle { _arg_points1 throws(CVError) in
       try points2.withHandle { _arg_points2 throws(CVError) in
         try result.withOutputHandle { _result throws(CVError) in
@@ -674,7 +672,7 @@ extension CV {
     _ points1: Mat,
     _ points2: Mat,
     cameraMatrix: Mat,
-    method: Int? = nil,
+    method: RobustEstimationMethod = .ransac,
     prob: Double = 0.999,
     threshold: Double = 1.0,
     maxIters: Int = 1000
@@ -692,16 +690,14 @@ extension CV {
     _ points1: Mat,
     _ points2: Mat,
     cameraMatrix: Mat,
-    method: Int? = nil,
+    method: RobustEstimationMethod = .ransac,
     prob: Double = 0.999,
     threshold: Double = 1.0,
     maxIters: Int = 1000,
     into result: inout Mat,
     mask: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_method = try unsafe _arena.lower(optional: method)
+    let _arg_method = try method.c
     let _arg_maxIters = try maxIters.c
     try points1.withHandle { _arg_points1 throws(CVError) in
       try points2.withHandle { _arg_points2 throws(CVError) in
@@ -747,7 +743,7 @@ extension CV {
     _ points2: Mat,
     focal: Double = 1.0,
     pp: Point2d = Point2d(x: 0, y: 0),
-    method: Int? = nil,
+    method: RobustEstimationMethod = .ransac,
     prob: Double = 0.999,
     threshold: Double = 1.0,
     maxIters: Int = 1000
@@ -767,17 +763,15 @@ extension CV {
     _ points2: Mat,
     focal: Double = 1.0,
     pp: Point2d = Point2d(x: 0, y: 0),
-    method: Int? = nil,
+    method: RobustEstimationMethod = .ransac,
     prob: Double = 0.999,
     threshold: Double = 1.0,
     maxIters: Int = 1000,
     into result: inout Mat,
     mask: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
     let _arg_pp = try pp.c
-    let _arg_method = try unsafe _arena.lower(optional: method)
+    let _arg_method = try method.c
     let _arg_maxIters = try maxIters.c
     try points1.withHandle { _arg_points1 throws(CVError) in
       try points2.withHandle { _arg_points2 throws(CVError) in
@@ -824,7 +818,7 @@ extension CV {
     distCoeffs1: Mat,
     cameraMatrix2: Mat,
     distCoeffs2: Mat,
-    method: Int? = nil,
+    method: RobustEstimationMethod = .ransac,
     prob: Double = 0.999,
     threshold: Double = 1.0
   ) throws(CVError) -> (result: Mat, mask: Mat) {
@@ -844,15 +838,13 @@ extension CV {
     distCoeffs1: Mat,
     cameraMatrix2: Mat,
     distCoeffs2: Mat,
-    method: Int? = nil,
+    method: RobustEstimationMethod = .ransac,
     prob: Double = 0.999,
     threshold: Double = 1.0,
     into result: inout Mat,
     mask: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_method = try unsafe _arena.lower(optional: method)
+    let _arg_method = try method.c
     try points1.withHandle { _arg_points1 throws(CVError) in
       try points2.withHandle { _arg_points2 throws(CVError) in
         try cameraMatrix1.withHandle { _arg_cameraMatrix1 throws(CVError) in

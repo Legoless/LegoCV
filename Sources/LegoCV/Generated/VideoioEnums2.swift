@@ -9,411 +9,396 @@
 
 internal import CLegoCV
 
-/// OBSENSOR properties
-///
-/// C++: `cv::VideoCaptureOBSensorProperties`
-public enum VideoCaptureOBSensorProperties: OpenCVEnum, Bridged {
-  /// `CAP_PROP_OBSENSOR_INTRINSIC_FX`
-  case intrinsicFx
-  /// `CAP_PROP_OBSENSOR_INTRINSIC_FY`
-  case intrinsicFy
-  /// `CAP_PROP_OBSENSOR_INTRINSIC_CX`
-  case intrinsicCx
-  /// `CAP_PROP_OBSENSOR_INTRINSIC_CY`
-  case intrinsicCy
-  /// `CAP_PROP_OBSENSOR_RGB_POS_MSEC`
-  case rgbPosMsec
-  /// `CAP_PROP_OBSENSOR_DEPTH_POS_MSEC`
-  case depthPosMsec
-  /// `CAP_PROP_OBSENSOR_DEPTH_WIDTH`
-  case depthWidth
-  /// `CAP_PROP_OBSENSOR_DEPTH_HEIGHT`
-  case depthHeight
-  /// `CAP_PROP_OBSENSOR_DEPTH_FPS`
-  case depthFps
-  /// `CAP_PROP_OBSENSOR_COLOR_DISTORTION_K1`
-  case colorDistortionK1
-  /// `CAP_PROP_OBSENSOR_COLOR_DISTORTION_K2`
-  case colorDistortionK2
-  /// `CAP_PROP_OBSENSOR_COLOR_DISTORTION_K3`
-  case colorDistortionK3
-  /// `CAP_PROP_OBSENSOR_COLOR_DISTORTION_K4`
-  case colorDistortionK4
-  /// `CAP_PROP_OBSENSOR_COLOR_DISTORTION_K5`
-  case colorDistortionK5
-  /// `CAP_PROP_OBSENSOR_COLOR_DISTORTION_K6`
-  case colorDistortionK6
-  /// `CAP_PROP_OBSENSOR_COLOR_DISTORTION_P1`
-  case colorDistortionP1
-  /// `CAP_PROP_OBSENSOR_COLOR_DISTORTION_P2`
-  case colorDistortionP2
+/// OpenCV constants in `cv`.
+public enum OpenNIProperty: OpenCVEnum, Bridged {
+  /// `CAP_PROP_OPENNI_OUTPUT_MODE`
+  case openniOutputMode
+  /// `CAP_PROP_OPENNI_FRAME_MAX_DEPTH`
+  case openniFrameMaxDepth
+  /// `CAP_PROP_OPENNI_BASELINE`
+  case openniBaseline
+  /// `CAP_PROP_OPENNI_FOCAL_LENGTH`
+  case openniFocalLength
+  /// `CAP_PROP_OPENNI_REGISTRATION`
+  case openniRegistration
+  /// `CAP_PROP_OPENNI_REGISTRATION_ON`
+  public static var openniRegistrationOn: Self { .openniRegistration }
+  /// `CAP_PROP_OPENNI_APPROX_FRAME_SYNC`
+  case openniApproxFrameSync
+  /// `CAP_PROP_OPENNI_MAX_BUFFER_SIZE`
+  case openniMaxBufferSize
+  /// `CAP_PROP_OPENNI_CIRCLE_BUFFER`
+  case openniCircleBuffer
+  /// `CAP_PROP_OPENNI_MAX_TIME_DURATION`
+  case openniMaxTimeDuration
+  /// `CAP_PROP_OPENNI_GENERATOR_PRESENT`
+  case openniGeneratorPresent
+  /// `CAP_PROP_OPENNI2_SYNC`
+  case openni2Sync
+  /// `CAP_PROP_OPENNI2_MIRROR`
+  case openni2Mirror
   /// A raw value not named by these headers.
   case other(Int)
 
   public init(rawValue: Int) {
     switch rawValue {
-    case 26001: self = .intrinsicFx
-    case 26002: self = .intrinsicFy
-    case 26003: self = .intrinsicCx
-    case 26004: self = .intrinsicCy
-    case 26005: self = .rgbPosMsec
-    case 26006: self = .depthPosMsec
-    case 26007: self = .depthWidth
-    case 26008: self = .depthHeight
-    case 26009: self = .depthFps
-    case 26010: self = .colorDistortionK1
-    case 26011: self = .colorDistortionK2
-    case 26012: self = .colorDistortionK3
-    case 26013: self = .colorDistortionK4
-    case 26014: self = .colorDistortionK5
-    case 26015: self = .colorDistortionK6
-    case 26016: self = .colorDistortionP1
-    case 26017: self = .colorDistortionP2
+    case 100: self = .openniOutputMode
+    case 101: self = .openniFrameMaxDepth
+    case 102: self = .openniBaseline
+    case 103: self = .openniFocalLength
+    case 104: self = .openniRegistration
+    case 105: self = .openniApproxFrameSync
+    case 106: self = .openniMaxBufferSize
+    case 107: self = .openniCircleBuffer
+    case 108: self = .openniMaxTimeDuration
+    case 109: self = .openniGeneratorPresent
+    case 110: self = .openni2Sync
+    case 111: self = .openni2Mirror
     default: self = .other(rawValue)
     }
   }
 
   public var rawValue: Int {
     switch self {
-    case .intrinsicFx: 26001
-    case .intrinsicFy: 26002
-    case .intrinsicCx: 26003
-    case .intrinsicCy: 26004
-    case .rgbPosMsec: 26005
-    case .depthPosMsec: 26006
-    case .depthWidth: 26007
-    case .depthHeight: 26008
-    case .depthFps: 26009
-    case .colorDistortionK1: 26010
-    case .colorDistortionK2: 26011
-    case .colorDistortionK3: 26012
-    case .colorDistortionK4: 26013
-    case .colorDistortionK5: 26014
-    case .colorDistortionK6: 26015
-    case .colorDistortionP1: 26016
-    case .colorDistortionP2: 26017
+    case .openniOutputMode: 100
+    case .openniFrameMaxDepth: 101
+    case .openniBaseline: 102
+    case .openniFocalLength: 103
+    case .openniRegistration: 104
+    case .openniApproxFrameSync: 105
+    case .openniMaxBufferSize: 106
+    case .openniCircleBuffer: 107
+    case .openniMaxTimeDuration: 108
+    case .openniGeneratorPresent: 109
+    case .openni2Sync: 110
+    case .openni2Mirror: 111
     case .other(let value): value
     }
   }
 }
 
-extension CV {
-  public static let CAP_PROP_DC1394_OFF = -4
-  public static let CAP_PROP_DC1394_MODE_MANUAL = -3
-  public static let CAP_PROP_DC1394_MODE_AUTO = -2
-  public static let CAP_PROP_DC1394_MODE_ONE_PUSH_AUTO = -1
-  public static let CAP_PROP_DC1394_MAX = 31
+/// OpenCV constants in `cv`.
+public enum OpenNIGeneratorProperty: OpenCVEnum, Bridged {
+  /// `CAP_OPENNI_IMAGE_GENERATOR_PRESENT`
+  case imageGeneratorPresent
+  /// `CAP_OPENNI_IMAGE_GENERATOR_OUTPUT_MODE`
+  case imageGeneratorOutputMode
+  /// `CAP_OPENNI_DEPTH_GENERATOR_PRESENT`
+  case depthGeneratorPresent
+  /// `CAP_OPENNI_DEPTH_GENERATOR_BASELINE`
+  case depthGeneratorBaseline
+  /// `CAP_OPENNI_DEPTH_GENERATOR_FOCAL_LENGTH`
+  case depthGeneratorFocalLength
+  /// `CAP_OPENNI_DEPTH_GENERATOR_REGISTRATION`
+  case depthGeneratorRegistration
+  /// `CAP_OPENNI_DEPTH_GENERATOR_REGISTRATION_ON`
+  public static var depthGeneratorRegistrationOn: Self { .depthGeneratorRegistration }
+  /// `CAP_OPENNI_IR_GENERATOR_PRESENT`
+  case irGeneratorPresent
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 1073741933: self = .imageGeneratorPresent
+    case 1073741924: self = .imageGeneratorOutputMode
+    case -2147483539: self = .depthGeneratorPresent
+    case -2147483546: self = .depthGeneratorBaseline
+    case -2147483545: self = .depthGeneratorFocalLength
+    case -2147483544: self = .depthGeneratorRegistration
+    case 536871021: self = .irGeneratorPresent
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .imageGeneratorPresent: 1073741933
+    case .imageGeneratorOutputMode: 1073741924
+    case .depthGeneratorPresent: -2147483539
+    case .depthGeneratorBaseline: -2147483546
+    case .depthGeneratorFocalLength: -2147483545
+    case .depthGeneratorRegistration: -2147483544
+    case .irGeneratorPresent: 536871021
+    case .other(let value): value
+    }
+  }
 }
 
-extension CV {
-  public static let CAP_OPENNI_DEPTH_GENERATOR = -2147483648
-  public static let CAP_OPENNI_IMAGE_GENERATOR = 1073741824
-  public static let CAP_OPENNI_IR_GENERATOR = 536870912
-  public static let CAP_OPENNI_GENERATORS_MASK = -536870912
+/// OpenCV constants in `cv`.
+public enum OpenNIOutput: OpenCVEnum, Bridged {
+  /// `CAP_OPENNI_DEPTH_MAP`
+  case depthMap
+  /// `CAP_OPENNI_POINT_CLOUD_MAP`
+  case pointCloudMap
+  /// `CAP_OPENNI_DISPARITY_MAP`
+  case disparityMap
+  /// `CAP_OPENNI_DISPARITY_MAP_32F`
+  case disparityMap32f
+  /// `CAP_OPENNI_VALID_DEPTH_MASK`
+  case validDepthMask
+  /// `CAP_OPENNI_BGR_IMAGE`
+  case bgrImage
+  /// `CAP_OPENNI_GRAY_IMAGE`
+  case grayImage
+  /// `CAP_OPENNI_IR_IMAGE`
+  case irImage
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .depthMap
+    case 1: self = .pointCloudMap
+    case 2: self = .disparityMap
+    case 3: self = .disparityMap32f
+    case 4: self = .validDepthMask
+    case 5: self = .bgrImage
+    case 6: self = .grayImage
+    case 7: self = .irImage
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .depthMap: 0
+    case .pointCloudMap: 1
+    case .disparityMap: 2
+    case .disparityMap32f: 3
+    case .validDepthMask: 4
+    case .bgrImage: 5
+    case .grayImage: 6
+    case .irImage: 7
+    case .other(let value): value
+    }
+  }
 }
 
-extension CV {
-  public static let CAP_PROP_OPENNI_OUTPUT_MODE = 100
-  public static let CAP_PROP_OPENNI_FRAME_MAX_DEPTH = 101
-  public static let CAP_PROP_OPENNI_BASELINE = 102
-  public static let CAP_PROP_OPENNI_FOCAL_LENGTH = 103
-  public static let CAP_PROP_OPENNI_REGISTRATION = 104
-  public static let CAP_PROP_OPENNI_REGISTRATION_ON = 104
-  public static let CAP_PROP_OPENNI_APPROX_FRAME_SYNC = 105
-  public static let CAP_PROP_OPENNI_MAX_BUFFER_SIZE = 106
-  public static let CAP_PROP_OPENNI_CIRCLE_BUFFER = 107
-  public static let CAP_PROP_OPENNI_MAX_TIME_DURATION = 108
-  public static let CAP_PROP_OPENNI_GENERATOR_PRESENT = 109
-  public static let CAP_PROP_OPENNI2_SYNC = 110
-  public static let CAP_PROP_OPENNI2_MIRROR = 111
+/// OpenCV constants in `cv`.
+public enum OpenNIResolution: OpenCVEnum, Bridged {
+  /// `CAP_OPENNI_VGA_30HZ`
+  case vga30hz
+  /// `CAP_OPENNI_SXGA_15HZ`
+  case sxga15hz
+  /// `CAP_OPENNI_SXGA_30HZ`
+  case sxga30hz
+  /// `CAP_OPENNI_QVGA_30HZ`
+  case qvga30hz
+  /// `CAP_OPENNI_QVGA_60HZ`
+  case qvga60hz
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .vga30hz
+    case 1: self = .sxga15hz
+    case 2: self = .sxga30hz
+    case 3: self = .qvga30hz
+    case 4: self = .qvga60hz
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .vga30hz: 0
+    case .sxga15hz: 1
+    case .sxga30hz: 2
+    case .qvga30hz: 3
+    case .qvga60hz: 4
+    case .other(let value): value
+    }
+  }
 }
 
-extension CV {
-  public static let CAP_OPENNI_IMAGE_GENERATOR_PRESENT = 1073741933
-  public static let CAP_OPENNI_IMAGE_GENERATOR_OUTPUT_MODE = 1073741924
-  public static let CAP_OPENNI_DEPTH_GENERATOR_PRESENT = -2147483539
-  public static let CAP_OPENNI_DEPTH_GENERATOR_BASELINE = -2147483546
-  public static let CAP_OPENNI_DEPTH_GENERATOR_FOCAL_LENGTH = -2147483545
-  public static let CAP_OPENNI_DEPTH_GENERATOR_REGISTRATION = -2147483544
-  public static let CAP_OPENNI_DEPTH_GENERATOR_REGISTRATION_ON = -2147483544
-  public static let CAP_OPENNI_IR_GENERATOR_PRESENT = 536871021
+/// OpenCV constants in `cv`.
+public enum GStreamerProperty: OpenCVEnum, Bridged {
+  /// `CAP_PROP_GSTREAMER_QUEUE_LENGTH`
+  case propGstreamerQueueLength
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 200: self = .propGstreamerQueueLength
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .propGstreamerQueueLength: 200
+    case .other(let value): value
+    }
+  }
 }
 
-extension CV {
-  public static let CAP_OPENNI_DEPTH_MAP = 0
-  public static let CAP_OPENNI_POINT_CLOUD_MAP = 1
-  public static let CAP_OPENNI_DISPARITY_MAP = 2
-  public static let CAP_OPENNI_DISPARITY_MAP_32F = 3
-  public static let CAP_OPENNI_VALID_DEPTH_MASK = 4
-  public static let CAP_OPENNI_BGR_IMAGE = 5
-  public static let CAP_OPENNI_GRAY_IMAGE = 6
-  public static let CAP_OPENNI_IR_IMAGE = 7
+/// OpenCV constants in `cv`.
+public enum PvAPIProperty: OpenCVEnum, Bridged {
+  /// `CAP_PROP_PVAPI_MULTICASTIP`
+  case multicastip
+  /// `CAP_PROP_PVAPI_FRAMESTARTTRIGGERMODE`
+  case framestarttriggermode
+  /// `CAP_PROP_PVAPI_DECIMATIONHORIZONTAL`
+  case decimationhorizontal
+  /// `CAP_PROP_PVAPI_DECIMATIONVERTICAL`
+  case decimationvertical
+  /// `CAP_PROP_PVAPI_BINNINGX`
+  case binningx
+  /// `CAP_PROP_PVAPI_BINNINGY`
+  case binningy
+  /// `CAP_PROP_PVAPI_PIXELFORMAT`
+  case pixelformat
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 300: self = .multicastip
+    case 301: self = .framestarttriggermode
+    case 302: self = .decimationhorizontal
+    case 303: self = .decimationvertical
+    case 304: self = .binningx
+    case 305: self = .binningy
+    case 306: self = .pixelformat
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .multicastip: 300
+    case .framestarttriggermode: 301
+    case .decimationhorizontal: 302
+    case .decimationvertical: 303
+    case .binningx: 304
+    case .binningy: 305
+    case .pixelformat: 306
+    case .other(let value): value
+    }
+  }
 }
 
-extension CV {
-  public static let CAP_OPENNI_VGA_30HZ = 0
-  public static let CAP_OPENNI_SXGA_15HZ = 1
-  public static let CAP_OPENNI_SXGA_30HZ = 2
-  public static let CAP_OPENNI_QVGA_30HZ = 3
-  public static let CAP_OPENNI_QVGA_60HZ = 4
+/// OpenCV constants in `cv`.
+public enum PvAPITriggerMode: OpenCVEnum, Bridged {
+  /// `CAP_PVAPI_FSTRIGMODE_FREERUN`
+  case freerun
+  /// `CAP_PVAPI_FSTRIGMODE_SYNCIN1`
+  case syncin1
+  /// `CAP_PVAPI_FSTRIGMODE_SYNCIN2`
+  case syncin2
+  /// `CAP_PVAPI_FSTRIGMODE_FIXEDRATE`
+  case fixedrate
+  /// `CAP_PVAPI_FSTRIGMODE_SOFTWARE`
+  case software
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .freerun
+    case 1: self = .syncin1
+    case 2: self = .syncin2
+    case 3: self = .fixedrate
+    case 4: self = .software
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .freerun: 0
+    case .syncin1: 1
+    case .syncin2: 2
+    case .fixedrate: 3
+    case .software: 4
+    case .other(let value): value
+    }
+  }
 }
 
-extension CV {
-  public static let CAP_PROP_GSTREAMER_QUEUE_LENGTH = 200
+/// OpenCV constants in `cv`.
+public enum PvAPIDecimation: OpenCVEnum, Bridged {
+  /// `CAP_PVAPI_DECIMATION_OFF`
+  case off
+  /// `CAP_PVAPI_DECIMATION_2OUTOF4`
+  case decimation2outof4
+  /// `CAP_PVAPI_DECIMATION_2OUTOF8`
+  case decimation2outof8
+  /// `CAP_PVAPI_DECIMATION_2OUTOF16`
+  case decimation2outof16
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 1: self = .off
+    case 2: self = .decimation2outof4
+    case 4: self = .decimation2outof8
+    case 8: self = .decimation2outof16
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .off: 1
+    case .decimation2outof4: 2
+    case .decimation2outof8: 4
+    case .decimation2outof16: 8
+    case .other(let value): value
+    }
+  }
 }
 
-extension CV {
-  public static let CAP_PROP_PVAPI_MULTICASTIP = 300
-  public static let CAP_PROP_PVAPI_FRAMESTARTTRIGGERMODE = 301
-  public static let CAP_PROP_PVAPI_DECIMATIONHORIZONTAL = 302
-  public static let CAP_PROP_PVAPI_DECIMATIONVERTICAL = 303
-  public static let CAP_PROP_PVAPI_BINNINGX = 304
-  public static let CAP_PROP_PVAPI_BINNINGY = 305
-  public static let CAP_PROP_PVAPI_PIXELFORMAT = 306
-}
+/// OpenCV constants in `cv`.
+public enum PvAPIPixelFormat: OpenCVEnum, Bridged {
+  /// `CAP_PVAPI_PIXELFORMAT_MONO8`
+  case mono8
+  /// `CAP_PVAPI_PIXELFORMAT_MONO16`
+  case mono16
+  /// `CAP_PVAPI_PIXELFORMAT_BAYER8`
+  case bayer8
+  /// `CAP_PVAPI_PIXELFORMAT_BAYER16`
+  case bayer16
+  /// `CAP_PVAPI_PIXELFORMAT_RGB24`
+  case rgb24
+  /// `CAP_PVAPI_PIXELFORMAT_BGR24`
+  case bgr24
+  /// `CAP_PVAPI_PIXELFORMAT_RGBA32`
+  case rgba32
+  /// `CAP_PVAPI_PIXELFORMAT_BGRA32`
+  case bgra32
+  /// A raw value not named by these headers.
+  case other(Int)
 
-extension CV {
-  public static let CAP_PVAPI_FSTRIGMODE_FREERUN = 0
-  public static let CAP_PVAPI_FSTRIGMODE_SYNCIN1 = 1
-  public static let CAP_PVAPI_FSTRIGMODE_SYNCIN2 = 2
-  public static let CAP_PVAPI_FSTRIGMODE_FIXEDRATE = 3
-  public static let CAP_PVAPI_FSTRIGMODE_SOFTWARE = 4
-}
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 1: self = .mono8
+    case 2: self = .mono16
+    case 3: self = .bayer8
+    case 4: self = .bayer16
+    case 5: self = .rgb24
+    case 6: self = .bgr24
+    case 7: self = .rgba32
+    case 8: self = .bgra32
+    default: self = .other(rawValue)
+    }
+  }
 
-extension CV {
-  public static let CAP_PVAPI_DECIMATION_OFF = 1
-  public static let CAP_PVAPI_DECIMATION_2OUTOF4 = 2
-  public static let CAP_PVAPI_DECIMATION_2OUTOF8 = 4
-  public static let CAP_PVAPI_DECIMATION_2OUTOF16 = 8
-}
-
-extension CV {
-  public static let CAP_PVAPI_PIXELFORMAT_MONO8 = 1
-  public static let CAP_PVAPI_PIXELFORMAT_MONO16 = 2
-  public static let CAP_PVAPI_PIXELFORMAT_BAYER8 = 3
-  public static let CAP_PVAPI_PIXELFORMAT_BAYER16 = 4
-  public static let CAP_PVAPI_PIXELFORMAT_RGB24 = 5
-  public static let CAP_PVAPI_PIXELFORMAT_BGR24 = 6
-  public static let CAP_PVAPI_PIXELFORMAT_RGBA32 = 7
-  public static let CAP_PVAPI_PIXELFORMAT_BGRA32 = 8
-}
-
-extension CV {
-  public static let CAP_PROP_XI_DOWNSAMPLING = 400
-  public static let CAP_PROP_XI_DATA_FORMAT = 401
-  public static let CAP_PROP_XI_OFFSET_X = 402
-  public static let CAP_PROP_XI_OFFSET_Y = 403
-  public static let CAP_PROP_XI_TRG_SOURCE = 404
-  public static let CAP_PROP_XI_TRG_SOFTWARE = 405
-  public static let CAP_PROP_XI_GPI_SELECTOR = 406
-  public static let CAP_PROP_XI_GPI_MODE = 407
-  public static let CAP_PROP_XI_GPI_LEVEL = 408
-  public static let CAP_PROP_XI_GPO_SELECTOR = 409
-  public static let CAP_PROP_XI_GPO_MODE = 410
-  public static let CAP_PROP_XI_LED_SELECTOR = 411
-  public static let CAP_PROP_XI_LED_MODE = 412
-  public static let CAP_PROP_XI_MANUAL_WB = 413
-  public static let CAP_PROP_XI_AUTO_WB = 414
-  public static let CAP_PROP_XI_AEAG = 415
-  public static let CAP_PROP_XI_EXP_PRIORITY = 416
-  public static let CAP_PROP_XI_AE_MAX_LIMIT = 417
-  public static let CAP_PROP_XI_AG_MAX_LIMIT = 418
-  public static let CAP_PROP_XI_AEAG_LEVEL = 419
-  public static let CAP_PROP_XI_TIMEOUT = 420
-  public static let CAP_PROP_XI_EXPOSURE = 421
-  public static let CAP_PROP_XI_EXPOSURE_BURST_COUNT = 422
-  public static let CAP_PROP_XI_GAIN_SELECTOR = 423
-  public static let CAP_PROP_XI_GAIN = 424
-  public static let CAP_PROP_XI_DOWNSAMPLING_TYPE = 426
-  public static let CAP_PROP_XI_BINNING_SELECTOR = 427
-  public static let CAP_PROP_XI_BINNING_VERTICAL = 428
-  public static let CAP_PROP_XI_BINNING_HORIZONTAL = 429
-  public static let CAP_PROP_XI_BINNING_PATTERN = 430
-  public static let CAP_PROP_XI_DECIMATION_SELECTOR = 431
-  public static let CAP_PROP_XI_DECIMATION_VERTICAL = 432
-  public static let CAP_PROP_XI_DECIMATION_HORIZONTAL = 433
-  public static let CAP_PROP_XI_DECIMATION_PATTERN = 434
-  public static let CAP_PROP_XI_TEST_PATTERN_GENERATOR_SELECTOR = 587
-  public static let CAP_PROP_XI_TEST_PATTERN = 588
-  public static let CAP_PROP_XI_IMAGE_DATA_FORMAT = 435
-  public static let CAP_PROP_XI_SHUTTER_TYPE = 436
-  public static let CAP_PROP_XI_SENSOR_TAPS = 437
-  public static let CAP_PROP_XI_AEAG_ROI_OFFSET_X = 439
-  public static let CAP_PROP_XI_AEAG_ROI_OFFSET_Y = 440
-  public static let CAP_PROP_XI_AEAG_ROI_WIDTH = 441
-  public static let CAP_PROP_XI_AEAG_ROI_HEIGHT = 442
-  public static let CAP_PROP_XI_BPC = 445
-  public static let CAP_PROP_XI_WB_KR = 448
-  public static let CAP_PROP_XI_WB_KG = 449
-  public static let CAP_PROP_XI_WB_KB = 450
-  public static let CAP_PROP_XI_WIDTH = 451
-  public static let CAP_PROP_XI_HEIGHT = 452
-  public static let CAP_PROP_XI_REGION_SELECTOR = 589
-  public static let CAP_PROP_XI_REGION_MODE = 595
-  public static let CAP_PROP_XI_LIMIT_BANDWIDTH = 459
-  public static let CAP_PROP_XI_SENSOR_DATA_BIT_DEPTH = 460
-  public static let CAP_PROP_XI_OUTPUT_DATA_BIT_DEPTH = 461
-  public static let CAP_PROP_XI_IMAGE_DATA_BIT_DEPTH = 462
-  public static let CAP_PROP_XI_OUTPUT_DATA_PACKING = 463
-  public static let CAP_PROP_XI_OUTPUT_DATA_PACKING_TYPE = 464
-  public static let CAP_PROP_XI_IS_COOLED = 465
-  public static let CAP_PROP_XI_COOLING = 466
-  public static let CAP_PROP_XI_TARGET_TEMP = 467
-  public static let CAP_PROP_XI_CHIP_TEMP = 468
-  public static let CAP_PROP_XI_HOUS_TEMP = 469
-  public static let CAP_PROP_XI_HOUS_BACK_SIDE_TEMP = 590
-  public static let CAP_PROP_XI_SENSOR_BOARD_TEMP = 596
-  public static let CAP_PROP_XI_CMS = 470
-  public static let CAP_PROP_XI_APPLY_CMS = 471
-  public static let CAP_PROP_XI_IMAGE_IS_COLOR = 474
-  public static let CAP_PROP_XI_COLOR_FILTER_ARRAY = 475
-  public static let CAP_PROP_XI_GAMMAY = 476
-  public static let CAP_PROP_XI_GAMMAC = 477
-  public static let CAP_PROP_XI_SHARPNESS = 478
-  public static let CAP_PROP_XI_CC_MATRIX_00 = 479
-  public static let CAP_PROP_XI_CC_MATRIX_01 = 480
-  public static let CAP_PROP_XI_CC_MATRIX_02 = 481
-  public static let CAP_PROP_XI_CC_MATRIX_03 = 482
-  public static let CAP_PROP_XI_CC_MATRIX_10 = 483
-  public static let CAP_PROP_XI_CC_MATRIX_11 = 484
-  public static let CAP_PROP_XI_CC_MATRIX_12 = 485
-  public static let CAP_PROP_XI_CC_MATRIX_13 = 486
-  public static let CAP_PROP_XI_CC_MATRIX_20 = 487
-  public static let CAP_PROP_XI_CC_MATRIX_21 = 488
-  public static let CAP_PROP_XI_CC_MATRIX_22 = 489
-  public static let CAP_PROP_XI_CC_MATRIX_23 = 490
-  public static let CAP_PROP_XI_CC_MATRIX_30 = 491
-  public static let CAP_PROP_XI_CC_MATRIX_31 = 492
-  public static let CAP_PROP_XI_CC_MATRIX_32 = 493
-  public static let CAP_PROP_XI_CC_MATRIX_33 = 494
-  public static let CAP_PROP_XI_DEFAULT_CC_MATRIX = 495
-  public static let CAP_PROP_XI_TRG_SELECTOR = 498
-  public static let CAP_PROP_XI_ACQ_FRAME_BURST_COUNT = 499
-  public static let CAP_PROP_XI_DEBOUNCE_EN = 507
-  public static let CAP_PROP_XI_DEBOUNCE_T0 = 508
-  public static let CAP_PROP_XI_DEBOUNCE_T1 = 509
-  public static let CAP_PROP_XI_DEBOUNCE_POL = 510
-  public static let CAP_PROP_XI_LENS_MODE = 511
-  public static let CAP_PROP_XI_LENS_APERTURE_VALUE = 512
-  public static let CAP_PROP_XI_LENS_FOCUS_MOVEMENT_VALUE = 513
-  public static let CAP_PROP_XI_LENS_FOCUS_MOVE = 514
-  public static let CAP_PROP_XI_LENS_FOCUS_DISTANCE = 515
-  public static let CAP_PROP_XI_LENS_FOCAL_LENGTH = 516
-  public static let CAP_PROP_XI_LENS_FEATURE_SELECTOR = 517
-  public static let CAP_PROP_XI_LENS_FEATURE = 518
-  public static let CAP_PROP_XI_DEVICE_MODEL_ID = 521
-  public static let CAP_PROP_XI_DEVICE_SN = 522
-  public static let CAP_PROP_XI_IMAGE_DATA_FORMAT_RGB32_ALPHA = 529
-  public static let CAP_PROP_XI_IMAGE_PAYLOAD_SIZE = 530
-  public static let CAP_PROP_XI_TRANSPORT_PIXEL_FORMAT = 531
-  public static let CAP_PROP_XI_SENSOR_CLOCK_FREQ_HZ = 532
-  public static let CAP_PROP_XI_SENSOR_CLOCK_FREQ_INDEX = 533
-  public static let CAP_PROP_XI_SENSOR_OUTPUT_CHANNEL_COUNT = 534
-  public static let CAP_PROP_XI_FRAMERATE = 535
-  public static let CAP_PROP_XI_COUNTER_SELECTOR = 536
-  public static let CAP_PROP_XI_COUNTER_VALUE = 537
-  public static let CAP_PROP_XI_ACQ_TIMING_MODE = 538
-  public static let CAP_PROP_XI_AVAILABLE_BANDWIDTH = 539
-  public static let CAP_PROP_XI_BUFFER_POLICY = 540
-  public static let CAP_PROP_XI_LUT_EN = 541
-  public static let CAP_PROP_XI_LUT_INDEX = 542
-  public static let CAP_PROP_XI_LUT_VALUE = 543
-  public static let CAP_PROP_XI_TRG_DELAY = 544
-  public static let CAP_PROP_XI_TS_RST_MODE = 545
-  public static let CAP_PROP_XI_TS_RST_SOURCE = 546
-  public static let CAP_PROP_XI_IS_DEVICE_EXIST = 547
-  public static let CAP_PROP_XI_ACQ_BUFFER_SIZE = 548
-  public static let CAP_PROP_XI_ACQ_BUFFER_SIZE_UNIT = 549
-  public static let CAP_PROP_XI_ACQ_TRANSPORT_BUFFER_SIZE = 550
-  public static let CAP_PROP_XI_BUFFERS_QUEUE_SIZE = 551
-  public static let CAP_PROP_XI_ACQ_TRANSPORT_BUFFER_COMMIT = 552
-  public static let CAP_PROP_XI_RECENT_FRAME = 553
-  public static let CAP_PROP_XI_DEVICE_RESET = 554
-  public static let CAP_PROP_XI_COLUMN_FPN_CORRECTION = 555
-  public static let CAP_PROP_XI_ROW_FPN_CORRECTION = 591
-  public static let CAP_PROP_XI_SENSOR_MODE = 558
-  public static let CAP_PROP_XI_HDR = 559
-  public static let CAP_PROP_XI_HDR_KNEEPOINT_COUNT = 560
-  public static let CAP_PROP_XI_HDR_T1 = 561
-  public static let CAP_PROP_XI_HDR_T2 = 562
-  public static let CAP_PROP_XI_KNEEPOINT1 = 563
-  public static let CAP_PROP_XI_KNEEPOINT2 = 564
-  public static let CAP_PROP_XI_IMAGE_BLACK_LEVEL = 565
-  public static let CAP_PROP_XI_HW_REVISION = 571
-  public static let CAP_PROP_XI_DEBUG_LEVEL = 572
-  public static let CAP_PROP_XI_AUTO_BANDWIDTH_CALCULATION = 573
-  public static let CAP_PROP_XI_FFS_FILE_ID = 594
-  public static let CAP_PROP_XI_FFS_FILE_SIZE = 580
-  public static let CAP_PROP_XI_FREE_FFS_SIZE = 581
-  public static let CAP_PROP_XI_USED_FFS_SIZE = 582
-  public static let CAP_PROP_XI_FFS_ACCESS_KEY = 583
-  public static let CAP_PROP_XI_SENSOR_FEATURE_SELECTOR = 585
-  public static let CAP_PROP_XI_SENSOR_FEATURE_VALUE = 586
-}
-
-extension CV {
-  public static let CAP_PROP_ARAVIS_AUTOTRIGGER = 600
-}
-
-extension CV {
-  public static let CAP_PROP_ANDROID_DEVICE_TORCH = 8001
-}
-
-extension CV {
-  public static let CAP_PROP_IOS_DEVICE_FOCUS = 9001
-  public static let CAP_PROP_IOS_DEVICE_EXPOSURE = 9002
-  public static let CAP_PROP_IOS_DEVICE_FLASH = 9003
-  public static let CAP_PROP_IOS_DEVICE_WHITEBALANCE = 9004
-  public static let CAP_PROP_IOS_DEVICE_TORCH = 9005
-}
-
-extension CV {
-  public static let CAP_PROP_GIGA_FRAME_OFFSET_X = 10001
-  public static let CAP_PROP_GIGA_FRAME_OFFSET_Y = 10002
-  public static let CAP_PROP_GIGA_FRAME_WIDTH_MAX = 10003
-  public static let CAP_PROP_GIGA_FRAME_HEIGHT_MAX = 10004
-  public static let CAP_PROP_GIGA_FRAME_SENS_WIDTH = 10005
-  public static let CAP_PROP_GIGA_FRAME_SENS_HEIGHT = 10006
-}
-
-extension CV {
-  public static let CAP_PROP_INTELPERC_PROFILE_COUNT = 11001
-  public static let CAP_PROP_INTELPERC_PROFILE_IDX = 11002
-  public static let CAP_PROP_INTELPERC_DEPTH_LOW_CONFIDENCE_VALUE = 11003
-  public static let CAP_PROP_INTELPERC_DEPTH_SATURATION_VALUE = 11004
-  public static let CAP_PROP_INTELPERC_DEPTH_CONFIDENCE_THRESHOLD = 11005
-  public static let CAP_PROP_INTELPERC_DEPTH_FOCAL_LENGTH_HORZ = 11006
-  public static let CAP_PROP_INTELPERC_DEPTH_FOCAL_LENGTH_VERT = 11007
-}
-
-extension CV {
-  public static let CAP_INTELPERC_DEPTH_GENERATOR = 536870912
-  public static let CAP_INTELPERC_IMAGE_GENERATOR = 268435456
-  public static let CAP_INTELPERC_IR_GENERATOR = 134217728
-  public static let CAP_INTELPERC_GENERATORS_MASK = 939524096
-}
-
-extension CV {
-  public static let CAP_INTELPERC_DEPTH_MAP = 0
-  public static let CAP_INTELPERC_UVDEPTH_MAP = 1
-  public static let CAP_INTELPERC_IR_MAP = 2
-  public static let CAP_INTELPERC_IMAGE = 3
-}
-
-extension CV {
-  public static let CAP_PROP_GPHOTO2_PREVIEW = 17001
-  public static let CAP_PROP_GPHOTO2_WIDGET_ENUMERATE = 17002
-  public static let CAP_PROP_GPHOTO2_RELOAD_CONFIG = 17003
-  public static let CAP_PROP_GPHOTO2_RELOAD_ON_CHANGE = 17004
-  public static let CAP_PROP_GPHOTO2_COLLECT_MSGS = 17005
-  public static let CAP_PROP_GPHOTO2_FLUSH_MSGS = 17006
-  public static let CAP_PROP_SPEED = 17007
-  public static let CAP_PROP_APERTURE = 17008
-  public static let CAP_PROP_EXPOSUREPROGRAM = 17009
-  public static let CAP_PROP_VIEWFINDER = 17010
-}
-
-extension CV {
-  public static let CAP_PROP_IMAGES_BASE = 18000
-  public static let CAP_PROP_IMAGES_LAST = 19000
+  public var rawValue: Int {
+    switch self {
+    case .mono8: 1
+    case .mono16: 2
+    case .bayer8: 3
+    case .bayer16: 4
+    case .rgb24: 5
+    case .bgr24: 6
+    case .rgba32: 7
+    case .bgra32: 8
+    case .other(let value): value
+    }
+  }
 }

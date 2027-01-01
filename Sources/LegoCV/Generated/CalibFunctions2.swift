@@ -75,7 +75,7 @@ extension CV {
     Rs: inout [Mat],
     Ts: inout [Mat],
     flagsForIntrinsics: Mat? = nil,
-    flags: Int = 0,
+    flags: CalibrationFlags = [],
     criteria: TermCriteria? = nil
   ) throws(CVError) -> (result: Double, initializationPairs: Mat, rvecs0: [Mat], tvecs0: [Mat], perFrameErrors: Mat) {
     var _out_initializationPairs = Mat()
@@ -98,7 +98,7 @@ extension CV {
     Rs: inout [Mat],
     Ts: inout [Mat],
     flagsForIntrinsics: Mat? = nil,
-    flags: Int = 0,
+    flags: CalibrationFlags = [],
     criteria: TermCriteria? = nil,
     into initializationPairs: inout Mat,
     perFrameErrors: inout Mat
@@ -151,7 +151,7 @@ extension CV {
     Rs: inout [Mat],
     Ts: inout [Mat],
     flagsForIntrinsics: Mat? = nil,
-    flags: Int = 0,
+    flags: CalibrationFlags = [],
     criteria: TermCriteria? = nil
   ) throws(CVError) -> Double {
     var _arena = Arena()
@@ -557,7 +557,7 @@ extension CV.fisheye {
     image_size: Size,
     K: inout Mat,
     D: inout Mat,
-    flags: Int = 0,
+    flags: CV.fisheye.CalibrationFlags = [],
     criteria: TermCriteria? = nil
   ) throws(CVError) -> (result: Double, rvecs: [Mat], tvecs: [Mat]) {
     var _arena = Arena()
@@ -609,7 +609,7 @@ extension CV.fisheye {
     K2: inout Mat,
     D2: inout Mat,
     imageSize: Size,
-    flags: Int? = nil,
+    flags: CV.fisheye.CalibrationFlags = .fixIntrinsic,
     criteria: TermCriteria? = nil
   ) throws(CVError) -> (result: Double, R: Mat, T: Mat, rvecs: [Mat], tvecs: [Mat]) {
     var _out_R = Mat()
@@ -630,7 +630,7 @@ extension CV.fisheye {
     K2: inout Mat,
     D2: inout Mat,
     imageSize: Size,
-    flags: Int? = nil,
+    flags: CV.fisheye.CalibrationFlags = .fixIntrinsic,
     criteria: TermCriteria? = nil,
     into R: inout Mat,
     T: inout Mat
@@ -640,7 +640,7 @@ extension CV.fisheye {
     let _arg_imageSize = try imageSize.c
     var _arg_rvecs = unsafe lcv_array()
     var _arg_tvecs = unsafe lcv_array()
-    let _arg_flags = try unsafe _arena.lower(optional: flags)
+    let _arg_flags = try flags.c
     let _arg_criteria = try unsafe _arena.lower(optional: criteria)
     var _result = Double()
     return try objectPoints.withHandles { _arg_objectPoints_items, _arg_objectPoints_count throws(CVError) in

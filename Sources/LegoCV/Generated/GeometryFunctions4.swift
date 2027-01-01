@@ -110,7 +110,7 @@ extension CV {
     distCoeffs1: Mat,
     cameraMatrix2: Mat,
     distCoeffs2: Mat,
-    method: Int? = nil,
+    method: RobustEstimationMethod = .ransac,
     prob: Double = 0.999,
     threshold: Double = 1.0
   ) throws(CVError) -> (result: Int, E: Mat, R: Mat, t: Mat) {
@@ -132,16 +132,14 @@ extension CV {
     distCoeffs1: Mat,
     cameraMatrix2: Mat,
     distCoeffs2: Mat,
-    method: Int? = nil,
+    method: RobustEstimationMethod = .ransac,
     prob: Double = 0.999,
     threshold: Double = 1.0,
     into E: inout Mat,
     R: inout Mat,
     t: inout Mat
   ) throws(CVError) -> Int {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_method = try unsafe _arena.lower(optional: method)
+    let _arg_method = try method.c
     var _result = Int32()
     return try points1.withHandle { _arg_points1 throws(CVError) in
       return try points2.withHandle { _arg_points2 throws(CVError) in
@@ -217,7 +215,7 @@ extension CV {
     distCoeffs1: Mat,
     cameraMatrix2: Mat,
     distCoeffs2: Mat,
-    method: Int? = nil,
+    method: RobustEstimationMethod = .ransac,
     prob: Double = 0.999,
     threshold: Double = 1.0,
     mask: inout Mat
@@ -240,7 +238,7 @@ extension CV {
     distCoeffs1: Mat,
     cameraMatrix2: Mat,
     distCoeffs2: Mat,
-    method: Int? = nil,
+    method: RobustEstimationMethod = .ransac,
     prob: Double = 0.999,
     threshold: Double = 1.0,
     mask: inout Mat,
@@ -248,9 +246,7 @@ extension CV {
     R: inout Mat,
     t: inout Mat
   ) throws(CVError) -> Int {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_method = try unsafe _arena.lower(optional: method)
+    let _arg_method = try method.c
     var _result = Int32()
     return try points1.withHandle { _arg_points1 throws(CVError) in
       return try points2.withHandle { _arg_points2 throws(CVError) in

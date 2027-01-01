@@ -211,7 +211,7 @@ extension CV {
   public static func estimateAffine2D(
     _ from: Mat,
     to: Mat,
-    method: Int? = nil,
+    method: RobustEstimationMethod = .ransac,
     ransacReprojThreshold: Double = 3,
     maxIters: Int = 2000,
     confidence: Double = 0.99,
@@ -229,7 +229,7 @@ extension CV {
   public static func estimateAffine2D(
     _ from: Mat,
     to: Mat,
-    method: Int? = nil,
+    method: RobustEstimationMethod = .ransac,
     ransacReprojThreshold: Double = 3,
     maxIters: Int = 2000,
     confidence: Double = 0.99,
@@ -237,9 +237,7 @@ extension CV {
     into result: inout Mat,
     inliers: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_method = try unsafe _arena.lower(optional: method)
+    let _arg_method = try method.c
     let _arg_maxIters = try maxIters.size
     let _arg_refineIters = try refineIters.size
     try from.withHandle { _arg_from throws(CVError) in
@@ -331,7 +329,7 @@ extension CV {
   public static func estimateAffinePartial2D(
     _ from: Mat,
     to: Mat,
-    method: Int? = nil,
+    method: RobustEstimationMethod = .ransac,
     ransacReprojThreshold: Double = 3,
     maxIters: Int = 2000,
     confidence: Double = 0.99,
@@ -350,7 +348,7 @@ extension CV {
   public static func estimateAffinePartial2D(
     _ from: Mat,
     to: Mat,
-    method: Int? = nil,
+    method: RobustEstimationMethod = .ransac,
     ransacReprojThreshold: Double = 3,
     maxIters: Int = 2000,
     confidence: Double = 0.99,
@@ -358,9 +356,7 @@ extension CV {
     into result: inout Mat,
     inliers: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_method = try unsafe _arena.lower(optional: method)
+    let _arg_method = try method.c
     let _arg_maxIters = try maxIters.size
     let _arg_refineIters = try refineIters.size
     try from.withHandle { _arg_from throws(CVError) in
@@ -437,7 +433,7 @@ extension CV {
   public static func estimateTranslation2D(
     _ from: Mat,
     to: Mat,
-    method: Int? = nil,
+    method: RobustEstimationMethod = .ransac,
     ransacReprojThreshold: Double = 3,
     maxIters: Int = 2000,
     confidence: Double = 0.99,
@@ -454,16 +450,14 @@ extension CV {
   public static func estimateTranslation2D(
     _ from: Mat,
     to: Mat,
-    method: Int? = nil,
+    method: RobustEstimationMethod = .ransac,
     ransacReprojThreshold: Double = 3,
     maxIters: Int = 2000,
     confidence: Double = 0.99,
     refineIters: Int = 0,
     into inliers: inout Mat
   ) throws(CVError) -> Vec2d {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_method = try unsafe _arena.lower(optional: method)
+    let _arg_method = try method.c
     let _arg_maxIters = try maxIters.size
     let _arg_refineIters = try refineIters.size
     var _result = lcv_core_Vec2d()

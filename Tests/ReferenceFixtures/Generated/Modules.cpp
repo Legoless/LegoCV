@@ -6,6 +6,7 @@
 #include <opencv2/geometry.hpp>
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/objdetect.hpp>
+#include <opencv2/photo.hpp>
 #include <opencv2/photo/ccm.hpp>
 #include <opencv2/ptcloud.hpp>
 #include <opencv2/stereo.hpp>
@@ -24,6 +25,16 @@ void modules(Fixtures &f) {
   std::vector<uchar> png;
   if (!cv::imencode(".png", input, png)) CV_Error(cv::Error::StsError, "PNG encoder");
   f.write("Generated/decoded", cv::imdecode(png, cv::IMREAD_COLOR));
+
+  const int calibration = cv::CALIB_USE_INTRINSIC_GUESS | cv::CALIB_FIX_FOCAL_LENGTH;
+  const int fisheye = cv::fisheye::CALIB_RECOMPUTE_EXTRINSIC | cv::fisheye::CALIB_FIX_K4;
+  auto stereo = cv::StereoSGBM::create();
+  stereo->setMode(cv::StereoSGBM::MODE_HH);
+  numbers(f, "anonymous", {double(calibration), double(fisheye), double(stereo->getMode())});
+  cv::Mat mask(8, 8, CV_8U, cv::Scalar()), repaired;
+  mask.at<uchar>(3, 4) = 255;
+  cv::inpaint(input, mask, repaired, 2, cv::INPAINT_TELEA);
+  f.write("Generated/repaired", repaired);
 
   cv::Mat gamma;
   cv::ccm::gammaCorrection(input, gamma, 2.0);

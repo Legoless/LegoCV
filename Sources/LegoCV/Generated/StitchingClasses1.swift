@@ -37,7 +37,10 @@ extension CV.detail {
     static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
     /// C++: `cv::detail::Blender::createDefault`
-    public static func createDefault(_ type: Int, try_gpu: Bool = false) throws(CVError) -> CV.detail.Blender {
+    public static func createDefault(
+      _ type: CV.detail.Blender.Kind,
+      try_gpu: Bool = false
+    ) throws(CVError) -> CV.detail.Blender {
       let _arg_type = try type.c
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_stitching_detail_Blender_createDefault(_arg_type, try_gpu, &_result))
@@ -197,7 +200,9 @@ extension CV.detail {
     static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
     /// C++: `cv::detail::ExposureCompensator::createDefault`
-    public static func createDefault(_ type: Int) throws(CVError) -> CV.detail.ExposureCompensator {
+    public static func createDefault(
+      _ type: CV.detail.ExposureCompensator.Kind
+    ) throws(CVError) -> CV.detail.ExposureCompensator {
       let _arg_type = try type.c
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_stitching_detail_ExposureCompensator_createDefault(_arg_type, &_result))

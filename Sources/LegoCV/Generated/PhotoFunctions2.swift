@@ -24,7 +24,7 @@ extension CV {
   /// - Returns: Output 8-bit 3-channel image.
   public static func edgePreservingFilter(
     _ src: Mat,
-    flags: Int = 1,
+    flags: EdgePreservingFilter = .recursFilter,
     sigma_s: Float = 60,
     sigma_r: Float = 0.4
   ) throws(CVError) -> Mat {
@@ -39,7 +39,7 @@ extension CV {
   /// C++: `cv::edgePreservingFilter`
   public static func edgePreservingFilter(
     _ src: Mat,
-    flags: Int = 1,
+    flags: EdgePreservingFilter = .recursFilter,
     sigma_s: Float = 60,
     sigma_r: Float = 0.4,
     into dst: inout Mat

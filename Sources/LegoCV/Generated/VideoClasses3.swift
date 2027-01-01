@@ -552,10 +552,8 @@ internal import CLegoCV
   ///
   /// - Parameters:
   ///   - preset: one of PRESET_ULTRAFAST, PRESET_FAST and PRESET_MEDIUM
-  public static func create(preset: Int? = nil) throws(CVError) -> DISOpticalFlow {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_preset = try unsafe _arena.lower(optional: preset)
+  public static func create(preset: DISOpticalFlow.Preset = .fast) throws(CVError) -> DISOpticalFlow {
+    let _arg_preset = try preset.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_video_DISOpticalFlow_create(_arg_preset, &_result))
     return unsafe DISOpticalFlow.lift(_result)
@@ -630,17 +628,17 @@ internal import CLegoCV
   }
 
   /// C++: `cv::SparsePyrLKOpticalFlow::getFlags`
-  public func getFlags() throws(CVError) -> Int {
+  public func getFlags() throws(CVError) -> OpticalFlowFlags {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
     try unsafe check(lcv_video_SparsePyrLKOpticalFlow_getFlags(_instance, &_result))
-    return Int(_result)
+    return OpticalFlowFlags(rawValue: Int(_result))
   }
 
   /// C++: `cv::SparsePyrLKOpticalFlow::setFlags`
-  public func setFlags(_ flags: Int) throws(CVError) {
+  public func setFlags(_ flags: OpticalFlowFlags) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -671,7 +669,7 @@ internal import CLegoCV
     winSize: Size = Size(width: 21, height: 21),
     maxLevel: Int = 3,
     crit: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 30, epsilon: 0.01),
-    flags: Int = 0,
+    flags: OpticalFlowFlags = [],
     minEigThreshold: Double = 1e-4
   ) throws(CVError) -> SparsePyrLKOpticalFlow {
     let _arg_winSize = try winSize.c

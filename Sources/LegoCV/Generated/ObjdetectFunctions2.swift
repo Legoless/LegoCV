@@ -23,7 +23,7 @@ extension CV {
   public static func findCirclesGrid(
     _ image: Mat,
     patternSize: Size,
-    flags: Int? = nil,
+    flags: CirclesGridFlags = .symmetricGrid,
     blobDetector: Feature2D? = nil
   ) throws(CVError) -> (result: Bool, centers: Mat) {
     var _out_centers = Mat()
@@ -36,14 +36,14 @@ extension CV {
   public static func findCirclesGrid(
     _ image: Mat,
     patternSize: Size,
-    flags: Int? = nil,
+    flags: CirclesGridFlags = .symmetricGrid,
     blobDetector: Feature2D? = nil,
     into centers: inout Mat
   ) throws(CVError) -> Bool {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_patternSize = try patternSize.c
-    let _arg_flags = try unsafe _arena.lower(optional: flags)
+    let _arg_flags = try flags.c
     let _arg_blobDetector = unsafe blobDetector?.lower(&_arena)
     var _result = Bool()
     return try image.withHandle { _arg_image throws(CVError) in

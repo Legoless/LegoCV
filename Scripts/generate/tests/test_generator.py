@@ -66,6 +66,16 @@ class GeneratorTests(unittest.TestCase):
         for field, value in (("MAJOR", major), ("MINOR", minor), ("REVISION", revision)):
             self.assertIn(f"CV_VERSION_{field} == {value}", header)
 
+    def test_anonymous_constants_have_types_and_keep_every_alias(self):
+        raw = [i.name for i in self.all.items if i.kind == "enum" and i.state == "available"
+               and "<unnamed>" in i.name]
+        self.assertEqual(raw, [])
+        fisheye = self.all.enums["cv.fisheye.CalibrationFlags"]
+        self.assertTrue(fisheye.options)
+        self.assertEqual(len(fisheye.by_constant), 12)
+        self.assertIn("cv::fisheye::CALIB_FIX_FOCAL_LENGTH", cpp.definitions(self.all, "calib"))
+        self.assertIn("cv::CALIB_FIX_FOCAL_LENGTH", cpp.definitions(self.all, "calib"))
+
     def test_header_constants_and_approved_defaults(self):
         self.assertEqual(self.api.enums["cv.ColorConversionCodes"].by_constant["COLOR_BGR2GRAY"], "bgr2gray")
         self.assertIn("cv::COLOR_BGR2GRAY", cpp.definitions(self.api, "imgproc"))

@@ -18,14 +18,13 @@ static_assert(static_cast<int64_t>(cv::StereoSGBM::MODE_SGBM_3WAY) == 2);
 static_assert(static_cast<int64_t>(cv::StereoSGBM::MODE_HH4) == 3);
 
 
-lcv_status lcv_stereo_stereoRectify(const lcv_mat *arg_cameraMatrix1, const lcv_mat *arg_distCoeffs1, const lcv_mat *arg_cameraMatrix2, const lcv_mat *arg_distCoeffs2, lcv_core_Size arg_imageSize, const lcv_mat *arg_R, const lcv_mat *arg_T, lcv_mat *arg_R1, lcv_mat *arg_R2, lcv_mat *arg_P1, lcv_mat *arg_P2, lcv_mat *arg_Q, const int32_t *arg_flags, double arg_alpha, lcv_core_Size arg_newImageSize, lcv_core_Rect *arg_validPixROI1, lcv_core_Rect *arg_validPixROI2) noexcept {
+lcv_status lcv_stereo_stereoRectify(const lcv_mat *arg_cameraMatrix1, const lcv_mat *arg_distCoeffs1, const lcv_mat *arg_cameraMatrix2, const lcv_mat *arg_distCoeffs2, lcv_core_Size arg_imageSize, const lcv_mat *arg_R, const lcv_mat *arg_T, lcv_mat *arg_R1, lcv_mat *arg_R2, lcv_mat *arg_P1, lcv_mat *arg_P2, lcv_mat *arg_Q, int32_t arg_flags, double arg_alpha, lcv_core_Size arg_newImageSize, lcv_core_Rect *arg_validPixROI1, lcv_core_Rect *arg_validPixROI2) noexcept {
   return lcv::guard([&] {
-    using namespace cv;
     auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
     auto value_newImageSize = lcv::in<cv::Size>(arg_newImageSize);
     cv::Rect value_validPixROI1{};
     cv::Rect value_validPixROI2{};
-    cv::stereoRectify(lcv::mat(arg_cameraMatrix1), lcv::mat(arg_distCoeffs1), lcv::mat(arg_cameraMatrix2), lcv::mat(arg_distCoeffs2), value_imageSize, lcv::mat(arg_R), lcv::mat(arg_T), arg_R1->m, arg_R2->m, arg_P1->m, arg_P2->m, arg_Q->m, (arg_flags ? *arg_flags : STEREO_ZERO_DISPARITY), arg_alpha, value_newImageSize, &value_validPixROI1, &value_validPixROI2);
+    cv::stereoRectify(lcv::mat(arg_cameraMatrix1), lcv::mat(arg_distCoeffs1), lcv::mat(arg_cameraMatrix2), lcv::mat(arg_distCoeffs2), value_imageSize, lcv::mat(arg_R), lcv::mat(arg_T), arg_R1->m, arg_R2->m, arg_P1->m, arg_P2->m, arg_Q->m, arg_flags, arg_alpha, value_newImageSize, &value_validPixROI1, &value_validPixROI2);
     lcv::Results results;
     auto out_arg_validPixROI1 = lcv::out<cv::Rect>(results, value_validPixROI1);
     auto out_arg_validPixROI2 = lcv::out<cv::Rect>(results, value_validPixROI2);
@@ -340,10 +339,9 @@ lcv_status lcv_stereo_StereoSGBM_setMode(lcv_core_Algorithm *instance, int32_t a
   });
 }
 
-lcv_status lcv_stereo_StereoSGBM_create(int32_t arg_minDisparity, int32_t arg_numDisparities, int32_t arg_blockSize, int32_t arg_P1, int32_t arg_P2, int32_t arg_disp12MaxDiff, int32_t arg_preFilterCap, int32_t arg_uniquenessRatio, int32_t arg_speckleWindowSize, int32_t arg_speckleRange, const int32_t *arg_mode, lcv_core_Algorithm **result) noexcept {
+lcv_status lcv_stereo_StereoSGBM_create(int32_t arg_minDisparity, int32_t arg_numDisparities, int32_t arg_blockSize, int32_t arg_P1, int32_t arg_P2, int32_t arg_disp12MaxDiff, int32_t arg_preFilterCap, int32_t arg_uniquenessRatio, int32_t arg_speckleWindowSize, int32_t arg_speckleRange, int32_t arg_mode, lcv_core_Algorithm **result) noexcept {
   return lcv::guard([&] {
-    using namespace cv;
-    auto returned = cv::StereoSGBM::create(arg_minDisparity, arg_numDisparities, arg_blockSize, arg_P1, arg_P2, arg_disp12MaxDiff, arg_preFilterCap, arg_uniquenessRatio, arg_speckleWindowSize, arg_speckleRange, (arg_mode ? *arg_mode : StereoSGBM::MODE_SGBM));
+    auto returned = cv::StereoSGBM::create(arg_minDisparity, arg_numDisparities, arg_blockSize, arg_P1, arg_P2, arg_disp12MaxDiff, arg_preFilterCap, arg_uniquenessRatio, arg_speckleWindowSize, arg_speckleRange, arg_mode);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::StereoSGBM>>(results, returned);
     results.commit();

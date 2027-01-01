@@ -68,6 +68,38 @@ extension FastFeatureDetector {
   }
 }
 
+extension FastFeatureDetector {
+  /// OpenCV constants in `cv::FastFeatureDetector`.
+  public enum Property: OpenCVEnum, Bridged {
+    /// `THRESHOLD`
+    case threshold
+    /// `NONMAX_SUPPRESSION`
+    case nonmaxSuppression
+    /// `FAST_N`
+    case fastN
+    /// A raw value not named by these headers.
+    case other(Int)
+
+    public init(rawValue: Int) {
+      switch rawValue {
+      case 10000: self = .threshold
+      case 10001: self = .nonmaxSuppression
+      case 10002: self = .fastN
+      default: self = .other(rawValue)
+      }
+    }
+
+    public var rawValue: Int {
+      switch self {
+      case .threshold: 10000
+      case .nonmaxSuppression: 10001
+      case .fastN: 10002
+      case .other(let value): value
+      }
+    }
+  }
+}
+
 extension DescriptorMatcher {
   /// C++: `cv::DescriptorMatcher::MatcherType`
   public enum MatcherType: OpenCVEnum, Bridged {
@@ -237,10 +269,4 @@ extension ANNIndex {
       }
     }
   }
-}
-
-extension FastFeatureDetector {
-  public static let THRESHOLD = 10000
-  public static let NONMAX_SUPPRESSION = 10001
-  public static let FAST_N = 10002
 }

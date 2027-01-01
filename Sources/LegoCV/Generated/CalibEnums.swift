@@ -36,6 +36,69 @@ public enum CameraModel: OpenCVEnum, Bridged {
   }
 }
 
+/// OpenCV constants in `cv`.
+public struct CalibrationFlags: OpenCVOptions, Bridged {
+  public let rawValue: Int
+  public init(rawValue: Int) { self.rawValue = rawValue }
+
+  /// `CALIB_USE_INTRINSIC_GUESS`
+  public static let useIntrinsicGuess: Self = Self(rawValue: 1)
+  /// `CALIB_FIX_ASPECT_RATIO`
+  public static let fixAspectRatio: Self = Self(rawValue: 2)
+  /// `CALIB_FIX_PRINCIPAL_POINT`
+  public static let fixPrincipalPoint: Self = Self(rawValue: 4)
+  /// `CALIB_ZERO_TANGENT_DIST`
+  public static let zeroTangentDist: Self = Self(rawValue: 8)
+  /// `CALIB_FIX_FOCAL_LENGTH`
+  public static let fixFocalLength: Self = Self(rawValue: 16)
+  /// `CALIB_FIX_K1`
+  public static let fixK1: Self = Self(rawValue: 32)
+  /// `CALIB_FIX_K2`
+  public static let fixK2: Self = Self(rawValue: 64)
+  /// `CALIB_FIX_K3`
+  public static let fixK3: Self = Self(rawValue: 128)
+  /// `CALIB_FIX_K4`
+  public static let fixK4: Self = Self(rawValue: 2048)
+  /// `CALIB_FIX_K5`
+  public static let fixK5: Self = Self(rawValue: 4096)
+  /// `CALIB_FIX_K6`
+  public static let fixK6: Self = Self(rawValue: 8192)
+  /// `CALIB_RATIONAL_MODEL`
+  public static let rationalModel: Self = Self(rawValue: 16384)
+  /// `CALIB_THIN_PRISM_MODEL`
+  public static let thinPrismModel: Self = Self(rawValue: 32768)
+  /// `CALIB_FIX_S1_S2_S3_S4`
+  public static let fixS1S2S3S4: Self = Self(rawValue: 65536)
+  /// `CALIB_TILTED_MODEL`
+  public static let tiltedModel: Self = Self(rawValue: 262144)
+  /// `CALIB_FIX_TAUX_TAUY`
+  public static let fixTauxTauy: Self = Self(rawValue: 524288)
+  /// `CALIB_USE_QR`
+  public static let useQr: Self = Self(rawValue: 1048576)
+  /// `CALIB_FIX_TANGENT_DIST`
+  public static let fixTangentDist: Self = Self(rawValue: 2097152)
+  /// `CALIB_FIX_INTRINSIC`
+  public static let fixIntrinsic: Self = Self(rawValue: 256)
+  /// `CALIB_SAME_FOCAL_LENGTH`
+  public static let sameFocalLength: Self = Self(rawValue: 512)
+  /// `CALIB_ZERO_DISPARITY`
+  public static let zeroDisparity: Self = Self(rawValue: 1024)
+  /// `CALIB_USE_LU`
+  public static let useLu: Self = Self(rawValue: 131072)
+  /// `CALIB_DISABLE_SCHUR_COMPLEMENT`
+  public static let disableSchurComplement: Self = Self(rawValue: 134217728)
+  /// `CALIB_USE_EXTRINSIC_GUESS`
+  public static let useExtrinsicGuess: Self = Self(rawValue: 4194304)
+  /// `CALIB_RECOMPUTE_EXTRINSIC`
+  public static let recomputeExtrinsic: Self = Self(rawValue: 8388608)
+  /// `CALIB_CHECK_COND`
+  public static let checkCond: Self = Self(rawValue: 16777216)
+  /// `CALIB_FIX_SKEW`
+  public static let fixSkew: Self = Self(rawValue: 33554432)
+  /// `CALIB_STEREO_REGISTRATION`
+  public static let stereoRegistration: Self = Self(rawValue: 67108864)
+}
+
 /// C++: `cv::HandEyeCalibrationMethod`
 public enum HandEyeCalibrationMethod: OpenCVEnum, Bridged {
   /// A New Technique for Fully Autonomous and Efficient 3D Robotics Hand/Eye Calibration (Tsai89)
@@ -107,81 +170,35 @@ public enum RobotWorldHandEyeCalibrationMethod: OpenCVEnum, Bridged {
   }
 }
 
-extension CV {
-  public static let CALIB_USE_INTRINSIC_GUESS = 1
-  public static let CALIB_FIX_ASPECT_RATIO = 2
-  public static let CALIB_FIX_PRINCIPAL_POINT = 4
-  public static let CALIB_ZERO_TANGENT_DIST = 8
-  public static let CALIB_FIX_FOCAL_LENGTH = 16
-  public static let CALIB_FIX_K1 = 32
-  public static let CALIB_FIX_K2 = 64
-  public static let CALIB_FIX_K3 = 128
-  public static let CALIB_FIX_K4 = 2048
-  public static let CALIB_FIX_K5 = 4096
-  public static let CALIB_FIX_K6 = 8192
-  public static let CALIB_RATIONAL_MODEL = 16384
-  public static let CALIB_THIN_PRISM_MODEL = 32768
-  public static let CALIB_FIX_S1_S2_S3_S4 = 65536
-  public static let CALIB_TILTED_MODEL = 262144
-  public static let CALIB_FIX_TAUX_TAUY = 524288
-  public static let CALIB_USE_QR = 1048576
-  public static let CALIB_FIX_TANGENT_DIST = 2097152
-  public static let CALIB_FIX_INTRINSIC = 256
-  public static let CALIB_SAME_FOCAL_LENGTH = 512
-  public static let CALIB_ZERO_DISPARITY = 1024
-  public static let CALIB_USE_LU = 131072
-  public static let CALIB_DISABLE_SCHUR_COMPLEMENT = 134217728
-  public static let CALIB_USE_EXTRINSIC_GUESS = 4194304
-  public static let CALIB_RECOMPUTE_EXTRINSIC = 8388608
-  public static let CALIB_CHECK_COND = 16777216
-  public static let CALIB_FIX_SKEW = 33554432
-  public static let CALIB_STEREO_REGISTRATION = 67108864
-}
-
 extension CV.fisheye {
-  public static let CALIB_USE_INTRINSIC_GUESS = 1
-}
+  /// OpenCV constants in `cv::fisheye`.
+  public struct CalibrationFlags: OpenCVOptions, Bridged {
+    public let rawValue: Int
+    public init(rawValue: Int) { self.rawValue = rawValue }
 
-extension CV.fisheye {
-  public static let CALIB_RECOMPUTE_EXTRINSIC = 8388608
-}
-
-extension CV.fisheye {
-  public static let CALIB_CHECK_COND = 16777216
-}
-
-extension CV.fisheye {
-  public static let CALIB_FIX_SKEW = 33554432
-}
-
-extension CV.fisheye {
-  public static let CALIB_FIX_K1 = 32
-}
-
-extension CV.fisheye {
-  public static let CALIB_FIX_K2 = 64
-}
-
-extension CV.fisheye {
-  public static let CALIB_FIX_K3 = 128
-}
-
-extension CV.fisheye {
-  public static let CALIB_FIX_K4 = 2048
-}
-
-extension CV.fisheye {
-  public static let CALIB_FIX_INTRINSIC = 256
-}
-
-extension CV.fisheye {
-  public static let CALIB_FIX_PRINCIPAL_POINT = 4
-}
-
-extension CV.fisheye {
-  public static let CALIB_ZERO_DISPARITY = 1024
-}
-
-extension CV.fisheye {
-  public static let CALIB_FIX_FOCAL_LENGTH = 16
+    /// `CALIB_USE_INTRINSIC_GUESS`
+    public static let useIntrinsicGuess: Self = Self(rawValue: 1)
+    /// `CALIB_RECOMPUTE_EXTRINSIC`
+    public static let recomputeExtrinsic: Self = Self(rawValue: 8388608)
+    /// `CALIB_CHECK_COND`
+    public static let checkCond: Self = Self(rawValue: 16777216)
+    /// `CALIB_FIX_SKEW`
+    public static let fixSkew: Self = Self(rawValue: 33554432)
+    /// `CALIB_FIX_K1`
+    public static let fixK1: Self = Self(rawValue: 32)
+    /// `CALIB_FIX_K2`
+    public static let fixK2: Self = Self(rawValue: 64)
+    /// `CALIB_FIX_K3`
+    public static let fixK3: Self = Self(rawValue: 128)
+    /// `CALIB_FIX_K4`
+    public static let fixK4: Self = Self(rawValue: 2048)
+    /// `CALIB_FIX_INTRINSIC`
+    public static let fixIntrinsic: Self = Self(rawValue: 256)
+    /// `CALIB_FIX_PRINCIPAL_POINT`
+    public static let fixPrincipalPoint: Self = Self(rawValue: 4)
+    /// `CALIB_ZERO_DISPARITY`
+    public static let zeroDisparity: Self = Self(rawValue: 1024)
+    /// `CALIB_FIX_FOCAL_LENGTH`
+    public static let fixFocalLength: Self = Self(rawValue: 16)
+  }
 }

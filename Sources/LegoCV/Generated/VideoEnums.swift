@@ -56,21 +56,81 @@ extension CV.detail.TrackerSamplerCSC {
   }
 }
 
-extension CV {
-  public static let OPTFLOW_USE_INITIAL_FLOW = 4
-  public static let OPTFLOW_LK_GET_MIN_EIGENVALS = 8
-  public static let OPTFLOW_FARNEBACK_GAUSSIAN = 256
+/// OpenCV constants in `cv`.
+public struct OpticalFlowFlags: OpenCVOptions, Bridged {
+  public let rawValue: Int
+  public init(rawValue: Int) { self.rawValue = rawValue }
+
+  /// `OPTFLOW_USE_INITIAL_FLOW`
+  public static let useInitialFlow: Self = Self(rawValue: 4)
+  /// `OPTFLOW_LK_GET_MIN_EIGENVALS`
+  public static let lkGetMinEigenvals: Self = Self(rawValue: 8)
+  /// `OPTFLOW_FARNEBACK_GAUSSIAN`
+  public static let farnebackGaussian: Self = Self(rawValue: 256)
 }
 
-extension CV {
-  public static let MOTION_TRANSLATION = 0
-  public static let MOTION_EUCLIDEAN = 1
-  public static let MOTION_AFFINE = 2
-  public static let MOTION_HOMOGRAPHY = 3
+/// OpenCV constants in `cv`.
+public enum MotionType: OpenCVEnum, Bridged {
+  /// `MOTION_TRANSLATION`
+  case translation
+  /// `MOTION_EUCLIDEAN`
+  case euclidean
+  /// `MOTION_AFFINE`
+  case affine
+  /// `MOTION_HOMOGRAPHY`
+  case homography
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .translation
+    case 1: self = .euclidean
+    case 2: self = .affine
+    case 3: self = .homography
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .translation: 0
+    case .euclidean: 1
+    case .affine: 2
+    case .homography: 3
+    case .other(let value): value
+    }
+  }
 }
 
 extension DISOpticalFlow {
-  public static let PRESET_ULTRAFAST = 0
-  public static let PRESET_FAST = 1
-  public static let PRESET_MEDIUM = 2
+  /// OpenCV constants in `cv::DISOpticalFlow`.
+  public enum Preset: OpenCVEnum, Bridged {
+    /// `PRESET_ULTRAFAST`
+    case ultrafast
+    /// `PRESET_FAST`
+    case fast
+    /// `PRESET_MEDIUM`
+    case medium
+    /// A raw value not named by these headers.
+    case other(Int)
+
+    public init(rawValue: Int) {
+      switch rawValue {
+      case 0: self = .ultrafast
+      case 1: self = .fast
+      case 2: self = .medium
+      default: self = .other(rawValue)
+      }
+    }
+
+    public var rawValue: Int {
+      switch self {
+      case .ultrafast: 0
+      case .fast: 1
+      case .medium: 2
+      case .other(let value): value
+      }
+    }
+  }
 }

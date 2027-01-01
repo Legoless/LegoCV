@@ -79,7 +79,7 @@ extension CV.detail {
     static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
     /// C++: `cv::detail::SeamFinder::createDefault`
-    public static func createDefault(_ type: Int) throws(CVError) -> CV.detail.SeamFinder {
+    public static func createDefault(_ type: CV.detail.SeamFinder.Kind) throws(CVError) -> CV.detail.SeamFinder {
       let _arg_type = try type.c
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_stitching_detail_SeamFinder_createDefault(_arg_type, &_result))
@@ -184,7 +184,7 @@ extension CV.detail {
     static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
     /// C++: `cv::detail::Timelapser::createDefault`
-    public static func createDefault(_ type: Int) throws(CVError) -> CV.detail.Timelapser {
+    public static func createDefault(_ type: CV.detail.Timelapser.Kind) throws(CVError) -> CV.detail.Timelapser {
       let _arg_type = try type.c
       var _result = unsafe OpaquePointer?.none
       try unsafe check(lcv_stitching_detail_Timelapser_createDefault(_arg_type, &_result))

@@ -25,7 +25,6 @@ class Notices:
             headers.update(v.header for v in api.values.values() if v.module == module)
             enums = {e.source.header: e.source.module for e in api.enums.values() if e.module == module}
             headers.update(enums)
-            headers.update(e.header for e, _, _ in api.constants if e.module == module)
             for name in sorted(headers):
                 path = f"modules/{enums.get(name, module)}/include/{name}"
                 self.modules[path] = module

@@ -49,7 +49,7 @@ extension FileStorage {
 }
 
 extension FileNode {
-  /// C++: `cv::FileNode::Kind`
+  /// OpenCV constants in `cv::FileNode`.
   public struct Kind: OpenCVOptions, Bridged {
     public let rawValue: Int
     public init(rawValue: Int) { self.rawValue = rawValue }

@@ -5,7 +5,7 @@ import fnmatch
 import functools
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, replace
 
 from . import naming, types
 from .defaults import translate
@@ -145,7 +145,7 @@ class Model:
         self.items = []
         self.notes = []              # (module, text) about declarations that are only partly covered
         self.inferred = []           # (module, function, argument, enum, where it was found)
-        self.enums, self.classes, self.values, self.constants = {}, {}, {}, []
+        self.enums, self.classes, self.values = {}, {}, {}
         self.calls = {m: [] for m in self.generated}
         self.top_level = []
         self._mangled = {}
@@ -158,12 +158,15 @@ class Model:
     # Names
 
     def _make_names(self):
+        self.input_enums = []
         for enum in self.headers.enums:
             if enum.name.endswith("<unnamed>") and enum.constants:
-                given = self.overrides.get("unnamed", enum.constants[0].name)
+                first = enum.constants[0].name
+                scope = enum.name.rsplit(".", 1)[0]
+                given = self.overrides.get("unnamed", f"{scope}.{first}") or self.overrides.get("unnamed", first)
                 if given:
-                    enum.name = enum.name.replace("<unnamed>", given)
-                    enum.named_here = True
+                    enum = replace(enum, name=f"{scope}.{given}", named_here=True)
+            self.input_enums.append(enum)
         exported = {c.name for c in self.headers.classes}
         self.spaces = {n for n in self.headers.namespaces if n.startswith("cv") and "<" not in n}
         self.exported = exported
@@ -194,7 +197,7 @@ class Model:
         for word in sorted(set(re.findall(r"\b(?:\w+::)*[A-Za-z_]\w*", expression))):
             simple = word.rsplit("::", 1)[-1]
             same = [(enum, c) for c in enum.constants if c.name == simple and c is not constant]
-            other = same or [(e, c) for e in self.headers.enums for c in e.constants if c.name == simple]
+            other = same or [(e, c) for e in self.input_enums for c in e.constants if c.name == simple]
             if other:
                 names[word] = self._evaluate(*other[0])
             elif simple in self.headers.macros:
@@ -208,7 +211,7 @@ class Model:
         return value
 
     def _make_enums(self):
-        for enum in self.headers.enums:
+        for enum in self.input_enums:
             module = enum.module if enum.module in self.generated else self.overrides.get("import_enums", enum.name)
             if module not in self.generated:
                 continue
@@ -221,18 +224,25 @@ class Model:
             if reason:
                 item.state, item.reason = "excluded", reason
                 continue
+            if enum.name.endswith("<unnamed>"):
+                item.state, item.reason = "missing", f"choose a Swift enum name for {first} in unnamed"
+                continue
+            existing = self.enums.get(enum.name)
+            if existing:
+                # The fisheye header declares each flag as a separate anonymous enum.
+                if not (enum.named_here and existing.source.named_here and enum.header == existing.source.header):
+                    raise SystemExit(f"error: duplicate enum {enum.name}")
+                enum = replace(enum, constants=existing.source.constants + enum.constants)
             try:
                 values = {c.name: self._evaluate(enum, c) for c in enum.constants}
             except (Unsupported, SyntaxError, NameError) as error:
                 item.state, item.reason = "missing", str(error)
                 continue
-            if enum.name.endswith("<unnamed>"):
-                self.constants.append((enum, self.swift_path(enum.name.rsplit(".", 1)[0]), values))
-                continue
             kind = self.overrides.get("enums", enum.name)
             simple = enum.name.rsplit(".", 1)[-1]
             options = kind == "options" if kind else bool(re.search(r"Flags?$", simple))
-            info = EnumInfo(enum, self.swift_path(enum.name), options, module)
+            info = existing or EnumInfo(enum, self.swift_path(enum.name), options, module)
+            info.source = enum
             names = self._case_names(enum)
             seen = {}
             for constant in enum.constants:
@@ -247,8 +257,9 @@ class Model:
             if {"other", "self", "init", "allCases", "rawValue"} & set(seen):
                 raise SystemExit(f"error: {enum.name} needs a name in overrides: {sorted(seen)}")
             info.cases = list(seen.values())
-            self.enums[enum.name] = info
-            self._remember(enum.name, info)
+            if not existing:
+                self.enums[enum.name] = info
+                self._remember(enum.name, info)
 
     def _case_names(self, enum):
         prefixes = self.overrides.get("prefixes", enum.name)
@@ -314,7 +325,7 @@ class Model:
         found = self._find(name[len("Ptr_"):] if pointer else name, scope)
         if found is None:
             short = (name[len("Ptr_"):] if pointer else name).split("_")[-1]
-            for declared in self.headers.classes + self.headers.enums:
+            for declared in self.headers.classes + self.input_enums:
                 if declared.name.rsplit(".", 1)[-1] == short and declared.module not in self.generated:
                     raise Unsupported(f"{declared.name} belongs to {declared.module}, which is not generated yet")
             raise Unsupported(f"the type {name}")

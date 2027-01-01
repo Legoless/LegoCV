@@ -163,17 +163,17 @@ internal import CLegoCV
 @safe public final class StereoBM: StereoMatcher {
 
   /// C++: `cv::StereoBM::getPreFilterType`
-  public func getPreFilterType() throws(CVError) -> Int {
+  public func getPreFilterType() throws(CVError) -> StereoBM.PreFilterType {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
     try unsafe check(lcv_stereo_StereoBM_getPreFilterType(_instance, &_result))
-    return Int(_result)
+    return StereoBM.PreFilterType(rawValue: Int(_result))
   }
 
   /// C++: `cv::StereoBM::setPreFilterType`
-  public func setPreFilterType(_ preFilterType: Int) throws(CVError) {
+  public func setPreFilterType(_ preFilterType: StereoBM.PreFilterType) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -431,17 +431,17 @@ internal import CLegoCV
   }
 
   /// C++: `cv::StereoSGBM::getMode`
-  public func getMode() throws(CVError) -> Int {
+  public func getMode() throws(CVError) -> StereoSGBM.Mode {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
     try unsafe check(lcv_stereo_StereoSGBM_getMode(_instance, &_result))
-    return Int(_result)
+    return StereoSGBM.Mode(rawValue: Int(_result))
   }
 
   /// C++: `cv::StereoSGBM::setMode`
-  public func setMode(_ mode: Int) throws(CVError) {
+  public func setMode(_ mode: StereoSGBM.Mode) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -480,10 +480,8 @@ internal import CLegoCV
     uniquenessRatio: Int = 0,
     speckleWindowSize: Int = 0,
     speckleRange: Int = 0,
-    mode: Int? = nil
+    mode: StereoSGBM.Mode = .sgbm
   ) throws(CVError) -> StereoSGBM {
-    var _arena = Arena()
-    defer { _arena.end() }
     let _arg_minDisparity = try minDisparity.c
     let _arg_numDisparities = try numDisparities.c
     let _arg_blockSize = try blockSize.c
@@ -494,7 +492,7 @@ internal import CLegoCV
     let _arg_uniquenessRatio = try uniquenessRatio.c
     let _arg_speckleWindowSize = try speckleWindowSize.c
     let _arg_speckleRange = try speckleRange.c
-    let _arg_mode = try unsafe _arena.lower(optional: mode)
+    let _arg_mode = try mode.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_stereo_StereoSGBM_create(_arg_minDisparity, _arg_numDisparities, _arg_blockSize, _arg_P1, _arg_P2, _arg_disp12MaxDiff, _arg_preFilterCap, _arg_uniquenessRatio, _arg_speckleWindowSize, _arg_speckleRange, _arg_mode, &_result))
     return unsafe StereoSGBM.lift(_result)

@@ -107,6 +107,156 @@ public enum DistanceTypes: OpenCVEnum, Bridged {
   }
 }
 
+extension Subdiv2D {
+  /// OpenCV constants in `cv::Subdiv2D`.
+  public enum PointLocation: OpenCVEnum, Bridged {
+    /// `PTLOC_ERROR`
+    case error
+    /// `PTLOC_OUTSIDE_RECT`
+    case outsideRect
+    /// `PTLOC_INSIDE`
+    case inside
+    /// `PTLOC_VERTEX`
+    case vertex
+    /// `PTLOC_ON_EDGE`
+    case onEdge
+    /// A raw value not named by these headers.
+    case other(Int)
+
+    public init(rawValue: Int) {
+      switch rawValue {
+      case -2: self = .error
+      case -1: self = .outsideRect
+      case 0: self = .inside
+      case 1: self = .vertex
+      case 2: self = .onEdge
+      default: self = .other(rawValue)
+      }
+    }
+
+    public var rawValue: Int {
+      switch self {
+      case .error: -2
+      case .outsideRect: -1
+      case .inside: 0
+      case .vertex: 1
+      case .onEdge: 2
+      case .other(let value): value
+      }
+    }
+  }
+}
+
+extension Subdiv2D {
+  /// OpenCV constants in `cv::Subdiv2D`.
+  public enum EdgeType: OpenCVEnum, Bridged {
+    /// `NEXT_AROUND_ORG`
+    case nextAroundOrg
+    /// `NEXT_AROUND_DST`
+    case nextAroundDst
+    /// `PREV_AROUND_ORG`
+    case prevAroundOrg
+    /// `PREV_AROUND_DST`
+    case prevAroundDst
+    /// `NEXT_AROUND_LEFT`
+    case nextAroundLeft
+    /// `NEXT_AROUND_RIGHT`
+    case nextAroundRight
+    /// `PREV_AROUND_LEFT`
+    case prevAroundLeft
+    /// `PREV_AROUND_RIGHT`
+    case prevAroundRight
+    /// A raw value not named by these headers.
+    case other(Int)
+
+    public init(rawValue: Int) {
+      switch rawValue {
+      case 0: self = .nextAroundOrg
+      case 34: self = .nextAroundDst
+      case 17: self = .prevAroundOrg
+      case 51: self = .prevAroundDst
+      case 19: self = .nextAroundLeft
+      case 49: self = .nextAroundRight
+      case 32: self = .prevAroundLeft
+      case 2: self = .prevAroundRight
+      default: self = .other(rawValue)
+      }
+    }
+
+    public var rawValue: Int {
+      switch self {
+      case .nextAroundOrg: 0
+      case .nextAroundDst: 34
+      case .prevAroundOrg: 17
+      case .prevAroundDst: 51
+      case .nextAroundLeft: 19
+      case .nextAroundRight: 49
+      case .prevAroundLeft: 32
+      case .prevAroundRight: 2
+      case .other(let value): value
+      }
+    }
+  }
+}
+
+/// OpenCV constants in `cv`.
+public enum RobustEstimationMethod: OpenCVEnum, Bridged {
+  /// `LMEDS`
+  case lmeds
+  /// `RANSAC`
+  case ransac
+  /// `RHO`
+  case rho
+  /// `USAC_DEFAULT`
+  case `default`
+  /// `USAC_PARALLEL`
+  case parallel
+  /// `USAC_FM_8PTS`
+  case fm8pts
+  /// `USAC_FAST`
+  case fast
+  /// `USAC_ACCURATE`
+  case accurate
+  /// `USAC_PROSAC`
+  case prosac
+  /// `USAC_MAGSAC`
+  case magsac
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 4: self = .lmeds
+    case 8: self = .ransac
+    case 16: self = .rho
+    case 32: self = .default
+    case 33: self = .parallel
+    case 34: self = .fm8pts
+    case 35: self = .fast
+    case 36: self = .accurate
+    case 37: self = .prosac
+    case 38: self = .magsac
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .lmeds: 4
+    case .ransac: 8
+    case .rho: 16
+    case .default: 32
+    case .parallel: 33
+    case .fm8pts: 34
+    case .fast: 35
+    case .accurate: 36
+    case .prosac: 37
+    case .magsac: 38
+    case .other(let value): value
+    }
+  }
+}
+
 /// C++: `cv::SolvePnPMethod`
 public enum SolvePnPMethod: OpenCVEnum, Bridged {
   /// Pose refinement using non-linear Levenberg-Marquardt minimization scheme (Madsen04) (Eade13) \n
@@ -169,6 +319,40 @@ public enum SolvePnPMethod: OpenCVEnum, Bridged {
     case .ippeSquare: 5
     case .sqpnp: 6
     case .maxCount: 7
+    case .other(let value): value
+    }
+  }
+}
+
+/// OpenCV constants in `cv`.
+public enum FundamentalMatMethod: OpenCVEnum, Bridged {
+  /// `FM_7POINT`
+  case fm7point
+  /// `FM_8POINT`
+  case fm8point
+  /// `FM_LMEDS`
+  case lmeds
+  /// `FM_RANSAC`
+  case ransac
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 1: self = .fm7point
+    case 2: self = .fm8point
+    case 4: self = .lmeds
+    case 8: self = .ransac
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .fm7point: 1
+    case .fm8point: 2
+    case .lmeds: 4
+    case .ransac: 8
     case .other(let value): value
     }
   }
@@ -501,43 +685,4 @@ public enum SacModelType: OpenCVEnum, Bridged {
     case .other(let value): value
     }
   }
-}
-
-extension Subdiv2D {
-  public static let PTLOC_ERROR = -2
-  public static let PTLOC_OUTSIDE_RECT = -1
-  public static let PTLOC_INSIDE = 0
-  public static let PTLOC_VERTEX = 1
-  public static let PTLOC_ON_EDGE = 2
-}
-
-extension Subdiv2D {
-  public static let NEXT_AROUND_ORG = 0
-  public static let NEXT_AROUND_DST = 34
-  public static let PREV_AROUND_ORG = 17
-  public static let PREV_AROUND_DST = 51
-  public static let NEXT_AROUND_LEFT = 19
-  public static let NEXT_AROUND_RIGHT = 49
-  public static let PREV_AROUND_LEFT = 32
-  public static let PREV_AROUND_RIGHT = 2
-}
-
-extension CV {
-  public static let LMEDS = 4
-  public static let RANSAC = 8
-  public static let RHO = 16
-  public static let USAC_DEFAULT = 32
-  public static let USAC_PARALLEL = 33
-  public static let USAC_FM_8PTS = 34
-  public static let USAC_FAST = 35
-  public static let USAC_ACCURATE = 36
-  public static let USAC_PROSAC = 37
-  public static let USAC_MAGSAC = 38
-}
-
-extension CV {
-  public static let FM_7POINT = 1
-  public static let FM_8POINT = 2
-  public static let FM_LMEDS = 4
-  public static let FM_RANSAC = 8
 }

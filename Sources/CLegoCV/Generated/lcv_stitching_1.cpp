@@ -20,19 +20,6 @@
 #include "lcv_stitching.hpp"
 
 
-static_assert(static_cast<int64_t>(cv::detail::WAVE_CORRECT_HORIZ) == 0);
-static_assert(static_cast<int64_t>(cv::detail::WAVE_CORRECT_VERT) == 1);
-static_assert(static_cast<int64_t>(cv::detail::WAVE_CORRECT_AUTO) == 2);
-static_assert(static_cast<int64_t>(cv::detail::DpSeamFinder::COLOR) == 0);
-static_assert(static_cast<int64_t>(cv::detail::DpSeamFinder::COLOR_GRAD) == 1);
-static_assert(static_cast<int64_t>(cv::detail::GraphCutSeamFinderBase::COST_COLOR) == 0);
-static_assert(static_cast<int64_t>(cv::detail::GraphCutSeamFinderBase::COST_COLOR_GRAD) == 1);
-static_assert(static_cast<int64_t>(cv::Stitcher::OK) == 0);
-static_assert(static_cast<int64_t>(cv::Stitcher::ERR_NEED_MORE_IMGS) == 1);
-static_assert(static_cast<int64_t>(cv::Stitcher::ERR_HOMOGRAPHY_EST_FAIL) == 2);
-static_assert(static_cast<int64_t>(cv::Stitcher::ERR_CAMERA_PARAMS_ADJUST_FAIL) == 3);
-static_assert(static_cast<int64_t>(cv::Stitcher::PANORAMA) == 0);
-static_assert(static_cast<int64_t>(cv::Stitcher::SCANS) == 1);
 static_assert(static_cast<int64_t>(cv::detail::Blender::NO) == 0);
 static_assert(static_cast<int64_t>(cv::detail::Blender::FEATHER) == 1);
 static_assert(static_cast<int64_t>(cv::detail::Blender::MULTI_BAND) == 2);
@@ -41,11 +28,24 @@ static_assert(static_cast<int64_t>(cv::detail::ExposureCompensator::GAIN) == 1);
 static_assert(static_cast<int64_t>(cv::detail::ExposureCompensator::GAIN_BLOCKS) == 2);
 static_assert(static_cast<int64_t>(cv::detail::ExposureCompensator::CHANNELS) == 3);
 static_assert(static_cast<int64_t>(cv::detail::ExposureCompensator::CHANNELS_BLOCKS) == 4);
+static_assert(static_cast<int64_t>(cv::detail::WAVE_CORRECT_HORIZ) == 0);
+static_assert(static_cast<int64_t>(cv::detail::WAVE_CORRECT_VERT) == 1);
+static_assert(static_cast<int64_t>(cv::detail::WAVE_CORRECT_AUTO) == 2);
 static_assert(static_cast<int64_t>(cv::detail::SeamFinder::NO) == 0);
 static_assert(static_cast<int64_t>(cv::detail::SeamFinder::VORONOI_SEAM) == 1);
 static_assert(static_cast<int64_t>(cv::detail::SeamFinder::DP_SEAM) == 2);
+static_assert(static_cast<int64_t>(cv::detail::DpSeamFinder::COLOR) == 0);
+static_assert(static_cast<int64_t>(cv::detail::DpSeamFinder::COLOR_GRAD) == 1);
+static_assert(static_cast<int64_t>(cv::detail::GraphCutSeamFinderBase::COST_COLOR) == 0);
+static_assert(static_cast<int64_t>(cv::detail::GraphCutSeamFinderBase::COST_COLOR_GRAD) == 1);
 static_assert(static_cast<int64_t>(cv::detail::Timelapser::AS_IS) == 0);
 static_assert(static_cast<int64_t>(cv::detail::Timelapser::CROP) == 1);
+static_assert(static_cast<int64_t>(cv::Stitcher::OK) == 0);
+static_assert(static_cast<int64_t>(cv::Stitcher::ERR_NEED_MORE_IMGS) == 1);
+static_assert(static_cast<int64_t>(cv::Stitcher::ERR_HOMOGRAPHY_EST_FAIL) == 2);
+static_assert(static_cast<int64_t>(cv::Stitcher::ERR_CAMERA_PARAMS_ADJUST_FAIL) == 3);
+static_assert(static_cast<int64_t>(cv::Stitcher::PANORAMA) == 0);
+static_assert(static_cast<int64_t>(cv::Stitcher::SCANS) == 1);
 
 void lcv_stitching_detail_Blender_free(lcv_stitching_detail_Blender *instance) noexcept { delete instance; }
 void lcv_stitching_detail_ExposureCompensator_free(lcv_stitching_detail_ExposureCompensator *instance) noexcept { delete instance; }

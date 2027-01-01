@@ -447,6 +447,54 @@ extension CV.ccm {
   }
 }
 
+/// OpenCV constants in `cv`.
+public enum InpaintMethod: OpenCVEnum, Bridged {
+  /// `INPAINT_NS`
+  case ns
+  /// `INPAINT_TELEA`
+  case telea
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .ns
+    case 1: self = .telea
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .ns: 0
+    case .telea: 1
+    case .other(let value): value
+    }
+  }
+}
+
+/// OpenCV constants in `cv`.
+public enum LDR: OpenCVEnum, Bridged {
+  /// `LDR_SIZE`
+  case size
+  /// A raw value not named by these headers.
+  case other(Int)
+
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 256: self = .size
+    default: self = .other(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .size: 256
+    case .other(let value): value
+    }
+  }
+}
+
 /// Flags for the seamlessClone algorithm
 ///
 /// C++: `cv::SeamlessCloneFlags`
@@ -491,16 +539,28 @@ public struct SeamlessCloneFlags: OpenCVOptions, Bridged {
   public static let monochromeTransferWide: Self = Self(rawValue: 11)
 }
 
-extension CV {
-  public static let INPAINT_NS = 0
-  public static let INPAINT_TELEA = 1
-}
+/// OpenCV constants in `cv`.
+public enum EdgePreservingFilter: OpenCVEnum, Bridged {
+  /// `RECURS_FILTER`
+  case recursFilter
+  /// `NORMCONV_FILTER`
+  case normconvFilter
+  /// A raw value not named by these headers.
+  case other(Int)
 
-extension CV {
-  public static let LDR_SIZE = 256
-}
+  public init(rawValue: Int) {
+    switch rawValue {
+    case 1: self = .recursFilter
+    case 2: self = .normconvFilter
+    default: self = .other(rawValue)
+    }
+  }
 
-extension CV {
-  public static let RECURS_FILTER = 1
-  public static let NORMCONV_FILTER = 2
+  public var rawValue: Int {
+    switch self {
+    case .recursFilter: 1
+    case .normconvFilter: 2
+    case .other(let value): value
+    }
+  }
 }

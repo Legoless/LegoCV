@@ -14,6 +14,9 @@ static_assert(static_cast<int64_t>(cv::ORB::FAST_SCORE) == 1);
 static_assert(static_cast<int64_t>(cv::FastFeatureDetector::TYPE_5_8) == 0);
 static_assert(static_cast<int64_t>(cv::FastFeatureDetector::TYPE_7_12) == 1);
 static_assert(static_cast<int64_t>(cv::FastFeatureDetector::TYPE_9_16) == 2);
+static_assert(static_cast<int64_t>(cv::FastFeatureDetector::THRESHOLD) == 10000);
+static_assert(static_cast<int64_t>(cv::FastFeatureDetector::NONMAX_SUPPRESSION) == 10001);
+static_assert(static_cast<int64_t>(cv::FastFeatureDetector::FAST_N) == 10002);
 static_assert(static_cast<int64_t>(cv::DescriptorMatcher::FLANNBASED) == 1);
 static_assert(static_cast<int64_t>(cv::DescriptorMatcher::BRUTEFORCE) == 2);
 static_assert(static_cast<int64_t>(cv::DescriptorMatcher::BRUTEFORCE_L1) == 3);
@@ -33,9 +36,6 @@ static_assert(static_cast<int64_t>(cv::ANNIndex::DIST_MANHATTAN) == 1);
 static_assert(static_cast<int64_t>(cv::ANNIndex::DIST_ANGULAR) == 2);
 static_assert(static_cast<int64_t>(cv::ANNIndex::DIST_HAMMING) == 3);
 static_assert(static_cast<int64_t>(cv::ANNIndex::DIST_DOTPRODUCT) == 4);
-static_assert(static_cast<int64_t>(cv::FastFeatureDetector::THRESHOLD) == 10000);
-static_assert(static_cast<int64_t>(cv::FastFeatureDetector::NONMAX_SUPPRESSION) == 10001);
-static_assert(static_cast<int64_t>(cv::FastFeatureDetector::FAST_N) == 10002);
 
 void lcv_features_ANNIndex_free(lcv_features_ANNIndex *instance) noexcept { delete instance; }
 

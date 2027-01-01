@@ -1,4 +1,16 @@
 {
+  "arguments": {
+    "cv.detail.Blender.createDefault": {"type": "Blender_Kind"},
+    "cv.detail.ExposureCompensator.createDefault": {"type": "ExposureCompensator_Kind"},
+    "cv.detail.SeamFinder.createDefault": {"type": "SeamFinder_Kind"},
+    "cv.detail.Timelapser.createDefault": {"type": "Timelapser_Kind"}
+  },
+  "unnamed": {
+    "cv.detail.Blender.NO": "Kind",
+    "cv.detail.ExposureCompensator.NO": "Kind",
+    "cv.detail.SeamFinder.NO": "Kind",
+    "cv.detail.Timelapser.AS_IS": "Kind"
+  },
   "mat_inputs": {
     "cv.PyRotationWarper.buildMaps(Size src_size, Mat K, Mat R, Mat xmap, Mat ymap)": {"K": "borrow", "R": "borrow"},
     "cv.PyRotationWarper.warp(Mat src, Mat K, Mat R, int interp_mode, int border_mode, Mat dst)": {"K": "borrow", "R": "borrow", "src": "borrow"},

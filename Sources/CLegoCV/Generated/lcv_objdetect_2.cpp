@@ -648,11 +648,10 @@ lcv_status lcv_objdetect_QRCodeDetectorAruco_setArucoParameters(lcv_objdetect_Gr
   });
 }
 
-lcv_status lcv_objdetect_findChessboardCorners(const lcv_mat *arg_image, lcv_core_Size arg_patternSize, lcv_mat *arg_corners, const int32_t *arg_flags, bool *result) noexcept {
+lcv_status lcv_objdetect_findChessboardCorners(const lcv_mat *arg_image, lcv_core_Size arg_patternSize, lcv_mat *arg_corners, int32_t arg_flags, bool *result) noexcept {
   return lcv::guard([&] {
-    using namespace cv;
     auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
-    auto returned = cv::findChessboardCorners(lcv::mat(arg_image), value_patternSize, arg_corners->m, (arg_flags ? *arg_flags : CALIB_CB_ADAPTIVE_THRESH + CALIB_CB_NORMALIZE_IMAGE));
+    auto returned = cv::findChessboardCorners(lcv::mat(arg_image), value_patternSize, arg_corners->m, arg_flags);
     auto out_result = returned;
     *result = out_result;
   });
@@ -732,11 +731,11 @@ lcv_status lcv_objdetect_findCirclesGrid(const lcv_mat *arg_image, lcv_core_Size
   });
 }
 
-lcv_status lcv_objdetect_findCirclesGrid_2(const lcv_mat *arg_image, lcv_core_Size arg_patternSize, lcv_mat *arg_centers, const int32_t *arg_flags, lcv_core_Algorithm *arg_blobDetector, bool *result) noexcept {
+lcv_status lcv_objdetect_findCirclesGrid_2(const lcv_mat *arg_image, lcv_core_Size arg_patternSize, lcv_mat *arg_centers, int32_t arg_flags, lcv_core_Algorithm *arg_blobDetector, bool *result) noexcept {
   return lcv::guard([&] {
     using namespace cv;
     auto value_patternSize = lcv::in<cv::Size>(arg_patternSize);
-    auto returned = cv::findCirclesGrid(lcv::mat(arg_image), value_patternSize, arg_centers->m, (arg_flags ? *arg_flags : CALIB_CB_SYMMETRIC_GRID), (arg_blobDetector ? lcv::ptr<cv::Feature2D>(arg_blobDetector) : cv::Ptr<cv::Feature2D>(cv::SimpleBlobDetector::create())));
+    auto returned = cv::findCirclesGrid(lcv::mat(arg_image), value_patternSize, arg_centers->m, arg_flags, (arg_blobDetector ? lcv::ptr<cv::Feature2D>(arg_blobDetector) : cv::Ptr<cv::Feature2D>(cv::SimpleBlobDetector::create())));
     auto out_result = returned;
     *result = out_result;
   });

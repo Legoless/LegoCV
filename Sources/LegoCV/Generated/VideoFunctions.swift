@@ -177,7 +177,7 @@ extension CV {
     winSize: Size = Size(width: 21, height: 21),
     maxLevel: Int = 3,
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 30, epsilon: 0.01),
-    flags: Int = 0,
+    flags: OpticalFlowFlags = [],
     minEigThreshold: Double = 1e-4
   ) throws(CVError) -> (status: Mat, err: Mat) {
     var _out_status = Mat()
@@ -198,7 +198,7 @@ extension CV {
     winSize: Size = Size(width: 21, height: 21),
     maxLevel: Int = 3,
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 30, epsilon: 0.01),
-    flags: Int = 0,
+    flags: OpticalFlowFlags = [],
     minEigThreshold: Double = 1e-4,
     into status: inout Mat,
     err: inout Mat
@@ -262,7 +262,7 @@ extension CV {
     iterations: Int,
     poly_n: Int,
     poly_sigma: Double,
-    flags: Int
+    flags: OpticalFlowFlags
   ) throws(CVError) {
     let _arg_levels = try levels.c
     let _arg_winsize = try winsize.c
@@ -383,7 +383,7 @@ extension CV {
     _ templateImage: Mat,
     inputImage: Mat,
     warpMatrix: inout Mat,
-    motionType: Int,
+    motionType: MotionType,
     criteria: TermCriteria,
     inputMask: Mat,
     gaussFiltSize: Int
@@ -411,13 +411,11 @@ extension CV {
     _ templateImage: Mat,
     inputImage: Mat,
     warpMatrix: inout Mat,
-    motionType: Int? = nil,
+    motionType: MotionType = .affine,
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 50, epsilon: 0.001),
     inputMask: Mat? = nil
   ) throws(CVError) -> Double {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_motionType = try unsafe _arena.lower(optional: motionType)
+    let _arg_motionType = try motionType.c
     let _arg_criteria = try criteria.c
     var _result = Double()
     return try templateImage.withHandle { _arg_templateImage throws(CVError) in
@@ -462,13 +460,11 @@ extension CV {
     templateMask: Mat,
     inputMask: Mat,
     warpMatrix: inout Mat,
-    motionType: Int? = nil,
+    motionType: MotionType = .affine,
     criteria: TermCriteria = TermCriteria(type: [.count, .eps], maxCount: 50, epsilon: 1e-6),
     gaussFiltSize: Int = 5
   ) throws(CVError) -> Double {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_motionType = try unsafe _arena.lower(optional: motionType)
+    let _arg_motionType = try motionType.c
     let _arg_criteria = try criteria.c
     let _arg_gaussFiltSize = try gaussFiltSize.c
     var _result = Double()

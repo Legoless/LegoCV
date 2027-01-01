@@ -1,4 +1,27 @@
 {
+  "unnamed": {
+    "CAP_PROP_DC1394_OFF": "DC1394Mode",
+    "CAP_OPENNI_DEPTH_GENERATOR": "OpenNIGeneratorFlags",
+    "CAP_PROP_OPENNI_OUTPUT_MODE": "OpenNIProperty",
+    "CAP_OPENNI_IMAGE_GENERATOR_PRESENT": "OpenNIGeneratorProperty",
+    "CAP_OPENNI_DEPTH_MAP": "OpenNIOutput",
+    "CAP_OPENNI_VGA_30HZ": "OpenNIResolution",
+    "CAP_PROP_GSTREAMER_QUEUE_LENGTH": "GStreamerProperty",
+    "CAP_PROP_PVAPI_MULTICASTIP": "PvAPIProperty",
+    "CAP_PVAPI_FSTRIGMODE_FREERUN": "PvAPITriggerMode",
+    "CAP_PVAPI_DECIMATION_OFF": "PvAPIDecimation",
+    "CAP_PVAPI_PIXELFORMAT_MONO8": "PvAPIPixelFormat",
+    "CAP_PROP_XI_DOWNSAMPLING": "XimeaProperty",
+    "CAP_PROP_ARAVIS_AUTOTRIGGER": "AravisProperty",
+    "CAP_PROP_ANDROID_DEVICE_TORCH": "AndroidCameraProperty",
+    "CAP_PROP_IOS_DEVICE_FOCUS": "IOSCameraProperty",
+    "CAP_PROP_GIGA_FRAME_OFFSET_X": "GigEProperty",
+    "CAP_PROP_INTELPERC_PROFILE_COUNT": "IntelPerCProperty",
+    "CAP_INTELPERC_DEPTH_GENERATOR": "IntelPerCGeneratorFlags",
+    "CAP_INTELPERC_DEPTH_MAP": "IntelPerCOutput",
+    "CAP_PROP_GPHOTO2_PREVIEW": "GPhoto2Property",
+    "CAP_PROP_IMAGES_BASE": "ImageSequenceProperty"
+  },
   "mat_inputs": {
     "cv.VideoWriter.write(Mat image)": {"image": "borrow"}
   },

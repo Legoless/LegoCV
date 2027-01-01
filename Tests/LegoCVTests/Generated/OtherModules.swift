@@ -91,6 +91,21 @@ import Testing
     try expect(stored, matches: "Generated/trainingData")
   }
 
+  @Test func namedGroupsOfAnonymousConstants() throws {
+    let calibration: CalibrationFlags = [.useIntrinsicGuess, .fixFocalLength]
+    let fisheye: CV.fisheye.CalibrationFlags = [.recomputeExtrinsic, .fixK4]
+    let stereo = try StereoSGBM.create()
+    try stereo.setMode(.hh)
+    let values = try [calibration.rawValue, fisheye.rawValue, stereo.getMode().rawValue]
+    try expectNumbers(values.map(Double.init), "anonymous")
+    let patch = try fixture("Generated/patch")
+    var mask = try Mat(rows: 8, cols: 8)
+    try mask.setElement(UInt8(255), at: [3, 4])
+    // Rounding in the interpolated colour of the one reconstructed pixel.
+    try expect(CV.inpaint(patch, inpaintMask: mask, inpaintRadius: 2, flags: .telea),
+               matches: "Generated/repaired", Tolerance(maximum: 1, share: 1.0 / 64))
+  }
+
   @Test func codecsAndNetworkInput() throws {
     let patch = try fixture("Generated/patch")
     let png = try CV.imencode(".png", img: patch)

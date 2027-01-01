@@ -276,7 +276,7 @@ extension CV {
   public static func findHomography(
     _ srcPoints: Mat,
     dstPoints: Mat,
-    method: Int = 0,
+    method: RobustEstimationMethod? = nil,
     ransacReprojThreshold: Double = 3,
     maxIters: Int = 2000,
     confidence: Double = 0.995
@@ -293,14 +293,16 @@ extension CV {
   public static func findHomography(
     _ srcPoints: Mat,
     dstPoints: Mat,
-    method: Int = 0,
+    method: RobustEstimationMethod? = nil,
     ransacReprojThreshold: Double = 3,
     maxIters: Int = 2000,
     confidence: Double = 0.995,
     into result: inout Mat,
     mask: inout Mat
   ) throws(CVError) {
-    let _arg_method = try method.c
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_method = try unsafe _arena.lower(optional: method)
     let _arg_maxIters = try maxIters.c
     try srcPoints.withHandle { _arg_srcPoints throws(CVError) in
       try dstPoints.withHandle { _arg_dstPoints throws(CVError) in

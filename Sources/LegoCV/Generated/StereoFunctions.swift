@@ -111,7 +111,7 @@ extension CV {
     imageSize: Size,
     R: Mat,
     T: Mat,
-    flags: Int? = nil,
+    flags: StereoRectifyFlags = .zeroDisparity,
     alpha: Double = -1,
     newImageSize: Size = Size()
   ) throws(CVError) -> (R1: Mat, R2: Mat, P1: Mat, P2: Mat, Q: Mat, validPixROI1: Rect, validPixROI2: Rect) {
@@ -135,7 +135,7 @@ extension CV {
     imageSize: Size,
     R: Mat,
     T: Mat,
-    flags: Int? = nil,
+    flags: StereoRectifyFlags = .zeroDisparity,
     alpha: Double = -1,
     newImageSize: Size = Size(),
     into R1: inout Mat,
@@ -144,10 +144,8 @@ extension CV {
     P2: inout Mat,
     Q: inout Mat
   ) throws(CVError) -> (validPixROI1: Rect, validPixROI2: Rect) {
-    var _arena = Arena()
-    defer { _arena.end() }
     let _arg_imageSize = try imageSize.c
-    let _arg_flags = try unsafe _arena.lower(optional: flags)
+    let _arg_flags = try flags.c
     let _arg_newImageSize = try newImageSize.c
     var _arg_validPixROI1 = lcv_core_Rect()
     var _arg_validPixROI2 = lcv_core_Rect()
@@ -424,7 +422,7 @@ extension CV.fisheye {
     imageSize: Size,
     R: Mat,
     tvec: Mat,
-    flags: Int,
+    flags: StereoRectifyFlags,
     newImageSize: Size = Size(),
     balance: Double = 0.0,
     fov_scale: Double = 1.0
@@ -449,7 +447,7 @@ extension CV.fisheye {
     imageSize: Size,
     R: Mat,
     tvec: Mat,
-    flags: Int,
+    flags: StereoRectifyFlags,
     newImageSize: Size = Size(),
     balance: Double = 0.0,
     fov_scale: Double = 1.0,

@@ -43,6 +43,8 @@ the unsupported CUDA and viz3d interfaces so each exclusion has a reason. The pa
 - Enum cases drop shared prefixes and use lower camel case. Duplicate values are aliases,
   unrecognised values round-trip through `other(Int)`, and flags use OptionSet. Every
   emitted constant has a C++ static assertion, including dependencies on macros and other enums.
+  In the overrides, `unnamed` gives each anonymous group a type named by its first constant.
+  Qualify the constant by scope when names repeat. Several groups can share an option set.
   When only C++ can compute a default, nil requests that expression in the wrapper.
 - DNN layer parameters, FLANN parameter objects, UMat and callbacks such as IStreamReader
   need additional handling. [Coverage.md](Coverage.md) lists the exact omissions and their
@@ -60,6 +62,10 @@ swift run ReferenceFixtures Tests/LegoCVTests/Fixtures
 JOBS=6 Scripts/test.sh debug release address
 JOBS=6 Scripts/generate/test-all.sh
 ```
+
+When using an OpenCV archive built with AddressSanitizer, enable the same libc++ container
+annotations for the bridge. On Apple Swift 6.4.4, add `-Xcc -U__SANITIZER_DISABLE_CONTAINER_OVERFLOW__`
+to `swift test --sanitize address` if the native library uses those annotations.
 
 The all-module test regenerates and builds an isolated, temporary package under `local/`.
 To inspect a smaller set without replacing the committed bindings, use the following

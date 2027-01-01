@@ -6,23 +6,103 @@
 
 internal import CLegoCV
 
-extension CV {
-  public static let STEREO_ZERO_DISPARITY = 1024
+/// OpenCV constants in `cv`.
+public struct StereoRectifyFlags: OpenCVOptions, Bridged {
+  public let rawValue: Int
+  public init(rawValue: Int) { self.rawValue = rawValue }
+
+  /// `STEREO_ZERO_DISPARITY`
+  public static let zeroDisparity: Self = Self(rawValue: 1024)
 }
 
 extension StereoMatcher {
-  public static let DISP_SHIFT = 4
-  public static let DISP_SCALE = 16
+  /// OpenCV constants in `cv::StereoMatcher`.
+  public enum Disparity: OpenCVEnum, Bridged {
+    /// `DISP_SHIFT`
+    case shift
+    /// `DISP_SCALE`
+    case scale
+    /// A raw value not named by these headers.
+    case other(Int)
+
+    public init(rawValue: Int) {
+      switch rawValue {
+      case 4: self = .shift
+      case 16: self = .scale
+      default: self = .other(rawValue)
+      }
+    }
+
+    public var rawValue: Int {
+      switch self {
+      case .shift: 4
+      case .scale: 16
+      case .other(let value): value
+      }
+    }
+  }
 }
 
 extension StereoBM {
-  public static let PREFILTER_NORMALIZED_RESPONSE = 0
-  public static let PREFILTER_XSOBEL = 1
+  /// OpenCV constants in `cv::StereoBM`.
+  public enum PreFilterType: OpenCVEnum, Bridged {
+    /// `PREFILTER_NORMALIZED_RESPONSE`
+    case normalizedResponse
+    /// `PREFILTER_XSOBEL`
+    case xsobel
+    /// A raw value not named by these headers.
+    case other(Int)
+
+    public init(rawValue: Int) {
+      switch rawValue {
+      case 0: self = .normalizedResponse
+      case 1: self = .xsobel
+      default: self = .other(rawValue)
+      }
+    }
+
+    public var rawValue: Int {
+      switch self {
+      case .normalizedResponse: 0
+      case .xsobel: 1
+      case .other(let value): value
+      }
+    }
+  }
 }
 
 extension StereoSGBM {
-  public static let MODE_SGBM = 0
-  public static let MODE_HH = 1
-  public static let MODE_SGBM_3WAY = 2
-  public static let MODE_HH4 = 3
+  /// OpenCV constants in `cv::StereoSGBM`.
+  public enum Mode: OpenCVEnum, Bridged {
+    /// `MODE_SGBM`
+    case sgbm
+    /// `MODE_HH`
+    case hh
+    /// `MODE_SGBM_3WAY`
+    case sgbm3way
+    /// `MODE_HH4`
+    case hh4
+    /// A raw value not named by these headers.
+    case other(Int)
+
+    public init(rawValue: Int) {
+      switch rawValue {
+      case 0: self = .sgbm
+      case 1: self = .hh
+      case 2: self = .sgbm3way
+      case 3: self = .hh4
+      default: self = .other(rawValue)
+      }
+    }
+
+    public var rawValue: Int {
+      switch self {
+      case .sgbm: 0
+      case .hh: 1
+      case .sgbm3way: 2
+      case .hh4: 3
+      case .other(let value): value
+      }
+    }
+  }
 }

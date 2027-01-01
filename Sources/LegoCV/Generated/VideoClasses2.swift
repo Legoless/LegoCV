@@ -49,14 +49,12 @@ internal import CLegoCV
     dynamParams: Int,
     measureParams: Int,
     controlParams: Int = 0,
-    type: Int? = nil
+    type: Mat.Depth = .float32
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
     let _arg_dynamParams = try dynamParams.c
     let _arg_measureParams = try measureParams.c
     let _arg_controlParams = try controlParams.c
-    let _arg_type = try unsafe _arena.lower(optional: type)
+    let _arg_type = type.c
     var _result = unsafe OpaquePointer?.none
     try unsafe check(lcv_video_KalmanFilter_new_2(_arg_dynamParams, _arg_measureParams, _arg_controlParams, _arg_type, &_result))
     unsafe self.init(adopting: _result!)
@@ -675,17 +673,17 @@ internal import CLegoCV
   }
 
   /// C++: `cv::FarnebackOpticalFlow::getFlags`
-  public func getFlags() throws(CVError) -> Int {
+  public func getFlags() throws(CVError) -> OpticalFlowFlags {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Int32()
     try unsafe check(lcv_video_FarnebackOpticalFlow_getFlags(_instance, &_result))
-    return Int(_result)
+    return OpticalFlowFlags(rawValue: Int(_result))
   }
 
   /// C++: `cv::FarnebackOpticalFlow::setFlags`
-  public func setFlags(_ flags: Int) throws(CVError) {
+  public func setFlags(_ flags: OpticalFlowFlags) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -702,7 +700,7 @@ internal import CLegoCV
     numIters: Int = 10,
     polyN: Int = 5,
     polySigma: Double = 1.1,
-    flags: Int = 0
+    flags: OpticalFlowFlags = []
   ) throws(CVError) -> FarnebackOpticalFlow {
     let _arg_numLevels = try numLevels.c
     let _arg_winSize = try winSize.c

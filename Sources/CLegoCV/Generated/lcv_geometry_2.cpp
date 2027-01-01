@@ -47,10 +47,9 @@ lcv_status lcv_geometry_estimateTranslation3D(const lcv_mat *arg_src, const lcv_
   });
 }
 
-lcv_status lcv_geometry_estimateAffine2D(const lcv_mat *arg_from, const lcv_mat *arg_to, lcv_mat *arg_inliers, const int32_t *arg_method, double arg_ransacReprojThreshold, size_t arg_maxIters, double arg_confidence, size_t arg_refineIters, lcv_mat *result) noexcept {
+lcv_status lcv_geometry_estimateAffine2D(const lcv_mat *arg_from, const lcv_mat *arg_to, lcv_mat *arg_inliers, int32_t arg_method, double arg_ransacReprojThreshold, size_t arg_maxIters, double arg_confidence, size_t arg_refineIters, lcv_mat *result) noexcept {
   return lcv::guard([&] {
-    using namespace cv;
-    lcv::assign(result, cv::estimateAffine2D(lcv::mat(arg_from), lcv::mat(arg_to), arg_inliers->m, (arg_method ? *arg_method : RANSAC), arg_ransacReprojThreshold, arg_maxIters, arg_confidence, arg_refineIters));
+    lcv::assign(result, cv::estimateAffine2D(lcv::mat(arg_from), lcv::mat(arg_to), arg_inliers->m, arg_method, arg_ransacReprojThreshold, arg_maxIters, arg_confidence, arg_refineIters));
   });
 }
 
@@ -61,17 +60,15 @@ lcv_status lcv_geometry_estimateAffine2D_2(const lcv_mat *arg_pts1, const lcv_ma
   });
 }
 
-lcv_status lcv_geometry_estimateAffinePartial2D(const lcv_mat *arg_from, const lcv_mat *arg_to, lcv_mat *arg_inliers, const int32_t *arg_method, double arg_ransacReprojThreshold, size_t arg_maxIters, double arg_confidence, size_t arg_refineIters, lcv_mat *result) noexcept {
+lcv_status lcv_geometry_estimateAffinePartial2D(const lcv_mat *arg_from, const lcv_mat *arg_to, lcv_mat *arg_inliers, int32_t arg_method, double arg_ransacReprojThreshold, size_t arg_maxIters, double arg_confidence, size_t arg_refineIters, lcv_mat *result) noexcept {
   return lcv::guard([&] {
-    using namespace cv;
-    lcv::assign(result, cv::estimateAffinePartial2D(lcv::mat(arg_from), lcv::mat(arg_to), arg_inliers->m, (arg_method ? *arg_method : RANSAC), arg_ransacReprojThreshold, arg_maxIters, arg_confidence, arg_refineIters));
+    lcv::assign(result, cv::estimateAffinePartial2D(lcv::mat(arg_from), lcv::mat(arg_to), arg_inliers->m, arg_method, arg_ransacReprojThreshold, arg_maxIters, arg_confidence, arg_refineIters));
   });
 }
 
-lcv_status lcv_geometry_estimateTranslation2D(const lcv_mat *arg_from, const lcv_mat *arg_to, lcv_mat *arg_inliers, const int32_t *arg_method, double arg_ransacReprojThreshold, size_t arg_maxIters, double arg_confidence, size_t arg_refineIters, lcv_core_Vec2d *result) noexcept {
+lcv_status lcv_geometry_estimateTranslation2D(const lcv_mat *arg_from, const lcv_mat *arg_to, lcv_mat *arg_inliers, int32_t arg_method, double arg_ransacReprojThreshold, size_t arg_maxIters, double arg_confidence, size_t arg_refineIters, lcv_core_Vec2d *result) noexcept {
   return lcv::guard([&] {
-    using namespace cv;
-    auto returned = cv::estimateTranslation2D(lcv::mat(arg_from), lcv::mat(arg_to), arg_inliers->m, (arg_method ? *arg_method : RANSAC), arg_ransacReprojThreshold, arg_maxIters, arg_confidence, arg_refineIters);
+    auto returned = cv::estimateTranslation2D(lcv::mat(arg_from), lcv::mat(arg_to), arg_inliers->m, arg_method, arg_ransacReprojThreshold, arg_maxIters, arg_confidence, arg_refineIters);
     lcv::Results results;
     auto out_result = lcv::out<cv::Vec2d>(results, returned);
     results.commit();

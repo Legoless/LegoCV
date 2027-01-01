@@ -1,4 +1,13 @@
 {
+  "arguments": {
+    "cv.inpaint": {"flags": "InpaintMethod"},
+    "cv.edgePreservingFilter": {"flags": "EdgePreservingFilter"}
+  },
+  "unnamed": {
+    "INPAINT_NS": "InpaintMethod",
+    "LDR_SIZE": "LDR",
+    "RECURS_FILTER": "EdgePreservingFilter"
+  },
   "mat_inputs": {
     "cv.AlignExposures.process(vector_Mat src, vector_Mat dst, Mat times, Mat response)": {"response": "borrow", "src": "borrow", "times": "borrow"},
     "cv.AlignMTB.calculateShift(Mat img0, Mat img1)": {"img0": "borrow", "img1": "borrow"},

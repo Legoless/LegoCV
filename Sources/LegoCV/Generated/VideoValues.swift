@@ -15,7 +15,7 @@ internal import CLegoCV
 ///
 /// C++: `cv::ECCParameters`
 public struct ECCParameters: Sendable, Hashable {
-  public var motionType: Int
+  public var motionType: MotionType
   public var criteria: TermCriteria
   public var itersPerLevel: [Int]
   public var gaussFiltSize: Int
@@ -45,7 +45,7 @@ extension ECCParameters: @unsafe Bridged {
   static func lift(_ value: lcv_video_ECCParameters) throws(CVError) -> Self { try unsafe Self(lifting: value) }
 
   private init(lifting value: lcv_video_ECCParameters) throws(CVError) {
-    self.motionType = unsafe Int(value.motionType)
+    self.motionType = unsafe MotionType(rawValue: Int(value.motionType))
     self.criteria = unsafe TermCriteria.lift(value.criteria)
     self.itersPerLevel = try unsafe [Int].lift(value.itersPerLevel)
     self.gaussFiltSize = unsafe Int(value.gaussFiltSize)

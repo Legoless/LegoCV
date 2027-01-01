@@ -802,73 +802,55 @@ public enum VideoAccelerationType: OpenCVEnum, Bridged {
   }
 }
 
-/// OBSENSOR data given from image generator
-///
-/// C++: `cv::VideoCaptureOBSensorDataType`
-public enum VideoCaptureOBSensorDataType: OpenCVEnum, Bridged {
-  /// Depth values in mm (CV_16UC1)
-  /// `CAP_OBSENSOR_DEPTH_MAP`
-  case depthMap
-  /// Data given from BGR stream generator
-  /// `CAP_OBSENSOR_BGR_IMAGE`
-  case bgrImage
-  /// Data given from IR stream generator(CV_16UC1)
-  /// `CAP_OBSENSOR_IR_IMAGE`
-  case irImage
+/// OpenCV constants in `cv`.
+public enum DC1394Mode: OpenCVEnum, Bridged {
+  /// `CAP_PROP_DC1394_OFF`
+  case off
+  /// `CAP_PROP_DC1394_MODE_MANUAL`
+  case modeManual
+  /// `CAP_PROP_DC1394_MODE_AUTO`
+  case modeAuto
+  /// `CAP_PROP_DC1394_MODE_ONE_PUSH_AUTO`
+  case modeOnePushAuto
+  /// `CAP_PROP_DC1394_MAX`
+  case max
   /// A raw value not named by these headers.
   case other(Int)
 
   public init(rawValue: Int) {
     switch rawValue {
-    case 0: self = .depthMap
-    case 1: self = .bgrImage
-    case 2: self = .irImage
+    case -4: self = .off
+    case -3: self = .modeManual
+    case -2: self = .modeAuto
+    case -1: self = .modeOnePushAuto
+    case 31: self = .max
     default: self = .other(rawValue)
     }
   }
 
   public var rawValue: Int {
     switch self {
-    case .depthMap: 0
-    case .bgrImage: 1
-    case .irImage: 2
+    case .off: -4
+    case .modeManual: -3
+    case .modeAuto: -2
+    case .modeOnePushAuto: -1
+    case .max: 31
     case .other(let value): value
     }
   }
 }
 
-/// OBSENSOR stream generator
-///
-/// C++: `cv::VideoCaptureOBSensorGenerators`
-public enum VideoCaptureOBSensorGenerators: OpenCVEnum, Bridged {
-  /// `CAP_OBSENSOR_DEPTH_GENERATOR`
-  case depthGenerator
-  /// `CAP_OBSENSOR_IMAGE_GENERATOR`
-  case imageGenerator
-  /// `CAP_OBSENSOR_IR_GENERATOR`
-  case irGenerator
-  /// `CAP_OBSENSOR_GENERATORS_MASK`
-  case generatorsMask
-  /// A raw value not named by these headers.
-  case other(Int)
+/// OpenCV constants in `cv`.
+public struct OpenNIGeneratorFlags: OpenCVOptions, Bridged {
+  public let rawValue: Int
+  public init(rawValue: Int) { self.rawValue = rawValue }
 
-  public init(rawValue: Int) {
-    switch rawValue {
-    case 536870912: self = .depthGenerator
-    case 268435456: self = .imageGenerator
-    case 134217728: self = .irGenerator
-    case 939524096: self = .generatorsMask
-    default: self = .other(rawValue)
-    }
-  }
-
-  public var rawValue: Int {
-    switch self {
-    case .depthGenerator: 536870912
-    case .imageGenerator: 268435456
-    case .irGenerator: 134217728
-    case .generatorsMask: 939524096
-    case .other(let value): value
-    }
-  }
+  /// `CAP_OPENNI_DEPTH_GENERATOR`
+  public static let depthGenerator: Self = Self(rawValue: -2147483648)
+  /// `CAP_OPENNI_IMAGE_GENERATOR`
+  public static let imageGenerator: Self = Self(rawValue: 1073741824)
+  /// `CAP_OPENNI_IR_GENERATOR`
+  public static let irGenerator: Self = Self(rawValue: 536870912)
+  /// `CAP_OPENNI_GENERATORS_MASK`
+  public static let generatorsMask: Self = Self(rawValue: -536870912)
 }

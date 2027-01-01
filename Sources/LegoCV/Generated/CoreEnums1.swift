@@ -688,7 +688,7 @@ public enum DataLayout: OpenCVEnum, Bridged {
 }
 
 extension CV.ocl.Device {
-  /// C++: `cv::ocl::Device::DeviceType`
+  /// OpenCV constants in `cv::ocl::Device`.
   public struct DeviceType: OpenCVOptions, Bridged {
     public let rawValue: Int
     public init(rawValue: Int) { self.rawValue = rawValue }
@@ -711,7 +711,7 @@ extension CV.ocl.Device {
 }
 
 extension CV.ocl.Device {
-  /// C++: `cv::ocl::Device::FPConfig`
+  /// OpenCV constants in `cv::ocl::Device`.
   public struct FPConfig: OpenCVOptions, Bridged {
     public let rawValue: Int
     public init(rawValue: Int) { self.rawValue = rawValue }
@@ -736,7 +736,7 @@ extension CV.ocl.Device {
 }
 
 extension CV.ocl.Device {
-  /// C++: `cv::ocl::Device::ExecutionCapabilities`
+  /// OpenCV constants in `cv::ocl::Device`.
   public struct ExecutionCapabilities: OpenCVOptions, Bridged {
     public let rawValue: Int
     public init(rawValue: Int) { self.rawValue = rawValue }
@@ -749,7 +749,7 @@ extension CV.ocl.Device {
 }
 
 extension CV.ocl.Device {
-  /// C++: `cv::ocl::Device::CacheType`
+  /// OpenCV constants in `cv::ocl::Device`.
   public enum CacheType: OpenCVEnum, Bridged {
     /// `NO_CACHE`
     case noCache
@@ -781,7 +781,7 @@ extension CV.ocl.Device {
 }
 
 extension CV.ocl.Device {
-  /// C++: `cv::ocl::Device::LocalMemoryType`
+  /// OpenCV constants in `cv::ocl::Device`.
   public enum LocalMemoryType: OpenCVEnum, Bridged {
     /// `NO_LOCAL_MEM`
     case noLocalMem
@@ -813,7 +813,7 @@ extension CV.ocl.Device {
 }
 
 extension CV.ocl.Device {
-  /// C++: `cv::ocl::Device::Vendor`
+  /// OpenCV constants in `cv::ocl::Device`.
   public enum Vendor: OpenCVEnum, Bridged {
     /// `UNKNOWN_VENDOR`
     case unknownVendor

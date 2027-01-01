@@ -132,7 +132,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - pt: Point to locate.
   /// - Returns: `result`: an integer which specify one of the following five cases for point location: - The point falls into some facet. The function returns `PTLOC_INSIDE` and edge will contain one of edges of the facet. - The point falls onto the edge. The function returns `PTLOC_ON_EDGE` and edge will contain this edge. - The point coincides with one of the subdivision vertices. The function returns `PTLOC_VERTEX` and vertex will contain a pointer to the vertex. - The point is outside the subdivision reference rectangle. The function returns `PTLOC_OUTSIDE_RECT` and no pointers are filled. - One of input arguments is invalid. A runtime error is raised or, if silent or "parent" error processing mode is selected, `PTLOC_ERROR` is returned. `edge`: Output edge that the point belongs to or is located to the right of it. `vertex`: Optional output vertex the input point coincides with.
-  public func locate(_ pt: Point2f) throws(CVError) -> (result: Int, edge: Int, vertex: Int) {
+  public func locate(_ pt: Point2f) throws(CVError) -> (result: Subdiv2D.PointLocation, edge: Int, vertex: Int) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
@@ -141,7 +141,7 @@ internal import CLegoCV
     var _arg_vertex = Int32()
     var _result = Int32()
     try unsafe check(lcv_geometry_Subdiv2D_locate(_instance, _arg_pt, &_arg_edge, &_arg_vertex, &_result))
-    return (result: Int(_result), edge: Int(_arg_edge), vertex: Int(_arg_vertex))
+    return (result: Subdiv2D.PointLocation(rawValue: Int(_result)), edge: Int(_arg_edge), vertex: Int(_arg_vertex))
   }
 
   /// Finds the subdivision vertex closest to the given point.
@@ -258,7 +258,7 @@ internal import CLegoCV
   ///   - edge: Subdivision edge ID.
   ///   - nextEdgeType: Parameter specifying which of the related edges to return. The following values are possible: - NEXT_AROUND_ORG next around the edge origin ( eOnext on the picture below if e is the input edge) - NEXT_AROUND_DST next around the edge vertex ( eDnext ) - PREV_AROUND_ORG previous around the edge origin (reversed eRnext ) - PREV_AROUND_DST previous around the edge destination (reversed eLnext ) - NEXT_AROUND_LEFT next around the left facet ( eLnext ) - NEXT_AROUND_RIGHT next around the right facet ( eRnext ) - PREV_AROUND_LEFT previous around the left facet (reversed eOnext ) - PREV_AROUND_RIGHT previous around the right facet (reversed eDnext )
   /// - Returns: edge ID related to the input edge.
-  public func getEdge(_ edge: Int, nextEdgeType: Int) throws(CVError) -> Int {
+  public func getEdge(_ edge: Int, nextEdgeType: Subdiv2D.EdgeType) throws(CVError) -> Int {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)

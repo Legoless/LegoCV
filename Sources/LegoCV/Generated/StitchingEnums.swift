@@ -19,6 +19,78 @@
 
 internal import CLegoCV
 
+extension CV.detail.Blender {
+  /// OpenCV constants in `cv::detail::Blender`.
+  public enum Kind: OpenCVEnum, Bridged {
+    /// `NO`
+    case no
+    /// `FEATHER`
+    case feather
+    /// `MULTI_BAND`
+    case multiBand
+    /// A raw value not named by these headers.
+    case other(Int)
+
+    public init(rawValue: Int) {
+      switch rawValue {
+      case 0: self = .no
+      case 1: self = .feather
+      case 2: self = .multiBand
+      default: self = .other(rawValue)
+      }
+    }
+
+    public var rawValue: Int {
+      switch self {
+      case .no: 0
+      case .feather: 1
+      case .multiBand: 2
+      case .other(let value): value
+      }
+    }
+  }
+}
+
+extension CV.detail.ExposureCompensator {
+  /// OpenCV constants in `cv::detail::ExposureCompensator`.
+  public enum Kind: OpenCVEnum, Bridged {
+    /// `NO`
+    case no
+    /// `GAIN`
+    case gain
+    /// `GAIN_BLOCKS`
+    case gainBlocks
+    /// `CHANNELS`
+    case channels
+    /// `CHANNELS_BLOCKS`
+    case channelsBlocks
+    /// A raw value not named by these headers.
+    case other(Int)
+
+    public init(rawValue: Int) {
+      switch rawValue {
+      case 0: self = .no
+      case 1: self = .gain
+      case 2: self = .gainBlocks
+      case 3: self = .channels
+      case 4: self = .channelsBlocks
+      default: self = .other(rawValue)
+      }
+    }
+
+    public var rawValue: Int {
+      switch self {
+      case .no: 0
+      case .gain: 1
+      case .gainBlocks: 2
+      case .channels: 3
+      case .channelsBlocks: 4
+      case .other(let value): value
+      }
+    }
+  }
+}
+
 extension CV.detail {
   /// C++: `cv::detail::WaveCorrectKind`
   public enum WaveCorrectKind: OpenCVEnum, Bridged {
@@ -45,6 +117,38 @@ extension CV.detail {
       case .horiz: 0
       case .vert: 1
       case .auto: 2
+      case .other(let value): value
+      }
+    }
+  }
+}
+
+extension CV.detail.SeamFinder {
+  /// OpenCV constants in `cv::detail::SeamFinder`.
+  public enum Kind: OpenCVEnum, Bridged {
+    /// `NO`
+    case no
+    /// `VORONOI_SEAM`
+    case voronoiSeam
+    /// `DP_SEAM`
+    case dpSeam
+    /// A raw value not named by these headers.
+    case other(Int)
+
+    public init(rawValue: Int) {
+      switch rawValue {
+      case 0: self = .no
+      case 1: self = .voronoiSeam
+      case 2: self = .dpSeam
+      default: self = .other(rawValue)
+      }
+    }
+
+    public var rawValue: Int {
+      switch self {
+      case .no: 0
+      case .voronoiSeam: 1
+      case .dpSeam: 2
       case .other(let value): value
       }
     }
@@ -101,6 +205,34 @@ extension CV.detail.GraphCutSeamFinderBase {
       switch self {
       case .color: 0
       case .colorGrad: 1
+      case .other(let value): value
+      }
+    }
+  }
+}
+
+extension CV.detail.Timelapser {
+  /// OpenCV constants in `cv::detail::Timelapser`.
+  public enum Kind: OpenCVEnum, Bridged {
+    /// `AS_IS`
+    case asIs
+    /// `CROP`
+    case crop
+    /// A raw value not named by these headers.
+    case other(Int)
+
+    public init(rawValue: Int) {
+      switch rawValue {
+      case 0: self = .asIs
+      case 1: self = .crop
+      default: self = .other(rawValue)
+      }
+    }
+
+    public var rawValue: Int {
+      switch self {
+      case .asIs: 0
+      case .crop: 1
       case .other(let value): value
       }
     }
@@ -173,29 +305,4 @@ extension Stitcher {
       }
     }
   }
-}
-
-extension CV.detail.Blender {
-  public static let NO = 0
-  public static let FEATHER = 1
-  public static let MULTI_BAND = 2
-}
-
-extension CV.detail.ExposureCompensator {
-  public static let NO = 0
-  public static let GAIN = 1
-  public static let GAIN_BLOCKS = 2
-  public static let CHANNELS = 3
-  public static let CHANNELS_BLOCKS = 4
-}
-
-extension CV.detail.SeamFinder {
-  public static let NO = 0
-  public static let VORONOI_SEAM = 1
-  public static let DP_SEAM = 2
-}
-
-extension CV.detail.Timelapser {
-  public static let AS_IS = 0
-  public static let CROP = 1
 }

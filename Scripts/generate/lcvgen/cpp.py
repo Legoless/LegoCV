@@ -115,7 +115,6 @@ def _includes(model, module):
     headers += [c.source.header for c in model.classes.values() if c.source.module == module]
     headers += [v.header for v in model.values.values() if v.module == module]
     headers += [e.source.header for e in model.enums.values() if e.module == module]
-    headers += [e.header for e, _, _ in model.constants if e.module == module]
     return sorted(set(headers) - {"opencv2/core.hpp"})
 
 
@@ -186,9 +185,6 @@ def definitions(model, module):
         if info.module == module:
             values = {c.name: v for _, v, constants in info.cases for c in constants}
             lines.extend(_checks(info.source, values))
-    for enum, _, values in model.constants:
-        if enum.module == module:
-            lines.extend(_checks(enum, values))
     lines += [""]
     for cls in model.classes.values():
         if not cls.base and cls.source.module == module:

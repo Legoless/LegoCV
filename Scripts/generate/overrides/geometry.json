@@ -1,0 +1,17 @@
+{
+  "returns": {
+    "cv.Subdiv2D.locate": "Subdiv2D_PointLocation"
+  },
+  "arguments": {
+    "cv.Subdiv2D.getEdge": {"nextEdgeType": "Subdiv2D_EdgeType"},
+    "cv.findFundamentalMat": {"method": "FundamentalMatMethod"},
+    "cv.findHomography": {"method": "RobustEstimationMethod"},
+    "cv.solveP3P": {"flags": "SolvePnPMethod"}
+  },
+  "unnamed": {
+    "PTLOC_ERROR": "PointLocation",
+    "NEXT_AROUND_ORG": "EdgeType",
+    "LMEDS": "RobustEstimationMethod",
+    "FM_7POINT": "FundamentalMatMethod"
+  }
+}

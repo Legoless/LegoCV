@@ -63,8 +63,6 @@ static_assert(static_cast<int64_t>(cv::QRCodeEncoder::CORRECT_LEVEL_Q) == 2);
 static_assert(static_cast<int64_t>(cv::QRCodeEncoder::CORRECT_LEVEL_H) == 3);
 static_assert(static_cast<int64_t>(cv::QRCodeEncoder::ECI_SHIFT_JIS) == 20);
 static_assert(static_cast<int64_t>(cv::QRCodeEncoder::ECI_UTF8) == 26);
-static_assert(static_cast<int64_t>(cv::CirclesGridFinderParameters::SYMMETRIC_GRID) == 0);
-static_assert(static_cast<int64_t>(cv::CirclesGridFinderParameters::ASYMMETRIC_GRID) == 1);
 static_assert(static_cast<int64_t>(cv::CALIB_CB_ADAPTIVE_THRESH) == 1);
 static_assert(static_cast<int64_t>(cv::CALIB_CB_NORMALIZE_IMAGE) == 2);
 static_assert(static_cast<int64_t>(cv::CALIB_CB_FILTER_QUADS) == 4);
@@ -77,6 +75,8 @@ static_assert(static_cast<int64_t>(cv::CALIB_CB_PLAIN) == 256);
 static_assert(static_cast<int64_t>(cv::CALIB_CB_SYMMETRIC_GRID) == 1);
 static_assert(static_cast<int64_t>(cv::CALIB_CB_ASYMMETRIC_GRID) == 2);
 static_assert(static_cast<int64_t>(cv::CALIB_CB_CLUSTERING) == 4);
+static_assert(static_cast<int64_t>(cv::CirclesGridFinderParameters::SYMMETRIC_GRID) == 0);
+static_assert(static_cast<int64_t>(cv::CirclesGridFinderParameters::ASYMMETRIC_GRID) == 1);
 
 void lcv_objdetect_aruco_Board_free(lcv_objdetect_aruco_Board *instance) noexcept { delete instance; }
 void lcv_objdetect_FaceDetectorYN_free(lcv_objdetect_FaceDetectorYN *instance) noexcept { delete instance; }
