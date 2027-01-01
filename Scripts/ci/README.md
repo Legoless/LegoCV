@@ -36,7 +36,7 @@ both frameworks. Adding an XCTest without running it will fail that comparison.
 The checks compare the tests discovered by SwiftPM or Xcode with the names in
 xUnit, the XCTest log or the result bundle. A missing, disabled or skipped test
 fails the run, as does an empty report. Reports go under `local/ci/`.
-Run `python3 -B Scripts/ci/test_check_results.py` to test the checker without OpenCV.
+Run `python3 -B -m unittest discover -s Scripts/ci` to test the CI helpers without OpenCV.
 
 ## GitHub Actions
 

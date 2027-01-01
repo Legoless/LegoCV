@@ -5,34 +5,15 @@ umask 077
 cd "$(dirname "$0")/../.."
 case "${1:-}" in
     macOS) exec Scripts/ci/test-swift.sh ;;
-    iOS) device=iPhone ;;
-    visionOS) device='Apple Vision Pro' ;;
+    iOS|visionOS) ;;
     *) echo "Usage: $0 macOS|iOS|visionOS" >&2; exit 2 ;;
 esac
 platform=$1
 mkdir -p local/ci
 results=$(mktemp -d "$PWD/local/ci/$platform.XXXXXXXX")
 xcodebuild -version
-# Pick by runtime and device family. Simulator names and available runtimes change with the image.
 xcrun simctl list runtimes
-xcrun simctl list devices available --json > "$results/devices.json"
-destination=$(python3 - "$results/devices.json" "$platform" "$device" <<'PY'
-import json
-import sys
-
-path, platform, family = sys.argv[1:]
-with open(path) as file:
-    devices = json.load(file)["devices"]
-choices = [(tuple(map(int, runtime.split("-")[1:])), device["name"], device["udid"])
-           for runtime, models in devices.items()
-           for device in models if device["name"].startswith(family)]
-if not choices:
-    sys.exit(f"No available {family} simulator for {platform}")
-version, name, udid = max(choices)
-print(f"{name}, {platform} {'.'.join(map(str, version))}", file=sys.stderr)
-print(f"platform={platform} Simulator,id={udid}")
-PY
-)
+destination=$(xcrun simctl list --json | python3 Scripts/ci/simulator.py "$platform")
 
 build=(xcodebuild -scheme LegoCV-Package -derivedDataPath "$PWD/local/ci/dd-$platform"
        -jobs "${JOBS:-3}" -quiet -parallel-testing-enabled NO
