@@ -24,5 +24,11 @@
     "cv.StereoMatcher.Disparity": "enum",
     "cv.StereoBM.PreFilterType": "enum",
     "cv.StereoSGBM.Mode": "enum"
+  },
+  "prefixes": {
+    "cv.StereoRectifyFlags": ["STEREO_"],
+    "cv.StereoMatcher.Disparity": ["DISP_"],
+    "cv.StereoBM.PreFilterType": ["PREFILTER_"],
+    "cv.StereoSGBM.Mode": ["MODE_"]
   }
 }

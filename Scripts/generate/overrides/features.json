@@ -71,5 +71,12 @@
     "cv.LightGlueNormalization": "enum",
     "cv.DrawMatchesFlags": "options",
     "cv.ANNIndex.Distance": "enum"
+  },
+  "prefixes": {
+    "cv.FastFeatureDetector.DetectorType": ["TYPE_"],
+    "cv.DescriptorMatcher.MatcherType": ["BRUTEFORCE_"],
+    "cv.LightGlueType": ["LG_"],
+    "cv.LightGlueNormalization": ["LG_NORM_"],
+    "cv.ANNIndex.Distance": ["DIST_"]
   }
 }

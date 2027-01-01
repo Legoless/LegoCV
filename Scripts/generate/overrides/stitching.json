@@ -68,5 +68,10 @@
     "cv.detail.Timelapser.Kind": "enum",
     "cv.Stitcher.Status": "enum",
     "cv.Stitcher.Mode": "enum"
+  },
+  "prefixes": {
+    "cv.detail.WaveCorrectKind": ["WAVE_CORRECT_"],
+    "cv.detail.GraphCutSeamFinderBase.CostType": ["COST_"],
+    "cv.Stitcher.Status": ["ERR_"]
   }
 }

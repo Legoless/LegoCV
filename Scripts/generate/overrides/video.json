@@ -42,5 +42,11 @@
     "cv.OpticalFlowFlags": "options",
     "cv.MotionType": "enum",
     "cv.DISOpticalFlow.Preset": "enum"
+  },
+  "prefixes": {
+    "cv.detail.TrackerSamplerCSC.MODE": ["MODE_"],
+    "cv.OpticalFlowFlags": ["OPTFLOW_"],
+    "cv.MotionType": ["MOTION_"],
+    "cv.DISOpticalFlow.Preset": ["PRESET_"]
   }
 }

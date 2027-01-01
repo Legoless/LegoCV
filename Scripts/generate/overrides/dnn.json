@@ -60,5 +60,19 @@
     "cv.dnn.EngineType": "enum",
     "cv.dnn.ImagePaddingMode": "enum",
     "cv.dnn.SoftNMSMethod": "enum"
+  },
+  "prefixes": {
+    "cv.dnn.AutoPadding": ["AUTO_PAD_"],
+    "cv.dnn.ActivationType": ["ACTIV_"],
+    "cv.dnn.LossReduction": ["LOSS_REDUCTION_"],
+    "cv.dnn.Backend": ["DNN_BACKEND_"],
+    "cv.dnn.Target": ["DNN_TARGET_"],
+    "cv.dnn.TracingMode": ["DNN_TRACE_"],
+    "cv.dnn.ProfilingMode": ["DNN_PROFILE_"],
+    "cv.dnn.ModelFormat": ["DNN_MODEL_"],
+    "cv.dnn.ArgKind": ["DNN_ARG_"],
+    "cv.dnn.EngineType": ["ENGINE_"],
+    "cv.dnn.ImagePaddingMode": ["DNN_PMODE_"],
+    "cv.dnn.SoftNMSMethod": ["SOFTNMS_"]
   }
 }

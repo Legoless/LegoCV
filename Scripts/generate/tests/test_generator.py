@@ -177,6 +177,23 @@ class GeneratorTests(unittest.TestCase):
             with self.subTest(kind), self.assertRaisesRegex(SystemExit, "cv.RotateFlags.*enum.*options"):
                 model.Model(self.parsed, overrides, self.pin.modules)
 
+    def test_usac_default_is_distinct_from_omitting_the_method(self):
+        names = self.all.enums["cv.RobustEstimationMethod"].by_constant
+        self.assertEqual(names["USAC_DEFAULT"], "usacDefault")
+        self.assertEqual(names["USAC_PARALLEL"], "usacParallel")
+        self.assertTrue(all(case.startswith("usac") for key, case in names.items() if key.startswith("USAC_")))
+        homography = next(c for c in self.all.calls["geometry"] if c.name == "findHomography")
+        method = next(p for p in homography.inputs if p.name == "method")
+        self.assertEqual((method.default, method.fallback), ("nil", "0"))
+
+    def test_adding_a_constant_does_not_rename_its_neighbours(self):
+        enum = self.all.enums["cv.PCA.Flags"].source
+        extended = dataclasses.replace(enum, constants=enum.constants + [headers.Constant("ANOTHER_FLAG", "4")])
+        names = self.all._case_names(extended)
+        self.assertEqual(names["DATA_AS_ROW"], "row")
+        self.assertEqual(names["DATA_AS_COL"], "col")
+        self.assertEqual(names["ANOTHER_FLAG"], "anotherFlag")
+
     def test_header_constants_and_approved_defaults(self):
         self.assertEqual(self.api.enums["cv.ColorConversionCodes"].by_constant["COLOR_BGR2GRAY"], "bgr2gray")
         self.assertIn("cv::COLOR_BGR2GRAY", cpp.definitions(self.api, "imgproc"))
@@ -501,9 +518,10 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual([n for n in names if "." in n and n.rsplit(".", 1)[1].isupper()], [])
 
     def test_digits_of_neighbouring_words_stay_apart(self):
-        names = naming.constant_names(["DICT_4X4_50", "DICT_4X4_100", "DICT_ARUCO_ORIGINAL"])
+        names = naming.constant_names(["DICT_4X4_50", "DICT_4X4_100", "DICT_ARUCO_ORIGINAL"], ["DICT_"])
         self.assertEqual(list(names.values()), ["dict4x4_50", "dict4x4_100", "arucoOriginal"])
-        names = naming.constant_names(["COLOR_SPACE_XYZ_D65_2", "COLOR_SPACE_XYZ_D65_10", "COLOR_SPACE_REC_709_RGB"])
+        names = naming.constant_names(["COLOR_SPACE_XYZ_D65_2", "COLOR_SPACE_XYZ_D65_10", "COLOR_SPACE_REC_709_RGB"],
+                                      ["COLOR_SPACE_"])
         self.assertEqual(list(names.values()), ["xyzD65_2", "xyzD65_10", "rec709Rgb"])
 
 

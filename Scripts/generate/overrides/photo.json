@@ -51,5 +51,15 @@
     "cv.LDR": "enum",
     "cv.SeamlessCloneFlags": "enum",
     "cv.EdgePreservingFilter": "enum"
+  },
+  "prefixes": {
+    "cv.ccm.CcmType": ["CCM_"],
+    "cv.ccm.InitialMethodType": ["INITIAL_METHOD_"],
+    "cv.ccm.ColorCheckerType": ["COLORCHECKER_"],
+    "cv.ccm.ColorSpace": ["COLOR_SPACE_"],
+    "cv.ccm.LinearizationType": ["LINEARIZATION_"],
+    "cv.ccm.DistanceType": ["DISTANCE_"],
+    "cv.InpaintMethod": ["INPAINT_"],
+    "cv.LDR": ["LDR_"]
   }
 }

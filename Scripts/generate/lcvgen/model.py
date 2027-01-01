@@ -336,12 +336,8 @@ class Model:
                 self._remember(enum.name, info)
 
     def _case_names(self, enum):
-        prefixes = self.overrides.get("prefixes", enum.name)
-        names = naming.constant_names([c.name for c in enum.constants])
-        if prefixes is not None:
-            for constant in enum.constants:
-                prefix = next((p for p in prefixes if constant.name.startswith(p)), "")
-                names[constant.name] = naming.lower_camel(constant.name[len(prefix):])
+        prefixes = self.overrides.get("prefixes", enum.name, ())
+        names = naming.constant_names([c.name for c in enum.constants], prefixes)
         for constant in enum.constants:
             given = self.overrides.get("constants", f"{enum.name}.{constant.name}")
             if given:

@@ -21,5 +21,8 @@
   },
   "enums": {
     "cv.flann.FlannIndexType": "enum"
+  },
+  "prefixes": {
+    "cv.flann.FlannIndexType": ["FLANN_INDEX_TYPE_"]
   }
 }

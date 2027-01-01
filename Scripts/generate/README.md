@@ -56,7 +56,8 @@ returned anything else, and every declaration it returned is generated or listed
   name the C++ function, and the overrides use the C++ argument names.
   `parameter_names` gives unnamed arguments and irregular abbreviations a Swift spelling.
   Overloads that collapse to the same Swift call use the binding alias or an explicit rename.
-- Enum cases drop shared prefixes and use lower camel case. Two numbers next to each other
+- Enum cases drop only the prefixes listed for that enum in `prefixes`. Without an entry they keep
+  the whole name, as in `USAC_DEFAULT` → `usacDefault`. Cases use lower camel case. Two numbers next to each other
   keep their underscore, as in dict4x4_50. Duplicate values are aliases,
   unrecognised values round-trip through `other(Int)`, `@nonexhaustive` lets a later release add cases
   without breaking a `switch`. The `enums` table must identify each Swift type as `enum` for single

@@ -44,5 +44,14 @@
     "cv.TriangleShadingType": "enum",
     "cv.TriangleCullingMode": "enum",
     "cv.TriangleGlCompatibleMode": "enum"
+  },
+  "prefixes": {
+    "cv.RgbdNormals.RgbdNormalsMethod": ["RGBD_NORMALS_METHOD_"],
+    "cv.RgbdPlaneMethod": ["RGBD_"],
+    "cv.OdometryFramePyramidType": ["PYR_"],
+    "cv.GaussianSplatLayout": ["GAUSSIAN_SPLAT_"],
+    "cv.TriangleShadingType": ["RASTERIZE_SHADING_"],
+    "cv.TriangleCullingMode": ["RASTERIZE_CULLING_"],
+    "cv.TriangleGlCompatibleMode": ["RASTERIZE_COMPAT_"]
   }
 }

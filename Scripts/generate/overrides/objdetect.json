@@ -109,5 +109,15 @@
     "cv.ChessboardFlags": "options",
     "cv.CirclesGridFlags": "options",
     "cv.CirclesGridFinderParameters.GridType": "enum"
+  },
+  "prefixes": {
+    "cv.aruco.CornerRefineMethod": ["CORNER_REFINE_"],
+    "cv.aruco.PredefinedDictionaryType": ["DICT_"],
+    "cv.FaceRecognizerSF.DisType": ["FR_"],
+    "cv.QRCodeEncoder.EncodeMode": ["MODE_"],
+    "cv.QRCodeEncoder.CorrectionLevel": ["CORRECT_LEVEL_"],
+    "cv.QRCodeEncoder.ECIEncodings": ["ECI_"],
+    "cv.ChessboardFlags": ["CALIB_CB_"],
+    "cv.CirclesGridFlags": ["CALIB_CB_"]
   }
 }

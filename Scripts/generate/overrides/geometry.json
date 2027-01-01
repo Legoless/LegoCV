@@ -38,5 +38,19 @@
     "cv.MSTAlgorithm": "enum",
     "cv.SacMethod": "enum",
     "cv.SacModelType": "enum"
+  },
+  "prefixes": {
+    "cv.RectanglesIntersectTypes": ["INTERSECT_"],
+    "cv.DistanceTypes": ["DIST_"],
+    "cv.Subdiv2D.PointLocation": ["PTLOC_"],
+    "cv.SolvePnPMethod": ["SOLVEPNP_"],
+    "cv.FundamentalMatMethod": ["FM_"],
+    "cv.SamplingMethod": ["SAMPLING_"],
+    "cv.LocalOptimMethod": ["LOCAL_OPTIM_"],
+    "cv.ScoreMethod": ["SCORE_METHOD_"],
+    "cv.NeighborSearchMethod": ["NEIGH_"],
+    "cv.MSTAlgorithm": ["MST_"],
+    "cv.SacMethod": ["SAC_"],
+    "cv.SacModelType": ["SAC_MODEL_"]
   }
 }
