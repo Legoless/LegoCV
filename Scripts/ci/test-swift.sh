@@ -30,6 +30,7 @@ for mode in "$@"; do
         # Swift Testing. Keep discovery unfiltered so any missing XCTest still fails.
         args+=(--disable-xctest)
     fi
-    swift test "${args[@]}" --skip-build --xunit-output "$results/results.xml" 2>&1 | tee "$results/run.log"
-    python3 Scripts/ci/check_results.py swift "$results"
+    swift test "${args[@]}" --skip-build --no-parallel --xunit-output "$results/results.xml" \
+        --event-stream-output-path "$results/events.jsonl" 2>&1 | tee "$results/run.log"
+    python3 Scripts/ci/check_results.py swift "$results" --configuration "$mode"
 done

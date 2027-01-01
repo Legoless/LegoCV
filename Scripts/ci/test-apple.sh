@@ -28,4 +28,4 @@ run=(xcodebuild test-without-building -quiet -parallel-testing-enabled NO "${pro
     -test-enumeration-format json -test-enumeration-output-path "$results/tests.json"
 "${run[@]}" -resultBundlePath "$results/report.xcresult"
 xcrun xcresulttool get test-results tests --path "$results/report.xcresult" > "$results/report.json"
-python3 Scripts/ci/check_results.py xcode "$results"
+python3 Scripts/ci/check_results.py xcode "$results" --platform "$platform"
