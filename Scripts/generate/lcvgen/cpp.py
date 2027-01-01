@@ -366,6 +366,11 @@ def function(call):
     if source.name == "cv.VideoCapture.waitAny":
         # waitAny dereferences every backend pointer, even for an unopened capture.
         before.append("for (const auto &stream : value_streams) CV_Assert(stream.isOpened());")
+    if source.name == "cv.aruco.Board.matchImagePoints" and call.inputs[0].type.is_mat:
+        # A regular Board interprets each row as one marker. Present ChArUco
+        # points as a column so a 1 x 4 vector cannot pass that marker check.
+        before.append(f"const auto &value_detectedCorners = {args[0]};")
+        args[0] = "value_detectedCorners.reshape(2, int(value_detectedCorners.total()))"
     if source.name == "cv.batchDistance":
         # OpenCV asserts that nidx.needed() == (K > 0), even for a fresh empty Mat.
         before.append("if (arg_K <= 0) arg_nidx->m.release();")

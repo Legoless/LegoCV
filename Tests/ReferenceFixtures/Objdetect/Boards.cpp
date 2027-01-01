@@ -113,6 +113,12 @@ void charuco(Fixtures &f, const Dictionary &dict) {
   f.write("boards/markerIds", markerIds);
   coordinates(f, "markers", markers);
   board.matchImagePoints(corners, ids, object, points);
+  // OpenCV accepts the same vector as a row or column of two-channel points.
+  for (int rows : {1, int(corners.total())}) {
+    cv::Mat rowObject, rowImage;
+    board.matchImagePoints(corners.reshape(2, rows), ids, rowObject, rowImage);
+    CV_Assert(cv::norm(rowObject, object, cv::NORM_INF) == 0 && cv::norm(rowImage, points, cv::NORM_INF) == 0);
+  }
   pose(f, "charuco", object, points);
   cv::Mat marked;
   cv::cvtColor(image, marked, cv::COLOR_GRAY2BGR);

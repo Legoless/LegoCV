@@ -149,6 +149,24 @@ func expectQuads(_ corners: [Mat], _ name: String, tolerance: Double = 0,
     #expect(throws: OpenCVError.self) { try board.matchImagePoints(corners, detectedIds: Mat()) }
   }
 
+  @Test func charucoCornerVectorsMatchAsRowsAndColumns() throws {
+    let board = try chessboard(), corners = try fixture("boards/chessCorners"), ids = try fixture("boards/chessIds")
+    let n = ids.elementCount
+    for shape in [[1, n], [n, 1]] {
+      let vector = try corners.reshaped(to: shape)
+      let pair = try board.matchImagePoints(vector, detectedIds: ids)
+      try expect(pair.objPoints, matches: "boards/charucoObject")
+      try expect(pair.imgPoints, matches: "boards/charucoImage")
+    }
+    let grid = try corners.reshaped(to: [3, 4])
+    #expect(throws: OpenCVError.self) { try board.matchImagePoints(grid, detectedIds: ids) }
+    // A row of four ChArUco points is not a list of four ArUco markers.
+    let four = try grid.region(rows: 0..<1, cols: 0..<4)
+    let square = try self.grid()
+    let markerIds = try Mat(shape: [4], elements: [Int32(9), 3, 17, 26])
+    #expect(throws: OpenCVError.self) { try square.matchImagePoints(four, detectedIds: markerIds) }
+  }
+
   @Test func diamondWithNewBoardAndSuppliedMarkers() throws {
     let layout = try Mat(shape: [4], elements: [Int32(8), 3, 42, 18])
     let diamond = try CV.aruco.CharucoBoard(size: Size(width: 3, height: 3), squareLength: 2, markerLength: 1.25,

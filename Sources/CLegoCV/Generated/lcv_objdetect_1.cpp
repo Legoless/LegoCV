@@ -162,7 +162,8 @@ lcv_status lcv_objdetect_aruco_Board_matchImagePoints_2(lcv_objdetect_aruco_Boar
   return lcv::guard([&] {
     CV_Assert(lcv::ids(arg_detectedIds));
     CV_Assert(lcv::boardCorners(arg_detectedCorners));
-    lcv::ref<cv::aruco::Board>(instance).matchImagePoints(lcv::mat(arg_detectedCorners), lcv::mat(arg_detectedIds), arg_objPoints->m, arg_imgPoints->m);
+    const auto &value_detectedCorners = lcv::mat(arg_detectedCorners);
+    lcv::ref<cv::aruco::Board>(instance).matchImagePoints(value_detectedCorners.reshape(2, int(value_detectedCorners.total())), lcv::mat(arg_detectedIds), arg_objPoints->m, arg_imgPoints->m);
   });
 }
 

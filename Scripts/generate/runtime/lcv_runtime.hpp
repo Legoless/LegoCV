@@ -135,11 +135,11 @@ inline bool ids(const lcv_mat *handle, int type = CV_32S) {
   return matOrEmpty(handle).empty() || matOrEmpty(handle).type() == type;
 }
 
-/// ChArUco returns a 1D vector of points. The list form has either a point
+/// ChArUco accepts a vector, row or column of points. The list form has either a point
 /// or a whole marker in each matrix. OpenCV reads the points consecutively.
 inline bool boardCorners(const lcv_mat *handle) {
   const auto &m = mat(handle);
-  return (m.dims == 1 || m.cols == 1) && m.type() == CV_32FC2 && m.isContinuous();
+  return m.channels() == 2 && m.checkVector(2, CV_32F) > 0;
 }
 inline bool boardCorners(const lcv_array &corners) {
   const auto *handles = static_cast<const lcv_mat *const *>(corners.data);
