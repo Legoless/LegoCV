@@ -145,8 +145,10 @@
   },
   "updates": {"cv.PyRotationWarper.warp": ["dst"], "cv.PyRotationWarper.warpBackward": ["dst"]},
   "// homography": "OpenCV reads nine consecutive doubles without observing the distance between rows of a submatrix.",
+  "mat_layouts": {
+    "cv.detail.focalsFromHomography": {"H": "contiguous"}
+  },
   "mat_inputs": {
-    "cv.detail.focalsFromHomography(Mat H, double f0, double f1, bool f0_ok, bool f1_ok)": {"H": "clone"},
     "cv.detail.SphericalProjector.SphericalProjector(float scale, Mat K, Mat R)": {"K": "borrow", "R": "borrow"},
     "cv.detail.createLaplacePyr(Mat img, int num_levels, vector_UMat pyr)": {"img": "clone"},
     "cv.detail.Estimator.operator ()(vector_ImageFeatures features, vector_MatchesInfo pairwise_matches, vector_CameraParams cameras)": {"features": "borrow", "pairwise_matches": "borrow", "cameras": "inout"},

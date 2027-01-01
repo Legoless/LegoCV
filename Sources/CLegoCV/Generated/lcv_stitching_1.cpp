@@ -60,11 +60,13 @@ void lcv_stitching_Stitcher_free(lcv_stitching_Stitcher *instance) noexcept { de
 
 lcv_status lcv_stitching_detail_focalsFromHomography(const lcv_mat *arg_H, double *arg_f0, double *arg_f1, bool *arg_f0_ok, bool *arg_f1_ok) noexcept {
   return lcv::guard([&] {
+    auto value_H = lcv::mat(arg_H);
+    if (!value_H.isContinuous()) value_H = value_H.clone();
     double value_f0{};
     double value_f1{};
     bool value_f0_ok{};
     bool value_f1_ok{};
-    cv::detail::focalsFromHomography(lcv::mat(arg_H), value_f0, value_f1, value_f0_ok, value_f1_ok);
+    cv::detail::focalsFromHomography(value_H, value_f0, value_f1, value_f0_ok, value_f1_ok);
     auto out_arg_f0 = value_f0;
     auto out_arg_f1 = value_f1;
     auto out_arg_f0_ok = value_f0_ok;

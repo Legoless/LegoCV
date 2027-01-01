@@ -53,6 +53,12 @@ class MediaTests(unittest.TestCase):
         self.assertIn(".R.clone()", cpp.function(estimate))
         self.assertIn(".t.clone()", cpp.function(estimate))
 
+    def test_focal_estimation_packs_only_strided_homographies(self):
+        call = self.call("stitching", "cv.detail.focalsFromHomography")
+        self.assertIn("if (!value_H.isContinuous()) value_H = value_H.clone();", cpp.function(call))
+        self.assertIn("focalsFromHomography(value_H,", cpp.function(call))
+        self.assertNotIn("keeping: .writing", swift.functions(call))
+
     def test_umat_snapshots_are_not_cloned_again(self):
         feed = self.call("stitching", "cv.detail.ExposureCompensator.feed")
         self.assertIn("std::vector<cv::UMat>", cpp.function(feed))
