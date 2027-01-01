@@ -60,6 +60,10 @@ import Testing
     }
     #expect(sameTriangle)
     try expect(polygon.polygon, matches: "Generated/geometry/enclosing", pointTolerance)
+    let points = try fixture("Generated/geometry/points").reshaped(to: [7, 1])
+    let padded = try CV.minEnclosingConvexPolygon(paddedCameraRows(points), k: 4)
+    try expect(padded.polygon, matches: "Generated/geometry/enclosing", pointTolerance)
+    #expect(padded.result == polygon.result)
     let second = try RotatedRect(center: Point2f(x: 15, y: 10), size: Size2f(width: 12, height: 7), angle: -23)
     let overlap = try CV.rotatedRectangleIntersection(rect, second)
     try expect(overlap.intersectingRegion, matches: "Generated/geometry/intersection", pointTolerance)

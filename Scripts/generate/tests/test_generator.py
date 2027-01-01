@@ -232,6 +232,23 @@ class GeneratorTests(unittest.TestCase):
                 self.assertIn(test, body)
                 self.assertLess(body.index(test), body.index(call.source.simple_name + "(", body.index("lcv::guard")))
 
+    def test_strided_camera_inputs_are_packed_only_when_necessary(self):
+        for module, name, inputs in [
+            ("calib", "cv.calibrateMultiview", ["detectionMask"]),
+            ("geometry", "cv.minEnclosingConvexPolygon", ["points"]),
+            ("ptcloud", "cv.triangleRasterize", ["vertices", "indices", "colors"]),
+            ("ptcloud", "cv.triangleRasterizeColor", ["vertices", "indices", "colors"]),
+            ("ptcloud", "cv.triangleRasterizeDepth", ["vertices", "indices"]),
+        ]:
+            calls = [c for c in self.all.calls[module] if c.source.name == name]
+            self.assertEqual(len(calls), 2 if name == "cv.calibrateMultiview" else 1)
+            for call in calls:
+                body = cpp.function(call)
+                for arg in inputs:
+                    value = "value_" + arg
+                    self.assertIn(f"if (!{value}.isContinuous()) {value} = {value}.clone();", body)
+                    self.assertIn(value, body.split(name.replace(".", "::") + "(")[-1])
+
     def test_only_the_color_volume_overload_has_an_image_to_check(self):
         calls = [c for c in self.all.calls["ptcloud"] if c.source.name == "cv.Volume.integrate"]
         self.assertEqual(len(calls), 3)
@@ -413,6 +430,12 @@ class GeneratorTests(unittest.TestCase):
             getattr(overrides, table)[name] = [argument]
             with self.subTest(name), self.assertRaisesRegex(SystemExit, f"{table} lists {argument}"):
                 model.Model(self.parsed, overrides, self.pin.modules)
+
+    def test_packing_cannot_discard_writes_to_an_output(self):
+        overrides = model.Overrides(HERE / "overrides")
+        overrides.contiguous["cv.minEnclosingConvexPolygon"] = ["polygon"]
+        with self.assertRaisesRegex(SystemExit, "contiguous lists polygon"):
+            model.Model(self.parsed, overrides, self.pin.modules)
 
     def test_ownership_decisions_match_the_exact_input_lists(self):
         decisions = {}

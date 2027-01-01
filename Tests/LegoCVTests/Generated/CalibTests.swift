@@ -173,10 +173,18 @@ import Testing
   }
 
   @Test func multiviewWithOneInvisibleFrame() throws {
+    try checkMultiview(mask: input("visibility"))
+  }
+
+  @Test func multiviewRespectsTheDetectionMaskRowStride() throws {
+    try checkMultiview(mask: paddedCameraRows(input("visibility")))
+  }
+
+  private func checkMultiview(mask: Mat) throws {
     let observations = try [views("left"), views("right")]
     let objects = try Array(repeating: input("board"), count: observations[0].count)
     let cameras = try [input("k1"), input("k2")], distortion = try [input("d1"), input("d2")]
-    let mask = try input("visibility"), models = try input("models")
+    let models = try input("models")
     var ks = cameras, ds = distortion, rs = [Mat](), ts = [Mat]()
     let rms = try CV.calibrateMultiview(objects, imagePoints: observations, imageSize: [size, size], detectionMask: mask,
                                         models: models, ks: &ks, distortions: &ds, rs: &rs, ts: &ts, flags: .useIntrinsicGuess)
@@ -185,6 +193,8 @@ import Testing
     try expectViews(ds, matches: "calib/multiDs", 0)
     try expectViews(rs, matches: "calib/multiRs", fit.maximum)
     try expectViews(ts, matches: "calib/multiTs", fit.maximum)
+    try expectViews(observations[0], matches: "calib/left", 0)
+    try expectViews(observations[1], matches: "calib/right", 0)
     ks = cameras
     ds = distortion
     rs = []
@@ -204,6 +214,8 @@ import Testing
     try expectViews(detailed.rvecs0, matches: "calib/referenceR", fit.maximum)
     try expectViews(detailed.tvecs0, matches: "calib/referenceT", fit.maximum)
     try expect(detailed.perFrameErrors, matches: "Generated/calib/perFrame", fit)
+    try expectViews(observations[0], matches: "calib/left", 0)
+    try expectViews(observations[1], matches: "calib/right", 0)
   }
 
   @Test func handEyeAndRobotWorld() throws {

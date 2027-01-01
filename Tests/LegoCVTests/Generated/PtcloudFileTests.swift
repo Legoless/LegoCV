@@ -160,8 +160,19 @@ import Testing
   }
 
   @Test func rasterizationPreservesTheBackgroundAndUsesTheSelectedModes() throws {
-    let vertices = try input("renderVertices"), indices = try input("renderIndices")
-    let colors = try input("renderColors"), camera = try input("cameraPose")
+    try rasterize(padded: false)
+  }
+
+  @Test func rasterizationAcceptsPaddedVerticesFacesAndColors() throws {
+    try rasterize(padded: true)
+  }
+
+  private func rasterize(padded: Bool) throws {
+    func data(_ name: String) throws -> Mat {
+      try padded ? paddedCameraRows(input(name)) : input(name)
+    }
+    let vertices = try data("renderVertices"), indices = try data("renderIndices")
+    let colors = try data("renderColors"), camera = try input("cameraPose")
     let background = try input("background"), original = try input("zBuffer")
     var color = background, depth = original
     try CV.triangleRasterize(vertices, indices: indices, colors: colors, colorBuf: &color, depthBuf: &depth,

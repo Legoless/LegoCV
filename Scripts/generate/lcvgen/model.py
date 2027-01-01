@@ -31,6 +31,7 @@ class Param:
     ownership: str = ""       # borrow, retain, clone or inout for an object's matrix input
     fixed: str = None         # C++ expression for an argument that Swift does not have
     unwritten: str = ""       # an output that OpenCV can fill only in part: "updates" or "zeroed"
+    contiguous: bool = False  # the native input reader assumes tightly packed rows
 
     @property
     def swift(self):
@@ -126,7 +127,7 @@ class Overrides:
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
                "inputs", "updates", "zeroed", "checks", "field_defaults", "combined",
-               "initial_guesses", "required", "defaults")
+               "initial_guesses", "required", "defaults", "contiguous")
     _LISTS = ("memberwise", "keeps_alive", "internal", "default_constructors", "requires_filesystem")
 
     def __init__(self, folder):
@@ -178,7 +179,8 @@ class Overrides:
             for key in getattr(self, table):
                 if (table, key) not in self.used and not key.startswith("//"):
                     unused.append(f"{table}: {key}")
-        for table in ("arguments", "modes", "omit", "inputs", "updates", "zeroed", "variants", "required", "defaults"):
+        for table in ("arguments", "modes", "omit", "inputs", "updates", "zeroed", "variants", "required", "defaults",
+                      "contiguous"):
             for key, given in getattr(self, table).items():
                 names = {n for item in (given if table == "variants" else [given]) for n in item}
                 unused += [f"{table}: {key}: {n}" for n in sorted(names - arguments.get(key, names))
@@ -592,6 +594,10 @@ class Model:
             raise SystemExit(f"error: {function.name} takes {name} as a non-const reference. Read the implementation "
                              f"and list it in overrides/{function.module}.json, in modes or, if it is only read, inputs")
         param = Param(name, type_, mode, pointer=pointer)
+        if name in self.overrides.get("contiguous", function.name, []):
+            if mode != "I" or not type_.is_mat:
+                raise SystemExit(f"error: contiguous lists {name} of {function.name}, which is not an input matrix")
+            param.contiguous = True
         for table in ("updates", "zeroed"):
             if name in self.overrides.get(table, _signature(function), self.overrides.get(table, function.name, [])):
                 modes = ("O", "IO") if table == "updates" else ("O",)

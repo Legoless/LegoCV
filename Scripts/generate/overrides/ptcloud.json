@@ -51,6 +51,12 @@
   "zeroed": {
     "cv.RgbdNormals.apply": ["normals"]
   },
+  "// contiguous": "All three rasterizers reshape each attribute and the face indices to a single row.",
+  "contiguous": {
+    "cv.triangleRasterize": ["vertices", "indices", "colors"],
+    "cv.triangleRasterizeDepth": ["vertices", "indices"],
+    "cv.triangleRasterizeColor": ["vertices", "indices", "colors"]
+  },
   "// checks": "OpenCV accesses an absent root on empty trees, the last candidate for K=0 and the negative pyramid index without a bounds check.",
   "// rasterization": "The OpenCV vertex index bounds check is a debug-only assertion. Check each scalar index before drawing in every build.",
   "// depth": "Depth projection indexes the mask and sparse pixel coordinates directly. Normals use the configured rows and columns, and plane tiles require a positive block size.",

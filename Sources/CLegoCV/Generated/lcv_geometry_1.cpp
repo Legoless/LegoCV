@@ -359,9 +359,11 @@ lcv_status lcv_geometry_minEnclosingTriangle(const lcv_mat *arg_points, lcv_mat 
 
 lcv_status lcv_geometry_minEnclosingConvexPolygon(const lcv_mat *arg_points, lcv_mat *arg_polygon, int32_t arg_k, double *result) noexcept {
   return lcv::guard([&] {
-    CV_Assert(arg_k >= 3 && lcv::mat(arg_points).checkVector(2, CV_32F) >= arg_k);
-    CV_Assert(cv::checkRange(lcv::mat(arg_points)));
-    auto returned = cv::minEnclosingConvexPolygon(lcv::mat(arg_points), arg_polygon->m, arg_k);
+    auto value_points = lcv::mat(arg_points);
+    if (!value_points.isContinuous()) value_points = value_points.clone();
+    CV_Assert(arg_k >= 3 && value_points.checkVector(2, CV_32F) >= arg_k);
+    CV_Assert(cv::checkRange(value_points));
+    auto returned = cv::minEnclosingConvexPolygon(value_points, arg_polygon->m, arg_k);
     auto out_result = returned;
     *result = out_result;
   });

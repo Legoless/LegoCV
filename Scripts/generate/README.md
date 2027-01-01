@@ -154,6 +154,8 @@ pointer from `estimateAffine3D` fixes the scale at one and changes the translati
 - `initial_guesses` adds an inout form when a flag makes output matrices inputs too.
   Its `empty_on_failure` option discards the unseeded outputs when the solver returns
   false. OpenCV can assign uninitialized temporary pose vectors over a zeroed buffer.
+- `contiguous` lists matrix inputs that OpenCV reads as packed rows or reshapes to one row.
+  The bridge copies only a strided view. Checks can use the packed matrix as `value_name`.
 - `required` removes invalid defaults. `defaults` can replace a C++ default that depends
   on another argument, as with the settings for a hash volume.
 - `default_constructors` exposes reviewed public constructors that lack `CV_WRAP`.

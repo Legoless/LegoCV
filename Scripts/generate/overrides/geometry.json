@@ -25,14 +25,17 @@
     "cv.initInverseRectificationMap": ["map2"]
   },
   "// fisheye map": "OpenCV accepts CV_8U (type zero) and allocates both maps, but its loop only writes these two formats.",
-  "// polygon": "The native hull uses Point2f. Require enough finite pairs before the polygon solver compares and intersects its supporting lines.",
+  "// polygon": "The native hull checks for a contiguous Point2f vector. Require enough finite pairs before comparing its supporting lines.",
+  "contiguous": {
+    "cv.minEnclosingConvexPolygon": ["points"]
+  },
   "checks": {
     "cv.fisheye.initUndistortRectifyMap": [
       "lcv::type(arg_m1type) == CV_16SC2 || lcv::type(arg_m1type) == CV_32FC1"
     ],
     "cv.minEnclosingConvexPolygon": [
-      "arg_k >= 3 && lcv::mat(arg_points).checkVector(2, CV_32F) >= arg_k",
-      "cv::checkRange(lcv::mat(arg_points))"
+      "arg_k >= 3 && value_points.checkVector(2, CV_32F) >= arg_k",
+      "cv::checkRange(value_points)"
     ]
   },
   "// rename": "The similarity fit returns a scale, not the RANSAC inlier mask. Both overloads accept just src and dst.",
