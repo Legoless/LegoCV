@@ -12,15 +12,18 @@
 
 #include <opencv2/core.hpp>
 
+namespace lcv {
+/// See `lcv_balance`. Every handle type and every returned array counts itself.
+extern thread_local int64_t balance;
+}  // namespace lcv
+
 struct lcv_mat {
   cv::Mat m;
 
-  lcv_mat() noexcept { ++balance; }
-  ~lcv_mat() { --balance; }
+  lcv_mat() noexcept { ++lcv::balance; }
+  ~lcv_mat() { --lcv::balance; }
   lcv_mat(const lcv_mat &) = delete;
   lcv_mat &operator=(const lcv_mat &) = delete;
-
-  static thread_local int64_t balance;
 };
 
 namespace lcv {
@@ -51,11 +54,12 @@ lcv_depth depthFromCV(int depth) noexcept;
 /// A new handle for a matrix OpenCV returned. Copies the pixels if nothing owns them.
 lcv_mat *newHandle(cv::Mat m);
 
-/// Copies a vector to memory that `lcv_free` releases.
+/// Copies a vector to memory that `lcv_free` releases. `convert` must not throw.
 template <class C, class T, class Convert>
 void copyOut(const std::vector<T> &from, C **out, size_t *count, Convert &&convert) {
   C *items = static_cast<C *>(std::malloc(sizeof(C) * (from.empty() ? 1 : from.size())));
   if (!items) throw std::bad_alloc();
+  ++balance;
   for (size_t i = 0; i < from.size(); ++i) items[i] = convert(from[i]);
   *out = items;
   *count = from.size();

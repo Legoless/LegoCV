@@ -88,7 +88,9 @@ extension Mat {
         unsafe status = lcv_mat_copy_elements(
           handle, E.depth.cValue, MemoryLayout<E>.stride, buffer.baseAddress, count)
         guard status == 0 else { return }
-        if E.self == Bool.self { unsafe makeValidBools(UnsafeMutableRawBufferPointer(start: buffer.baseAddress, count: count)) }
+        if E.self == Bool.self {
+          unsafe makeValidBools(UnsafeMutableRawBufferPointer(start: buffer.baseAddress, count: count))
+        }
         initialized = count
       }
       try check(status)
@@ -108,10 +110,10 @@ extension Mat {
     }
   }
 
-  /// Calls `body` with the raw bytes for changing them. Shared pixels are copied first, so read
-  /// ``bytesPerRow`` after this call or pass it on: a copy has no padding.
+  /// Calls `body` with the raw bytes, which it can change, and the distance between rows.
   ///
-  /// `body` also gets the distance between rows in bytes. Throws ``CVError`` if memory runs out.
+  /// Shared pixels are copied first. A copy has no padding, so use the distance that `body` gets and
+  /// not ``bytesPerRow`` from before the call. Throws ``CVError`` if memory runs out.
   public mutating func withUnsafeMutableBytes<R>(
     _ body: (_ bytes: UnsafeMutableRawBufferPointer, _ bytesPerRow: Int) throws -> R
   ) throws -> R {

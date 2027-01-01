@@ -55,7 +55,7 @@ public struct KeyPoint: Sendable, Equatable {
 
 /// The forms with `into:` write to an existing matrix. They reuse its memory if nothing else shares
 /// it and the size and type fit, which saves allocations in a loop. The destination may be the
-/// source. If they throw, the content of the destination is undefined, but it is still a valid matrix.
+/// source. If they throw, the destination may have changed, but it is still a valid matrix.
 extension Mat {
   /// Changes the colour space, like `cv::cvtColor`.
   public func converted(_ conversion: ColorConversion) throws(CVError) -> Mat {

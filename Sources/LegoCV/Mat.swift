@@ -172,10 +172,13 @@ extension Mat {
   }
 
   /// The handle for a result that replaces this value. The pixels are reused if nothing else
-  /// shares them and OpenCV finds that the shape and type fit. Otherwise the matrix gets new ones.
-  /// So it is fine if `self` is also an input: the input still shares the old pixels.
+  /// shares them and OpenCV finds that the shape and type fit. Otherwise the result gets new ones.
+  /// So `self` can also be an input: the input shares the old pixels, which stay as they are.
   @safe mutating func withOutputHandle(_ body: (OpaquePointer) -> lcv_status) throws(CVError) {
-    if !isExclusive() { self = Mat() }
+    guard isExclusive() else {
+      self = try Mat.output(body)
+      return
+    }
     try withHandle { handle throws(CVError) in try unsafe check(body(handle)) }
   }
 

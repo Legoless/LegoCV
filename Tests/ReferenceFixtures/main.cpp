@@ -62,7 +62,8 @@ const char *elementName(int depth) {
 
 }  // namespace
 
-Fixtures::Fixtures(std::filesystem::path path) : scene(makeScene()), corners(makeCorners()), directory(std::move(path)) {
+Fixtures::Fixtures(std::filesystem::path path)
+    : scene(makeScene()), corners(makeCorners()), directory(std::move(path)) {
   write("input/scene", scene);
   write("input/corners", corners);
 }

@@ -43,7 +43,7 @@ import Testing
     defer { memory.deallocate() }
     memory.initializeMemory(as: UInt8.self, repeating: 0)
     let bytes = UnsafeRawBufferPointer(memory)
-    let handles = lcv_mat_balance()
+    let balance = lcv_balance()
     for _ in 0..<1000 {
       var m = try Mat(wrapping: bytes, rows: 8, cols: 8, owner: Owner(live))
       let region = try m.region(rows: 1..<2, cols: 1..<2)
@@ -53,19 +53,19 @@ import Testing
       #expect(throws: CVError.self) { try Mat(wrapping: bytes, rows: 9, cols: 8, owner: Owner(live)) }
     }
     #expect(live.value == 0)
-    #expect(lcv_mat_balance() == handles)
+    #expect(lcv_balance() == balance)
   }
 
   /// Proves that `expectNoLeaks` sees a matrix whose release is missing.
   @Test func aMissingReleaseIsNoticed() throws {
     lcvt_start_tracking()
     defer { lcvt_stop_tracking() }
-    let handles = lcv_mat_balance()
+    let balance = lcv_balance()
     var leaked: OpaquePointer?
     try check(lcv_mat_new([4, 4], 2, LCV_DEPTH_UINT8, 1, nil, 0, 0, &leaked))
-    #expect(lcvt_live_buffers() == 1 && lcv_mat_balance() == handles + 1)
+    #expect(lcvt_live_buffers() == 1 && lcv_balance() == balance + 1)
     lcv_mat_free(leaked)
-    #expect(lcvt_live_buffers() == 0 && lcv_mat_balance() == handles)
+    #expect(lcvt_live_buffers() == 0 && lcv_balance() == balance)
   }
 }
 

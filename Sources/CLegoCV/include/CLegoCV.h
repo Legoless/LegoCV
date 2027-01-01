@@ -41,6 +41,9 @@ lcv_status lcv_fail_int32(int64_t value) LCV_NOEXCEPT;
 /// Releases an array returned by another function. NULL is allowed.
 void lcv_free(void *pointer) LCV_NOEXCEPT;
 
+/// Handles and arrays created minus those released on this thread. The memory tests use it.
+int64_t lcv_balance(void) LCV_NOEXCEPT;
+
 // MARK: Element types
 
 /// LegoCV's own numbers. OpenCV's codes changed in 5.x, so only the C++ side knows them.
@@ -123,9 +126,6 @@ lcv_status lcv_mat_row(const lcv_mat *m, const ptrdiff_t *indices, size_t count,
 /// Copies all values to `out`, tightly packed.
 lcv_status lcv_mat_copy_elements(const lcv_mat *m, lcv_depth depth, size_t element_size, void *out,
                                  size_t count) LCV_NOEXCEPT;
-
-/// Handles created minus handles released on this thread. The memory tests use it.
-int64_t lcv_mat_balance(void) LCV_NOEXCEPT;
 
 // MARK: Operations
 

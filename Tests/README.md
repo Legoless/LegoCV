@@ -1,0 +1,26 @@
+# Tests
+
+```sh
+Scripts/test.sh                   # debug, release, AddressSanitizer and ThreadSanitizer
+Scripts/test.sh debug             # one of them
+swift run ReferenceFixtures Tests/LegoCVTests/Fixtures   # regenerate every expected result
+```
+
+The OpenCV library has to be in `Artifacts/`, see `Scripts/`.
+
+## Expected results
+
+`ReferenceFixtures` is a C++ program that uses only OpenCV, not LegoCV. It writes the files in
+`LegoCVTests/Fixtures`, which are committed. To cover another function:
+
+1. Call it in `ReferenceFixtures`, in the file of its module, and end with `f.write("module/name", result)`.
+2. Regenerate the files. Existing ones should not change; `git status` shows if they do.
+3. In Swift, call `try expect(result, matches: "module/name")`.
+
+A comparison is exact unless it gets a `Tolerance`. Use one only if results can differ between CPUs,
+and say why in a comment.
+
+## Memory
+
+`expectNoLeaks { … }` fails if the code in it does not release every handle, array and pixel buffer.
+C++ helpers for the tests are in `CLegoCVTesting`.
