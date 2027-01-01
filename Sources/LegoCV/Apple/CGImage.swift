@@ -14,9 +14,8 @@ extension Mat {
         !image.isMask, image.bitsPerComponent <= 16
       else { throw imageError("Expected a gray, indexed or RGB CGImage with at most 16 bits per component") }
 
-      // A separate mask can supply alpha even when alphaInfo says the bitmap has none.
-      let gray = layout == .gray && model == .monochrome && image.alphaInfo == .none
-      let order: PixelLayout = gray ? .gray : layout.blueFirst ? .bgra : .rgba
+      // Draw with alpha even for gray: a CGImage doesn't say that it has a mask.
+      let order: PixelLayout = layout.blueFirst ? .bgra : .rgba
       let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
       let transform = try orientation.uprightTransform(width: bounds.width, height: bounds.height)
       let rotated = transform.a == 0
@@ -28,10 +27,8 @@ extension Mat {
         context.setBlendMode(.copy)
         context.concatenate(transform)
         context.draw(image, in: bounds)
-        if order != .gray {
-          var src = unsafe dst
-          try unsafe checkImage(vImageUnpremultiplyData_RGBA8888(&src, &dst, 0))
-        }
+        var src = unsafe dst
+        try unsafe checkImage(vImageUnpremultiplyData_RGBA8888(&src, &dst, 0))
       }
       return try result.pixels(from: order, to: layout)
     }

@@ -5,7 +5,7 @@ internal import CLegoCV
 /// The byte order of an 8-bit image in a ``Mat``. Copied images use straight (unpremultiplied) alpha.
 /// A matrix doesn't store its layout. When exporting, the defaults are gray, BGR and BGRA for
 /// one, three and four channels respectively. Pass the same layout back for RGB or RGBA.
-public enum PixelLayout: Sendable {
+@nonexhaustive public enum PixelLayout: Sendable {
   case gray, bgr, bgra, rgb, rgba
 
   var channels: Int {

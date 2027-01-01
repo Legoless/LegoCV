@@ -24,24 +24,23 @@ private let timing = CMSampleTimingInfo(
       #expect(CVPixelBufferGetIOSurface(buffer) != nil)
     }
     #if canImport(Metal)
-    if let device = MTLCreateSystemDefaultDevice() {
-      var cache: CVMetalTextureCache?
-      try #require(CVMetalTextureCacheCreate(nil, nil, device, nil, &cache) == kCVReturnSuccess)
-      let textureCache = try #require(cache)
-      let inputs: [(CVPixelBuffer, MTLPixelFormat, Int, Int)] = [
-        (bgra, .bgra8Unorm, 0, 4), (video, .bgra8Unorm, 0, 4), (gray, .r8Unorm, 0, 4),
-        (camera, .r8Unorm, 0, 4), (camera, .rg8Unorm, 1, 2),
-      ]
-      for (buffer, format, plane, size) in inputs {
-        var output: CVMetalTexture?
-        let status = CVMetalTextureCacheCreateTextureFromImage(
-          nil, textureCache, buffer, nil, format, size, size, plane, &output)
-        try #require(status == kCVReturnSuccess, "Core Video returned \(status) for \(format) on plane \(plane)")
-        let metal = try #require(output)
-        let texture = try #require(CVMetalTextureGetTexture(metal))
-        #expect(texture.pixelFormat == format)
-        #expect(texture.width == size && texture.height == size)
-      }
+    let device = try #require(MTLCreateSystemDefaultDevice())
+    var cache: CVMetalTextureCache?
+    try #require(CVMetalTextureCacheCreate(nil, nil, device, nil, &cache) == kCVReturnSuccess)
+    let textureCache = try #require(cache)
+    let inputs: [(CVPixelBuffer, MTLPixelFormat, Int, Int)] = [
+      (bgra, .bgra8Unorm, 0, 4), (video, .bgra8Unorm, 0, 4), (gray, .r8Unorm, 0, 4),
+      (camera, .r8Unorm, 0, 4), (camera, .rg8Unorm, 1, 2),
+    ]
+    for (buffer, format, plane, size) in inputs {
+      var output: CVMetalTexture?
+      let status = CVMetalTextureCacheCreateTextureFromImage(
+        nil, textureCache, buffer, nil, format, size, size, plane, &output)
+      try #require(status == kCVReturnSuccess, "Core Video returned \(status) for \(format) on plane \(plane)")
+      let metal = try #require(output)
+      let texture = try #require(CVMetalTextureGetTexture(metal))
+      #expect(texture.pixelFormat == format)
+      #expect(texture.width == size && texture.height == size)
     }
     #endif
   }

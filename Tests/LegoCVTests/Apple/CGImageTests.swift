@@ -120,6 +120,16 @@ func expectUpright(_ mat: Mat, orientation: CGImagePropertyOrientation, reds: [U
       #expect(alpha == opacity, "Mask produced alpha \(alpha)")
       #expect(Array(bytes.prefix(4)) == [0, 0, 0, 0])
     }
+    // Gray ignores alpha, and doesn't blend with black. Premultiplying to 8 bits can change a value by one.
+    let values = try Mat(copying: image, layout: .gray).elements(as: UInt8.self)
+    #expect(values[0] == 0 && values[1...].allSatisfy { abs(Int($0) - 200) <= 1 }, "Gray became \(values)")
+  }
+
+  @Test(arguments: [CGColorSpaceCreateDeviceGray(), CGColorSpace(name: CGColorSpace.genericGrayGamma2_2)!])
+  func grayKeepsEveryValue(space: CGColorSpace) throws {
+    let values = (0...255).map { UInt8($0) }
+    let image = try testImage(values, width: 256, height: 1, stride: 256, space: space, channels: 1, info: 0)
+    #expect(try Mat(copying: image, layout: .gray).elements(as: UInt8.self) == values)
   }
 
   @Test func threeChannelExports() throws {
