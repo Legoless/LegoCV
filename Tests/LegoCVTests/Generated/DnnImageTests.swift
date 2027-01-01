@@ -62,7 +62,7 @@ import Testing
     mapped.append(try params.blobRectToImageRect(Rect(x: 3, y: 2, width: 1, height: 2), size: original))
     var crop = params
     crop.paddingmode = .cropCenter
-    mapped.append(try crop.blobRectToImageRect(boxes[0], size: original))
+    mapped.append(try crop.blobRectToImageRect(boxes[1], size: original))
     mapped.append(try defaults.blobRectToImageRect(boxes[1], size: original))
     let elements = mapped.flatMap { [$0.x, $0.y, $0.width, $0.height] }
     #expect(try elements == fixture("dnn/mapped").elements(as: Int32.self).map(Int.init))

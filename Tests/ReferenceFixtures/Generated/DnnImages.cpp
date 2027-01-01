@@ -47,7 +47,9 @@ void images(Fixtures &f) {
   padding.blobRectsToImageRects(boxes, mapped, original);
   mapped.push_back(padding.blobRectToImageRect({3, 2, 1, 2}, original));
   padding.paddingmode = DNN_PMODE_CROP_CENTER;
-  mapped.push_back(padding.blobRectToImageRect(boxes[0], original));
+  // Choose y = 3. At y = 2 a fused multiply-add can change the truncated
+  // coordinate from 4 to 5 when the 0.4f scale is promoted to double.
+  mapped.push_back(padding.blobRectToImageRect(boxes[1], original));
   mapped.push_back(defaults.blobRectToImageRect(boxes[1], original));
   f.write("dnn/mapped", Mat(mapped, true));
 
