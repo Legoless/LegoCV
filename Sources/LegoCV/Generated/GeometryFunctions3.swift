@@ -450,12 +450,12 @@ extension CV {
     var _arg_tvecs = unsafe lcv_array()
     let _arg_flags = try flags.c
     var _result = Int32()
-    return try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
-      return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
-        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
-          return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-            return try rvec.withHandle { _arg_rvec throws(OpenCVError) in
-              return try tvec.withHandle { _arg_tvec throws(OpenCVError) in
+    return try objectPoints.withArgumentHandle("solvePnPGeneric", keeping: .no) { _arg_objectPoints throws(OpenCVError) in
+      return try imagePoints.withArgumentHandle("solvePnPGeneric", keeping: .no) { _arg_imagePoints throws(OpenCVError) in
+        return try cameraMatrix.withArgumentHandle("solvePnPGeneric", keeping: .no) { _arg_cameraMatrix throws(OpenCVError) in
+          return try distCoeffs.withArgumentHandle("solvePnPGeneric", keeping: .no) { _arg_distCoeffs throws(OpenCVError) in
+            return try rvec.withArgumentHandle("solvePnPGeneric", keeping: .writing) { _arg_rvec throws(OpenCVError) in
+              return try tvec.withArgumentHandle("solvePnPGeneric", keeping: .writing) { _arg_tvec throws(OpenCVError) in
                 return try reprojectionError.withOutputHandle { _arg_reprojectionError throws(OpenCVError) in
                   try unsafe check(lcv_geometry_solvePnPGeneric(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, &_arg_rvecs, &_arg_tvecs, useExtrinsicGuess, _arg_flags, _arg_rvec, _arg_tvec, _arg_reprojectionError, &_result))
                   return (result: Int(_result), rvecs: try unsafe Mat.liftArray(_arg_rvecs), tvecs: try unsafe Mat.liftArray(_arg_tvecs))

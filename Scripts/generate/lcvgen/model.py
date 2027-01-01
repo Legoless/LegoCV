@@ -702,9 +702,11 @@ class Model:
 
     def _matrix_inputs(self, call):
         """Require a decision for each overload. Even an InputArray can be written by OpenCV."""
-        if not call.owner and not (call.result and call.result.kind in ("object", "pointer")):
-            return
         signature = _signature(call.source, typed=True)
+        if not call.owner and not (call.result and call.result.kind in ("object", "pointer")):
+            # A few free functions write through a nominal InputArray.
+            if signature not in self.overrides.mat_inputs:
+                return
         for p in call.inputs:
             if not p.type.contains_mat:
                 continue

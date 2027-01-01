@@ -202,6 +202,14 @@ class GeneratorTests(unittest.TestCase):
                 self.assertIn("if (!returned)", cpp.function(fresh))
                 self.assertIn("are empty", swift.functions(fresh))
 
+    def test_generic_pose_guesses_have_independent_pixels(self):
+        call = next(c for c in self.all.calls["geometry"] if c.name == "solvePnPGeneric")
+        code = swift.functions(call)
+        for guess in ("rvec", "tvec"):
+            self.assertIn(f'{guess}.withArgumentHandle("solvePnPGeneric", keeping: .writing)', code)
+        for points in ("objectPoints", "imagePoints", "cameraMatrix", "distCoeffs"):
+            self.assertIn(f'{points}.withArgumentHandle("solvePnPGeneric", keeping: .no)', code)
+
     def test_check_arguments_before_native_indexing(self):
         for module, name, test in [
             ("calib", "cv.calibrateMultiview", "camera.size() == value_objPoints.size()"),

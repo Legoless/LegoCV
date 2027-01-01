@@ -189,6 +189,42 @@ extension GeometryPoseTests {
     try expectNumbers(status.map(Double.init), "geometry/solvers")
   }
 
+  @Test func threePointGuessesStayImmutableUnlessPassedInout() throws {
+    let s = try Scene()
+    let world = try s.world.region(rows: 0..<3, cols: 0..<1)
+    let image = try fixture("Generated/geometry/image").region(rows: 0..<3, cols: 0..<1)
+    let fish = try fixture("Generated/geometry/fishImage").region(rows: 0..<3, cols: 0..<1)
+    let rotation = [0.20, -0.11, 0.04], translation = [0.23, -0.12, 5.0]
+    let r = try Mat(rows: 3, cols: 1, elements: rotation)
+    let t = try Mat(rows: 3, cols: 1, elements: translation)
+    var fishR = r, fishT = t
+    // Three iterative correspondences only suffice when the native guess flag is true.
+    #expect(throws: OpenCVError.self) {
+      try CV.solvePnPGeneric(world, imagePoints: image, cameraMatrix: s.k, distCoeffs: s.d, rvec: r, tvec: t)
+    }
+    #expect(throws: OpenCVError.self) {
+      try CV.fisheye.solvePnP(world, imagePoints: fish, cameraMatrix: s.k, distCoeffs: s.d)
+    }
+    let generic = try CV.solvePnPGeneric(world, imagePoints: image, cameraMatrix: s.k, distCoeffs: s.d,
+                                         useExtrinsicGuess: true, rvec: r, tvec: t)
+    #expect(try r.elements(as: Double.self) == rotation)
+    #expect(try t.elements(as: Double.self) == translation)
+    #expect(try fishR.elements(as: Double.self) == rotation)
+    #expect(try fishT.elements(as: Double.self) == translation)
+    // The last update of these minimal iterative fits depends on the linear algebra backend.
+    let solve = 1e-8
+    try expectViews(generic.rvecs, matches: "geometry/minimalGenericR", solve)
+    try expectViews(generic.tvecs, matches: "geometry/minimalGenericT", solve)
+    try expect(generic.reprojectionError, matches: "Generated/geometry/minimalGenericError",
+               Tolerance(maximum: solve, share: 1))
+    let solved = try CV.fisheye.solvePnP(world, imagePoints: fish, cameraMatrix: s.k, distCoeffs: s.d,
+                                         rvec: &fishR, tvec: &fishT)
+    try expectViews([fishR, fishT], matches: "geometry/minimalFisheye", solve)
+    try expectNumbers([Double(generic.result), solved ? 1 : 0], "geometry/minimalSolvers")
+    #expect(try r.elements(as: Double.self) == rotation)
+    #expect(try t.elements(as: Double.self) == translation)
+  }
+
   @Test func failedPoseDoesNotExposeUninitializedVectors() throws {
     let s = try Scene()
     let world = try Mat(rows: 6, cols: 1, depth: .float32, channels: 3)
@@ -208,6 +244,12 @@ extension GeometryPoseTests {
                                        rvec: &r, tvec: &t, iterationsCount: 1, flags: .p3p)
     try expectNumbers([seeded.result, seeded.inliers.isEmpty].map { $0 ? 1 : 0 }, "geometry/noPoseSeeded")
     try expectViews([r, t], matches: "geometry/unsolvedEstimate", 0)
+    r = s.r
+    t = s.t
+    let seededFish = try CV.fisheye.solvePnPRansac(world, imagePoints: image, cameraMatrix: s.k, distCoeffs: s.d,
+                                                   rvec: &r, tvec: &t, iterationsCount: 1, flags: .p3p)
+    try expectNumbers([seededFish.result, seededFish.inliers.isEmpty].map { $0 ? 1 : 0 }, "geometry/noFishPoseSeeded")
+    try expectViews([r, t], matches: "geometry/unsolvedFishEstimate", 0)
   }
 
   @Test func iterativeRefinementMutatesBothVectors() throws {

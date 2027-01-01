@@ -108,8 +108,10 @@ static void poseSolvers(const CameraFixtures &out, const PoseScene &s) {
   out.views("p3pR", rotations);
   out.views("p3pT", translations);
   cv::Mat errors;
+  // The iterative implementation writes through both nominal InputArrays.
+  cv::Mat guessR = s.r.clone(), guessT = s.t.clone();
   const int generic = cv::solvePnPGeneric(s.points, image, s.k, s.d, rotations, translations, true,
-                                          cv::SOLVEPNP_ITERATIVE, s.r, s.t, errors);
+                                          cv::SOLVEPNP_ITERATIVE, guessR, guessT, errors);
   out.views("genericR", rotations);
   out.views("genericT", translations);
   out.write("genericError", errors);
@@ -145,6 +147,26 @@ static void poseSolvers(const CameraFixtures &out, const PoseScene &s) {
   out.values("solvers", {double(solved), double(count), double(generic), double(consensus), double(seeded), double(usac)});
 }
 
+static void threePointEstimates(const CameraFixtures &out, const PoseScene &s) {
+  const cv::Mat world = s.points.rowRange(0, 3);
+  const cv::Mat guessR = cv::Mat_<double>({3, 1}, {0.20, -0.11, 0.04});
+  const cv::Mat guessT = cv::Mat_<double>({3, 1}, {0.23, -0.12, 5.0});
+  cv::Mat image, errors, r = guessR.clone(), t = guessT.clone();
+  cv::projectPoints(world, s.r, s.t, s.k, s.d, image);
+  std::vector<cv::Mat> rotations, translations;
+  const int count = cv::solvePnPGeneric(world, image, s.k, s.d, rotations, translations, true, cv::SOLVEPNP_ITERATIVE,
+                                       r, t, errors);
+  out.views("minimalGenericR", rotations);
+  out.views("minimalGenericT", translations);
+  out.write("minimalGenericError", errors);
+  cv::fisheye::projectPoints(world, image, s.r, s.t, s.k, s.d);
+  r = guessR.clone();
+  t = guessT.clone();
+  const bool solved = cv::fisheye::solvePnP(world, image, s.k, s.d, r, t, true);
+  out.views("minimalFisheye", {r, t});
+  out.values("minimalSolvers", {double(count), double(solved)});
+}
+
 static void noPose(const CameraFixtures &out, const PoseScene &s) {
   const cv::Mat world = cv::Mat::zeros(6, 1, CV_32FC3);
   const cv::Mat image = cv::Mat::zeros(6, 1, CV_32FC2);
@@ -161,6 +183,12 @@ static void noPose(const CameraFixtures &out, const PoseScene &s) {
   const bool seeded = cv::solvePnPRansac(world, image, s.k, s.d, r, t, true, 1, 8, 0.99, inliers, cv::SOLVEPNP_P3P);
   out.values("noPoseSeeded", {double(seeded), double(inliers.empty())});
   out.views("unsolvedEstimate", {r, t});
+  r = s.r.clone();
+  t = s.t.clone();
+  const bool fishSeeded = cv::fisheye::solvePnPRansac(world, image, s.k, s.d, r, t, true, 1, 8, 0.99, inliers,
+                                                       cv::SOLVEPNP_P3P);
+  out.values("noFishPoseSeeded", {double(fishSeeded), double(inliers.empty())});
+  out.views("unsolvedFishEstimate", {r, t});
 }
 
 static void fisheye(const CameraFixtures &out, const PoseScene &s) {
@@ -211,6 +239,7 @@ void geometryPose(Fixtures &f) {
   pinhole(out, scene);
   rectificationMaps(out, scene);
   poseSolvers(out, scene);
+  threePointEstimates(out, scene);
   noPose(out, scene);
   fisheye(out, scene);
 
