@@ -92,3 +92,7 @@ KZBootstrapUserMacros.h
 # R.swift
 #
 *.generated.swift
+
+# Local-only notes, builds, credentials and worktrees
+/local/
+/.worktrees/
