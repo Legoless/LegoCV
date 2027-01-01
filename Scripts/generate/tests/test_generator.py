@@ -108,6 +108,29 @@ class GeneratorTests(unittest.TestCase):
             self.assertNotIn(str(source.ROOT), data, path)
             self.assertIsNone(re.search(r"[\w.+-]+@[\w.-]+\.\w+", data), path)
 
+    def test_every_licence_in_the_headers_is_kept(self):
+        # Comments that mention a licence for another reason, as the reference for a formula or a removed function.
+        other = {"modules/imgproc/include/opencv2/imgproc.hpp": "Line segment detector",
+                 "modules/dnn/include/opencv2/dnn/all_layers.hpp": "normalization layer",
+                 "modules/dnn/include/opencv2/dnn/dnn.hpp": "Set preprocessing parameters"}
+        files = generate.generate(self.all, self.pin, self.src)
+        collected = files[Path("Scripts/generate/OpenCV-NOTICES.txt")]
+        paths = set(re.findall(r"^modules/\S+$", collected, re.M))
+        self.assertGreater(len(paths), 60)
+        for path in sorted(paths):
+            comments = re.findall(r"/\*.*?\*/|(?:^[ \t]*//[^\n]*\n)+", (self.src / path).read_text(encoding="utf-8"), re.M | re.S)
+            found = [c for c in comments if re.search(r"copyright|licen[cs]e|warrant|permission is|redistribut", c, re.I)
+                     and other.get(path, "\0") not in c]
+            self.assertTrue(found, path)
+            for comment in found:
+                for line in re.sub(r"[ \t]+<\S+@\S+>", "", comment).splitlines():
+                    self.assertTrue(line.rstrip() in collected, (path, line))
+        # The documentation in these files comes from a header under another licence, which asks for its full text.
+        for path, data in files.items():
+            if "objdetect" in path.name.lower() and path.suffix in (".h", ".cpp", ".swift"):
+                for words in ("Copyright (c) 2018 Pedro Diamel", "and this permission notice shall be included in all"):
+                    self.assertTrue(words in data, path)
+
     def test_compilation_checks_the_pinned_release(self):
         major, minor, revision = self.pin.version.split(".")
         header = cpp.bridge(self.api, "core")
