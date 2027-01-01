@@ -11,9 +11,10 @@ import tempfile
 import unittest
 
 HERE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(HERE / "tests")]
 
 import generate
+import plain
 from lcvgen import cpp, docs, headers, inventory, model, naming, source, swift
 
 
@@ -158,6 +159,32 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(len(fisheye.by_constant), 12)
         self.assertIn("cv::fisheye::CALIB_FIX_FOCAL_LENGTH", cpp.definitions(self.all, "calib"))
         self.assertIn("cv::CALIB_FIX_FOCAL_LENGTH", cpp.definitions(self.all, "calib"))
+
+    def test_constants_match_a_second_reading_of_the_headers(self):
+        paths = (p for module in self.pin.modules for p, _ in source.module_headers(self.src, module))
+        independent = Counter(plain.Headers(paths).enums)
+        parsed = Counter((e.name, e.scoped, tuple(c.name for c in e.constants)) for e in self.parsed.enums)
+        self.assertEqual(independent - parsed, Counter())
+        self.assertEqual(parsed - independent, Counter())
+
+        # Count aliases separately, including the same name in different C++ scopes.
+        expected = Counter()
+        dispositions = [i for i in self.all.items if i.kind == "enum"]
+        self.assertEqual(len(dispositions), len(self.all.input_enums))
+        excluded = {name for name, _ in self.all.excluded_constants}
+        for enum, item in zip(self.all.input_enums, dispositions):
+            if item.state == "available":
+                scope = enum.name if enum.scoped else enum.name.rsplit(".", 1)[0]
+                expected.update(scope.replace(".", "::") + "::" + c.name for c in enum.constants
+                                if enum.name + "." + c.name not in excluded)
+        definitions = "\n".join(cpp.definitions(self.all, m) for m in self.all.generated)
+        self.assertEqual(Counter(re.findall(r"static_assert\(static_cast<int64_t>\(([\w:]+)\)", definitions)), expected)
+        cases = Counter()
+        for path, data in swift.files(self.all):
+            if "Enums" in path:
+                for names in re.findall(r"^ */// ((?:`\w+`(?:, )?)+)\n *(?:case |public static )", data, re.M):
+                    cases.update(re.findall(r"`(\w+)`", names))
+        self.assertEqual(cases, Counter(name.rsplit("::", 1)[1] for name in expected.elements()))
 
     def test_every_enum_kind_is_reviewed(self):
         for name in ("cv.SeamlessCloneFlags", "cv.ImwriteFlags", "cv.ImwriteTiffCompressionFlags", "cv.RotateFlags"):

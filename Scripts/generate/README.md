@@ -89,9 +89,10 @@ When using an OpenCV archive built with AddressSanitizer, enable the same libc++
 annotations for the bridge. On Apple Swift 6.4.4, add `-Xcc -U__SANITIZER_DISABLE_CONTAINER_OVERFLOW__`
 to `swift test --sanitize address` if the native library uses those annotations.
 
-`tests/test_plain.py` reads OpenCV's headers a second time with the small reader in `tests/plain.py`, which
-shares no code with the generator, and compares them with the generated files: the order, direction and number
-type of arguments, defaults, struct fields and what happens to matrices that an object keeps.
+The tests read OpenCV's headers a second time with the small reader in `tests/plain.py`, which shares
+no code with the generator. They compare enum groups and their constants, including aliases, with
+the parser, then count the constants in the C++ assertions and Swift cases. They also compare argument
+order, direction, numeric types, defaults, struct fields and what happens to matrices that an object keeps.
 
 The all-module test regenerates and builds an isolated, temporary package under `local/`.
 To inspect a smaller set without replacing the committed bindings, use the following
