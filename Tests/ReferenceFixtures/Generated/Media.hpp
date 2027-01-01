@@ -23,10 +23,12 @@ class MediaDirectory {
 
 void imgcodecs(Fixtures &f);
 void stitching(Fixtures &f);
+void videoio(Fixtures &f);
 
 inline void media(Fixtures &f) {
   imgcodecs(f);
   stitching(f);
+  videoio(f);
 }
 
 }  // namespace generated
