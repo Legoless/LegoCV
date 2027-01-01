@@ -11,6 +11,805 @@
 internal import CLegoCV
 
 extension CV {
+  /// Calculates a perspective transform from four pairs of the corresponding points.
+  /// C++: `cv::getPerspectiveTransform`
+  public static func getPerspectiveTransform(
+    _ src: [Point2f],
+    dst: [Point2f],
+    solveMethod: DecompTypes = .lu
+  ) throws(OpenCVError) -> Mat {
+    var _out_result = Mat()
+    try Self.getPerspectiveTransform(src, dst: dst, solveMethod: solveMethod, into: &_out_result)
+    return _out_result
+  }
+
+  /// Calculates a perspective transform from four pairs of the corresponding points.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::getPerspectiveTransform`
+  public static func getPerspectiveTransform(
+    _ src: [Point2f],
+    dst: [Point2f],
+    solveMethod: DecompTypes = .lu,
+    into result: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_src = try unsafe _arena.lower(src)
+    let _arg_dst = try unsafe _arena.lower(dst)
+    let _arg_solveMethod = try solveMethod.c
+    try result.withOutputHandle { _result throws(OpenCVError) in
+      try unsafe check(lcv_geometry_getPerspectiveTransform_2(_arg_src, _arg_dst, _arg_solveMethod, _result))
+    }
+  }
+}
+
+extension CV {
+  /// C++: `cv::getAffineTransform`
+  public static func getAffineTransform(_ src: Mat, dst: Mat) throws(OpenCVError) -> Mat {
+    var _out_result = Mat()
+    try Self.getAffineTransform(src, dst: dst, into: &_out_result)
+    return _out_result
+  }
+
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::getAffineTransform`
+  public static func getAffineTransform(_ src: Mat, dst: Mat, into result: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withHandle { _arg_dst throws(OpenCVError) in
+        try result.withOutputHandle { _result throws(OpenCVError) in
+          try unsafe check(lcv_geometry_getAffineTransform(_arg_src, _arg_dst, _result))
+        }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// C++: `cv::getAffineTransform`
+  public static func getAffineTransform(_ src: [Point2f], dst: [Point2f]) throws(OpenCVError) -> Mat {
+    var _out_result = Mat()
+    try Self.getAffineTransform(src, dst: dst, into: &_out_result)
+    return _out_result
+  }
+
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::getAffineTransform`
+  public static func getAffineTransform(
+    _ src: [Point2f],
+    dst: [Point2f],
+    into result: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_src = try unsafe _arena.lower(src)
+    let _arg_dst = try unsafe _arena.lower(dst)
+    try result.withOutputHandle { _result throws(OpenCVError) in
+      try unsafe check(lcv_geometry_getAffineTransform_2(_arg_src, _arg_dst, _result))
+    }
+  }
+}
+
+extension CV {
+  /// Converts a rotation matrix to a rotation vector or vice versa.
+  ///
+  /// ```tex
+  /// \begin{array}{l} \theta \leftarrow norm(r) \\ r  \leftarrow r/ \theta \\ R =  \cos(\theta) I + (1- \cos{\theta} ) r r^T +  \sin(\theta) \vecthreethree{0}{-r_z}{r_y}{r_z}{0}{-r_x}{-r_y}{r_x}{0} \end{array}
+  /// ```
+  ///
+  /// Inverse transformation can be also done easily, since
+  ///
+  /// ```tex
+  /// \sin ( \theta ) \vecthreethree{0}{-r_z}{r_y}{r_z}{0}{-r_x}{-r_y}{r_x}{0} = \frac{R - R^T}{2}
+  /// ```
+  ///
+  /// A rotation vector is a convenient and most compact representation of a rotation matrix (since any
+  /// rotation matrix has just 3 degrees of freedom). The representation is used in the global 3D geometry
+  /// optimization procedures like `calibrateCamera`, `stereoCalibrate`, or `solvePnP` .
+  ///
+  /// Note: More information about the computation of the derivative of a 3D rotation matrix with respect to its exponential coordinate
+  /// can be found in:
+  ///   - A Compact Formula for the Derivative of a 3-D Rotation in Exponential Coordinates, Guillermo Gallego, Anthony J. Yezzi (Gallego2014ACF)
+  ///
+  /// Note: Useful information on SE(3) and Lie Groups can be found in:
+  ///   - A tutorial on SE(3) transformation parameterizations and on-manifold optimization, Jose-Luis Blanco (blanco2010tutorial)
+  ///   - Lie Groups for 2D and 3D Transformation, Ethan Eade (Eade17)
+  ///   - A micro Lie theory for state estimation in robotics, Joan Solà, Jérémie Deray, Dinesh Atchuthan (Sol2018AML)
+  ///
+  /// C++: `cv::Rodrigues`
+  ///
+  /// - Parameters:
+  ///   - src: Input rotation vector (3x1 or 1x3) or rotation matrix (3x3).
+  /// - Returns: `dst`: Output rotation matrix (3x3) or rotation vector (3x1 or 1x3), respectively. `jacobian`: Optional output Jacobian matrix, 3x9 or 9x3, which is a matrix of partial derivatives of the output array components with respect to the input array components.
+  public static func Rodrigues(_ src: Mat) throws(OpenCVError) -> (dst: Mat, jacobian: Mat) {
+    var _out_dst = Mat()
+    var _out_jacobian = Mat()
+    try Self.Rodrigues(src, into: &_out_dst, jacobian: &_out_jacobian)
+    return (dst: _out_dst, jacobian: _out_jacobian)
+  }
+
+  /// Converts a rotation matrix to a rotation vector or vice versa.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::Rodrigues`
+  public static func Rodrigues(_ src: Mat, into dst: inout Mat, jacobian: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try jacobian.withOutputHandle { _arg_jacobian throws(OpenCVError) in
+          try unsafe check(lcv_geometry_Rodrigues(_arg_src, _arg_dst, _arg_jacobian))
+        }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Finds a perspective transformation between two planes.
+  ///
+  /// The function finds and returns the perspective transformation `H` between the source and the
+  /// destination planes:
+  ///
+  /// ```tex
+  /// s_i  \vecthree{x'_i}{y'_i}{1} \sim H  \vecthree{x_i}{y_i}{1}
+  /// ```
+  ///
+  /// so that the back-projection error
+  ///
+  /// ```tex
+  /// \sum _i \left ( x'_i- \frac{h_{11} x_i + h_{12} y_i + h_{13}}{h_{31} x_i + h_{32} y_i + h_{33}} \right )^2+ \left ( y'_i- \frac{h_{21} x_i + h_{22} y_i + h_{23}}{h_{31} x_i + h_{32} y_i + h_{33}} \right )^2
+  /// ```
+  ///
+  /// is minimized. If the parameter method is set to the default value 0, the function uses all the point
+  /// pairs to compute an initial homography estimate with a simple least-squares scheme.
+  ///
+  /// However, if not all of the point pairs ( `srcPoints_i`, `dstPoints_i` ) fit the rigid perspective
+  /// transformation (that is, there are some outliers), this initial estimate will be poor. In this case,
+  /// you can use one of the three robust methods. The methods RANSAC, LMeDS and RHO try many different
+  /// random subsets of the corresponding point pairs (of four pairs each, collinear pairs are discarded), estimate the homography matrix
+  /// using this subset and a simple least-squares algorithm, and then compute the quality/goodness of the
+  /// computed homography (which is the number of inliers for RANSAC or the least median re-projection error for
+  /// LMeDS). The best subset is then used to produce the initial estimate of the homography matrix and
+  /// the mask of inliers/outliers.
+  ///
+  /// Regardless of the method, robust or not, the computed homography matrix is refined further (using
+  /// inliers only in case of a robust method) with the Levenberg-Marquardt method to reduce the
+  /// re-projection error even more.
+  ///
+  /// The methods RANSAC and RHO can handle practically any ratio of outliers but need a threshold to
+  /// distinguish inliers from outliers. The method LMeDS does not need any threshold but it works
+  /// correctly only when there are more than 50% of inliers. Finally, if there are no outliers and the
+  /// noise is rather small, use the default method (method=0).
+  ///
+  /// The function is used to find initial intrinsic and extrinsic matrices. Homography matrix is
+  /// determined up to a scale. If `h_{33}` is non-zero, the matrix is normalized so that `h_{33}=1`.
+  ///
+  /// Note: Whenever an `H` matrix cannot be estimated, an empty one will be returned.
+  ///
+  /// See also:
+  /// getAffineTransform, estimateAffine2D, estimateAffinePartial2D, getPerspectiveTransform, warpPerspective,
+  /// perspectiveTransform
+  ///
+  /// C++: `cv::findHomography`
+  ///
+  /// - Parameters:
+  ///   - srcPoints: Coordinates of the points in the original plane, a matrix of the type CV_32FC2 or vector\<Point2f\> .
+  ///   - dstPoints: Coordinates of the points in the target plane, a matrix of the type CV_32FC2 or a vector\<Point2f\> .
+  ///   - method: Method used to compute a homography matrix. The following methods are possible: - **0** - a regular method using all the points, i.e., the least squares method - `RANSAC` - RANSAC-based robust method - `LMEDS` - Least-Median robust method - `RHO` - PROSAC-based robust method
+  ///   - ransacReprojThreshold: Maximum allowed reprojection error to treat a point pair as an inlier (used in the RANSAC and RHO methods only). That is, if `\| \texttt{dstPoints} _i - \texttt{convertPointsHomogeneous} ( \texttt{H} \cdot \texttt{srcPoints} _i) \|_2 > \texttt{ransacReprojThreshold}` then the point `i` is considered as an outlier. If srcPoints and dstPoints are measured in pixels, it usually makes sense to set this parameter somewhere in the range of 1 to 10.
+  ///   - maxIters: The maximum number of RANSAC iterations.
+  ///   - confidence: Confidence level, between 0 and 1.
+  /// - Returns: `mask`: Optional output mask set by a robust method ( RANSAC or LMeDS ). Note that the input mask values are ignored.
+  public static func findHomography(
+    _ srcPoints: Mat,
+    dstPoints: Mat,
+    method: RobustEstimationMethod? = nil,
+    ransacReprojThreshold: Double = 3,
+    maxIters: Int = 2000,
+    confidence: Double = 0.995
+  ) throws(OpenCVError) -> (result: Mat, mask: Mat) {
+    var _out_result = Mat()
+    var _out_mask = Mat()
+    try Self.findHomography(srcPoints, dstPoints: dstPoints, method: method, ransacReprojThreshold: ransacReprojThreshold, maxIters: maxIters, confidence: confidence, into: &_out_result, mask: &_out_mask)
+    return (result: _out_result, mask: _out_mask)
+  }
+
+  /// Finds a perspective transformation between two planes.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::findHomography`
+  public static func findHomography(
+    _ srcPoints: Mat,
+    dstPoints: Mat,
+    method: RobustEstimationMethod? = nil,
+    ransacReprojThreshold: Double = 3,
+    maxIters: Int = 2000,
+    confidence: Double = 0.995,
+    into result: inout Mat,
+    mask: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_method = try unsafe _arena.lower(optional: method)
+    let _arg_maxIters = try maxIters.c
+    try srcPoints.withHandle { _arg_srcPoints throws(OpenCVError) in
+      try dstPoints.withHandle { _arg_dstPoints throws(OpenCVError) in
+        try result.withOutputHandle { _result throws(OpenCVError) in
+          try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
+            try unsafe check(lcv_geometry_findHomography(_arg_srcPoints, _arg_dstPoints, _arg_method, ransacReprojThreshold, _arg_mask, _arg_maxIters, confidence, _result))
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// C++: `cv::findHomography`
+  public static func findHomography(
+    _ srcPoints: Mat,
+    dstPoints: Mat,
+    params: UsacParams
+  ) throws(OpenCVError) -> (result: Mat, mask: Mat) {
+    var _out_result = Mat()
+    var _out_mask = Mat()
+    try Self.findHomography(srcPoints, dstPoints: dstPoints, params: params, into: &_out_result, mask: &_out_mask)
+    return (result: _out_result, mask: _out_mask)
+  }
+
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::findHomography`
+  public static func findHomography(
+    _ srcPoints: Mat,
+    dstPoints: Mat,
+    params: UsacParams,
+    into result: inout Mat,
+    mask: inout Mat
+  ) throws(OpenCVError) {
+    let _arg_params = try params.c
+    try srcPoints.withHandle { _arg_srcPoints throws(OpenCVError) in
+      try dstPoints.withHandle { _arg_dstPoints throws(OpenCVError) in
+        try result.withOutputHandle { _result throws(OpenCVError) in
+          try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
+            try unsafe check(lcv_geometry_findHomography_2(_arg_srcPoints, _arg_dstPoints, _arg_mask, _arg_params, _result))
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Computes an RQ decomposition of 3x3 matrices.
+  ///
+  /// The function computes a RQ decomposition using the given rotations. This function is used in
+  /// `decomposeProjectionMatrix` to decompose the left 3x3 submatrix of a projection matrix into a camera
+  /// and a rotation matrix.
+  ///
+  /// It optionally returns three rotation matrices, one for each axis, and the three Euler angles in
+  /// degrees (as the return value) that could be used in OpenGL. Note, there is always more than one
+  /// sequence of rotations about the three principal axes that results in the same orientation of an
+  /// object, e.g. see (Slabaugh) . Returned three rotation matrices and corresponding three Euler angles
+  /// are only one of the possible solutions.
+  ///
+  /// C++: `cv::RQDecomp3x3`
+  ///
+  /// - Parameters:
+  ///   - src: 3x3 input matrix.
+  /// - Returns: `mtxR`: Output 3x3 upper-triangular matrix. `mtxQ`: Output 3x3 orthogonal matrix. `qx`: Optional output 3x3 rotation matrix around x-axis. `qy`: Optional output 3x3 rotation matrix around y-axis. `qz`: Optional output 3x3 rotation matrix around z-axis.
+  public static func RQDecomp3x3(
+    _ src: Mat
+  ) throws(OpenCVError) -> (result: Vec3d, mtxR: Mat, mtxQ: Mat, qx: Mat, qy: Mat, qz: Mat) {
+    var _out_mtxR = Mat()
+    var _out_mtxQ = Mat()
+    var _out_qx = Mat()
+    var _out_qy = Mat()
+    var _out_qz = Mat()
+    let _other = try Self.RQDecomp3x3(src, into: &_out_mtxR, mtxQ: &_out_mtxQ, qx: &_out_qx, qy: &_out_qy, qz: &_out_qz)
+    return (result: _other, mtxR: _out_mtxR, mtxQ: _out_mtxQ, qx: _out_qx, qy: _out_qy, qz: _out_qz)
+  }
+
+  /// Computes an RQ decomposition of 3x3 matrices.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::RQDecomp3x3`
+  public static func RQDecomp3x3(
+    _ src: Mat,
+    into mtxR: inout Mat,
+    mtxQ: inout Mat,
+    qx: inout Mat,
+    qy: inout Mat,
+    qz: inout Mat
+  ) throws(OpenCVError) -> Vec3d {
+    var _result = lcv_core_Vec3d()
+    return try src.withHandle { _arg_src throws(OpenCVError) in
+      return try mtxR.withOutputHandle { _arg_mtxR throws(OpenCVError) in
+        return try mtxQ.withOutputHandle { _arg_mtxQ throws(OpenCVError) in
+          return try qx.withOutputHandle { _arg_qx throws(OpenCVError) in
+            return try qy.withOutputHandle { _arg_qy throws(OpenCVError) in
+              return try qz.withOutputHandle { _arg_qz throws(OpenCVError) in
+                try unsafe check(lcv_geometry_RQDecomp3x3(_arg_src, _arg_mtxR, _arg_mtxQ, _arg_qx, _arg_qy, _arg_qz, &_result))
+                return Vec3d.lift(_result)
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Decomposes a projection matrix into a rotation matrix and a camera intrinsic matrix.
+  ///
+  /// The function computes a decomposition of a projection matrix into a calibration and a rotation
+  /// matrix and the position of a camera.
+  ///
+  /// It optionally returns three rotation matrices, one for each axis, and three Euler angles that could
+  /// be used in OpenGL. Note, there is always more than one sequence of rotations about the three
+  /// principal axes that results in the same orientation of an object, e.g. see (Slabaugh) . Returned
+  /// three rotation matrices and corresponding three Euler angles are only one of the possible solutions.
+  ///
+  /// The function is based on `RQDecomp3x3` .
+  ///
+  /// C++: `cv::decomposeProjectionMatrix`
+  ///
+  /// - Parameters:
+  ///   - projMatrix: 3x4 input projection matrix P.
+  /// - Returns: `cameraMatrix`: Output 3x3 camera intrinsic matrix `\cameramatrix{A}`. `rotMatrix`: Output 3x3 external rotation matrix R. `transVect`: Output 4x1 vector representing the camera position in homogeneous coordinates. To obtain the translation vector, use t = -rotMatrix * transVect[:3]. `rotMatrixX`: Optional 3x3 rotation matrix around x-axis. `rotMatrixY`: Optional 3x3 rotation matrix around y-axis. `rotMatrixZ`: Optional 3x3 rotation matrix around z-axis. `eulerAngles`: Optional three-element vector containing three Euler angles of rotation in degrees.
+  public static func decomposeProjectionMatrix(
+    _ projMatrix: Mat
+  ) throws(OpenCVError) -> (cameraMatrix: Mat, rotMatrix: Mat, transVect: Mat, rotMatrixX: Mat, rotMatrixY: Mat, rotMatrixZ: Mat, eulerAngles: Mat) {
+    var _out_cameraMatrix = Mat()
+    var _out_rotMatrix = Mat()
+    var _out_transVect = Mat()
+    var _out_rotMatrixX = Mat()
+    var _out_rotMatrixY = Mat()
+    var _out_rotMatrixZ = Mat()
+    var _out_eulerAngles = Mat()
+    try Self.decomposeProjectionMatrix(projMatrix, into: &_out_cameraMatrix, rotMatrix: &_out_rotMatrix, transVect: &_out_transVect, rotMatrixX: &_out_rotMatrixX, rotMatrixY: &_out_rotMatrixY, rotMatrixZ: &_out_rotMatrixZ, eulerAngles: &_out_eulerAngles)
+    return (cameraMatrix: _out_cameraMatrix, rotMatrix: _out_rotMatrix, transVect: _out_transVect, rotMatrixX: _out_rotMatrixX, rotMatrixY: _out_rotMatrixY, rotMatrixZ: _out_rotMatrixZ, eulerAngles: _out_eulerAngles)
+  }
+
+  /// Decomposes a projection matrix into a rotation matrix and a camera intrinsic matrix.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::decomposeProjectionMatrix`
+  public static func decomposeProjectionMatrix(
+    _ projMatrix: Mat,
+    into cameraMatrix: inout Mat,
+    rotMatrix: inout Mat,
+    transVect: inout Mat,
+    rotMatrixX: inout Mat,
+    rotMatrixY: inout Mat,
+    rotMatrixZ: inout Mat,
+    eulerAngles: inout Mat
+  ) throws(OpenCVError) {
+    try projMatrix.withHandle { _arg_projMatrix throws(OpenCVError) in
+      try cameraMatrix.withOutputHandle { _arg_cameraMatrix throws(OpenCVError) in
+        try rotMatrix.withOutputHandle { _arg_rotMatrix throws(OpenCVError) in
+          try transVect.withOutputHandle { _arg_transVect throws(OpenCVError) in
+            try rotMatrixX.withOutputHandle { _arg_rotMatrixX throws(OpenCVError) in
+              try rotMatrixY.withOutputHandle { _arg_rotMatrixY throws(OpenCVError) in
+                try rotMatrixZ.withOutputHandle { _arg_rotMatrixZ throws(OpenCVError) in
+                  try eulerAngles.withOutputHandle { _arg_eulerAngles throws(OpenCVError) in
+                    try unsafe check(lcv_geometry_decomposeProjectionMatrix(_arg_projMatrix, _arg_cameraMatrix, _arg_rotMatrix, _arg_transVect, _arg_rotMatrixX, _arg_rotMatrixY, _arg_rotMatrixZ, _arg_eulerAngles))
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Computes partial derivatives of the matrix product for each multiplied matrix.
+  ///
+  /// The function computes partial derivatives of the elements of the matrix product `A*B` with regard to
+  /// the elements of each of the two input matrices. The function is used to compute the Jacobian
+  /// matrices in `stereoCalibrate` but can also be used in any other similar optimization function.
+  ///
+  /// C++: `cv::matMulDeriv`
+  ///
+  /// - Parameters:
+  ///   - A: First multiplied matrix.
+  ///   - B: Second multiplied matrix.
+  /// - Returns: `dABdA`: First output derivative matrix d(A\*B)/dA of size `\texttt{A.rows*B.cols} \times {A.rows*A.cols}` . `dABdB`: Second output derivative matrix d(A\*B)/dB of size `\texttt{A.rows*B.cols} \times {B.rows*B.cols}` .
+  public static func matMulDeriv(_ A: Mat, B: Mat) throws(OpenCVError) -> (dABdA: Mat, dABdB: Mat) {
+    var _out_dABdA = Mat()
+    var _out_dABdB = Mat()
+    try Self.matMulDeriv(A, B: B, into: &_out_dABdA, dABdB: &_out_dABdB)
+    return (dABdA: _out_dABdA, dABdB: _out_dABdB)
+  }
+
+  /// Computes partial derivatives of the matrix product for each multiplied matrix.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::matMulDeriv`
+  public static func matMulDeriv(_ A: Mat, B: Mat, into dABdA: inout Mat, dABdB: inout Mat) throws(OpenCVError) {
+    try A.withHandle { _arg_A throws(OpenCVError) in
+      try B.withHandle { _arg_B throws(OpenCVError) in
+        try dABdA.withOutputHandle { _arg_dABdA throws(OpenCVError) in
+          try dABdB.withOutputHandle { _arg_dABdB throws(OpenCVError) in
+            try unsafe check(lcv_geometry_matMulDeriv(_arg_A, _arg_B, _arg_dABdA, _arg_dABdB))
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Combines two rotation-and-shift transformations.
+  ///
+  /// The functions compute:
+  ///
+  /// ```tex
+  /// \begin{array}{l} \texttt{rvec3} =  \mathrm{rodrigues} ^{-1} \left ( \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \mathrm{rodrigues} ( \texttt{rvec1} ) \right )  \\ \texttt{tvec3} =  \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \texttt{tvec1} +  \texttt{tvec2} \end{array} ,
+  /// ```
+  ///
+  /// where `\mathrm{rodrigues}` denotes a rotation vector to a rotation matrix transformation, and
+  /// `\mathrm{rodrigues}^{-1}` denotes the inverse transformation. See `Rodrigues` for details.
+  ///
+  /// Also, the functions can compute the derivatives of the output vectors with regards to the input
+  /// vectors (see `matMulDeriv` ). The functions are used inside `stereoCalibrate` but can also be used in
+  /// your own code where Levenberg-Marquardt or another gradient-based solver is used to optimize a
+  /// function that contains a matrix multiplication.
+  ///
+  /// C++: `cv::composeRT`
+  ///
+  /// - Parameters:
+  ///   - rvec1: First rotation vector.
+  ///   - tvec1: First translation vector.
+  ///   - rvec2: Second rotation vector.
+  ///   - tvec2: Second translation vector.
+  /// - Returns: `rvec3`: Output rotation vector of the superposition. `tvec3`: Output translation vector of the superposition. `dr3dr1`: Optional output derivative of rvec3 with regard to rvec1. `dr3dt1`: Optional output derivative of rvec3 with regard to tvec1. `dr3dr2`: Optional output derivative of rvec3 with regard to rvec2. `dr3dt2`: Optional output derivative of rvec3 with regard to tvec2. `dt3dr1`: Optional output derivative of tvec3 with regard to rvec1. `dt3dt1`: Optional output derivative of tvec3 with regard to tvec1. `dt3dr2`: Optional output derivative of tvec3 with regard to rvec2. `dt3dt2`: Optional output derivative of tvec3 with regard to tvec2.
+  public static func composeRT(
+    _ rvec1: Mat,
+    tvec1: Mat,
+    rvec2: Mat,
+    tvec2: Mat
+  ) throws(OpenCVError) -> (rvec3: Mat, tvec3: Mat, dr3dr1: Mat, dr3dt1: Mat, dr3dr2: Mat, dr3dt2: Mat, dt3dr1: Mat, dt3dt1: Mat, dt3dr2: Mat, dt3dt2: Mat) {
+    var _out_rvec3 = Mat()
+    var _out_tvec3 = Mat()
+    var _out_dr3dr1 = Mat()
+    var _out_dr3dt1 = Mat()
+    var _out_dr3dr2 = Mat()
+    var _out_dr3dt2 = Mat()
+    var _out_dt3dr1 = Mat()
+    var _out_dt3dt1 = Mat()
+    var _out_dt3dr2 = Mat()
+    var _out_dt3dt2 = Mat()
+    try Self.composeRT(rvec1, tvec1: tvec1, rvec2: rvec2, tvec2: tvec2, into: &_out_rvec3, tvec3: &_out_tvec3, dr3dr1: &_out_dr3dr1, dr3dt1: &_out_dr3dt1, dr3dr2: &_out_dr3dr2, dr3dt2: &_out_dr3dt2, dt3dr1: &_out_dt3dr1, dt3dt1: &_out_dt3dt1, dt3dr2: &_out_dt3dr2, dt3dt2: &_out_dt3dt2)
+    return (rvec3: _out_rvec3, tvec3: _out_tvec3, dr3dr1: _out_dr3dr1, dr3dt1: _out_dr3dt1, dr3dr2: _out_dr3dr2, dr3dt2: _out_dr3dt2, dt3dr1: _out_dt3dr1, dt3dt1: _out_dt3dt1, dt3dr2: _out_dt3dr2, dt3dt2: _out_dt3dt2)
+  }
+
+  /// Combines two rotation-and-shift transformations.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::composeRT`
+  public static func composeRT(
+    _ rvec1: Mat,
+    tvec1: Mat,
+    rvec2: Mat,
+    tvec2: Mat,
+    into rvec3: inout Mat,
+    tvec3: inout Mat,
+    dr3dr1: inout Mat,
+    dr3dt1: inout Mat,
+    dr3dr2: inout Mat,
+    dr3dt2: inout Mat,
+    dt3dr1: inout Mat,
+    dt3dt1: inout Mat,
+    dt3dr2: inout Mat,
+    dt3dt2: inout Mat
+  ) throws(OpenCVError) {
+    try rvec1.withHandle { _arg_rvec1 throws(OpenCVError) in
+      try tvec1.withHandle { _arg_tvec1 throws(OpenCVError) in
+        try rvec2.withHandle { _arg_rvec2 throws(OpenCVError) in
+          try tvec2.withHandle { _arg_tvec2 throws(OpenCVError) in
+            try rvec3.withOutputHandle { _arg_rvec3 throws(OpenCVError) in
+              try tvec3.withOutputHandle { _arg_tvec3 throws(OpenCVError) in
+                try dr3dr1.withOutputHandle { _arg_dr3dr1 throws(OpenCVError) in
+                  try dr3dt1.withOutputHandle { _arg_dr3dt1 throws(OpenCVError) in
+                    try dr3dr2.withOutputHandle { _arg_dr3dr2 throws(OpenCVError) in
+                      try dr3dt2.withOutputHandle { _arg_dr3dt2 throws(OpenCVError) in
+                        try dt3dr1.withOutputHandle { _arg_dt3dr1 throws(OpenCVError) in
+                          try dt3dt1.withOutputHandle { _arg_dt3dt1 throws(OpenCVError) in
+                            try dt3dr2.withOutputHandle { _arg_dt3dr2 throws(OpenCVError) in
+                              try dt3dt2.withOutputHandle { _arg_dt3dt2 throws(OpenCVError) in
+                                try unsafe check(lcv_geometry_composeRT(_arg_rvec1, _arg_tvec1, _arg_rvec2, _arg_tvec2, _arg_rvec3, _arg_tvec3, _arg_dr3dr1, _arg_dr3dt1, _arg_dr3dr2, _arg_dr3dt2, _arg_dt3dr1, _arg_dt3dt1, _arg_dt3dr2, _arg_dt3dt2))
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Projects 3D points to an image plane.
+  ///
+  /// The function computes the 2D projections of 3D points to the image plane, given intrinsic and
+  /// extrinsic camera parameters. Optionally, the function computes Jacobians -matrices of partial
+  /// derivatives of image points coordinates (as functions of all the input parameters) with respect to
+  /// the particular parameters, intrinsic and/or extrinsic. The Jacobians are used during the global
+  /// optimization in `calibrateCamera`, `solvePnP`, and `stereoCalibrate`. The function itself
+  /// can also be used to compute a re-projection error, given the current intrinsic and extrinsic
+  /// parameters.
+  ///
+  /// Note: **Coordinate Systems:**
+  /// - **Input (`objectPoints`)**: 3D points in the **world coordinate frame**.
+  /// - **Output (`imagePoints`)**: 2D projections in **pixel coordinates** of the image plane, with distortion applied.
+  ///   The coordinates `(u, v)` are measured in pixels from the top-left corner of the image.
+  ///
+  /// The transformation chain is: World coordinates → Camera coordinates (via rvec/tvec) → Normalized camera coordinates
+  /// → Distortion applied → Pixel coordinates (via cameraMatrix).
+  ///
+  /// Note: By setting rvec = tvec = `[0, 0, 0]`, or by setting cameraMatrix to a 3x3 identity matrix,
+  /// or by passing zero distortion coefficients, one can get various useful partial cases of the
+  /// function. This means, one can compute the distorted coordinates for a sparse set of points or apply
+  /// a perspective transformation (and also compute the derivatives) in the ideal zero-distortion setup.
+  ///
+  /// C++: `cv::projectPoints`
+  ///
+  /// - Parameters:
+  ///   - objectPoints: Array of object points expressed wrt. the world coordinate frame. A 3xN/Nx3 1-channel or 1xN/Nx1 3-channel (or vector\<Point3f\> ), where N is the number of points in the view.
+  ///   - rvec: The rotation vector (`Rodrigues`) that, together with tvec, performs a change of basis from world to camera coordinate system, see `calibrateCamera` for details.
+  ///   - tvec: The translation vector, see parameter description above.
+  ///   - cameraMatrix: Camera intrinsic matrix `\cameramatrix{A}` .
+  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs` . If the vector is empty, the zero distortion coefficients are assumed.
+  ///   - aspectRatio: Optional "fixed aspect ratio" parameter. If the parameter is not 0, the function assumes that the aspect ratio (`f_x / f_y`) is fixed and correspondingly adjusts the jacobian matrix.
+  /// - Returns: `imagePoints`: Output array of image points in **pixel coordinates**, 1xN/Nx1 2-channel, or vector\<Point2f\> . `jacobian`: Optional output 2Nx(10+\<numDistCoeffs\>) jacobian matrix of derivatives of image points with respect to components of the rotation vector, translation vector, focal lengths, coordinates of the principal point and the distortion coefficients. In the old interface different components of the jacobian are returned via different output parameters.
+  public static func projectPoints(
+    _ objectPoints: Mat,
+    rvec: Mat,
+    tvec: Mat,
+    cameraMatrix: Mat,
+    distCoeffs: Mat,
+    aspectRatio: Double = 0
+  ) throws(OpenCVError) -> (imagePoints: Mat, jacobian: Mat) {
+    var _out_imagePoints = Mat()
+    var _out_jacobian = Mat()
+    try Self.projectPoints(objectPoints, rvec: rvec, tvec: tvec, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, aspectRatio: aspectRatio, into: &_out_imagePoints, jacobian: &_out_jacobian)
+    return (imagePoints: _out_imagePoints, jacobian: _out_jacobian)
+  }
+
+  /// Projects 3D points to an image plane.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::projectPoints`
+  public static func projectPoints(
+    _ objectPoints: Mat,
+    rvec: Mat,
+    tvec: Mat,
+    cameraMatrix: Mat,
+    distCoeffs: Mat,
+    aspectRatio: Double = 0,
+    into imagePoints: inout Mat,
+    jacobian: inout Mat
+  ) throws(OpenCVError) {
+    try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
+      try rvec.withHandle { _arg_rvec throws(OpenCVError) in
+        try tvec.withHandle { _arg_tvec throws(OpenCVError) in
+          try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+            try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+              try imagePoints.withOutputHandle { _arg_imagePoints throws(OpenCVError) in
+                try jacobian.withZeroedHandle { _arg_jacobian throws(OpenCVError) in
+                  try unsafe check(lcv_geometry_projectPoints(_arg_objectPoints, _arg_rvec, _arg_tvec, _arg_cameraMatrix, _arg_distCoeffs, _arg_imagePoints, _arg_jacobian, aspectRatio))
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// C++: `cv::projectPoints`
+  public static func projectPointsSepJ(
+    _ objectPoints: Mat,
+    rvec: Mat,
+    tvec: Mat,
+    cameraMatrix: Mat,
+    distCoeffs: Mat,
+    aspectRatio: Double = 0.0
+  ) throws(OpenCVError) -> (imagePoints: Mat, dpdr: Mat, dpdt: Mat, dpdf: Mat, dpdc: Mat, dpdk: Mat, dpdo: Mat) {
+    var _out_imagePoints = Mat()
+    var _out_dpdr = Mat()
+    var _out_dpdt = Mat()
+    var _out_dpdf = Mat()
+    var _out_dpdc = Mat()
+    var _out_dpdk = Mat()
+    var _out_dpdo = Mat()
+    try Self.projectPointsSepJ(objectPoints, rvec: rvec, tvec: tvec, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, aspectRatio: aspectRatio, into: &_out_imagePoints, dpdr: &_out_dpdr, dpdt: &_out_dpdt, dpdf: &_out_dpdf, dpdc: &_out_dpdc, dpdk: &_out_dpdk, dpdo: &_out_dpdo)
+    return (imagePoints: _out_imagePoints, dpdr: _out_dpdr, dpdt: _out_dpdt, dpdf: _out_dpdf, dpdc: _out_dpdc, dpdk: _out_dpdk, dpdo: _out_dpdo)
+  }
+
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::projectPoints`
+  public static func projectPointsSepJ(
+    _ objectPoints: Mat,
+    rvec: Mat,
+    tvec: Mat,
+    cameraMatrix: Mat,
+    distCoeffs: Mat,
+    aspectRatio: Double = 0.0,
+    into imagePoints: inout Mat,
+    dpdr: inout Mat,
+    dpdt: inout Mat,
+    dpdf: inout Mat,
+    dpdc: inout Mat,
+    dpdk: inout Mat,
+    dpdo: inout Mat
+  ) throws(OpenCVError) {
+    try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
+      try rvec.withHandle { _arg_rvec throws(OpenCVError) in
+        try tvec.withHandle { _arg_tvec throws(OpenCVError) in
+          try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+            try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+              try imagePoints.withOutputHandle { _arg_imagePoints throws(OpenCVError) in
+                try dpdr.withOutputHandle { _arg_dpdr throws(OpenCVError) in
+                  try dpdt.withOutputHandle { _arg_dpdt throws(OpenCVError) in
+                    try dpdf.withOutputHandle { _arg_dpdf throws(OpenCVError) in
+                      try dpdc.withOutputHandle { _arg_dpdc throws(OpenCVError) in
+                        try dpdk.withOutputHandle { _arg_dpdk throws(OpenCVError) in
+                          try dpdo.withOutputHandle { _arg_dpdo throws(OpenCVError) in
+                            try unsafe check(lcv_geometry_projectPoints_2(_arg_objectPoints, _arg_rvec, _arg_tvec, _arg_cameraMatrix, _arg_distCoeffs, _arg_imagePoints, _arg_dpdr, _arg_dpdt, _arg_dpdf, _arg_dpdc, _arg_dpdk, _arg_dpdo, aspectRatio))
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences:
+  ///
+  /// See also: `calib3d_solvePnP`
+  ///
+  /// This function returns the rotation and the translation vectors that transform a 3D point expressed in the object
+  /// coordinate frame to the camera coordinate frame, using different methods:
+  /// - P3P methods (`SOLVEPNP_P3P`, `SOLVEPNP_AP3P`): need 4 input points to return a unique solution.
+  /// - `SOLVEPNP_IPPE` Input points must be >= 4 and object points must be coplanar.
+  /// - `SOLVEPNP_IPPE_SQUARE` Special case suitable for marker pose estimation.
+  /// Number of input points must be 4. Object points must be defined in the following order:
+  ///   - point 0: [-squareLength / 2,  squareLength / 2, 0]
+  ///   - point 1: [ squareLength / 2,  squareLength / 2, 0]
+  ///   - point 2: [ squareLength / 2, -squareLength / 2, 0]
+  ///   - point 3: [-squareLength / 2, -squareLength / 2, 0]
+  /// - for all the other flags, number of input points must be >= 4 and object points can be in any configuration.
+  ///
+  /// More information about Perspective-n-Points is described in `calib3d_solvePnP`
+  ///
+  /// Note:
+  ///   -   An example of how to use solvePnP for planar augmented reality can be found at
+  ///   opencv_source_code/samples/python/plane_ar.py
+  ///   -   If you are using Python:
+  ///   - Numpy array slices won't work as input because solvePnP requires contiguous
+  ///   arrays (enforced by the assertion using cv::Mat::checkVector() around line 55 of
+  ///   modules/3d/src/solvepnp.cpp version 2.4.9)
+  ///   - The P3P algorithm requires image points to be in an array of shape (N,1,2) due
+  ///   to its calling of `undistortPoints` (around line 75 of modules/3d/src/solvepnp.cpp version 2.4.9)
+  ///   which requires 2-channel information.
+  ///   - Thus, given some data D = np.array(...) where D.shape = (N,M), in order to use a subset of
+  ///   it as, e.g., imagePoints, one must effectively copy it into a new array: imagePoints =
+  ///   np.ascontiguousarray(D[:,:2]).reshape((N,1,2))
+  ///   -   The minimum number of points is 4 in the general case. In the case of `SOLVEPNP_P3P` and `SOLVEPNP_AP3P`
+  ///   methods, it is required to use exactly 4 points (the first 3 points are used to estimate all the solutions
+  ///   of the P3P problem, the last one is used to retain the best solution that minimizes the reprojection error).
+  ///   -   With `SOLVEPNP_ITERATIVE` method and `useExtrinsicGuess=true`, the minimum number of points is 3 (3 points
+  ///   are sufficient to compute a pose but there are up to 4 solutions). The initial solution should be close to the
+  ///   global solution to converge. The function returns true if some solution is found. User code is responsible for
+  ///   solution quality assessment.
+  ///   -   With `SOLVEPNP_IPPE` input points must be >= 4 and object points must be coplanar.
+  ///   -   With `SOLVEPNP_IPPE_SQUARE` this is a special case suitable for marker pose estimation.
+  ///   Number of input points must be 4. Object points must be defined in the following order:
+  ///   - point 0: [-squareLength / 2,  squareLength / 2, 0]
+  ///   - point 1: [ squareLength / 2,  squareLength / 2, 0]
+  ///   - point 2: [ squareLength / 2, -squareLength / 2, 0]
+  ///   - point 3: [-squareLength / 2, -squareLength / 2, 0]
+  ///   -  With `SOLVEPNP_SQPNP` input points must be >= 3
+  ///
+  /// C++: `cv::solvePnP`
+  ///
+  /// - Parameters:
+  ///   - objectPoints: Array of object points in the object coordinate space, Nx3 1-channel or 1xN/Nx1 3-channel, where N is the number of points. vector\<Point3d\> can be also passed here.
+  ///   - imagePoints: Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel, where N is the number of points. vector\<Point2d\> can be also passed here.
+  ///   - cameraMatrix: Input camera intrinsic matrix `\cameramatrix{A}` .
+  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
+  ///   - flags: Method for solving a PnP problem: see `calib3d_solvePnP_flags`
+  /// - Returns: `rvec`: Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. `tvec`: Output translation vector.
+  public static func solvePnP(
+    _ objectPoints: Mat,
+    imagePoints: Mat,
+    cameraMatrix: Mat,
+    distCoeffs: Mat,
+    flags: SolvePnPMethod = .iterative
+  ) throws(OpenCVError) -> (result: Bool, rvec: Mat, tvec: Mat) {
+    var _out_rvec = Mat()
+    var _out_tvec = Mat()
+    let _other = try Self.solvePnP(objectPoints, imagePoints: imagePoints, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, flags: flags, into: &_out_rvec, tvec: &_out_tvec)
+    return (result: _other, rvec: _out_rvec, tvec: _out_tvec)
+  }
+
+  /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences:
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::solvePnP`
+  public static func solvePnP(
+    _ objectPoints: Mat,
+    imagePoints: Mat,
+    cameraMatrix: Mat,
+    distCoeffs: Mat,
+    flags: SolvePnPMethod = .iterative,
+    into rvec: inout Mat,
+    tvec: inout Mat
+  ) throws(OpenCVError) -> Bool {
+    let _arg_flags = try flags.c
+    var _result = Bool()
+    return try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
+      return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
+        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+          return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+            return try rvec.withOutputHandle { _arg_rvec throws(OpenCVError) in
+              return try tvec.withOutputHandle { _arg_tvec throws(OpenCVError) in
+                try unsafe check(lcv_geometry_solvePnP(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_flags, &_result))
+                return _result
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences:
+  /// Uses `rvec`, `tvec` as the initial estimate and replaces them with the solution.
+  /// C++: `cv::solvePnP`
+  public static func solvePnP(
+    _ objectPoints: Mat,
+    imagePoints: Mat,
+    cameraMatrix: Mat,
+    distCoeffs: Mat,
+    rvec: inout Mat,
+    tvec: inout Mat,
+    flags: SolvePnPMethod = .iterative
+  ) throws(OpenCVError) -> Bool {
+    let _arg_flags = try flags.c
+    var _result = Bool()
+    return try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
+      return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
+        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+          return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+            return try rvec.withMutableHandle { _arg_rvec throws(OpenCVError) in
+              return try tvec.withMutableHandle { _arg_tvec throws(OpenCVError) in
+                try unsafe check(lcv_geometry_solvePnP_guess(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_flags, &_result))
+                return _result
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
   /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences using the RANSAC scheme to deal with bad matches.
   ///
   /// See also: `calib3d_solvePnP`
@@ -90,829 +889,6 @@ extension CV {
                 return try inliers.withZeroedHandle { _arg_inliers throws(OpenCVError) in
                   try unsafe check(lcv_geometry_solvePnPRansac(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_iterationsCount, reprojectionError, confidence, _arg_inliers, _arg_flags, &_result))
                   return _result
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences using the RANSAC scheme to deal with bad matches.
-  /// Uses `rvec`, `tvec` as the initial estimate and replaces them with the solution.
-  /// C++: `cv::solvePnPRansac`
-  public static func solvePnPRansac(
-    _ objectPoints: Mat,
-    imagePoints: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    rvec: inout Mat,
-    tvec: inout Mat,
-    iterationsCount: Int = 100,
-    reprojectionError: Float = 8.0,
-    confidence: Double = 0.99,
-    flags: SolvePnPMethod = .iterative
-  ) throws(OpenCVError) -> (result: Bool, inliers: Mat) {
-    var _out_inliers = Mat()
-    let _other = try Self.solvePnPRansac(objectPoints, imagePoints: imagePoints, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, rvec: &rvec, tvec: &tvec, iterationsCount: iterationsCount, reprojectionError: reprojectionError, confidence: confidence, flags: flags, into: &_out_inliers)
-    return (result: _other, inliers: _out_inliers)
-  }
-
-  /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences using the RANSAC scheme to deal with bad matches.
-  /// Uses `rvec`, `tvec` as the initial estimate and replaces them with the solution.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::solvePnPRansac`
-  public static func solvePnPRansac(
-    _ objectPoints: Mat,
-    imagePoints: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    rvec: inout Mat,
-    tvec: inout Mat,
-    iterationsCount: Int = 100,
-    reprojectionError: Float = 8.0,
-    confidence: Double = 0.99,
-    flags: SolvePnPMethod = .iterative,
-    into inliers: inout Mat
-  ) throws(OpenCVError) -> Bool {
-    let _arg_iterationsCount = try iterationsCount.c
-    let _arg_flags = try flags.c
-    var _result = Bool()
-    return try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
-      return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
-        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
-          return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-            return try rvec.withMutableHandle { _arg_rvec throws(OpenCVError) in
-              return try tvec.withMutableHandle { _arg_tvec throws(OpenCVError) in
-                return try inliers.withZeroedHandle { _arg_inliers throws(OpenCVError) in
-                  try unsafe check(lcv_geometry_solvePnPRansac_guess(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_iterationsCount, reprojectionError, confidence, _arg_inliers, _arg_flags, &_result))
-                  return _result
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// C++: `cv::solvePnPRansac`
-  public static func solvePnPRansac(
-    _ objectPoints: Mat,
-    imagePoints: Mat,
-    cameraMatrix: inout Mat,
-    distCoeffs: Mat,
-    params: UsacParams? = nil
-  ) throws(OpenCVError) -> (result: Bool, rvec: Mat, tvec: Mat, inliers: Mat) {
-    var _out_rvec = Mat()
-    var _out_tvec = Mat()
-    var _out_inliers = Mat()
-    let _other = try Self.solvePnPRansac(objectPoints, imagePoints: imagePoints, cameraMatrix: &cameraMatrix, distCoeffs: distCoeffs, params: params, into: &_out_rvec, tvec: &_out_tvec, inliers: &_out_inliers)
-    return (result: _other, rvec: _out_rvec, tvec: _out_tvec, inliers: _out_inliers)
-  }
-
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::solvePnPRansac`
-  public static func solvePnPRansac(
-    _ objectPoints: Mat,
-    imagePoints: Mat,
-    cameraMatrix: inout Mat,
-    distCoeffs: Mat,
-    params: UsacParams? = nil,
-    into rvec: inout Mat,
-    tvec: inout Mat,
-    inliers: inout Mat
-  ) throws(OpenCVError) -> Bool {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_params = try unsafe _arena.lower(optional: params)
-    var _result = Bool()
-    return try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
-      return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
-        return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-          return try cameraMatrix.withMutableHandle { _arg_cameraMatrix throws(OpenCVError) in
-            return try rvec.withZeroedHandle { _arg_rvec throws(OpenCVError) in
-              return try tvec.withZeroedHandle { _arg_tvec throws(OpenCVError) in
-                return try inliers.withZeroedHandle { _arg_inliers throws(OpenCVError) in
-                  try unsafe check(lcv_geometry_solvePnPRansac_2(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_inliers, _arg_params, &_result))
-                  return _result
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Finds an object pose `{}^{c}\mathbf{T}_o` from **3** 3D-2D point correspondences.
-  ///
-  /// See also: `calib3d_solvePnP`
-  ///
-  /// The function estimates the object pose given 3 object points, their corresponding image
-  /// projections, as well as the camera intrinsic matrix and the distortion coefficients.
-  ///
-  /// Note:
-  /// The solutions are sorted by reprojection errors (lowest to highest).
-  ///
-  /// C++: `cv::solveP3P`
-  ///
-  /// - Parameters:
-  ///   - objectPoints: Array of object points in the object coordinate space, 3x3 1-channel or 1x3/3x1 3-channel. vector\<Point3f\> can be also passed here.
-  ///   - imagePoints: Array of corresponding image points, 3x2 1-channel or 1x3/3x1 2-channel. vector\<Point2f\> can be also passed here.
-  ///   - cameraMatrix: Input camera intrinsic matrix `\cameramatrix{A}` .
-  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-  ///   - flags: Method for solving a P3P problem: - `SOLVEPNP_P3P` Method is based on the paper of Ding, Y., Yang, J., Larsson, V., Olsson, C., & Åstrom, K. "Revisiting the P3P Problem" ( (ding2023revisiting)). - `SOLVEPNP_AP3P` Method is based on the paper of T. Ke and S. Roumeliotis. "An Efficient Algebraic Solution to the Perspective-Three-Point Problem" ( (Ke17)).
-  /// - Returns: `rvecs`: Output rotation vectors (see `Rodrigues` ) that, together with tvecs, brings points from the model coordinate system to the camera coordinate system. A P3P problem has up to 4 solutions. `tvecs`: Output translation vectors.
-  public static func solveP3P(
-    _ objectPoints: Mat,
-    imagePoints: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    flags: SolvePnPMethod
-  ) throws(OpenCVError) -> (result: Int, rvecs: [Mat], tvecs: [Mat]) {
-    var _arg_rvecs = unsafe lcv_array()
-    var _arg_tvecs = unsafe lcv_array()
-    let _arg_flags = try flags.c
-    var _result = Int32()
-    return try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
-      return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
-        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
-          return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-            try unsafe check(lcv_geometry_solveP3P(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, &_arg_rvecs, &_arg_tvecs, _arg_flags, &_result))
-            return (result: Int(_result), rvecs: try unsafe Mat.liftArray(_arg_rvecs), tvecs: try unsafe Mat.liftArray(_arg_tvecs))
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Refine a pose (the translation and the rotation that transform a 3D point expressed in the object coordinate frame
-  /// to the camera coordinate frame) from a 3D-2D point correspondences and starting from an initial solution.
-  ///
-  /// See also: `calib3d_solvePnP`
-  ///
-  /// The function refines the object pose given at least 3 object points, their corresponding image
-  /// projections, an initial solution for the rotation and translation vector,
-  /// as well as the camera intrinsic matrix and the distortion coefficients.
-  /// The function minimizes the projection error with respect to the rotation and the translation vectors, according
-  /// to a Levenberg-Marquardt iterative minimization (Madsen04) (Eade13) process.
-  ///
-  /// C++: `cv::solvePnPRefineLM`
-  ///
-  /// - Parameters:
-  ///   - objectPoints: Array of object points in the object coordinate space, Nx3 1-channel or 1xN/Nx1 3-channel, where N is the number of points. vector\<Point3d\> can also be passed here.
-  ///   - imagePoints: Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel, where N is the number of points. vector\<Point2d\> can also be passed here.
-  ///   - cameraMatrix: Input camera intrinsic matrix `\cameramatrix{A}` .
-  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-  ///   - rvec: Input/Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. Input values are used as an initial solution.
-  ///   - tvec: Input/Output translation vector. Input values are used as an initial solution.
-  ///   - criteria: Criteria when to stop the Levenberg-Marquard iterative algorithm.
-  public static func solvePnPRefineLM(
-    _ objectPoints: Mat,
-    imagePoints: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    rvec: inout Mat,
-    tvec: inout Mat,
-    criteria: TermCriteria? = nil
-  ) throws(OpenCVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_criteria = try unsafe _arena.lower(optional: criteria)
-    try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
-      try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
-        try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
-          try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-            try rvec.withMutableHandle { _arg_rvec throws(OpenCVError) in
-              try tvec.withMutableHandle { _arg_tvec throws(OpenCVError) in
-                try unsafe check(lcv_geometry_solvePnPRefineLM(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_criteria))
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Refine a pose (the translation and the rotation that transform a 3D point expressed in the object coordinate frame
-  /// to the camera coordinate frame) from a 3D-2D point correspondences and starting from an initial solution.
-  ///
-  /// See also: `calib3d_solvePnP`
-  ///
-  /// The function refines the object pose given at least 3 object points, their corresponding image
-  /// projections, an initial solution for the rotation and translation vector,
-  /// as well as the camera intrinsic matrix and the distortion coefficients.
-  /// The function minimizes the projection error with respect to the rotation and the translation vectors, using a
-  /// virtual visual servoing (VVS) (Chaumette06) (Marchand16) scheme.
-  ///
-  /// C++: `cv::solvePnPRefineVVS`
-  ///
-  /// - Parameters:
-  ///   - objectPoints: Array of object points in the object coordinate space, Nx3 1-channel or 1xN/Nx1 3-channel, where N is the number of points. vector\<Point3d\> can also be passed here.
-  ///   - imagePoints: Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel, where N is the number of points. vector\<Point2d\> can also be passed here.
-  ///   - cameraMatrix: Input camera intrinsic matrix `\cameramatrix{A}` .
-  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-  ///   - rvec: Input/Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. Input values are used as an initial solution.
-  ///   - tvec: Input/Output translation vector. Input values are used as an initial solution.
-  ///   - criteria: Criteria when to stop the Levenberg-Marquard iterative algorithm.
-  ///   - vVSlambda: Gain for the virtual visual servoing control law, equivalent to the `\alpha` gain in the Damped Gauss-Newton formulation.
-  public static func solvePnPRefineVVS(
-    _ objectPoints: Mat,
-    imagePoints: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    rvec: inout Mat,
-    tvec: inout Mat,
-    criteria: TermCriteria? = nil,
-    vVSlambda: Double = 1
-  ) throws(OpenCVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_criteria = try unsafe _arena.lower(optional: criteria)
-    try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
-      try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
-        try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
-          try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-            try rvec.withMutableHandle { _arg_rvec throws(OpenCVError) in
-              try tvec.withMutableHandle { _arg_tvec throws(OpenCVError) in
-                try unsafe check(lcv_geometry_solvePnPRefineVVS(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_criteria, vVSlambda))
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences.
-  ///
-  /// See also: `calib3d_solvePnP`
-  ///
-  /// This function returns a list of all the possible solutions (a solution is a <rotation vector, translation vector>
-  /// couple), depending on the number of input points and the chosen method:
-  /// - P3P methods (`SOLVEPNP_P3P`, `SOLVEPNP_AP3P`): 3 or 4 input points. Number of returned solutions can be between 0 and 4 with 3 input points.
-  /// - `SOLVEPNP_IPPE` Input points must be >= 4 and object points must be coplanar. Returns 2 solutions.
-  /// - `SOLVEPNP_IPPE_SQUARE` Special case suitable for marker pose estimation.
-  /// Number of input points must be 4 and 2 solutions are returned. Object points must be defined in the following order:
-  ///   - point 0: [-squareLength / 2,  squareLength / 2, 0]
-  ///   - point 1: [ squareLength / 2,  squareLength / 2, 0]
-  ///   - point 2: [ squareLength / 2, -squareLength / 2, 0]
-  ///   - point 3: [-squareLength / 2, -squareLength / 2, 0]
-  /// - for all the other flags, number of input points must be >= 4 and object points can be in any configuration.
-  /// Only 1 solution is returned.
-  ///
-  /// More information is described in `calib3d_solvePnP`
-  ///
-  /// Note:
-  ///   -   An example of how to use solvePnP for planar augmented reality can be found at
-  ///   opencv_source_code/samples/python/plane_ar.py
-  ///   -   If you are using Python:
-  ///   - Numpy array slices won't work as input because solvePnP requires contiguous
-  ///   arrays (enforced by the assertion using cv::Mat::checkVector() around line 55 of
-  ///   modules/3d/src/solvepnp.cpp version 2.4.9)
-  ///   - The P3P algorithm requires image points to be in an array of shape (N,1,2) due
-  ///   to its calling of `undistortPoints` (around line 75 of modules/3d/src/solvepnp.cpp version 2.4.9)
-  ///   which requires 2-channel information.
-  ///   - Thus, given some data D = np.array(...) where D.shape = (N,M), in order to use a subset of
-  ///   it as, e.g., imagePoints, one must effectively copy it into a new array: imagePoints =
-  ///   np.ascontiguousarray(D[:,:2]).reshape((N,1,2))
-  ///   -   The minimum number of points is 4 in the general case. In the case of `SOLVEPNP_P3P` and `SOLVEPNP_AP3P`
-  ///   methods, it is required to use exactly 4 points (the first 3 points are used to estimate all the solutions
-  ///   of the P3P problem, the last one is used to retain the best solution that minimizes the reprojection error).
-  ///   -   With `SOLVEPNP_ITERATIVE` method and `useExtrinsicGuess=true`, the minimum number of points is 3 (3 points
-  ///   are sufficient to compute a pose but there are up to 4 solutions). The initial solution should be close to the
-  ///   global solution to converge.
-  ///   -   With `SOLVEPNP_IPPE` input points must be >= 4 and object points must be coplanar.
-  ///   -   With `SOLVEPNP_IPPE_SQUARE` this is a special case suitable for marker pose estimation.
-  ///   Number of input points must be 4. Object points must be defined in the following order:
-  ///   - point 0: [-squareLength / 2,  squareLength / 2, 0]
-  ///   - point 1: [ squareLength / 2,  squareLength / 2, 0]
-  ///   - point 2: [ squareLength / 2, -squareLength / 2, 0]
-  ///   - point 3: [-squareLength / 2, -squareLength / 2, 0]
-  ///   -   With `SOLVEPNP_SQPNP` input points must be >= 3
-  ///
-  /// C++: `cv::solvePnPGeneric`
-  ///
-  /// - Parameters:
-  ///   - objectPoints: Array of object points in the object coordinate space, Nx3 1-channel or 1xN/Nx1 3-channel, where N is the number of points. vector\<Point3d\> can be also passed here.
-  ///   - imagePoints: Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel, where N is the number of points. vector\<Point2d\> can be also passed here.
-  ///   - cameraMatrix: Input camera intrinsic matrix `\cameramatrix{A}` .
-  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-  ///   - useExtrinsicGuess: Parameter used for `SOLVEPNP_ITERATIVE`. If true (1), the function uses the provided rvec and tvec values as initial approximations of the rotation and translation vectors, respectively, and further optimizes them.
-  ///   - flags: Method for solving a PnP problem: see `calib3d_solvePnP_flags`
-  ///   - rvec: Rotation vector used to initialize an iterative PnP refinement algorithm, when flag is `SOLVEPNP_ITERATIVE` and useExtrinsicGuess is set to true.
-  ///   - tvec: Translation vector used to initialize an iterative PnP refinement algorithm, when flag is `SOLVEPNP_ITERATIVE` and useExtrinsicGuess is set to true.
-  /// - Returns: `rvecs`: Vector of output rotation vectors (see `Rodrigues` ) that, together with tvecs, brings points from the model coordinate system to the camera coordinate system. `tvecs`: Vector of output translation vectors. `reprojectionError`: Optional vector of reprojection error, that is the RMS error (`\text{RMSE} = \sqrt{\frac{\sum_{i}^{N} \left ( \hat{y_i} - y_i \right )^2}{N}}`) between the input image points and the 3D object points projected with the estimated pose.
-  public static func solvePnPGeneric(
-    _ objectPoints: Mat,
-    imagePoints: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    useExtrinsicGuess: Bool = false,
-    flags: SolvePnPMethod = .iterative,
-    rvec: Mat? = nil,
-    tvec: Mat? = nil
-  ) throws(OpenCVError) -> (result: Int, rvecs: [Mat], tvecs: [Mat], reprojectionError: Mat) {
-    var _out_reprojectionError = Mat()
-    let _other = try Self.solvePnPGeneric(objectPoints, imagePoints: imagePoints, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, useExtrinsicGuess: useExtrinsicGuess, flags: flags, rvec: rvec, tvec: tvec, into: &_out_reprojectionError)
-    return (result: _other.result, rvecs: _other.rvecs, tvecs: _other.tvecs, reprojectionError: _out_reprojectionError)
-  }
-
-  /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::solvePnPGeneric`
-  public static func solvePnPGeneric(
-    _ objectPoints: Mat,
-    imagePoints: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    useExtrinsicGuess: Bool = false,
-    flags: SolvePnPMethod = .iterative,
-    rvec: Mat? = nil,
-    tvec: Mat? = nil,
-    into reprojectionError: inout Mat
-  ) throws(OpenCVError) -> (result: Int, rvecs: [Mat], tvecs: [Mat]) {
-    var _arg_rvecs = unsafe lcv_array()
-    var _arg_tvecs = unsafe lcv_array()
-    let _arg_flags = try flags.c
-    var _result = Int32()
-    return try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
-      return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
-        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
-          return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-            return try rvec.withHandle { _arg_rvec throws(OpenCVError) in
-              return try tvec.withHandle { _arg_tvec throws(OpenCVError) in
-                return try reprojectionError.withOutputHandle { _arg_reprojectionError throws(OpenCVError) in
-                  try unsafe check(lcv_geometry_solvePnPGeneric(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, &_arg_rvecs, &_arg_tvecs, useExtrinsicGuess, _arg_flags, _arg_rvec, _arg_tvec, _arg_reprojectionError, &_result))
-                  return (result: Int(_result), rvecs: try unsafe Mat.liftArray(_arg_rvecs), tvecs: try unsafe Mat.liftArray(_arg_tvecs))
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Converts points from Euclidean to homogeneous space.
-  ///
-  /// The function converts points from Euclidean to homogeneous space by appending 1's to the tuple of
-  /// point coordinates. That is, each point (x1, x2, ..., xn) is converted to (x1, x2, ..., xn, 1).
-  ///
-  /// C++: `cv::convertPointsToHomogeneous`
-  ///
-  /// - Parameters:
-  ///   - src: Input vector of N-dimensional points.
-  ///   - dtype: The desired output array depth (either CV_32F or CV_64F are currently supported). If it's -1, then it's set automatically to CV_32F or CV_64F, depending on the input depth.
-  /// - Returns: Output vector of N+1-dimensional points.
-  public static func convertPointsToHomogeneous(_ src: Mat, dtype: Mat.Depth? = nil) throws(OpenCVError) -> Mat {
-    var _out_dst = Mat()
-    try Self.convertPointsToHomogeneous(src, dtype: dtype, into: &_out_dst)
-    return _out_dst
-  }
-
-  /// Converts points from Euclidean to homogeneous space.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::convertPointsToHomogeneous`
-  public static func convertPointsToHomogeneous(
-    _ src: Mat,
-    dtype: Mat.Depth? = nil,
-    into dst: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_dtype = dtype.c
-    try src.withHandle { _arg_src throws(OpenCVError) in
-      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
-        try unsafe check(lcv_geometry_convertPointsToHomogeneous(_arg_src, _arg_dst, _arg_dtype))
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Converts points from homogeneous to Euclidean space.
-  ///
-  /// The function converts points homogeneous to Euclidean space using perspective projection. That is,
-  /// each point (x1, x2, ... x(n-1), xn) is converted to (x1/xn, x2/xn, ..., x(n-1)/xn). When xn=0, the
-  /// output point coordinates will be (0,0,0,...).
-  ///
-  /// C++: `cv::convertPointsFromHomogeneous`
-  ///
-  /// - Parameters:
-  ///   - src: Input vector of N-dimensional points.
-  ///   - dtype: The desired output array depth (either CV_32F or CV_64F are currently supported). If it's -1, then it's set automatically to CV_32F or CV_64F, depending on the input depth.
-  /// - Returns: Output vector of N-1-dimensional points.
-  public static func convertPointsFromHomogeneous(_ src: Mat, dtype: Mat.Depth? = nil) throws(OpenCVError) -> Mat {
-    var _out_dst = Mat()
-    try Self.convertPointsFromHomogeneous(src, dtype: dtype, into: &_out_dst)
-    return _out_dst
-  }
-
-  /// Converts points from homogeneous to Euclidean space.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::convertPointsFromHomogeneous`
-  public static func convertPointsFromHomogeneous(
-    _ src: Mat,
-    dtype: Mat.Depth? = nil,
-    into dst: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_dtype = dtype.c
-    try src.withHandle { _arg_src throws(OpenCVError) in
-      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
-        try unsafe check(lcv_geometry_convertPointsFromHomogeneous(_arg_src, _arg_dst, _arg_dtype))
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Calculates a fundamental matrix from the corresponding points in two images.
-  ///
-  /// The epipolar geometry is described by the following equation:
-  ///
-  /// ```tex
-  /// [p_2; 1]^T F [p_1; 1] = 0
-  /// ```
-  ///
-  /// where `F` is a fundamental matrix, `p_1` and `p_2` are corresponding points in the first and the
-  /// second images, respectively.
-  ///
-  /// The function calculates the fundamental matrix using one of four methods listed above and returns
-  /// the found fundamental matrix. Normally just one matrix is found. But in case of the 7-point
-  /// algorithm, the function may return up to 3 solutions ( `9 \times 3` matrix that stores all 3
-  /// matrices sequentially).
-  ///
-  /// The calculated fundamental matrix may be passed further to `computeCorrespondEpilines` that finds the
-  /// epipolar lines corresponding to the specified points. It can also be passed to
-  /// `stereoRectifyUncalibrated` to compute the rectification transformation. :
-  /// ```cpp
-  /// // Example. Estimation of fundamental matrix using the RANSAC algorithm
-  /// int point_count = 100;
-  /// vector<Point2f> points1(point_count);
-  /// vector<Point2f> points2(point_count);
-  ///
-  /// // initialize the points here ...
-  /// for( int i = 0; i < point_count; i++ )
-  /// {
-  ///     points1[i] = ...;
-  ///     points2[i] = ...;
-  /// }
-  ///
-  /// Mat fundamental_matrix =
-  ///  findFundamentalMat(points1, points2, FM_RANSAC, 3, 0.99);
-  /// ```
-  ///
-  /// C++: `cv::findFundamentalMat`
-  ///
-  /// - Parameters:
-  ///   - points1: Array of N points from the first image. The point coordinates should be floating-point (single or double precision).
-  ///   - points2: Array of the second image points of the same size and format as points1 .
-  ///   - method: Method for computing a fundamental matrix. - `FM_7POINT` for a 7-point algorithm. `N = 7` - `FM_8POINT` for an 8-point algorithm. `N \ge 8` - `FM_RANSAC` for the RANSAC algorithm. `N \ge 8` - `FM_LMEDS` for the LMedS algorithm. `N \ge 8`
-  ///   - ransacReprojThreshold: Parameter used only for RANSAC. It is the maximum distance from a point to an epipolar line in pixels, beyond which the point is considered an outlier and is not used for computing the final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the point localization, image resolution, and the image noise.
-  ///   - confidence: Parameter used for the RANSAC and LMedS methods only. It specifies a desirable level of confidence (probability) that the estimated matrix is correct.
-  ///   - maxIters: The maximum number of robust method iterations.
-  /// - Returns: `mask`: optional output mask.
-  public static func findFundamentalMat(
-    _ points1: Mat,
-    _ points2: Mat,
-    method: FundamentalMatMethod,
-    ransacReprojThreshold: Double,
-    confidence: Double,
-    maxIters: Int
-  ) throws(OpenCVError) -> (result: Mat, mask: Mat) {
-    var _out_result = Mat()
-    var _out_mask = Mat()
-    try Self.findFundamentalMat(points1, points2, method: method, ransacReprojThreshold: ransacReprojThreshold, confidence: confidence, maxIters: maxIters, into: &_out_result, mask: &_out_mask)
-    return (result: _out_result, mask: _out_mask)
-  }
-
-  /// Calculates a fundamental matrix from the corresponding points in two images.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::findFundamentalMat`
-  public static func findFundamentalMat(
-    _ points1: Mat,
-    _ points2: Mat,
-    method: FundamentalMatMethod,
-    ransacReprojThreshold: Double,
-    confidence: Double,
-    maxIters: Int,
-    into result: inout Mat,
-    mask: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_method = try method.c
-    let _arg_maxIters = try maxIters.c
-    try points1.withHandle { _arg_points1 throws(OpenCVError) in
-      try points2.withHandle { _arg_points2 throws(OpenCVError) in
-        try result.withOutputHandle { _result throws(OpenCVError) in
-          try mask.withZeroedHandle { _arg_mask throws(OpenCVError) in
-            try unsafe check(lcv_geometry_findFundamentalMat(_arg_points1, _arg_points2, _arg_method, ransacReprojThreshold, confidence, _arg_maxIters, _arg_mask, _result))
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// C++: `cv::findFundamentalMat`
-  public static func findFundamentalMat(
-    _ points1: Mat,
-    _ points2: Mat,
-    method: FundamentalMatMethod = .ransac,
-    ransacReprojThreshold: Double = 3.0,
-    confidence: Double = 0.99
-  ) throws(OpenCVError) -> (result: Mat, mask: Mat) {
-    var _out_result = Mat()
-    var _out_mask = Mat()
-    try Self.findFundamentalMat(points1, points2, method: method, ransacReprojThreshold: ransacReprojThreshold, confidence: confidence, into: &_out_result, mask: &_out_mask)
-    return (result: _out_result, mask: _out_mask)
-  }
-
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::findFundamentalMat`
-  public static func findFundamentalMat(
-    _ points1: Mat,
-    _ points2: Mat,
-    method: FundamentalMatMethod = .ransac,
-    ransacReprojThreshold: Double = 3.0,
-    confidence: Double = 0.99,
-    into result: inout Mat,
-    mask: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_method = try method.c
-    try points1.withHandle { _arg_points1 throws(OpenCVError) in
-      try points2.withHandle { _arg_points2 throws(OpenCVError) in
-        try result.withOutputHandle { _result throws(OpenCVError) in
-          try mask.withZeroedHandle { _arg_mask throws(OpenCVError) in
-            try unsafe check(lcv_geometry_findFundamentalMat_2(_arg_points1, _arg_points2, _arg_method, ransacReprojThreshold, confidence, _arg_mask, _result))
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// C++: `cv::findFundamentalMat`
-  public static func findFundamentalMat(
-    _ points1: Mat,
-    _ points2: Mat,
-    params: UsacParams
-  ) throws(OpenCVError) -> (result: Mat, mask: Mat) {
-    var _out_result = Mat()
-    var _out_mask = Mat()
-    try Self.findFundamentalMat(points1, points2, params: params, into: &_out_result, mask: &_out_mask)
-    return (result: _out_result, mask: _out_mask)
-  }
-
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::findFundamentalMat`
-  public static func findFundamentalMat(
-    _ points1: Mat,
-    _ points2: Mat,
-    params: UsacParams,
-    into result: inout Mat,
-    mask: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_params = try params.c
-    try points1.withHandle { _arg_points1 throws(OpenCVError) in
-      try points2.withHandle { _arg_points2 throws(OpenCVError) in
-        try result.withOutputHandle { _result throws(OpenCVError) in
-          try mask.withZeroedHandle { _arg_mask throws(OpenCVError) in
-            try unsafe check(lcv_geometry_findFundamentalMat_3(_arg_points1, _arg_points2, _arg_mask, _arg_params, _result))
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Calculates an essential matrix from the corresponding points in two images.
-  ///
-  /// This function estimates essential matrix based on the five-point algorithm solver in (Nister03) . (SteweniusCFS) is also a related. The epipolar geometry is described by the following equation:
-  ///
-  /// ```tex
-  /// [p_2; 1]^T K^{-T} E K^{-1} [p_1; 1] = 0
-  /// ```
-  ///
-  /// where `E` is an essential matrix, `p_1` and `p_2` are corresponding points in the first and the
-  /// second images, respectively. The result of this function may be passed further to
-  /// `decomposeEssentialMat` or `recoverPose` to recover the relative pose between cameras.
-  ///
-  /// C++: `cv::findEssentialMat`
-  ///
-  /// - Parameters:
-  ///   - points1: Array of N (N \>= 5) 2D points from the first image. The point coordinates should be floating-point (single or double precision).
-  ///   - points2: Array of the second image points of the same size and format as points1.
-  ///   - cameraMatrix: Camera intrinsic matrix `\cameramatrix{A}` . Note that this function assumes that points1 and points2 are feature points from cameras with the same camera intrinsic matrix. If this assumption does not hold for your use case, use another function overload or `undistortPoints` with `P = cv::NoArray()` for both cameras to transform image points to normalized image coordinates, which are valid for the identity camera intrinsic matrix. When passing these coordinates, pass the identity matrix for this parameter.
-  ///   - method: Method for computing an essential matrix. - `RANSAC` for the RANSAC algorithm. - `LMEDS` for the LMedS algorithm.
-  ///   - prob: Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of confidence (probability) that the estimated matrix is correct.
-  ///   - threshold: Parameter used for RANSAC. It is the maximum distance from a point to an epipolar line in pixels, beyond which the point is considered an outlier and is not used for computing the final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the point localization, image resolution, and the image noise.
-  ///   - maxIters: The maximum number of robust method iterations.
-  /// - Returns: `mask`: Output array of N elements, every element of which is set to 0 for outliers and to 1 for the other points. The array is computed only in the RANSAC and LMedS methods.
-  public static func findEssentialMat(
-    _ points1: Mat,
-    _ points2: Mat,
-    cameraMatrix: Mat,
-    method: RobustEstimationMethod = .ransac,
-    prob: Double = 0.999,
-    threshold: Double = 1.0,
-    maxIters: Int = 1000
-  ) throws(OpenCVError) -> (result: Mat, mask: Mat) {
-    var _out_result = Mat()
-    var _out_mask = Mat()
-    try Self.findEssentialMat(points1, points2, cameraMatrix: cameraMatrix, method: method, prob: prob, threshold: threshold, maxIters: maxIters, into: &_out_result, mask: &_out_mask)
-    return (result: _out_result, mask: _out_mask)
-  }
-
-  /// Calculates an essential matrix from the corresponding points in two images.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::findEssentialMat`
-  public static func findEssentialMat(
-    _ points1: Mat,
-    _ points2: Mat,
-    cameraMatrix: Mat,
-    method: RobustEstimationMethod = .ransac,
-    prob: Double = 0.999,
-    threshold: Double = 1.0,
-    maxIters: Int = 1000,
-    into result: inout Mat,
-    mask: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_method = try method.c
-    let _arg_maxIters = try maxIters.c
-    try points1.withHandle { _arg_points1 throws(OpenCVError) in
-      try points2.withHandle { _arg_points2 throws(OpenCVError) in
-        try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
-          try result.withOutputHandle { _result throws(OpenCVError) in
-            try mask.withZeroedHandle { _arg_mask throws(OpenCVError) in
-              try unsafe check(lcv_geometry_findEssentialMat(_arg_points1, _arg_points2, _arg_cameraMatrix, _arg_method, prob, threshold, _arg_maxIters, _arg_mask, _result))
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// This function differs from the one above that it computes camera intrinsic matrix from focal length and
-  /// principal point:
-  ///
-  /// ```tex
-  /// A =
-  /// \begin{bmatrix}
-  /// f & 0 & x_{pp}  \\
-  /// 0 & f & y_{pp}  \\
-  /// 0 & 0 & 1
-  /// \end{bmatrix}
-  /// ```
-  ///
-  /// C++: `cv::findEssentialMat`
-  ///
-  /// - Parameters:
-  ///   - points1: Array of N (N \>= 5) 2D points from the first image. The point coordinates should be floating-point (single or double precision).
-  ///   - points2: Array of the second image points of the same size and format as points1 .
-  ///   - focal: focal length of the camera. Note that this function assumes that points1 and points2 are feature points from cameras with same focal length and principal point.
-  ///   - pp: principal point of the camera.
-  ///   - method: Method for computing a fundamental matrix. - `RANSAC` for the RANSAC algorithm. - `LMEDS` for the LMedS algorithm.
-  ///   - prob: Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of confidence (probability) that the estimated matrix is correct.
-  ///   - threshold: Parameter used for RANSAC. It is the maximum distance from a point to an epipolar line in pixels, beyond which the point is considered an outlier and is not used for computing the final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the point localization, image resolution, and the image noise.
-  ///   - maxIters: The maximum number of robust method iterations.
-  /// - Returns: `mask`: Output array of N elements, every element of which is set to 0 for outliers and to 1 for the other points. The array is computed only in the RANSAC and LMedS methods.
-  public static func findEssentialMat(
-    _ points1: Mat,
-    _ points2: Mat,
-    focal: Double = 1.0,
-    pp: Point2d = Point2d(x: 0, y: 0),
-    method: RobustEstimationMethod = .ransac,
-    prob: Double = 0.999,
-    threshold: Double = 1.0,
-    maxIters: Int = 1000
-  ) throws(OpenCVError) -> (result: Mat, mask: Mat) {
-    var _out_result = Mat()
-    var _out_mask = Mat()
-    try Self.findEssentialMat(points1, points2, focal: focal, pp: pp, method: method, prob: prob, threshold: threshold, maxIters: maxIters, into: &_out_result, mask: &_out_mask)
-    return (result: _out_result, mask: _out_mask)
-  }
-
-  /// This function differs from the one above that it computes camera intrinsic matrix from focal length and
-  /// principal point:
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::findEssentialMat`
-  public static func findEssentialMat(
-    _ points1: Mat,
-    _ points2: Mat,
-    focal: Double = 1.0,
-    pp: Point2d = Point2d(x: 0, y: 0),
-    method: RobustEstimationMethod = .ransac,
-    prob: Double = 0.999,
-    threshold: Double = 1.0,
-    maxIters: Int = 1000,
-    into result: inout Mat,
-    mask: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_pp = try pp.c
-    let _arg_method = try method.c
-    let _arg_maxIters = try maxIters.c
-    try points1.withHandle { _arg_points1 throws(OpenCVError) in
-      try points2.withHandle { _arg_points2 throws(OpenCVError) in
-        try result.withOutputHandle { _result throws(OpenCVError) in
-          try mask.withZeroedHandle { _arg_mask throws(OpenCVError) in
-            try unsafe check(lcv_geometry_findEssentialMat_2(_arg_points1, _arg_points2, focal, _arg_pp, _arg_method, prob, threshold, _arg_maxIters, _arg_mask, _result))
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Calculates an essential matrix from the corresponding points in two images from potentially two different cameras.
-  ///
-  /// This function estimates essential matrix based on the five-point algorithm solver in (Nister03) . (SteweniusCFS) is also a related. The epipolar geometry is described by the following equation:
-  ///
-  /// ```tex
-  /// [p_2; 1]^T K^{-T} E K^{-1} [p_1; 1] = 0
-  /// ```
-  ///
-  /// where `E` is an essential matrix, `p_1` and `p_2` are corresponding points in the first and the
-  /// second images, respectively. The result of this function may be passed further to
-  /// `decomposeEssentialMat` or  `recoverPose` to recover the relative pose between cameras.
-  ///
-  /// C++: `cv::findEssentialMat`
-  ///
-  /// - Parameters:
-  ///   - points1: Array of N (N \>= 5) 2D points from the first image. The point coordinates should be floating-point (single or double precision).
-  ///   - points2: Array of the second image points of the same size and format as points1.
-  ///   - cameraMatrix1: Camera matrix for the first camera `K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}` .
-  ///   - distCoeffs1: Input vector of distortion coefficients for the first camera `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])` of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-  ///   - cameraMatrix2: Camera matrix for the second camera `K = \vecthreethree{f_x}{0}{c_x}{0}{f_y}{c_y}{0}{0}{1}` .
-  ///   - distCoeffs2: Input vector of distortion coefficients for the second camera `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])` of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-  ///   - method: Method for computing an essential matrix. - `RANSAC` for the RANSAC algorithm. - `LMEDS` for the LMedS algorithm.
-  ///   - prob: Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of confidence (probability) that the estimated matrix is correct.
-  ///   - threshold: Parameter used for RANSAC. It is the maximum distance from a point to an epipolar line in pixels, beyond which the point is considered an outlier and is not used for computing the final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the point localization, image resolution, and the image noise.
-  /// - Returns: `mask`: Output array of N elements, every element of which is set to 0 for outliers and to 1 for the other points. The array is computed only in the RANSAC and LMedS methods.
-  public static func findEssentialMat(
-    _ points1: Mat,
-    _ points2: Mat,
-    cameraMatrix1: Mat,
-    distCoeffs1: Mat,
-    cameraMatrix2: Mat,
-    distCoeffs2: Mat,
-    method: RobustEstimationMethod = .ransac,
-    prob: Double = 0.999,
-    threshold: Double = 1.0
-  ) throws(OpenCVError) -> (result: Mat, mask: Mat) {
-    var _out_result = Mat()
-    var _out_mask = Mat()
-    try Self.findEssentialMat(points1, points2, cameraMatrix1: cameraMatrix1, distCoeffs1: distCoeffs1, cameraMatrix2: cameraMatrix2, distCoeffs2: distCoeffs2, method: method, prob: prob, threshold: threshold, into: &_out_result, mask: &_out_mask)
-    return (result: _out_result, mask: _out_mask)
-  }
-
-  /// Calculates an essential matrix from the corresponding points in two images from potentially two different cameras.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::findEssentialMat`
-  public static func findEssentialMat(
-    _ points1: Mat,
-    _ points2: Mat,
-    cameraMatrix1: Mat,
-    distCoeffs1: Mat,
-    cameraMatrix2: Mat,
-    distCoeffs2: Mat,
-    method: RobustEstimationMethod = .ransac,
-    prob: Double = 0.999,
-    threshold: Double = 1.0,
-    into result: inout Mat,
-    mask: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_method = try method.c
-    try points1.withHandle { _arg_points1 throws(OpenCVError) in
-      try points2.withHandle { _arg_points2 throws(OpenCVError) in
-        try cameraMatrix1.withHandle { _arg_cameraMatrix1 throws(OpenCVError) in
-          try distCoeffs1.withHandle { _arg_distCoeffs1 throws(OpenCVError) in
-            try cameraMatrix2.withHandle { _arg_cameraMatrix2 throws(OpenCVError) in
-              try distCoeffs2.withHandle { _arg_distCoeffs2 throws(OpenCVError) in
-                try result.withOutputHandle { _result throws(OpenCVError) in
-                  try mask.withZeroedHandle { _arg_mask throws(OpenCVError) in
-                    try unsafe check(lcv_geometry_findEssentialMat_3(_arg_points1, _arg_points2, _arg_cameraMatrix1, _arg_distCoeffs1, _arg_cameraMatrix2, _arg_distCoeffs2, _arg_method, prob, threshold, _arg_mask, _result))
-                  }
                 }
               }
             }

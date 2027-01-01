@@ -10,6 +10,55 @@
 internal import CLegoCV
 
 extension CV {
+  /// Draws a text string.
+  ///
+  /// The function cv::putText renders the specified text string in the image. Symbols that cannot be rendered
+  /// using the specified font are replaced by question marks. See `getTextSize` for a text rendering code
+  /// example.
+  ///
+  /// The `fontScale` parameter is a scale factor that is multiplied by the base font size:
+  /// - When scale > 1, the text is magnified.
+  /// - When 0 < scale < 1, the text is minimized.
+  /// - When scale < 0, the text is mirrored or reversed.
+  ///
+  /// C++: `cv::putText`
+  ///
+  /// - Parameters:
+  ///   - img: Image.
+  ///   - text: Text string to be drawn.
+  ///   - org: Bottom-left corner of the text string in the image.
+  ///   - fontFace: Font type, see `HersheyFonts`.
+  ///   - fontScale: Font scale factor that is multiplied by the font-specific base size.
+  ///   - color: Text color.
+  ///   - thickness: Thickness of the lines used to draw a text.
+  ///   - lineType: Line type. See `LineTypes`
+  ///   - bottomLeftOrigin: When true, the image data origin is at the bottom-left corner. Otherwise, it is at the top-left corner.
+  public static func putText(
+    _ img: inout Mat,
+    text: String,
+    org: Point,
+    fontFace: HersheyFonts,
+    fontScale: Double,
+    color: Scalar,
+    thickness: Int = 1,
+    lineType: LineTypes = .line8,
+    bottomLeftOrigin: Bool = false
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_text = try unsafe _arena.lower(text)
+    let _arg_org = try org.c
+    let _arg_fontFace = try fontFace.c
+    let _arg_color = try color.c
+    let _arg_thickness = try thickness.c
+    let _arg_lineType = try lineType.c
+    try img.withMutableHandle { _arg_img throws(OpenCVError) in
+      try unsafe check(lcv_imgproc_putText(_arg_img, _arg_text, _arg_org, _arg_fontFace, fontScale, _arg_color, _arg_thickness, _arg_lineType, bottomLeftOrigin))
+    }
+  }
+}
+
+extension CV {
   /// Calculates the width and height of a text string.
   ///
   /// The function cv::getTextSize calculates and returns the size of a box that contains the specified text.

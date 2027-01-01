@@ -10,6 +10,61 @@
 internal import CLegoCV
 
 extension CV {
+  /// computes the connected components labeled image of boolean image
+  ///
+  /// image with 4 or 8 way connectivity - returns N, the total number of labels [0, N-1] where 0
+  /// represents the background label. ltype specifies the output label image type, an important
+  /// consideration based on the total number of labels or alternatively the total number of pixels in
+  /// the source image. ccltype specifies the connected components labeling algorithm to use, currently
+  /// Bolelli (Spaghetti) (Bolelli2019), Grana (BBDT) (Grana2010) and Wu's (SAUF) (Wu2009) algorithms
+  /// are supported, see the `ConnectedComponentsAlgorithmsTypes` for details. Note that SAUF algorithm forces
+  /// a row major ordering of labels while Spaghetti and BBDT do not.
+  /// This function uses parallel version of the algorithms if at least one allowed
+  /// parallel framework is enabled and if the rows of the image are at least twice the number returned by `getNumberOfCPUs`.
+  ///
+  /// C++: `cv::connectedComponents`
+  ///
+  /// - Parameters:
+  ///   - image: the 8-bit single-channel image to be labeled
+  ///   - connectivity: 8 or 4 for 8-way or 4-way connectivity respectively
+  ///   - ltype: output image label type. Currently CV_32S and CV_16U are supported.
+  ///   - ccltype: connected components algorithm type (see the `ConnectedComponentsAlgorithmsTypes`).
+  /// - Returns: `labels`: destination labeled image.
+  public static func connectedComponents(
+    _ image: Mat,
+    connectivity: Int,
+    ltype: Mat.Depth,
+    ccltype: ConnectedComponentsAlgorithmsTypes
+  ) throws(OpenCVError) -> (result: Int, labels: Mat) {
+    var _out_labels = Mat()
+    let _other = try Self.connectedComponents(image, connectivity: connectivity, ltype: ltype, ccltype: ccltype, into: &_out_labels)
+    return (result: _other, labels: _out_labels)
+  }
+
+  /// computes the connected components labeled image of boolean image
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::connectedComponents`
+  public static func connectedComponents(
+    _ image: Mat,
+    connectivity: Int,
+    ltype: Mat.Depth,
+    ccltype: ConnectedComponentsAlgorithmsTypes,
+    into labels: inout Mat
+  ) throws(OpenCVError) -> Int {
+    let _arg_connectivity = try connectivity.c
+    let _arg_ltype = ltype.c
+    let _arg_ccltype = try ccltype.c
+    var _result = Int32()
+    return try image.withHandle { _arg_image throws(OpenCVError) in
+      return try labels.withOutputHandle { _arg_labels throws(OpenCVError) in
+        try unsafe check(lcv_imgproc_connectedComponents(_arg_image, _arg_labels, _arg_connectivity, _arg_ltype, _arg_ccltype, &_result))
+        return Int(_result)
+      }
+    }
+  }
+}
+
+extension CV {
   /// C++: `cv::connectedComponents`
   ///
   /// - Parameters:
@@ -663,6 +718,27 @@ extension CV {
 }
 
 extension CV {
+  /// Fills a convex polygon.
+  /// C++: `cv::fillConvexPoly`
+  public static func fillConvexPoly(
+    _ img: inout Mat,
+    points: Mat,
+    color: Scalar,
+    lineType: LineTypes = .line8,
+    shift: Int = 0
+  ) throws(OpenCVError) {
+    let _arg_color = try color.c
+    let _arg_lineType = try lineType.c
+    let _arg_shift = try shift.c
+    try points.withHandle { _arg_points throws(OpenCVError) in
+      try img.withMutableHandle { _arg_img throws(OpenCVError) in
+        try unsafe check(lcv_imgproc_fillConvexPoly_2(_arg_img, _arg_points, _arg_color, _arg_lineType, _arg_shift))
+      }
+    }
+  }
+}
+
+extension CV {
   /// Fills the area bounded by one or more polygons.
   ///
   /// The function cv::fillPoly fills an area bounded by several polygonal contours. The function can fill
@@ -840,54 +916,5 @@ extension CV {
     var _arg_pts = unsafe lcv_array()
     try unsafe check(lcv_imgproc_ellipse2Poly(_arg_center, _arg_axes, _arg_angle, _arg_arcStart, _arg_arcEnd, _arg_delta, &_arg_pts))
     return try unsafe [Point].lift(_arg_pts)
-  }
-}
-
-extension CV {
-  /// Draws a text string.
-  ///
-  /// The function cv::putText renders the specified text string in the image. Symbols that cannot be rendered
-  /// using the specified font are replaced by question marks. See `getTextSize` for a text rendering code
-  /// example.
-  ///
-  /// The `fontScale` parameter is a scale factor that is multiplied by the base font size:
-  /// - When scale > 1, the text is magnified.
-  /// - When 0 < scale < 1, the text is minimized.
-  /// - When scale < 0, the text is mirrored or reversed.
-  ///
-  /// C++: `cv::putText`
-  ///
-  /// - Parameters:
-  ///   - img: Image.
-  ///   - text: Text string to be drawn.
-  ///   - org: Bottom-left corner of the text string in the image.
-  ///   - fontFace: Font type, see `HersheyFonts`.
-  ///   - fontScale: Font scale factor that is multiplied by the font-specific base size.
-  ///   - color: Text color.
-  ///   - thickness: Thickness of the lines used to draw a text.
-  ///   - lineType: Line type. See `LineTypes`
-  ///   - bottomLeftOrigin: When true, the image data origin is at the bottom-left corner. Otherwise, it is at the top-left corner.
-  public static func putText(
-    _ img: inout Mat,
-    text: String,
-    org: Point,
-    fontFace: HersheyFonts,
-    fontScale: Double,
-    color: Scalar,
-    thickness: Int = 1,
-    lineType: LineTypes = .line8,
-    bottomLeftOrigin: Bool = false
-  ) throws(OpenCVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_text = try unsafe _arena.lower(text)
-    let _arg_org = try org.c
-    let _arg_fontFace = try fontFace.c
-    let _arg_color = try color.c
-    let _arg_thickness = try thickness.c
-    let _arg_lineType = try lineType.c
-    try img.withMutableHandle { _arg_img throws(OpenCVError) in
-      try unsafe check(lcv_imgproc_putText(_arg_img, _arg_text, _arg_org, _arg_fontFace, fontScale, _arg_color, _arg_thickness, _arg_lineType, bottomLeftOrigin))
-    }
   }
 }

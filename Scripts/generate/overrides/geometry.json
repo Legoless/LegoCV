@@ -31,16 +31,41 @@
       "lcv::type(arg_m1type) == CV_16SC2 || lcv::type(arg_m1type) == CV_32FC1"
     ],
     "cv.minEnclosingConvexPolygon": [
-      "arg_k >= 3 && lcv::mat(arg_points).checkVector(2, CV_32F) >= arg_k",
-      "cv::checkRange(lcv::mat(arg_points))"
+      "arg_k >= 3 && cv::Mat($points).checkVector(2, CV_32F) >= arg_k",
+      "cv::checkRange($points)"
     ]
   },
   "// rename": "The similarity fit returns a scale, not the RANSAC inlier mask. Both overloads accept just src and dst.",
   "rename": {
     "cv.estimateAffine3D(src, dst, scale, force_rotation)": "estimateAffine3DWithScale"
   },
+  "point_inputs": {
+    "cv.approxPolyDP": ["curve"],
+    "cv.approxPolyN": ["curve"],
+    "cv.minAreaRect": ["points"],
+    "cv.minEnclosingCircle": ["points"],
+    "cv.minEnclosingTriangle": ["points"],
+    "cv.moments": ["array"],
+    "cv.matchShapes": ["contour1", "contour2"],
+    "cv.convexHull": ["points"],
+    "cv.isContourConvex": ["contour"],
+    "cv.intersectConvexConvex": ["p1", "p2"],
+    "cv.fitEllipse": ["points"],
+    "cv.fitEllipseAMS": ["points"],
+    "cv.fitEllipseDirect": ["points"],
+    "cv.getClosestEllipsePoints": ["points"],
+    "cv.fitLine": ["points"],
+    "cv.pointPolygonTest": ["contour"],
+    "cv.arcLength": ["curve"],
+    "cv.contourArea": ["contour"],
+    "cv.boundingRect": ["array"]
+  },
   "// scale": "A null scale pointer fixes the scale at one and changes the fitted translation. Expose both fits.",
   "variants": {
+    "cv.convexityDefects": [{}, {"contour": "vector_Point"}],
+    "cv.minEnclosingConvexPolygon": [{}, {"points": "vector_Point2f"}],
+    "cv.getAffineTransform": [{}, {"src": "vector_Point2f", "dst": "vector_Point2f"}],
+    "cv.getPerspectiveTransform": [{}, {"src": "vector_Point2f", "dst": "vector_Point2f"}],
     "cv.estimateAffine3D": [{}, {"scale": null, "$name": "estimateAffine3DWithoutScale"}]
   },
   "// pose": "OpenCV reads the initial rvec and tvec despite declaring both as OutputArray. The inout form supplies the guess.",

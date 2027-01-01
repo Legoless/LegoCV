@@ -123,7 +123,9 @@
     "cv.ocl.Device.singleFPConfig": "Device_FPConfig",
     "cv.ocl.Device.executionCapabilities": "Device_ExecutionCapabilities"
   },
+  "point_inputs": {"cv.transform": ["src"]},
   "variants": {
+    "cv.perspectiveTransform": [{}, {"src": "vector_Point2f"}, {"src": "vector_Point2d"}],
     "cv.inRange": [{"lowerb": "Scalar", "upperb": "Scalar"}, {}],
     "cv.randu": [{"low": "Scalar", "high": "Scalar"}, {}],
     "cv.randn": [{"mean": "Scalar", "stddev": "Scalar"}, {}],

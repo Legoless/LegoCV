@@ -791,6 +791,54 @@ extension CV {
 }
 
 extension CV {
+  /// Performs the matrix transformation of every array element.
+  /// C++: `cv::transform`
+  public static func transform(_ src: [Point], m: Mat) throws(OpenCVError) -> Mat {
+    var _out_dst = Mat()
+    try Self.transform(src, m: m, into: &_out_dst)
+    return _out_dst
+  }
+
+  /// Performs the matrix transformation of every array element.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::transform`
+  public static func transform(_ src: [Point], m: Mat, into dst: inout Mat) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_src = try unsafe _arena.lower(src)
+    try m.withHandle { _arg_m throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try unsafe check(lcv_core_transform_2(_arg_src, _arg_dst, _arg_m))
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Performs the matrix transformation of every array element.
+  /// C++: `cv::transform`
+  public static func transform(_ src: [Point2f], m: Mat) throws(OpenCVError) -> Mat {
+    var _out_dst = Mat()
+    try Self.transform(src, m: m, into: &_out_dst)
+    return _out_dst
+  }
+
+  /// Performs the matrix transformation of every array element.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::transform`
+  public static func transform(_ src: [Point2f], m: Mat, into dst: inout Mat) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_src = try unsafe _arena.lower(src)
+    try m.withHandle { _arg_m throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try unsafe check(lcv_core_transform_3(_arg_src, _arg_dst, _arg_m))
+      }
+    }
+  }
+}
+
+extension CV {
   /// Performs the perspective matrix transformation of vectors.
   ///
   /// The function cv::perspectiveTransform transforms every element of src by
@@ -848,103 +896,49 @@ extension CV {
 }
 
 extension CV {
-  /// Copies the lower or the upper half of a square matrix to its another half.
-  ///
-  /// The function cv::completeSymm copies the lower or the upper half of a square matrix to
-  /// its another half. The matrix diagonal remains unchanged:
-  ///  - `\texttt{m}_{ij}=\texttt{m}_{ji}` for `i > j` if
-  ///   lowerToUpper=false
-  ///  - `\texttt{m}_{ij}=\texttt{m}_{ji}` for `i < j` if
-  ///   lowerToUpper=true
-  ///
-  /// See also: flip, transpose
-  ///
-  /// C++: `cv::completeSymm`
-  ///
-  /// - Parameters:
-  ///   - m: input-output floating-point square matrix.
-  ///   - lowerToUpper: operation flag; if true, the lower half is copied to the upper half. Otherwise, the upper half is copied to the lower half.
-  public static func completeSymm(_ m: inout Mat, lowerToUpper: Bool = false) throws(OpenCVError) {
-    try m.withMutableHandle { _arg_m throws(OpenCVError) in
-      try unsafe check(lcv_core_completeSymm(_arg_m, lowerToUpper))
+  /// Performs the perspective matrix transformation of vectors.
+  /// C++: `cv::perspectiveTransform`
+  public static func perspectiveTransform(_ src: [Point2f], m: Mat) throws(OpenCVError) -> Mat {
+    var _out_dst = Mat()
+    try Self.perspectiveTransform(src, m: m, into: &_out_dst)
+    return _out_dst
+  }
+
+  /// Performs the perspective matrix transformation of vectors.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::perspectiveTransform`
+  public static func perspectiveTransform(_ src: [Point2f], m: Mat, into dst: inout Mat) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_src = try unsafe _arena.lower(src)
+    try m.withHandle { _arg_m throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try unsafe check(lcv_core_perspectiveTransform_2(_arg_src, _arg_dst, _arg_m))
+      }
     }
   }
 }
 
 extension CV {
-  /// Initializes a scaled identity matrix.
-  ///
-  /// The function cv::setIdentity initializes a scaled identity matrix:
-  /// ```tex
-  /// \texttt{mtx} (i,j)= \fork{\texttt{value}}{ if \(i=j\)}{0}{otherwise}
-  /// ```
-  ///
-  /// The function can also be emulated using the matrix initializers and the
-  /// matrix expressions:
-  /// ```cpp
-  /// Mat A = Mat::eye(4, 3, CV_32F)*5;
-  /// // A will be set to [[5, 0, 0], [0, 5, 0], [0, 0, 5], [0, 0, 0]]
-  /// ```
-  ///
-  /// See also: Mat::zeros, Mat::ones, Mat::setTo, Mat::operator=
-  ///
-  /// C++: `cv::setIdentity`
-  ///
-  /// - Parameters:
-  ///   - mtx: matrix to initialize (not necessarily square).
-  ///   - s: value to assign to diagonal elements.
-  public static func setIdentity(_ mtx: inout Mat, s: Scalar = Scalar(1)) throws(OpenCVError) {
-    let _arg_s = try s.c
-    try mtx.withMutableHandle { _arg_mtx throws(OpenCVError) in
-      try unsafe check(lcv_core_setIdentity(_arg_mtx, _arg_s))
-    }
+  /// Performs the perspective matrix transformation of vectors.
+  /// C++: `cv::perspectiveTransform`
+  public static func perspectiveTransform(_ src: [Point2d], m: Mat) throws(OpenCVError) -> Mat {
+    var _out_dst = Mat()
+    try Self.perspectiveTransform(src, m: m, into: &_out_dst)
+    return _out_dst
   }
-}
 
-extension CV {
-  /// Returns the determinant of a square floating-point matrix.
-  ///
-  /// The function cv::determinant calculates and returns the determinant of the
-  /// specified matrix. For small matrices ( mtx.cols=mtx.rows\<=3 ), the
-  /// direct method is used. For larger matrices, the function uses LU
-  /// factorization with partial pivoting.
-  ///
-  /// For symmetric positively-determined matrices, it is also possible to use
-  /// eigen decomposition to calculate the determinant.
-  ///
-  /// See also: trace, invert, solve, eigen, `MatrixExpressions`
-  ///
-  /// C++: `cv::determinant`
-  ///
-  /// - Parameters:
-  ///   - mtx: input matrix that must have CV_32FC1 or CV_64FC1 type and square size.
-  public static func determinant(_ mtx: Mat) throws(OpenCVError) -> Double {
-    var _result = Double()
-    return try mtx.withHandle { _arg_mtx throws(OpenCVError) in
-      try unsafe check(lcv_core_determinant(_arg_mtx, &_result))
-      return _result
-    }
-  }
-}
-
-extension CV {
-  /// Returns the trace of a matrix.
-  ///
-  /// The function cv::trace returns the sum of the diagonal elements of the
-  /// matrix mtx .
-  /// ```tex
-  /// \mathrm{tr} ( \texttt{mtx} ) =  \sum _i  \texttt{mtx} (i,i)
-  /// ```
-  ///
-  /// C++: `cv::trace`
-  ///
-  /// - Parameters:
-  ///   - mtx: input matrix.
-  public static func trace(_ mtx: Mat) throws(OpenCVError) -> Scalar {
-    var _result = lcv_core_Scalar()
-    return try mtx.withHandle { _arg_mtx throws(OpenCVError) in
-      try unsafe check(lcv_core_trace(_arg_mtx, &_result))
-      return Scalar.lift(_result)
+  /// Performs the perspective matrix transformation of vectors.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::perspectiveTransform`
+  public static func perspectiveTransform(_ src: [Point2d], m: Mat, into dst: inout Mat) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_src = try unsafe _arena.lower(src)
+    try m.withHandle { _arg_m throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try unsafe check(lcv_core_perspectiveTransform_3(_arg_src, _arg_dst, _arg_m))
+      }
     }
   }
 }

@@ -573,6 +573,27 @@ extension CV {
 }
 
 extension CV {
+  /// Refines the corner locations.
+  /// C++: `cv::cornerSubPix`
+  public static func cornerSubPix(
+    _ image: Mat,
+    corners: inout Mat,
+    winSize: Size,
+    zeroZone: Size,
+    criteria: TermCriteria
+  ) throws(OpenCVError) {
+    let _arg_winSize = try winSize.c
+    let _arg_zeroZone = try zeroZone.c
+    let _arg_criteria = try criteria.c
+    try image.withHandle { _arg_image throws(OpenCVError) in
+      try corners.withMutableHandle { _arg_corners throws(OpenCVError) in
+        try unsafe check(lcv_imgproc_cornerSubPix_2(_arg_image, _arg_corners, _arg_winSize, _arg_zeroZone, _arg_criteria))
+      }
+    }
+  }
+}
+
+extension CV {
   /// Finds lines in a binary image using the standard Hough transform.
   ///
   /// The function implements the standard or standard multi-scale Hough transform algorithm for line
@@ -671,6 +692,55 @@ extension CV {
   ///   - thetaStep: Angle resolution of the accumulator in radians.
   /// - Returns: Output vector of found lines. Each vector is encoded as a vector<Vec3d> `(votes, rho, theta)`. The larger the value of 'votes', the higher the reliability of the Hough line.
   public static func HoughLinesPointSet(
+    _ point: Mat,
+    linesMax: Int,
+    threshold: Int,
+    minRho: Double,
+    maxRho: Double,
+    rhoStep: Double,
+    minTheta: Double,
+    maxTheta: Double,
+    thetaStep: Double
+  ) throws(OpenCVError) -> [Vec3d] {
+    var _arg_lines = unsafe lcv_array()
+    let _arg_linesMax = try linesMax.c
+    let _arg_threshold = try threshold.c
+    return try point.withHandle { _arg_point throws(OpenCVError) in
+      try unsafe check(lcv_imgproc_HoughLinesPointSet(_arg_point, &_arg_lines, _arg_linesMax, _arg_threshold, minRho, maxRho, rhoStep, minTheta, maxTheta, thetaStep))
+      return try unsafe [Vec3d].lift(_arg_lines)
+    }
+  }
+}
+
+extension CV {
+  /// Finds lines in a set of points using the standard Hough transform.
+  /// C++: `cv::HoughLinesPointSet`
+  public static func HoughLinesPointSet(
+    _ point: [Point],
+    linesMax: Int,
+    threshold: Int,
+    minRho: Double,
+    maxRho: Double,
+    rhoStep: Double,
+    minTheta: Double,
+    maxTheta: Double,
+    thetaStep: Double
+  ) throws(OpenCVError) -> [Vec3d] {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_point = try unsafe _arena.lower(point)
+    var _arg_lines = unsafe lcv_array()
+    let _arg_linesMax = try linesMax.c
+    let _arg_threshold = try threshold.c
+    try unsafe check(lcv_imgproc_HoughLinesPointSet_2(_arg_point, &_arg_lines, _arg_linesMax, _arg_threshold, minRho, maxRho, rhoStep, minTheta, maxTheta, thetaStep))
+    return try unsafe [Vec3d].lift(_arg_lines)
+  }
+}
+
+extension CV {
+  /// Finds lines in a set of points using the standard Hough transform.
+  /// C++: `cv::HoughLinesPointSet`
+  public static func HoughLinesPointSet(
     _ point: [Point2f],
     linesMax: Int,
     threshold: Int,
@@ -687,7 +757,7 @@ extension CV {
     var _arg_lines = unsafe lcv_array()
     let _arg_linesMax = try linesMax.c
     let _arg_threshold = try threshold.c
-    try unsafe check(lcv_imgproc_HoughLinesPointSet(_arg_point, &_arg_lines, _arg_linesMax, _arg_threshold, minRho, maxRho, rhoStep, minTheta, maxTheta, thetaStep))
+    try unsafe check(lcv_imgproc_HoughLinesPointSet_3(_arg_point, &_arg_lines, _arg_linesMax, _arg_threshold, minRho, maxRho, rhoStep, minTheta, maxTheta, thetaStep))
     return try unsafe [Vec3d].lift(_arg_lines)
   }
 }
@@ -802,71 +872,6 @@ extension CV {
       try kernel.withHandle { _arg_kernel throws(OpenCVError) in
         try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_erode(_arg_src, _arg_dst, _arg_kernel, _arg_anchor, _arg_iterations, _arg_borderType, _arg_borderValue))
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Dilates an image by using a specific structuring element.
-  ///
-  /// The function dilates the source image using the specified structuring element that determines the
-  /// shape of a pixel neighborhood over which the maximum is taken:
-  /// ```tex
-  /// \texttt{dst} (x,y) =  \max _{(x',y'):  \, \texttt{kernel} (x',y') \ne0 } \texttt{src} (x+x',y+y')
-  /// ```
-  ///
-  /// The function supports the in-place mode. Dilation can be applied several ( iterations ) times. In
-  /// case of multi-channel images, each channel is processed independently.
-  ///
-  /// See also: erode, morphologyEx, getStructuringElement
-  ///
-  /// C++: `cv::dilate`
-  ///
-  /// - Parameters:
-  ///   - src: input image; the number of channels can be arbitrary, but the depth should be one of CV_8U, CV_16U, CV_16S, CV_32F or CV_64F.
-  ///   - kernel: structuring element used for dilation; if `kernel=Mat()`, a `3 x 3` rectangular structuring element is used. Kernel can be created using `getStructuringElement`
-  ///   - anchor: position of the anchor within the element; default value (-1, -1) means that the anchor is at the element center.
-  ///   - iterations: number of times dilation is applied.
-  ///   - borderType: pixel extrapolation method, see `BorderTypes`. `BORDER_WRAP` is not supported.
-  ///   - borderValue: border value in case of a constant border
-  /// - Returns: output image of the same size and type as src.
-  public static func dilate(
-    _ src: Mat,
-    kernel: Mat,
-    anchor: Point = Point(x: -1, y: -1),
-    iterations: Int = 1,
-    borderType: BorderTypes = .constant,
-    borderValue: Scalar? = nil
-  ) throws(OpenCVError) -> Mat {
-    var _out_dst = Mat()
-    try Self.dilate(src, kernel: kernel, anchor: anchor, iterations: iterations, borderType: borderType, borderValue: borderValue, into: &_out_dst)
-    return _out_dst
-  }
-
-  /// Dilates an image by using a specific structuring element.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::dilate`
-  public static func dilate(
-    _ src: Mat,
-    kernel: Mat,
-    anchor: Point = Point(x: -1, y: -1),
-    iterations: Int = 1,
-    borderType: BorderTypes = .constant,
-    borderValue: Scalar? = nil,
-    into dst: inout Mat
-  ) throws(OpenCVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_anchor = try anchor.c
-    let _arg_iterations = try iterations.c
-    let _arg_borderType = try borderType.c
-    let _arg_borderValue = try unsafe _arena.lower(optional: borderValue)
-    try src.withHandle { _arg_src throws(OpenCVError) in
-      try kernel.withHandle { _arg_kernel throws(OpenCVError) in
-        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
-          try unsafe check(lcv_imgproc_dilate(_arg_src, _arg_dst, _arg_kernel, _arg_anchor, _arg_iterations, _arg_borderType, _arg_borderValue))
         }
       }
     }

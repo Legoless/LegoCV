@@ -18,6 +18,8 @@ reject() {
   grep -Eq "error: ($2)" <<<"$diagnostics" || { echo "$diagnostics" >&2; exit 1; }
 }
 
+typecheck < Tests/Clients/Contours.swift
+
 # An initializer makes a C++ object of its own class. If Swift let CharucoBoard inherit the one of
 # Board, CharucoBoard's methods would read past the end of a Board.
 initializer="extra argument|incorrect argument label|argument passed to call that takes no arguments|'[A-Za-z_0-9]+' initializer is inaccessible"

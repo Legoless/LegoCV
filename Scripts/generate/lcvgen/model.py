@@ -127,7 +127,7 @@ class Overrides:
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
                "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "parameter_names",
-               "initial_guesses", "required", "defaults")
+               "initial_guesses", "required", "defaults", "point_inputs")
     _LISTS = ("memberwise", "keeps_alive", "internal", "readonly", "default_constructors", "requires_filesystem")
 
     def __init__(self, folder):
@@ -180,7 +180,7 @@ class Overrides:
                 if (table, key) not in self.used and not key.startswith("//"):
                     unused.append(f"{table}: {key}")
         for table in ("arguments", "modes", "omit", "inputs", "updates", "zeroed", "variants", "parameter_names",
-                      "required", "defaults"):
+                      "required", "defaults", "point_inputs"):
             for key, given in getattr(self, table).items():
                 names = {n for item in (given if table == "variants" else [given]) for n in item}
                 unused += [f"{table}: {key}: {n}" for n in sorted(names - arguments.get(key, names))
@@ -774,6 +774,13 @@ class Model:
                 variants.append({"src2": "Scalar"})
                 if "src1" in operands:
                     variants.append({"src1": "Scalar"})
+        points = self.overrides.get("point_inputs", function.name)
+        if points:
+            # Keep each group in one representation. No overload differs only by result type.
+            inputs = {naming.argument(a.name) for a in function.arguments if a.type == "Mat" and a.mode == "I"}
+            if not set(points) <= inputs:
+                raise SystemExit(f"error: {function.name} needs matrix inputs for {points}")
+            variants = variants + [dict.fromkeys(points, t) for t in ("vector_Point", "vector_Point2f")]
         known = {naming.argument(a.name) for a in function.arguments}
         result, plans = [], set()
         for variant in variants:

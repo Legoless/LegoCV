@@ -1,5 +1,7 @@
 """Emit the private C API and the C++ that calls OpenCV."""
 
+from string import Template
+
 from .types import ClassInfo, ValueInfo
 
 
@@ -336,7 +338,9 @@ def function(call):
         before.append("instance->bounds = {};")
     if source.name == "cv.Tracker.init":
         before.append("instance->initialized = instance->hasScore = false;")
-    before.extend(f"CV_Assert({check});" for check in call.checks)
+    if call.checks:
+        converted = {p.name: arg for p, arg in zip(call.params, args)}
+        before.extend(f"CV_Assert({Template(check).substitute(converted)});" for check in call.checks)
     if source.name in ("cv.FileStorage.open", "cv.FileStorage.release", "cv.FileStorage.releaseAndGetString"):
         # A rejected call leaves the current reader and its nodes intact.
         before.append("instance->invalidate();")

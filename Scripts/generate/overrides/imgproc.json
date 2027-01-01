@@ -93,6 +93,11 @@
     "cv.ThresholdTypes": "options"
   },
   "import_enums": {"cv.DistanceTypes": "imgproc"},
+  "point_inputs": {"cv.HoughLinesPointSet": ["point"]},
+  "variants": {
+    "cv.cornerSubPix": [{}, {"corners": "Mat"}],
+    "cv.fillConvexPoly": [{}, {"points": "Mat"}]
+  },
   "arguments": {
     "cv.wrapperEMD": {"distType": "DistanceTypes"},
     "cv.cvtColor": {"code": "ColorConversionCodes"},
@@ -105,7 +110,7 @@
     "cv.HoughLines": {"lines": "vector_Vec2f"},
     "cv.HoughLinesWithAccumulator": {"lines": "vector_Vec3f"},
     "cv.HoughLinesP": {"lines": "vector_Vec4i"},
-    "cv.HoughLinesPointSet": {"lines": "vector_Vec3d", "point": "vector_Point2f"},
+    "cv.HoughLinesPointSet": {"lines": "vector_Vec3d"},
     "cv.HoughCircles": {"circles": "vector_Vec3f", "maxRadius": "int"},
     "cv.HoughCirclesWithAccumulator": {"circles": "vector_Vec4f", "method": "HoughModes"},
     "cv.LineSegmentDetector.detect": {"lines": "vector_Vec4f", "width": "vector_double", "prec": "vector_double", "nfa": "vector_double"},

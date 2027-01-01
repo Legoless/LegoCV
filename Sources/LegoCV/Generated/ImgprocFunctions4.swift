@@ -10,6 +10,125 @@
 internal import CLegoCV
 
 extension CV {
+  /// Remaps an image to polar or semilog-polar coordinates space
+  ///
+  /// Transform the source image using the following transformation:
+  /// ```tex
+  /// dst(\rho , \phi ) = src(x,y)
+  /// ```
+  ///
+  /// where
+  /// ```tex
+  /// \begin{array}{l}
+  /// \vec{I} = (x - center.x, \;y - center.y) \\
+  /// \phi = Kangle \cdot \texttt{angle} (\vec{I}) \\
+  /// \rho = \left\{\begin{matrix}
+  /// Klin \cdot \texttt{magnitude} (\vec{I}) & default \\
+  /// Klog \cdot log_e(\texttt{magnitude} (\vec{I})) & if \; semilog \\
+  /// \end{matrix}\right.
+  /// \end{array}
+  /// ```
+  ///
+  /// and
+  /// ```tex
+  /// \begin{array}{l}
+  /// Kangle = dsize.height / 2\Pi \\
+  /// Klin = dsize.width / maxRadius \\
+  /// Klog = dsize.width / log_e(maxRadius) \\
+  /// \end{array}
+  /// ```
+  ///
+  /// **vs semilog mapping**
+  ///
+  /// Polar mapping can be linear or semi-log. Add one of `WarpPolarMode` to `flags` to specify the polar mapping mode.
+  ///
+  /// Linear is the default mode.
+  ///
+  /// The semilog mapping emulates the human "foveal" vision that permit very high acuity on the line of sight (central vision)
+  /// in contrast to peripheral vision where acuity is minor.
+  ///
+  /// **on `dsize`:**
+  ///
+  /// - if both values in `dsize <=0 ` (default),
+  /// the destination image will have (almost) same area of source bounding circle:
+  /// ```tex
+  /// \begin{array}{l}
+  /// dsize.area  \leftarrow (maxRadius^2 \cdot \Pi) \\
+  /// dsize.width = \texttt{cvRound}(maxRadius) \\
+  /// dsize.height = \texttt{cvRound}(maxRadius \cdot \Pi) \\
+  /// \end{array}
+  /// ```
+  ///
+  /// - if only `dsize.height <= 0`,
+  /// the destination image area will be proportional to the bounding circle area but scaled by `Kx * Kx`:
+  /// ```tex
+  /// \begin{array}{l}
+  /// dsize.height = \texttt{cvRound}(dsize.width \cdot \Pi) \\
+  /// \end{array}
+  /// ```
+  ///
+  /// - if both values in `dsize > 0 `,
+  /// the destination image will have the given size therefore the area of the bounding circle will be scaled to `dsize`.
+  ///
+  /// **mapping**
+  ///
+  /// You can get reverse mapping adding `WARP_INVERSE_MAP` to `flags`
+  ///
+  /// In addition, to calculate the original coordinate from a polar mapped coordinate `(rho, phi)->(x, y)`:
+  ///
+  /// Note:
+  /// -  The function can not operate in-place.
+  /// -  To calculate magnitude and angle in degrees `cartToPolar` is used internally thus angles are measured from 0 to 360 with accuracy about 0.3 degrees.
+  /// -  This function uses `remap`. Due to current implementation limitations the size of an input and output images should be less than 32767x32767.
+  ///
+  /// See also: cv::remap
+  ///
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
+  /// C++: `cv::warpPolar`
+  ///
+  /// - Parameters:
+  ///   - src: Source image.
+  ///   - dsize: The destination image size (see description for valid options).
+  ///   - center: The transformation center.
+  ///   - maxRadius: The radius of the bounding circle to transform. It determines the inverse magnitude scale parameter too.
+  ///   - flags: A combination of interpolation methods, `InterpolationFlags` + `WarpPolarMode`. - Add `WARP_POLAR_LINEAR` to select linear polar mapping (default) - Add `WARP_POLAR_LOG` to select semilog polar mapping - Add `WARP_INVERSE_MAP` for reverse mapping.
+  /// - Returns: Destination image. It will have same type as src.
+  public static func warpPolar(
+    _ src: Mat,
+    dsize: Size,
+    center: Point2f,
+    maxRadius: Double,
+    flags: InterpolationFlags
+  ) throws(OpenCVError) -> Mat {
+    var _out_dst = Mat()
+    try Self.warpPolar(src, dsize: dsize, center: center, maxRadius: maxRadius, flags: flags, into: &_out_dst)
+    return _out_dst
+  }
+
+  /// Remaps an image to polar or semilog-polar coordinates space
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
+  /// C++: `cv::warpPolar`
+  public static func warpPolar(
+    _ src: Mat,
+    dsize: Size,
+    center: Point2f,
+    maxRadius: Double,
+    flags: InterpolationFlags,
+    into dst: inout Mat
+  ) throws(OpenCVError) {
+    let _arg_dsize = try dsize.c
+    let _arg_center = try center.c
+    let _arg_flags = try flags.c
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
+        try unsafe check(lcv_imgproc_warpPolar(_arg_src, _arg_dst, _arg_dsize, _arg_center, maxRadius, _arg_flags))
+      }
+    }
+  }
+}
+
+extension CV {
   /// Calculates the integral of an image.
   ///
   /// The function calculates one or more integral images for the source image as follows:
@@ -803,63 +922,5 @@ extension CV {
         return _result
       }
     }
-  }
-}
-
-extension CV {
-  /// Equalizes the histogram of a grayscale image.
-  ///
-  /// The function equalizes the histogram of the input image using the following algorithm:
-  ///
-  /// - Calculate the histogram `H` for src .
-  /// - Normalize the histogram so that the sum of histogram bins is 255.
-  /// - Compute the integral of the histogram:
-  /// ```tex
-  /// H'_i =  \sum _{0  \le j < i} H(j)
-  /// ```
-  ///
-  /// - Transform the image using `H'` as a look-up table: `\texttt{dst}(x,y) = H'(\texttt{src}(x,y))`
-  ///
-  /// The algorithm normalizes the brightness and increases the contrast of the image.
-  ///
-  /// C++: `cv::equalizeHist`
-  ///
-  /// - Parameters:
-  ///   - src: Source 8-bit single channel image.
-  /// - Returns: Destination image of the same size and type as src .
-  public static func equalizeHist(_ src: Mat) throws(OpenCVError) -> Mat {
-    var _out_dst = Mat()
-    try Self.equalizeHist(src, into: &_out_dst)
-    return _out_dst
-  }
-
-  /// Equalizes the histogram of a grayscale image.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::equalizeHist`
-  public static func equalizeHist(_ src: Mat, into dst: inout Mat) throws(OpenCVError) {
-    try src.withHandle { _arg_src throws(OpenCVError) in
-      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
-        try unsafe check(lcv_imgproc_equalizeHist(_arg_src, _arg_dst))
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Creates a smart pointer to a cv::CLAHE class and initializes it.
-  ///
-  /// C++: `cv::createCLAHE`
-  ///
-  /// - Parameters:
-  ///   - clipLimit: Threshold for contrast limiting.
-  ///   - tileGridSize: Size of grid for histogram equalization. Input image will be divided into equally sized rectangular tiles. tileGridSize defines the number of tiles in row and column.
-  public static func createCLAHE(
-    clipLimit: Double = 40.0,
-    tileGridSize: Size = Size(width: 8, height: 8)
-  ) throws(OpenCVError) -> CLAHE {
-    let _arg_tileGridSize = try tileGridSize.c
-    var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_imgproc_createCLAHE(clipLimit, _arg_tileGridSize, &_result))
-    return unsafe CLAHE.lift(_result)
   }
 }

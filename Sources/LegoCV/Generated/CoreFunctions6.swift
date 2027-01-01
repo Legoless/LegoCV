@@ -28,6 +28,108 @@
 internal import CLegoCV
 
 extension CV {
+  /// Copies the lower or the upper half of a square matrix to its another half.
+  ///
+  /// The function cv::completeSymm copies the lower or the upper half of a square matrix to
+  /// its another half. The matrix diagonal remains unchanged:
+  ///  - `\texttt{m}_{ij}=\texttt{m}_{ji}` for `i > j` if
+  ///   lowerToUpper=false
+  ///  - `\texttt{m}_{ij}=\texttt{m}_{ji}` for `i < j` if
+  ///   lowerToUpper=true
+  ///
+  /// See also: flip, transpose
+  ///
+  /// C++: `cv::completeSymm`
+  ///
+  /// - Parameters:
+  ///   - m: input-output floating-point square matrix.
+  ///   - lowerToUpper: operation flag; if true, the lower half is copied to the upper half. Otherwise, the upper half is copied to the lower half.
+  public static func completeSymm(_ m: inout Mat, lowerToUpper: Bool = false) throws(OpenCVError) {
+    try m.withMutableHandle { _arg_m throws(OpenCVError) in
+      try unsafe check(lcv_core_completeSymm(_arg_m, lowerToUpper))
+    }
+  }
+}
+
+extension CV {
+  /// Initializes a scaled identity matrix.
+  ///
+  /// The function cv::setIdentity initializes a scaled identity matrix:
+  /// ```tex
+  /// \texttt{mtx} (i,j)= \fork{\texttt{value}}{ if \(i=j\)}{0}{otherwise}
+  /// ```
+  ///
+  /// The function can also be emulated using the matrix initializers and the
+  /// matrix expressions:
+  /// ```cpp
+  /// Mat A = Mat::eye(4, 3, CV_32F)*5;
+  /// // A will be set to [[5, 0, 0], [0, 5, 0], [0, 0, 5], [0, 0, 0]]
+  /// ```
+  ///
+  /// See also: Mat::zeros, Mat::ones, Mat::setTo, Mat::operator=
+  ///
+  /// C++: `cv::setIdentity`
+  ///
+  /// - Parameters:
+  ///   - mtx: matrix to initialize (not necessarily square).
+  ///   - s: value to assign to diagonal elements.
+  public static func setIdentity(_ mtx: inout Mat, s: Scalar = Scalar(1)) throws(OpenCVError) {
+    let _arg_s = try s.c
+    try mtx.withMutableHandle { _arg_mtx throws(OpenCVError) in
+      try unsafe check(lcv_core_setIdentity(_arg_mtx, _arg_s))
+    }
+  }
+}
+
+extension CV {
+  /// Returns the determinant of a square floating-point matrix.
+  ///
+  /// The function cv::determinant calculates and returns the determinant of the
+  /// specified matrix. For small matrices ( mtx.cols=mtx.rows\<=3 ), the
+  /// direct method is used. For larger matrices, the function uses LU
+  /// factorization with partial pivoting.
+  ///
+  /// For symmetric positively-determined matrices, it is also possible to use
+  /// eigen decomposition to calculate the determinant.
+  ///
+  /// See also: trace, invert, solve, eigen, `MatrixExpressions`
+  ///
+  /// C++: `cv::determinant`
+  ///
+  /// - Parameters:
+  ///   - mtx: input matrix that must have CV_32FC1 or CV_64FC1 type and square size.
+  public static func determinant(_ mtx: Mat) throws(OpenCVError) -> Double {
+    var _result = Double()
+    return try mtx.withHandle { _arg_mtx throws(OpenCVError) in
+      try unsafe check(lcv_core_determinant(_arg_mtx, &_result))
+      return _result
+    }
+  }
+}
+
+extension CV {
+  /// Returns the trace of a matrix.
+  ///
+  /// The function cv::trace returns the sum of the diagonal elements of the
+  /// matrix mtx .
+  /// ```tex
+  /// \mathrm{tr} ( \texttt{mtx} ) =  \sum _i  \texttt{mtx} (i,i)
+  /// ```
+  ///
+  /// C++: `cv::trace`
+  ///
+  /// - Parameters:
+  ///   - mtx: input matrix.
+  public static func trace(_ mtx: Mat) throws(OpenCVError) -> Scalar {
+    var _result = lcv_core_Scalar()
+    return try mtx.withHandle { _arg_mtx throws(OpenCVError) in
+      try unsafe check(lcv_core_trace(_arg_mtx, &_result))
+      return Scalar.lift(_result)
+    }
+  }
+}
+
+extension CV {
   /// Finds the inverse or pseudo-inverse of a matrix.
   ///
   /// The function cv::invert inverts the matrix src and stores the result in dst
@@ -713,181 +815,6 @@ extension CV {
           try unsafe check(lcv_core_Mahalanobis(_arg_v1, _arg_v2, _arg_icovar, &_result))
           return _result
         }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Performs a forward or inverse Discrete Fourier transform of a 1D or 2D floating-point array.
-  ///
-  /// The function cv::dft performs one of the following:
-  /// -   Forward the Fourier transform of a 1D vector of N elements:
-  /// ```tex
-  /// Y = F^{(N)}  \cdot X,
-  /// ```
-  ///
-  ///   where `F^{(N)}_{jk}=\exp(-2\pi i j k/N)` and `i=\sqrt{-1}`
-  /// -   Inverse the Fourier transform of a 1D vector of N elements:
-  /// ```tex
-  /// \begin{array}{l} X'=  \left (F^{(N)} \right )^{-1}  \cdot Y =  \left (F^{(N)} \right )^*  \cdot y  \\ X = (1/N)  \cdot X, \end{array}
-  /// ```
-  ///
-  ///   where `F^*=\left(\textrm{Re}(F^{(N)})-\textrm{Im}(F^{(N)})\right)^T`
-  /// -   Forward the 2D Fourier transform of a M x N matrix:
-  /// ```tex
-  /// Y = F^{(M)}  \cdot X  \cdot F^{(N)}
-  /// ```
-  ///
-  /// -   Inverse the 2D Fourier transform of a M x N matrix:
-  /// ```tex
-  /// \begin{array}{l} X'=  \left (F^{(M)} \right )^*  \cdot Y  \cdot \left (F^{(N)} \right )^* \\ X =  \frac{1}{M \cdot N} \cdot X' \end{array}
-  /// ```
-  ///
-  /// In case of real (single-channel) data, the output spectrum of the forward Fourier transform or input
-  /// spectrum of the inverse Fourier transform can be represented in a packed format called *CCS*
-  /// (complex-conjugate-symmetrical). It was borrowed from IPL (Intel\* Image Processing Library). Here
-  /// is how 2D *CCS* spectrum looks:
-  /// ```tex
-  /// \begin{bmatrix} Re Y_{0,0} & Re Y_{0,1} & Im Y_{0,1} & Re Y_{0,2} & Im Y_{0,2} &  \cdots & Re Y_{0,N/2-1} & Im Y_{0,N/2-1} & Re Y_{0,N/2}  \\ Re Y_{1,0} & Re Y_{1,1} & Im Y_{1,1} & Re Y_{1,2} & Im Y_{1,2} &  \cdots & Re Y_{1,N/2-1} & Im Y_{1,N/2-1} & Re Y_{1,N/2}  \\ Im Y_{1,0} & Re Y_{2,1} & Im Y_{2,1} & Re Y_{2,2} & Im Y_{2,2} &  \cdots & Re Y_{2,N/2-1} & Im Y_{2,N/2-1} & Im Y_{1,N/2}  \\ \hdotsfor{9} \\ Re Y_{M/2-1,0} &  Re Y_{M-3,1}  & Im Y_{M-3,1} &  \hdotsfor{3} & Re Y_{M-3,N/2-1} & Im Y_{M-3,N/2-1}& Re Y_{M/2-1,N/2}  \\ Im Y_{M/2-1,0} &  Re Y_{M-2,1}  & Im Y_{M-2,1} &  \hdotsfor{3} & Re Y_{M-2,N/2-1} & Im Y_{M-2,N/2-1}& Im Y_{M/2-1,N/2}  \\ Re Y_{M/2,0}  &  Re Y_{M-1,1} &  Im Y_{M-1,1} &  \hdotsfor{3} & Re Y_{M-1,N/2-1} & Im Y_{M-1,N/2-1}& Re Y_{M/2,N/2} \end{bmatrix}
-  /// ```
-  ///
-  /// In case of 1D transform of a real vector, the output looks like the first row of the matrix above.
-  ///
-  /// So, the function chooses an operation mode depending on the flags and size of the input array:
-  /// -   If `DFT_ROWS` is set or the input array has a single row or single column, the function
-  ///   performs a 1D forward or inverse transform of each row of a matrix when `DFT_ROWS` is set.
-  ///   Otherwise, it performs a 2D transform.
-  /// -   If the input array is real and `DFT_INVERSE` is not set, the function performs a forward 1D or
-  ///   2D transform:
-  ///   -   When `DFT_COMPLEX_OUTPUT` is set, the output is a complex matrix of the same size as
-  ///   input.
-  ///   -   When `DFT_COMPLEX_OUTPUT` is not set, the output is a real matrix of the same size as
-  ///   input. In case of 2D transform, it uses the packed format as shown above. In case of a
-  ///   single 1D transform, it looks like the first row of the matrix above. In case of
-  ///   multiple 1D transforms (when using the `DFT_ROWS` flag), each row of the output matrix
-  ///   looks like the first row of the matrix above.
-  /// -   If the input array is complex and either `DFT_INVERSE` or `DFT_REAL_OUTPUT` are not set, the
-  ///   output is a complex array of the same size as input. The function performs a forward or
-  ///   inverse 1D or 2D transform of the whole input array or each row of the input array
-  ///   independently, depending on the flags DFT_INVERSE and DFT_ROWS.
-  /// -   When `DFT_INVERSE` is set and the input array is real, or it is complex but `DFT_REAL_OUTPUT`
-  ///   is set, the output is a real array of the same size as input. The function performs a 1D or 2D
-  ///   inverse transformation of the whole input array or each individual row, depending on the flags
-  ///   `DFT_INVERSE` and `DFT_ROWS`.
-  ///
-  /// If `DFT_SCALE` is set, the scaling is done after the transformation.
-  ///
-  /// Unlike dct, the function supports arrays of arbitrary size. But only those arrays are processed
-  /// efficiently, whose sizes can be factorized in a product of small prime numbers (2, 3, and 5 in the
-  /// current implementation). Such an efficient DFT size can be calculated using the getOptimalDFTSize
-  /// method.
-  ///
-  /// The sample below illustrates how to calculate a DFT-based convolution of two 2D real arrays:
-  ///  An example on DFT-based convolution
-  ///
-  /// To optimize this sample, consider the following approaches:
-  /// -   Since nonzeroRows != 0 is passed to the forward transform calls and since A and B are copied to
-  ///   the top-left corners of tempA and tempB, respectively, it is not necessary to clear the whole
-  ///   tempA and tempB. It is only necessary to clear the tempA.cols - A.cols ( tempB.cols - B.cols)
-  ///   rightmost columns of the matrices.
-  /// -   This DFT-based convolution does not have to be applied to the whole big arrays, especially if B
-  ///   is significantly smaller than A or vice versa. Instead, you can calculate convolution by parts.
-  ///   To do this, you need to split the output array C into multiple tiles. For each tile, estimate
-  ///   which parts of A and B are required to calculate convolution in this tile. If the tiles in C are
-  ///   too small, the speed will decrease a lot because of repeated work. In the ultimate case, when
-  ///   each tile in C is a single pixel, the algorithm becomes equivalent to the naive convolution
-  ///   algorithm. If the tiles are too big, the temporary arrays tempA and tempB become too big and
-  ///   there is also a slowdown because of bad cache locality. So, there is an optimal tile size
-  ///   somewhere in the middle.
-  /// -   If different tiles in C can be calculated in parallel and, thus, the convolution is done by
-  ///   parts, the loop can be threaded.
-  ///
-  /// All of the above improvements have been implemented in `matchTemplate` and `filter2D` . Therefore, by
-  /// using them, you can get the performance even better than with the above theoretically optimal
-  /// implementation. Though, those two functions actually calculate cross-correlation, not convolution,
-  /// so you need to "flip" the second convolution operand B vertically and horizontally using flip .
-  ///
-  /// Note:
-  /// -   An example using the discrete fourier transform can be found at
-  ///   opencv_source_code/samples/cpp/dft.cpp
-  /// -   (Python) An example using the dft functionality to perform Wiener deconvolution can be found
-  ///   at opencv_source/samples/python/deconvolution.py
-  /// -   (Python) An example rearranging the quadrants of a Fourier image can be found at
-  ///   opencv_source/samples/python/dft.py
-  ///
-  /// See also: dct, getOptimalDFTSize, mulSpectrums, filter2D, matchTemplate, flip, cartToPolar,
-  /// magnitude, phase
-  ///
-  /// C++: `cv::dft`
-  ///
-  /// - Parameters:
-  ///   - src: input array that could be real or complex.
-  ///   - flags: transformation flags, representing a combination of the `DftFlags`
-  ///   - nonzeroRows: when the parameter is not zero, the function assumes that only the first nonzeroRows rows of the input array (`DFT_INVERSE` is not set) or only the first nonzeroRows of the output array (`DFT_INVERSE` is set) contain non-zeros, thus, the function can handle the rest of the rows more efficiently and save some time; this technique is very useful for calculating array cross-correlation or convolution using DFT.
-  /// - Returns: output array whose size and type depends on the flags .
-  public static func dft(_ src: Mat, flags: DftFlags = [], nonzeroRows: Int = 0) throws(OpenCVError) -> Mat {
-    var _out_dst = Mat()
-    try Self.dft(src, flags: flags, nonzeroRows: nonzeroRows, into: &_out_dst)
-    return _out_dst
-  }
-
-  /// Performs a forward or inverse Discrete Fourier transform of a 1D or 2D floating-point array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::dft`
-  public static func dft(
-    _ src: Mat,
-    flags: DftFlags = [],
-    nonzeroRows: Int = 0,
-    into dst: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_flags = try flags.c
-    let _arg_nonzeroRows = try nonzeroRows.c
-    try src.withHandle { _arg_src throws(OpenCVError) in
-      try dst.withZeroedHandle { _arg_dst throws(OpenCVError) in
-        try unsafe check(lcv_core_dft(_arg_src, _arg_dst, _arg_flags, _arg_nonzeroRows))
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Calculates the inverse Discrete Fourier Transform of a 1D or 2D array.
-  ///
-  /// idft(src, dst, flags) is equivalent to dft(src, dst, flags | `DFT_INVERSE`) .
-  ///
-  /// Note: None of dft and idft scales the result by default. So, you should pass `DFT_SCALE` to one of
-  /// dft or idft explicitly to make these transforms mutually inverse.
-  ///
-  /// See also: dft, dct, idct, mulSpectrums, getOptimalDFTSize
-  ///
-  /// C++: `cv::idft`
-  ///
-  /// - Parameters:
-  ///   - src: input floating-point real or complex array.
-  ///   - flags: operation flags (see dft and `DftFlags`).
-  ///   - nonzeroRows: number of dst rows to process; the rest of the rows have undefined content (see the convolution sample in dft description.
-  /// - Returns: output array whose size and type depend on the flags.
-  public static func idft(_ src: Mat, flags: DftFlags = [], nonzeroRows: Int = 0) throws(OpenCVError) -> Mat {
-    var _out_dst = Mat()
-    try Self.idft(src, flags: flags, nonzeroRows: nonzeroRows, into: &_out_dst)
-    return _out_dst
-  }
-
-  /// Calculates the inverse Discrete Fourier Transform of a 1D or 2D array.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::idft`
-  public static func idft(
-    _ src: Mat,
-    flags: DftFlags = [],
-    nonzeroRows: Int = 0,
-    into dst: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_flags = try flags.c
-    let _arg_nonzeroRows = try nonzeroRows.c
-    try src.withHandle { _arg_src throws(OpenCVError) in
-      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
-        try unsafe check(lcv_core_idft(_arg_src, _arg_dst, _arg_flags, _arg_nonzeroRows))
       }
     }
   }

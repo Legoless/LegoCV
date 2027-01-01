@@ -10,6 +10,7 @@ void numbers(Fixtures &f, const std::string &name, const std::vector<double> &va
 void text(Fixtures &f, const std::string &name, const std::string &value);
 void bindingImages(Fixtures &f);
 void storage(Fixtures &f);
+void pointVectors(Fixtures &f);
 void conversions(Fixtures &f);
 void stereo(Fixtures &f);
 void geometry2D(Fixtures &f);

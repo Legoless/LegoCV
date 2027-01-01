@@ -36,3 +36,18 @@ class CoreAndImgprocTests(unittest.TestCase):
         self.assertIn("UMat::getMat", reasons["cv.AccessFlag"])
         self.assertIn("CheckContext", reasons["cv.detail.TestOp"])
         self.assertEqual([i.name for i in self.api.items if i.module == "imgproc" and i.state != "available"], [])
+
+    def test_points_flow_into_shape_operations_and_corner_refinement(self):
+        def forms(module, name, *names):
+            return {tuple(p.type.swift for p in call.inputs if p.name in names)
+                    for call in self.api.calls[module] if call.source.name == "cv." + name}
+
+        for name, argument in (("contourArea", "contour"), ("arcLength", "curve"), ("boundingRect", "array")):
+            self.assertEqual(forms("geometry", name, argument), {("Mat",), ("[Point]",), ("[Point2f]",)})
+        self.assertEqual(forms("geometry", "matchShapes", "contour1", "contour2"),
+                         {("Mat", "Mat"), ("[Point]", "[Point]"), ("[Point2f]", "[Point2f]")})
+        self.assertEqual(forms("geometry", "convexityDefects", "contour"), {("Mat",), ("[Point]",)})
+        self.assertEqual(forms("imgproc", "cornerSubPix", "corners"), {("Mat",), ("[Point2f]",)})
+        for call in self.api.calls["imgproc"]:
+            if call.source.name == "cv.cornerSubPix":
+                self.assertEqual([p.name for p in call.inputs if p.mode == "IO"], ["corners"])

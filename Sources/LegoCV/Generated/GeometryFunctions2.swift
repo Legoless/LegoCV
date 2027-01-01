@@ -11,6 +11,803 @@
 internal import CLegoCV
 
 extension CV {
+  /// Finds intersection of two convex polygons
+  /// C++: `cv::intersectConvexConvex`
+  public static func intersectConvexConvex(
+    _ p1: [Point],
+    _ p2: [Point],
+    handleNested: Bool = true
+  ) throws(OpenCVError) -> (result: Float, p12: Mat) {
+    var _out_p12 = Mat()
+    let _other = try Self.intersectConvexConvex(p1, p2, handleNested: handleNested, into: &_out_p12)
+    return (result: _other, p12: _out_p12)
+  }
+
+  /// Finds intersection of two convex polygons
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::intersectConvexConvex`
+  public static func intersectConvexConvex(
+    _ p1: [Point],
+    _ p2: [Point],
+    handleNested: Bool = true,
+    into p12: inout Mat
+  ) throws(OpenCVError) -> Float {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_p1 = try unsafe _arena.lower(p1)
+    let _arg_p2 = try unsafe _arena.lower(p2)
+    var _result = Float()
+    return try p12.withOutputHandle { _arg_p12 throws(OpenCVError) in
+      try unsafe check(lcv_geometry_intersectConvexConvex_2(_arg_p1, _arg_p2, _arg_p12, handleNested, &_result))
+      return _result
+    }
+  }
+}
+
+extension CV {
+  /// Finds intersection of two convex polygons
+  /// C++: `cv::intersectConvexConvex`
+  public static func intersectConvexConvex(
+    _ p1: [Point2f],
+    _ p2: [Point2f],
+    handleNested: Bool = true
+  ) throws(OpenCVError) -> (result: Float, p12: Mat) {
+    var _out_p12 = Mat()
+    let _other = try Self.intersectConvexConvex(p1, p2, handleNested: handleNested, into: &_out_p12)
+    return (result: _other, p12: _out_p12)
+  }
+
+  /// Finds intersection of two convex polygons
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::intersectConvexConvex`
+  public static func intersectConvexConvex(
+    _ p1: [Point2f],
+    _ p2: [Point2f],
+    handleNested: Bool = true,
+    into p12: inout Mat
+  ) throws(OpenCVError) -> Float {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_p1 = try unsafe _arena.lower(p1)
+    let _arg_p2 = try unsafe _arena.lower(p2)
+    var _result = Float()
+    return try p12.withOutputHandle { _arg_p12 throws(OpenCVError) in
+      try unsafe check(lcv_geometry_intersectConvexConvex_3(_arg_p1, _arg_p2, _arg_p12, handleNested, &_result))
+      return _result
+    }
+  }
+}
+
+extension CV {
+  /// Fits an ellipse around a set of 2D points.
+  ///
+  /// The function calculates the ellipse that fits (in a least-squares sense) a set of 2D points best of
+  /// all. It returns the rotated rectangle in which the ellipse is inscribed. The first algorithm described by (Fitzgibbon95)
+  /// is used. Developer should keep in mind that it is possible that the returned
+  /// ellipse/rotatedRect data contains negative indices, due to the data points being close to the
+  /// border of the containing Mat element.
+  ///
+  /// Note: Input point types are `Point2i` or `Point2f` and at least 5 points are required.
+  ///
+  /// Note: `getClosestEllipsePoints` function can be used to compute the ellipse fitting error.
+  ///
+  /// C++: `cv::fitEllipse`
+  ///
+  /// - Parameters:
+  ///   - points: Input 2D point set, stored in std::vector\<\> or Mat
+  public static func fitEllipse(_ points: Mat) throws(OpenCVError) -> RotatedRect {
+    var _result = lcv_core_RotatedRect()
+    return try points.withHandle { _arg_points throws(OpenCVError) in
+      try unsafe check(lcv_geometry_fitEllipse(_arg_points, &_result))
+      return RotatedRect.lift(_result)
+    }
+  }
+}
+
+extension CV {
+  /// Fits an ellipse around a set of 2D points.
+  /// C++: `cv::fitEllipse`
+  public static func fitEllipse(_ points: [Point]) throws(OpenCVError) -> RotatedRect {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_points = try unsafe _arena.lower(points)
+    var _result = lcv_core_RotatedRect()
+    try unsafe check(lcv_geometry_fitEllipse_2(_arg_points, &_result))
+    return RotatedRect.lift(_result)
+  }
+}
+
+extension CV {
+  /// Fits an ellipse around a set of 2D points.
+  /// C++: `cv::fitEllipse`
+  public static func fitEllipse(_ points: [Point2f]) throws(OpenCVError) -> RotatedRect {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_points = try unsafe _arena.lower(points)
+    var _result = lcv_core_RotatedRect()
+    try unsafe check(lcv_geometry_fitEllipse_3(_arg_points, &_result))
+    return RotatedRect.lift(_result)
+  }
+}
+
+extension CV {
+  /// Fits an ellipse around a set of 2D points.
+  ///
+  /// The function calculates the ellipse that fits a set of 2D points.
+  /// It returns the rotated rectangle in which the ellipse is inscribed.
+  /// The Approximate Mean Square (AMS) proposed by (Taubin1991) is used.
+  ///
+  /// For an ellipse, this basis set is `\chi= \left(x^2, x y, y^2, x, y, 1\right)`,
+  /// which is a set of six free coefficients `A^T=\left\{A_{\text{xx}},A_{\text{xy}},A_{\text{yy}},A_x,A_y,A_0\right\}`.
+  /// However, to specify an ellipse, all that is needed is five numbers; the major and minor axes lengths `(a,b)`,
+  /// the position `(x_0,y_0)`, and the orientation `\theta`. This is because the basis set includes lines,
+  /// quadratics, parabolic and hyperbolic functions as well as elliptical functions as possible fits.
+  /// If the fit is found to be a parabolic or hyperbolic function then the standard `fitEllipse` method is used.
+  /// The AMS method restricts the fit to parabolic, hyperbolic and elliptical curves
+  /// by imposing the condition that `A^T ( D_x^T D_x + D_y^T D_y) A = 1` where
+  /// the matrices `Dx` and `Dy` are the partial derivatives of the design matrix `D` with
+  /// respect to x and y. The matrices are formed row by row applying the following to
+  /// each of the points in the set:
+  /// ```tex
+  /// D(i,:)&=\left\{x_i^2, x_i y_i, y_i^2, x_i, y_i, 1\right\} &
+  /// D_x(i,:)&=\left\{2 x_i,y_i,0,1,0,0\right\} &
+  /// D_y(i,:)&=\left\{0,x_i,2 y_i,0,1,0\right\}
+  /// ```
+  ///
+  /// The AMS method minimizes the cost function
+  /// ```tex
+  /// \epsilon ^2=\frac{ A^T D^T D A }{ A^T (D_x^T D_x +  D_y^T D_y) A^T }
+  /// ```
+  ///
+  /// The minimum cost is found by solving the generalized eigenvalue problem.
+  ///
+  /// ```tex
+  /// D^T D A = \lambda  \left( D_x^T D_x +  D_y^T D_y\right) A
+  /// ```
+  ///
+  /// Note: Input point types are `Point2i` or `Point2f` and at least 5 points are required.
+  ///
+  /// Note: `getClosestEllipsePoints` function can be used to compute the ellipse fitting error.
+  ///
+  /// C++: `cv::fitEllipseAMS`
+  ///
+  /// - Parameters:
+  ///   - points: Input 2D point set, stored in std::vector\<\> or Mat
+  public static func fitEllipseAMS(_ points: Mat) throws(OpenCVError) -> RotatedRect {
+    var _result = lcv_core_RotatedRect()
+    return try points.withHandle { _arg_points throws(OpenCVError) in
+      try unsafe check(lcv_geometry_fitEllipseAMS(_arg_points, &_result))
+      return RotatedRect.lift(_result)
+    }
+  }
+}
+
+extension CV {
+  /// Fits an ellipse around a set of 2D points.
+  /// C++: `cv::fitEllipseAMS`
+  public static func fitEllipseAMS(_ points: [Point]) throws(OpenCVError) -> RotatedRect {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_points = try unsafe _arena.lower(points)
+    var _result = lcv_core_RotatedRect()
+    try unsafe check(lcv_geometry_fitEllipseAMS_2(_arg_points, &_result))
+    return RotatedRect.lift(_result)
+  }
+}
+
+extension CV {
+  /// Fits an ellipse around a set of 2D points.
+  /// C++: `cv::fitEllipseAMS`
+  public static func fitEllipseAMS(_ points: [Point2f]) throws(OpenCVError) -> RotatedRect {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_points = try unsafe _arena.lower(points)
+    var _result = lcv_core_RotatedRect()
+    try unsafe check(lcv_geometry_fitEllipseAMS_3(_arg_points, &_result))
+    return RotatedRect.lift(_result)
+  }
+}
+
+extension CV {
+  /// Fits an ellipse around a set of 2D points.
+  ///
+  /// The function calculates the ellipse that fits a set of 2D points.
+  /// It returns the rotated rectangle in which the ellipse is inscribed.
+  /// The Direct least square (Direct) method by (oy1998NumericallySD) is used.
+  ///
+  /// For an ellipse, this basis set is `\chi= \left(x^2, x y, y^2, x, y, 1\right)`,
+  /// which is a set of six free coefficients `A^T=\left\{A_{\text{xx}},A_{\text{xy}},A_{\text{yy}},A_x,A_y,A_0\right\}`.
+  /// However, to specify an ellipse, all that is needed is five numbers; the major and minor axes lengths `(a,b)`,
+  /// the position `(x_0,y_0)`, and the orientation `\theta`. This is because the basis set includes lines,
+  /// quadratics, parabolic and hyperbolic functions as well as elliptical functions as possible fits.
+  /// The Direct method confines the fit to ellipses by ensuring that `4 A_{xx} A_{yy}- A_{xy}^2 > 0`.
+  /// The condition imposed is that `4 A_{xx} A_{yy}- A_{xy}^2=1` which satisfies the inequality
+  /// and as the coefficients can be arbitrarily scaled is not overly restrictive.
+  ///
+  /// ```tex
+  /// \epsilon ^2= A^T D^T D A \quad \text{with} \quad A^T C A =1 \quad \text{and} \quad C=\left(\begin{matrix}
+  /// 0 & 0  & 2  & 0  & 0  &  0  \\
+  /// 0 & -1  & 0  & 0  & 0  &  0 \\
+  /// 2 & 0  & 0  & 0  & 0  &  0 \\
+  /// 0 & 0  & 0  & 0  & 0  &  0 \\
+  /// 0 & 0  & 0  & 0  & 0  &  0 \\
+  /// 0 & 0  & 0  & 0  & 0  &  0
+  /// \end{matrix} \right)
+  /// ```
+  ///
+  /// The minimum cost is found by solving the generalized eigenvalue problem.
+  ///
+  /// ```tex
+  /// D^T D A = \lambda  \left( C\right) A
+  /// ```
+  ///
+  /// The system produces only one positive eigenvalue `\lambda` which is chosen as the solution
+  /// with its eigenvector `\mathbf{u}`. These are used to find the coefficients
+  ///
+  /// ```tex
+  /// A = \sqrt{\frac{1}{\mathbf{u}^T C \mathbf{u}}}  \mathbf{u}
+  /// ```
+  ///
+  /// The scaling factor guarantees that  `A^T C A =1`.
+  ///
+  /// Note: Input point types are `Point2i` or `Point2f` and at least 5 points are required.
+  ///
+  /// Note: `getClosestEllipsePoints` function can be used to compute the ellipse fitting error.
+  ///
+  /// C++: `cv::fitEllipseDirect`
+  ///
+  /// - Parameters:
+  ///   - points: Input 2D point set, stored in std::vector\<\> or Mat
+  public static func fitEllipseDirect(_ points: Mat) throws(OpenCVError) -> RotatedRect {
+    var _result = lcv_core_RotatedRect()
+    return try points.withHandle { _arg_points throws(OpenCVError) in
+      try unsafe check(lcv_geometry_fitEllipseDirect(_arg_points, &_result))
+      return RotatedRect.lift(_result)
+    }
+  }
+}
+
+extension CV {
+  /// Fits an ellipse around a set of 2D points.
+  /// C++: `cv::fitEllipseDirect`
+  public static func fitEllipseDirect(_ points: [Point]) throws(OpenCVError) -> RotatedRect {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_points = try unsafe _arena.lower(points)
+    var _result = lcv_core_RotatedRect()
+    try unsafe check(lcv_geometry_fitEllipseDirect_2(_arg_points, &_result))
+    return RotatedRect.lift(_result)
+  }
+}
+
+extension CV {
+  /// Fits an ellipse around a set of 2D points.
+  /// C++: `cv::fitEllipseDirect`
+  public static func fitEllipseDirect(_ points: [Point2f]) throws(OpenCVError) -> RotatedRect {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_points = try unsafe _arena.lower(points)
+    var _result = lcv_core_RotatedRect()
+    try unsafe check(lcv_geometry_fitEllipseDirect_3(_arg_points, &_result))
+    return RotatedRect.lift(_result)
+  }
+}
+
+extension CV {
+  /// Compute for each 2d point the nearest 2d point located on a given ellipse.
+  ///
+  /// The function computes the nearest 2d location on a given ellipse for a vector of 2d points and is based on (Chatfield2017) code.
+  /// This function can be used to compute for instance the ellipse fitting error.
+  ///
+  /// Note: Input point types are `Point2i` or `Point2f`
+  ///
+  /// See also: fitEllipse, fitEllipseAMS, fitEllipseDirect
+  ///
+  /// C++: `cv::getClosestEllipsePoints`
+  ///
+  /// - Parameters:
+  ///   - ellipseParams: Ellipse parameters
+  ///   - points: Input 2d points
+  /// - Returns: For each 2d point, their corresponding closest 2d point located on a given ellipse
+  public static func getClosestEllipsePoints(_ ellipseParams: RotatedRect, points: Mat) throws(OpenCVError) -> Mat {
+    var _out_closestPts = Mat()
+    try Self.getClosestEllipsePoints(ellipseParams, points: points, into: &_out_closestPts)
+    return _out_closestPts
+  }
+
+  /// Compute for each 2d point the nearest 2d point located on a given ellipse.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::getClosestEllipsePoints`
+  public static func getClosestEllipsePoints(
+    _ ellipseParams: RotatedRect,
+    points: Mat,
+    into closestPts: inout Mat
+  ) throws(OpenCVError) {
+    let _arg_ellipseParams = try ellipseParams.c
+    try points.withHandle { _arg_points throws(OpenCVError) in
+      try closestPts.withOutputHandle { _arg_closestPts throws(OpenCVError) in
+        try unsafe check(lcv_geometry_getClosestEllipsePoints(_arg_ellipseParams, _arg_points, _arg_closestPts))
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Compute for each 2d point the nearest 2d point located on a given ellipse.
+  /// C++: `cv::getClosestEllipsePoints`
+  public static func getClosestEllipsePoints(
+    _ ellipseParams: RotatedRect,
+    points: [Point]
+  ) throws(OpenCVError) -> Mat {
+    var _out_closestPts = Mat()
+    try Self.getClosestEllipsePoints(ellipseParams, points: points, into: &_out_closestPts)
+    return _out_closestPts
+  }
+
+  /// Compute for each 2d point the nearest 2d point located on a given ellipse.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::getClosestEllipsePoints`
+  public static func getClosestEllipsePoints(
+    _ ellipseParams: RotatedRect,
+    points: [Point],
+    into closestPts: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_ellipseParams = try ellipseParams.c
+    let _arg_points = try unsafe _arena.lower(points)
+    try closestPts.withOutputHandle { _arg_closestPts throws(OpenCVError) in
+      try unsafe check(lcv_geometry_getClosestEllipsePoints_2(_arg_ellipseParams, _arg_points, _arg_closestPts))
+    }
+  }
+}
+
+extension CV {
+  /// Compute for each 2d point the nearest 2d point located on a given ellipse.
+  /// C++: `cv::getClosestEllipsePoints`
+  public static func getClosestEllipsePoints(
+    _ ellipseParams: RotatedRect,
+    points: [Point2f]
+  ) throws(OpenCVError) -> Mat {
+    var _out_closestPts = Mat()
+    try Self.getClosestEllipsePoints(ellipseParams, points: points, into: &_out_closestPts)
+    return _out_closestPts
+  }
+
+  /// Compute for each 2d point the nearest 2d point located on a given ellipse.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::getClosestEllipsePoints`
+  public static func getClosestEllipsePoints(
+    _ ellipseParams: RotatedRect,
+    points: [Point2f],
+    into closestPts: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_ellipseParams = try ellipseParams.c
+    let _arg_points = try unsafe _arena.lower(points)
+    try closestPts.withOutputHandle { _arg_closestPts throws(OpenCVError) in
+      try unsafe check(lcv_geometry_getClosestEllipsePoints_3(_arg_ellipseParams, _arg_points, _arg_closestPts))
+    }
+  }
+}
+
+extension CV {
+  /// Fits a line to a 2D or 3D point set.
+  ///
+  /// The function fitLine fits a line to a 2D or 3D point set by minimizing `\sum_i \rho(r_i)` where
+  /// `r_i` is a distance between the `i^{th}` point, the line and `\rho(r)` is a distance function, one
+  /// of the following:
+  /// -  DIST_L2
+  /// ```tex
+  /// \rho (r) = r^2/2  \quad \text{(the simplest and the fastest least-squares method)}
+  /// ```
+  ///
+  /// - DIST_L1
+  /// ```tex
+  /// \rho (r) = r
+  /// ```
+  ///
+  /// - DIST_L12
+  /// ```tex
+  /// \rho (r) = 2  \cdot ( \sqrt{1 + \frac{r^2}{2}} - 1)
+  /// ```
+  ///
+  /// - DIST_FAIR
+  /// ```tex
+  /// \rho \left (r \right ) = C^2  \cdot \left (  \frac{r}{C} -  \log{\left(1 + \frac{r}{C}\right)} \right )  \quad \text{where} \quad C=1.3998
+  /// ```
+  ///
+  /// - DIST_WELSCH
+  /// ```tex
+  /// \rho \left (r \right ) =  \frac{C^2}{2} \cdot \left ( 1 -  \exp{\left(-\left(\frac{r}{C}\right)^2\right)} \right )  \quad \text{where} \quad C=2.9846
+  /// ```
+  ///
+  /// - DIST_HUBER
+  /// ```tex
+  /// \rho (r) =  \fork{r^2/2}{if \(r < C\)}{C \cdot (r-C/2)}{otherwise} \quad \text{where} \quad C=1.345
+  /// ```
+  ///
+  /// The algorithm is based on the M-estimator ( <https://en.wikipedia.org/wiki/M-estimator> ) technique
+  /// that iteratively fits the line using the weighted least-squares algorithm. After each iteration the
+  /// weights `w_i` are adjusted to be inversely proportional to `\rho(r_i)` .
+  ///
+  /// C++: `cv::fitLine`
+  ///
+  /// - Parameters:
+  ///   - points: Input vector of 2D or 3D points, stored in std::vector\<\> or Mat.
+  ///   - distType: Distance used by the M-estimator, see `DistanceTypes`
+  ///   - param: Numerical parameter ( C ) for some types of distances. If it is 0, an optimal value is chosen.
+  ///   - reps: Sufficient accuracy for the radius (distance between the coordinate origin and the line).
+  ///   - aeps: Sufficient accuracy for the angle. 0.01 would be a good default value for reps and aeps.
+  /// - Returns: Output line parameters. In case of 2D fitting, it should be a vector of 4 elements (like Vec4f) - (vx, vy, x0, y0), where (vx, vy) is a normalized vector collinear to the line and (x0, y0) is a point on the line. In case of 3D fitting, it should be a vector of 6 elements (like Vec6f) - (vx, vy, vz, x0, y0, z0), where (vx, vy, vz) is a normalized vector collinear to the line and (x0, y0, z0) is a point on the line.
+  public static func fitLine(
+    _ points: Mat,
+    distType: DistanceTypes,
+    param: Double,
+    reps: Double,
+    aeps: Double
+  ) throws(OpenCVError) -> Mat {
+    var _out_line = Mat()
+    try Self.fitLine(points, distType: distType, param: param, reps: reps, aeps: aeps, into: &_out_line)
+    return _out_line
+  }
+
+  /// Fits a line to a 2D or 3D point set.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::fitLine`
+  public static func fitLine(
+    _ points: Mat,
+    distType: DistanceTypes,
+    param: Double,
+    reps: Double,
+    aeps: Double,
+    into line: inout Mat
+  ) throws(OpenCVError) {
+    let _arg_distType = try distType.c
+    try points.withHandle { _arg_points throws(OpenCVError) in
+      try line.withOutputHandle { _arg_line throws(OpenCVError) in
+        try unsafe check(lcv_geometry_fitLine(_arg_points, _arg_line, _arg_distType, param, reps, aeps))
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Fits a line to a 2D or 3D point set.
+  /// C++: `cv::fitLine`
+  public static func fitLine(
+    _ points: [Point],
+    distType: DistanceTypes,
+    param: Double,
+    reps: Double,
+    aeps: Double
+  ) throws(OpenCVError) -> Mat {
+    var _out_line = Mat()
+    try Self.fitLine(points, distType: distType, param: param, reps: reps, aeps: aeps, into: &_out_line)
+    return _out_line
+  }
+
+  /// Fits a line to a 2D or 3D point set.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::fitLine`
+  public static func fitLine(
+    _ points: [Point],
+    distType: DistanceTypes,
+    param: Double,
+    reps: Double,
+    aeps: Double,
+    into line: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_points = try unsafe _arena.lower(points)
+    let _arg_distType = try distType.c
+    try line.withOutputHandle { _arg_line throws(OpenCVError) in
+      try unsafe check(lcv_geometry_fitLine_2(_arg_points, _arg_line, _arg_distType, param, reps, aeps))
+    }
+  }
+}
+
+extension CV {
+  /// Fits a line to a 2D or 3D point set.
+  /// C++: `cv::fitLine`
+  public static func fitLine(
+    _ points: [Point2f],
+    distType: DistanceTypes,
+    param: Double,
+    reps: Double,
+    aeps: Double
+  ) throws(OpenCVError) -> Mat {
+    var _out_line = Mat()
+    try Self.fitLine(points, distType: distType, param: param, reps: reps, aeps: aeps, into: &_out_line)
+    return _out_line
+  }
+
+  /// Fits a line to a 2D or 3D point set.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::fitLine`
+  public static func fitLine(
+    _ points: [Point2f],
+    distType: DistanceTypes,
+    param: Double,
+    reps: Double,
+    aeps: Double,
+    into line: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_points = try unsafe _arena.lower(points)
+    let _arg_distType = try distType.c
+    try line.withOutputHandle { _arg_line throws(OpenCVError) in
+      try unsafe check(lcv_geometry_fitLine_3(_arg_points, _arg_line, _arg_distType, param, reps, aeps))
+    }
+  }
+}
+
+extension CV {
+  /// Performs a point-in-contour test.
+  ///
+  /// The function determines whether the point is inside a contour, outside, or lies on an edge (or
+  /// coincides with a vertex). It returns positive (inside), negative (outside), or zero (on an edge)
+  /// value, correspondingly. When measureDist=false , the return value is +1, -1, and 0, respectively.
+  /// Otherwise, the return value is a signed distance between the point and the nearest contour edge.
+  ///
+  /// See below a sample output of the function where each image pixel is tested against the contour:
+  ///
+  /// C++: `cv::pointPolygonTest`
+  ///
+  /// - Parameters:
+  ///   - contour: Input contour.
+  ///   - pt: Point tested against the contour.
+  ///   - measureDist: If true, the function estimates the signed distance from the point to the nearest contour edge. Otherwise, the function only checks if the point is inside a contour or not.
+  public static func pointPolygonTest(_ contour: Mat, pt: Point2f, measureDist: Bool) throws(OpenCVError) -> Double {
+    let _arg_pt = try pt.c
+    var _result = Double()
+    return try contour.withHandle { _arg_contour throws(OpenCVError) in
+      try unsafe check(lcv_geometry_pointPolygonTest(_arg_contour, _arg_pt, measureDist, &_result))
+      return _result
+    }
+  }
+}
+
+extension CV {
+  /// Performs a point-in-contour test.
+  /// C++: `cv::pointPolygonTest`
+  public static func pointPolygonTest(
+    _ contour: [Point],
+    pt: Point2f,
+    measureDist: Bool
+  ) throws(OpenCVError) -> Double {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_contour = try unsafe _arena.lower(contour)
+    let _arg_pt = try pt.c
+    var _result = Double()
+    try unsafe check(lcv_geometry_pointPolygonTest_2(_arg_contour, _arg_pt, measureDist, &_result))
+    return _result
+  }
+}
+
+extension CV {
+  /// Performs a point-in-contour test.
+  /// C++: `cv::pointPolygonTest`
+  public static func pointPolygonTest(
+    _ contour: [Point2f],
+    pt: Point2f,
+    measureDist: Bool
+  ) throws(OpenCVError) -> Double {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_contour = try unsafe _arena.lower(contour)
+    let _arg_pt = try pt.c
+    var _result = Double()
+    try unsafe check(lcv_geometry_pointPolygonTest_3(_arg_contour, _arg_pt, measureDist, &_result))
+    return _result
+  }
+}
+
+extension CV {
+  /// Finds out if there is any intersection between two rotated rectangles.
+  ///
+  /// If there is then the vertices of the intersecting region are returned as well.
+  ///
+  /// Below are some examples of intersection configurations. The hatched pattern indicates the
+  /// intersecting region and the red vertices are returned by the function.
+  ///
+  /// C++: `cv::rotatedRectangleIntersection`
+  ///
+  /// - Parameters:
+  ///   - rect1: First rectangle
+  ///   - rect2: Second rectangle
+  /// - Returns: `result`: One of `RectanglesIntersectTypes`. `intersectingRegion`: The output array of the vertices of the intersecting region. It returns at most 8 vertices. Stored as std::vector\<cv::Point2f\> or cv::Mat as Mx1 of type CV_32FC2.
+  public static func rotatedRectangleIntersection(
+    _ rect1: RotatedRect,
+    _ rect2: RotatedRect
+  ) throws(OpenCVError) -> (result: RectanglesIntersectTypes, intersectingRegion: Mat) {
+    var _out_intersectingRegion = Mat()
+    let _other = try Self.rotatedRectangleIntersection(rect1, rect2, into: &_out_intersectingRegion)
+    return (result: _other, intersectingRegion: _out_intersectingRegion)
+  }
+
+  /// Finds out if there is any intersection between two rotated rectangles.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::rotatedRectangleIntersection`
+  public static func rotatedRectangleIntersection(
+    _ rect1: RotatedRect,
+    _ rect2: RotatedRect,
+    into intersectingRegion: inout Mat
+  ) throws(OpenCVError) -> RectanglesIntersectTypes {
+    let _arg_rect1 = try rect1.c
+    let _arg_rect2 = try rect2.c
+    var _result = Int32()
+    return try intersectingRegion.withOutputHandle { _arg_intersectingRegion throws(OpenCVError) in
+      try unsafe check(lcv_geometry_rotatedRectangleIntersection(_arg_rect1, _arg_rect2, _arg_intersectingRegion, &_result))
+      return RectanglesIntersectTypes(rawValue: Int(_result))
+    }
+  }
+}
+
+extension CV {
+  /// Calculates a contour perimeter or a curve length.
+  ///
+  /// The function computes a curve length or a closed contour perimeter.
+  ///
+  /// C++: `cv::arcLength`
+  ///
+  /// - Parameters:
+  ///   - curve: Input vector of 2D points, stored in std::vector or Mat.
+  ///   - closed: Flag indicating whether the curve is closed or not.
+  public static func arcLength(_ curve: Mat, closed: Bool) throws(OpenCVError) -> Double {
+    var _result = Double()
+    return try curve.withHandle { _arg_curve throws(OpenCVError) in
+      try unsafe check(lcv_geometry_arcLength(_arg_curve, closed, &_result))
+      return _result
+    }
+  }
+}
+
+extension CV {
+  /// Calculates a contour perimeter or a curve length.
+  /// C++: `cv::arcLength`
+  public static func arcLength(_ curve: [Point], closed: Bool) throws(OpenCVError) -> Double {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_curve = try unsafe _arena.lower(curve)
+    var _result = Double()
+    try unsafe check(lcv_geometry_arcLength_2(_arg_curve, closed, &_result))
+    return _result
+  }
+}
+
+extension CV {
+  /// Calculates a contour perimeter or a curve length.
+  /// C++: `cv::arcLength`
+  public static func arcLength(_ curve: [Point2f], closed: Bool) throws(OpenCVError) -> Double {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_curve = try unsafe _arena.lower(curve)
+    var _result = Double()
+    try unsafe check(lcv_geometry_arcLength_3(_arg_curve, closed, &_result))
+    return _result
+  }
+}
+
+extension CV {
+  /// Calculates a contour area.
+  ///
+  /// The function computes a contour area. Similarly to moments , the area is computed using the Green
+  /// formula. Thus, the returned area and the number of non-zero pixels, if you draw the contour using
+  /// `drawContours` or `fillPoly` , can be different. Also, the function will most certainly give a wrong
+  /// results for contours with self-intersections.
+  ///
+  /// Example:
+  /// ```cpp
+  /// vector<Point> contour;
+  /// contour.push_back(Point2f(0, 0));
+  /// contour.push_back(Point2f(10, 0));
+  /// contour.push_back(Point2f(10, 10));
+  /// contour.push_back(Point2f(5, 4));
+  ///
+  /// double area0 = contourArea(contour);
+  /// vector<Point> approx;
+  /// approxPolyDP(contour, approx, 5, true);
+  /// double area1 = contourArea(approx);
+  ///
+  /// cout << "area0 =" << area0 << endl <<
+  ///         "area1 =" << area1 << endl <<
+  ///         "approx poly vertices" << approx.size() << endl;
+  /// ```
+  ///
+  /// C++: `cv::contourArea`
+  ///
+  /// - Parameters:
+  ///   - contour: Input vector of 2D points (contour vertices), stored in std::vector or Mat.
+  ///   - oriented: Oriented area flag. If it is true, the function returns a signed area value, depending on the contour orientation (clockwise or counter-clockwise). Using this feature you can determine orientation of a contour by taking the sign of an area. By default, the parameter is false, which means that the absolute value is returned.
+  public static func contourArea(_ contour: Mat, oriented: Bool = false) throws(OpenCVError) -> Double {
+    var _result = Double()
+    return try contour.withHandle { _arg_contour throws(OpenCVError) in
+      try unsafe check(lcv_geometry_contourArea(_arg_contour, oriented, &_result))
+      return _result
+    }
+  }
+}
+
+extension CV {
+  /// Calculates a contour area.
+  /// C++: `cv::contourArea`
+  public static func contourArea(_ contour: [Point], oriented: Bool = false) throws(OpenCVError) -> Double {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_contour = try unsafe _arena.lower(contour)
+    var _result = Double()
+    try unsafe check(lcv_geometry_contourArea_2(_arg_contour, oriented, &_result))
+    return _result
+  }
+}
+
+extension CV {
+  /// Calculates a contour area.
+  /// C++: `cv::contourArea`
+  public static func contourArea(_ contour: [Point2f], oriented: Bool = false) throws(OpenCVError) -> Double {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_contour = try unsafe _arena.lower(contour)
+    var _result = Double()
+    try unsafe check(lcv_geometry_contourArea_3(_arg_contour, oriented, &_result))
+    return _result
+  }
+}
+
+extension CV {
+  /// Calculates the up-right bounding rectangle of a point set or non-zero pixels of gray-scale image.
+  ///
+  /// The function calculates and returns the minimal up-right bounding rectangle for the specified point set or
+  /// non-zero pixels of gray-scale image.
+  ///
+  /// Note: Point coordinates that the resulting Rect cannot represent - outside of the int range,
+  /// or infinite - are saturated to INT_MIN / INT_MAX, and its width and height are clamped to INT_MAX.
+  ///
+  /// C++: `cv::boundingRect`
+  ///
+  /// - Parameters:
+  ///   - array: Input gray-scale image or 2D point set, stored in std::vector or Mat.
+  public static func boundingRect(_ array: Mat) throws(OpenCVError) -> Rect {
+    var _result = lcv_core_Rect()
+    return try array.withHandle { _arg_array throws(OpenCVError) in
+      try unsafe check(lcv_geometry_boundingRect(_arg_array, &_result))
+      return Rect.lift(_result)
+    }
+  }
+}
+
+extension CV {
+  /// Calculates the up-right bounding rectangle of a point set or non-zero pixels of gray-scale image.
+  /// C++: `cv::boundingRect`
+  public static func boundingRect(_ array: [Point]) throws(OpenCVError) -> Rect {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_array = try unsafe _arena.lower(array)
+    var _result = lcv_core_Rect()
+    try unsafe check(lcv_geometry_boundingRect_2(_arg_array, &_result))
+    return Rect.lift(_result)
+  }
+}
+
+extension CV {
+  /// Calculates the up-right bounding rectangle of a point set or non-zero pixels of gray-scale image.
+  /// C++: `cv::boundingRect`
+  public static func boundingRect(_ array: [Point2f]) throws(OpenCVError) -> Rect {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_array = try unsafe _arena.lower(array)
+    var _result = lcv_core_Rect()
+    try unsafe check(lcv_geometry_boundingRect_3(_arg_array, &_result))
+    return Rect.lift(_result)
+  }
+}
+
+extension CV {
   /// Calculates an affine matrix of 2D rotation.
   ///
   /// The function calculates the following matrix:
@@ -138,747 +935,6 @@ extension CV {
       try dst.withHandle { _arg_dst throws(OpenCVError) in
         try result.withOutputHandle { _result throws(OpenCVError) in
           try unsafe check(lcv_geometry_getPerspectiveTransform(_arg_src, _arg_dst, _arg_solveMethod, _result))
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// C++: `cv::getAffineTransform`
-  public static func getAffineTransform(_ src: Mat, dst: Mat) throws(OpenCVError) -> Mat {
-    var _out_result = Mat()
-    try Self.getAffineTransform(src, dst: dst, into: &_out_result)
-    return _out_result
-  }
-
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::getAffineTransform`
-  public static func getAffineTransform(_ src: Mat, dst: Mat, into result: inout Mat) throws(OpenCVError) {
-    try src.withHandle { _arg_src throws(OpenCVError) in
-      try dst.withHandle { _arg_dst throws(OpenCVError) in
-        try result.withOutputHandle { _result throws(OpenCVError) in
-          try unsafe check(lcv_geometry_getAffineTransform(_arg_src, _arg_dst, _result))
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Converts a rotation matrix to a rotation vector or vice versa.
-  ///
-  /// ```tex
-  /// \begin{array}{l} \theta \leftarrow norm(r) \\ r  \leftarrow r/ \theta \\ R =  \cos(\theta) I + (1- \cos{\theta} ) r r^T +  \sin(\theta) \vecthreethree{0}{-r_z}{r_y}{r_z}{0}{-r_x}{-r_y}{r_x}{0} \end{array}
-  /// ```
-  ///
-  /// Inverse transformation can be also done easily, since
-  ///
-  /// ```tex
-  /// \sin ( \theta ) \vecthreethree{0}{-r_z}{r_y}{r_z}{0}{-r_x}{-r_y}{r_x}{0} = \frac{R - R^T}{2}
-  /// ```
-  ///
-  /// A rotation vector is a convenient and most compact representation of a rotation matrix (since any
-  /// rotation matrix has just 3 degrees of freedom). The representation is used in the global 3D geometry
-  /// optimization procedures like `calibrateCamera`, `stereoCalibrate`, or `solvePnP` .
-  ///
-  /// Note: More information about the computation of the derivative of a 3D rotation matrix with respect to its exponential coordinate
-  /// can be found in:
-  ///   - A Compact Formula for the Derivative of a 3-D Rotation in Exponential Coordinates, Guillermo Gallego, Anthony J. Yezzi (Gallego2014ACF)
-  ///
-  /// Note: Useful information on SE(3) and Lie Groups can be found in:
-  ///   - A tutorial on SE(3) transformation parameterizations and on-manifold optimization, Jose-Luis Blanco (blanco2010tutorial)
-  ///   - Lie Groups for 2D and 3D Transformation, Ethan Eade (Eade17)
-  ///   - A micro Lie theory for state estimation in robotics, Joan Solà, Jérémie Deray, Dinesh Atchuthan (Sol2018AML)
-  ///
-  /// C++: `cv::Rodrigues`
-  ///
-  /// - Parameters:
-  ///   - src: Input rotation vector (3x1 or 1x3) or rotation matrix (3x3).
-  /// - Returns: `dst`: Output rotation matrix (3x3) or rotation vector (3x1 or 1x3), respectively. `jacobian`: Optional output Jacobian matrix, 3x9 or 9x3, which is a matrix of partial derivatives of the output array components with respect to the input array components.
-  public static func Rodrigues(_ src: Mat) throws(OpenCVError) -> (dst: Mat, jacobian: Mat) {
-    var _out_dst = Mat()
-    var _out_jacobian = Mat()
-    try Self.Rodrigues(src, into: &_out_dst, jacobian: &_out_jacobian)
-    return (dst: _out_dst, jacobian: _out_jacobian)
-  }
-
-  /// Converts a rotation matrix to a rotation vector or vice versa.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::Rodrigues`
-  public static func Rodrigues(_ src: Mat, into dst: inout Mat, jacobian: inout Mat) throws(OpenCVError) {
-    try src.withHandle { _arg_src throws(OpenCVError) in
-      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
-        try jacobian.withOutputHandle { _arg_jacobian throws(OpenCVError) in
-          try unsafe check(lcv_geometry_Rodrigues(_arg_src, _arg_dst, _arg_jacobian))
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Finds a perspective transformation between two planes.
-  ///
-  /// The function finds and returns the perspective transformation `H` between the source and the
-  /// destination planes:
-  ///
-  /// ```tex
-  /// s_i  \vecthree{x'_i}{y'_i}{1} \sim H  \vecthree{x_i}{y_i}{1}
-  /// ```
-  ///
-  /// so that the back-projection error
-  ///
-  /// ```tex
-  /// \sum _i \left ( x'_i- \frac{h_{11} x_i + h_{12} y_i + h_{13}}{h_{31} x_i + h_{32} y_i + h_{33}} \right )^2+ \left ( y'_i- \frac{h_{21} x_i + h_{22} y_i + h_{23}}{h_{31} x_i + h_{32} y_i + h_{33}} \right )^2
-  /// ```
-  ///
-  /// is minimized. If the parameter method is set to the default value 0, the function uses all the point
-  /// pairs to compute an initial homography estimate with a simple least-squares scheme.
-  ///
-  /// However, if not all of the point pairs ( `srcPoints_i`, `dstPoints_i` ) fit the rigid perspective
-  /// transformation (that is, there are some outliers), this initial estimate will be poor. In this case,
-  /// you can use one of the three robust methods. The methods RANSAC, LMeDS and RHO try many different
-  /// random subsets of the corresponding point pairs (of four pairs each, collinear pairs are discarded), estimate the homography matrix
-  /// using this subset and a simple least-squares algorithm, and then compute the quality/goodness of the
-  /// computed homography (which is the number of inliers for RANSAC or the least median re-projection error for
-  /// LMeDS). The best subset is then used to produce the initial estimate of the homography matrix and
-  /// the mask of inliers/outliers.
-  ///
-  /// Regardless of the method, robust or not, the computed homography matrix is refined further (using
-  /// inliers only in case of a robust method) with the Levenberg-Marquardt method to reduce the
-  /// re-projection error even more.
-  ///
-  /// The methods RANSAC and RHO can handle practically any ratio of outliers but need a threshold to
-  /// distinguish inliers from outliers. The method LMeDS does not need any threshold but it works
-  /// correctly only when there are more than 50% of inliers. Finally, if there are no outliers and the
-  /// noise is rather small, use the default method (method=0).
-  ///
-  /// The function is used to find initial intrinsic and extrinsic matrices. Homography matrix is
-  /// determined up to a scale. If `h_{33}` is non-zero, the matrix is normalized so that `h_{33}=1`.
-  ///
-  /// Note: Whenever an `H` matrix cannot be estimated, an empty one will be returned.
-  ///
-  /// See also:
-  /// getAffineTransform, estimateAffine2D, estimateAffinePartial2D, getPerspectiveTransform, warpPerspective,
-  /// perspectiveTransform
-  ///
-  /// C++: `cv::findHomography`
-  ///
-  /// - Parameters:
-  ///   - srcPoints: Coordinates of the points in the original plane, a matrix of the type CV_32FC2 or vector\<Point2f\> .
-  ///   - dstPoints: Coordinates of the points in the target plane, a matrix of the type CV_32FC2 or a vector\<Point2f\> .
-  ///   - method: Method used to compute a homography matrix. The following methods are possible: - **0** - a regular method using all the points, i.e., the least squares method - `RANSAC` - RANSAC-based robust method - `LMEDS` - Least-Median robust method - `RHO` - PROSAC-based robust method
-  ///   - ransacReprojThreshold: Maximum allowed reprojection error to treat a point pair as an inlier (used in the RANSAC and RHO methods only). That is, if `\| \texttt{dstPoints} _i - \texttt{convertPointsHomogeneous} ( \texttt{H} \cdot \texttt{srcPoints} _i) \|_2 > \texttt{ransacReprojThreshold}` then the point `i` is considered as an outlier. If srcPoints and dstPoints are measured in pixels, it usually makes sense to set this parameter somewhere in the range of 1 to 10.
-  ///   - maxIters: The maximum number of RANSAC iterations.
-  ///   - confidence: Confidence level, between 0 and 1.
-  /// - Returns: `mask`: Optional output mask set by a robust method ( RANSAC or LMeDS ). Note that the input mask values are ignored.
-  public static func findHomography(
-    _ srcPoints: Mat,
-    dstPoints: Mat,
-    method: RobustEstimationMethod? = nil,
-    ransacReprojThreshold: Double = 3,
-    maxIters: Int = 2000,
-    confidence: Double = 0.995
-  ) throws(OpenCVError) -> (result: Mat, mask: Mat) {
-    var _out_result = Mat()
-    var _out_mask = Mat()
-    try Self.findHomography(srcPoints, dstPoints: dstPoints, method: method, ransacReprojThreshold: ransacReprojThreshold, maxIters: maxIters, confidence: confidence, into: &_out_result, mask: &_out_mask)
-    return (result: _out_result, mask: _out_mask)
-  }
-
-  /// Finds a perspective transformation between two planes.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::findHomography`
-  public static func findHomography(
-    _ srcPoints: Mat,
-    dstPoints: Mat,
-    method: RobustEstimationMethod? = nil,
-    ransacReprojThreshold: Double = 3,
-    maxIters: Int = 2000,
-    confidence: Double = 0.995,
-    into result: inout Mat,
-    mask: inout Mat
-  ) throws(OpenCVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_method = try unsafe _arena.lower(optional: method)
-    let _arg_maxIters = try maxIters.c
-    try srcPoints.withHandle { _arg_srcPoints throws(OpenCVError) in
-      try dstPoints.withHandle { _arg_dstPoints throws(OpenCVError) in
-        try result.withOutputHandle { _result throws(OpenCVError) in
-          try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
-            try unsafe check(lcv_geometry_findHomography(_arg_srcPoints, _arg_dstPoints, _arg_method, ransacReprojThreshold, _arg_mask, _arg_maxIters, confidence, _result))
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// C++: `cv::findHomography`
-  public static func findHomography(
-    _ srcPoints: Mat,
-    dstPoints: Mat,
-    params: UsacParams
-  ) throws(OpenCVError) -> (result: Mat, mask: Mat) {
-    var _out_result = Mat()
-    var _out_mask = Mat()
-    try Self.findHomography(srcPoints, dstPoints: dstPoints, params: params, into: &_out_result, mask: &_out_mask)
-    return (result: _out_result, mask: _out_mask)
-  }
-
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::findHomography`
-  public static func findHomography(
-    _ srcPoints: Mat,
-    dstPoints: Mat,
-    params: UsacParams,
-    into result: inout Mat,
-    mask: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_params = try params.c
-    try srcPoints.withHandle { _arg_srcPoints throws(OpenCVError) in
-      try dstPoints.withHandle { _arg_dstPoints throws(OpenCVError) in
-        try result.withOutputHandle { _result throws(OpenCVError) in
-          try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
-            try unsafe check(lcv_geometry_findHomography_2(_arg_srcPoints, _arg_dstPoints, _arg_mask, _arg_params, _result))
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Computes an RQ decomposition of 3x3 matrices.
-  ///
-  /// The function computes a RQ decomposition using the given rotations. This function is used in
-  /// `decomposeProjectionMatrix` to decompose the left 3x3 submatrix of a projection matrix into a camera
-  /// and a rotation matrix.
-  ///
-  /// It optionally returns three rotation matrices, one for each axis, and the three Euler angles in
-  /// degrees (as the return value) that could be used in OpenGL. Note, there is always more than one
-  /// sequence of rotations about the three principal axes that results in the same orientation of an
-  /// object, e.g. see (Slabaugh) . Returned three rotation matrices and corresponding three Euler angles
-  /// are only one of the possible solutions.
-  ///
-  /// C++: `cv::RQDecomp3x3`
-  ///
-  /// - Parameters:
-  ///   - src: 3x3 input matrix.
-  /// - Returns: `mtxR`: Output 3x3 upper-triangular matrix. `mtxQ`: Output 3x3 orthogonal matrix. `qx`: Optional output 3x3 rotation matrix around x-axis. `qy`: Optional output 3x3 rotation matrix around y-axis. `qz`: Optional output 3x3 rotation matrix around z-axis.
-  public static func RQDecomp3x3(
-    _ src: Mat
-  ) throws(OpenCVError) -> (result: Vec3d, mtxR: Mat, mtxQ: Mat, qx: Mat, qy: Mat, qz: Mat) {
-    var _out_mtxR = Mat()
-    var _out_mtxQ = Mat()
-    var _out_qx = Mat()
-    var _out_qy = Mat()
-    var _out_qz = Mat()
-    let _other = try Self.RQDecomp3x3(src, into: &_out_mtxR, mtxQ: &_out_mtxQ, qx: &_out_qx, qy: &_out_qy, qz: &_out_qz)
-    return (result: _other, mtxR: _out_mtxR, mtxQ: _out_mtxQ, qx: _out_qx, qy: _out_qy, qz: _out_qz)
-  }
-
-  /// Computes an RQ decomposition of 3x3 matrices.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::RQDecomp3x3`
-  public static func RQDecomp3x3(
-    _ src: Mat,
-    into mtxR: inout Mat,
-    mtxQ: inout Mat,
-    qx: inout Mat,
-    qy: inout Mat,
-    qz: inout Mat
-  ) throws(OpenCVError) -> Vec3d {
-    var _result = lcv_core_Vec3d()
-    return try src.withHandle { _arg_src throws(OpenCVError) in
-      return try mtxR.withOutputHandle { _arg_mtxR throws(OpenCVError) in
-        return try mtxQ.withOutputHandle { _arg_mtxQ throws(OpenCVError) in
-          return try qx.withOutputHandle { _arg_qx throws(OpenCVError) in
-            return try qy.withOutputHandle { _arg_qy throws(OpenCVError) in
-              return try qz.withOutputHandle { _arg_qz throws(OpenCVError) in
-                try unsafe check(lcv_geometry_RQDecomp3x3(_arg_src, _arg_mtxR, _arg_mtxQ, _arg_qx, _arg_qy, _arg_qz, &_result))
-                return Vec3d.lift(_result)
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Decomposes a projection matrix into a rotation matrix and a camera intrinsic matrix.
-  ///
-  /// The function computes a decomposition of a projection matrix into a calibration and a rotation
-  /// matrix and the position of a camera.
-  ///
-  /// It optionally returns three rotation matrices, one for each axis, and three Euler angles that could
-  /// be used in OpenGL. Note, there is always more than one sequence of rotations about the three
-  /// principal axes that results in the same orientation of an object, e.g. see (Slabaugh) . Returned
-  /// three rotation matrices and corresponding three Euler angles are only one of the possible solutions.
-  ///
-  /// The function is based on `RQDecomp3x3` .
-  ///
-  /// C++: `cv::decomposeProjectionMatrix`
-  ///
-  /// - Parameters:
-  ///   - projMatrix: 3x4 input projection matrix P.
-  /// - Returns: `cameraMatrix`: Output 3x3 camera intrinsic matrix `\cameramatrix{A}`. `rotMatrix`: Output 3x3 external rotation matrix R. `transVect`: Output 4x1 vector representing the camera position in homogeneous coordinates. To obtain the translation vector, use t = -rotMatrix * transVect[:3]. `rotMatrixX`: Optional 3x3 rotation matrix around x-axis. `rotMatrixY`: Optional 3x3 rotation matrix around y-axis. `rotMatrixZ`: Optional 3x3 rotation matrix around z-axis. `eulerAngles`: Optional three-element vector containing three Euler angles of rotation in degrees.
-  public static func decomposeProjectionMatrix(
-    _ projMatrix: Mat
-  ) throws(OpenCVError) -> (cameraMatrix: Mat, rotMatrix: Mat, transVect: Mat, rotMatrixX: Mat, rotMatrixY: Mat, rotMatrixZ: Mat, eulerAngles: Mat) {
-    var _out_cameraMatrix = Mat()
-    var _out_rotMatrix = Mat()
-    var _out_transVect = Mat()
-    var _out_rotMatrixX = Mat()
-    var _out_rotMatrixY = Mat()
-    var _out_rotMatrixZ = Mat()
-    var _out_eulerAngles = Mat()
-    try Self.decomposeProjectionMatrix(projMatrix, into: &_out_cameraMatrix, rotMatrix: &_out_rotMatrix, transVect: &_out_transVect, rotMatrixX: &_out_rotMatrixX, rotMatrixY: &_out_rotMatrixY, rotMatrixZ: &_out_rotMatrixZ, eulerAngles: &_out_eulerAngles)
-    return (cameraMatrix: _out_cameraMatrix, rotMatrix: _out_rotMatrix, transVect: _out_transVect, rotMatrixX: _out_rotMatrixX, rotMatrixY: _out_rotMatrixY, rotMatrixZ: _out_rotMatrixZ, eulerAngles: _out_eulerAngles)
-  }
-
-  /// Decomposes a projection matrix into a rotation matrix and a camera intrinsic matrix.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::decomposeProjectionMatrix`
-  public static func decomposeProjectionMatrix(
-    _ projMatrix: Mat,
-    into cameraMatrix: inout Mat,
-    rotMatrix: inout Mat,
-    transVect: inout Mat,
-    rotMatrixX: inout Mat,
-    rotMatrixY: inout Mat,
-    rotMatrixZ: inout Mat,
-    eulerAngles: inout Mat
-  ) throws(OpenCVError) {
-    try projMatrix.withHandle { _arg_projMatrix throws(OpenCVError) in
-      try cameraMatrix.withOutputHandle { _arg_cameraMatrix throws(OpenCVError) in
-        try rotMatrix.withOutputHandle { _arg_rotMatrix throws(OpenCVError) in
-          try transVect.withOutputHandle { _arg_transVect throws(OpenCVError) in
-            try rotMatrixX.withOutputHandle { _arg_rotMatrixX throws(OpenCVError) in
-              try rotMatrixY.withOutputHandle { _arg_rotMatrixY throws(OpenCVError) in
-                try rotMatrixZ.withOutputHandle { _arg_rotMatrixZ throws(OpenCVError) in
-                  try eulerAngles.withOutputHandle { _arg_eulerAngles throws(OpenCVError) in
-                    try unsafe check(lcv_geometry_decomposeProjectionMatrix(_arg_projMatrix, _arg_cameraMatrix, _arg_rotMatrix, _arg_transVect, _arg_rotMatrixX, _arg_rotMatrixY, _arg_rotMatrixZ, _arg_eulerAngles))
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Computes partial derivatives of the matrix product for each multiplied matrix.
-  ///
-  /// The function computes partial derivatives of the elements of the matrix product `A*B` with regard to
-  /// the elements of each of the two input matrices. The function is used to compute the Jacobian
-  /// matrices in `stereoCalibrate` but can also be used in any other similar optimization function.
-  ///
-  /// C++: `cv::matMulDeriv`
-  ///
-  /// - Parameters:
-  ///   - A: First multiplied matrix.
-  ///   - B: Second multiplied matrix.
-  /// - Returns: `dABdA`: First output derivative matrix d(A\*B)/dA of size `\texttt{A.rows*B.cols} \times {A.rows*A.cols}` . `dABdB`: Second output derivative matrix d(A\*B)/dB of size `\texttt{A.rows*B.cols} \times {B.rows*B.cols}` .
-  public static func matMulDeriv(_ A: Mat, B: Mat) throws(OpenCVError) -> (dABdA: Mat, dABdB: Mat) {
-    var _out_dABdA = Mat()
-    var _out_dABdB = Mat()
-    try Self.matMulDeriv(A, B: B, into: &_out_dABdA, dABdB: &_out_dABdB)
-    return (dABdA: _out_dABdA, dABdB: _out_dABdB)
-  }
-
-  /// Computes partial derivatives of the matrix product for each multiplied matrix.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::matMulDeriv`
-  public static func matMulDeriv(_ A: Mat, B: Mat, into dABdA: inout Mat, dABdB: inout Mat) throws(OpenCVError) {
-    try A.withHandle { _arg_A throws(OpenCVError) in
-      try B.withHandle { _arg_B throws(OpenCVError) in
-        try dABdA.withOutputHandle { _arg_dABdA throws(OpenCVError) in
-          try dABdB.withOutputHandle { _arg_dABdB throws(OpenCVError) in
-            try unsafe check(lcv_geometry_matMulDeriv(_arg_A, _arg_B, _arg_dABdA, _arg_dABdB))
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Combines two rotation-and-shift transformations.
-  ///
-  /// The functions compute:
-  ///
-  /// ```tex
-  /// \begin{array}{l} \texttt{rvec3} =  \mathrm{rodrigues} ^{-1} \left ( \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \mathrm{rodrigues} ( \texttt{rvec1} ) \right )  \\ \texttt{tvec3} =  \mathrm{rodrigues} ( \texttt{rvec2} )  \cdot \texttt{tvec1} +  \texttt{tvec2} \end{array} ,
-  /// ```
-  ///
-  /// where `\mathrm{rodrigues}` denotes a rotation vector to a rotation matrix transformation, and
-  /// `\mathrm{rodrigues}^{-1}` denotes the inverse transformation. See `Rodrigues` for details.
-  ///
-  /// Also, the functions can compute the derivatives of the output vectors with regards to the input
-  /// vectors (see `matMulDeriv` ). The functions are used inside `stereoCalibrate` but can also be used in
-  /// your own code where Levenberg-Marquardt or another gradient-based solver is used to optimize a
-  /// function that contains a matrix multiplication.
-  ///
-  /// C++: `cv::composeRT`
-  ///
-  /// - Parameters:
-  ///   - rvec1: First rotation vector.
-  ///   - tvec1: First translation vector.
-  ///   - rvec2: Second rotation vector.
-  ///   - tvec2: Second translation vector.
-  /// - Returns: `rvec3`: Output rotation vector of the superposition. `tvec3`: Output translation vector of the superposition. `dr3dr1`: Optional output derivative of rvec3 with regard to rvec1. `dr3dt1`: Optional output derivative of rvec3 with regard to tvec1. `dr3dr2`: Optional output derivative of rvec3 with regard to rvec2. `dr3dt2`: Optional output derivative of rvec3 with regard to tvec2. `dt3dr1`: Optional output derivative of tvec3 with regard to rvec1. `dt3dt1`: Optional output derivative of tvec3 with regard to tvec1. `dt3dr2`: Optional output derivative of tvec3 with regard to rvec2. `dt3dt2`: Optional output derivative of tvec3 with regard to tvec2.
-  public static func composeRT(
-    _ rvec1: Mat,
-    tvec1: Mat,
-    rvec2: Mat,
-    tvec2: Mat
-  ) throws(OpenCVError) -> (rvec3: Mat, tvec3: Mat, dr3dr1: Mat, dr3dt1: Mat, dr3dr2: Mat, dr3dt2: Mat, dt3dr1: Mat, dt3dt1: Mat, dt3dr2: Mat, dt3dt2: Mat) {
-    var _out_rvec3 = Mat()
-    var _out_tvec3 = Mat()
-    var _out_dr3dr1 = Mat()
-    var _out_dr3dt1 = Mat()
-    var _out_dr3dr2 = Mat()
-    var _out_dr3dt2 = Mat()
-    var _out_dt3dr1 = Mat()
-    var _out_dt3dt1 = Mat()
-    var _out_dt3dr2 = Mat()
-    var _out_dt3dt2 = Mat()
-    try Self.composeRT(rvec1, tvec1: tvec1, rvec2: rvec2, tvec2: tvec2, into: &_out_rvec3, tvec3: &_out_tvec3, dr3dr1: &_out_dr3dr1, dr3dt1: &_out_dr3dt1, dr3dr2: &_out_dr3dr2, dr3dt2: &_out_dr3dt2, dt3dr1: &_out_dt3dr1, dt3dt1: &_out_dt3dt1, dt3dr2: &_out_dt3dr2, dt3dt2: &_out_dt3dt2)
-    return (rvec3: _out_rvec3, tvec3: _out_tvec3, dr3dr1: _out_dr3dr1, dr3dt1: _out_dr3dt1, dr3dr2: _out_dr3dr2, dr3dt2: _out_dr3dt2, dt3dr1: _out_dt3dr1, dt3dt1: _out_dt3dt1, dt3dr2: _out_dt3dr2, dt3dt2: _out_dt3dt2)
-  }
-
-  /// Combines two rotation-and-shift transformations.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::composeRT`
-  public static func composeRT(
-    _ rvec1: Mat,
-    tvec1: Mat,
-    rvec2: Mat,
-    tvec2: Mat,
-    into rvec3: inout Mat,
-    tvec3: inout Mat,
-    dr3dr1: inout Mat,
-    dr3dt1: inout Mat,
-    dr3dr2: inout Mat,
-    dr3dt2: inout Mat,
-    dt3dr1: inout Mat,
-    dt3dt1: inout Mat,
-    dt3dr2: inout Mat,
-    dt3dt2: inout Mat
-  ) throws(OpenCVError) {
-    try rvec1.withHandle { _arg_rvec1 throws(OpenCVError) in
-      try tvec1.withHandle { _arg_tvec1 throws(OpenCVError) in
-        try rvec2.withHandle { _arg_rvec2 throws(OpenCVError) in
-          try tvec2.withHandle { _arg_tvec2 throws(OpenCVError) in
-            try rvec3.withOutputHandle { _arg_rvec3 throws(OpenCVError) in
-              try tvec3.withOutputHandle { _arg_tvec3 throws(OpenCVError) in
-                try dr3dr1.withOutputHandle { _arg_dr3dr1 throws(OpenCVError) in
-                  try dr3dt1.withOutputHandle { _arg_dr3dt1 throws(OpenCVError) in
-                    try dr3dr2.withOutputHandle { _arg_dr3dr2 throws(OpenCVError) in
-                      try dr3dt2.withOutputHandle { _arg_dr3dt2 throws(OpenCVError) in
-                        try dt3dr1.withOutputHandle { _arg_dt3dr1 throws(OpenCVError) in
-                          try dt3dt1.withOutputHandle { _arg_dt3dt1 throws(OpenCVError) in
-                            try dt3dr2.withOutputHandle { _arg_dt3dr2 throws(OpenCVError) in
-                              try dt3dt2.withOutputHandle { _arg_dt3dt2 throws(OpenCVError) in
-                                try unsafe check(lcv_geometry_composeRT(_arg_rvec1, _arg_tvec1, _arg_rvec2, _arg_tvec2, _arg_rvec3, _arg_tvec3, _arg_dr3dr1, _arg_dr3dt1, _arg_dr3dr2, _arg_dr3dt2, _arg_dt3dr1, _arg_dt3dt1, _arg_dt3dr2, _arg_dt3dt2))
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Projects 3D points to an image plane.
-  ///
-  /// The function computes the 2D projections of 3D points to the image plane, given intrinsic and
-  /// extrinsic camera parameters. Optionally, the function computes Jacobians -matrices of partial
-  /// derivatives of image points coordinates (as functions of all the input parameters) with respect to
-  /// the particular parameters, intrinsic and/or extrinsic. The Jacobians are used during the global
-  /// optimization in `calibrateCamera`, `solvePnP`, and `stereoCalibrate`. The function itself
-  /// can also be used to compute a re-projection error, given the current intrinsic and extrinsic
-  /// parameters.
-  ///
-  /// Note: **Coordinate Systems:**
-  /// - **Input (`objectPoints`)**: 3D points in the **world coordinate frame**.
-  /// - **Output (`imagePoints`)**: 2D projections in **pixel coordinates** of the image plane, with distortion applied.
-  ///   The coordinates `(u, v)` are measured in pixels from the top-left corner of the image.
-  ///
-  /// The transformation chain is: World coordinates → Camera coordinates (via rvec/tvec) → Normalized camera coordinates
-  /// → Distortion applied → Pixel coordinates (via cameraMatrix).
-  ///
-  /// Note: By setting rvec = tvec = `[0, 0, 0]`, or by setting cameraMatrix to a 3x3 identity matrix,
-  /// or by passing zero distortion coefficients, one can get various useful partial cases of the
-  /// function. This means, one can compute the distorted coordinates for a sparse set of points or apply
-  /// a perspective transformation (and also compute the derivatives) in the ideal zero-distortion setup.
-  ///
-  /// C++: `cv::projectPoints`
-  ///
-  /// - Parameters:
-  ///   - objectPoints: Array of object points expressed wrt. the world coordinate frame. A 3xN/Nx3 1-channel or 1xN/Nx1 3-channel (or vector\<Point3f\> ), where N is the number of points in the view.
-  ///   - rvec: The rotation vector (`Rodrigues`) that, together with tvec, performs a change of basis from world to camera coordinate system, see `calibrateCamera` for details.
-  ///   - tvec: The translation vector, see parameter description above.
-  ///   - cameraMatrix: Camera intrinsic matrix `\cameramatrix{A}` .
-  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs` . If the vector is empty, the zero distortion coefficients are assumed.
-  ///   - aspectRatio: Optional "fixed aspect ratio" parameter. If the parameter is not 0, the function assumes that the aspect ratio (`f_x / f_y`) is fixed and correspondingly adjusts the jacobian matrix.
-  /// - Returns: `imagePoints`: Output array of image points in **pixel coordinates**, 1xN/Nx1 2-channel, or vector\<Point2f\> . `jacobian`: Optional output 2Nx(10+\<numDistCoeffs\>) jacobian matrix of derivatives of image points with respect to components of the rotation vector, translation vector, focal lengths, coordinates of the principal point and the distortion coefficients. In the old interface different components of the jacobian are returned via different output parameters.
-  public static func projectPoints(
-    _ objectPoints: Mat,
-    rvec: Mat,
-    tvec: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    aspectRatio: Double = 0
-  ) throws(OpenCVError) -> (imagePoints: Mat, jacobian: Mat) {
-    var _out_imagePoints = Mat()
-    var _out_jacobian = Mat()
-    try Self.projectPoints(objectPoints, rvec: rvec, tvec: tvec, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, aspectRatio: aspectRatio, into: &_out_imagePoints, jacobian: &_out_jacobian)
-    return (imagePoints: _out_imagePoints, jacobian: _out_jacobian)
-  }
-
-  /// Projects 3D points to an image plane.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::projectPoints`
-  public static func projectPoints(
-    _ objectPoints: Mat,
-    rvec: Mat,
-    tvec: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    aspectRatio: Double = 0,
-    into imagePoints: inout Mat,
-    jacobian: inout Mat
-  ) throws(OpenCVError) {
-    try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
-      try rvec.withHandle { _arg_rvec throws(OpenCVError) in
-        try tvec.withHandle { _arg_tvec throws(OpenCVError) in
-          try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
-            try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-              try imagePoints.withOutputHandle { _arg_imagePoints throws(OpenCVError) in
-                try jacobian.withZeroedHandle { _arg_jacobian throws(OpenCVError) in
-                  try unsafe check(lcv_geometry_projectPoints(_arg_objectPoints, _arg_rvec, _arg_tvec, _arg_cameraMatrix, _arg_distCoeffs, _arg_imagePoints, _arg_jacobian, aspectRatio))
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// C++: `cv::projectPoints`
-  public static func projectPointsSepJ(
-    _ objectPoints: Mat,
-    rvec: Mat,
-    tvec: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    aspectRatio: Double = 0.0
-  ) throws(OpenCVError) -> (imagePoints: Mat, dpdr: Mat, dpdt: Mat, dpdf: Mat, dpdc: Mat, dpdk: Mat, dpdo: Mat) {
-    var _out_imagePoints = Mat()
-    var _out_dpdr = Mat()
-    var _out_dpdt = Mat()
-    var _out_dpdf = Mat()
-    var _out_dpdc = Mat()
-    var _out_dpdk = Mat()
-    var _out_dpdo = Mat()
-    try Self.projectPointsSepJ(objectPoints, rvec: rvec, tvec: tvec, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, aspectRatio: aspectRatio, into: &_out_imagePoints, dpdr: &_out_dpdr, dpdt: &_out_dpdt, dpdf: &_out_dpdf, dpdc: &_out_dpdc, dpdk: &_out_dpdk, dpdo: &_out_dpdo)
-    return (imagePoints: _out_imagePoints, dpdr: _out_dpdr, dpdt: _out_dpdt, dpdf: _out_dpdf, dpdc: _out_dpdc, dpdk: _out_dpdk, dpdo: _out_dpdo)
-  }
-
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::projectPoints`
-  public static func projectPointsSepJ(
-    _ objectPoints: Mat,
-    rvec: Mat,
-    tvec: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    aspectRatio: Double = 0.0,
-    into imagePoints: inout Mat,
-    dpdr: inout Mat,
-    dpdt: inout Mat,
-    dpdf: inout Mat,
-    dpdc: inout Mat,
-    dpdk: inout Mat,
-    dpdo: inout Mat
-  ) throws(OpenCVError) {
-    try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
-      try rvec.withHandle { _arg_rvec throws(OpenCVError) in
-        try tvec.withHandle { _arg_tvec throws(OpenCVError) in
-          try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
-            try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-              try imagePoints.withOutputHandle { _arg_imagePoints throws(OpenCVError) in
-                try dpdr.withOutputHandle { _arg_dpdr throws(OpenCVError) in
-                  try dpdt.withOutputHandle { _arg_dpdt throws(OpenCVError) in
-                    try dpdf.withOutputHandle { _arg_dpdf throws(OpenCVError) in
-                      try dpdc.withOutputHandle { _arg_dpdc throws(OpenCVError) in
-                        try dpdk.withOutputHandle { _arg_dpdk throws(OpenCVError) in
-                          try dpdo.withOutputHandle { _arg_dpdo throws(OpenCVError) in
-                            try unsafe check(lcv_geometry_projectPoints_2(_arg_objectPoints, _arg_rvec, _arg_tvec, _arg_cameraMatrix, _arg_distCoeffs, _arg_imagePoints, _arg_dpdr, _arg_dpdt, _arg_dpdf, _arg_dpdc, _arg_dpdk, _arg_dpdo, aspectRatio))
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences:
-  ///
-  /// See also: `calib3d_solvePnP`
-  ///
-  /// This function returns the rotation and the translation vectors that transform a 3D point expressed in the object
-  /// coordinate frame to the camera coordinate frame, using different methods:
-  /// - P3P methods (`SOLVEPNP_P3P`, `SOLVEPNP_AP3P`): need 4 input points to return a unique solution.
-  /// - `SOLVEPNP_IPPE` Input points must be >= 4 and object points must be coplanar.
-  /// - `SOLVEPNP_IPPE_SQUARE` Special case suitable for marker pose estimation.
-  /// Number of input points must be 4. Object points must be defined in the following order:
-  ///   - point 0: [-squareLength / 2,  squareLength / 2, 0]
-  ///   - point 1: [ squareLength / 2,  squareLength / 2, 0]
-  ///   - point 2: [ squareLength / 2, -squareLength / 2, 0]
-  ///   - point 3: [-squareLength / 2, -squareLength / 2, 0]
-  /// - for all the other flags, number of input points must be >= 4 and object points can be in any configuration.
-  ///
-  /// More information about Perspective-n-Points is described in `calib3d_solvePnP`
-  ///
-  /// Note:
-  ///   -   An example of how to use solvePnP for planar augmented reality can be found at
-  ///   opencv_source_code/samples/python/plane_ar.py
-  ///   -   If you are using Python:
-  ///   - Numpy array slices won't work as input because solvePnP requires contiguous
-  ///   arrays (enforced by the assertion using cv::Mat::checkVector() around line 55 of
-  ///   modules/3d/src/solvepnp.cpp version 2.4.9)
-  ///   - The P3P algorithm requires image points to be in an array of shape (N,1,2) due
-  ///   to its calling of `undistortPoints` (around line 75 of modules/3d/src/solvepnp.cpp version 2.4.9)
-  ///   which requires 2-channel information.
-  ///   - Thus, given some data D = np.array(...) where D.shape = (N,M), in order to use a subset of
-  ///   it as, e.g., imagePoints, one must effectively copy it into a new array: imagePoints =
-  ///   np.ascontiguousarray(D[:,:2]).reshape((N,1,2))
-  ///   -   The minimum number of points is 4 in the general case. In the case of `SOLVEPNP_P3P` and `SOLVEPNP_AP3P`
-  ///   methods, it is required to use exactly 4 points (the first 3 points are used to estimate all the solutions
-  ///   of the P3P problem, the last one is used to retain the best solution that minimizes the reprojection error).
-  ///   -   With `SOLVEPNP_ITERATIVE` method and `useExtrinsicGuess=true`, the minimum number of points is 3 (3 points
-  ///   are sufficient to compute a pose but there are up to 4 solutions). The initial solution should be close to the
-  ///   global solution to converge. The function returns true if some solution is found. User code is responsible for
-  ///   solution quality assessment.
-  ///   -   With `SOLVEPNP_IPPE` input points must be >= 4 and object points must be coplanar.
-  ///   -   With `SOLVEPNP_IPPE_SQUARE` this is a special case suitable for marker pose estimation.
-  ///   Number of input points must be 4. Object points must be defined in the following order:
-  ///   - point 0: [-squareLength / 2,  squareLength / 2, 0]
-  ///   - point 1: [ squareLength / 2,  squareLength / 2, 0]
-  ///   - point 2: [ squareLength / 2, -squareLength / 2, 0]
-  ///   - point 3: [-squareLength / 2, -squareLength / 2, 0]
-  ///   -  With `SOLVEPNP_SQPNP` input points must be >= 3
-  ///
-  /// C++: `cv::solvePnP`
-  ///
-  /// - Parameters:
-  ///   - objectPoints: Array of object points in the object coordinate space, Nx3 1-channel or 1xN/Nx1 3-channel, where N is the number of points. vector\<Point3d\> can be also passed here.
-  ///   - imagePoints: Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel, where N is the number of points. vector\<Point2d\> can be also passed here.
-  ///   - cameraMatrix: Input camera intrinsic matrix `\cameramatrix{A}` .
-  ///   - distCoeffs: Input vector of distortion coefficients `\distcoeffs`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-  ///   - flags: Method for solving a PnP problem: see `calib3d_solvePnP_flags`
-  /// - Returns: `rvec`: Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. `tvec`: Output translation vector.
-  public static func solvePnP(
-    _ objectPoints: Mat,
-    imagePoints: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    flags: SolvePnPMethod = .iterative
-  ) throws(OpenCVError) -> (result: Bool, rvec: Mat, tvec: Mat) {
-    var _out_rvec = Mat()
-    var _out_tvec = Mat()
-    let _other = try Self.solvePnP(objectPoints, imagePoints: imagePoints, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, flags: flags, into: &_out_rvec, tvec: &_out_tvec)
-    return (result: _other, rvec: _out_rvec, tvec: _out_tvec)
-  }
-
-  /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences:
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::solvePnP`
-  public static func solvePnP(
-    _ objectPoints: Mat,
-    imagePoints: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    flags: SolvePnPMethod = .iterative,
-    into rvec: inout Mat,
-    tvec: inout Mat
-  ) throws(OpenCVError) -> Bool {
-    let _arg_flags = try flags.c
-    var _result = Bool()
-    return try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
-      return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
-        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
-          return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-            return try rvec.withOutputHandle { _arg_rvec throws(OpenCVError) in
-              return try tvec.withOutputHandle { _arg_tvec throws(OpenCVError) in
-                try unsafe check(lcv_geometry_solvePnP(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_flags, &_result))
-                return _result
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences:
-  /// Uses `rvec`, `tvec` as the initial estimate and replaces them with the solution.
-  /// C++: `cv::solvePnP`
-  public static func solvePnP(
-    _ objectPoints: Mat,
-    imagePoints: Mat,
-    cameraMatrix: Mat,
-    distCoeffs: Mat,
-    rvec: inout Mat,
-    tvec: inout Mat,
-    flags: SolvePnPMethod = .iterative
-  ) throws(OpenCVError) -> Bool {
-    let _arg_flags = try flags.c
-    var _result = Bool()
-    return try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
-      return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
-        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
-          return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-            return try rvec.withMutableHandle { _arg_rvec throws(OpenCVError) in
-              return try tvec.withMutableHandle { _arg_tvec throws(OpenCVError) in
-                try unsafe check(lcv_geometry_solvePnP_guess(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_flags, &_result))
-                return _result
-              }
-            }
-          }
         }
       }
     }

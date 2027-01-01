@@ -48,6 +48,60 @@ extension CV {
 }
 
 extension CV {
+  /// Approximates a polygonal curve(s) with the specified precision.
+  /// C++: `cv::approxPolyDP`
+  public static func approxPolyDP(_ curve: [Point], epsilon: Double, closed: Bool) throws(OpenCVError) -> Mat {
+    var _out_approxCurve = Mat()
+    try Self.approxPolyDP(curve, epsilon: epsilon, closed: closed, into: &_out_approxCurve)
+    return _out_approxCurve
+  }
+
+  /// Approximates a polygonal curve(s) with the specified precision.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::approxPolyDP`
+  public static func approxPolyDP(
+    _ curve: [Point],
+    epsilon: Double,
+    closed: Bool,
+    into approxCurve: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_curve = try unsafe _arena.lower(curve)
+    try approxCurve.withOutputHandle { _arg_approxCurve throws(OpenCVError) in
+      try unsafe check(lcv_geometry_approxPolyDP_2(_arg_curve, _arg_approxCurve, epsilon, closed))
+    }
+  }
+}
+
+extension CV {
+  /// Approximates a polygonal curve(s) with the specified precision.
+  /// C++: `cv::approxPolyDP`
+  public static func approxPolyDP(_ curve: [Point2f], epsilon: Double, closed: Bool) throws(OpenCVError) -> Mat {
+    var _out_approxCurve = Mat()
+    try Self.approxPolyDP(curve, epsilon: epsilon, closed: closed, into: &_out_approxCurve)
+    return _out_approxCurve
+  }
+
+  /// Approximates a polygonal curve(s) with the specified precision.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::approxPolyDP`
+  public static func approxPolyDP(
+    _ curve: [Point2f],
+    epsilon: Double,
+    closed: Bool,
+    into approxCurve: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_curve = try unsafe _arena.lower(curve)
+    try approxCurve.withOutputHandle { _arg_approxCurve throws(OpenCVError) in
+      try unsafe check(lcv_geometry_approxPolyDP_3(_arg_curve, _arg_approxCurve, epsilon, closed))
+    }
+  }
+}
+
+extension CV {
   /// Approximates a polygon with a convex hull with a specified accuracy and number of sides.
   ///
   ///  T he cv::approxPolyN function approximates a polygon with *a convex hull
@@ -97,6 +151,74 @@ extension CV {
 }
 
 extension CV {
+  /// Approximates a polygon with a convex hull with a specified accuracy and number of sides.
+  /// C++: `cv::approxPolyN`
+  public static func approxPolyN(
+    _ curve: [Point],
+    nsides: Int,
+    epsilonPercentage: Float = -1.0,
+    ensureConvex: Bool = true
+  ) throws(OpenCVError) -> Mat {
+    var _out_approxCurve = Mat()
+    try Self.approxPolyN(curve, nsides: nsides, epsilonPercentage: epsilonPercentage, ensureConvex: ensureConvex, into: &_out_approxCurve)
+    return _out_approxCurve
+  }
+
+  /// Approximates a polygon with a convex hull with a specified accuracy and number of sides.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::approxPolyN`
+  public static func approxPolyN(
+    _ curve: [Point],
+    nsides: Int,
+    epsilonPercentage: Float = -1.0,
+    ensureConvex: Bool = true,
+    into approxCurve: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_curve = try unsafe _arena.lower(curve)
+    let _arg_nsides = try nsides.c
+    try approxCurve.withOutputHandle { _arg_approxCurve throws(OpenCVError) in
+      try unsafe check(lcv_geometry_approxPolyN_2(_arg_curve, _arg_approxCurve, _arg_nsides, epsilonPercentage, ensureConvex))
+    }
+  }
+}
+
+extension CV {
+  /// Approximates a polygon with a convex hull with a specified accuracy and number of sides.
+  /// C++: `cv::approxPolyN`
+  public static func approxPolyN(
+    _ curve: [Point2f],
+    nsides: Int,
+    epsilonPercentage: Float = -1.0,
+    ensureConvex: Bool = true
+  ) throws(OpenCVError) -> Mat {
+    var _out_approxCurve = Mat()
+    try Self.approxPolyN(curve, nsides: nsides, epsilonPercentage: epsilonPercentage, ensureConvex: ensureConvex, into: &_out_approxCurve)
+    return _out_approxCurve
+  }
+
+  /// Approximates a polygon with a convex hull with a specified accuracy and number of sides.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::approxPolyN`
+  public static func approxPolyN(
+    _ curve: [Point2f],
+    nsides: Int,
+    epsilonPercentage: Float = -1.0,
+    ensureConvex: Bool = true,
+    into approxCurve: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_curve = try unsafe _arena.lower(curve)
+    let _arg_nsides = try nsides.c
+    try approxCurve.withOutputHandle { _arg_approxCurve throws(OpenCVError) in
+      try unsafe check(lcv_geometry_approxPolyN_3(_arg_curve, _arg_approxCurve, _arg_nsides, epsilonPercentage, ensureConvex))
+    }
+  }
+}
+
+extension CV {
   /// Finds a rotated rectangle of the minimum area enclosing the input 2D point set.
   ///
   /// The function calculates and returns the minimum-area bounding rectangle (possibly rotated) for a
@@ -117,6 +239,32 @@ extension CV {
       try unsafe check(lcv_geometry_minAreaRect(_arg_points, &_result))
       return RotatedRect.lift(_result)
     }
+  }
+}
+
+extension CV {
+  /// Finds a rotated rectangle of the minimum area enclosing the input 2D point set.
+  /// C++: `cv::minAreaRect`
+  public static func minAreaRect(_ points: [Point]) throws(OpenCVError) -> RotatedRect {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_points = try unsafe _arena.lower(points)
+    var _result = lcv_core_RotatedRect()
+    try unsafe check(lcv_geometry_minAreaRect_2(_arg_points, &_result))
+    return RotatedRect.lift(_result)
+  }
+}
+
+extension CV {
+  /// Finds a rotated rectangle of the minimum area enclosing the input 2D point set.
+  /// C++: `cv::minAreaRect`
+  public static func minAreaRect(_ points: [Point2f]) throws(OpenCVError) -> RotatedRect {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_points = try unsafe _arena.lower(points)
+    var _result = lcv_core_RotatedRect()
+    try unsafe check(lcv_geometry_minAreaRect_3(_arg_points, &_result))
+    return RotatedRect.lift(_result)
   }
 }
 
@@ -173,6 +321,34 @@ extension CV {
 }
 
 extension CV {
+  /// Finds a circle of the minimum area enclosing a 2D point set.
+  /// C++: `cv::minEnclosingCircle`
+  public static func minEnclosingCircle(_ points: [Point]) throws(OpenCVError) -> (center: Point2f, radius: Float) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_points = try unsafe _arena.lower(points)
+    var _arg_center = lcv_core_Point2f()
+    var _arg_radius = Float()
+    try unsafe check(lcv_geometry_minEnclosingCircle_2(_arg_points, &_arg_center, &_arg_radius))
+    return (center: Point2f.lift(_arg_center), radius: _arg_radius)
+  }
+}
+
+extension CV {
+  /// Finds a circle of the minimum area enclosing a 2D point set.
+  /// C++: `cv::minEnclosingCircle`
+  public static func minEnclosingCircle(_ points: [Point2f]) throws(OpenCVError) -> (center: Point2f, radius: Float) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_points = try unsafe _arena.lower(points)
+    var _arg_center = lcv_core_Point2f()
+    var _arg_radius = Float()
+    try unsafe check(lcv_geometry_minEnclosingCircle_3(_arg_points, &_arg_center, &_arg_radius))
+    return (center: Point2f.lift(_arg_center), radius: _arg_radius)
+  }
+}
+
+extension CV {
   /// Finds a triangle of minimum area enclosing a 2D point set and returns its area.
   ///
   /// The function finds a triangle of minimum area enclosing the given set of 2D points and returns its
@@ -206,6 +382,59 @@ extension CV {
         try unsafe check(lcv_geometry_minEnclosingTriangle(_arg_points, _arg_triangle, &_result))
         return _result
       }
+    }
+  }
+}
+
+extension CV {
+  /// Finds a triangle of minimum area enclosing a 2D point set and returns its area.
+  /// C++: `cv::minEnclosingTriangle`
+  public static func minEnclosingTriangle(_ points: [Point]) throws(OpenCVError) -> (result: Double, triangle: Mat) {
+    var _out_triangle = Mat()
+    let _other = try Self.minEnclosingTriangle(points, into: &_out_triangle)
+    return (result: _other, triangle: _out_triangle)
+  }
+
+  /// Finds a triangle of minimum area enclosing a 2D point set and returns its area.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::minEnclosingTriangle`
+  public static func minEnclosingTriangle(_ points: [Point], into triangle: inout Mat) throws(OpenCVError) -> Double {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_points = try unsafe _arena.lower(points)
+    var _result = Double()
+    return try triangle.withOutputHandle { _arg_triangle throws(OpenCVError) in
+      try unsafe check(lcv_geometry_minEnclosingTriangle_2(_arg_points, _arg_triangle, &_result))
+      return _result
+    }
+  }
+}
+
+extension CV {
+  /// Finds a triangle of minimum area enclosing a 2D point set and returns its area.
+  /// C++: `cv::minEnclosingTriangle`
+  public static func minEnclosingTriangle(
+    _ points: [Point2f]
+  ) throws(OpenCVError) -> (result: Double, triangle: Mat) {
+    var _out_triangle = Mat()
+    let _other = try Self.minEnclosingTriangle(points, into: &_out_triangle)
+    return (result: _other, triangle: _out_triangle)
+  }
+
+  /// Finds a triangle of minimum area enclosing a 2D point set and returns its area.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::minEnclosingTriangle`
+  public static func minEnclosingTriangle(
+    _ points: [Point2f],
+    into triangle: inout Mat
+  ) throws(OpenCVError) -> Double {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_points = try unsafe _arena.lower(points)
+    var _result = Double()
+    return try triangle.withOutputHandle { _arg_triangle throws(OpenCVError) in
+      try unsafe check(lcv_geometry_minEnclosingTriangle_3(_arg_points, _arg_triangle, &_result))
+      return _result
     }
   }
 }
@@ -260,6 +489,38 @@ extension CV {
 }
 
 extension CV {
+  /// Finds a convex polygon of minimum area enclosing a 2D point set and returns its area.
+  /// C++: `cv::minEnclosingConvexPolygon`
+  public static func minEnclosingConvexPolygon(
+    _ points: [Point2f],
+    k: Int
+  ) throws(OpenCVError) -> (result: Double, polygon: Mat) {
+    var _out_polygon = Mat()
+    let _other = try Self.minEnclosingConvexPolygon(points, k: k, into: &_out_polygon)
+    return (result: _other, polygon: _out_polygon)
+  }
+
+  /// Finds a convex polygon of minimum area enclosing a 2D point set and returns its area.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::minEnclosingConvexPolygon`
+  public static func minEnclosingConvexPolygon(
+    _ points: [Point2f],
+    k: Int,
+    into polygon: inout Mat
+  ) throws(OpenCVError) -> Double {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_points = try unsafe _arena.lower(points)
+    let _arg_k = try k.c
+    var _result = Double()
+    return try polygon.withOutputHandle { _arg_polygon throws(OpenCVError) in
+      try unsafe check(lcv_geometry_minEnclosingConvexPolygon_2(_arg_points, _arg_polygon, _arg_k, &_result))
+      return _result
+    }
+  }
+}
+
+extension CV {
   /// Calculates all of the moments up to the third order of a polygon or rasterized shape.
   ///
   /// The function computes moments, up to the 3rd order, of a vector shape or a rasterized shape. The
@@ -294,6 +555,32 @@ extension CV {
       try unsafe check(lcv_geometry_moments(_arg_array, binaryImage, &_result))
       return Moments.lift(_result)
     }
+  }
+}
+
+extension CV {
+  /// Calculates all of the moments up to the third order of a polygon or rasterized shape.
+  /// C++: `cv::moments`
+  public static func moments(_ array: [Point], binaryImage: Bool = false) throws(OpenCVError) -> Moments {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_array = try unsafe _arena.lower(array)
+    var _result = lcv_core_Moments()
+    try unsafe check(lcv_geometry_moments_2(_arg_array, binaryImage, &_result))
+    return Moments.lift(_result)
+  }
+}
+
+extension CV {
+  /// Calculates all of the moments up to the third order of a polygon or rasterized shape.
+  /// C++: `cv::moments`
+  public static func moments(_ array: [Point2f], binaryImage: Bool = false) throws(OpenCVError) -> Moments {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_array = try unsafe _arena.lower(array)
+    var _result = lcv_core_Moments()
+    try unsafe check(lcv_geometry_moments_3(_arg_array, binaryImage, &_result))
+    return Moments.lift(_result)
   }
 }
 
@@ -341,6 +628,46 @@ extension CV {
         return _result
       }
     }
+  }
+}
+
+extension CV {
+  /// Compares two shapes.
+  /// C++: `cv::matchShapes`
+  public static func matchShapes(
+    _ contour1: [Point],
+    _ contour2: [Point],
+    method: ShapeMatchModes,
+    parameter: Double
+  ) throws(OpenCVError) -> Double {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_contour1 = try unsafe _arena.lower(contour1)
+    let _arg_contour2 = try unsafe _arena.lower(contour2)
+    let _arg_method = try method.c
+    var _result = Double()
+    try unsafe check(lcv_geometry_matchShapes_2(_arg_contour1, _arg_contour2, _arg_method, parameter, &_result))
+    return _result
+  }
+}
+
+extension CV {
+  /// Compares two shapes.
+  /// C++: `cv::matchShapes`
+  public static func matchShapes(
+    _ contour1: [Point2f],
+    _ contour2: [Point2f],
+    method: ShapeMatchModes,
+    parameter: Double
+  ) throws(OpenCVError) -> Double {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_contour1 = try unsafe _arena.lower(contour1)
+    let _arg_contour2 = try unsafe _arena.lower(contour2)
+    let _arg_method = try method.c
+    var _result = Double()
+    try unsafe check(lcv_geometry_matchShapes_3(_arg_contour1, _arg_contour2, _arg_method, parameter, &_result))
+    return _result
   }
 }
 
@@ -393,6 +720,68 @@ extension CV {
 }
 
 extension CV {
+  /// Finds the convex hull of a point set.
+  /// C++: `cv::convexHull`
+  public static func convexHull(
+    _ points: [Point],
+    clockwise: Bool = false,
+    returnPoints: Bool = true
+  ) throws(OpenCVError) -> Mat {
+    var _out_hull = Mat()
+    try Self.convexHull(points, clockwise: clockwise, returnPoints: returnPoints, into: &_out_hull)
+    return _out_hull
+  }
+
+  /// Finds the convex hull of a point set.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::convexHull`
+  public static func convexHull(
+    _ points: [Point],
+    clockwise: Bool = false,
+    returnPoints: Bool = true,
+    into hull: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_points = try unsafe _arena.lower(points)
+    try hull.withOutputHandle { _arg_hull throws(OpenCVError) in
+      try unsafe check(lcv_geometry_convexHull_2(_arg_points, _arg_hull, clockwise, returnPoints))
+    }
+  }
+}
+
+extension CV {
+  /// Finds the convex hull of a point set.
+  /// C++: `cv::convexHull`
+  public static func convexHull(
+    _ points: [Point2f],
+    clockwise: Bool = false,
+    returnPoints: Bool = true
+  ) throws(OpenCVError) -> Mat {
+    var _out_hull = Mat()
+    try Self.convexHull(points, clockwise: clockwise, returnPoints: returnPoints, into: &_out_hull)
+    return _out_hull
+  }
+
+  /// Finds the convex hull of a point set.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::convexHull`
+  public static func convexHull(
+    _ points: [Point2f],
+    clockwise: Bool = false,
+    returnPoints: Bool = true,
+    into hull: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_points = try unsafe _arena.lower(points)
+    try hull.withOutputHandle { _arg_hull throws(OpenCVError) in
+      try unsafe check(lcv_geometry_convexHull_3(_arg_points, _arg_hull, clockwise, returnPoints))
+    }
+  }
+}
+
+extension CV {
   /// Finds the convexity defects of a contour.
   ///
   /// The figure below displays convexity defects of a hand contour:
@@ -428,6 +817,34 @@ extension CV {
 }
 
 extension CV {
+  /// Finds the convexity defects of a contour.
+  /// C++: `cv::convexityDefects`
+  public static func convexityDefects(_ contour: [Point], convexhull: Mat) throws(OpenCVError) -> Mat {
+    var _out_convexityDefects = Mat()
+    try Self.convexityDefects(contour, convexhull: convexhull, into: &_out_convexityDefects)
+    return _out_convexityDefects
+  }
+
+  /// Finds the convexity defects of a contour.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::convexityDefects`
+  public static func convexityDefects(
+    _ contour: [Point],
+    convexhull: Mat,
+    into convexityDefects: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_contour = try unsafe _arena.lower(contour)
+    try convexhull.withHandle { _arg_convexhull throws(OpenCVError) in
+      try convexityDefects.withOutputHandle { _arg_convexityDefects throws(OpenCVError) in
+        try unsafe check(lcv_geometry_convexityDefects_2(_arg_contour, _arg_convexhull, _arg_convexityDefects))
+      }
+    }
+  }
+}
+
+extension CV {
   /// Tests a contour convexity.
   ///
   /// The function tests whether the input contour is convex or not. The contour must be simple, that is,
@@ -443,6 +860,32 @@ extension CV {
       try unsafe check(lcv_geometry_isContourConvex(_arg_contour, &_result))
       return _result
     }
+  }
+}
+
+extension CV {
+  /// Tests a contour convexity.
+  /// C++: `cv::isContourConvex`
+  public static func isContourConvex(_ contour: [Point]) throws(OpenCVError) -> Bool {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_contour = try unsafe _arena.lower(contour)
+    var _result = Bool()
+    try unsafe check(lcv_geometry_isContourConvex_2(_arg_contour, &_result))
+    return _result
+  }
+}
+
+extension CV {
+  /// Tests a contour convexity.
+  /// C++: `cv::isContourConvex`
+  public static func isContourConvex(_ contour: [Point2f]) throws(OpenCVError) -> Bool {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_contour = try unsafe _arena.lower(contour)
+    var _result = Bool()
+    try unsafe check(lcv_geometry_isContourConvex_3(_arg_contour, &_result))
+    return _result
   }
 }
 
@@ -485,411 +928,6 @@ extension CV {
           return _result
         }
       }
-    }
-  }
-}
-
-extension CV {
-  /// Fits an ellipse around a set of 2D points.
-  ///
-  /// The function calculates the ellipse that fits (in a least-squares sense) a set of 2D points best of
-  /// all. It returns the rotated rectangle in which the ellipse is inscribed. The first algorithm described by (Fitzgibbon95)
-  /// is used. Developer should keep in mind that it is possible that the returned
-  /// ellipse/rotatedRect data contains negative indices, due to the data points being close to the
-  /// border of the containing Mat element.
-  ///
-  /// Note: Input point types are `Point2i` or `Point2f` and at least 5 points are required.
-  ///
-  /// Note: `getClosestEllipsePoints` function can be used to compute the ellipse fitting error.
-  ///
-  /// C++: `cv::fitEllipse`
-  ///
-  /// - Parameters:
-  ///   - points: Input 2D point set, stored in std::vector\<\> or Mat
-  public static func fitEllipse(_ points: Mat) throws(OpenCVError) -> RotatedRect {
-    var _result = lcv_core_RotatedRect()
-    return try points.withHandle { _arg_points throws(OpenCVError) in
-      try unsafe check(lcv_geometry_fitEllipse(_arg_points, &_result))
-      return RotatedRect.lift(_result)
-    }
-  }
-}
-
-extension CV {
-  /// Fits an ellipse around a set of 2D points.
-  ///
-  /// The function calculates the ellipse that fits a set of 2D points.
-  /// It returns the rotated rectangle in which the ellipse is inscribed.
-  /// The Approximate Mean Square (AMS) proposed by (Taubin1991) is used.
-  ///
-  /// For an ellipse, this basis set is `\chi= \left(x^2, x y, y^2, x, y, 1\right)`,
-  /// which is a set of six free coefficients `A^T=\left\{A_{\text{xx}},A_{\text{xy}},A_{\text{yy}},A_x,A_y,A_0\right\}`.
-  /// However, to specify an ellipse, all that is needed is five numbers; the major and minor axes lengths `(a,b)`,
-  /// the position `(x_0,y_0)`, and the orientation `\theta`. This is because the basis set includes lines,
-  /// quadratics, parabolic and hyperbolic functions as well as elliptical functions as possible fits.
-  /// If the fit is found to be a parabolic or hyperbolic function then the standard `fitEllipse` method is used.
-  /// The AMS method restricts the fit to parabolic, hyperbolic and elliptical curves
-  /// by imposing the condition that `A^T ( D_x^T D_x + D_y^T D_y) A = 1` where
-  /// the matrices `Dx` and `Dy` are the partial derivatives of the design matrix `D` with
-  /// respect to x and y. The matrices are formed row by row applying the following to
-  /// each of the points in the set:
-  /// ```tex
-  /// D(i,:)&=\left\{x_i^2, x_i y_i, y_i^2, x_i, y_i, 1\right\} &
-  /// D_x(i,:)&=\left\{2 x_i,y_i,0,1,0,0\right\} &
-  /// D_y(i,:)&=\left\{0,x_i,2 y_i,0,1,0\right\}
-  /// ```
-  ///
-  /// The AMS method minimizes the cost function
-  /// ```tex
-  /// \epsilon ^2=\frac{ A^T D^T D A }{ A^T (D_x^T D_x +  D_y^T D_y) A^T }
-  /// ```
-  ///
-  /// The minimum cost is found by solving the generalized eigenvalue problem.
-  ///
-  /// ```tex
-  /// D^T D A = \lambda  \left( D_x^T D_x +  D_y^T D_y\right) A
-  /// ```
-  ///
-  /// Note: Input point types are `Point2i` or `Point2f` and at least 5 points are required.
-  ///
-  /// Note: `getClosestEllipsePoints` function can be used to compute the ellipse fitting error.
-  ///
-  /// C++: `cv::fitEllipseAMS`
-  ///
-  /// - Parameters:
-  ///   - points: Input 2D point set, stored in std::vector\<\> or Mat
-  public static func fitEllipseAMS(_ points: Mat) throws(OpenCVError) -> RotatedRect {
-    var _result = lcv_core_RotatedRect()
-    return try points.withHandle { _arg_points throws(OpenCVError) in
-      try unsafe check(lcv_geometry_fitEllipseAMS(_arg_points, &_result))
-      return RotatedRect.lift(_result)
-    }
-  }
-}
-
-extension CV {
-  /// Fits an ellipse around a set of 2D points.
-  ///
-  /// The function calculates the ellipse that fits a set of 2D points.
-  /// It returns the rotated rectangle in which the ellipse is inscribed.
-  /// The Direct least square (Direct) method by (oy1998NumericallySD) is used.
-  ///
-  /// For an ellipse, this basis set is `\chi= \left(x^2, x y, y^2, x, y, 1\right)`,
-  /// which is a set of six free coefficients `A^T=\left\{A_{\text{xx}},A_{\text{xy}},A_{\text{yy}},A_x,A_y,A_0\right\}`.
-  /// However, to specify an ellipse, all that is needed is five numbers; the major and minor axes lengths `(a,b)`,
-  /// the position `(x_0,y_0)`, and the orientation `\theta`. This is because the basis set includes lines,
-  /// quadratics, parabolic and hyperbolic functions as well as elliptical functions as possible fits.
-  /// The Direct method confines the fit to ellipses by ensuring that `4 A_{xx} A_{yy}- A_{xy}^2 > 0`.
-  /// The condition imposed is that `4 A_{xx} A_{yy}- A_{xy}^2=1` which satisfies the inequality
-  /// and as the coefficients can be arbitrarily scaled is not overly restrictive.
-  ///
-  /// ```tex
-  /// \epsilon ^2= A^T D^T D A \quad \text{with} \quad A^T C A =1 \quad \text{and} \quad C=\left(\begin{matrix}
-  /// 0 & 0  & 2  & 0  & 0  &  0  \\
-  /// 0 & -1  & 0  & 0  & 0  &  0 \\
-  /// 2 & 0  & 0  & 0  & 0  &  0 \\
-  /// 0 & 0  & 0  & 0  & 0  &  0 \\
-  /// 0 & 0  & 0  & 0  & 0  &  0 \\
-  /// 0 & 0  & 0  & 0  & 0  &  0
-  /// \end{matrix} \right)
-  /// ```
-  ///
-  /// The minimum cost is found by solving the generalized eigenvalue problem.
-  ///
-  /// ```tex
-  /// D^T D A = \lambda  \left( C\right) A
-  /// ```
-  ///
-  /// The system produces only one positive eigenvalue `\lambda` which is chosen as the solution
-  /// with its eigenvector `\mathbf{u}`. These are used to find the coefficients
-  ///
-  /// ```tex
-  /// A = \sqrt{\frac{1}{\mathbf{u}^T C \mathbf{u}}}  \mathbf{u}
-  /// ```
-  ///
-  /// The scaling factor guarantees that  `A^T C A =1`.
-  ///
-  /// Note: Input point types are `Point2i` or `Point2f` and at least 5 points are required.
-  ///
-  /// Note: `getClosestEllipsePoints` function can be used to compute the ellipse fitting error.
-  ///
-  /// C++: `cv::fitEllipseDirect`
-  ///
-  /// - Parameters:
-  ///   - points: Input 2D point set, stored in std::vector\<\> or Mat
-  public static func fitEllipseDirect(_ points: Mat) throws(OpenCVError) -> RotatedRect {
-    var _result = lcv_core_RotatedRect()
-    return try points.withHandle { _arg_points throws(OpenCVError) in
-      try unsafe check(lcv_geometry_fitEllipseDirect(_arg_points, &_result))
-      return RotatedRect.lift(_result)
-    }
-  }
-}
-
-extension CV {
-  /// Compute for each 2d point the nearest 2d point located on a given ellipse.
-  ///
-  /// The function computes the nearest 2d location on a given ellipse for a vector of 2d points and is based on (Chatfield2017) code.
-  /// This function can be used to compute for instance the ellipse fitting error.
-  ///
-  /// Note: Input point types are `Point2i` or `Point2f`
-  ///
-  /// See also: fitEllipse, fitEllipseAMS, fitEllipseDirect
-  ///
-  /// C++: `cv::getClosestEllipsePoints`
-  ///
-  /// - Parameters:
-  ///   - ellipseParams: Ellipse parameters
-  ///   - points: Input 2d points
-  /// - Returns: For each 2d point, their corresponding closest 2d point located on a given ellipse
-  public static func getClosestEllipsePoints(_ ellipseParams: RotatedRect, points: Mat) throws(OpenCVError) -> Mat {
-    var _out_closestPts = Mat()
-    try Self.getClosestEllipsePoints(ellipseParams, points: points, into: &_out_closestPts)
-    return _out_closestPts
-  }
-
-  /// Compute for each 2d point the nearest 2d point located on a given ellipse.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::getClosestEllipsePoints`
-  public static func getClosestEllipsePoints(
-    _ ellipseParams: RotatedRect,
-    points: Mat,
-    into closestPts: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_ellipseParams = try ellipseParams.c
-    try points.withHandle { _arg_points throws(OpenCVError) in
-      try closestPts.withOutputHandle { _arg_closestPts throws(OpenCVError) in
-        try unsafe check(lcv_geometry_getClosestEllipsePoints(_arg_ellipseParams, _arg_points, _arg_closestPts))
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Fits a line to a 2D or 3D point set.
-  ///
-  /// The function fitLine fits a line to a 2D or 3D point set by minimizing `\sum_i \rho(r_i)` where
-  /// `r_i` is a distance between the `i^{th}` point, the line and `\rho(r)` is a distance function, one
-  /// of the following:
-  /// -  DIST_L2
-  /// ```tex
-  /// \rho (r) = r^2/2  \quad \text{(the simplest and the fastest least-squares method)}
-  /// ```
-  ///
-  /// - DIST_L1
-  /// ```tex
-  /// \rho (r) = r
-  /// ```
-  ///
-  /// - DIST_L12
-  /// ```tex
-  /// \rho (r) = 2  \cdot ( \sqrt{1 + \frac{r^2}{2}} - 1)
-  /// ```
-  ///
-  /// - DIST_FAIR
-  /// ```tex
-  /// \rho \left (r \right ) = C^2  \cdot \left (  \frac{r}{C} -  \log{\left(1 + \frac{r}{C}\right)} \right )  \quad \text{where} \quad C=1.3998
-  /// ```
-  ///
-  /// - DIST_WELSCH
-  /// ```tex
-  /// \rho \left (r \right ) =  \frac{C^2}{2} \cdot \left ( 1 -  \exp{\left(-\left(\frac{r}{C}\right)^2\right)} \right )  \quad \text{where} \quad C=2.9846
-  /// ```
-  ///
-  /// - DIST_HUBER
-  /// ```tex
-  /// \rho (r) =  \fork{r^2/2}{if \(r < C\)}{C \cdot (r-C/2)}{otherwise} \quad \text{where} \quad C=1.345
-  /// ```
-  ///
-  /// The algorithm is based on the M-estimator ( <https://en.wikipedia.org/wiki/M-estimator> ) technique
-  /// that iteratively fits the line using the weighted least-squares algorithm. After each iteration the
-  /// weights `w_i` are adjusted to be inversely proportional to `\rho(r_i)` .
-  ///
-  /// C++: `cv::fitLine`
-  ///
-  /// - Parameters:
-  ///   - points: Input vector of 2D or 3D points, stored in std::vector\<\> or Mat.
-  ///   - distType: Distance used by the M-estimator, see `DistanceTypes`
-  ///   - param: Numerical parameter ( C ) for some types of distances. If it is 0, an optimal value is chosen.
-  ///   - reps: Sufficient accuracy for the radius (distance between the coordinate origin and the line).
-  ///   - aeps: Sufficient accuracy for the angle. 0.01 would be a good default value for reps and aeps.
-  /// - Returns: Output line parameters. In case of 2D fitting, it should be a vector of 4 elements (like Vec4f) - (vx, vy, x0, y0), where (vx, vy) is a normalized vector collinear to the line and (x0, y0) is a point on the line. In case of 3D fitting, it should be a vector of 6 elements (like Vec6f) - (vx, vy, vz, x0, y0, z0), where (vx, vy, vz) is a normalized vector collinear to the line and (x0, y0, z0) is a point on the line.
-  public static func fitLine(
-    _ points: Mat,
-    distType: DistanceTypes,
-    param: Double,
-    reps: Double,
-    aeps: Double
-  ) throws(OpenCVError) -> Mat {
-    var _out_line = Mat()
-    try Self.fitLine(points, distType: distType, param: param, reps: reps, aeps: aeps, into: &_out_line)
-    return _out_line
-  }
-
-  /// Fits a line to a 2D or 3D point set.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::fitLine`
-  public static func fitLine(
-    _ points: Mat,
-    distType: DistanceTypes,
-    param: Double,
-    reps: Double,
-    aeps: Double,
-    into line: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_distType = try distType.c
-    try points.withHandle { _arg_points throws(OpenCVError) in
-      try line.withOutputHandle { _arg_line throws(OpenCVError) in
-        try unsafe check(lcv_geometry_fitLine(_arg_points, _arg_line, _arg_distType, param, reps, aeps))
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Performs a point-in-contour test.
-  ///
-  /// The function determines whether the point is inside a contour, outside, or lies on an edge (or
-  /// coincides with a vertex). It returns positive (inside), negative (outside), or zero (on an edge)
-  /// value, correspondingly. When measureDist=false , the return value is +1, -1, and 0, respectively.
-  /// Otherwise, the return value is a signed distance between the point and the nearest contour edge.
-  ///
-  /// See below a sample output of the function where each image pixel is tested against the contour:
-  ///
-  /// C++: `cv::pointPolygonTest`
-  ///
-  /// - Parameters:
-  ///   - contour: Input contour.
-  ///   - pt: Point tested against the contour.
-  ///   - measureDist: If true, the function estimates the signed distance from the point to the nearest contour edge. Otherwise, the function only checks if the point is inside a contour or not.
-  public static func pointPolygonTest(_ contour: Mat, pt: Point2f, measureDist: Bool) throws(OpenCVError) -> Double {
-    let _arg_pt = try pt.c
-    var _result = Double()
-    return try contour.withHandle { _arg_contour throws(OpenCVError) in
-      try unsafe check(lcv_geometry_pointPolygonTest(_arg_contour, _arg_pt, measureDist, &_result))
-      return _result
-    }
-  }
-}
-
-extension CV {
-  /// Finds out if there is any intersection between two rotated rectangles.
-  ///
-  /// If there is then the vertices of the intersecting region are returned as well.
-  ///
-  /// Below are some examples of intersection configurations. The hatched pattern indicates the
-  /// intersecting region and the red vertices are returned by the function.
-  ///
-  /// C++: `cv::rotatedRectangleIntersection`
-  ///
-  /// - Parameters:
-  ///   - rect1: First rectangle
-  ///   - rect2: Second rectangle
-  /// - Returns: `result`: One of `RectanglesIntersectTypes`. `intersectingRegion`: The output array of the vertices of the intersecting region. It returns at most 8 vertices. Stored as std::vector\<cv::Point2f\> or cv::Mat as Mx1 of type CV_32FC2.
-  public static func rotatedRectangleIntersection(
-    _ rect1: RotatedRect,
-    _ rect2: RotatedRect
-  ) throws(OpenCVError) -> (result: RectanglesIntersectTypes, intersectingRegion: Mat) {
-    var _out_intersectingRegion = Mat()
-    let _other = try Self.rotatedRectangleIntersection(rect1, rect2, into: &_out_intersectingRegion)
-    return (result: _other, intersectingRegion: _out_intersectingRegion)
-  }
-
-  /// Finds out if there is any intersection between two rotated rectangles.
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::rotatedRectangleIntersection`
-  public static func rotatedRectangleIntersection(
-    _ rect1: RotatedRect,
-    _ rect2: RotatedRect,
-    into intersectingRegion: inout Mat
-  ) throws(OpenCVError) -> RectanglesIntersectTypes {
-    let _arg_rect1 = try rect1.c
-    let _arg_rect2 = try rect2.c
-    var _result = Int32()
-    return try intersectingRegion.withOutputHandle { _arg_intersectingRegion throws(OpenCVError) in
-      try unsafe check(lcv_geometry_rotatedRectangleIntersection(_arg_rect1, _arg_rect2, _arg_intersectingRegion, &_result))
-      return RectanglesIntersectTypes(rawValue: Int(_result))
-    }
-  }
-}
-
-extension CV {
-  /// Calculates a contour perimeter or a curve length.
-  ///
-  /// The function computes a curve length or a closed contour perimeter.
-  ///
-  /// C++: `cv::arcLength`
-  ///
-  /// - Parameters:
-  ///   - curve: Input vector of 2D points, stored in std::vector or Mat.
-  ///   - closed: Flag indicating whether the curve is closed or not.
-  public static func arcLength(_ curve: Mat, closed: Bool) throws(OpenCVError) -> Double {
-    var _result = Double()
-    return try curve.withHandle { _arg_curve throws(OpenCVError) in
-      try unsafe check(lcv_geometry_arcLength(_arg_curve, closed, &_result))
-      return _result
-    }
-  }
-}
-
-extension CV {
-  /// Calculates a contour area.
-  ///
-  /// The function computes a contour area. Similarly to moments , the area is computed using the Green
-  /// formula. Thus, the returned area and the number of non-zero pixels, if you draw the contour using
-  /// `drawContours` or `fillPoly` , can be different. Also, the function will most certainly give a wrong
-  /// results for contours with self-intersections.
-  ///
-  /// Example:
-  /// ```cpp
-  /// vector<Point> contour;
-  /// contour.push_back(Point2f(0, 0));
-  /// contour.push_back(Point2f(10, 0));
-  /// contour.push_back(Point2f(10, 10));
-  /// contour.push_back(Point2f(5, 4));
-  ///
-  /// double area0 = contourArea(contour);
-  /// vector<Point> approx;
-  /// approxPolyDP(contour, approx, 5, true);
-  /// double area1 = contourArea(approx);
-  ///
-  /// cout << "area0 =" << area0 << endl <<
-  ///         "area1 =" << area1 << endl <<
-  ///         "approx poly vertices" << approx.size() << endl;
-  /// ```
-  ///
-  /// C++: `cv::contourArea`
-  ///
-  /// - Parameters:
-  ///   - contour: Input vector of 2D points (contour vertices), stored in std::vector or Mat.
-  ///   - oriented: Oriented area flag. If it is true, the function returns a signed area value, depending on the contour orientation (clockwise or counter-clockwise). Using this feature you can determine orientation of a contour by taking the sign of an area. By default, the parameter is false, which means that the absolute value is returned.
-  public static func contourArea(_ contour: Mat, oriented: Bool = false) throws(OpenCVError) -> Double {
-    var _result = Double()
-    return try contour.withHandle { _arg_contour throws(OpenCVError) in
-      try unsafe check(lcv_geometry_contourArea(_arg_contour, oriented, &_result))
-      return _result
-    }
-  }
-}
-
-extension CV {
-  /// Calculates the up-right bounding rectangle of a point set or non-zero pixels of gray-scale image.
-  ///
-  /// The function calculates and returns the minimal up-right bounding rectangle for the specified point set or
-  /// non-zero pixels of gray-scale image.
-  ///
-  /// Note: Point coordinates that the resulting Rect cannot represent - outside of the int range,
-  /// or infinite - are saturated to INT_MIN / INT_MAX, and its width and height are clamped to INT_MAX.
-  ///
-  /// C++: `cv::boundingRect`
-  ///
-  /// - Parameters:
-  ///   - array: Input gray-scale image or 2D point set, stored in std::vector or Mat.
-  public static func boundingRect(_ array: Mat) throws(OpenCVError) -> Rect {
-    var _result = lcv_core_Rect()
-    return try array.withHandle { _arg_array throws(OpenCVError) in
-      try unsafe check(lcv_geometry_boundingRect(_arg_array, &_result))
-      return Rect.lift(_result)
     }
   }
 }

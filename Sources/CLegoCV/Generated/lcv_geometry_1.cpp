@@ -312,15 +312,65 @@ lcv_status lcv_geometry_approxPolyDP(const lcv_mat *arg_curve, lcv_mat *arg_appr
   });
 }
 
+lcv_status lcv_geometry_approxPolyDP_2(lcv_array arg_curve, lcv_mat *arg_approxCurve, double arg_epsilon, bool arg_closed) noexcept {
+  return lcv::guard([&] {
+    auto value_curve = lcv::in<std::vector<cv::Point>>(arg_curve);
+    cv::approxPolyDP(value_curve, arg_approxCurve->m, arg_epsilon, arg_closed);
+  });
+}
+
+lcv_status lcv_geometry_approxPolyDP_3(lcv_array arg_curve, lcv_mat *arg_approxCurve, double arg_epsilon, bool arg_closed) noexcept {
+  return lcv::guard([&] {
+    auto value_curve = lcv::in<std::vector<cv::Point2f>>(arg_curve);
+    cv::approxPolyDP(value_curve, arg_approxCurve->m, arg_epsilon, arg_closed);
+  });
+}
+
 lcv_status lcv_geometry_approxPolyN(const lcv_mat *arg_curve, lcv_mat *arg_approxCurve, int32_t arg_nsides, float arg_epsilon_percentage, bool arg_ensure_convex) noexcept {
   return lcv::guard([&] {
     cv::approxPolyN(lcv::mat(arg_curve), arg_approxCurve->m, arg_nsides, arg_epsilon_percentage, arg_ensure_convex);
   });
 }
 
+lcv_status lcv_geometry_approxPolyN_2(lcv_array arg_curve, lcv_mat *arg_approxCurve, int32_t arg_nsides, float arg_epsilon_percentage, bool arg_ensure_convex) noexcept {
+  return lcv::guard([&] {
+    auto value_curve = lcv::in<std::vector<cv::Point>>(arg_curve);
+    cv::approxPolyN(value_curve, arg_approxCurve->m, arg_nsides, arg_epsilon_percentage, arg_ensure_convex);
+  });
+}
+
+lcv_status lcv_geometry_approxPolyN_3(lcv_array arg_curve, lcv_mat *arg_approxCurve, int32_t arg_nsides, float arg_epsilon_percentage, bool arg_ensure_convex) noexcept {
+  return lcv::guard([&] {
+    auto value_curve = lcv::in<std::vector<cv::Point2f>>(arg_curve);
+    cv::approxPolyN(value_curve, arg_approxCurve->m, arg_nsides, arg_epsilon_percentage, arg_ensure_convex);
+  });
+}
+
 lcv_status lcv_geometry_minAreaRect(const lcv_mat *arg_points, lcv_core_RotatedRect *result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::minAreaRect(lcv::mat(arg_points));
+    lcv::Results results;
+    auto out_result = lcv::out<cv::RotatedRect>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_minAreaRect_2(lcv_array arg_points, lcv_core_RotatedRect *result) noexcept {
+  return lcv::guard([&] {
+    auto value_points = lcv::in<std::vector<cv::Point>>(arg_points);
+    auto returned = cv::minAreaRect(value_points);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::RotatedRect>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_minAreaRect_3(lcv_array arg_points, lcv_core_RotatedRect *result) noexcept {
+  return lcv::guard([&] {
+    auto value_points = lcv::in<std::vector<cv::Point2f>>(arg_points);
+    auto returned = cv::minAreaRect(value_points);
     lcv::Results results;
     auto out_result = lcv::out<cv::RotatedRect>(results, returned);
     results.commit();
@@ -349,6 +399,36 @@ lcv_status lcv_geometry_minEnclosingCircle(const lcv_mat *arg_points, lcv_core_P
   });
 }
 
+lcv_status lcv_geometry_minEnclosingCircle_2(lcv_array arg_points, lcv_core_Point2f *arg_center, float *arg_radius) noexcept {
+  return lcv::guard([&] {
+    auto value_points = lcv::in<std::vector<cv::Point>>(arg_points);
+    cv::Point2f value_center{};
+    float value_radius{};
+    cv::minEnclosingCircle(value_points, value_center, value_radius);
+    lcv::Results results;
+    auto out_arg_center = lcv::out<cv::Point2f>(results, value_center);
+    auto out_arg_radius = value_radius;
+    results.commit();
+    *arg_center = out_arg_center;
+    *arg_radius = out_arg_radius;
+  });
+}
+
+lcv_status lcv_geometry_minEnclosingCircle_3(lcv_array arg_points, lcv_core_Point2f *arg_center, float *arg_radius) noexcept {
+  return lcv::guard([&] {
+    auto value_points = lcv::in<std::vector<cv::Point2f>>(arg_points);
+    cv::Point2f value_center{};
+    float value_radius{};
+    cv::minEnclosingCircle(value_points, value_center, value_radius);
+    lcv::Results results;
+    auto out_arg_center = lcv::out<cv::Point2f>(results, value_center);
+    auto out_arg_radius = value_radius;
+    results.commit();
+    *arg_center = out_arg_center;
+    *arg_radius = out_arg_radius;
+  });
+}
+
 lcv_status lcv_geometry_minEnclosingTriangle(const lcv_mat *arg_points, lcv_mat *arg_triangle, double *result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::minEnclosingTriangle(lcv::mat(arg_points), arg_triangle->m);
@@ -357,11 +437,40 @@ lcv_status lcv_geometry_minEnclosingTriangle(const lcv_mat *arg_points, lcv_mat 
   });
 }
 
+lcv_status lcv_geometry_minEnclosingTriangle_2(lcv_array arg_points, lcv_mat *arg_triangle, double *result) noexcept {
+  return lcv::guard([&] {
+    auto value_points = lcv::in<std::vector<cv::Point>>(arg_points);
+    auto returned = cv::minEnclosingTriangle(value_points, arg_triangle->m);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_minEnclosingTriangle_3(lcv_array arg_points, lcv_mat *arg_triangle, double *result) noexcept {
+  return lcv::guard([&] {
+    auto value_points = lcv::in<std::vector<cv::Point2f>>(arg_points);
+    auto returned = cv::minEnclosingTriangle(value_points, arg_triangle->m);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_geometry_minEnclosingConvexPolygon(const lcv_mat *arg_points, lcv_mat *arg_polygon, int32_t arg_k, double *result) noexcept {
   return lcv::guard([&] {
-    CV_Assert(arg_k >= 3 && lcv::mat(arg_points).checkVector(2, CV_32F) >= arg_k);
+    CV_Assert(arg_k >= 3 && cv::Mat(lcv::mat(arg_points)).checkVector(2, CV_32F) >= arg_k);
     CV_Assert(cv::checkRange(lcv::mat(arg_points)));
     auto returned = cv::minEnclosingConvexPolygon(lcv::mat(arg_points), arg_polygon->m, arg_k);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_minEnclosingConvexPolygon_2(lcv_array arg_points, lcv_mat *arg_polygon, int32_t arg_k, double *result) noexcept {
+  return lcv::guard([&] {
+    auto value_points = lcv::in<std::vector<cv::Point2f>>(arg_points);
+    CV_Assert(arg_k >= 3 && cv::Mat(value_points).checkVector(2, CV_32F) >= arg_k);
+    CV_Assert(cv::checkRange(value_points));
+    auto returned = cv::minEnclosingConvexPolygon(value_points, arg_polygon->m, arg_k);
     auto out_result = returned;
     *result = out_result;
   });
@@ -370,6 +479,28 @@ lcv_status lcv_geometry_minEnclosingConvexPolygon(const lcv_mat *arg_points, lcv
 lcv_status lcv_geometry_moments(const lcv_mat *arg_array, bool arg_binaryImage, lcv_core_Moments *result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::moments(lcv::mat(arg_array), arg_binaryImage);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Moments>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_moments_2(lcv_array arg_array, bool arg_binaryImage, lcv_core_Moments *result) noexcept {
+  return lcv::guard([&] {
+    auto value_array = lcv::in<std::vector<cv::Point>>(arg_array);
+    auto returned = cv::moments(value_array, arg_binaryImage);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::Moments>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_moments_3(lcv_array arg_array, bool arg_binaryImage, lcv_core_Moments *result) noexcept {
+  return lcv::guard([&] {
+    auto value_array = lcv::in<std::vector<cv::Point2f>>(arg_array);
+    auto returned = cv::moments(value_array, arg_binaryImage);
     lcv::Results results;
     auto out_result = lcv::out<cv::Moments>(results, returned);
     results.commit();
@@ -392,9 +523,43 @@ lcv_status lcv_geometry_matchShapes(const lcv_mat *arg_contour1, const lcv_mat *
   });
 }
 
+lcv_status lcv_geometry_matchShapes_2(lcv_array arg_contour1, lcv_array arg_contour2, int32_t arg_method, double arg_parameter, double *result) noexcept {
+  return lcv::guard([&] {
+    auto value_contour1 = lcv::in<std::vector<cv::Point>>(arg_contour1);
+    auto value_contour2 = lcv::in<std::vector<cv::Point>>(arg_contour2);
+    auto returned = cv::matchShapes(value_contour1, value_contour2, arg_method, arg_parameter);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_matchShapes_3(lcv_array arg_contour1, lcv_array arg_contour2, int32_t arg_method, double arg_parameter, double *result) noexcept {
+  return lcv::guard([&] {
+    auto value_contour1 = lcv::in<std::vector<cv::Point2f>>(arg_contour1);
+    auto value_contour2 = lcv::in<std::vector<cv::Point2f>>(arg_contour2);
+    auto returned = cv::matchShapes(value_contour1, value_contour2, arg_method, arg_parameter);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_geometry_convexHull(const lcv_mat *arg_points, lcv_mat *arg_hull, bool arg_clockwise, bool arg_returnPoints) noexcept {
   return lcv::guard([&] {
     cv::convexHull(lcv::mat(arg_points), arg_hull->m, arg_clockwise, arg_returnPoints);
+  });
+}
+
+lcv_status lcv_geometry_convexHull_2(lcv_array arg_points, lcv_mat *arg_hull, bool arg_clockwise, bool arg_returnPoints) noexcept {
+  return lcv::guard([&] {
+    auto value_points = lcv::in<std::vector<cv::Point>>(arg_points);
+    cv::convexHull(value_points, arg_hull->m, arg_clockwise, arg_returnPoints);
+  });
+}
+
+lcv_status lcv_geometry_convexHull_3(lcv_array arg_points, lcv_mat *arg_hull, bool arg_clockwise, bool arg_returnPoints) noexcept {
+  return lcv::guard([&] {
+    auto value_points = lcv::in<std::vector<cv::Point2f>>(arg_points);
+    cv::convexHull(value_points, arg_hull->m, arg_clockwise, arg_returnPoints);
   });
 }
 
@@ -404,9 +569,34 @@ lcv_status lcv_geometry_convexityDefects(const lcv_mat *arg_contour, const lcv_m
   });
 }
 
+lcv_status lcv_geometry_convexityDefects_2(lcv_array arg_contour, const lcv_mat *arg_convexhull, lcv_mat *arg_convexityDefects) noexcept {
+  return lcv::guard([&] {
+    auto value_contour = lcv::in<std::vector<cv::Point>>(arg_contour);
+    cv::convexityDefects(value_contour, lcv::mat(arg_convexhull), arg_convexityDefects->m);
+  });
+}
+
 lcv_status lcv_geometry_isContourConvex(const lcv_mat *arg_contour, bool *result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::isContourConvex(lcv::mat(arg_contour));
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_isContourConvex_2(lcv_array arg_contour, bool *result) noexcept {
+  return lcv::guard([&] {
+    auto value_contour = lcv::in<std::vector<cv::Point>>(arg_contour);
+    auto returned = cv::isContourConvex(value_contour);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_isContourConvex_3(lcv_array arg_contour, bool *result) noexcept {
+  return lcv::guard([&] {
+    auto value_contour = lcv::in<std::vector<cv::Point2f>>(arg_contour);
+    auto returned = cv::isContourConvex(value_contour);
     auto out_result = returned;
     *result = out_result;
   });
@@ -420,9 +610,51 @@ lcv_status lcv_geometry_intersectConvexConvex(const lcv_mat *arg_p1, const lcv_m
   });
 }
 
+lcv_status lcv_geometry_intersectConvexConvex_2(lcv_array arg_p1, lcv_array arg_p2, lcv_mat *arg_p12, bool arg_handleNested, float *result) noexcept {
+  return lcv::guard([&] {
+    auto value_p1 = lcv::in<std::vector<cv::Point>>(arg_p1);
+    auto value_p2 = lcv::in<std::vector<cv::Point>>(arg_p2);
+    auto returned = cv::intersectConvexConvex(value_p1, value_p2, arg_p12->m, arg_handleNested);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_intersectConvexConvex_3(lcv_array arg_p1, lcv_array arg_p2, lcv_mat *arg_p12, bool arg_handleNested, float *result) noexcept {
+  return lcv::guard([&] {
+    auto value_p1 = lcv::in<std::vector<cv::Point2f>>(arg_p1);
+    auto value_p2 = lcv::in<std::vector<cv::Point2f>>(arg_p2);
+    auto returned = cv::intersectConvexConvex(value_p1, value_p2, arg_p12->m, arg_handleNested);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_geometry_fitEllipse(const lcv_mat *arg_points, lcv_core_RotatedRect *result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::fitEllipse(lcv::mat(arg_points));
+    lcv::Results results;
+    auto out_result = lcv::out<cv::RotatedRect>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_fitEllipse_2(lcv_array arg_points, lcv_core_RotatedRect *result) noexcept {
+  return lcv::guard([&] {
+    auto value_points = lcv::in<std::vector<cv::Point>>(arg_points);
+    auto returned = cv::fitEllipse(value_points);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::RotatedRect>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_fitEllipse_3(lcv_array arg_points, lcv_core_RotatedRect *result) noexcept {
+  return lcv::guard([&] {
+    auto value_points = lcv::in<std::vector<cv::Point2f>>(arg_points);
+    auto returned = cv::fitEllipse(value_points);
     lcv::Results results;
     auto out_result = lcv::out<cv::RotatedRect>(results, returned);
     results.commit();
@@ -440,9 +672,53 @@ lcv_status lcv_geometry_fitEllipseAMS(const lcv_mat *arg_points, lcv_core_Rotate
   });
 }
 
+lcv_status lcv_geometry_fitEllipseAMS_2(lcv_array arg_points, lcv_core_RotatedRect *result) noexcept {
+  return lcv::guard([&] {
+    auto value_points = lcv::in<std::vector<cv::Point>>(arg_points);
+    auto returned = cv::fitEllipseAMS(value_points);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::RotatedRect>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_fitEllipseAMS_3(lcv_array arg_points, lcv_core_RotatedRect *result) noexcept {
+  return lcv::guard([&] {
+    auto value_points = lcv::in<std::vector<cv::Point2f>>(arg_points);
+    auto returned = cv::fitEllipseAMS(value_points);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::RotatedRect>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_geometry_fitEllipseDirect(const lcv_mat *arg_points, lcv_core_RotatedRect *result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::fitEllipseDirect(lcv::mat(arg_points));
+    lcv::Results results;
+    auto out_result = lcv::out<cv::RotatedRect>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_fitEllipseDirect_2(lcv_array arg_points, lcv_core_RotatedRect *result) noexcept {
+  return lcv::guard([&] {
+    auto value_points = lcv::in<std::vector<cv::Point>>(arg_points);
+    auto returned = cv::fitEllipseDirect(value_points);
+    lcv::Results results;
+    auto out_result = lcv::out<cv::RotatedRect>(results, returned);
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_fitEllipseDirect_3(lcv_array arg_points, lcv_core_RotatedRect *result) noexcept {
+  return lcv::guard([&] {
+    auto value_points = lcv::in<std::vector<cv::Point2f>>(arg_points);
+    auto returned = cv::fitEllipseDirect(value_points);
     lcv::Results results;
     auto out_result = lcv::out<cv::RotatedRect>(results, returned);
     results.commit();
@@ -457,9 +733,39 @@ lcv_status lcv_geometry_getClosestEllipsePoints(lcv_core_RotatedRect arg_ellipse
   });
 }
 
+lcv_status lcv_geometry_getClosestEllipsePoints_2(lcv_core_RotatedRect arg_ellipse_params, lcv_array arg_points, lcv_mat *arg_closest_pts) noexcept {
+  return lcv::guard([&] {
+    auto value_ellipse_params = lcv::in<cv::RotatedRect>(arg_ellipse_params);
+    auto value_points = lcv::in<std::vector<cv::Point>>(arg_points);
+    cv::getClosestEllipsePoints(value_ellipse_params, value_points, arg_closest_pts->m);
+  });
+}
+
+lcv_status lcv_geometry_getClosestEllipsePoints_3(lcv_core_RotatedRect arg_ellipse_params, lcv_array arg_points, lcv_mat *arg_closest_pts) noexcept {
+  return lcv::guard([&] {
+    auto value_ellipse_params = lcv::in<cv::RotatedRect>(arg_ellipse_params);
+    auto value_points = lcv::in<std::vector<cv::Point2f>>(arg_points);
+    cv::getClosestEllipsePoints(value_ellipse_params, value_points, arg_closest_pts->m);
+  });
+}
+
 lcv_status lcv_geometry_fitLine(const lcv_mat *arg_points, lcv_mat *arg_line, int32_t arg_distType, double arg_param, double arg_reps, double arg_aeps) noexcept {
   return lcv::guard([&] {
     cv::fitLine(lcv::mat(arg_points), arg_line->m, arg_distType, arg_param, arg_reps, arg_aeps);
+  });
+}
+
+lcv_status lcv_geometry_fitLine_2(lcv_array arg_points, lcv_mat *arg_line, int32_t arg_distType, double arg_param, double arg_reps, double arg_aeps) noexcept {
+  return lcv::guard([&] {
+    auto value_points = lcv::in<std::vector<cv::Point>>(arg_points);
+    cv::fitLine(value_points, arg_line->m, arg_distType, arg_param, arg_reps, arg_aeps);
+  });
+}
+
+lcv_status lcv_geometry_fitLine_3(lcv_array arg_points, lcv_mat *arg_line, int32_t arg_distType, double arg_param, double arg_reps, double arg_aeps) noexcept {
+  return lcv::guard([&] {
+    auto value_points = lcv::in<std::vector<cv::Point2f>>(arg_points);
+    cv::fitLine(value_points, arg_line->m, arg_distType, arg_param, arg_reps, arg_aeps);
   });
 }
 
@@ -467,6 +773,26 @@ lcv_status lcv_geometry_pointPolygonTest(const lcv_mat *arg_contour, lcv_core_Po
   return lcv::guard([&] {
     auto value_pt = lcv::in<cv::Point2f>(arg_pt);
     auto returned = cv::pointPolygonTest(lcv::mat(arg_contour), value_pt, arg_measureDist);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_pointPolygonTest_2(lcv_array arg_contour, lcv_core_Point2f arg_pt, bool arg_measureDist, double *result) noexcept {
+  return lcv::guard([&] {
+    auto value_contour = lcv::in<std::vector<cv::Point>>(arg_contour);
+    auto value_pt = lcv::in<cv::Point2f>(arg_pt);
+    auto returned = cv::pointPolygonTest(value_contour, value_pt, arg_measureDist);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_pointPolygonTest_3(lcv_array arg_contour, lcv_core_Point2f arg_pt, bool arg_measureDist, double *result) noexcept {
+  return lcv::guard([&] {
+    auto value_contour = lcv::in<std::vector<cv::Point2f>>(arg_contour);
+    auto value_pt = lcv::in<cv::Point2f>(arg_pt);
+    auto returned = cv::pointPolygonTest(value_contour, value_pt, arg_measureDist);
     auto out_result = returned;
     *result = out_result;
   });
@@ -490,6 +816,24 @@ lcv_status lcv_geometry_arcLength(const lcv_mat *arg_curve, bool arg_closed, dou
   });
 }
 
+lcv_status lcv_geometry_arcLength_2(lcv_array arg_curve, bool arg_closed, double *result) noexcept {
+  return lcv::guard([&] {
+    auto value_curve = lcv::in<std::vector<cv::Point>>(arg_curve);
+    auto returned = cv::arcLength(value_curve, arg_closed);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_arcLength_3(lcv_array arg_curve, bool arg_closed, double *result) noexcept {
+  return lcv::guard([&] {
+    auto value_curve = lcv::in<std::vector<cv::Point2f>>(arg_curve);
+    auto returned = cv::arcLength(value_curve, arg_closed);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_geometry_contourArea(const lcv_mat *arg_contour, bool arg_oriented, double *result) noexcept {
   return lcv::guard([&] {
     auto returned = cv::contourArea(lcv::mat(arg_contour), arg_oriented);
@@ -498,296 +842,10 @@ lcv_status lcv_geometry_contourArea(const lcv_mat *arg_contour, bool arg_oriente
   });
 }
 
-lcv_status lcv_geometry_boundingRect(const lcv_mat *arg_array, lcv_core_Rect *result) noexcept {
+lcv_status lcv_geometry_contourArea_2(lcv_array arg_contour, bool arg_oriented, double *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::boundingRect(lcv::mat(arg_array));
-    lcv::Results results;
-    auto out_result = lcv::out<cv::Rect>(results, returned);
-    results.commit();
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_geometry_getRotationMatrix2D(lcv_core_Point2f arg_center, double arg_angle, double arg_scale, lcv_mat *result) noexcept {
-  return lcv::guard([&] {
-    auto value_center = lcv::in<cv::Point2f>(arg_center);
-    lcv::assign(result, cv::getRotationMatrix2D(value_center, arg_angle, arg_scale));
-  });
-}
-
-lcv_status lcv_geometry_invertAffineTransform(const lcv_mat *arg_M, lcv_mat *arg_iM) noexcept {
-  return lcv::guard([&] {
-    cv::invertAffineTransform(lcv::mat(arg_M), arg_iM->m);
-  });
-}
-
-lcv_status lcv_geometry_getPerspectiveTransform(const lcv_mat *arg_src, const lcv_mat *arg_dst, int32_t arg_solveMethod, lcv_mat *result) noexcept {
-  return lcv::guard([&] {
-    lcv::assign(result, cv::getPerspectiveTransform(lcv::mat(arg_src), lcv::mat(arg_dst), arg_solveMethod));
-  });
-}
-
-lcv_status lcv_geometry_getAffineTransform(const lcv_mat *arg_src, const lcv_mat *arg_dst, lcv_mat *result) noexcept {
-  return lcv::guard([&] {
-    lcv::assign(result, cv::getAffineTransform(lcv::mat(arg_src), lcv::mat(arg_dst)));
-  });
-}
-
-lcv_status lcv_geometry_UsacParams_new(lcv_geometry_UsacParams *result) noexcept {
-  return lcv::guard([&] {
-    auto returned = cv::UsacParams();
-    lcv::Results results;
-    auto out_result = lcv::out<cv::UsacParams>(results, returned);
-    results.commit();
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_geometry_Rodrigues(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_mat *arg_jacobian) noexcept {
-  return lcv::guard([&] {
-    cv::Rodrigues(lcv::mat(arg_src), arg_dst->m, arg_jacobian->m);
-  });
-}
-
-lcv_status lcv_geometry_findHomography(const lcv_mat *arg_srcPoints, const lcv_mat *arg_dstPoints, const int32_t *arg_method, double arg_ransacReprojThreshold, lcv_mat *arg_mask, int32_t arg_maxIters, double arg_confidence, lcv_mat *result) noexcept {
-  return lcv::guard([&] {
-    using namespace cv;
-    lcv::assign(result, cv::findHomography(lcv::mat(arg_srcPoints), lcv::mat(arg_dstPoints), (arg_method ? *arg_method : 0), arg_ransacReprojThreshold, arg_mask->m, arg_maxIters, arg_confidence));
-  });
-}
-
-lcv_status lcv_geometry_findHomography_2(const lcv_mat *arg_srcPoints, const lcv_mat *arg_dstPoints, lcv_mat *arg_mask, lcv_geometry_UsacParams arg_params, lcv_mat *result) noexcept {
-  return lcv::guard([&] {
-    auto value_params = lcv::in<cv::UsacParams>(arg_params);
-    lcv::assign(result, cv::findHomography(lcv::mat(arg_srcPoints), lcv::mat(arg_dstPoints), arg_mask->m, value_params));
-  });
-}
-
-lcv_status lcv_geometry_RQDecomp3x3(const lcv_mat *arg_src, lcv_mat *arg_mtxR, lcv_mat *arg_mtxQ, lcv_mat *arg_Qx, lcv_mat *arg_Qy, lcv_mat *arg_Qz, lcv_core_Vec3d *result) noexcept {
-  return lcv::guard([&] {
-    auto returned = cv::RQDecomp3x3(lcv::mat(arg_src), arg_mtxR->m, arg_mtxQ->m, arg_Qx->m, arg_Qy->m, arg_Qz->m);
-    lcv::Results results;
-    auto out_result = lcv::out<cv::Vec3d>(results, returned);
-    results.commit();
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_geometry_decomposeProjectionMatrix(const lcv_mat *arg_projMatrix, lcv_mat *arg_cameraMatrix, lcv_mat *arg_rotMatrix, lcv_mat *arg_transVect, lcv_mat *arg_rotMatrixX, lcv_mat *arg_rotMatrixY, lcv_mat *arg_rotMatrixZ, lcv_mat *arg_eulerAngles) noexcept {
-  return lcv::guard([&] {
-    cv::decomposeProjectionMatrix(lcv::mat(arg_projMatrix), arg_cameraMatrix->m, arg_rotMatrix->m, arg_transVect->m, arg_rotMatrixX->m, arg_rotMatrixY->m, arg_rotMatrixZ->m, arg_eulerAngles->m);
-  });
-}
-
-lcv_status lcv_geometry_matMulDeriv(const lcv_mat *arg_A, const lcv_mat *arg_B, lcv_mat *arg_dABdA, lcv_mat *arg_dABdB) noexcept {
-  return lcv::guard([&] {
-    cv::matMulDeriv(lcv::mat(arg_A), lcv::mat(arg_B), arg_dABdA->m, arg_dABdB->m);
-  });
-}
-
-lcv_status lcv_geometry_composeRT(const lcv_mat *arg_rvec1, const lcv_mat *arg_tvec1, const lcv_mat *arg_rvec2, const lcv_mat *arg_tvec2, lcv_mat *arg_rvec3, lcv_mat *arg_tvec3, lcv_mat *arg_dr3dr1, lcv_mat *arg_dr3dt1, lcv_mat *arg_dr3dr2, lcv_mat *arg_dr3dt2, lcv_mat *arg_dt3dr1, lcv_mat *arg_dt3dt1, lcv_mat *arg_dt3dr2, lcv_mat *arg_dt3dt2) noexcept {
-  return lcv::guard([&] {
-    cv::composeRT(lcv::mat(arg_rvec1), lcv::mat(arg_tvec1), lcv::mat(arg_rvec2), lcv::mat(arg_tvec2), arg_rvec3->m, arg_tvec3->m, arg_dr3dr1->m, arg_dr3dt1->m, arg_dr3dr2->m, arg_dr3dt2->m, arg_dt3dr1->m, arg_dt3dt1->m, arg_dt3dr2->m, arg_dt3dt2->m);
-  });
-}
-
-lcv_status lcv_geometry_projectPoints(const lcv_mat *arg_objectPoints, const lcv_mat *arg_rvec, const lcv_mat *arg_tvec, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_imagePoints, lcv_mat *arg_jacobian, double arg_aspectRatio) noexcept {
-  return lcv::guard([&] {
-    cv::projectPoints(lcv::mat(arg_objectPoints), lcv::mat(arg_rvec), lcv::mat(arg_tvec), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_imagePoints->m, arg_jacobian->m, arg_aspectRatio);
-  });
-}
-
-lcv_status lcv_geometry_projectPoints_2(const lcv_mat *arg_objectPoints, const lcv_mat *arg_rvec, const lcv_mat *arg_tvec, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_imagePoints, lcv_mat *arg_dpdr, lcv_mat *arg_dpdt, lcv_mat *arg_dpdf, lcv_mat *arg_dpdc, lcv_mat *arg_dpdk, lcv_mat *arg_dpdo, double arg_aspectRatio) noexcept {
-  return lcv::guard([&] {
-    cv::projectPoints(lcv::mat(arg_objectPoints), lcv::mat(arg_rvec), lcv::mat(arg_tvec), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_imagePoints->m, arg_dpdr->m, arg_dpdt->m, arg_dpdf->m, arg_dpdc->m, arg_dpdk->m, arg_dpdo->m, arg_aspectRatio);
-  });
-}
-
-lcv_status lcv_geometry_solvePnP(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_flags, bool *result) noexcept {
-  return lcv::guard([&] {
-    using namespace cv;
-    auto returned = cv::solvePnP(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, false, arg_flags);
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_geometry_solvePnP_guess(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_flags, bool *result) noexcept {
-  return lcv::guard([&] {
-    using namespace cv;
-    auto returned = cv::solvePnP(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, true, arg_flags);
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_geometry_solvePnPRansac(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, bool *result) noexcept {
-  return lcv::guard([&] {
-    using namespace cv;
-    auto returned = cv::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, false, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags);
-    if (!returned) {
-      arg_rvec->m.release();
-      arg_tvec->m.release();
-    }
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_geometry_solvePnPRansac_guess(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, bool *result) noexcept {
-  return lcv::guard([&] {
-    using namespace cv;
-    CV_Assert((arg_rvec->m.type() == CV_32F || arg_rvec->m.type() == CV_64F) && arg_rvec->m.checkVector(1) == 3);
-    arg_rvec->m.reshape(1, 3).convertTo(arg_rvec->m, CV_64F);
-    CV_Assert((arg_tvec->m.type() == CV_32F || arg_tvec->m.type() == CV_64F) && arg_tvec->m.checkVector(1) == 3);
-    arg_tvec->m.reshape(1, 3).convertTo(arg_tvec->m, CV_64F);
-    auto returned = cv::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, true, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags);
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_geometry_solvePnPRansac_2(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, lcv_mat *arg_inliers, const lcv_geometry_UsacParams *arg_params, bool *result) noexcept {
-  return lcv::guard([&] {
-    using namespace cv;
-    auto value_params = (arg_params ? lcv::in<cv::UsacParams>(*arg_params) : UsacParams());
-    auto returned = cv::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), arg_cameraMatrix->m, lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, arg_inliers->m, value_params);
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_geometry_solveP3P(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_array *arg_rvecs, lcv_array *arg_tvecs, int32_t arg_flags, int32_t *result) noexcept {
-  return lcv::guard([&] {
-    std::vector<cv::Mat> value_rvecs{};
-    std::vector<cv::Mat> value_tvecs{};
-    auto returned = cv::solveP3P(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), value_rvecs, value_tvecs, arg_flags);
-    lcv::Results results;
-    auto out_arg_rvecs = lcv::take(results, std::move(value_rvecs));
-    auto out_arg_tvecs = lcv::take(results, std::move(value_tvecs));
-    auto out_result = returned;
-    results.commit();
-    *arg_rvecs = out_arg_rvecs;
-    *arg_tvecs = out_arg_tvecs;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_geometry_solvePnPRefineLM(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, const lcv_core_TermCriteria *arg_criteria) noexcept {
-  return lcv::guard([&] {
-    using namespace cv;
-    auto value_criteria = (arg_criteria ? lcv::in<cv::TermCriteria>(*arg_criteria) : TermCriteria(TermCriteria::EPS + TermCriteria::COUNT, 20, FLT_EPSILON));
-    cv::solvePnPRefineLM(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, value_criteria);
-  });
-}
-
-lcv_status lcv_geometry_solvePnPRefineVVS(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, const lcv_core_TermCriteria *arg_criteria, double arg_VVSlambda) noexcept {
-  return lcv::guard([&] {
-    using namespace cv;
-    auto value_criteria = (arg_criteria ? lcv::in<cv::TermCriteria>(*arg_criteria) : TermCriteria(TermCriteria::EPS + TermCriteria::COUNT, 20, FLT_EPSILON));
-    cv::solvePnPRefineVVS(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, value_criteria, arg_VVSlambda);
-  });
-}
-
-lcv_status lcv_geometry_solvePnPGeneric(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_array *arg_rvecs, lcv_array *arg_tvecs, bool arg_useExtrinsicGuess, int32_t arg_flags, const lcv_mat *arg_rvec, const lcv_mat *arg_tvec, lcv_mat *arg_reprojectionError, int32_t *result) noexcept {
-  return lcv::guard([&] {
-    std::vector<cv::Mat> value_rvecs{};
-    std::vector<cv::Mat> value_tvecs{};
-    auto returned = cv::solvePnPGeneric(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), value_rvecs, value_tvecs, arg_useExtrinsicGuess, arg_flags, lcv::matOrEmpty(arg_rvec), lcv::matOrEmpty(arg_tvec), arg_reprojectionError->m);
-    lcv::Results results;
-    auto out_arg_rvecs = lcv::take(results, std::move(value_rvecs));
-    auto out_arg_tvecs = lcv::take(results, std::move(value_tvecs));
-    auto out_result = returned;
-    results.commit();
-    *arg_rvecs = out_arg_rvecs;
-    *arg_tvecs = out_arg_tvecs;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_geometry_convertPointsToHomogeneous(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_dtype) noexcept {
-  return lcv::guard([&] {
-    cv::convertPointsToHomogeneous(lcv::mat(arg_src), arg_dst->m, lcv::depth(arg_dtype));
-  });
-}
-
-lcv_status lcv_geometry_convertPointsFromHomogeneous(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_dtype) noexcept {
-  return lcv::guard([&] {
-    cv::convertPointsFromHomogeneous(lcv::mat(arg_src), arg_dst->m, lcv::depth(arg_dtype));
-  });
-}
-
-lcv_status lcv_geometry_findFundamentalMat(const lcv_mat *arg_points1, const lcv_mat *arg_points2, int32_t arg_method, double arg_ransacReprojThreshold, double arg_confidence, int32_t arg_maxIters, lcv_mat *arg_mask, lcv_mat *result) noexcept {
-  return lcv::guard([&] {
-    lcv::assign(result, cv::findFundamentalMat(lcv::mat(arg_points1), lcv::mat(arg_points2), arg_method, arg_ransacReprojThreshold, arg_confidence, arg_maxIters, arg_mask->m));
-  });
-}
-
-lcv_status lcv_geometry_findFundamentalMat_2(const lcv_mat *arg_points1, const lcv_mat *arg_points2, int32_t arg_method, double arg_ransacReprojThreshold, double arg_confidence, lcv_mat *arg_mask, lcv_mat *result) noexcept {
-  return lcv::guard([&] {
-    lcv::assign(result, cv::findFundamentalMat(lcv::mat(arg_points1), lcv::mat(arg_points2), arg_method, arg_ransacReprojThreshold, arg_confidence, arg_mask->m));
-  });
-}
-
-lcv_status lcv_geometry_findFundamentalMat_3(const lcv_mat *arg_points1, const lcv_mat *arg_points2, lcv_mat *arg_mask, lcv_geometry_UsacParams arg_params, lcv_mat *result) noexcept {
-  return lcv::guard([&] {
-    auto value_params = lcv::in<cv::UsacParams>(arg_params);
-    lcv::assign(result, cv::findFundamentalMat(lcv::mat(arg_points1), lcv::mat(arg_points2), arg_mask->m, value_params));
-  });
-}
-
-lcv_status lcv_geometry_findEssentialMat(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix, int32_t arg_method, double arg_prob, double arg_threshold, int32_t arg_maxIters, lcv_mat *arg_mask, lcv_mat *result) noexcept {
-  return lcv::guard([&] {
-    lcv::assign(result, cv::findEssentialMat(lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix), arg_method, arg_prob, arg_threshold, arg_maxIters, arg_mask->m));
-  });
-}
-
-lcv_status lcv_geometry_findEssentialMat_2(const lcv_mat *arg_points1, const lcv_mat *arg_points2, double arg_focal, lcv_core_Point2d arg_pp, int32_t arg_method, double arg_prob, double arg_threshold, int32_t arg_maxIters, lcv_mat *arg_mask, lcv_mat *result) noexcept {
-  return lcv::guard([&] {
-    auto value_pp = lcv::in<cv::Point2d>(arg_pp);
-    lcv::assign(result, cv::findEssentialMat(lcv::mat(arg_points1), lcv::mat(arg_points2), arg_focal, value_pp, arg_method, arg_prob, arg_threshold, arg_maxIters, arg_mask->m));
-  });
-}
-
-lcv_status lcv_geometry_findEssentialMat_3(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix1, const lcv_mat *arg_distCoeffs1, const lcv_mat *arg_cameraMatrix2, const lcv_mat *arg_distCoeffs2, int32_t arg_method, double arg_prob, double arg_threshold, lcv_mat *arg_mask, lcv_mat *result) noexcept {
-  return lcv::guard([&] {
-    lcv::assign(result, cv::findEssentialMat(lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix1), lcv::mat(arg_distCoeffs1), lcv::mat(arg_cameraMatrix2), lcv::mat(arg_distCoeffs2), arg_method, arg_prob, arg_threshold, arg_mask->m));
-  });
-}
-
-lcv_status lcv_geometry_findEssentialMat_4(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix1, const lcv_mat *arg_cameraMatrix2, const lcv_mat *arg_dist_coeff1, const lcv_mat *arg_dist_coeff2, lcv_mat *arg_mask, lcv_geometry_UsacParams arg_params, lcv_mat *result) noexcept {
-  return lcv::guard([&] {
-    auto value_params = lcv::in<cv::UsacParams>(arg_params);
-    lcv::assign(result, cv::findEssentialMat(lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix1), lcv::mat(arg_cameraMatrix2), lcv::mat(arg_dist_coeff1), lcv::mat(arg_dist_coeff2), arg_mask->m, value_params));
-  });
-}
-
-lcv_status lcv_geometry_decomposeEssentialMat(const lcv_mat *arg_E, lcv_mat *arg_R1, lcv_mat *arg_R2, lcv_mat *arg_t) noexcept {
-  return lcv::guard([&] {
-    cv::decomposeEssentialMat(lcv::mat(arg_E), arg_R1->m, arg_R2->m, arg_t->m);
-  });
-}
-
-lcv_status lcv_geometry_recoverPose(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix1, const lcv_mat *arg_distCoeffs1, const lcv_mat *arg_cameraMatrix2, const lcv_mat *arg_distCoeffs2, lcv_mat *arg_E, lcv_mat *arg_R, lcv_mat *arg_t, int32_t arg_method, double arg_prob, double arg_threshold, lcv_mat *arg_mask, int32_t *result) noexcept {
-  return lcv::guard([&] {
-    auto returned = cv::recoverPose(lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix1), lcv::mat(arg_distCoeffs1), lcv::mat(arg_cameraMatrix2), lcv::mat(arg_distCoeffs2), arg_E->m, arg_R->m, arg_t->m, arg_method, arg_prob, arg_threshold, lcv::arrayOrNone(arg_mask));
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_geometry_recoverPose_2(const lcv_mat *arg_E, const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix, lcv_mat *arg_R, lcv_mat *arg_t, lcv_mat *arg_mask, int32_t *result) noexcept {
-  return lcv::guard([&] {
-    auto returned = cv::recoverPose(lcv::mat(arg_E), lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix), arg_R->m, arg_t->m, lcv::arrayOrNone(arg_mask));
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_geometry_recoverPose_3(const lcv_mat *arg_E, const lcv_mat *arg_points1, const lcv_mat *arg_points2, lcv_mat *arg_R, lcv_mat *arg_t, double arg_focal, lcv_core_Point2d arg_pp, lcv_mat *arg_mask, int32_t *result) noexcept {
-  return lcv::guard([&] {
-    auto value_pp = lcv::in<cv::Point2d>(arg_pp);
-    auto returned = cv::recoverPose(lcv::mat(arg_E), lcv::mat(arg_points1), lcv::mat(arg_points2), arg_R->m, arg_t->m, arg_focal, value_pp, lcv::arrayOrNone(arg_mask));
+    auto value_contour = lcv::in<std::vector<cv::Point>>(arg_contour);
+    auto returned = cv::contourArea(value_contour, arg_oriented);
     auto out_result = returned;
     *result = out_result;
   });

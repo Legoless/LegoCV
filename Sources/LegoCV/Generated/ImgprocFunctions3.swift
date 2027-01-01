@@ -10,6 +10,71 @@
 internal import CLegoCV
 
 extension CV {
+  /// Dilates an image by using a specific structuring element.
+  ///
+  /// The function dilates the source image using the specified structuring element that determines the
+  /// shape of a pixel neighborhood over which the maximum is taken:
+  /// ```tex
+  /// \texttt{dst} (x,y) =  \max _{(x',y'):  \, \texttt{kernel} (x',y') \ne0 } \texttt{src} (x+x',y+y')
+  /// ```
+  ///
+  /// The function supports the in-place mode. Dilation can be applied several ( iterations ) times. In
+  /// case of multi-channel images, each channel is processed independently.
+  ///
+  /// See also: erode, morphologyEx, getStructuringElement
+  ///
+  /// C++: `cv::dilate`
+  ///
+  /// - Parameters:
+  ///   - src: input image; the number of channels can be arbitrary, but the depth should be one of CV_8U, CV_16U, CV_16S, CV_32F or CV_64F.
+  ///   - kernel: structuring element used for dilation; if `kernel=Mat()`, a `3 x 3` rectangular structuring element is used. Kernel can be created using `getStructuringElement`
+  ///   - anchor: position of the anchor within the element; default value (-1, -1) means that the anchor is at the element center.
+  ///   - iterations: number of times dilation is applied.
+  ///   - borderType: pixel extrapolation method, see `BorderTypes`. `BORDER_WRAP` is not supported.
+  ///   - borderValue: border value in case of a constant border
+  /// - Returns: output image of the same size and type as src.
+  public static func dilate(
+    _ src: Mat,
+    kernel: Mat,
+    anchor: Point = Point(x: -1, y: -1),
+    iterations: Int = 1,
+    borderType: BorderTypes = .constant,
+    borderValue: Scalar? = nil
+  ) throws(OpenCVError) -> Mat {
+    var _out_dst = Mat()
+    try Self.dilate(src, kernel: kernel, anchor: anchor, iterations: iterations, borderType: borderType, borderValue: borderValue, into: &_out_dst)
+    return _out_dst
+  }
+
+  /// Dilates an image by using a specific structuring element.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::dilate`
+  public static func dilate(
+    _ src: Mat,
+    kernel: Mat,
+    anchor: Point = Point(x: -1, y: -1),
+    iterations: Int = 1,
+    borderType: BorderTypes = .constant,
+    borderValue: Scalar? = nil,
+    into dst: inout Mat
+  ) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _arg_anchor = try anchor.c
+    let _arg_iterations = try iterations.c
+    let _arg_borderType = try borderType.c
+    let _arg_borderValue = try unsafe _arena.lower(optional: borderValue)
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try kernel.withHandle { _arg_kernel throws(OpenCVError) in
+        try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+          try unsafe check(lcv_imgproc_dilate(_arg_src, _arg_dst, _arg_kernel, _arg_anchor, _arg_iterations, _arg_borderType, _arg_borderValue))
+        }
+      }
+    }
+  }
+}
+
+extension CV {
   /// Performs advanced morphological transformations.
   ///
   /// The function cv::morphologyEx can perform advanced morphological transformations using an erosion and dilation as
@@ -771,125 +836,6 @@ extension CV {
     try image.withHandle { _arg_image throws(OpenCVError) in
       try patch.withOutputHandle { _arg_patch throws(OpenCVError) in
         try unsafe check(lcv_imgproc_getRectSubPix(_arg_image, _arg_patchSize, _arg_center, _arg_patch, _arg_patchType))
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Remaps an image to polar or semilog-polar coordinates space
-  ///
-  /// Transform the source image using the following transformation:
-  /// ```tex
-  /// dst(\rho , \phi ) = src(x,y)
-  /// ```
-  ///
-  /// where
-  /// ```tex
-  /// \begin{array}{l}
-  /// \vec{I} = (x - center.x, \;y - center.y) \\
-  /// \phi = Kangle \cdot \texttt{angle} (\vec{I}) \\
-  /// \rho = \left\{\begin{matrix}
-  /// Klin \cdot \texttt{magnitude} (\vec{I}) & default \\
-  /// Klog \cdot log_e(\texttt{magnitude} (\vec{I})) & if \; semilog \\
-  /// \end{matrix}\right.
-  /// \end{array}
-  /// ```
-  ///
-  /// and
-  /// ```tex
-  /// \begin{array}{l}
-  /// Kangle = dsize.height / 2\Pi \\
-  /// Klin = dsize.width / maxRadius \\
-  /// Klog = dsize.width / log_e(maxRadius) \\
-  /// \end{array}
-  /// ```
-  ///
-  /// **vs semilog mapping**
-  ///
-  /// Polar mapping can be linear or semi-log. Add one of `WarpPolarMode` to `flags` to specify the polar mapping mode.
-  ///
-  /// Linear is the default mode.
-  ///
-  /// The semilog mapping emulates the human "foveal" vision that permit very high acuity on the line of sight (central vision)
-  /// in contrast to peripheral vision where acuity is minor.
-  ///
-  /// **on `dsize`:**
-  ///
-  /// - if both values in `dsize <=0 ` (default),
-  /// the destination image will have (almost) same area of source bounding circle:
-  /// ```tex
-  /// \begin{array}{l}
-  /// dsize.area  \leftarrow (maxRadius^2 \cdot \Pi) \\
-  /// dsize.width = \texttt{cvRound}(maxRadius) \\
-  /// dsize.height = \texttt{cvRound}(maxRadius \cdot \Pi) \\
-  /// \end{array}
-  /// ```
-  ///
-  /// - if only `dsize.height <= 0`,
-  /// the destination image area will be proportional to the bounding circle area but scaled by `Kx * Kx`:
-  /// ```tex
-  /// \begin{array}{l}
-  /// dsize.height = \texttt{cvRound}(dsize.width \cdot \Pi) \\
-  /// \end{array}
-  /// ```
-  ///
-  /// - if both values in `dsize > 0 `,
-  /// the destination image will have the given size therefore the area of the bounding circle will be scaled to `dsize`.
-  ///
-  /// **mapping**
-  ///
-  /// You can get reverse mapping adding `WARP_INVERSE_MAP` to `flags`
-  ///
-  /// In addition, to calculate the original coordinate from a polar mapped coordinate `(rho, phi)->(x, y)`:
-  ///
-  /// Note:
-  /// -  The function can not operate in-place.
-  /// -  To calculate magnitude and angle in degrees `cartToPolar` is used internally thus angles are measured from 0 to 360 with accuracy about 0.3 degrees.
-  /// -  This function uses `remap`. Due to current implementation limitations the size of an input and output images should be less than 32767x32767.
-  ///
-  /// See also: cv::remap
-  ///
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, are 0.
-  /// C++: `cv::warpPolar`
-  ///
-  /// - Parameters:
-  ///   - src: Source image.
-  ///   - dsize: The destination image size (see description for valid options).
-  ///   - center: The transformation center.
-  ///   - maxRadius: The radius of the bounding circle to transform. It determines the inverse magnitude scale parameter too.
-  ///   - flags: A combination of interpolation methods, `InterpolationFlags` + `WarpPolarMode`. - Add `WARP_POLAR_LINEAR` to select linear polar mapping (default) - Add `WARP_POLAR_LOG` to select semilog polar mapping - Add `WARP_INVERSE_MAP` for reverse mapping.
-  /// - Returns: Destination image. It will have same type as src.
-  public static func warpPolar(
-    _ src: Mat,
-    dsize: Size,
-    center: Point2f,
-    maxRadius: Double,
-    flags: InterpolationFlags
-  ) throws(OpenCVError) -> Mat {
-    var _out_dst = Mat()
-    try Self.warpPolar(src, dsize: dsize, center: center, maxRadius: maxRadius, flags: flags, into: &_out_dst)
-    return _out_dst
-  }
-
-  /// Remaps an image to polar or semilog-polar coordinates space
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// Elements of `dst` that OpenCV does not write, for example outside a mask, keep their content, or are 0 if the shape or type does not fit.
-  /// C++: `cv::warpPolar`
-  public static func warpPolar(
-    _ src: Mat,
-    dsize: Size,
-    center: Point2f,
-    maxRadius: Double,
-    flags: InterpolationFlags,
-    into dst: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_dsize = try dsize.c
-    let _arg_center = try center.c
-    let _arg_flags = try flags.c
-    try src.withHandle { _arg_src throws(OpenCVError) in
-      try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
-        try unsafe check(lcv_imgproc_warpPolar(_arg_src, _arg_dst, _arg_dsize, _arg_center, maxRadius, _arg_flags))
       }
     }
   }

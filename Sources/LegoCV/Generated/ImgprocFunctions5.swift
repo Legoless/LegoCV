@@ -10,6 +10,64 @@
 internal import CLegoCV
 
 extension CV {
+  /// Equalizes the histogram of a grayscale image.
+  ///
+  /// The function equalizes the histogram of the input image using the following algorithm:
+  ///
+  /// - Calculate the histogram `H` for src .
+  /// - Normalize the histogram so that the sum of histogram bins is 255.
+  /// - Compute the integral of the histogram:
+  /// ```tex
+  /// H'_i =  \sum _{0  \le j < i} H(j)
+  /// ```
+  ///
+  /// - Transform the image using `H'` as a look-up table: `\texttt{dst}(x,y) = H'(\texttt{src}(x,y))`
+  ///
+  /// The algorithm normalizes the brightness and increases the contrast of the image.
+  ///
+  /// C++: `cv::equalizeHist`
+  ///
+  /// - Parameters:
+  ///   - src: Source 8-bit single channel image.
+  /// - Returns: Destination image of the same size and type as src .
+  public static func equalizeHist(_ src: Mat) throws(OpenCVError) -> Mat {
+    var _out_dst = Mat()
+    try Self.equalizeHist(src, into: &_out_dst)
+    return _out_dst
+  }
+
+  /// Equalizes the histogram of a grayscale image.
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::equalizeHist`
+  public static func equalizeHist(_ src: Mat, into dst: inout Mat) throws(OpenCVError) {
+    try src.withHandle { _arg_src throws(OpenCVError) in
+      try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try unsafe check(lcv_imgproc_equalizeHist(_arg_src, _arg_dst))
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Creates a smart pointer to a cv::CLAHE class and initializes it.
+  ///
+  /// C++: `cv::createCLAHE`
+  ///
+  /// - Parameters:
+  ///   - clipLimit: Threshold for contrast limiting.
+  ///   - tileGridSize: Size of grid for histogram equalization. Input image will be divided into equally sized rectangular tiles. tileGridSize defines the number of tiles in row and column.
+  public static func createCLAHE(
+    clipLimit: Double = 40.0,
+    tileGridSize: Size = Size(width: 8, height: 8)
+  ) throws(OpenCVError) -> CLAHE {
+    let _arg_tileGridSize = try tileGridSize.c
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_imgproc_createCLAHE(clipLimit, _arg_tileGridSize, &_result))
+    return unsafe CLAHE.lift(_result)
+  }
+}
+
+extension CV {
   /// Computes the "minimal work" distance between two weighted point configurations.
   ///
   /// The function computes the earth mover distance and/or a lower boundary of the distance between the
@@ -839,61 +897,6 @@ extension CV {
             try unsafe check(lcv_imgproc_matchTemplate(_arg_image, _arg_templ, _arg_result, _arg_method, _arg_mask))
           }
         }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// computes the connected components labeled image of boolean image
-  ///
-  /// image with 4 or 8 way connectivity - returns N, the total number of labels [0, N-1] where 0
-  /// represents the background label. ltype specifies the output label image type, an important
-  /// consideration based on the total number of labels or alternatively the total number of pixels in
-  /// the source image. ccltype specifies the connected components labeling algorithm to use, currently
-  /// Bolelli (Spaghetti) (Bolelli2019), Grana (BBDT) (Grana2010) and Wu's (SAUF) (Wu2009) algorithms
-  /// are supported, see the `ConnectedComponentsAlgorithmsTypes` for details. Note that SAUF algorithm forces
-  /// a row major ordering of labels while Spaghetti and BBDT do not.
-  /// This function uses parallel version of the algorithms if at least one allowed
-  /// parallel framework is enabled and if the rows of the image are at least twice the number returned by `getNumberOfCPUs`.
-  ///
-  /// C++: `cv::connectedComponents`
-  ///
-  /// - Parameters:
-  ///   - image: the 8-bit single-channel image to be labeled
-  ///   - connectivity: 8 or 4 for 8-way or 4-way connectivity respectively
-  ///   - ltype: output image label type. Currently CV_32S and CV_16U are supported.
-  ///   - ccltype: connected components algorithm type (see the `ConnectedComponentsAlgorithmsTypes`).
-  /// - Returns: `labels`: destination labeled image.
-  public static func connectedComponents(
-    _ image: Mat,
-    connectivity: Int,
-    ltype: Mat.Depth,
-    ccltype: ConnectedComponentsAlgorithmsTypes
-  ) throws(OpenCVError) -> (result: Int, labels: Mat) {
-    var _out_labels = Mat()
-    let _other = try Self.connectedComponents(image, connectivity: connectivity, ltype: ltype, ccltype: ccltype, into: &_out_labels)
-    return (result: _other, labels: _out_labels)
-  }
-
-  /// computes the connected components labeled image of boolean image
-  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
-  /// C++: `cv::connectedComponents`
-  public static func connectedComponents(
-    _ image: Mat,
-    connectivity: Int,
-    ltype: Mat.Depth,
-    ccltype: ConnectedComponentsAlgorithmsTypes,
-    into labels: inout Mat
-  ) throws(OpenCVError) -> Int {
-    let _arg_connectivity = try connectivity.c
-    let _arg_ltype = ltype.c
-    let _arg_ccltype = try ccltype.c
-    var _result = Int32()
-    return try image.withHandle { _arg_image throws(OpenCVError) in
-      return try labels.withOutputHandle { _arg_labels throws(OpenCVError) in
-        try unsafe check(lcv_imgproc_connectedComponents(_arg_image, _arg_labels, _arg_connectivity, _arg_ltype, _arg_ccltype, &_result))
-        return Int(_result)
       }
     }
   }

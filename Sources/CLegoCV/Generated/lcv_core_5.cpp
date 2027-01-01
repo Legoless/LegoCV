@@ -141,10 +141,42 @@ lcv_status lcv_core_transform(const lcv_mat *arg_src, lcv_mat *arg_dst, const lc
   });
 }
 
+lcv_status lcv_core_transform_2(lcv_array arg_src, lcv_mat *arg_dst, const lcv_mat *arg_m) noexcept {
+  return lcv::guard([&] {
+    auto value_src = lcv::in<std::vector<cv::Point>>(arg_src);
+    CV_Assert(lcv::mat(arg_m).rows <= CV_CN_MAX);
+    cv::transform(value_src, arg_dst->m, lcv::mat(arg_m));
+  });
+}
+
+lcv_status lcv_core_transform_3(lcv_array arg_src, lcv_mat *arg_dst, const lcv_mat *arg_m) noexcept {
+  return lcv::guard([&] {
+    auto value_src = lcv::in<std::vector<cv::Point2f>>(arg_src);
+    CV_Assert(lcv::mat(arg_m).rows <= CV_CN_MAX);
+    cv::transform(value_src, arg_dst->m, lcv::mat(arg_m));
+  });
+}
+
 lcv_status lcv_core_perspectiveTransform(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv_mat *arg_m) noexcept {
   return lcv::guard([&] {
     CV_Assert(lcv::mat(arg_m).rows > 1 && lcv::mat(arg_m).rows <= CV_CN_MAX + 1);
     cv::perspectiveTransform(lcv::mat(arg_src), arg_dst->m, lcv::mat(arg_m));
+  });
+}
+
+lcv_status lcv_core_perspectiveTransform_2(lcv_array arg_src, lcv_mat *arg_dst, const lcv_mat *arg_m) noexcept {
+  return lcv::guard([&] {
+    auto value_src = lcv::in<std::vector<cv::Point2f>>(arg_src);
+    CV_Assert(lcv::mat(arg_m).rows > 1 && lcv::mat(arg_m).rows <= CV_CN_MAX + 1);
+    cv::perspectiveTransform(value_src, arg_dst->m, lcv::mat(arg_m));
+  });
+}
+
+lcv_status lcv_core_perspectiveTransform_3(lcv_array arg_src, lcv_mat *arg_dst, const lcv_mat *arg_m) noexcept {
+  return lcv::guard([&] {
+    auto value_src = lcv::in<std::vector<cv::Point2d>>(arg_src);
+    CV_Assert(lcv::mat(arg_m).rows > 1 && lcv::mat(arg_m).rows <= CV_CN_MAX + 1);
+    cv::perspectiveTransform(value_src, arg_dst->m, lcv::mat(arg_m));
   });
 }
 

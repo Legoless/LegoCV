@@ -27,6 +27,193 @@
 
 internal import CLegoCV
 
+extension CV.utils {
+  /// C++: `cv::utils::testAsyncArray`
+  static func testAsyncArray(_ argument: Mat) throws(OpenCVError) -> AsyncArray {
+    var _result = unsafe OpaquePointer?.none
+    return try argument.withArgumentHandle("utils.testAsyncArray", keeping: .no) { _arg_argument throws(OpenCVError) in
+      try unsafe check(lcv_core_utils_testAsyncArray(_arg_argument, &_result))
+      return unsafe AsyncArray.lift(_result)
+    }
+  }
+}
+
+extension CV.utils {
+  /// C++: `cv::utils::testAsyncException`
+  static func testAsyncException() throws(OpenCVError) -> AsyncArray {
+    var _result = unsafe OpaquePointer?.none
+    try unsafe check(lcv_core_utils_testAsyncException(&_result))
+    return unsafe AsyncArray.lift(_result)
+  }
+}
+
+extension CV.utils {
+  /// C++: `cv::utils::dumpVec2i`
+  static func dumpVec2i(value: Vec2i = Vec2i(42, 24)) throws(OpenCVError) -> String {
+    let _arg_value = try value.c
+    var _result = unsafe lcv_array()
+    try unsafe check(lcv_core_utils_dumpVec2i(_arg_value, &_result))
+    return try unsafe String.lift(_result)
+  }
+}
+
+extension CV.utils {
+  /// C++: `cv::utils::copyMatAndDumpNamedArguments`
+  static func copyMatAndDumpNamedArguments(
+    _ src: Mat,
+    params: CV.utils.FunctionParams = CV.utils.FunctionParams()
+  ) throws(OpenCVError) -> (result: String, dst: Mat) {
+    var _out_dst = Mat()
+    let _other = try Self.copyMatAndDumpNamedArguments(src, params: params, into: &_out_dst)
+    return (result: _other, dst: _out_dst)
+  }
+
+  /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
+  /// C++: `cv::utils::copyMatAndDumpNamedArguments`
+  static func copyMatAndDumpNamedArguments(
+    _ src: Mat,
+    params: CV.utils.FunctionParams = CV.utils.FunctionParams(),
+    into dst: inout Mat
+  ) throws(OpenCVError) -> String {
+    let _arg_params = try params.c
+    var _result = unsafe lcv_array()
+    return try src.withHandle { _arg_src throws(OpenCVError) in
+      return try dst.withOutputHandle { _arg_dst throws(OpenCVError) in
+        try unsafe check(lcv_core_utils_copyMatAndDumpNamedArguments(_arg_src, _arg_dst, _arg_params, &_result))
+        return try unsafe String.lift(_result)
+      }
+    }
+  }
+}
+
+extension CV.utils.nested {
+  /// C++: `cv::utils::nested::testEchoBooleanFunction`
+  static func testEchoBooleanFunction(_ flag: Bool) throws(OpenCVError) -> Bool {
+    var _result = Bool()
+    try unsafe check(lcv_core_utils_nested_testEchoBooleanFunction(flag, &_result))
+    return _result
+  }
+}
+
+extension CV.utils.fs {
+  /// C++: `cv::utils::fs::getCacheDirectoryForDownloads`
+  public static func getCacheDirectoryForDownloads() throws(OpenCVError) -> String {
+    var _result = unsafe lcv_array()
+    try unsafe check(lcv_core_utils_fs_getCacheDirectoryForDownloads(&_result))
+    return try unsafe String.lift(_result)
+  }
+}
+
+extension MatShape {
+  /// C++: `cv::MatShape::empty`
+  public func empty() throws(OpenCVError) -> Bool {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = try _arena.lower(self)
+    var _result = Bool()
+    try unsafe check(lcv_core_MatShape_empty(_instance, &_result))
+    return _result
+  }
+}
+
+extension MatShape {
+  /// C++: `cv::MatShape::isScalar`
+  public func isScalar() throws(OpenCVError) -> Bool {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = try _arena.lower(self)
+    var _result = Bool()
+    try unsafe check(lcv_core_MatShape_isScalar(_instance, &_result))
+    return _result
+  }
+}
+
+extension MatShape {
+  /// C++: `cv::MatShape::clear`
+  public mutating func clear() throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    var _instance = try _arena.lower(self)
+    try unsafe check(lcv_core_MatShape_clear(&_instance))
+    self = MatShape.lift(_instance)
+  }
+}
+
+extension MatShape {
+  /// C++: `cv::MatShape::erase`
+  public mutating func erase(_ index: Int) throws(OpenCVError) {
+    var _arena = Arena()
+    defer { _arena.end() }
+    var _instance = try _arena.lower(self)
+    let _arg_index = try index.c
+    try unsafe check(lcv_core_MatShape_erase(&_instance, _arg_index))
+    self = MatShape.lift(_instance)
+  }
+}
+
+extension MatShape {
+  /// C++: `cv::MatShape::channels`
+  public func channels() throws(OpenCVError) -> Int {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = try _arena.lower(self)
+    var _result = Int32()
+    try unsafe check(lcv_core_MatShape_channels(_instance, &_result))
+    return Int(_result)
+  }
+}
+
+extension MatShape {
+  /// C++: `cv::MatShape::hasSymbols`
+  public func hasSymbols() throws(OpenCVError) -> Bool {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = try _arena.lower(self)
+    var _result = Bool()
+    try unsafe check(lcv_core_MatShape_hasSymbols(_instance, &_result))
+    return _result
+  }
+}
+
+extension MatShape {
+  /// C++: `cv::MatShape::expand`
+  public func expand(_ another: MatShape) throws(OpenCVError) -> MatShape {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = try _arena.lower(self)
+    let _arg_another = try _arena.lower(another)
+    var _result = lcv_core_MatShape()
+    try unsafe check(lcv_core_MatShape_expand(_instance, _arg_another, &_result))
+    return MatShape.lift(_result)
+  }
+}
+
+extension MatShape {
+  /// C++: `cv::MatShape::squeeze`
+  public func squeeze(axes: [Int] = []) throws(OpenCVError) -> MatShape {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = try _arena.lower(self)
+    let _arg_axes = try unsafe _arena.lower(axes)
+    var _result = lcv_core_MatShape()
+    try unsafe check(lcv_core_MatShape_squeeze(_instance, _arg_axes, &_result))
+    return MatShape.lift(_result)
+  }
+}
+
+extension MatShape {
+  /// C++: `cv::MatShape::unsqueeze`
+  public func unsqueeze(_ axes: [Int]) throws(OpenCVError) -> MatShape {
+    var _arena = Arena()
+    defer { _arena.end() }
+    let _instance = try _arena.lower(self)
+    let _arg_axes = try unsafe _arena.lower(axes)
+    var _result = lcv_core_MatShape()
+    try unsafe check(lcv_core_MatShape_unsqueeze(_instance, _arg_axes, &_result))
+    return MatShape.lift(_result)
+  }
+}
+
 extension MatShape {
   /// C++: `cv::MatShape::flatten`
   public func flatten(startAxis: Int = 0, endAxis: Int = -1) throws(OpenCVError) -> MatShape {
