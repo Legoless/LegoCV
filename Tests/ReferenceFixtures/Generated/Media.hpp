@@ -41,6 +41,7 @@ void stitching(Fixtures &f);
 void videoio(Fixtures &f);
 void videoTracking(Fixtures &f);
 void videoState(Fixtures &f);
+void videoFlow(Fixtures &f);
 
 inline void media(Fixtures &f) {
   imgcodecs(f);
@@ -51,6 +52,7 @@ inline void media(Fixtures &f) {
   videoio(f);
   videoTracking(f);
   videoState(f);
+  videoFlow(f);
 }
 
 }  // namespace generated
