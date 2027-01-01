@@ -60,14 +60,16 @@ extension Mat {
   /// Changes the colour space, like `cv::cvtColor`.
   public func converted(_ conversion: ColorConversion) throws(CVError) -> Mat {
     try withHandle { src throws(CVError) in
-      try Mat.output { unsafe lcv_cvt_color(src, $0, conversion.cValue) }
+      try Mat.output { dst throws(CVError) in try check(unsafe lcv_cvt_color(src, dst, conversion.cValue)) }
     }
   }
 
   /// Changes the colour space, like `cv::cvtColor`.
   public func convert(_ conversion: ColorConversion, into destination: inout Mat) throws(CVError) {
     try withHandle { src throws(CVError) in
-      try destination.withOutputHandle { unsafe lcv_cvt_color(src, $0, conversion.cValue) }
+      try destination.withOutputHandle { dst throws(CVError) in
+        try check(unsafe lcv_cvt_color(src, dst, conversion.cValue))
+      }
     }
   }
 
@@ -86,7 +88,9 @@ extension Mat {
   ) throws(CVError) {
     let (width, height) = (try Int32(checking: width), try Int32(checking: height))
     try withHandle { src throws(CVError) in
-      try destination.withOutputHandle { unsafe lcv_resize(src, $0, width, height, interpolation.cValue) }
+      try destination.withOutputHandle { dst throws(CVError) in
+        try check(unsafe lcv_resize(src, dst, width, height, interpolation.cValue))
+      }
     }
   }
 
@@ -109,7 +113,9 @@ extension Mat {
   ) throws(CVError) {
     let (width, height) = (try Int32(checking: kernel.width), try Int32(checking: kernel.height))
     try withHandle { src throws(CVError) in
-      try destination.withOutputHandle { unsafe lcv_gaussian_blur(src, $0, width, height, sigmaX, sigmaY) }
+      try destination.withOutputHandle { dst throws(CVError) in
+        try check(unsafe lcv_gaussian_blur(src, dst, width, height, sigmaX, sigmaY))
+      }
     }
   }
 
@@ -134,7 +140,9 @@ extension Mat {
   ) throws(CVError) {
     let aperture = try Int32(checking: aperture)
     try withHandle { src throws(CVError) in
-      try destination.withOutputHandle { unsafe lcv_canny(src, $0, low, high, aperture, l2Gradient) }
+      try destination.withOutputHandle { dst throws(CVError) in
+        try check(unsafe lcv_canny(src, dst, low, high, aperture, l2Gradient))
+      }
     }
   }
 
@@ -147,7 +155,7 @@ extension Mat {
     var points: UnsafeMutablePointer<lcv_keypoint>?
     var count = 0
     let descriptors = try withHandle { image throws(CVError) in
-      try Mat.output { unsafe lcv_orb(image, maxFeatures, &points, &count, $0) }
+      try Mat.output { dst throws(CVError) in try check(unsafe lcv_orb(image, maxFeatures, &points, &count, dst)) }
     }
     defer { unsafe lcv_free(points) }
     return (unsafe UnsafeBufferPointer(start: points, count: count).map(KeyPoint.init), descriptors)

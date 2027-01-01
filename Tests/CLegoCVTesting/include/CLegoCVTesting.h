@@ -39,6 +39,45 @@ lcv_status lcvt_alias(const lcv_mat *m, lcv_mat **out) LCV_NOEXCEPT;
 /// The bits of `cv::bfloat(value)`.
 uint16_t lcvt_bfloat_bits(float value) LCV_NOEXCEPT;
 
+// An object that keeps matrices and changes them later, as OpenCV's classes can. Its functions
+// follow the conventions of generated code.
+
+typedef struct lcvt_keeper lcvt_keeper;
+
+/// NULL only when memory has run out.
+lcvt_keeper *lcvt_keeper_new(void) LCV_NOEXCEPT;
+void lcvt_keeper_free(lcvt_keeper *k) LCV_NOEXCEPT;
+/// Keeps `m` as its state without copying it, like a property setter or a method that keeps an argument.
+lcv_status lcvt_keeper_set_state(lcvt_keeper *k, const lcv_mat *m) LCV_NOEXCEPT;
+/// The state, sharing its pixels, like a property getter.
+lcv_status lcvt_keeper_state(const lcvt_keeper *k, lcv_mat **out) LCV_NOEXCEPT;
+/// Adds 1 to the state and every kept matrix in place and returns the state, sharing its pixels,
+/// like `cv::KalmanFilter::predict`.
+lcv_status lcvt_keeper_step(lcvt_keeper *k, lcv_mat **out) LCV_NOEXCEPT;
+/// Writes the state to `dst`, sharing its pixels.
+lcv_status lcvt_keeper_fill(const lcvt_keeper *k, lcv_mat *dst) LCV_NOEXCEPT;
+/// Adds 1 to `m` and keeps it.
+lcv_status lcvt_keeper_update(lcvt_keeper *k, lcv_mat *m) LCV_NOEXCEPT;
+/// Reads `m` without keeping it.
+lcv_status lcvt_keeper_sum(const lcvt_keeper *k, const lcv_mat *m, double *out) LCV_NOEXCEPT;
+/// Keeps every matrix without copying it.
+lcv_status lcvt_keeper_set_all(lcvt_keeper *k, const lcv_mat *const *items, size_t count) LCV_NOEXCEPT;
+/// The kept matrices, sharing their pixels. `*out` is released with `lcv_free`.
+lcv_status lcvt_keeper_all(const lcvt_keeper *k, lcv_mat ***out, size_t *count) LCV_NOEXCEPT;
+
+// `cv::KalmanFilter` with two state variables, position and speed, and one measurement.
+
+typedef struct lcvt_kalman lcvt_kalman;
+
+lcvt_kalman *lcvt_kalman_new(void) LCV_NOEXCEPT;
+void lcvt_kalman_free(lcvt_kalman *k) LCV_NOEXCEPT;
+/// `predict()`, which returns `statePre` and copies it to `statePost`.
+lcv_status lcvt_kalman_predict(lcvt_kalman *k, lcv_mat **out) LCV_NOEXCEPT;
+/// Sets the property `statePost`.
+lcv_status lcvt_kalman_set_state_post(lcvt_kalman *k, const lcv_mat *m) LCV_NOEXCEPT;
+/// Gets the property `statePost`.
+lcv_status lcvt_kalman_state_post(const lcvt_kalman *k, lcv_mat **out) LCV_NOEXCEPT;
+
 #ifdef __cplusplus
 }
 #endif

@@ -3,7 +3,7 @@ import CLegoCVTesting
 import Testing
 @testable import LegoCV
 
-@Suite struct MemoryTests {
+@Suite(.checksKeptArguments) struct MemoryTests {
   /// Every way to create a matrix, and every function that makes one or fails.
   @Test func everythingIsReleased() throws {
     let scene = try fixture("input/scene")
@@ -56,6 +56,26 @@ import Testing
     #expect(lcv_balance() == balance)
   }
 
+  /// Objects that keep matrices, vectors of matrices and the copies the rules make.
+  @Test func keptMatricesAreReleased() throws {
+    let value = try counting(rows: 4, cols: 4)
+    try expectNoLeaks {
+      for _ in 0..<200 {
+        let keeper = Keeper()
+        try keeper.setState(value)
+        var output = try keeper.step()
+        try keeper.fill(into: &output)
+        try keeper.fill(into: &output)
+        var changed = try keeper.state
+        try keeper.update(&changed)
+        try keeper.keepAll([value, changed], keeping: .writing)
+        _ = try keeper.all()
+        try keeper.keepAll([value], keeping: .reading)
+        _ = try keeper.step()
+      }
+    }
+  }
+
   /// Proves that `expectNoLeaks` sees a matrix whose release is missing.
   @Test func aMissingReleaseIsNoticed() throws {
     lcvt_start_tracking()
@@ -69,7 +89,7 @@ import Testing
   }
 }
 
-@Suite struct ConcurrencyTests {
+@Suite(.checksKeptArguments) struct ConcurrencyTests {
   @Test func manyReaders() async throws {
     let scene = try fixture("input/scene")
     let expected = try scene.converted(.bgrToGray).canny(low: 50, high: 150).elements(as: UInt8.self)

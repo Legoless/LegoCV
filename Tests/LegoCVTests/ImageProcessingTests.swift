@@ -2,7 +2,7 @@ import Testing
 @testable import LegoCV
 
 /// Results compared with C++. See Tests/ReferenceFixtures for the calls.
-@Suite struct ReferenceTests {
+@Suite(.checksKeptArguments) struct ReferenceTests {
   @Test func cvtColor() throws {
     let scene = try fixture("input/scene")
     // Rounding: the weighted sum uses other fixed-point factors on some CPUs.
@@ -76,7 +76,7 @@ import Testing
   }
 }
 
-@Suite struct OperationTests {
+@Suite(.checksKeptArguments) struct OperationTests {
   @Test func orbWithoutFeatures() throws {
     let (points, descriptors) = try Mat(rows: 100, cols: 100).orb()
     #expect(points.isEmpty && descriptors.isEmpty)

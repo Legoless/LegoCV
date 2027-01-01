@@ -1,0 +1,215 @@
+import CLegoCV
+import CLegoCVTesting
+import Synchronization
+import Testing
+@testable import LegoCV
+
+/// A wrapper written the way generated code wraps an OpenCV class.
+final class Keeper {
+  let handle: OpaquePointer
+
+  init() { handle = lcvt_keeper_new()! }
+  deinit { lcvt_keeper_free(handle) }
+
+  var state: Mat {
+    get throws(CVError) { try Mat.make { lcvt_keeper_state(handle, &$0) } }
+  }
+  func setState(_ value: Mat) throws(CVError) {
+    try value.withArgumentHandle("Keeper.state", keeping: .writing) { m throws(CVError) in
+      try check(lcvt_keeper_set_state(handle, m))
+    }
+  }
+  /// A method that keeps its argument, declared in one of three ways.
+  func keep(_ value: Mat, keeping: Mat.Keeping) throws(CVError) {
+    try value.withArgumentHandle("Keeper.keep", keeping: keeping) { m throws(CVError) in
+      try check(lcvt_keeper_set_state(handle, m))
+    }
+  }
+  func sum(_ value: Mat) throws(CVError) -> Double {
+    var result = 0.0
+    try value.withArgumentHandle("Keeper.sum") { m throws(CVError) in try check(lcvt_keeper_sum(handle, m, &result)) }
+    return result
+  }
+  func step() throws(CVError) -> Mat { try Mat.make { lcvt_keeper_step(handle, &$0) } }
+  func fill(into destination: inout Mat) throws(CVError) {
+    try destination.withOutputHandle { dst throws(CVError) in try check(lcvt_keeper_fill(handle, dst)) }
+  }
+  func update(_ value: inout Mat) throws(CVError) {
+    try value.withMutableHandle { m throws(CVError) in try check(lcvt_keeper_update(handle, m)) }
+  }
+  func keepAll(_ values: [Mat], keeping: Mat.Keeping) throws(CVError) {
+    try values.withArgumentHandles("Keeper.keepAll", keeping: keeping) { items, count throws(CVError) in
+      try check(lcvt_keeper_set_all(handle, items, count))
+    }
+  }
+  func all() throws(CVError) -> [Mat] { try Mat.makeArray { lcvt_keeper_all(handle, &$0, &$1) } }
+}
+
+/// Collects the functions that kept an argument they were not expected to keep.
+final class KeptArguments: Sendable {
+  private let names = Mutex<[String]>([])
+  var reported: [String] { names.withLock { $0 } }
+
+  /// Runs `body` with the check on.
+  static func check(_ body: () throws -> Void) rethrows -> [String] {
+    let kept = KeptArguments()
+    try Mat.$keptArgumentHandler.withValue({ name in kept.names.withLock { $0.append(name) } }) { try body() }
+    return kept.reported
+  }
+}
+
+/// Matrices that an OpenCV object keeps or returns never change a Swift value that nobody wrote to.
+@Suite(.checksKeptArguments) struct KeptMatrixTests {
+  let values: [UInt8] = [0, 1, 2, 3]
+
+  @Test func aReturnedMatrixStaysAsItIs() throws {
+    let keeper = Keeper()
+    try keeper.setState(counting(rows: 2, cols: 2))
+    let first = try keeper.step()
+    _ = try keeper.step()
+    #expect(try first.elements() == [1, 2, 3, 4] as [UInt8])
+  }
+
+  @Test func aSetterKeepsACopy() throws {
+    let keeper = Keeper()
+    let value = try counting(rows: 2, cols: 2)
+    try keeper.setState(value)
+    _ = try keeper.step()
+    #expect(try value.elements() == values)
+    #expect(try keeper.state.elements() == [1, 2, 3, 4] as [UInt8])
+  }
+
+  @Test func aGetterGivesAMatrixOfItsOwn() throws {
+    let keeper = Keeper()
+    try keeper.setState(counting(rows: 2, cols: 2))
+    let state = try keeper.state
+    _ = try keeper.step()
+    #expect(try state.elements() == values)
+  }
+
+  @Test func aFilledOutputIsItsOwn() throws {
+    let keeper = Keeper()
+    try keeper.setState(counting(rows: 2, cols: 2))
+    var output = Mat()
+    try keeper.fill(into: &output)
+    _ = try keeper.step()
+    #expect(try output.elements() == values)
+    // Again into the same matrix, which now has pixels of the right size.
+    try keeper.fill(into: &output)
+    _ = try keeper.step()
+    #expect(try output.elements() == [1, 2, 3, 4] as [UInt8])
+  }
+
+  @Test func anInOutArgumentThatIsKeptGetsItsOwnPixels() throws {
+    let keeper = Keeper()
+    var value = try counting(rows: 2, cols: 2)
+    try keeper.update(&value)
+    #expect(try value.elements() == [1, 2, 3, 4] as [UInt8])
+    _ = try keeper.step()
+    #expect(try value.elements() == [1, 2, 3, 4] as [UInt8])
+  }
+
+  @Test func anArgumentKeptForWritingIsACopy() throws {
+    let keeper = Keeper()
+    let value = try counting(rows: 2, cols: 2)
+    try keeper.keep(value, keeping: .writing)
+    _ = try keeper.step()
+    #expect(try value.elements() == values)
+  }
+
+  /// `.reading` is for objects that only read what they keep. A write in Swift then copies.
+  @Test func anArgumentKeptForReadingIsCopiedBeforeASwiftWrite() throws {
+    let keeper = Keeper()
+    var value = try counting(rows: 2, cols: 2)
+    try keeper.keep(value, keeping: .reading)
+    try value.setElement(9 as UInt8, at: [0, 0])
+    #expect(try keeper.state.elements() == values)
+  }
+
+  @Test func anArgumentThatIsKeptUnexpectedlyIsReported() throws {
+    let keeper = Keeper()
+    let value = try counting(rows: 2, cols: 2)
+    #expect(try KeptArguments.check { try keeper.keep(value, keeping: .no) } == ["Keeper.keep"])
+    #expect(try KeptArguments.check { try keeper.keep(value, keeping: .reading) } == [])
+    #expect(try KeptArguments.check { try keeper.keep(value, keeping: .writing) } == [])
+    var sum = 0.0
+    #expect(try KeptArguments.check { sum = try keeper.sum(value) } == [])
+    #expect(sum == 6)
+    let other = try counting(rows: 1, cols: 1)
+    #expect(try KeptArguments.check { try keeper.keepAll([other, value], keeping: .no) } == ["Keeper.keepAll"])
+    #expect(try KeptArguments.check { try keeper.keepAll([other, value], keeping: .writing) } == [])
+  }
+
+  /// What a test of generated code sees when a wrapper lets an object keep an argument unnoticed.
+  @Test func theSuiteTraitFailsATestThatKeepsAnArgument() throws {
+    let keeper = Keeper()
+    let value = try counting(rows: 2, cols: 2)
+    withKnownIssue("Keeper.keep kept a matrix argument") { try keeper.keep(value, keeping: .no) }
+  }
+
+  @Test func vectors() throws {
+    let keeper = Keeper()
+    let (a, b) = (try counting(rows: 2, cols: 2), try counting(rows: 1, cols: 3))
+    try keeper.keepAll([a, b], keeping: .writing)
+    let kept = try keeper.all()
+    #expect(kept.count == 2)
+    _ = try keeper.step()
+    #expect(try a.elements() == values && b.elements() == [0, 1, 2] as [UInt8])
+    #expect(try kept[0].elements() == values && kept[1].elements() == [0, 1, 2] as [UInt8])
+    #expect(try keeper.all().map { try $0.elements(as: UInt8.self) } == [[1, 2, 3, 4], [1, 2, 3]])
+    try keeper.keepAll([], keeping: .writing)
+    #expect(try keeper.all().isEmpty)
+  }
+
+  /// Generated code nests the helpers for a function with two outputs.
+  @Test func twoOutputsCanBeNested() throws {
+    let keeper = Keeper()
+    try keeper.setState(counting(rows: 2, cols: 2))
+    var (first, second) = (try counting(rows: 2, cols: 2), Mat())
+    let before = address(first)
+    let result = try first.withOutputHandle { a throws(CVError) in
+      try second.withOutputHandle { b throws(CVError) in
+        try check(lcvt_keeper_fill(keeper.handle, a))
+        try check(lcvt_keeper_fill(keeper.handle, b))
+        return 7
+      }
+    }
+    #expect(result == 7)
+    _ = try keeper.step()
+    #expect(try first.elements() == values && second.elements() == values)
+    #expect(address(first) != before && address(second) != address(first))
+    // An error from the inner body leaves both valid.
+    #expect(throws: CVError.self) {
+      try first.withOutputHandle { a throws(CVError) in
+        try second.withOutputHandle { _ throws(CVError) in
+          try check(lcvt_keeper_fill(keeper.handle, a))
+          throw CVError(code: -1, name: "Test", message: "stop", function: "")
+        }
+      }
+    }
+    // The first output shared the object's pixels when the error came, so it is empty now.
+    #expect(first.isEmpty && second.isEmpty)
+    _ = try keeper.step()
+    #expect(first.isEmpty)
+  }
+
+  @Test func kalmanFilter() throws {
+    let kalman = lcvt_kalman_new()!
+    defer { lcvt_kalman_free(kalman) }
+    func predict() throws -> Mat { try Mat.make { lcvt_kalman_predict(kalman, &$0) } }
+
+    // The setter of `statePost` keeps a copy, and predict() writes to `statePost`.
+    let start = try Mat(rows: 2, cols: 1, elements: [1, 2] as [Float])
+    try start.withArgumentHandle("KalmanFilter.statePost", keeping: .writing) { m throws(CVError) in
+      try check(lcvt_kalman_set_state_post(kalman, m))
+    }
+    let statePost = try Mat.make { lcvt_kalman_state_post(kalman, &$0) }
+    // predict() returns `statePre`, which it changes the next time.
+    let first = try predict()
+    #expect(try first.elements() == [3, 2] as [Float])
+    #expect(try predict().elements() == [5, 2] as [Float])
+    #expect(try first.elements() == [3, 2] as [Float])
+    #expect(try start.elements() == [1, 2] as [Float])
+    #expect(try statePost.elements() == [1, 2] as [Float])
+  }
+}
