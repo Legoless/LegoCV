@@ -321,6 +321,48 @@ class GeneratorTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, r"core\.json has \['checks'\] twice"):
                 model.Overrides(Path(folder))
 
+    def test_unknown_nested_override_entries_stop_generation(self):
+        for table, key, member, value in (
+                ("arguments", "cv.dnn.Layer", "preferableTarge", "Target"),
+                ("mat_inputs", "cv.ANNIndex.knnSearch(Mat query, Mat indices, Mat dists, int knn, int search_k)",
+                 "knn", "borrow"),  # real argument, but not a matrix input
+                ("field_defaults", "cv.detail.CameraParams", "focla", "1"),
+                ("defaults", "cv.calcHist", "hist", "noArray()"),  # an output
+                ("initial_guesses", "cv.Feature2D.detectAndCompute", "outpus", ["keypoints"]),
+                ("values", "Point", "feilds", []),
+                ("parameter_names", "cv.ORB.create", "WAT_K", "wtaK")):
+            overrides = model.Overrides(HERE / "overrides")
+            getattr(overrides, table)[key][member] = value
+            with self.subTest(table), self.assertRaisesRegex(SystemExit, re.escape(member)):
+                model.Model(self.parsed, overrides, self.pin.modules)
+
+    def test_unmatched_list_entries_and_check_operands_stop_generation(self):
+        for table, key, value, typo in (
+                ("checks", "cv.add", "lcv::mat(arg_srrc).empty()", "arg_srrc"),
+                ("checks", "cv.add", "value_src1.empty()", "value_src1"),  # no converted value in the Mat overload
+                ("checks", "cv.calcHist", "value_histSizes.size() < 3", "value_histSizes"),
+                ("prefixes", "cv.DataLayout", "DNN_LAYUOT_", "DNN_LAYUOT_"),
+                ("variants", "cv.inRange", {"$typo": "Scalar"}, "$typo"),
+                ("inputs", "cv.AffineFeature.getViewParams", "tilts", "tilts")):
+            overrides = model.Overrides(HERE / "overrides")
+            getattr(overrides, table).setdefault(key, []).append(value)
+            with self.subTest(table, value=value), self.assertRaisesRegex(SystemExit, re.escape(typo)):
+                model.Model(self.parsed, overrides, self.pin.modules)
+
+    def test_invalid_nested_values_do_not_change_the_api_silently(self):
+        for table, key, member, typo in (
+                ("modes", "cv.normalize", "dst", "OUT"),
+                ("arguments", "cv.calcOpticalFlowPyrLK", "flags", "OpticalFloFlags"),
+                ("defaults", "cv.calcHist", "mask", "noArry()"),
+                ("initial_guesses", "cv.Feature2D.detectAndCompute", "flag", "useProvidedKeypoint"),
+                ("values", "Point", "style", "memberwize"),
+                ("values", "Point", "fields", [["x", "int", "itn"]]),
+                ("values", "Scalar", "shape", [-4])):
+            overrides = model.Overrides(HERE / "overrides")
+            getattr(overrides, table)[key][member] = typo
+            with self.subTest(table, member=member), self.assertRaisesRegex(SystemExit, re.escape(str(typo))):
+                model.Model(self.parsed, overrides, self.pin.modules)
+
     def test_a_struct_default_that_the_headers_do_not_give_stops_generation(self):
         overrides = model.Overrides(HERE / "overrides")
         del overrides.field_defaults["cv.detail.CameraParams"]

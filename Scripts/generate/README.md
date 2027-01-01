@@ -157,6 +157,9 @@ types and `rename` for an overload. `omit` requires a C++ default. The `defaults
 `noArray()` for an input mask when the implementation accepts an empty matrix but the header
 requires an argument. A mask's name alone does not tell us this. A struct field without a default
 in the headers stops the generator. Read the C++ constructor and put its value in `field_defaults`, with
-null for a field that C++ leaves uninitialised. An override that matches nothing is an error. `exclude` requires
+null for a field that C++ leaves uninitialised. Unused overrides stop generation, including individual
+fields, argument names, ownership rules and enum prefixes. Each `arg_` or `value_` reference in a
+check must exist in every overload that uses the check. The C++ compiler checks the expression itself.
+`exclude` requires
 a reason. It also accepts an individual `cv.Enum.CONSTANT`, for example a count sentinel. Review the coverage diff, build both configurations, regenerate the independent
 fixtures and rerun the tests. Never patch the generated sources.
