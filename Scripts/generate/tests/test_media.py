@@ -88,3 +88,16 @@ class MediaTests(unittest.TestCase):
         self.assertIn("constColor: CV.ccm.ColorCheckerType", swift.functions(checker))
         correct = self.call("photo", "cv.correctChromaticAberration")
         self.assertIn("bayer_pattern: ColorConversionCodes? = nil", swift.functions(correct))
+
+    def test_tracker_requires_successful_initialization_before_update(self):
+        initialize = self.call("video", "cv.Tracker.init")
+        self.assertIn("func initialize(", swift.functions(initialize))
+        body = cpp.function(initialize)
+        self.assertLess(body.index(".init("), body.index("instance->initialized = true"))
+        update = cpp.function(self.call("video", "cv.Tracker.update"))
+        self.assertLess(update.index("CV_Assert(instance->initialized)"), update.index(".update("))
+        for name in ("TrackerDaSiamRPN", "TrackerNano", "TrackerVit"):
+            params = self.api.values["cv." + name + ".Params"]
+            fields = {f.name: f.type.swift for f in params.fields}
+            self.assertEqual(fields["backend"], "CV.dnn.Backend")
+            self.assertEqual(fields["target"], "CV.dnn.Target")

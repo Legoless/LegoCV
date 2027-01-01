@@ -703,7 +703,7 @@ internal import CLegoCV
   /// - Parameters:
   ///   - image: The initial frame
   ///   - boundingBox: The initial bounding box
-  public func `init`(_ image: Mat, boundingBox: Rect) throws(CVError) {
+  public func initialize(_ image: Mat, boundingBox: Rect) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)

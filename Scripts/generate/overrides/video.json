@@ -1,9 +1,24 @@
 {
+  "rename": {"cv.Tracker.init": "initialize"},
+  "// tracker": "MIL samples Haar rectangles of area at least 9 and its default boost classifier always reads 250 features.",
+  "checks": {
+    "cv.TrackerMIL.create": ["value_parameters.featureSetNumFeatures >= cv::TrackerMIL::Params().featureSetNumFeatures"],
+    "cv.Tracker.init": [
+      "!value_boundingBox.empty() && value_boundingBox.x >= 0 && value_boundingBox.y >= 0",
+      "value_boundingBox.x <= lcv::mat(arg_image).cols - value_boundingBox.width && value_boundingBox.y <= lcv::mat(arg_image).rows - value_boundingBox.height",
+      "!dynamic_cast<cv::TrackerMIL *>(instance->object.get()) || int64_t(value_boundingBox.width - 1) * (value_boundingBox.height - 1) >= 9"
+    ],
+    "cv.Tracker.update": ["instance->initialized", "!lcv::mat(arg_image).empty()"],
+    "cv.Tracker.getTrackingScore": ["instance->hasScore"]
+  },
   "returns": {
     "cv.FarnebackOpticalFlow.getFlags": "OpticalFlowFlags",
     "cv.SparsePyrLKOpticalFlow.getFlags": "OpticalFlowFlags"
   },
   "arguments": {
+    "cv.TrackerDaSiamRPN.Params": {"backend": "dnn_Backend", "target": "dnn_Target"},
+    "cv.TrackerNano.Params": {"backend": "dnn_Backend", "target": "dnn_Target"},
+    "cv.TrackerVit.Params": {"backend": "dnn_Backend", "target": "dnn_Target"},
     "cv.calcOpticalFlowPyrLK": {"flags": "OpticalFlowFlags"},
     "cv.calcOpticalFlowFarneback": {"flags": "OpticalFlowFlags"},
     "cv.FarnebackOpticalFlow.create": {"flags": "OpticalFlowFlags"},

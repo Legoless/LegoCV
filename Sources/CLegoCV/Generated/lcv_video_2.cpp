@@ -395,14 +395,22 @@ lcv_status lcv_video_SparsePyrLKOpticalFlow_create(lcv_core_Size arg_winSize, in
 lcv_status lcv_video_Tracker_init(lcv_video_Tracker *instance, const lcv_mat *arg_image, lcv_core_Rect arg_boundingBox) noexcept {
   return lcv::guard([&] {
     auto value_boundingBox = lcv::in<cv::Rect>(arg_boundingBox);
+    instance->initialized = instance->hasScore = false;
+    CV_Assert(!value_boundingBox.empty() && value_boundingBox.x >= 0 && value_boundingBox.y >= 0);
+    CV_Assert(value_boundingBox.x <= lcv::mat(arg_image).cols - value_boundingBox.width && value_boundingBox.y <= lcv::mat(arg_image).rows - value_boundingBox.height);
+    CV_Assert(!dynamic_cast<cv::TrackerMIL *>(instance->object.get()) || int64_t(value_boundingBox.width - 1) * (value_boundingBox.height - 1) >= 9);
     lcv::ref<cv::Tracker>(instance).init(lcv::mat(arg_image), value_boundingBox);
+    instance->initialized = true;
   });
 }
 
 lcv_status lcv_video_Tracker_update(lcv_video_Tracker *instance, const lcv_mat *arg_image, lcv_core_Rect *arg_boundingBox, bool *result) noexcept {
   return lcv::guard([&] {
     cv::Rect value_boundingBox{};
+    CV_Assert(instance->initialized);
+    CV_Assert(!lcv::mat(arg_image).empty());
     auto returned = lcv::ref<cv::Tracker>(instance).update(lcv::mat(arg_image), value_boundingBox);
+    instance->hasScore = true;
     lcv::Results results;
     auto out_arg_boundingBox = lcv::out<cv::Rect>(results, value_boundingBox);
     auto out_result = returned;
@@ -414,6 +422,7 @@ lcv_status lcv_video_Tracker_update(lcv_video_Tracker *instance, const lcv_mat *
 
 lcv_status lcv_video_Tracker_getTrackingScore(lcv_video_Tracker *instance, float *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(instance->hasScore);
     auto returned = lcv::ref<cv::Tracker>(instance).getTrackingScore();
     auto out_result = returned;
     *result = out_result;
@@ -434,6 +443,7 @@ lcv_status lcv_video_TrackerMIL_create(const lcv_video_TrackerMIL_Params *arg_pa
   return lcv::guard([&] {
     using namespace cv;
     auto value_parameters = (arg_parameters ? lcv::in<cv::TrackerMIL::Params>(*arg_parameters) : TrackerMIL::Params());
+    CV_Assert(value_parameters.featureSetNumFeatures >= cv::TrackerMIL::Params().featureSetNumFeatures);
     auto returned = cv::TrackerMIL::create(value_parameters);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::TrackerMIL>>(results, returned);

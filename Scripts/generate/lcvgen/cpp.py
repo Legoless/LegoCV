@@ -165,7 +165,12 @@ def bridge(model, module):
         if cls.keeps_alive:
             lifetime = ", lcv::NodeOwner"
         lines += [f"struct {cls.handle} : lcv::Counted{lifetime} {{",
-                  f"  cv::Ptr<{cls.cpp}> object;", "};", ""]
+                  f"  cv::Ptr<{cls.cpp}> object;"]
+        if cls.cpp == "cv::Tracker":
+            # MIL dereferences its model in update. Neural trackers leave their
+            # score uninitialized until a prediction has completed.
+            lines += ["  bool initialized = false;", "  bool hasScore = false;"]
+        lines += ["};", ""]
     lines += ["namespace lcv {", ""]
     for cls in classes:
         lines.append(f"template <> struct Handle<{cls.cpp}> {{ using type = {cls.handle}; }};")
@@ -285,6 +290,8 @@ def function(call):
             before.append("instance->invalidate();")
         name = f"lcv::ref<{owner.cpp}>(instance).{source.simple_name}"
     args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
+    if source.name == "cv.Tracker.init":
+        before.append("instance->initialized = instance->hasScore = false;")
     before.extend(f"CV_Assert({check});" for check in call.checks)
     if source.name == "cv.MatShape.erase":
         before.append("CV_Assert(arg_index >= 0 && arg_index < self.dims);")
@@ -317,6 +324,10 @@ def function(call):
             outputs.append(("result", _output(call.result, "returned"), False))
     body = before
     body.append(expression + ";")
+    if source.name == "cv.Tracker.init":
+        body.append("instance->initialized = true;")
+    if source.name == "cv.Tracker.update":
+        body.append("instance->hasScore = true;")
     conversion = any("results" in v for _, v, _ in outputs)
     if conversion:
         body.append("lcv::Results results;")

@@ -117,8 +117,8 @@ extension TrackerDaSiamRPN {
     public var model: String
     public var kernel_cls1: String
     public var kernel_r1: String
-    public var backend: Int
-    public var target: Int
+    public var backend: CV.dnn.Backend
+    public var target: CV.dnn.Target
 
     /// C++: `cv::TrackerDaSiamRPN::Params::Params`
     public init() throws(CVError) {
@@ -146,8 +146,8 @@ extension TrackerDaSiamRPN.Params: @unsafe Bridged {
     self.model = try unsafe String.lift(value.model)
     self.kernel_cls1 = try unsafe String.lift(value.kernel_cls1)
     self.kernel_r1 = try unsafe String.lift(value.kernel_r1)
-    self.backend = unsafe Int(value.backend)
-    self.target = unsafe Int(value.target)
+    self.backend = unsafe CV.dnn.Backend(rawValue: Int(value.backend))
+    self.target = unsafe CV.dnn.Target(rawValue: Int(value.target))
   }
 }
 
@@ -156,8 +156,8 @@ extension TrackerNano {
   public struct Params: Sendable, Hashable {
     public var backbone: String
     public var neckhead: String
-    public var backend: Int
-    public var target: Int
+    public var backend: CV.dnn.Backend
+    public var target: CV.dnn.Target
 
     /// C++: `cv::TrackerNano::Params::Params`
     public init() throws(CVError) {
@@ -183,8 +183,8 @@ extension TrackerNano.Params: @unsafe Bridged {
   private init(lifting value: lcv_video_TrackerNano_Params) throws(CVError) {
     self.backbone = try unsafe String.lift(value.backbone)
     self.neckhead = try unsafe String.lift(value.neckhead)
-    self.backend = unsafe Int(value.backend)
-    self.target = unsafe Int(value.target)
+    self.backend = unsafe CV.dnn.Backend(rawValue: Int(value.backend))
+    self.target = unsafe CV.dnn.Target(rawValue: Int(value.target))
   }
 }
 
@@ -192,8 +192,8 @@ extension TrackerVit {
   /// C++: `cv::TrackerVit::Params`
   public struct Params: Sendable, Hashable {
     public var net: String
-    public var backend: Int
-    public var target: Int
+    public var backend: CV.dnn.Backend
+    public var target: CV.dnn.Target
     public var meanvalue: Scalar
     public var stdvalue: Scalar
     public var tracking_score_threshold: Float
@@ -223,8 +223,8 @@ extension TrackerVit.Params: @unsafe Bridged {
 
   private init(lifting value: lcv_video_TrackerVit_Params) throws(CVError) {
     self.net = try unsafe String.lift(value.net)
-    self.backend = unsafe Int(value.backend)
-    self.target = unsafe Int(value.target)
+    self.backend = unsafe CV.dnn.Backend(rawValue: Int(value.backend))
+    self.target = unsafe CV.dnn.Target(rawValue: Int(value.target))
     self.meanvalue = unsafe Scalar.lift(value.meanvalue)
     self.stdvalue = unsafe Scalar.lift(value.stdvalue)
     self.tracking_score_threshold = unsafe value.tracking_score_threshold

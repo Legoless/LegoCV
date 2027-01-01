@@ -15,6 +15,7 @@
 #include "lcv_runtime.hpp"
 #include "../include/Generated/lcv_generated.h"
 #include "lcv_core.hpp"
+#include "lcv_dnn.hpp"
 #include "lcv_imgproc.hpp"
 
 #include <opencv2/video/background_segm.hpp>
@@ -27,6 +28,8 @@ struct lcv_video_KalmanFilter : lcv::Counted {
 
 struct lcv_video_Tracker : lcv::Counted {
   cv::Ptr<cv::Tracker> object;
+  bool initialized = false;
+  bool hasScore = false;
 };
 
 namespace lcv {
