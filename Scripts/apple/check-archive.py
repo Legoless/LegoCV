@@ -47,9 +47,9 @@ prefixes = (
     b"/buildfarm/", b"/build/", b"/builds/", b"/workspace/", b"/root/", b"/mnt/",
 )
 private_path = re.compile(b"(?:" + b"|".join(map(re.escape, prefixes)) + rb")[^\0]*")
-section = re.compile(r"sectname (?:__cstring|__const|__data|__debug_str|__debug_line(?:_str)?|__debug_info)"
-                     r"\s+segname \S+\s+addr \S+\s+size (0x[\da-f]+)\s+offset (\d+)")
-absolute = re.compile(rb"(?:-I|(?<![\w./+-]))(/[\w.~+-][^/\0\r\n]*/[^\0\r\n]*)")
+section = re.compile(r"sectname (\S+)\s+segname (\S+)\s+addr \S+\s+size (0x[\da-f]+)\s+offset (\d+)")
+# Look ahead at every possible start so an allowed path cannot consume the next one.
+absolute = re.compile(rb"(?:-[ILF]|(?<![\w./+-]))(?=(/[\w.~+-][^/\0\r\n:;=]*/[^\0\s:;=]*))")
 # OpenCV's runtime defaults, virtual build directory and relative CUDA header.
 allowed = (b"/tmp/", b"/tmp/__opencv_temp.XXXXXX", b"/opencv/build", b"opencv2/core/private/cuda_stubs.hpp",
            b"opencv/modules/core/include/opencv2/core/private/cuda_stubs.hpp")
@@ -57,8 +57,13 @@ for (name, data), obj in zip(members, objects):
     found = version.findall(obj)
     if found != [(platform, minimum)]:
         sys.exit(f"{name}: expected LC_BUILD_VERSION {platform} {minimum}, got {found}")
+    strings = []
+    for sect, segment, size, offset in section.findall(obj):
+        if segment == "__DWARF" or sect == "__ustring":
+            sys.exit(f"{name}: unexpected {segment},{sect} section in release archive")
+        if sect in ("__cstring", "__const", "__data", "__thread_data"):
+            strings.append((int(offset), int(size, 16)))
     raw = bytes(data)
-    strings = [(int(offset), int(size, 16)) for size, offset in section.findall(obj)]
     # Known private prefixes can occur anywhere. Exempt only whole literals,
     # including the first string after machine code and repeated literals.
     for match in private_path.finditer(raw):
@@ -68,8 +73,7 @@ for (name, data), obj in zip(members, objects):
                 start = offset
         if raw[start:match.end()] not in allowed:
             sys.exit(f"{name}: private path {match.group().decode(errors='replace')}")
-    # Unknown roots are meaningful in strings, but slashes in instructions
-    # are common. Include DWARF paths even in objects with no C literals.
+    # Search for unfamiliar roots in string data, avoiding machine instructions.
     for offset, size in strings:
         for path in absolute.findall(raw[offset:offset + size]):
             if path in allowed or path.startswith((b"/System/Library/", b"/usr/lib/", b"/dev/")):
