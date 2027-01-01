@@ -19,7 +19,7 @@ internal import CLegoCV
 
 extension RgbdNormals {
   /// C++: `cv::RgbdNormals::RgbdNormalsMethod`
-  public enum RgbdNormalsMethod: OpenCVEnum, Bridged {
+  @nonexhaustive public enum RgbdNormalsMethod: OpenCVEnum, Bridged {
     /// `RGBD_NORMALS_METHOD_FALS`
     case fals
     /// `RGBD_NORMALS_METHOD_LINEMOD`
@@ -54,7 +54,7 @@ extension RgbdNormals {
 }
 
 /// C++: `cv::RgbdPlaneMethod`
-public enum RgbdPlaneMethod: OpenCVEnum, Bridged {
+@nonexhaustive public enum RgbdPlaneMethod: OpenCVEnum, Bridged {
   /// `RGBD_PLANE_METHOD_DEFAULT`
   case planeMethodDefault
   /// A raw value not named by these headers.
@@ -78,7 +78,7 @@ public enum RgbdPlaneMethod: OpenCVEnum, Bridged {
 /// These constants are used to set a type of data which odometry will use
 ///
 /// C++: `cv::OdometryType`
-public enum OdometryType: OpenCVEnum, Bridged {
+@nonexhaustive public enum OdometryType: OpenCVEnum, Bridged {
   /// `DEPTH`
   case depth
   /// `RGB`
@@ -110,7 +110,7 @@ public enum OdometryType: OpenCVEnum, Bridged {
 /// These constants are used to set the speed and accuracy of odometry
 ///
 /// C++: `cv::OdometryAlgoType`
-public enum OdometryAlgoType: OpenCVEnum, Bridged {
+@nonexhaustive public enum OdometryAlgoType: OpenCVEnum, Bridged {
   /// `COMMON`
   case common
   /// `FAST`
@@ -138,7 +138,7 @@ public enum OdometryAlgoType: OpenCVEnum, Bridged {
 /// Indicates what pyramid is to access using getPyramidAt() method:
 ///
 /// C++: `cv::OdometryFramePyramidType`
-public enum OdometryFramePyramidType: OpenCVEnum, Bridged {
+@nonexhaustive public enum OdometryFramePyramidType: OpenCVEnum, Bridged {
   /// The pyramid of grayscale images
   /// `PYR_IMAGE`
   case image
@@ -202,7 +202,7 @@ public enum OdometryFramePyramidType: OpenCVEnum, Bridged {
 
 extension CV.slam {
   /// C++: `cv::slam::OdometryState`
-  public enum OdometryState: OpenCVEnum, Bridged {
+  @nonexhaustive public enum OdometryState: OpenCVEnum, Bridged {
     /// `NOT_INITIALIZED`
     case notInitialized
     /// `INITIALIZING`
@@ -234,7 +234,7 @@ extension CV.slam {
 
 extension Volume {
   /// C++: `cv::Volume::BoundingBoxPrecision`
-  public enum BoundingBoxPrecision: OpenCVEnum, Bridged {
+  @nonexhaustive public enum BoundingBoxPrecision: OpenCVEnum, Bridged {
     /// `VOLUME_UNIT`
     case volumeUnit
     /// `VOXEL`
@@ -261,7 +261,7 @@ extension Volume {
 }
 
 /// C++: `cv::VolumeType`
-public enum VolumeType: OpenCVEnum, Bridged {
+@nonexhaustive public enum VolumeType: OpenCVEnum, Bridged {
   /// `TSDF`
   case tsdf
   /// `HashTSDF`
@@ -299,7 +299,7 @@ public enum VolumeType: OpenCVEnum, Bridged {
 /// A decoded scene is a CV_32F matrix with one row per Gaussian and `GAUSSIAN_SPLAT_STRIDE` columns.
 ///
 /// C++: `cv::GaussianSplatLayout`
-public enum GaussianSplatLayout: OpenCVEnum, Bridged {
+@nonexhaustive public enum GaussianSplatLayout: OpenCVEnum, Bridged {
   /// Floats per Gaussian, i.e. the width of a decoded scene.
   /// `GAUSSIAN_SPLAT_STRIDE`
   case stride
@@ -344,7 +344,7 @@ public enum GaussianSplatLayout: OpenCVEnum, Bridged {
 /// Triangle fill settings
 ///
 /// C++: `cv::TriangleShadingType`
-public enum TriangleShadingType: OpenCVEnum, Bridged {
+@nonexhaustive public enum TriangleShadingType: OpenCVEnum, Bridged {
   /// a white color is used for the whole triangle
   /// `RASTERIZE_SHADING_WHITE`
   case white
@@ -379,7 +379,7 @@ public enum TriangleShadingType: OpenCVEnum, Bridged {
 /// Face culling settings: what faces are drawn after face culling
 ///
 /// C++: `cv::TriangleCullingMode`
-public enum TriangleCullingMode: OpenCVEnum, Bridged {
+@nonexhaustive public enum TriangleCullingMode: OpenCVEnum, Bridged {
   /// all faces are drawn, no culling is actually performed
   /// `RASTERIZE_CULLING_NONE`
   case none
@@ -414,7 +414,7 @@ public enum TriangleCullingMode: OpenCVEnum, Bridged {
 /// GL compatibility settings
 ///
 /// C++: `cv::TriangleGlCompatibleMode`
-public enum TriangleGlCompatibleMode: OpenCVEnum, Bridged {
+@nonexhaustive public enum TriangleGlCompatibleMode: OpenCVEnum, Bridged {
   /// Color and depth have their natural values and converted to internal formats if needed
   /// `RASTERIZE_COMPAT_DISABLED`
   case disabled

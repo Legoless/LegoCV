@@ -10,7 +10,7 @@
 internal import CLegoCV
 
 /// OpenCV constants in `cv`.
-public enum OpenNIProperty: OpenCVEnum, Bridged {
+@nonexhaustive public enum OpenNIProperty: OpenCVEnum, Bridged {
   /// `CAP_PROP_OPENNI_OUTPUT_MODE`
   case openniOutputMode
   /// `CAP_PROP_OPENNI_FRAME_MAX_DEPTH`
@@ -78,7 +78,7 @@ public enum OpenNIProperty: OpenCVEnum, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum OpenNIGeneratorProperty: OpenCVEnum, Bridged {
+@nonexhaustive public enum OpenNIGeneratorProperty: OpenCVEnum, Bridged {
   /// `CAP_OPENNI_IMAGE_GENERATOR_PRESENT`
   case imageGeneratorPresent
   /// `CAP_OPENNI_IMAGE_GENERATOR_OUTPUT_MODE`
@@ -126,7 +126,7 @@ public enum OpenNIGeneratorProperty: OpenCVEnum, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum OpenNIOutput: OpenCVEnum, Bridged {
+@nonexhaustive public enum OpenNIOutput: OpenCVEnum, Bridged {
   /// `CAP_OPENNI_DEPTH_MAP`
   case depthMap
   /// `CAP_OPENNI_POINT_CLOUD_MAP`
@@ -176,7 +176,7 @@ public enum OpenNIOutput: OpenCVEnum, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum OpenNIResolution: OpenCVEnum, Bridged {
+@nonexhaustive public enum OpenNIResolution: OpenCVEnum, Bridged {
   /// `CAP_OPENNI_VGA_30HZ`
   case vga30hz
   /// `CAP_OPENNI_SXGA_15HZ`
@@ -214,7 +214,7 @@ public enum OpenNIResolution: OpenCVEnum, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum GStreamerProperty: OpenCVEnum, Bridged {
+@nonexhaustive public enum GStreamerProperty: OpenCVEnum, Bridged {
   /// `CAP_PROP_GSTREAMER_QUEUE_LENGTH`
   case propGstreamerQueueLength
   /// A raw value not named by these headers.
@@ -236,7 +236,7 @@ public enum GStreamerProperty: OpenCVEnum, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum PvAPIProperty: OpenCVEnum, Bridged {
+@nonexhaustive public enum PvAPIProperty: OpenCVEnum, Bridged {
   /// `CAP_PROP_PVAPI_MULTICASTIP`
   case multicastip
   /// `CAP_PROP_PVAPI_FRAMESTARTTRIGGERMODE`
@@ -282,7 +282,7 @@ public enum PvAPIProperty: OpenCVEnum, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum PvAPITriggerMode: OpenCVEnum, Bridged {
+@nonexhaustive public enum PvAPITriggerMode: OpenCVEnum, Bridged {
   /// `CAP_PVAPI_FSTRIGMODE_FREERUN`
   case freerun
   /// `CAP_PVAPI_FSTRIGMODE_SYNCIN1`
@@ -320,7 +320,7 @@ public enum PvAPITriggerMode: OpenCVEnum, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum PvAPIDecimation: OpenCVEnum, Bridged {
+@nonexhaustive public enum PvAPIDecimation: OpenCVEnum, Bridged {
   /// `CAP_PVAPI_DECIMATION_OFF`
   case off
   /// `CAP_PVAPI_DECIMATION_2OUTOF4`
@@ -354,7 +354,7 @@ public enum PvAPIDecimation: OpenCVEnum, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum PvAPIPixelFormat: OpenCVEnum, Bridged {
+@nonexhaustive public enum PvAPIPixelFormat: OpenCVEnum, Bridged {
   /// `CAP_PVAPI_PIXELFORMAT_MONO8`
   case mono8
   /// `CAP_PVAPI_PIXELFORMAT_MONO16`

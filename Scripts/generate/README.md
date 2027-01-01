@@ -53,7 +53,8 @@ returned anything else, and every declaration it returned is generated or listed
   Overloads that collapse to the same Swift call use the binding alias or an explicit rename.
 - Enum cases drop shared prefixes and use lower camel case. Two numbers next to each other
   keep their underscore, as in dict4x4_50. Duplicate values are aliases,
-  unrecognised values round-trip through `other(Int)`, and flags use OptionSet. Every
+  unrecognised values round-trip through `other(Int)`, `@nonexhaustive` lets a later release add cases
+  without breaking a `switch`, and flags use OptionSet. Every
   emitted constant has a C++ static assertion, including dependencies on macros and other enums.
   In the overrides, `unnamed` gives each anonymous group a type named by its first constant.
   Qualify the constant by scope when names repeat. Several groups can share an option set.

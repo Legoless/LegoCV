@@ -13,7 +13,7 @@ internal import CLegoCV
 
 extension CV.dnn {
   /// C++: `cv::dnn::AutoPadding`
-  public enum AutoPadding: OpenCVEnum, Bridged {
+  @nonexhaustive public enum AutoPadding: OpenCVEnum, Bridged {
     /// `AUTO_PAD_NONE`
     case none
     /// `AUTO_PAD_SAME_UPPER`
@@ -49,7 +49,7 @@ extension CV.dnn {
 
 extension CV.dnn.Reduce2Layer {
   /// C++: `cv::dnn::Reduce2Layer::ReduceType`
-  public enum ReduceType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum ReduceType: OpenCVEnum, Bridged {
     /// `MAX`
     case max
     /// `MIN`
@@ -111,7 +111,7 @@ extension CV.dnn {
   /// Activation type enumeration for dispatched activation function retrieval.
   ///
   /// C++: `cv::dnn::ActivationType`
-  public enum ActivationType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum ActivationType: OpenCVEnum, Bridged {
     /// `ACTIV_NONE`
     case none
     /// `ACTIV_MISH`
@@ -231,7 +231,7 @@ extension CV.dnn {
 
 extension CV.dnn.NaryEltwiseLayer {
   /// C++: `cv::dnn::NaryEltwiseLayer::OPERATION`
-  public enum Operation: OpenCVEnum, Bridged {
+  @nonexhaustive public enum Operation: OpenCVEnum, Bridged {
     /// `AND`
     case and
     /// `EQUAL`
@@ -355,7 +355,7 @@ extension CV.dnn.NaryEltwiseLayer {
 
 extension CV.dnn {
   /// C++: `cv::dnn::LossReduction`
-  public enum LossReduction: OpenCVEnum, Bridged {
+  @nonexhaustive public enum LossReduction: OpenCVEnum, Bridged {
     /// `LOSS_REDUCTION_NONE`
     case none
     /// `LOSS_REDUCTION_MEAN`
@@ -391,7 +391,7 @@ extension CV.dnn {
   /// See also: Net::setPreferableBackend
   ///
   /// C++: `cv::dnn::Backend`
-  public enum Backend: OpenCVEnum, Bridged {
+  @nonexhaustive public enum Backend: OpenCVEnum, Bridged {
     /// DNN_BACKEND_DEFAULT equals to OPENCV_DNN_BACKEND_DEFAULT, which can be defined using CMake or a configuration parameter
     /// `DNN_BACKEND_DEFAULT`
     case `default`
@@ -449,7 +449,7 @@ extension CV.dnn {
   /// See also: Net::setPreferableTarget
   ///
   /// C++: `cv::dnn::Target`
-  public enum Target: OpenCVEnum, Bridged {
+  @nonexhaustive public enum Target: OpenCVEnum, Bridged {
     /// `DNN_TARGET_CPU`
     case cpu
     /// `DNN_TARGET_OPENCL`
@@ -514,7 +514,7 @@ extension CV.dnn {
 
 extension CV.dnn {
   /// C++: `cv::dnn::TracingMode`
-  public enum TracingMode: OpenCVEnum, Bridged {
+  @nonexhaustive public enum TracingMode: OpenCVEnum, Bridged {
     /// Don't trace anything
     /// `DNN_TRACE_NONE`
     case none
@@ -549,7 +549,7 @@ extension CV.dnn {
 
 extension CV.dnn {
   /// C++: `cv::dnn::ProfilingMode`
-  public enum ProfilingMode: OpenCVEnum, Bridged {
+  @nonexhaustive public enum ProfilingMode: OpenCVEnum, Bridged {
     /// Don't do any profiling
     /// `DNN_PROFILE_NONE`
     case none
@@ -584,7 +584,7 @@ extension CV.dnn {
 
 extension CV.dnn {
   /// C++: `cv::dnn::ModelFormat`
-  public enum ModelFormat: OpenCVEnum, Bridged {
+  @nonexhaustive public enum ModelFormat: OpenCVEnum, Bridged {
     /// Some generic model format
     /// `DNN_MODEL_GENERIC`
     case generic
@@ -619,7 +619,7 @@ extension CV.dnn {
 
 extension CV.dnn {
   /// C++: `cv::dnn::ArgKind`
-  public enum ArgKind: OpenCVEnum, Bridged {
+  @nonexhaustive public enum ArgKind: OpenCVEnum, Bridged {
     /// valid only for Arg.idx==0. It's "no-arg"
     /// `DNN_ARG_EMPTY`
     case empty
@@ -669,7 +669,7 @@ extension CV.dnn {
 
 extension CV.dnn {
   /// C++: `cv::dnn::EngineType`
-  public enum EngineType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum EngineType: OpenCVEnum, Bridged {
     /// Automatically select the engine. Currently resolves to ENGINE_OPENCV; the mapping may change as more engines are added.
     /// `ENGINE_AUTO`
     case auto
@@ -710,7 +710,7 @@ extension CV.dnn {
   /// See also: Image2BlobParams
   ///
   /// C++: `cv::dnn::ImagePaddingMode`
-  public enum ImagePaddingMode: OpenCVEnum, Bridged {
+  @nonexhaustive public enum ImagePaddingMode: OpenCVEnum, Bridged {
     /// `DNN_PMODE_NULL`
     case null
     /// `DNN_PMODE_CROP_CENTER`
@@ -746,7 +746,7 @@ extension CV.dnn {
   /// See also: softNMSBoxes
   ///
   /// C++: `cv::dnn::SoftNMSMethod`
-  public enum SoftNMSMethod: OpenCVEnum, Bridged {
+  @nonexhaustive public enum SoftNMSMethod: OpenCVEnum, Bridged {
     /// `SOFTNMS_LINEAR`
     case linear
     /// `SOFTNMS_GAUSSIAN`

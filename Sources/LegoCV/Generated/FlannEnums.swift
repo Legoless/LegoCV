@@ -10,7 +10,7 @@ internal import CLegoCV
 
 extension CV.flann {
   /// C++: `cv::flann::FlannIndexType`
-  public enum FlannIndexType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum FlannIndexType: OpenCVEnum, Bridged {
     /// `FLANN_INDEX_TYPE_8U`
     case type8u
     /// `FLANN_INDEX_TYPE_8S`

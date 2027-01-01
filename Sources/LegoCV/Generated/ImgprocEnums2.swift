@@ -12,7 +12,7 @@ internal import CLegoCV
 /// Histogram comparison methods
 ///
 /// C++: `cv::HistCompMethods`
-public enum HistCompMethods: OpenCVEnum, Bridged {
+@nonexhaustive public enum HistCompMethods: OpenCVEnum, Bridged {
   /// Correlation
   /// ```tex
   /// d(H_1,H_2) =  \frac{\sum_I (H_1(I) - \bar{H_1}) (H_2(I) - \bar{H_2})}{\sqrt{\sum_I(H_1(I) - \bar{H_1})^2 \sum_I(H_2(I) - \bar{H_2})^2}}
@@ -84,7 +84,7 @@ public enum HistCompMethods: OpenCVEnum, Bridged {
 /// Variants of Line Segment %Detector
 ///
 /// C++: `cv::LineSegmentDetectorModes`
-public enum LineSegmentDetectorModes: OpenCVEnum, Bridged {
+@nonexhaustive public enum LineSegmentDetectorModes: OpenCVEnum, Bridged {
   /// No refinement applied
   /// `LSD_REFINE_NONE`
   case none

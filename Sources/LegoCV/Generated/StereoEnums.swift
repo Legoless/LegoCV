@@ -17,7 +17,7 @@ public struct StereoRectifyFlags: OpenCVOptions, Bridged {
 
 extension StereoMatcher {
   /// OpenCV constants in `cv::StereoMatcher`.
-  public enum Disparity: OpenCVEnum, Bridged {
+  @nonexhaustive public enum Disparity: OpenCVEnum, Bridged {
     /// `DISP_SHIFT`
     case shift
     /// `DISP_SCALE`
@@ -45,7 +45,7 @@ extension StereoMatcher {
 
 extension StereoBM {
   /// OpenCV constants in `cv::StereoBM`.
-  public enum PreFilterType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum PreFilterType: OpenCVEnum, Bridged {
     /// `PREFILTER_NORMALIZED_RESPONSE`
     case normalizedResponse
     /// `PREFILTER_XSOBEL`
@@ -73,7 +73,7 @@ extension StereoBM {
 
 extension StereoSGBM {
   /// OpenCV constants in `cv::StereoSGBM`.
-  public enum Mode: OpenCVEnum, Bridged {
+  @nonexhaustive public enum Mode: OpenCVEnum, Bridged {
     /// `MODE_SGBM`
     case sgbm
     /// `MODE_HH`

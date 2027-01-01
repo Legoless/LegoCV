@@ -106,7 +106,7 @@ extension TermCriteria {
 /// Flags that allow to modify some functions' behavior. Used as set of flags.
 ///
 /// C++: `cv::AlgorithmHint`
-public enum AlgorithmHint: OpenCVEnum, Bridged {
+@nonexhaustive public enum AlgorithmHint: OpenCVEnum, Bridged {
   /// Default algorithm behaviour defined during OpenCV build
   /// `ALGO_HINT_DEFAULT`
   case `default`
@@ -142,7 +142,7 @@ extension CV.utils.logging {
   /// Supported logging levels and their semantic
   ///
   /// C++: `cv::utils::logging::LogLevel`
-  public enum LogLevel: OpenCVEnum, Bridged {
+  @nonexhaustive public enum LogLevel: OpenCVEnum, Bridged {
     /// for using in setLogVevel() call
     /// `LOG_LEVEL_SILENT`
     case silent
@@ -264,7 +264,7 @@ public struct CovarFlags: OpenCVOptions, Bridged {
 }
 
 /// C++: `cv::ReduceTypes`
-public enum ReduceTypes: OpenCVEnum, Bridged {
+@nonexhaustive public enum ReduceTypes: OpenCVEnum, Bridged {
   /// the output is the sum of all rows/columns of the matrix.
   /// `REDUCE_SUM`
   case sum
@@ -332,7 +332,7 @@ public enum ReduceTypes: OpenCVEnum, Bridged {
 }
 
 /// C++: `cv::RotateFlags`
-public enum RotateFlags: OpenCVEnum, Bridged {
+@nonexhaustive public enum RotateFlags: OpenCVEnum, Bridged {
   /// Rotate 90 degrees clockwise
   /// `ROTATE_90_CLOCKWISE`
   case rotate90Clockwise
@@ -419,7 +419,7 @@ public struct KmeansFlags: OpenCVOptions, Bridged {
 
 extension CV.Formatter {
   /// C++: `cv::Formatter::FormatType`
-  public enum FormatType: OpenCVEnum, Bridged {
+  @nonexhaustive public enum FormatType: OpenCVEnum, Bridged {
     /// `FMT_DEFAULT`
     case `default`
     /// `FMT_MATLAB`

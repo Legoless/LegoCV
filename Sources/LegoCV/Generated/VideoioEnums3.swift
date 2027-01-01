@@ -10,7 +10,7 @@
 internal import CLegoCV
 
 /// OpenCV constants in `cv`.
-public enum XimeaProperty: OpenCVEnum, Bridged {
+@nonexhaustive public enum XimeaProperty: OpenCVEnum, Bridged {
   /// `CAP_PROP_XI_DOWNSAMPLING`
   case downsampling
   /// `CAP_PROP_XI_DATA_FORMAT`
@@ -628,7 +628,7 @@ public enum XimeaProperty: OpenCVEnum, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum AravisProperty: OpenCVEnum, Bridged {
+@nonexhaustive public enum AravisProperty: OpenCVEnum, Bridged {
   /// `CAP_PROP_ARAVIS_AUTOTRIGGER`
   case propAravisAutotrigger
   /// A raw value not named by these headers.
@@ -650,7 +650,7 @@ public enum AravisProperty: OpenCVEnum, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum AndroidCameraProperty: OpenCVEnum, Bridged {
+@nonexhaustive public enum AndroidCameraProperty: OpenCVEnum, Bridged {
   /// `CAP_PROP_ANDROID_DEVICE_TORCH`
   case propAndroidDeviceTorch
   /// A raw value not named by these headers.
@@ -672,7 +672,7 @@ public enum AndroidCameraProperty: OpenCVEnum, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum IOSCameraProperty: OpenCVEnum, Bridged {
+@nonexhaustive public enum IOSCameraProperty: OpenCVEnum, Bridged {
   /// `CAP_PROP_IOS_DEVICE_FOCUS`
   case focus
   /// `CAP_PROP_IOS_DEVICE_EXPOSURE`
@@ -710,7 +710,7 @@ public enum IOSCameraProperty: OpenCVEnum, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum GigEProperty: OpenCVEnum, Bridged {
+@nonexhaustive public enum GigEProperty: OpenCVEnum, Bridged {
   /// `CAP_PROP_GIGA_FRAME_OFFSET_X`
   case offsetX
   /// `CAP_PROP_GIGA_FRAME_OFFSET_Y`
@@ -752,7 +752,7 @@ public enum GigEProperty: OpenCVEnum, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum IntelPerCProperty: OpenCVEnum, Bridged {
+@nonexhaustive public enum IntelPerCProperty: OpenCVEnum, Bridged {
   /// `CAP_PROP_INTELPERC_PROFILE_COUNT`
   case profileCount
   /// `CAP_PROP_INTELPERC_PROFILE_IDX`
@@ -813,7 +813,7 @@ public struct IntelPerCGeneratorFlags: OpenCVOptions, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum IntelPerCOutput: OpenCVEnum, Bridged {
+@nonexhaustive public enum IntelPerCOutput: OpenCVEnum, Bridged {
   /// `CAP_INTELPERC_DEPTH_MAP`
   case depthMap
   /// `CAP_INTELPERC_UVDEPTH_MAP`
@@ -847,7 +847,7 @@ public enum IntelPerCOutput: OpenCVEnum, Bridged {
 }
 
 /// OpenCV constants in `cv`.
-public enum GPhoto2Property: OpenCVEnum, Bridged {
+@nonexhaustive public enum GPhoto2Property: OpenCVEnum, Bridged {
   /// `CAP_PROP_GPHOTO2_PREVIEW`
   case gphoto2Preview
   /// `CAP_PROP_GPHOTO2_WIDGET_ENUMERATE`

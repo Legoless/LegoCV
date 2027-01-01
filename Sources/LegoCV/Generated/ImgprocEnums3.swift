@@ -19,7 +19,7 @@ internal import CLegoCV
 /// - `[32F]` means to support `CV_32F` src type.
 ///
 /// C++: `cv::ColorConversionCodes`
-public enum ColorConversionCodes: OpenCVEnum, Bridged {
+@nonexhaustive public enum ColorConversionCodes: OpenCVEnum, Bridged {
   /// [8U/16U/32F] add alpha channel to RGB or BGR image
   /// `COLOR_BGR2BGRA`
   case bgr2bgra

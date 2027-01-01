@@ -14,7 +14,7 @@ export TSAN_OPTIONS="allocator_may_return_null=1:halt_on_error=1${TSAN_OPTIONS:+
 
 [ $# -gt 0 ] || set -- debug release address thread
 JOBS="$jobs" Tests/check-mat-element.sh
-JOBS="$jobs" Tests/check-initializers.sh
+JOBS="$jobs" Tests/check-client.sh
 for mode in "$@"; do
   echo "== $mode"
   case "$mode" in

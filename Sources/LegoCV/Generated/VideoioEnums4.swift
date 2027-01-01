@@ -10,7 +10,7 @@
 internal import CLegoCV
 
 /// OpenCV constants in `cv`.
-public enum ImageSequenceProperty: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImageSequenceProperty: OpenCVEnum, Bridged {
   /// `CAP_PROP_IMAGES_BASE`
   case base
   /// `CAP_PROP_IMAGES_LAST`
@@ -38,7 +38,7 @@ public enum ImageSequenceProperty: OpenCVEnum, Bridged {
 /// OBSENSOR data given from image generator
 ///
 /// C++: `cv::VideoCaptureOBSensorDataType`
-public enum VideoCaptureOBSensorDataType: OpenCVEnum, Bridged {
+@nonexhaustive public enum VideoCaptureOBSensorDataType: OpenCVEnum, Bridged {
   /// Depth values in mm (CV_16UC1)
   /// `CAP_OBSENSOR_DEPTH_MAP`
   case depthMap
@@ -73,7 +73,7 @@ public enum VideoCaptureOBSensorDataType: OpenCVEnum, Bridged {
 /// OBSENSOR stream generator
 ///
 /// C++: `cv::VideoCaptureOBSensorGenerators`
-public enum VideoCaptureOBSensorGenerators: OpenCVEnum, Bridged {
+@nonexhaustive public enum VideoCaptureOBSensorGenerators: OpenCVEnum, Bridged {
   /// `CAP_OBSENSOR_DEPTH_GENERATOR`
   case depthGenerator
   /// `CAP_OBSENSOR_IMAGE_GENERATOR`
@@ -109,7 +109,7 @@ public enum VideoCaptureOBSensorGenerators: OpenCVEnum, Bridged {
 /// OBSENSOR properties
 ///
 /// C++: `cv::VideoCaptureOBSensorProperties`
-public enum VideoCaptureOBSensorProperties: OpenCVEnum, Bridged {
+@nonexhaustive public enum VideoCaptureOBSensorProperties: OpenCVEnum, Bridged {
   /// `CAP_PROP_OBSENSOR_INTRINSIC_FX`
   case intrinsicFx
   /// `CAP_PROP_OBSENSOR_INTRINSIC_FY`

@@ -9,7 +9,7 @@ internal import CLegoCV
 /// Maximal size of camera internal parameters (initrinsics) vector
 ///
 /// C++: `cv::CameraModel`
-public enum CameraModel: OpenCVEnum, Bridged {
+@nonexhaustive public enum CameraModel: OpenCVEnum, Bridged {
   /// Pinhole camera model
   /// `CALIB_MODEL_PINHOLE`
   case pinhole
@@ -100,7 +100,7 @@ public struct CalibrationFlags: OpenCVOptions, Bridged {
 }
 
 /// C++: `cv::HandEyeCalibrationMethod`
-public enum HandEyeCalibrationMethod: OpenCVEnum, Bridged {
+@nonexhaustive public enum HandEyeCalibrationMethod: OpenCVEnum, Bridged {
   /// A New Technique for Fully Autonomous and Efficient 3D Robotics Hand/Eye Calibration (Tsai89)
   /// `CALIB_HAND_EYE_TSAI`
   case tsai
@@ -143,7 +143,7 @@ public enum HandEyeCalibrationMethod: OpenCVEnum, Bridged {
 }
 
 /// C++: `cv::RobotWorldHandEyeCalibrationMethod`
-public enum RobotWorldHandEyeCalibrationMethod: OpenCVEnum, Bridged {
+@nonexhaustive public enum RobotWorldHandEyeCalibrationMethod: OpenCVEnum, Bridged {
   /// Solving the robot-world/hand-eye calibration problem using the kronecker product (Shah2013SolvingTR)
   /// `CALIB_ROBOT_WORLD_HAND_EYE_SHAH`
   case shah

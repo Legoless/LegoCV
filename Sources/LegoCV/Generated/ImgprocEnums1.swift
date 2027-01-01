@@ -10,7 +10,7 @@
 internal import CLegoCV
 
 /// C++: `cv::SpecialFilter`
-public enum SpecialFilter: OpenCVEnum, Bridged {
+@nonexhaustive public enum SpecialFilter: OpenCVEnum, Bridged {
   /// `FILTER_SCHARR`
   case scharr
   /// A raw value not named by these headers.
@@ -34,7 +34,7 @@ public enum SpecialFilter: OpenCVEnum, Bridged {
 /// type of morphological operation
 ///
 /// C++: `cv::MorphTypes`
-public enum MorphTypes: OpenCVEnum, Bridged {
+@nonexhaustive public enum MorphTypes: OpenCVEnum, Bridged {
   /// see `erode`
   /// `MORPH_ERODE`
   case erode
@@ -110,7 +110,7 @@ public enum MorphTypes: OpenCVEnum, Bridged {
 /// shape of the structuring element
 ///
 /// C++: `cv::MorphShapes`
-public enum MorphShapes: OpenCVEnum, Bridged {
+@nonexhaustive public enum MorphShapes: OpenCVEnum, Bridged {
   /// a rectangular structuring element:
   /// ```tex
   /// E_{ij}=1
@@ -204,7 +204,7 @@ public struct InterpolationFlags: OpenCVOptions, Bridged {
 /// See also: warpPolar
 ///
 /// C++: `cv::WarpPolarMode`
-public enum WarpPolarMode: OpenCVEnum, Bridged {
+@nonexhaustive public enum WarpPolarMode: OpenCVEnum, Bridged {
   /// Remaps an image to/from polar space.
   /// `WARP_POLAR_LINEAR`
   case linear
@@ -232,7 +232,7 @@ public enum WarpPolarMode: OpenCVEnum, Bridged {
 }
 
 /// C++: `cv::InterpolationMasks`
-public enum InterpolationMasks: OpenCVEnum, Bridged {
+@nonexhaustive public enum InterpolationMasks: OpenCVEnum, Bridged {
   /// `INTER_BITS`
   case bits
   /// `INTER_BITS2`
@@ -268,7 +268,7 @@ public enum InterpolationMasks: OpenCVEnum, Bridged {
 /// Mask size for distance transform
 ///
 /// C++: `cv::DistanceTransformMasks`
-public enum DistanceTransformMasks: OpenCVEnum, Bridged {
+@nonexhaustive public enum DistanceTransformMasks: OpenCVEnum, Bridged {
   /// mask=3
   /// `DIST_MASK_3`
   case mask3
@@ -349,7 +349,7 @@ public struct ThresholdTypes: OpenCVOptions, Bridged {
 /// See also: adaptiveThreshold
 ///
 /// C++: `cv::AdaptiveThresholdTypes`
-public enum AdaptiveThresholdTypes: OpenCVEnum, Bridged {
+@nonexhaustive public enum AdaptiveThresholdTypes: OpenCVEnum, Bridged {
   /// the threshold value `T(x,y)` is a mean of the `\texttt{blockSize} \times \texttt{blockSize}` neighborhood of `(x, y)` minus C
   /// `ADAPTIVE_THRESH_MEAN_C`
   case meanC
@@ -382,7 +382,7 @@ public enum AdaptiveThresholdTypes: OpenCVEnum, Bridged {
 /// class of the pixel in GrabCut algorithm
 ///
 /// C++: `cv::GrabCutClasses`
-public enum GrabCutClasses: OpenCVEnum, Bridged {
+@nonexhaustive public enum GrabCutClasses: OpenCVEnum, Bridged {
   /// an obvious background pixels
   /// `GC_BGD`
   case bgd
@@ -422,7 +422,7 @@ public enum GrabCutClasses: OpenCVEnum, Bridged {
 /// GrabCut algorithm flags
 ///
 /// C++: `cv::GrabCutModes`
-public enum GrabCutModes: OpenCVEnum, Bridged {
+@nonexhaustive public enum GrabCutModes: OpenCVEnum, Bridged {
   /// The function initializes the state and the mask using the provided rectangle. After that it
   /// runs iterCount iterations of the algorithm.
   /// `GC_INIT_WITH_RECT`
@@ -465,7 +465,7 @@ public enum GrabCutModes: OpenCVEnum, Bridged {
 /// distanceTransform algorithm flags
 ///
 /// C++: `cv::DistanceTransformLabelTypes`
-public enum DistanceTransformLabelTypes: OpenCVEnum, Bridged {
+@nonexhaustive public enum DistanceTransformLabelTypes: OpenCVEnum, Bridged {
   /// each connected component of zeros in src (as well as all the non-zero pixels closest to the
   /// connected component) will be assigned the same label
   /// `DIST_LABEL_CCOMP`
@@ -525,7 +525,7 @@ public struct FloodFillFlags: OpenCVOptions, Bridged {
 /// destination alpha `\alpha_b`.
 ///
 /// C++: `cv::AlphaCompositeOperations`
-public enum AlphaCompositeOperations: OpenCVEnum, Bridged {
+@nonexhaustive public enum AlphaCompositeOperations: OpenCVEnum, Bridged {
   /// `F_a = 0`, `F_b = 0`. Erases both images.
   /// `ALPHA_COMPOSITE_CLEAR`
   case clear
@@ -610,7 +610,7 @@ public enum AlphaCompositeOperations: OpenCVEnum, Bridged {
 /// connected components statistics
 ///
 /// C++: `cv::ConnectedComponentsTypes`
-public enum ConnectedComponentsTypes: OpenCVEnum, Bridged {
+@nonexhaustive public enum ConnectedComponentsTypes: OpenCVEnum, Bridged {
   /// The leftmost (x) coordinate which is the inclusive start of the bounding
   /// box in the horizontal direction.
   /// `CC_STAT_LEFT`
@@ -658,7 +658,7 @@ public enum ConnectedComponentsTypes: OpenCVEnum, Bridged {
 /// connected components algorithm
 ///
 /// C++: `cv::ConnectedComponentsAlgorithmsTypes`
-public enum ConnectedComponentsAlgorithmsTypes: OpenCVEnum, Bridged {
+@nonexhaustive public enum ConnectedComponentsAlgorithmsTypes: OpenCVEnum, Bridged {
   /// Spaghetti (Bolelli2019) algorithm for 8-way connectivity, Spaghetti4C (Bolelli2021) algorithm for 4-way connectivity.
   /// `CCL_DEFAULT`
   case `default`
@@ -713,7 +713,7 @@ public enum ConnectedComponentsAlgorithmsTypes: OpenCVEnum, Bridged {
 /// mode of the contour retrieval algorithm
 ///
 /// C++: `cv::RetrievalModes`
-public enum RetrievalModes: OpenCVEnum, Bridged {
+@nonexhaustive public enum RetrievalModes: OpenCVEnum, Bridged {
   /// retrieves only the extreme outer contours. It sets `hierarchy[i][2]=hierarchy[i][3]=-1` for
   /// all the contours.
   /// `RETR_EXTERNAL`
@@ -761,7 +761,7 @@ public enum RetrievalModes: OpenCVEnum, Bridged {
 /// the contour approximation algorithm
 ///
 /// C++: `cv::ContourApproximationModes`
-public enum ContourApproximationModes: OpenCVEnum, Bridged {
+@nonexhaustive public enum ContourApproximationModes: OpenCVEnum, Bridged {
   /// TBD
   /// `CHAIN_CODE`
   case code
@@ -820,7 +820,7 @@ public enum ContourApproximationModes: OpenCVEnum, Bridged {
 /// and `h^A_i, h^B_i` are the Hu moments of `A` and `B` , respectively.
 ///
 /// C++: `cv::ShapeMatchModes`
-public enum ShapeMatchModes: OpenCVEnum, Bridged {
+@nonexhaustive public enum ShapeMatchModes: OpenCVEnum, Bridged {
   /// ```tex
   /// I_1(A,B) =  \sum _{i=1...7}  \left |  \frac{1}{m^A_i} -  \frac{1}{m^B_i} \right |
   /// ```
@@ -861,7 +861,7 @@ public enum ShapeMatchModes: OpenCVEnum, Bridged {
 /// Variants of a Hough transform
 ///
 /// C++: `cv::HoughModes`
-public enum HoughModes: OpenCVEnum, Bridged {
+@nonexhaustive public enum HoughModes: OpenCVEnum, Bridged {
   /// classical or standard Hough transform. Every line is represented by two floating-point
   /// numbers `(\rho, \theta)` , where `\rho` is a distance between (0,0) point and the line,
   /// and `\theta` is the angle between x-axis and the normal to the line. Thus, the matrix must

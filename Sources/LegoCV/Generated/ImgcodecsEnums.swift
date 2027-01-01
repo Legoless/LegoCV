@@ -13,7 +13,7 @@ internal import CLegoCV
 /// Note: IMREAD_COLOR_BGR (IMREAD_COLOR) and IMREAD_COLOR_RGB can not be set at the same time.
 ///
 /// C++: `cv::ImreadModes`
-public enum ImreadModes: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImreadModes: OpenCVEnum, Bridged {
   /// If set, return the loaded image as is (with alpha channel, otherwise it gets cropped). Ignore EXIF orientation.
   /// `IMREAD_UNCHANGED`
   case unchanged
@@ -242,7 +242,7 @@ public struct ImwriteFlags: OpenCVOptions, Bridged {
 }
 
 /// C++: `cv::ImwriteJPEGSamplingFactorParams`
-public enum ImwriteJPEGSamplingFactorParams: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImwriteJPEGSamplingFactorParams: OpenCVEnum, Bridged {
   /// 4x1,1x1,1x1
   /// `IMWRITE_JPEG_SAMPLING_FACTOR_411`
   case factor411
@@ -555,7 +555,7 @@ public struct ImwritePAMFlags: OpenCVOptions, Bridged {
 /// Imwrite WEBP specific values for IMWRITE_WEBP_LOSSLESS_MODE parameter key.
 ///
 /// C++: `cv::ImwriteWEBPLosslessMode`
-public enum ImwriteWEBPLosslessMode: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImwriteWEBPLosslessMode: OpenCVEnum, Bridged {
   /// Lossy compression mode. Uses IMWRITE_WEBP_QUALITY to control compression. (Default)
   /// `IMWRITE_WEBP_LOSSLESS_OFF`
   case off
@@ -641,7 +641,7 @@ public struct ImwriteGIFCompressionFlags: OpenCVOptions, Bridged {
 }
 
 /// C++: `cv::ImageMetadataType`
-public enum ImageMetadataType: OpenCVEnum, Bridged {
+@nonexhaustive public enum ImageMetadataType: OpenCVEnum, Bridged {
   /// `IMAGE_METADATA_UNKNOWN`
   case unknown
   /// `IMAGE_METADATA_EXIF`

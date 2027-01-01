@@ -46,8 +46,9 @@ def enum(info):
         group = info.cpp.rsplit("::", 1)[0]
         result = docs.comment([f"OpenCV constants in `{group}`."], 0)
     kind = "struct" if info.options else "enum"
+    attribute = "" if info.options else "@nonexhaustive "       # a later release can add constants
     protocol = "OpenCVOptions" if info.options else "OpenCVEnum"
-    lines = [f"public {kind} {simple}: {protocol}, Bridged {{"]
+    lines = [f"{attribute}public {kind} {simple}: {protocol}, Bridged {{"]
     if info.options:
         lines += ["  public let rawValue: Int", "  public init(rawValue: Int) { self.rawValue = rawValue }", ""]
     seen = {}

@@ -4,7 +4,7 @@
 Scripts/test.sh                   # client checks, debug, release, AddressSanitizer and ThreadSanitizer
 Scripts/test.sh debug             # client checks and one test configuration
 Tests/check-mat-element.sh        # only type-check the client and reject invalid MatElement conformances
-Tests/check-initializers.sh       # a subclass must not offer the initializers of its base class
+Tests/check-client.sh       # what code outside the package can and cannot write
 swift run ReferenceFixtures Tests/LegoCVTests/Fixtures   # regenerate every expected result
 ```
 
