@@ -186,6 +186,10 @@ pointer from `estimateAffine3D` fixes the scale at one and changes the translati
   false. OpenCV can assign uninitialized temporary pose vectors over a zeroed buffer.
 - `required` removes invalid defaults. `defaults` can replace a C++ default that depends
   on another argument, as with the settings for a hash volume.
+- `contiguous` lists matrix inputs that OpenCV reads as packed rows or reshapes to one row.
+  The bridge copies only a strided view. Checks can use the packed matrix as `value_name`.
+  For a vector this applies to each matrix individually. Scalar and byte-array variants
+  have no row stride and pass through unchanged.
 - `default_constructors` exposes reviewed public default constructors that lack
   `CV_WRAP` for both classes and value types. Value types retain their Swift
   memberwise initializer. The spherical projector has a separate initializer

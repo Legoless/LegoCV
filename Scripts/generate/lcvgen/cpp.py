@@ -278,6 +278,14 @@ def _argument(p, declared, before, outputs):
         value = f"lcv::matOrEmpty({name})"
     else:
         value = _input(t, name)
+    if p.contiguous:
+        before.append(f"auto {local} = {value};")
+        if t.is_mat_list:
+            before.append(f"for (auto &image : {local})")
+            before.append("  if (!image.isContinuous()) image = image.clone();")
+        else:
+            before.append(f"if (!{local}.isContinuous()) {local} = {local}.clone();")
+        return local
     if t.kind in ("value", "list"):
         # Some setters receive a non-const reference even though it is an input.
         before.append(f"auto {local} = {value};")

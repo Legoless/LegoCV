@@ -31,6 +31,7 @@ class Param:
     ownership: str = ""       # borrow, retain, clone or inout for an object's matrix input
     fixed: str = None         # C++ expression for an argument that Swift does not have
     unwritten: str = ""       # an output that OpenCV can fill only in part: "updates" or "zeroed"
+    contiguous: bool = False  # the native input reader assumes tightly packed rows
     swift_name: str = ""      # spelling for unnamed parameters and irregular names in Swift only
 
     @property
@@ -127,7 +128,7 @@ class Overrides:
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
                "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "parameter_names",
-               "initial_guesses", "required", "defaults")
+               "initial_guesses", "required", "defaults", "contiguous")
     _LISTS = ("memberwise", "keeps_alive", "internal", "readonly", "default_constructors", "requires_filesystem")
 
     def __init__(self, folder):
@@ -180,7 +181,7 @@ class Overrides:
                 if (table, key) not in self.used and not key.startswith("//"):
                     unused.append(f"{table}: {key}")
         for table in ("arguments", "modes", "omit", "inputs", "updates", "zeroed", "variants", "parameter_names",
-                      "required", "defaults"):
+                      "required", "defaults", "contiguous"):
             for key, given in getattr(self, table).items():
                 names = {n for item in (given if table == "variants" else [given]) for n in item}
                 unused += [f"{table}: {key}: {n}" for n in sorted(names - arguments.get(key, names))
@@ -599,6 +600,11 @@ class Model:
                              f"and list it in overrides/{function.module}.json, in modes or, if it is only read, inputs")
         param = Param(name, type_, mode, pointer=pointer)
         param.swift_name = self.overrides.get("parameter_names", function.name, {}).get(name, "")
+        if name in self.overrides.get("contiguous", function.name, []):
+            # A Mat overload may also have a Scalar or byte-vector variant.
+            if mode != "I" or argument.type not in ("Mat", "vector_Mat"):
+                raise SystemExit(f"error: contiguous lists {name} of {function.name}, which is not an input matrix")
+            param.contiguous = type_.is_mat or type_.is_mat_list
         for table in ("updates", "zeroed"):
             if name in self.overrides.get(table, _signature(function), self.overrides.get(table, function.name, [])):
                 if mode != "O" or not type_.is_mat:

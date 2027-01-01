@@ -18,6 +18,7 @@ class InputChecksTests(unittest.TestCase):
         pin = source.Pin()
         src = source.find_source(pin)
         parsed = headers.Headers(source.load_header_parser(src), src, pin, pin.modules, source.module_headers)
+        cls.parsed, cls.modules = parsed, pin.modules
         cls.api = model.Model(parsed, model.Overrides(HERE / "overrides"), pin.modules)
         cls.calls = {c.c: c for calls in cls.api.calls.values() for c in calls}
 
@@ -53,6 +54,25 @@ class InputChecksTests(unittest.TestCase):
         for path, contents in cpp.files(self.api):
             self.assertNotIn("InputChecks", contents, path)
             self.assertNotIn("audit.", contents, path)
+
+    def test_only_matrix_variants_are_packed(self):
+        choices = model.Overrides(HERE / "overrides")
+        choices.contiguous.update({"cv.inRange": ["lowerb", "upperb"], "cv.merge": ["mv"]})
+        api = model.Model(self.parsed, choices, self.modules)
+        calls = {call.c: cpp.function(call) for call in api.calls["core"]}
+        self.assertNotIn("isContinuous()", calls["lcv_core_inRange"])
+        for arg in ("lowerb", "upperb"):
+            self.assertIn(f"if (!value_{arg}.isContinuous()) value_{arg} = value_{arg}.clone();",
+                          calls["lcv_core_inRange_2"])
+        self.assertIn("for (auto &image : value_mv)", calls["lcv_core_merge"])
+        self.assertIn("if (!image.isContinuous()) image = image.clone();", calls["lcv_core_merge"])
+
+    def test_contiguous_rejects_non_inputs_and_numbers(self):
+        for name, argument in [("cv.merge", "dst"), ("cv.GaussianBlur", "sigmaX")]:
+            choices = model.Overrides(HERE / "overrides")
+            choices.contiguous[name] = [argument]
+            with self.assertRaisesRegex(SystemExit, "contiguous lists " + argument):
+                model.Model(self.parsed, choices, self.modules)
 
     def test_output_comparison_preserves_every_byte_and_occurrence(self):
         with tempfile.TemporaryDirectory() as folder:
