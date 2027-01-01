@@ -110,6 +110,8 @@ static void tracking(const CameraFixtures &out) {
   const cv::Mat k = cv::Mat_<float>({3, 3}, {32, 0, 15, 0, 33, 11, 0, 0, 1});
   out.write("trackingK", k);
   const auto settings = trackingSettings(out, k);
+  out.values("pyramidKinds", {double(cv::PYR_DIX), double(cv::PYR_DIY), double(cv::PYR_TEXMASK),
+                             double(cv::PYR_NORM), double(cv::PYR_NORMMASK), double(cv::N_PYRAMIDS)});
   cv::Mat depth(24, 32, CV_32F), target(depth.size(), CV_32F), image(depth.size(), CV_8U);
   cv::Mat mask(depth.size(), CV_8U, cv::Scalar(255));
   for (int y = 0; y < depth.rows; ++y) {

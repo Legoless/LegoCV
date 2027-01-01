@@ -154,20 +154,29 @@ import Testing
 
   @Test func namedEnumerationValues() throws {
     let values = [MatrixType.sparse.rawValue, VariableType.se3.rawValue, MSTAlgorithm.kruskal.rawValue,
-                  SacMethod.methodRansac.rawValue, SacModelType.sphere.rawValue, DistanceTypes.huber.rawValue,
+                  SacMethod.ransac.rawValue, SacModelType.sphere.rawValue, DistanceTypes.huber.rawValue,
                   Subdiv2D.EdgeType.nextAroundLeft.rawValue, RobustEstimationMethod.ransac.rawValue,
                   SolvePnPMethod.epnp.rawValue, FundamentalMatMethod.fm8point.rawValue]
     try expectNumbers(values.map(Double.init), "geometry/enums")
     #expect(MatrixType(rawValue: values[0]) == .sparse)
     #expect(VariableType(rawValue: values[1]) == .se3)
     #expect(MSTAlgorithm(rawValue: values[2]) == .kruskal)
-    #expect(SacMethod(rawValue: values[3]) == .methodRansac)
+    #expect(SacMethod(rawValue: values[3]) == .ransac)
     #expect(SacModelType(rawValue: values[4]) == .sphere)
     #expect(DistanceTypes(rawValue: values[5]) == .huber)
     #expect(Subdiv2D.EdgeType(rawValue: values[6]) == .nextAroundLeft)
     #expect(RobustEstimationMethod(rawValue: values[7]) == .ransac)
     #expect(SolvePnPMethod(rawValue: values[8]) == .epnp)
     #expect(FundamentalMatMethod(rawValue: values[9]) == .fm8point)
+  }
+
+  @Test func optimizationCasesAndSolverCount() throws {
+    let polish: [PolishingMethod] = [.none, .leastSquares, .magsac, .covariance]
+    let local: [LocalOptimMethod] = [.none, .inner, .innerAndIterative, .graphCut]
+    let native = try fixture("Generated/geometry/optimization").elements(as: Double.self).map(Int.init)
+    #expect(polish.map(\.rawValue) == Array(native[0..<4]))
+    #expect(local.map(\.rawValue) == Array(native[4..<8]))
+    #expect(SolvePnPMethod(rawValue: native[8]) == .other(native[8]))
   }
 
   @Test func invalidContoursTransformsAndSubdivision() throws {

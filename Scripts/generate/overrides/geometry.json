@@ -1,4 +1,14 @@
 {
+  "constants": {
+    "cv.SacMethod.SAC_METHOD_RANSAC": "ransac",
+    "cv.PolishingMethod.NONE_POLISHER": "none",
+    "cv.PolishingMethod.LSQ_POLISHER": "leastSquares",
+    "cv.PolishingMethod.COV_POLISHER": "covariance",
+    "cv.LocalOptimMethod.LOCAL_OPTIM_NULL": "none",
+    "cv.LocalOptimMethod.LOCAL_OPTIM_INNER_LO": "inner",
+    "cv.LocalOptimMethod.LOCAL_OPTIM_INNER_AND_ITER_LO": "innerAndIterative",
+    "cv.LocalOptimMethod.LOCAL_OPTIM_GC": "graphCut"
+  },
   "exclude": {
     "cv.SolvePnPMethod.SOLVEPNP_MAX_COUNT": "counts the solvePnP methods and cannot select a solver"
   },

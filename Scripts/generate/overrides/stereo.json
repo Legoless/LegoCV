@@ -1,4 +1,8 @@
 {
+  "constants": {
+    "cv.StereoBM.PreFilterType.PREFILTER_XSOBEL": "xSobel",
+    "cv.StereoSGBM.Mode.MODE_SGBM_3WAY": "sgbm3Way"
+  },
   "returns": {
     "cv.StereoBM.getPreFilterType": "StereoBM_PreFilterType",
     "cv.StereoSGBM.getMode": "StereoSGBM_Mode"

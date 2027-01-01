@@ -55,9 +55,9 @@ func expectDepth(
     try expect(computer.getK(), matches: "Generated/ptcloud/normalK")
     let settings = try [computer.getRows(), computer.getCols(), computer.getWindowSize(),
                         computer.getDepth() == .float32 ? 1 : 0, computer.getMethod().rawValue,
-                        RgbdPlaneMethod.planeMethodDefault.rawValue]
+                        RgbdPlaneMethod.default.rawValue]
     try expectNumbers(settings.map(Double.init), "ptcloud/normalSettings")
-    #expect(RgbdPlaneMethod(rawValue: settings[5]) == .planeMethodDefault)
+    #expect(RgbdPlaneMethod(rawValue: settings[5]) == .default)
     try CV.setRNGSeed(81)
     let planes = try CV.findPlanes(input("sections"), normals: input("perpendicular"),
                                    block_size: 4, min_size: 16, threshold: 0.005)
@@ -129,6 +129,11 @@ func expectDepth(
     #expect(OdometryType(rawValue: state[7]) == .rgbDepth)
     #expect(OdometryAlgoType(rawValue: state[8]) == .common)
     #expect(OdometryFramePyramidType(rawValue: state[9]) == .depth)
+    let kinds: [OdometryFramePyramidType] = [.gradientX, .gradientY, .textureMask, .normals, .normalMask]
+    let raw = try input("pyramidKinds").elements(as: Double.self).map(Int.init)
+    #expect(kinds.map(\.rawValue) == Array(raw.dropLast()))
+    #expect(OdometryFramePyramidType(rawValue: raw[5]) == .other(raw[5]))
+    #expect(throws: CVError.self) { try frame.getPyramidAt(.other(raw[5]), level: 0) }
 
     let src = try OdometryFrame(depth: depth, image: image), dst = try OdometryFrame(depth: target, image: image)
     try both.prepareFrames(src, dstFrame: dst)

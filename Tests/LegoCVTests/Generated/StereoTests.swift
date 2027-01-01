@@ -5,6 +5,8 @@ import Testing
   private func rect(_ value: Rect) -> [Int] { [value.x, value.y, value.width, value.height] }
 
   @Test func blockMatching() throws {
+    try expectNumbers([Double(StereoBM.PreFilterType.xSobel.rawValue), Double(StereoSGBM.Mode.sgbm3Way.rawValue)],
+                      "stereo/filters")
     let bm = try StereoBM.create()
     let defaults = try [bm.getNumDisparities(), bm.getBlockSize(), bm.getPreFilterType().rawValue, bm.getPreFilterCap()]
     try expectNumbers(defaults.map(Double.init), "stereo/bmDefaults")

@@ -143,6 +143,11 @@ void geometry2D(Fixtures &f) {
                                 double(cv::MST_KRUSKAL), double(cv::SAC_METHOD_RANSAC), double(cv::SAC_MODEL_SPHERE),
                                 double(cv::DIST_HUBER), double(cv::Subdiv2D::NEXT_AROUND_LEFT),
                                 double(cv::RANSAC), double(cv::SOLVEPNP_EPNP), double(cv::FM_8POINT)});
+  numbers(f, "geometry/optimization", {double(cv::NONE_POLISHER), double(cv::LSQ_POLISHER),
+                                       double(cv::MAGSAC), double(cv::COV_POLISHER),
+                                       double(cv::LOCAL_OPTIM_NULL), double(cv::LOCAL_OPTIM_INNER_LO),
+                                       double(cv::LOCAL_OPTIM_INNER_AND_ITER_LO), double(cv::LOCAL_OPTIM_GC),
+                                       double(cv::SOLVEPNP_MAX_COUNT)});
 }
 
 }  // namespace generated

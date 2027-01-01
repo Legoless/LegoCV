@@ -93,7 +93,7 @@ import Testing
   @Test func gaussianAttributesAndPackedRecords() throws {
     let names = try CV.getGaussianSplatPlyPropNames()
     #expect(try names.joined(separator: "\n") + "\n" == referenceString("ptcloud/properties"))
-    let layout: [GaussianSplatLayout] = [.stride, .pos, .cov, .rgb, .alpha]
+    let layout: [GaussianSplatLayout] = [.stride, .position, .covariance, .rgb, .alpha]
     try expectNumbers(layout.map { Double($0.rawValue) }, "ptcloud/layout")
     for field in layout { #expect(GaussianSplatLayout(rawValue: field.rawValue) == field) }
     // Covariance uses a normalized quaternion, and the attribute form uses exp and sigmoid, all in Float.
@@ -127,9 +127,9 @@ import Testing
     let modes = try input("modes").elements(as: Double.self).map(Int.init)
     #expect(TriangleShadingType(rawValue: modes[0]) == .flat)
     #expect(TriangleCullingMode(rawValue: modes[1]) == .none)
-    #expect(TriangleGlCompatibleMode(rawValue: modes[2]) == .invdepth)
+    #expect(TriangleGlCompatibleMode(rawValue: modes[2]) == .inverseDepth)
     let settings = try TriangleRasterizeSettings()
-    let configured = try settings.setShadingType(.flat).setCullingMode(.none).setGlCompatibleMode(.invdepth)
+    let configured = try settings.setShadingType(.flat).setCullingMode(.none).setGlCompatibleMode(.inverseDepth)
     #expect(configured === settings)
     var z = try Mat(rows: 13, cols: 19, elements: [Float](repeating: 1, count: 13 * 19))
     try CV.triangleRasterizeDepth(vertices, indices: indices, depthBuf: &z, world2cam: camera,

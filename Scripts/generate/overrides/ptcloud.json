@@ -1,4 +1,15 @@
 {
+  "constants": {
+    "cv.RgbdPlaneMethod.RGBD_PLANE_METHOD_DEFAULT": "default",
+    "cv.OdometryFramePyramidType.PYR_DIX": "gradientX",
+    "cv.OdometryFramePyramidType.PYR_DIY": "gradientY",
+    "cv.OdometryFramePyramidType.PYR_TEXMASK": "textureMask",
+    "cv.OdometryFramePyramidType.PYR_NORM": "normals",
+    "cv.OdometryFramePyramidType.PYR_NORMMASK": "normalMask",
+    "cv.GaussianSplatLayout.GAUSSIAN_SPLAT_POS": "position",
+    "cv.GaussianSplatLayout.GAUSSIAN_SPLAT_COV": "covariance",
+    "cv.TriangleGlCompatibleMode.RASTERIZE_COMPAT_INVDEPTH": "inverseDepth"
+  },
   "// constructor": "The public default constructor has no CV_WRAP. Without it the three fluent setters are unreachable.",
   "default_constructors": ["cv.TriangleRasterizeSettings"],
   "// rename": "Distinguish color outputs without requiring a tuple type annotation. Keep both camera choices under the same raycast name.",

@@ -283,7 +283,7 @@ extension CV {
     sensor_error_a: Double = 0,
     sensor_error_b: Double = 0,
     sensor_error_c: Double = 0,
-    method: RgbdPlaneMethod = .planeMethodDefault
+    method: RgbdPlaneMethod = .default
   ) throws(CVError) -> (mask: Mat, plane_coefficients: Mat) {
     var _out_mask = Mat()
     var _out_plane_coefficients = Mat()
@@ -303,7 +303,7 @@ extension CV {
     sensor_error_a: Double = 0,
     sensor_error_b: Double = 0,
     sensor_error_c: Double = 0,
-    method: RgbdPlaneMethod = .planeMethodDefault,
+    method: RgbdPlaneMethod = .default,
     into mask: inout Mat,
     plane_coefficients: inout Mat
   ) throws(CVError) {

@@ -16,6 +16,7 @@ static void matchers(Fixtures &f) {
   }
   f.write("Generated/stereo/left", left);
   f.write("Generated/stereo/right", right);
+  numbers(f, "stereo/filters", {double(cv::StereoBM::PREFILTER_XSOBEL), double(cv::StereoSGBM::MODE_SGBM_3WAY)});
   auto bm = cv::StereoBM::create();
   numbers(f, "stereo/bmDefaults", {double(bm->getNumDisparities()), double(bm->getBlockSize()),
                                     double(bm->getPreFilterType()), double(bm->getPreFilterCap())});
