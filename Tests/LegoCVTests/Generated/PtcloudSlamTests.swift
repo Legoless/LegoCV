@@ -73,6 +73,9 @@ import Testing
         let settings = try OdometrySettings()
         try settings.setIterCounts([4, 2])
         _ = try settings.getIterCounts()
+        let odometry = try Odometry(otype: .depth, settings: settings, algtype: .common)
+        try odometry.prepareFrame(OdometryFrame(depth: fixture("Generated/ptcloud/trackingDepth")))
+        _ = try odometry.getNormalsComputer()?.getK()
         let tree = try Octree.createWithResolution(0.25, pointCloud: fixture("Generated/ptcloud/points"),
                                                    colors: fixture("Generated/ptcloud/colors"))
         _ = try tree.radiusNNSearchWithColors(Point3f(), radius: 2)

@@ -6,6 +6,8 @@ import Testing
 
   @Test func blockMatching() throws {
     let bm = try StereoBM.create()
+    let defaults = try [bm.getNumDisparities(), bm.getBlockSize(), bm.getPreFilterType().rawValue, bm.getPreFilterCap()]
+    try expectNumbers(defaults.map(Double.init), "stereo/bmDefaults")
     try bm.setMinDisparity(1)
     try bm.setNumDisparities(16)
     try bm.setBlockSize(7)
@@ -39,6 +41,12 @@ import Testing
   @Test func semiGlobalMatchingAndReusingOutput() throws {
     let matcher = try StereoSGBM.create(minDisparity: 0, numDisparities: 16, blockSize: 3, P1: 10, P2: 40,
                                        disp12MaxDiff: 2, preFilterCap: 11, uniquenessRatio: 5, speckleRange: 2)
+    let initial = try [
+      matcher.getMinDisparity(), matcher.getNumDisparities(), matcher.getBlockSize(), matcher.getP1(), matcher.getP2(),
+      matcher.getDisp12MaxDiff(), matcher.getPreFilterCap(), matcher.getUniquenessRatio(), matcher.getSpeckleWindowSize(),
+      matcher.getSpeckleRange(), matcher.getMode().rawValue
+    ]
+    try expectNumbers(initial.map(Double.init), "stereo/sgbmInitial")
     try matcher.setP1(24)
     try matcher.setP2(96)
     try matcher.setPreFilterCap(31)

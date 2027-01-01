@@ -177,7 +177,8 @@ extension GeometryPoseTests {
     try expect(rays, matches: "Generated/geometry/fishRays", arithmetic)
     try expect(CV.fisheye.distortPoints(rays, K: s.k, D: s.d, alpha: 0.03),
                matches: "Generated/geometry/fishDistorted", arithmetic)
-    try expect(CV.fisheye.distortPoints(image, Kundistorted: s.k, K: s.k, D: s.d),
+    let sourceK = try fixture("Generated/geometry/sourceK")
+    try expect(CV.fisheye.distortPoints(image, Kundistorted: sourceK, K: s.k, D: s.d),
                matches: "Generated/geometry/fishReprojected", arithmetic)
     let k = try CV.fisheye.estimateNewCameraMatrixForUndistortRectify(
       s.k, D: s.d, image_size: Size(width: 180, height: 140), R: s.r, balance: 0.35,
@@ -204,6 +205,18 @@ extension GeometryPoseTests {
     try expect(robust.inliers, matches: "Generated/geometry/fishInliers")
     try expect(refined.inliers, matches: "Generated/geometry/fishSeededInliers")
     try expectNumbers([pose.result, seeded, robust.result, refined.result].map { $0 ? 1 : 0 }, "geometry/fishSolvers")
+  }
+
+  @Test func freshPoseDestinationsDiscardOldPixelsAndDetachAliases() throws {
+    let s = try Scene()
+    var r = s.t, t = s.r
+    let solved = try CV.solvePnP(s.world, imagePoints: fixture("Generated/geometry/image"),
+                                 cameraMatrix: s.k, distCoeffs: s.d, into: &r, tvec: &t)
+    #expect(solved)
+    // Same iterative solver and cross-platform rounding as the tuple-returning form.
+    try expectViews([r, t], matches: "geometry/pnp", 1e-8)
+    try expect(s.t, matches: "Generated/geometry/t")
+    try expect(s.r, matches: "Generated/geometry/r")
   }
 
   @Test func rejectsInvalidProjectionAndDistortion() throws {

@@ -17,6 +17,8 @@ static void matchers(Fixtures &f) {
   f.write("Generated/stereo/left", left);
   f.write("Generated/stereo/right", right);
   auto bm = cv::StereoBM::create();
+  numbers(f, "stereo/bmDefaults", {double(bm->getNumDisparities()), double(bm->getBlockSize()),
+                                    double(bm->getPreFilterType()), double(bm->getPreFilterCap())});
   bm->setMinDisparity(1);
   bm->setNumDisparities(16);
   bm->setBlockSize(7);
@@ -45,6 +47,11 @@ static void matchers(Fixtures &f) {
   f.write("Generated/stereo/bm", disparity);
 
   auto sgbm = cv::StereoSGBM::create(0, 16, 3, 10, 40, 2, 11, 5, 0, 2);
+  const std::vector<int> initial{
+      sgbm->getMinDisparity(), sgbm->getNumDisparities(), sgbm->getBlockSize(), sgbm->getP1(), sgbm->getP2(),
+      sgbm->getDisp12MaxDiff(), sgbm->getPreFilterCap(), sgbm->getUniquenessRatio(), sgbm->getSpeckleWindowSize(),
+      sgbm->getSpeckleRange(), sgbm->getMode()};
+  numbers(f, "stereo/sgbmInitial", {initial.begin(), initial.end()});
   sgbm->setP1(24);
   sgbm->setP2(96);
   sgbm->setPreFilterCap(31);

@@ -139,7 +139,9 @@ static void fisheye(const CameraFixtures &out, const PoseScene &s) {
   out.write("fishRays", normal);
   cv::fisheye::distortPoints(normal, pixels, s.k, s.d, 0.03);
   out.write("fishDistorted", pixels);
-  cv::fisheye::distortPoints(image, pixels, s.k, s.k, s.d);
+  const cv::Mat sourceK = cv::Mat_<double>({3, 3}, {151, 0, 78, 0, 160, 63, 0, 0, 1});
+  out.write("sourceK", sourceK);
+  cv::fisheye::distortPoints(image, pixels, sourceK, s.k, s.d);
   out.write("fishReprojected", pixels);
   cv::Mat corrected;
   cv::fisheye::estimateNewCameraMatrixForUndistortRectify(s.k, s.d, {180, 140}, s.r, corrected, 0.35, {150, 100}, 1.2);
