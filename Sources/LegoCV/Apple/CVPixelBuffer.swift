@@ -6,7 +6,7 @@ extension Mat {
   /// Copies gray, BGRA, RGBA or bi-planar 8-bit 4:2:0 pixels. Defaults to gray for one component
   /// and BGRA for colour. Packed RGB values keep their colour space. Alpha is straight on
   /// output, including when the source is tagged premultiplied. 4:2:0 needs BT.601 or BT.709.
-  public init(copying buffer: CVPixelBuffer, layout: PixelLayout? = nil) throws(CVError) {
+  public init(copying buffer: CVPixelBuffer, layout: PixelLayout? = nil) throws(OpenCVError) {
     let format = try BufferFormat(CVPixelBufferGetPixelFormatType(buffer))
     switch format {
     case .packed(let source):
@@ -14,8 +14,8 @@ extension Mat {
       let wrapped = try unsafe Mat(wrapping: buffer)
       if source != .gray, try premultiplied(buffer) {
         let straight = try unsafe Mat(width: wrapped.cols, height: wrapped.rows, layout: source) {
-          dst throws(CVError) in
-          try unsafe wrapped.withImageBuffer { src throws(CVError) in
+          dst throws(OpenCVError) in
+          try unsafe wrapped.withImageBuffer { src throws(OpenCVError) in
             try unsafe checkImage(vImageUnpremultiplyData_RGBA8888(&src, &dst, 0))
           }
         }
@@ -37,7 +37,7 @@ extension Mat {
   /// makes a copy. Use ``wrappingPlanes(of:)`` for a bi-planar buffer. For 32RGBA, pass `.rgba`
   /// when exporting. Copy instead to normalize premultiplied alpha.
   @unsafe
-  public init(wrapping buffer: CVPixelBuffer) throws(CVError) {
+  public init(wrapping buffer: CVPixelBuffer) throws(OpenCVError) {
     guard case .packed(let layout) = try BufferFormat(CVPixelBufferGetPixelFormatType(buffer)) else {
       throw imageError("Use Mat.wrappingPlanes(of:) for a bi-planar pixel buffer")
     }
@@ -47,7 +47,7 @@ extension Mat {
   /// Borrows the raw Y and interleaved CbCr planes of a 420f or 420v buffer under one read lock.
   /// Never modify the buffer while either plane or a view of it is alive.
   @unsafe
-  public static func wrappingPlanes(of buffer: CVPixelBuffer) throws(CVError) -> (luma: Mat, chroma: Mat) {
+  public static func wrappingPlanes(of buffer: CVPixelBuffer) throws(OpenCVError) -> (luma: Mat, chroma: Mat) {
     guard case .biPlanar = try BufferFormat(CVPixelBufferGetPixelFormatType(buffer)) else {
       throw imageError("Expected a bi-planar 8-bit 4:2:0 pixel buffer")
     }
@@ -57,7 +57,7 @@ extension Mat {
 
   /// Copies into a new buffer. The default format is one-component 8-bit for gray, 32BGRA
   /// otherwise. Also accepts 32RGBA where registered, 420f and 420v. New 4:2:0 buffers use BT.709.
-  public func pixelBuffer(layout: PixelLayout? = nil, pixelFormat: OSType? = nil) throws(CVError) -> CVPixelBuffer {
+  public func pixelBuffer(layout: PixelLayout? = nil, pixelFormat: OSType? = nil) throws(OpenCVError) -> CVPixelBuffer {
     let source = try imageLayout(layout)
     let type = pixelFormat ?? (source == .gray ? kCVPixelFormatType_OneComponent8 : kCVPixelFormatType_32BGRA)
     let format = try BufferFormat(type)
@@ -81,7 +81,7 @@ extension Mat {
 
   /// Writes to a separate, exclusively held buffer of the same size, leaving row padding alone.
   /// Uses its alpha mode (straight if absent), or its 4:2:0 range and BT.601 or BT.709 matrix.
-  public func write(to buffer: CVPixelBuffer, layout: PixelLayout? = nil) throws(CVError) {
+  public func write(to buffer: CVPixelBuffer, layout: PixelLayout? = nil) throws(OpenCVError) {
     let source = try imageLayout(layout)
     guard cols == CVPixelBufferGetWidth(buffer), rows == CVPixelBufferGetHeight(buffer) else {
       throw imageError("The pixel buffer and matrix must have the same size")
@@ -106,7 +106,7 @@ extension Mat {
   // A read-only lock doesn't prevent a second write lock. Check the original source before
   // reordering channels or making any temporary copies, including for non-contiguous planes.
   @unsafe
-  func checkDestination(_ dst: vImage_Buffer, channels: Int) throws(CVError) {
+  func checkDestination(_ dst: vImage_Buffer, channels: Int) throws(OpenCVError) {
     let start = unsafe UInt(bitPattern: dst.data)
     let count = unsafe (Int(dst.height) - 1) * dst.rowBytes + Int(dst.width) * channels
     let overlaps = unsafe withUnsafeBytes { bytes in
@@ -121,7 +121,7 @@ private enum BufferFormat {
   case packed(PixelLayout)
   case biPlanar
 
-  init(_ type: OSType) throws(CVError) {
+  init(_ type: OSType) throws(OpenCVError) {
     switch type {
     case kCVPixelFormatType_OneComponent8: self = .packed(.gray)
     case kCVPixelFormatType_32BGRA: self = .packed(.bgra)
@@ -133,7 +133,7 @@ private enum BufferFormat {
   }
 }
 
-private func premultiplied(_ buffer: CVPixelBuffer) throws(CVError) -> Bool {
+private func premultiplied(_ buffer: CVPixelBuffer) throws(OpenCVError) -> Bool {
   guard let mode = CVBufferCopyAttachment(buffer, kCVImageBufferAlphaChannelModeKey, nil) else { return false }
   if CFEqual(mode, kCVImageBufferAlphaChannelMode_PremultipliedAlpha) { return true }
   if CFEqual(mode, kCVImageBufferAlphaChannelMode_StraightAlpha) { return false }
@@ -144,7 +144,7 @@ private func premultiplied(_ buffer: CVPixelBuffer) throws(CVError) -> Bool {
 private final class ReadLock: @unchecked Sendable {
   let buffer: CVPixelBuffer
 
-  init(_ buffer: CVPixelBuffer) throws(CVError) {
+  init(_ buffer: CVPixelBuffer) throws(OpenCVError) {
     let status = CVPixelBufferLockBaseAddress(buffer, .readOnly)
     guard status == kCVReturnSuccess else { throw imageError("Could not lock pixel buffer (\(status))") }
     self.buffer = buffer
@@ -152,7 +152,7 @@ private final class ReadLock: @unchecked Sendable {
 
   deinit { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
 
-  func wrap(plane: Int? = nil, channels: Int) throws(CVError) -> Mat {
+  func wrap(plane: Int? = nil, channels: Int) throws(OpenCVError) -> Mat {
     let pixels = try unsafe lockedPixels(buffer, plane: plane, channels: channels)
     let width = unsafe Int(pixels.width)
     let height = unsafe Int(pixels.height)
@@ -166,7 +166,7 @@ private final class ReadLock: @unchecked Sendable {
 
 /// Valid only while the caller holds the lock. A plane's stride can differ from every other one.
 @unsafe
-func lockedPixels(_ buffer: CVPixelBuffer, plane: Int? = nil, channels: Int) throws(CVError) -> vImage_Buffer {
+func lockedPixels(_ buffer: CVPixelBuffer, plane: Int? = nil, channels: Int) throws(OpenCVError) -> vImage_Buffer {
   let width, height, stride: Int
   let data: UnsafeMutableRawPointer?
   if let plane {

@@ -131,16 +131,16 @@ private let cameraCases = [
     try setTestPixels(buffer, plane: 0, bytes: [16, 16, 235, 235])
     try setTestPixels(buffer, plane: 1, bytes: [128, 128])
     let source = try Mat(rows: 2, cols: 2)
-    #expect(throws: CVError.self) { try Mat(wrapping: buffer) }
-    #expect(throws: CVError.self) { try Mat(copying: buffer) }
-    #expect(throws: CVError.self) { try source.write(to: buffer) }
+    #expect(throws: OpenCVError.self) { try Mat(wrapping: buffer) }
+    #expect(throws: OpenCVError.self) { try Mat(copying: buffer) }
+    #expect(throws: OpenCVError.self) { try source.write(to: buffer) }
     CVBufferSetAttachment(buffer, kCVImageBufferYCbCrMatrixKey, kCVImageBufferYCbCrMatrix_ITU_R_2020, .shouldPropagate)
-    #expect(throws: CVError.self) { try Mat(copying: buffer) }
-    #expect(throws: CVError.self) { try source.write(to: buffer) }
+    #expect(throws: OpenCVError.self) { try Mat(copying: buffer) }
+    #expect(throws: OpenCVError.self) { try source.write(to: buffer) }
     let planes = try Mat.wrappingPlanes(of: buffer)
     #expect(try planes.luma.elements(as: UInt8.self) == [16, 16, 235, 235])
     #expect(try planes.chroma.elements(as: UInt8.self) == [128, 128])
-    #expect(throws: CVError.self) { try Mat(rows: 3, cols: 3).pixelBuffer(pixelFormat: full) }
+    #expect(throws: OpenCVError.self) { try Mat(rows: 3, cols: 3).pixelBuffer(pixelFormat: full) }
   }
 }
 #endif

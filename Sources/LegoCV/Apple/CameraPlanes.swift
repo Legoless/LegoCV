@@ -10,7 +10,7 @@ struct CameraPlanes {
   private var range: vImage_YpCbCrPixelRange
   private var matrix: vImage_ARGBToYpCbCrMatrix
 
-  init(locked buffer: CVPixelBuffer) throws(CVError) {
+  init(locked buffer: CVPixelBuffer) throws(OpenCVError) {
     let tag = CVBufferCopyAttachment(buffer, kCVImageBufferYCbCrMatrixKey, nil)
     if let tag, CFEqual(tag, kCVImageBufferYCbCrMatrix_ITU_R_709_2) {
       unsafe matrix = .itu_R_709_2
@@ -31,7 +31,7 @@ struct CameraPlanes {
     else { throw imageError("Expected an even-sized 4:2:0 image and half-sized chroma plane") }
   }
 
-  mutating func bgra() throws(CVError) -> Mat {
+  mutating func bgra() throws(OpenCVError) -> Mat {
     var info = vImage_YpCbCrToARGB()
     // Invert the Swift value above. vImage's inverse constants are imported as mutable C globals.
     // Cr = (R - Y') / (2 * (1 - Kr)), likewise for Cb. Solve Y' = Kr R + Kg G + Kb B for G.
@@ -41,18 +41,18 @@ struct CameraPlanes {
     var inverse = vImage_YpCbCrToARGBMatrix(Yp: 1, Cr_R: red, Cr_G: -kr * red / kg, Cb_G: -kb * blue / kg, Cb_B: blue)
     try unsafe checkImage(vImageConvert_YpCbCrToARGB_GenerateConversion(
       &inverse, &range, &info, kvImage420Yp8_CbCr8, kvImageARGB8888, 0))
-    return try unsafe Mat(width: Int(y.width), height: Int(y.height), layout: .bgra) { dst throws(CVError) in
+    return try unsafe Mat(width: Int(y.width), height: Int(y.height), layout: .bgra) { dst throws(OpenCVError) in
       try unsafe checkImage(vImageConvert_420Yp8_CbCr8ToARGB8888(&y, &cbcr, &dst, &info, [3, 2, 1, 0], 255, 0))
     }
   }
 
-  mutating func write(_ image: Mat, layout: PixelLayout) throws(CVError) {
+  mutating func write(_ image: Mat, layout: PixelLayout) throws(OpenCVError) {
     try unsafe image.checkDestination(y, channels: 1)
     try unsafe image.checkDestination(cbcr, channels: 2)
     var info = vImage_ARGBToYpCbCr()
     try unsafe checkImage(vImageConvert_ARGBToYpCbCr_GenerateConversion(
       &matrix, &range, &info, kvImageARGB8888, kvImage420Yp8_CbCr8, 0))
-    try unsafe image.pixels(from: layout, to: .bgra).withImageBuffer { src throws(CVError) in
+    try unsafe image.pixels(from: layout, to: .bgra).withImageBuffer { src throws(OpenCVError) in
       try unsafe checkImage(vImageConvert_ARGB8888To420Yp8_CbCr8(&src, &y, &cbcr, &info, [3, 2, 1, 0], 0))
     }
   }

@@ -22,8 +22,8 @@ private let timing = CMSampleTimingInfo(
     let copy = try Mat(copying: sample, layout: .rgb)
     try sample.invalidate()
     #expect(try copy.elements(as: UInt8.self) == [1, 2, 3, 10, 20, 30])
-    #expect(throws: CVError.self) { try Mat(copying: sample) }
-    #expect(throws: CVError.self) { try Mat(wrapping: sample) }
+    #expect(throws: OpenCVError.self) { try Mat(copying: sample) }
+    #expect(throws: OpenCVError.self) { try Mat(wrapping: sample) }
   }
 
   @Test func viewOutlivesSample() throws {
@@ -51,22 +51,22 @@ private let timing = CMSampleTimingInfo(
     #expect(try testPixels(buffer, plane: 1, active: 2) == [128, 128])
     let result = try Mat(copying: sample, layout: .bgr)
     #expect(try result.elements(as: UInt8.self) == [0, 0, 0, 255, 255, 255, 255, 255, 255, 0, 0, 0])
-    #expect(throws: CVError.self) { try Mat(wrapping: sample) }
+    #expect(throws: OpenCVError.self) { try Mat(wrapping: sample) }
   }
 
   @Test func missingOrUnreadyImage() throws {
     let marker = try CMSampleBuffer(
       dataBuffer: nil, formatDescription: nil, numSamples: 0, sampleTimings: [], sampleSizes: [])
-    #expect(throws: CVError.self) { try Mat(copying: marker) }
-    #expect(throws: CVError.self) { try Mat(wrapping: marker) }
+    #expect(throws: OpenCVError.self) { try Mat(copying: marker) }
+    #expect(throws: OpenCVError.self) { try Mat(wrapping: marker) }
     let buffer = try testBuffer(kCVPixelFormatType_32BGRA, width: 1, height: 1)
     let format = try CMVideoFormatDescription(imageBuffer: buffer)
     let waiting = try CMSampleBuffer(
       imageBuffer: buffer, dataReady: false, formatDescription: format, sampleTiming: timing,
       makeDataReadyHandler: { _ in 0 })
-    #expect(throws: CVError.self) { try Mat(copying: waiting) }
-    #expect(throws: CVError.self) { try Mat(wrapping: waiting) }
-    #expect(throws: CVError.self) { try Mat().sampleBuffer(timing: timing) }
+    #expect(throws: OpenCVError.self) { try Mat(copying: waiting) }
+    #expect(throws: OpenCVError.self) { try Mat(wrapping: waiting) }
+    #expect(throws: OpenCVError.self) { try Mat().sampleBuffer(timing: timing) }
   }
 }
 #endif

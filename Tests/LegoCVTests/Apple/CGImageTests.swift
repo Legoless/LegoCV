@@ -139,12 +139,12 @@ func expectUpright(_ mat: Mat, orientation: CGImagePropertyOrientation, reds: [U
     let mask = try #require(CGImage(
       maskWidth: 1, height: 1, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: 1,
       provider: provider, decode: nil, shouldInterpolate: false))
-    #expect(throws: CVError.self) { try Mat(copying: mask) }
-    #expect(throws: CVError.self) { try Mat().cgImage() }
-    #expect(throws: CVError.self) { try Mat(shape: [2, 3, 4]).cgImage() }
-    #expect(throws: CVError.self) { try Mat(rows: 1, cols: 1, channels: 2).cgImage() }
-    #expect(throws: CVError.self) { try Mat(rows: 1, cols: 1).cgImage(layout: .bgra) }
-    #expect(throws: CVError.self) { try Mat(rows: 1, cols: 1, depth: .uint16).cgImage() }
+    #expect(throws: OpenCVError.self) { try Mat(copying: mask) }
+    #expect(throws: OpenCVError.self) { try Mat().cgImage() }
+    #expect(throws: OpenCVError.self) { try Mat(shape: [2, 3, 4]).cgImage() }
+    #expect(throws: OpenCVError.self) { try Mat(rows: 1, cols: 1, channels: 2).cgImage() }
+    #expect(throws: OpenCVError.self) { try Mat(rows: 1, cols: 1).cgImage(layout: .bgra) }
+    #expect(throws: OpenCVError.self) { try Mat(rows: 1, cols: 1, depth: .uint16).cgImage() }
   }
 }
 #endif

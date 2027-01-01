@@ -36,10 +36,10 @@ import UIKit
 
   @Test func invalidInputs() throws {
     let mat = try Mat(rows: 1, cols: 1)
-    #expect(throws: CVError.self) { try Mat(copying: UIImage()) }
-    #expect(throws: CVError.self) { try Mat(copying: UIImage(ciImage: CIImage(color: .red))) }
-    #expect(throws: CVError.self) { try mat.uiImage(scale: 0) }
-    #expect(throws: CVError.self) { try mat.uiImage(scale: .nan) }
+    #expect(throws: OpenCVError.self) { try Mat(copying: UIImage()) }
+    #expect(throws: OpenCVError.self) { try Mat(copying: UIImage(ciImage: CIImage(color: .red))) }
+    #expect(throws: OpenCVError.self) { try mat.uiImage(scale: 0) }
+    #expect(throws: OpenCVError.self) { try mat.uiImage(scale: .nan) }
   }
 }
 #endif
@@ -63,9 +63,9 @@ import Testing
 
   @Test func invalidInputs() throws {
     let mat = try Mat(rows: 1, cols: 1)
-    #expect(throws: CVError.self) { try mat.nsImage(scale: -1) }
-    #expect(throws: CVError.self) { try mat.nsImage(scale: .infinity) }
-    #expect(throws: CVError.self) { try Mat().nsImage() }
+    #expect(throws: OpenCVError.self) { try mat.nsImage(scale: -1) }
+    #expect(throws: OpenCVError.self) { try mat.nsImage(scale: .infinity) }
+    #expect(throws: OpenCVError.self) { try Mat().nsImage() }
   }
 }
 #endif

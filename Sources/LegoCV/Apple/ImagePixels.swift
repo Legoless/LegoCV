@@ -19,18 +19,18 @@ public enum PixelLayout: Sendable {
   var blueFirst: Bool { self == .bgr || self == .bgra }
 }
 
-func imageError(_ message: String, function: String = #function) -> CVError {
-  CVError(code: -5, name: "Bad argument", message: message, function: function)
+func imageError(_ message: String, function: String = #function) -> OpenCVError {
+  OpenCVError(code: -5, name: "Bad argument", message: message, function: function)
 }
 
-func checkImage(_ status: vImage_Error, function: String = #function) throws(CVError) {
+func checkImage(_ status: vImage_Error, function: String = #function) throws(OpenCVError) {
   guard status == kvImageNoError else {
-    throw CVError(code: -2, name: "vImage error", message: "Status \(status)", function: function)
+    throw OpenCVError(code: -2, name: "vImage error", message: "Status \(status)", function: function)
   }
 }
 
 extension Mat {
-  func imageLayout(_ layout: PixelLayout?) throws(CVError) -> PixelLayout {
+  func imageLayout(_ layout: PixelLayout?) throws(OpenCVError) -> PixelLayout {
     guard depth == .uint8, shape.count == 2, !isEmpty else {
       throw imageError("Expected a nonempty two-dimensional UInt8 image")
     }
@@ -43,8 +43,8 @@ extension Mat {
 
   /// vImage uses mutable pointers even for inputs. Only read the pixels inside this closure.
   @unsafe
-  func withImageBuffer(_ body: (inout vImage_Buffer) throws(CVError) -> Void) throws(CVError) {
-    try unsafe withUnsafeBytes { bytes throws(CVError) in
+  func withImageBuffer(_ body: (inout vImage_Buffer) throws(OpenCVError) -> Void) throws(OpenCVError) {
+    try unsafe withUnsafeBytes { bytes throws(OpenCVError) in
       var buffer = unsafe vImage_Buffer(
         data: UnsafeMutableRawPointer(mutating: bytes.baseAddress), height: UInt(rows), width: UInt(cols),
         rowBytes: bytesPerRow)
@@ -55,10 +55,10 @@ extension Mat {
   /// Fills a new matrix without letting vImage or Core Graphics keep a pointer to its pixels.
   @unsafe
   init(
-    width: Int, height: Int, layout: PixelLayout, fill: (inout vImage_Buffer) throws(CVError) -> Void
-  ) throws(CVError) {
+    width: Int, height: Int, layout: PixelLayout, fill: (inout vImage_Buffer) throws(OpenCVError) -> Void
+  ) throws(OpenCVError) {
     try self.init(rows: height, cols: width, channels: layout.channels)
-    try withMutableHandle { handle throws(CVError) in
+    try withMutableHandle { handle throws(OpenCVError) in
       var buffer = unsafe vImage_Buffer(
         data: lcv_mat_data(handle), height: UInt(height), width: UInt(width), rowBytes: lcv_mat_bytes_per_row(handle))
       try unsafe fill(&buffer)
@@ -66,7 +66,7 @@ extension Mat {
   }
 
   /// Convert between straight-alpha layouts. Like cv::cvtColor, dropping alpha ignores it.
-  func pixels(from source: PixelLayout, to target: PixelLayout) throws(CVError) -> Mat {
+  func pixels(from source: PixelLayout, to target: PixelLayout) throws(OpenCVError) -> Mat {
     if source == target { return self }
     if target == .gray {
       return try pixels(from: source, to: .bgr).converted(.bgrToGray)
@@ -74,8 +74,8 @@ extension Mat {
     if source == .gray && target.channels == 3 { return try converted(.grayToBGR) }
     if source.channels == 3 && target.channels == 3 { return try converted(.bgrToRGB) }
 
-    return try unsafe Mat(width: cols, height: rows, layout: target) { dst throws(CVError) in
-      try unsafe withImageBuffer { src throws(CVError) in
+    return try unsafe Mat(width: cols, height: rows, layout: target) { dst throws(OpenCVError) in
+      try unsafe withImageBuffer { src throws(OpenCVError) in
         let swap = source.blueFirst != target.blueFirst
         let status: vImage_Error
         if source == .gray {
@@ -100,8 +100,8 @@ extension Mat {
 
   /// Copies just the active bytes of each row. RGBA and BGRA both have alpha last in memory.
   @unsafe
-  func copyPixels(to destination: vImage_Buffer, premultiply: Bool) throws(CVError) {
-    try unsafe withImageBuffer { src throws(CVError) in
+  func copyPixels(to destination: vImage_Buffer, premultiply: Bool) throws(OpenCVError) {
+    try unsafe withImageBuffer { src throws(OpenCVError) in
       var dst = unsafe destination
       let status = unsafe premultiply
         ? vImagePremultiplyData_RGBA8888(&src, &dst, 0)

@@ -8,7 +8,7 @@ extension Mat {
   /// channel, other images to BGRA. Fully transparent pixels become black.
   public init(
     copying image: CGImage, layout: PixelLayout? = nil, orientation: CGImagePropertyOrientation = .up
-  ) throws(CVError) {
+  ) throws(OpenCVError) {
     guard let model = image.colorSpace?.model, [.rgb, .monochrome, .indexed].contains(model),
       !image.isMask, image.bitsPerComponent <= 16
     else { throw imageError("Expected a gray, indexed or RGB CGImage with at most 16 bits per component") }
@@ -21,7 +21,7 @@ extension Mat {
     let rotated = transform.a == 0
     let width = rotated ? image.height : image.width
     let height = rotated ? image.width : image.height
-    let result = try unsafe Mat(width: width, height: height, layout: order) { dst throws(CVError) in
+    let result = try unsafe Mat(width: width, height: height, layout: order) { dst throws(OpenCVError) in
       let context = try unsafe order.context(width: width, height: height, data: dst.data, stride: dst.rowBytes)
       context.interpolationQuality = .none
       context.setBlendMode(.copy)
@@ -37,7 +37,7 @@ extension Mat {
 
   /// Copies an 8-bit gray or straight-alpha colour matrix to a gray or premultiplied sRGB image.
   /// The default input order is gray, BGR or BGRA according to the channel count.
-  public func cgImage(layout: PixelLayout? = nil) throws(CVError) -> CGImage {
+  public func cgImage(layout: PixelLayout? = nil) throws(OpenCVError) -> CGImage {
     let source = try imageLayout(layout)
     let order: PixelLayout = source == .gray ? .gray : source.blueFirst ? .bgra : .rgba
     let context = try unsafe order.context(width: cols, height: rows, data: nil, stride: 0)
@@ -53,7 +53,7 @@ extension PixelLayout {
   @unsafe
   fileprivate func context(
     width: Int, height: Int, data: UnsafeMutableRawPointer?, stride: Int
-  ) throws(CVError) -> CGContext {
+  ) throws(OpenCVError) -> CGContext {
     let space: CGColorSpace?
     let info: UInt32
     if self == .gray {
@@ -75,7 +75,7 @@ extension PixelLayout {
 
 extension CGImagePropertyOrientation {
   /// Maps the source rectangle into the upright rectangle in Quartz's bottom-left coordinates.
-  fileprivate func uprightTransform(width w: CGFloat, height h: CGFloat) throws(CVError) -> CGAffineTransform {
+  fileprivate func uprightTransform(width w: CGFloat, height h: CGFloat) throws(OpenCVError) -> CGAffineTransform {
     switch self {
     case .up: .identity
     case .upMirrored: CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: w, ty: 0)

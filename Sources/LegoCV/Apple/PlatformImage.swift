@@ -2,7 +2,7 @@
 import CoreGraphics
 
 extension Mat {
-  fileprivate func pointSize(scale: CGFloat) throws(CVError) -> CGSize {
+  fileprivate func pointSize(scale: CGFloat) throws(OpenCVError) -> CGSize {
     let size = CGSize(width: CGFloat(cols) / scale, height: CGFloat(rows) / scale)
     guard scale.isFinite, scale > 0, size.width.isFinite, size.height.isFinite else {
       throw imageError("Expected a positive, finite image scale")
@@ -19,7 +19,7 @@ import UIKit
 
 extension Mat {
   /// Copies the full-resolution pixels upright, independent of the image's point size.
-  @MainActor public init(copying image: UIImage, layout: PixelLayout? = nil) throws(CVError) {
+  @MainActor public init(copying image: UIImage, layout: PixelLayout? = nil) throws(OpenCVError) {
     let pixels: CGImage
     if let cg = image.cgImage {
       pixels = cg
@@ -47,7 +47,7 @@ extension Mat {
   }
 
   /// Copies the pixels without resampling. Pass the original image's scale to keep its point size.
-  @MainActor public func uiImage(layout: PixelLayout? = nil, scale: CGFloat = 1) throws(CVError) -> UIImage {
+  @MainActor public func uiImage(layout: PixelLayout? = nil, scale: CGFloat = 1) throws(OpenCVError) -> UIImage {
     _ = try pointSize(scale: scale)
     return try UIImage(cgImage: cgImage(layout: layout), scale: scale, orientation: .up)
   }
@@ -59,7 +59,7 @@ import AppKit
 
 extension Mat {
   /// Copies the pixels of the representation AppKit chooses, independent of its point size.
-  @MainActor public init(copying image: NSImage, layout: PixelLayout? = nil) throws(CVError) {
+  @MainActor public init(copying image: NSImage, layout: PixelLayout? = nil) throws(OpenCVError) {
     guard let pixels = unsafe image.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
       throw imageError("NSImage has no bitmap representation")
     }
@@ -67,7 +67,7 @@ extension Mat {
   }
 
   /// Copies the pixels with a point size equal to the pixel size divided by the scale.
-  @MainActor public func nsImage(layout: PixelLayout? = nil, scale: CGFloat = 1) throws(CVError) -> NSImage {
+  @MainActor public func nsImage(layout: PixelLayout? = nil, scale: CGFloat = 1) throws(OpenCVError) -> NSImage {
     let size = try pointSize(scale: scale)
     return try NSImage(cgImage: cgImage(layout: layout), size: size)
   }

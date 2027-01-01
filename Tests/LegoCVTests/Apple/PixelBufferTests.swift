@@ -165,7 +165,7 @@ func testPixels(
     // Some SDKs define RGBA without registering it. Exercise the failure and supply a test-only
     // description on those systems so that every system also runs all the positive cases below.
     if CVPixelFormatDescriptionCreateWithPixelFormatType(nil, type) == nil {
-      #expect(throws: CVError.self) { try mat.pixelBuffer(pixelFormat: type) }
+      #expect(throws: OpenCVError.self) { try mat.pixelBuffer(pixelFormat: type) }
       let description: [CFString: Any] = [
         kCVPixelFormatName: "Test RGBA", kCVPixelFormatConstant: type, kCVPixelFormatContainsRGB: true,
         kCVPixelFormatContainsAlpha: true, kCVPixelFormatBitsPerBlock: 32, kCVPixelFormatBitsPerComponent: 8,
@@ -218,14 +218,14 @@ func testPixels(
     let buffer = try testBuffer(kCVPixelFormatType_32BGRA, width: 1, height: 1)
     try setTestPixels(buffer, bytes: [1, 2, 3, 4])
     let view = try Mat(wrapping: buffer)
-    #expect(throws: CVError.self) { try view.write(to: buffer, layout: .rgba) }
+    #expect(throws: OpenCVError.self) { try view.write(to: buffer, layout: .rgba) }
     #expect(try view.elements(as: UInt8.self) == [1, 2, 3, 4])
     let camera = try testBuffer(kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange, width: 2, height: 2)
     CVBufferSetAttachment(camera, kCVImageBufferYCbCrMatrixKey, kCVImageBufferYCbCrMatrix_ITU_R_709_2, .shouldPropagate)
     try setTestPixels(camera, plane: 0, bytes: [16, 16, 235, 235])
     try setTestPixels(camera, plane: 1, bytes: [10, 20])
     let planes = try Mat.wrappingPlanes(of: camera)
-    #expect(throws: CVError.self) { try planes.luma.write(to: camera) }
+    #expect(throws: OpenCVError.self) { try planes.luma.write(to: camera) }
     #expect(try planes.luma.elements(as: UInt8.self) == [16, 16, 235, 235])
     #expect(try planes.chroma.elements(as: UInt8.self) == [10, 20])
   }
@@ -233,21 +233,21 @@ func testPixels(
   @Test func errorsLeaveBuffersAlone() throws {
     let mat = try Mat(rows: 2, cols: 1)
     let argb = try testBuffer(kCVPixelFormatType_32ARGB, width: 1, height: 2)
-    #expect(throws: CVError.self) { try Mat(copying: argb) }
-    #expect(throws: CVError.self) { try Mat(wrapping: argb) }
-    #expect(throws: CVError.self) { try mat.write(to: argb) }
-    #expect(throws: CVError.self) { try mat.pixelBuffer(pixelFormat: kCVPixelFormatType_32ARGB) }
-    #expect(throws: CVError.self) { try mat.pixelBuffer(layout: .bgr) }
-    #expect(throws: CVError.self) { try Mat(rows: 1, cols: 2, depth: .float32).pixelBuffer() }
+    #expect(throws: OpenCVError.self) { try Mat(copying: argb) }
+    #expect(throws: OpenCVError.self) { try Mat(wrapping: argb) }
+    #expect(throws: OpenCVError.self) { try mat.write(to: argb) }
+    #expect(throws: OpenCVError.self) { try mat.pixelBuffer(pixelFormat: kCVPixelFormatType_32ARGB) }
+    #expect(throws: OpenCVError.self) { try mat.pixelBuffer(layout: .bgr) }
+    #expect(throws: OpenCVError.self) { try Mat(rows: 1, cols: 2, depth: .float32).pixelBuffer() }
     let buffer = try testBuffer(kCVPixelFormatType_32BGRA, width: 1, height: 2)
     let bytes: [UInt8] = [1, 2, 3, 4, 5, 6, 7, 8]
     try setTestPixels(buffer, bytes: bytes)
-    #expect(throws: CVError.self) { try Mat.wrappingPlanes(of: buffer) }
-    #expect(throws: CVError.self) { try Mat(rows: 2, cols: 2).write(to: buffer) }
-    #expect(throws: CVError.self) { try mat.write(to: buffer, layout: .rgba) }
+    #expect(throws: OpenCVError.self) { try Mat.wrappingPlanes(of: buffer) }
+    #expect(throws: OpenCVError.self) { try Mat(rows: 2, cols: 2).write(to: buffer) }
+    #expect(throws: OpenCVError.self) { try mat.write(to: buffer, layout: .rgba) }
     CVBufferSetAttachment(buffer, kCVImageBufferAlphaChannelModeKey, "unknown" as CFString, .shouldPropagate)
-    #expect(throws: CVError.self) { try Mat(copying: buffer) }
-    #expect(throws: CVError.self) { try mat.write(to: buffer) }
+    #expect(throws: OpenCVError.self) { try Mat(copying: buffer) }
+    #expect(throws: OpenCVError.self) { try mat.write(to: buffer) }
     #expect(try testPixels(buffer, active: 4, checkPadding: true) == bytes)
   }
 }
