@@ -120,9 +120,9 @@ func expectUpright(_ mat: Mat, orientation: CGImagePropertyOrientation, reds: [U
       #expect(alpha == opacity, "Mask produced alpha \(alpha)")
       #expect(Array(bytes.prefix(4)) == [0, 0, 0, 0])
     }
-    // Gray ignores alpha, and doesn't blend with black. Premultiplying to 8 bits can change a value by one.
+    // Gray ignores alpha and doesn't blend with black. At half alpha, premultiplying to 8 bits gives 199 or 200.
     let values = try Mat(copying: image, layout: .gray).elements(as: UInt8.self)
-    #expect(values[0] == 0 && values[1...].allSatisfy { abs(Int($0) - 200) <= 1 }, "Gray became \(values)")
+    #expect(values == [0, 199, 200, 200] || values == [0, 200, 200, 200], "Gray became \(values)")
   }
 
   @Test(arguments: [CGColorSpaceCreateDeviceGray(), CGColorSpace(name: CGColorSpace.genericGrayGamma2_2)!])
@@ -148,6 +148,7 @@ func expectUpright(_ mat: Mat, orientation: CGImagePropertyOrientation, reds: [U
     let image = try testImage([180, 90, 120, 255], width: 1, height: 1, stride: 4, space: p3)
     let rgb = try Mat(copying: image, layout: .rgb).elements(as: UInt8.self)
     // P3 to linear sRGB followed by the sRGB transfer curve. ColorSync may round a byte either way.
+    try #require(rgb.count == 3)
     #expect(zip(rgb, [193, 83, 120]).allSatisfy { abs(Int($0) - $1) <= 1 })
   }
 

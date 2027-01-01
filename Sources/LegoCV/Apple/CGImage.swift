@@ -30,7 +30,13 @@ extension Mat {
         var src = unsafe dst
         try unsafe checkImage(vImageUnpremultiplyData_RGBA8888(&src, &dst, 0))
       }
-      return try result.pixels(from: order, to: layout)
+      guard layout == .gray, model == .monochrome else { return try result.pixels(from: order, to: layout) }
+      // Core Graphics drew gray as equal red, green and blue, so one channel is enough.
+      return try unsafe Mat(width: width, height: height, layout: .gray) { dst throws(OpenCVError) in
+        try unsafe result.withImageBuffer { src throws(OpenCVError) in
+          try unsafe checkImage(vImageExtractChannel_ARGB8888(&src, &dst, 1, 0))
+        }
+      }
     }
   }
 
