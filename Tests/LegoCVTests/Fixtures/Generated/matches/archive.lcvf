@@ -1,0 +1,31 @@
+LCVF uint8 1 1 474
+%YAML 1.2
+---
+matcher:
+   format: 3
+   indexParams:
+      -
+         name: algorithm
+         type: 9
+         value: 0
+      -
+         name: trees
+         type: 4
+         value: 4
+   searchParams:
+      -
+         name: checks
+         type: 4
+         value: 13
+      -
+         name: eps
+         type: 5
+         value: 0.125
+      -
+         name: explore_all_trees
+         type: 8
+         value: 0
+      -
+         name: sorted
+         type: 8
+         value: 1

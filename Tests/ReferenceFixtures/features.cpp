@@ -34,4 +34,5 @@ void features(Fixtures &f) {
   generated::flann(f);
   generated::featurePipeline(f);
   generated::detectors(f);
+  generated::matchers(f);
 }
