@@ -12,8 +12,9 @@ import LegoCV
     let solved = try CV.solvePnP(world, imagePoints: image, cameraMatrix: camera, distCoeffs: Mat(),
                                  rvec: &r, tvec: &t)
     try expectNumbers([solved ? 1 : 0], "geometry/initialPose")
-    // Different LAPACK implementations round the iterative double-precision update differently.
-    let pose = Tolerance(maximum: 1e-9, share: 1)
+    // The near-zero Rodrigues vector amplifies the last update of this minimal fit.
+    // The built-in solver differs from LAPACK by up to 5e-8 on x86_64.
+    let pose = Tolerance(maximum: 1e-7, share: 1)
     try expect(r, matches: "Generated/geometry/initialRotation", pose)
     try expect(t, matches: "Generated/geometry/initialTranslation", pose)
     #expect(try original.elements(as: Double.self) == [0.01, 0, 0])
