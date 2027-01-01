@@ -1,3 +1,4 @@
+import Foundation
 import LegoCV
 import Testing
 
@@ -107,5 +108,31 @@ struct PaddedInputTests {
     let codes = (0..<256).map { UInt8(truncatingIfNeeded: $0 * 97 + 11) }
     let table = try Mat(rows: 256, cols: 1, elements: codes)
     try expect(CV.LUT(fixture("Generated/patch"), lut: padded(table)), matches: "Generated/columnLookup")
+  }
+
+  @Test func pamWritersReadOnlyTheSelectedPixels() throws {
+    let view = try padded(fixture("Generated/patch"))
+    let options = [ImwriteFlags.pamTupleType.rawValue, ImwritePAMFlags.rgb.rawValue]
+    let bytes = try fixture("imgcodecs/pam-encoded").elements(as: UInt8.self)
+    // A one-page vector uses the single-image writer too.
+    let buffers = try [
+      CV.imencode(".pam", img: view, params: options),
+      CV.imencodeWithMetadata(".PAM", img: view, metadataTypes: [], metadata: [], params: options),
+      CV.imencodemulti(".pam", imgs: [view], params: options)
+    ]
+    for encoded in buffers {
+      #expect(encoded.result)
+      #expect(encoded.buf == bytes)
+    }
+    try withMediaDirectory { directory throws in
+      let file = directory.appendingPathComponent("image.pam")
+      try #require(try CV.imwrite(file.path, img: view, params: options))
+      #expect(try Data(contentsOf: file) == Data(bytes))
+      try #require(try CV.imwriteWithMetadata(file.path, img: view, metadataTypes: [], metadata: [], params: options))
+      #expect(try Data(contentsOf: file) == Data(bytes))
+      try #require(try CV.imwritemulti(file.path, img: [view], params: options))
+      #expect(try Data(contentsOf: file) == Data(bytes))
+    }
+    try expect(view, matches: "Generated/patch")
   }
 }

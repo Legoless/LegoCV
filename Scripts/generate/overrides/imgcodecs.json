@@ -21,6 +21,15 @@
   },
   "// imread": "The dst overload validates an existing allocation. The generated into overload of the returning function replaces it.",
   "modes": {"cv.imread": {"dst": "IO"}},
+  "// contiguous": "The PAM writer copies width times height pixels in one operation. All six entry points can select it.",
+  "contiguous": {
+    "cv.imencode": ["img"],
+    "cv.imencodeWithMetadata": ["img"],
+    "cv.imencodemulti": ["imgs"],
+    "cv.imwrite": ["img"],
+    "cv.imwriteWithMetadata": ["img"],
+    "cv.imwritemulti": ["img"]
+  },
   "variants": {
     "cv.imdecode": [{}, {"buf": "vector_uchar"}],
     "cv.imdecodemulti": [{}, {"buf": "vector_uchar"}],
