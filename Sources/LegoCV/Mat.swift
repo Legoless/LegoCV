@@ -165,7 +165,8 @@ public struct Mat: @unchecked Sendable {
 //
 // - Swift writes only to pixels that nothing else shares. See makeExclusive().
 // - A matrix that a function or method returns or fills gets its own pixels if anything else, such
-//   as an OpenCV object, still shares them after the call. So does an in-out matrix.
+//   as an OpenCV object, still shares them after the call. So does an in-out matrix. If the call
+//   or the copy fails, a still-shared output is cleared.
 // - A property getter returns a matrix of its own through `Mat.make`. A setter passes its value
 //   with `keeping: .writing`, so the object stores a copy.
 // - An object may keep a matrix that a method gets. If it only reads it, that is fine, because a
@@ -210,18 +211,22 @@ extension Mat {
       guard let report = Mat.keptArgumentHandler else { return try withHandle(body) }
       return try withHandle { handle throws(CVError) in
         let before = unsafe lcv_mat_share_count(handle)
-        let result = try unsafe body(handle)
-        if unsafe lcv_mat_share_count(handle) > before { report(function) }
-        return result
+        defer { if unsafe lcv_mat_share_count(handle) > before { report(function) } }
+        return try unsafe body(handle)
       }
     }
   }
 
   /// A new matrix that `body` fills.
   @safe static func output(_ body: (OpaquePointer) throws(CVError) -> Void) throws(CVError) -> Mat {
+    try output(body).0
+  }
+
+  /// A new matrix and the other results of the call, for example another `Mat.output`.
+  @safe static func output<R>(_ body: (OpaquePointer) throws(CVError) -> R) throws(CVError) -> (Mat, R) {
     var result = Mat()
-    try result.withOutputHandle(body)
-    return result
+    let other = try result.withOutputHandle(body)
+    return (result, other)
   }
 
   /// The handle for a result that replaces this value. OpenCV sees an empty matrix, so the result
@@ -237,35 +242,32 @@ extension Mat {
       self = fresh
       return result
     }
-    let result: R
-    do throws(CVError) {
-      result = try withHandle { handle throws(CVError) in
-        try unsafe check(lcv_mat_begin_output(handle))
-        defer { unsafe lcv_mat_end_output(handle) }
-        return try unsafe body(handle)
-      }
-    } catch {
-      // OpenCV may have put an object's pixels here before the error.
-      if !isExclusive() { self = Mat() }
-      throw error
+    return try withExclusiveResult { handle throws(CVError) in
+      try unsafe check(lcv_mat_begin_output(handle))
+      defer { unsafe lcv_mat_end_output(handle) }
+      return try unsafe body(handle)
     }
-    try makeExclusive()
-    return result
   }
 
   /// The handle for changing the pixels, which are copied first if they are shared, and again
   /// afterwards if an OpenCV object kept them.
   @safe mutating func withMutableHandle<R>(_ body: (OpaquePointer) throws(CVError) -> R) throws(CVError) -> R {
     try makeExclusive()
-    let result: R
+    return try withExclusiveResult(body)
+  }
+
+  /// OpenCV can keep or return an alias even when the call or the final clone throws.
+  @safe private mutating func withExclusiveResult<R>(
+    _ body: (OpaquePointer) throws(CVError) -> R
+  ) throws(CVError) -> R {
     do throws(CVError) {
-      result = try withHandle(body)
+      let result = try withHandle(body)
+      try makeExclusive()
+      return result
     } catch {
-      if !isExclusive() { self = (try? copy()) ?? Mat() }
+      if !isExclusive() { self = Mat() }
       throw error
     }
-    try makeExclusive()
-    return result
   }
 
   /// Takes ownership of a handle that a C function returns. The matrix gets pixels of its own if
@@ -343,10 +345,11 @@ extension Array where Element == Mat {
     case .no:
       guard let report = Mat.keptArgumentHandler else { return try withHandles(body) }
       let before = map { mat in mat.withHandle { unsafe lcv_mat_share_count($0) } }
-      let result = try withHandles(body)
-      let after = map { mat in mat.withHandle { unsafe lcv_mat_share_count($0) } }
-      if zip(before, after).contains(where: { $1 > $0 }) { report(function) }
-      return result
+      defer {
+        let after = map { mat in mat.withHandle { unsafe lcv_mat_share_count($0) } }
+        if zip(before, after).contains(where: { $1 > $0 }) { report(function) }
+      }
+      return try withHandles(body)
     }
   }
 }

@@ -70,8 +70,8 @@ import Testing
         try keeper.update(&changed)
         try keeper.keepAll([value, changed], keeping: .writing)
         _ = try keeper.all()
-        try keeper.keepAll([value], keeping: .reading)
         _ = try keeper.step()
+        try keeper.keepAll([value], keeping: .reading)
       }
     }
   }
