@@ -99,6 +99,9 @@ func expectUpright(_ mat: Mat, orientation: CGImagePropertyOrientation, reds: [U
     ])
     let rgb = try Mat(copying: image, layout: .rgb)
     #expect(try rgb.elements(as: UInt8.self) == [0, 0, 0, 22, 22, 22, 128, 128, 128, 255, 255, 255])
+    let withAlpha = try testImage(
+      [128, 128, 0, 0], width: 2, height: 1, stride: 4, space: CGColorSpaceCreateDeviceGray(), channels: 2)
+    #expect(try Mat(copying: withAlpha).elements(as: UInt8.self) == [255, 255, 255, 128, 0, 0, 0, 0])
   }
 
   @Test func threeChannelExports() throws {
@@ -126,7 +129,7 @@ func expectUpright(_ mat: Mat, orientation: CGImagePropertyOrientation, reds: [U
     let indexed = try testImage([1, 0], width: 2, height: 1, stride: 2, space: palette, channels: 1, info: 0)
     #expect(try Mat(copying: indexed).elements(as: UInt8.self) == [60, 50, 40, 255, 3, 2, 1, 255])
     let high = try testImage(
-      [255, 255, 128, 128, 7, 7, 255, 255], width: 1, height: 1, stride: 8, bits: 16,
+      [255, 238, 128, 100, 7, 0, 255, 255], width: 1, height: 1, stride: 8, bits: 16,
       info: CGBitmapInfo.byteOrder16Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue)
     #expect(try Mat(copying: high).elements(as: UInt8.self) == [7, 128, 255, 255])
   }

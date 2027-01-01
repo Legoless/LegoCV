@@ -22,7 +22,8 @@ import Testing
       try expectNoLeaks {
         try autoreleasepool {
           let timing = CMSampleTimingInfo(
-            duration: CMTime(value: 1, timescale: 30), presentationTimeStamp: CMTime(value: Int64(frame), timescale: 30),
+            duration: CMTime(value: 1, timescale: 30),
+            presentationTimeStamp: CMTime(value: Int64(frame), timescale: 30),
             decodeTimeStamp: .invalid)
           let video = try source.sampleBuffer(timing: timing)
           sample = video

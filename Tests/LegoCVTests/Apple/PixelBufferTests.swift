@@ -148,6 +148,17 @@ func testPixels(
     #expect(try testPixels(destination, active: 2, checkPadding: true) == [29, 150, 76, 255])
   }
 
+  @Test func openCVOutputDetachesFromWrappedPixels() throws {
+    let buffer = try testBuffer(kCVPixelFormatType_OneComponent8, width: 2, height: 2)
+    try setTestPixels(buffer, bytes: [1, 2, 3, 4])
+    var output = try Mat(wrapping: buffer)
+    let bgr = try Mat(
+      rows: 2, cols: 2, channels: 3, elements: [0, 0, 255, 255, 0, 0, 0, 255, 0, 0, 0, 0] as [UInt8])
+    try bgr.convert(.bgrToGray, into: &output)
+    #expect(try output.elements(as: UInt8.self) == [76, 29, 150, 0])
+    #expect(try testPixels(buffer, active: 2, checkPadding: true) == [1, 2, 3, 4])
+  }
+
   @Test func rgbaWhereRegistered() throws {
     let type = kCVPixelFormatType_32RGBA
     let mat = try Mat(rows: 2, cols: 1, channels: 4, elements: [1, 2, 3, 4, 5, 6, 7, 8] as [UInt8])
