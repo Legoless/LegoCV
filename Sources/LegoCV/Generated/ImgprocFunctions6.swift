@@ -36,16 +36,15 @@ extension CV {
     ltype: Mat.Depth = .int32,
     into labels: inout Mat
   ) throws(CVError) -> Int {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_image = unsafe image.lower(&_arena)
     let _arg_connectivity = try connectivity.c
     let _arg_ltype = ltype.c
     var _result = Int32()
-    try labels.withOutputHandle { _arg_labels in
-      unsafe lcv_imgproc_connectedComponents_2(_arg_image, _arg_labels, _arg_connectivity, _arg_ltype, &_result)
+    return try image.withHandle { _arg_image throws(CVError) in
+      return try labels.withOutputHandle { _arg_labels throws(CVError) in
+        try unsafe check(lcv_imgproc_connectedComponents_2(_arg_image, _arg_labels, _arg_connectivity, _arg_ltype, &_result))
+        return Int(_result)
+      }
     }
-    return Int(_result)
   }
 }
 
@@ -95,21 +94,20 @@ extension CV {
     stats: inout Mat,
     centroids: inout Mat
   ) throws(CVError) -> Int {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_image = unsafe image.lower(&_arena)
     let _arg_connectivity = try connectivity.c
     let _arg_ltype = ltype.c
     let _arg_ccltype = try ccltype.c
     var _result = Int32()
-    try labels.withMutableHandle { _arg_labels throws(CVError) in
-      try stats.withMutableHandle { _arg_stats throws(CVError) in
-        try centroids.withOutputHandle { _arg_centroids in
-          unsafe lcv_imgproc_connectedComponentsWithStats(_arg_image, _arg_labels, _arg_stats, _arg_centroids, _arg_connectivity, _arg_ltype, _arg_ccltype, &_result)
+    return try image.withHandle { _arg_image throws(CVError) in
+      return try labels.withOutputHandle { _arg_labels throws(CVError) in
+        return try stats.withOutputHandle { _arg_stats throws(CVError) in
+          return try centroids.withOutputHandle { _arg_centroids throws(CVError) in
+            try unsafe check(lcv_imgproc_connectedComponentsWithStats(_arg_image, _arg_labels, _arg_stats, _arg_centroids, _arg_connectivity, _arg_ltype, _arg_ccltype, &_result))
+            return Int(_result)
+          }
         }
       }
     }
-    return Int(_result)
   }
 }
 
@@ -143,20 +141,19 @@ extension CV {
     stats: inout Mat,
     centroids: inout Mat
   ) throws(CVError) -> Int {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_image = unsafe image.lower(&_arena)
     let _arg_connectivity = try connectivity.c
     let _arg_ltype = ltype.c
     var _result = Int32()
-    try labels.withMutableHandle { _arg_labels throws(CVError) in
-      try stats.withMutableHandle { _arg_stats throws(CVError) in
-        try centroids.withOutputHandle { _arg_centroids in
-          unsafe lcv_imgproc_connectedComponentsWithStats_2(_arg_image, _arg_labels, _arg_stats, _arg_centroids, _arg_connectivity, _arg_ltype, &_result)
+    return try image.withHandle { _arg_image throws(CVError) in
+      return try labels.withOutputHandle { _arg_labels throws(CVError) in
+        return try stats.withOutputHandle { _arg_stats throws(CVError) in
+          return try centroids.withOutputHandle { _arg_centroids throws(CVError) in
+            try unsafe check(lcv_imgproc_connectedComponentsWithStats_2(_arg_image, _arg_labels, _arg_stats, _arg_centroids, _arg_connectivity, _arg_ltype, &_result))
+            return Int(_result)
+          }
         }
       }
     }
-    return Int(_result)
   }
 }
 
@@ -189,16 +186,15 @@ extension CV {
     method: ContourApproximationModes,
     offset: Point = Point()
   ) throws(CVError) -> (contours: [[Point]], hierarchy: [Vec4i]) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_image = unsafe image.lower(&_arena)
     var _arg_contours = unsafe lcv_array()
     var _arg_hierarchy = unsafe lcv_array()
     let _arg_mode = try mode.c
     let _arg_method = try method.c
     let _arg_offset = try offset.c
-    try unsafe check(lcv_imgproc_findContours(_arg_image, &_arg_contours, &_arg_hierarchy, _arg_mode, _arg_method, _arg_offset))
-    return (contours: try unsafe [[Point]].lift(_arg_contours), hierarchy: try unsafe [Vec4i].lift(_arg_hierarchy))
+    return try image.withHandle { _arg_image throws(CVError) in
+      try unsafe check(lcv_imgproc_findContours(_arg_image, &_arg_contours, &_arg_hierarchy, _arg_mode, _arg_method, _arg_offset))
+      return (contours: try unsafe [[Point]].lift(_arg_contours), hierarchy: try unsafe [Vec4i].lift(_arg_hierarchy))
+    }
   }
 }
 
@@ -207,25 +203,23 @@ extension CV {
   public static func findContoursLinkRunsWithHierarchy(
     _ image: Mat
   ) throws(CVError) -> (contours: [[Point]], hierarchy: [Vec4i]) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_image = unsafe image.lower(&_arena)
     var _arg_contours = unsafe lcv_array()
     var _arg_hierarchy = unsafe lcv_array()
-    try unsafe check(lcv_imgproc_findContoursLinkRuns(_arg_image, &_arg_contours, &_arg_hierarchy))
-    return (contours: try unsafe [[Point]].lift(_arg_contours), hierarchy: try unsafe [Vec4i].lift(_arg_hierarchy))
+    return try image.withHandle { _arg_image throws(CVError) in
+      try unsafe check(lcv_imgproc_findContoursLinkRuns(_arg_image, &_arg_contours, &_arg_hierarchy))
+      return (contours: try unsafe [[Point]].lift(_arg_contours), hierarchy: try unsafe [Vec4i].lift(_arg_hierarchy))
+    }
   }
 }
 
 extension CV {
   /// C++: `cv::findContoursLinkRuns`
   public static func findContoursLinkRuns(_ image: Mat) throws(CVError) -> [[Point]] {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_image = unsafe image.lower(&_arena)
     var _arg_contours = unsafe lcv_array()
-    try unsafe check(lcv_imgproc_findContoursLinkRuns_2(_arg_image, &_arg_contours))
-    return try unsafe [[Point]].lift(_arg_contours)
+    return try image.withHandle { _arg_image throws(CVError) in
+      try unsafe check(lcv_imgproc_findContoursLinkRuns_2(_arg_image, &_arg_contours))
+      return try unsafe [[Point]].lift(_arg_contours)
+    }
   }
 }
 
@@ -270,12 +264,11 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::applyColorMap`
   public static func applyColorMap(_ src: Mat, colormap: ColormapTypes, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_colormap = try colormap.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_applyColorMap(_arg_src, _arg_dst, _arg_colormap)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_imgproc_applyColorMap(_arg_src, _arg_dst, _arg_colormap))
+      }
     }
   }
 }
@@ -299,12 +292,12 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::applyColorMap`
   public static func applyColorMap(_ src: Mat, userColor: Mat, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    let _arg_userColor = unsafe userColor.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_applyColorMap_2(_arg_src, _arg_dst, _arg_userColor)
+    try src.withHandle { _arg_src throws(CVError) in
+      try userColor.withHandle { _arg_userColor throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_imgproc_applyColorMap_2(_arg_src, _arg_dst, _arg_userColor))
+        }
+      }
     }
   }
 }
@@ -411,15 +404,17 @@ extension CV {
     length: Float,
     thickness: Int = 3
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_cameraMatrix = unsafe cameraMatrix.lower(&_arena)
-    let _arg_distCoeffs = unsafe distCoeffs.lower(&_arena)
-    let _arg_rvec = unsafe rvec.lower(&_arena)
-    let _arg_tvec = unsafe tvec.lower(&_arena)
     let _arg_thickness = try thickness.c
-    try image.withMutableHandle { _arg_image throws(CVError) in
-      try unsafe check(lcv_imgproc_drawFrameAxes(_arg_image, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, length, _arg_thickness))
+    try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
+      try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
+        try rvec.withHandle { _arg_rvec throws(CVError) in
+          try tvec.withHandle { _arg_tvec throws(CVError) in
+            try image.withMutableHandle { _arg_image throws(CVError) in
+              try unsafe check(lcv_imgproc_drawFrameAxes(_arg_image, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, length, _arg_thickness))
+            }
+          }
+        }
+      }
     }
   }
 }

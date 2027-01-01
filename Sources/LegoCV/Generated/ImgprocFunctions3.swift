@@ -65,15 +65,17 @@ extension CV {
   ) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_op = try op.c
-    let _arg_kernel = unsafe kernel.lower(&_arena)
     let _arg_anchor = try anchor.c
     let _arg_iterations = try iterations.c
     let _arg_borderType = try borderType.c
     let _arg_borderValue = try unsafe _arena.lower(optional: borderValue)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_morphologyEx(_arg_src, _arg_dst, _arg_op, _arg_kernel, _arg_anchor, _arg_iterations, _arg_borderType, _arg_borderValue)
+    try src.withHandle { _arg_src throws(CVError) in
+      try kernel.withHandle { _arg_kernel throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_imgproc_morphologyEx(_arg_src, _arg_dst, _arg_op, _arg_kernel, _arg_anchor, _arg_iterations, _arg_borderType, _arg_borderValue))
+        }
+      }
     }
   }
 }
@@ -135,13 +137,12 @@ extension CV {
     interpolation: InterpolationFlags = .linear,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_dsize = try dsize.c
     let _arg_interpolation = try interpolation.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_resize(_arg_src, _arg_dst, _arg_dsize, fx, fy, _arg_interpolation)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_imgproc_resize(_arg_src, _arg_dst, _arg_dsize, fx, fy, _arg_interpolation))
+      }
     }
   }
 }
@@ -199,17 +200,17 @@ extension CV {
     hint: AlgorithmHint = .default,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    let _arg_M = unsafe M.lower(&_arena)
     let _arg_dsize = try dsize.c
     let _arg_flags = try flags.c
     let _arg_borderMode = try borderMode.c
     let _arg_borderValue = try borderValue.c
     let _arg_hint = try hint.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_warpAffine(_arg_src, _arg_dst, _arg_M, _arg_dsize, _arg_flags, _arg_borderMode, _arg_borderValue, _arg_hint)
+    try src.withHandle { _arg_src throws(CVError) in
+      try M.withHandle { _arg_M throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_imgproc_warpAffine(_arg_src, _arg_dst, _arg_M, _arg_dsize, _arg_flags, _arg_borderMode, _arg_borderValue, _arg_hint))
+        }
+      }
     }
   }
 }
@@ -267,17 +268,17 @@ extension CV {
     hint: AlgorithmHint = .default,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    let _arg_M = unsafe M.lower(&_arena)
     let _arg_dsize = try dsize.c
     let _arg_flags = try flags.c
     let _arg_borderMode = try borderMode.c
     let _arg_borderValue = try borderValue.c
     let _arg_hint = try hint.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_warpPerspective(_arg_src, _arg_dst, _arg_M, _arg_dsize, _arg_flags, _arg_borderMode, _arg_borderValue, _arg_hint)
+    try src.withHandle { _arg_src throws(CVError) in
+      try M.withHandle { _arg_M throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_imgproc_warpPerspective(_arg_src, _arg_dst, _arg_M, _arg_dsize, _arg_flags, _arg_borderMode, _arg_borderValue, _arg_hint))
+        }
+      }
     }
   }
 }
@@ -350,17 +351,18 @@ extension CV {
     hint: AlgorithmHint = .default,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    let _arg_map1 = unsafe map1.lower(&_arena)
-    let _arg_map2 = unsafe map2.lower(&_arena)
     let _arg_interpolation = try interpolation.c
     let _arg_borderMode = try borderMode.c
     let _arg_borderValue = try borderValue.c
     let _arg_hint = try hint.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_remap(_arg_src, _arg_dst, _arg_map1, _arg_map2, _arg_interpolation, _arg_borderMode, _arg_borderValue, _arg_hint)
+    try src.withHandle { _arg_src throws(CVError) in
+      try map1.withHandle { _arg_map1 throws(CVError) in
+        try map2.withHandle { _arg_map2 throws(CVError) in
+          try dst.withOutputHandle { _arg_dst throws(CVError) in
+            try unsafe check(lcv_imgproc_remap(_arg_src, _arg_dst, _arg_map1, _arg_map2, _arg_interpolation, _arg_borderMode, _arg_borderValue, _arg_hint))
+          }
+        }
+      }
     }
   }
 }
@@ -417,14 +419,14 @@ extension CV {
     into dstmap1: inout Mat,
     dstmap2: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_map1 = unsafe map1.lower(&_arena)
-    let _arg_map2 = unsafe map2.lower(&_arena)
     let _arg_dstmap1type = try dstmap1type.c
-    try dstmap1.withMutableHandle { _arg_dstmap1 throws(CVError) in
-      try dstmap2.withOutputHandle { _arg_dstmap2 in
-        unsafe lcv_imgproc_convertMaps(_arg_map1, _arg_map2, _arg_dstmap1, _arg_dstmap2, _arg_dstmap1type, nninterpolation)
+    try map1.withHandle { _arg_map1 throws(CVError) in
+      try map2.withHandle { _arg_map2 throws(CVError) in
+        try dstmap1.withOutputHandle { _arg_dstmap1 throws(CVError) in
+          try dstmap2.withOutputHandle { _arg_dstmap2 throws(CVError) in
+            try unsafe check(lcv_imgproc_convertMaps(_arg_map1, _arg_map2, _arg_dstmap1, _arg_dstmap2, _arg_dstmap1type, nninterpolation))
+          }
+        }
       }
     }
   }
@@ -479,14 +481,16 @@ extension CV {
     newCameraMatrix: Mat? = nil,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    let _arg_cameraMatrix = unsafe cameraMatrix.lower(&_arena)
-    let _arg_distCoeffs = unsafe distCoeffs.lower(&_arena)
-    let _arg_newCameraMatrix = unsafe newCameraMatrix?.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_undistort(_arg_src, _arg_dst, _arg_cameraMatrix, _arg_distCoeffs, _arg_newCameraMatrix)
+    try src.withHandle { _arg_src throws(CVError) in
+      try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
+        try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
+          try newCameraMatrix.withHandle { _arg_newCameraMatrix throws(CVError) in
+            try dst.withOutputHandle { _arg_dst throws(CVError) in
+              try unsafe check(lcv_imgproc_undistort(_arg_src, _arg_dst, _arg_cameraMatrix, _arg_distCoeffs, _arg_newCameraMatrix))
+            }
+          }
+        }
+      }
     }
   }
 }
@@ -582,17 +586,19 @@ extension CV {
     into map1: inout Mat,
     map2: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_cameraMatrix = unsafe cameraMatrix.lower(&_arena)
-    let _arg_distCoeffs = unsafe distCoeffs.lower(&_arena)
-    let _arg_R = unsafe R.lower(&_arena)
-    let _arg_newCameraMatrix = unsafe newCameraMatrix.lower(&_arena)
     let _arg_size = try size.c
     let _arg_m1type = try m1type.c
-    try map1.withMutableHandle { _arg_map1 throws(CVError) in
-      try map2.withOutputHandle { _arg_map2 in
-        unsafe lcv_imgproc_initUndistortRectifyMap(_arg_cameraMatrix, _arg_distCoeffs, _arg_R, _arg_newCameraMatrix, _arg_size, _arg_m1type, _arg_map1, _arg_map2)
+    try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
+      try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
+        try R.withHandle { _arg_R throws(CVError) in
+          try newCameraMatrix.withHandle { _arg_newCameraMatrix throws(CVError) in
+            try map1.withOutputHandle { _arg_map1 throws(CVError) in
+              try map2.withOutputHandle { _arg_map2 throws(CVError) in
+                try unsafe check(lcv_imgproc_initUndistortRectifyMap(_arg_cameraMatrix, _arg_distCoeffs, _arg_R, _arg_newCameraMatrix, _arg_size, _arg_m1type, _arg_map1, _arg_map2))
+              }
+            }
+          }
+        }
       }
     }
   }
@@ -691,17 +697,19 @@ extension CV {
     into map1: inout Mat,
     map2: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_cameraMatrix = unsafe cameraMatrix.lower(&_arena)
-    let _arg_distCoeffs = unsafe distCoeffs.lower(&_arena)
-    let _arg_R = unsafe R.lower(&_arena)
-    let _arg_newCameraMatrix = unsafe newCameraMatrix.lower(&_arena)
     let _arg_size = try size.c
     let _arg_m1type = try m1type.c
-    try map1.withMutableHandle { _arg_map1 throws(CVError) in
-      try map2.withOutputHandle { _arg_map2 in
-        unsafe lcv_imgproc_initInverseRectificationMap(_arg_cameraMatrix, _arg_distCoeffs, _arg_R, _arg_newCameraMatrix, _arg_size, _arg_m1type, _arg_map1, _arg_map2)
+    try cameraMatrix.withHandle { _arg_cameraMatrix throws(CVError) in
+      try distCoeffs.withHandle { _arg_distCoeffs throws(CVError) in
+        try R.withHandle { _arg_R throws(CVError) in
+          try newCameraMatrix.withHandle { _arg_newCameraMatrix throws(CVError) in
+            try map1.withOutputHandle { _arg_map1 throws(CVError) in
+              try map2.withOutputHandle { _arg_map2 throws(CVError) in
+                try unsafe check(lcv_imgproc_initInverseRectificationMap(_arg_cameraMatrix, _arg_distCoeffs, _arg_R, _arg_newCameraMatrix, _arg_size, _arg_m1type, _arg_map1, _arg_map2))
+              }
+            }
+          }
+        }
       }
     }
   }
@@ -752,14 +760,13 @@ extension CV {
     patchType: Mat.Depth? = nil,
     into patch: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_image = unsafe image.lower(&_arena)
     let _arg_patchSize = try patchSize.c
     let _arg_center = try center.c
     let _arg_patchType = patchType.c
-    try patch.withOutputHandle { _arg_patch in
-      unsafe lcv_imgproc_getRectSubPix(_arg_image, _arg_patchSize, _arg_center, _arg_patch, _arg_patchType)
+    try image.withHandle { _arg_image throws(CVError) in
+      try patch.withOutputHandle { _arg_patch throws(CVError) in
+        try unsafe check(lcv_imgproc_getRectSubPix(_arg_image, _arg_patchSize, _arg_center, _arg_patch, _arg_patchType))
+      }
     }
   }
 }
@@ -870,14 +877,13 @@ extension CV {
     flags: Int,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_dsize = try dsize.c
     let _arg_center = try center.c
     let _arg_flags = try flags.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_warpPolar(_arg_src, _arg_dst, _arg_dsize, _arg_center, maxRadius, _arg_flags)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_imgproc_warpPolar(_arg_src, _arg_dst, _arg_dsize, _arg_center, maxRadius, _arg_flags))
+      }
     }
   }
 }

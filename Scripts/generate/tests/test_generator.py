@@ -112,17 +112,25 @@ class GeneratorTests(unittest.TestCase):
                     decisions[model._signature(call.source, typed=True)] = args
         self.assertEqual(self.all.overrides.mat_inputs, decisions)
 
-    def test_writable_inputs_are_copied_before_the_native_call(self):
-        def function(module, name):
-            return cpp.function(next(c for c in self.all.calls[module] if c.source.name == name))
+    def test_object_inputs_use_the_shared_matrix_helpers(self):
+        def function(module, name, accessor=""):
+            return swift.functions(next(c for c in self.all.calls[module]
+                                        if c.source.name == name and c.accessor == accessor))
 
         # FaceRecognizerSF normalizes its nominal inputs in place.
         match = function("objdetect", "cv.FaceRecognizerSF.match")
-        self.assertIn("mat(arg_face_feature1).clone()", match)
-        self.assertIn("mat(arg_face_feature2).clone()", match)
-        self.assertIn("copies(arg_inputs)", function("dnn", "cv.dnn.Layer.finalize"))
-        # DescriptorMatcher retains the training matrices but only reads their pixels.
-        self.assertNotIn("copies(arg_descriptors)", function("features", "cv.DescriptorMatcher.add"))
+        self.assertIn('face_feature1.withArgumentHandle("FaceRecognizerSF.match", keeping: .writing)', match)
+        self.assertIn('face_feature2.withArgumentHandle("FaceRecognizerSF.match", keeping: .writing)', match)
+        self.assertIn('inputs.withArgumentHandles("dnn.Layer.finalize", keeping: .writing)',
+                      function("dnn", "cv.dnn.Layer.finalize"))
+        self.assertIn('descriptors.withArgumentHandles("DescriptorMatcher.add", keeping: .reading)',
+                      function("features", "cv.DescriptorMatcher.add"))
+        self.assertIn('src.withArgumentHandle("CLAHE.apply", keeping: .no)', function("imgproc", "cv.CLAHE.apply"))
+        self.assertIn('value.withArgumentHandle("KalmanFilter.statePost", keeping: .writing)',
+                      function("video", "cv.KalmanFilter.statePost", "set"))
+        maps = function("imgproc", "cv.convertMaps")
+        self.assertEqual(maps.count(".withOutputHandle"), 2)
+        self.assertNotIn(".withMutableHandle", maps)
 
     def test_exposure_alignment_returns_the_matrices_it_fills(self):
         for call in self.all.calls["photo"]:

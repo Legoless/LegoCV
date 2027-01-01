@@ -66,18 +66,19 @@ extension CV {
     into dist: inout Mat,
     nidx: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src1 = unsafe src1.lower(&_arena)
-    let _arg_src2 = unsafe src2.lower(&_arena)
     let _arg_dtype = dtype.c
     let _arg_normType = try normType.c
     let _arg_K = try K.c
-    let _arg_mask = unsafe mask?.lower(&_arena)
     let _arg_update = try update.c
-    try dist.withMutableHandle { _arg_dist throws(CVError) in
-      try nidx.withOutputHandle { _arg_nidx in
-        unsafe lcv_core_batchDistance(_arg_src1, _arg_src2, _arg_dist, _arg_dtype, _arg_nidx, _arg_normType, _arg_K, _arg_mask, _arg_update, crosscheck)
+    try src1.withHandle { _arg_src1 throws(CVError) in
+      try src2.withHandle { _arg_src2 throws(CVError) in
+        try mask.withHandle { _arg_mask throws(CVError) in
+          try dist.withOutputHandle { _arg_dist throws(CVError) in
+            try nidx.withOutputHandle { _arg_nidx throws(CVError) in
+              try unsafe check(lcv_core_batchDistance(_arg_src1, _arg_src2, _arg_dist, _arg_dtype, _arg_nidx, _arg_normType, _arg_K, _arg_mask, _arg_update, crosscheck))
+            }
+          }
+        }
       }
     }
   }
@@ -177,14 +178,14 @@ extension CV {
     mask: Mat? = nil,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_norm_type = try norm_type.c
     let _arg_dtype = dtype.c
-    let _arg_mask = unsafe mask?.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_normalize(_arg_src, _arg_dst, alpha, beta, _arg_norm_type, _arg_dtype, _arg_mask)
+    try src.withHandle { _arg_src throws(CVError) in
+      try mask.withHandle { _arg_mask throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_core_normalize(_arg_src, _arg_dst, alpha, beta, _arg_norm_type, _arg_dtype, _arg_mask))
+        }
+      }
     }
   }
 }
@@ -220,16 +221,16 @@ extension CV {
     _ src: Mat,
     mask: Mat? = nil
   ) throws(CVError) -> (minVal: Double, maxVal: Double, minLoc: Point, maxLoc: Point) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     var _arg_minVal = Double()
     var _arg_maxVal = Double()
     var _arg_minLoc = lcv_core_Point()
     var _arg_maxLoc = lcv_core_Point()
-    let _arg_mask = unsafe mask?.lower(&_arena)
-    try unsafe check(lcv_core_minMaxLoc(_arg_src, &_arg_minVal, &_arg_maxVal, &_arg_minLoc, &_arg_maxLoc, _arg_mask))
-    return (minVal: _arg_minVal, maxVal: _arg_maxVal, minLoc: Point.lift(_arg_minLoc), maxLoc: Point.lift(_arg_maxLoc))
+    return try src.withHandle { _arg_src throws(CVError) in
+      return try mask.withHandle { _arg_mask throws(CVError) in
+        try unsafe check(lcv_core_minMaxLoc(_arg_src, &_arg_minVal, &_arg_maxVal, &_arg_minLoc, &_arg_maxLoc, _arg_mask))
+        return (minVal: _arg_minVal, maxVal: _arg_maxVal, minLoc: Point.lift(_arg_minLoc), maxLoc: Point.lift(_arg_maxLoc))
+      }
+    }
   }
 }
 
@@ -265,12 +266,11 @@ extension CV {
     lastIndex: Bool = false,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_axis = try axis.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_reduceArgMin(_arg_src, _arg_dst, _arg_axis, lastIndex)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_reduceArgMin(_arg_src, _arg_dst, _arg_axis, lastIndex))
+      }
     }
   }
 }
@@ -307,12 +307,11 @@ extension CV {
     lastIndex: Bool = false,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_axis = try axis.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_reduceArgMax(_arg_src, _arg_dst, _arg_axis, lastIndex)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_reduceArgMax(_arg_src, _arg_dst, _arg_axis, lastIndex))
+      }
     }
   }
 }
@@ -362,14 +361,13 @@ extension CV {
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_dim = try dim.c
     let _arg_rtype = try rtype.c
     let _arg_dtype = dtype.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_reduce(_arg_src, _arg_dst, _arg_dim, _arg_rtype, _arg_dtype)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_reduce(_arg_src, _arg_dst, _arg_dim, _arg_rtype, _arg_dtype))
+      }
     }
   }
 }
@@ -410,10 +408,11 @@ extension CV {
   public static func reduce(_ src: Mat, params: ReduceParams, into dst: inout Mat) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_params = try unsafe _arena.lower(params)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_reduce_2(_arg_src, _arg_dst, _arg_params)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_reduce_2(_arg_src, _arg_dst, _arg_params))
+      }
     }
   }
 }
@@ -433,11 +432,11 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::merge`
   public static func merge(_ mv: [Mat], into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_mv = try unsafe _arena.lower(mv)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_merge(_arg_mv, _arg_dst)
+    try mv.withHandles { _arg_mv_items, _arg_mv_count throws(CVError) in
+      let _arg_mv = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_mv_items), count: _arg_mv_count)
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_merge(_arg_mv, _arg_dst))
+      }
     }
   }
 }
@@ -449,12 +448,11 @@ extension CV {
   ///   - m: input multi-channel array.
   /// - Returns: output vector of arrays; the arrays themselves are reallocated, if needed.
   public static func split(_ m: Mat) throws(CVError) -> [Mat] {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_m = unsafe m.lower(&_arena)
     var _arg_mv = unsafe lcv_array()
-    try unsafe check(lcv_core_split(_arg_m, &_arg_mv))
-    return try unsafe [Mat].lift(_arg_mv)
+    return try m.withHandle { _arg_m throws(CVError) in
+      try unsafe check(lcv_core_split(_arg_m, &_arg_mv))
+      return try unsafe Mat.liftArray(_arg_mv)
+    }
   }
 }
 
@@ -468,11 +466,13 @@ extension CV {
   public static func mixChannels(_ src: [Mat], dst: inout [Mat], fromTo: [Int]) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
-    let _arg_src = try unsafe _arena.lower(src)
     var _arg_dst = try unsafe _arena.lower(dst)
     let _arg_fromTo = try unsafe _arena.lower(fromTo)
-    try unsafe check(lcv_core_mixChannels(_arg_src, &_arg_dst, _arg_fromTo))
-    dst = try unsafe [Mat].lift(_arg_dst)
+    try src.withHandles { _arg_src_items, _arg_src_count throws(CVError) in
+      let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
+      try unsafe check(lcv_core_mixChannels(_arg_src, &_arg_dst, _arg_fromTo))
+      dst = try unsafe Mat.liftArray(_arg_dst)
+    }
   }
 }
 
@@ -497,12 +497,11 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::extractChannel`
   public static func extractChannel(_ src: Mat, coi: Int, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_coi = try coi.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_extractChannel(_arg_src, _arg_dst, _arg_coi)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_extractChannel(_arg_src, _arg_dst, _arg_coi))
+      }
     }
   }
 }
@@ -519,12 +518,11 @@ extension CV {
   ///   - dst: output array
   ///   - coi: index of channel for insertion
   public static func insertChannel(_ src: Mat, dst: inout Mat, coi: Int) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_coi = try coi.c
-    try dst.withMutableHandle { _arg_dst throws(CVError) in
-      try unsafe check(lcv_core_insertChannel(_arg_src, _arg_dst, _arg_coi))
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withMutableHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_insertChannel(_arg_src, _arg_dst, _arg_coi))
+      }
     }
   }
 }
@@ -576,12 +574,11 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::flip`
   public static func flip(_ src: Mat, flipCode: Int, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_flipCode = try flipCode.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_flip(_arg_src, _arg_dst, _arg_flipCode)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_flip(_arg_src, _arg_dst, _arg_flipCode))
+      }
     }
   }
 }
@@ -608,12 +605,11 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::flipND`
   public static func flipND(_ src: Mat, axis: Int, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_axis = try axis.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_flipND(_arg_src, _arg_dst, _arg_axis)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_flipND(_arg_src, _arg_dst, _arg_axis))
+      }
     }
   }
 }
@@ -646,10 +642,11 @@ extension CV {
   public static func squeeze(_ src: Mat, axes: [Int] = [], into dst: inout Mat) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_axes = try unsafe _arena.lower(axes)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_squeeze(_arg_src, _arg_dst, _arg_axes)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_squeeze(_arg_src, _arg_dst, _arg_axes))
+      }
     }
   }
 }
@@ -677,10 +674,11 @@ extension CV {
   public static func unsqueeze(_ src: Mat, axes: [Int], into dst: inout Mat) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_axes = try unsafe _arena.lower(axes)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_unsqueeze(_arg_src, _arg_dst, _arg_axes)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_unsqueeze(_arg_src, _arg_dst, _arg_axes))
+      }
     }
   }
 }
@@ -709,13 +707,12 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::flatten`
   public static func flatten(_ src: Mat, startAxis: Int = 0, endAxis: Int = -1, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_startAxis = try startAxis.c
     let _arg_endAxis = try endAxis.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_flatten(_arg_src, _arg_dst, _arg_startAxis, _arg_endAxis)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_flatten(_arg_src, _arg_dst, _arg_startAxis, _arg_endAxis))
+      }
     }
   }
 }
@@ -753,10 +750,11 @@ extension CV {
   ) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_newShape = try unsafe _arena.lower(newShape)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_reshape(_arg_src, _arg_dst, _arg_newShape, allowZero)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_reshape(_arg_src, _arg_dst, _arg_newShape, allowZero))
+      }
     }
   }
 }
@@ -787,12 +785,12 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::concat`
   public static func concat(_ src: [Mat], axis: Int, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = try unsafe _arena.lower(src)
     let _arg_axis = try axis.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_concat(_arg_src, _arg_axis, _arg_dst)
+    try src.withHandles { _arg_src_items, _arg_src_count throws(CVError) in
+      let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_concat(_arg_src, _arg_axis, _arg_dst))
+      }
     }
   }
 }
@@ -815,12 +813,13 @@ extension CV {
   public static func split(_ src: Mat, axis: Int, sizes: [Int]) throws(CVError) -> [Mat] {
     var _arena = Arena()
     defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_axis = try axis.c
     let _arg_sizes = try unsafe _arena.lower(sizes)
     var _arg_dst = unsafe lcv_array()
-    try unsafe check(lcv_core_split_2(_arg_src, _arg_axis, _arg_sizes, &_arg_dst))
-    return try unsafe [Mat].lift(_arg_dst)
+    return try src.withHandle { _arg_src throws(CVError) in
+      try unsafe check(lcv_core_split_2(_arg_src, _arg_axis, _arg_sizes, &_arg_dst))
+      return try unsafe Mat.liftArray(_arg_dst)
+    }
   }
 }
 
@@ -860,12 +859,13 @@ extension CV {
   ) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_starts = try unsafe _arena.lower(starts)
     let _arg_ends = try unsafe _arena.lower(ends)
     let _arg_steps = try unsafe _arena.lower(steps)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_slice(_arg_src, _arg_starts, _arg_ends, _arg_steps, _arg_dst)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_slice(_arg_src, _arg_starts, _arg_ends, _arg_steps, _arg_dst))
+      }
     }
   }
 }
@@ -889,12 +889,12 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::broadcast`
   public static func broadcast(_ src: Mat, shape: Mat, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    let _arg_shape = unsafe shape.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_broadcast(_arg_src, _arg_shape, _arg_dst)
+    try src.withHandle { _arg_src throws(CVError) in
+      try shape.withHandle { _arg_shape throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_core_broadcast(_arg_src, _arg_shape, _arg_dst))
+        }
+      }
     }
   }
 }
@@ -918,9 +918,11 @@ extension CV {
     var _arena = Arena()
     defer { _arena.end() }
     let _arg_expr = try unsafe _arena.lower(expr)
-    let _arg_inputs = try unsafe _arena.lower(inputs)
     var _arg_outputs = unsafe lcv_array()
-    try unsafe check(lcv_core_texpr(_arg_expr, _arg_inputs, &_arg_outputs))
-    return try unsafe [Mat].lift(_arg_outputs)
+    return try inputs.withHandles { _arg_inputs_items, _arg_inputs_count throws(CVError) in
+      let _arg_inputs = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_inputs_items), count: _arg_inputs_count)
+      try unsafe check(lcv_core_texpr(_arg_expr, _arg_inputs, &_arg_outputs))
+      return try unsafe Mat.liftArray(_arg_outputs)
+    }
   }
 }

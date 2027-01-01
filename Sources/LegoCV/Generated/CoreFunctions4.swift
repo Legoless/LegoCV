@@ -56,12 +56,11 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::rotate`
   public static func rotate(_ src: Mat, rotateCode: RotateFlags, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_rotateCode = try rotateCode.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_rotate(_arg_src, _arg_dst, _arg_rotateCode)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_rotate(_arg_src, _arg_dst, _arg_rotateCode))
+      }
     }
   }
 }
@@ -95,13 +94,12 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::repeat`
   public static func `repeat`(_ src: Mat, ny: Int, nx: Int, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_ny = try ny.c
     let _arg_nx = try nx.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_repeat(_arg_src, _arg_ny, _arg_nx, _arg_dst)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_repeat(_arg_src, _arg_ny, _arg_nx, _arg_dst))
+      }
     }
   }
 }
@@ -130,10 +128,11 @@ extension CV {
   public static func `repeat`(_ src: Mat, repeats: [Int], into dst: inout Mat) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_repeats = try unsafe _arena.lower(repeats)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_repeat_2(_arg_src, _arg_repeats, _arg_dst)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_repeat_2(_arg_src, _arg_repeats, _arg_dst))
+      }
     }
   }
 }
@@ -171,11 +170,11 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::hconcat`
   public static func hconcat(_ src: [Mat], into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = try unsafe _arena.lower(src)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_hconcat(_arg_src, _arg_dst)
+    try src.withHandles { _arg_src_items, _arg_src_count throws(CVError) in
+      let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_hconcat(_arg_src, _arg_dst))
+      }
     }
   }
 }
@@ -212,11 +211,11 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::vconcat`
   public static func vconcat(_ src: [Mat], into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = try unsafe _arena.lower(src)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_vconcat(_arg_src, _arg_dst)
+    try src.withHandles { _arg_src_items, _arg_src_count throws(CVError) in
+      let _arg_src = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_src_items), count: _arg_src_count)
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_vconcat(_arg_src, _arg_dst))
+      }
     }
   }
 }
@@ -269,13 +268,14 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::bitwise_and`
   public static func bitwise_and(_ src1: Mat, _ src2: Mat, mask: Mat? = nil, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src1 = unsafe src1.lower(&_arena)
-    let _arg_src2 = unsafe src2.lower(&_arena)
-    let _arg_mask = unsafe mask?.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_bitwise_and(_arg_src1, _arg_src2, _arg_dst, _arg_mask)
+    try src1.withHandle { _arg_src1 throws(CVError) in
+      try src2.withHandle { _arg_src2 throws(CVError) in
+        try mask.withHandle { _arg_mask throws(CVError) in
+          try dst.withOutputHandle { _arg_dst throws(CVError) in
+            try unsafe check(lcv_core_bitwise_and(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
+          }
+        }
+      }
     }
   }
 }
@@ -297,13 +297,13 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::bitwise_and`
   public static func bitwise_and(_ src1: Mat, _ src2: Scalar, mask: Mat? = nil, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src1 = unsafe src1.lower(&_arena)
     let _arg_src2 = try src2.c
-    let _arg_mask = unsafe mask?.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_bitwise_and_2(_arg_src1, _arg_src2, _arg_dst, _arg_mask)
+    try src1.withHandle { _arg_src1 throws(CVError) in
+      try mask.withHandle { _arg_mask throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_core_bitwise_and_2(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
+        }
+      }
     }
   }
 }
@@ -354,13 +354,14 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::bitwise_or`
   public static func bitwise_or(_ src1: Mat, _ src2: Mat, mask: Mat? = nil, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src1 = unsafe src1.lower(&_arena)
-    let _arg_src2 = unsafe src2.lower(&_arena)
-    let _arg_mask = unsafe mask?.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_bitwise_or(_arg_src1, _arg_src2, _arg_dst, _arg_mask)
+    try src1.withHandle { _arg_src1 throws(CVError) in
+      try src2.withHandle { _arg_src2 throws(CVError) in
+        try mask.withHandle { _arg_mask throws(CVError) in
+          try dst.withOutputHandle { _arg_dst throws(CVError) in
+            try unsafe check(lcv_core_bitwise_or(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
+          }
+        }
+      }
     }
   }
 }
@@ -380,13 +381,13 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::bitwise_or`
   public static func bitwise_or(_ src1: Mat, _ src2: Scalar, mask: Mat? = nil, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src1 = unsafe src1.lower(&_arena)
     let _arg_src2 = try src2.c
-    let _arg_mask = unsafe mask?.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_bitwise_or_2(_arg_src1, _arg_src2, _arg_dst, _arg_mask)
+    try src1.withHandle { _arg_src1 throws(CVError) in
+      try mask.withHandle { _arg_mask throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_core_bitwise_or_2(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
+        }
+      }
     }
   }
 }
@@ -438,13 +439,14 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::bitwise_xor`
   public static func bitwise_xor(_ src1: Mat, _ src2: Mat, mask: Mat? = nil, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src1 = unsafe src1.lower(&_arena)
-    let _arg_src2 = unsafe src2.lower(&_arena)
-    let _arg_mask = unsafe mask?.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_bitwise_xor(_arg_src1, _arg_src2, _arg_dst, _arg_mask)
+    try src1.withHandle { _arg_src1 throws(CVError) in
+      try src2.withHandle { _arg_src2 throws(CVError) in
+        try mask.withHandle { _arg_mask throws(CVError) in
+          try dst.withOutputHandle { _arg_dst throws(CVError) in
+            try unsafe check(lcv_core_bitwise_xor(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
+          }
+        }
+      }
     }
   }
 }
@@ -464,13 +466,13 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::bitwise_xor`
   public static func bitwise_xor(_ src1: Mat, _ src2: Scalar, mask: Mat? = nil, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src1 = unsafe src1.lower(&_arena)
     let _arg_src2 = try src2.c
-    let _arg_mask = unsafe mask?.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_bitwise_xor_2(_arg_src1, _arg_src2, _arg_dst, _arg_mask)
+    try src1.withHandle { _arg_src1 throws(CVError) in
+      try mask.withHandle { _arg_mask throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_core_bitwise_xor_2(_arg_src1, _arg_src2, _arg_dst, _arg_mask))
+        }
+      }
     }
   }
 }
@@ -504,12 +506,12 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::bitwise_not`
   public static func bitwise_not(_ src: Mat, mask: Mat? = nil, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    let _arg_mask = unsafe mask?.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_bitwise_not(_arg_src, _arg_dst, _arg_mask)
+    try src.withHandle { _arg_src throws(CVError) in
+      try mask.withHandle { _arg_mask throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_core_bitwise_not(_arg_src, _arg_dst, _arg_mask))
+        }
+      }
     }
   }
 }
@@ -566,12 +568,12 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::absdiff`
   public static func absdiff(_ src1: Mat, _ src2: Mat, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src1 = unsafe src1.lower(&_arena)
-    let _arg_src2 = unsafe src2.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_absdiff(_arg_src1, _arg_src2, _arg_dst)
+    try src1.withHandle { _arg_src1 throws(CVError) in
+      try src2.withHandle { _arg_src2 throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_core_absdiff(_arg_src1, _arg_src2, _arg_dst))
+        }
+      }
     }
   }
 }
@@ -589,12 +591,11 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::absdiff`
   public static func absdiff(_ src1: Mat, _ src2: Scalar, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src1 = unsafe src1.lower(&_arena)
     let _arg_src2 = try src2.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_absdiff_2(_arg_src1, _arg_src2, _arg_dst)
+    try src1.withHandle { _arg_src1 throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_absdiff_2(_arg_src1, _arg_src2, _arg_dst))
+      }
     }
   }
 }
@@ -612,12 +613,11 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::absdiff`
   public static func absdiff(_ src1: Scalar, _ src2: Mat, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
     let _arg_src1 = try src1.c
-    let _arg_src2 = unsafe src2.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_absdiff_3(_arg_src1, _arg_src2, _arg_dst)
+    try src2.withHandle { _arg_src2 throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_absdiff_3(_arg_src1, _arg_src2, _arg_dst))
+      }
     }
   }
 }
@@ -645,12 +645,12 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::copyTo`
   public static func copyTo(_ src: Mat, mask: Mat, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    let _arg_mask = unsafe mask.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_copyTo(_arg_src, _arg_dst, _arg_mask)
+    try src.withHandle { _arg_src throws(CVError) in
+      try mask.withHandle { _arg_mask throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_core_copyTo(_arg_src, _arg_dst, _arg_mask))
+        }
+      }
     }
   }
 }
@@ -694,13 +694,12 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::inRange`
   public static func inRange(_ src: Mat, lowerb: Scalar, upperb: Scalar, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_lowerb = try lowerb.c
     let _arg_upperb = try upperb.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_inRange(_arg_src, _arg_lowerb, _arg_upperb, _arg_dst)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_inRange(_arg_src, _arg_lowerb, _arg_upperb, _arg_dst))
+      }
     }
   }
 }
@@ -718,13 +717,14 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::inRange`
   public static func inRange(_ src: Mat, lowerb: Mat, upperb: Mat, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    let _arg_lowerb = unsafe lowerb.lower(&_arena)
-    let _arg_upperb = unsafe upperb.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_inRange_2(_arg_src, _arg_lowerb, _arg_upperb, _arg_dst)
+    try src.withHandle { _arg_src throws(CVError) in
+      try lowerb.withHandle { _arg_lowerb throws(CVError) in
+        try upperb.withHandle { _arg_upperb throws(CVError) in
+          try dst.withOutputHandle { _arg_dst throws(CVError) in
+            try unsafe check(lcv_core_inRange_2(_arg_src, _arg_lowerb, _arg_upperb, _arg_dst))
+          }
+        }
+      }
     }
   }
 }
@@ -778,13 +778,13 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::compare`
   public static func compare(_ src1: Mat, _ src2: Mat, cmpop: CmpTypes, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src1 = unsafe src1.lower(&_arena)
-    let _arg_src2 = unsafe src2.lower(&_arena)
     let _arg_cmpop = try cmpop.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_compare(_arg_src1, _arg_src2, _arg_dst, _arg_cmpop)
+    try src1.withHandle { _arg_src1 throws(CVError) in
+      try src2.withHandle { _arg_src2 throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_core_compare(_arg_src1, _arg_src2, _arg_dst, _arg_cmpop))
+        }
+      }
     }
   }
 }
@@ -802,13 +802,12 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::compare`
   public static func compare(_ src1: Mat, _ src2: Scalar, cmpop: CmpTypes, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src1 = unsafe src1.lower(&_arena)
     let _arg_src2 = try src2.c
     let _arg_cmpop = try cmpop.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_compare_2(_arg_src1, _arg_src2, _arg_dst, _arg_cmpop)
+    try src1.withHandle { _arg_src1 throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_compare_2(_arg_src1, _arg_src2, _arg_dst, _arg_cmpop))
+      }
     }
   }
 }
@@ -844,12 +843,12 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::min`
   public static func min(_ src1: Mat, _ src2: Mat, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src1 = unsafe src1.lower(&_arena)
-    let _arg_src2 = unsafe src2.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_min(_arg_src1, _arg_src2, _arg_dst)
+    try src1.withHandle { _arg_src1 throws(CVError) in
+      try src2.withHandle { _arg_src2 throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_core_min(_arg_src1, _arg_src2, _arg_dst))
+        }
+      }
     }
   }
 }
@@ -867,12 +866,11 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::min`
   public static func min(_ src1: Mat, _ src2: Scalar, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src1 = unsafe src1.lower(&_arena)
     let _arg_src2 = try src2.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_min_2(_arg_src1, _arg_src2, _arg_dst)
+    try src1.withHandle { _arg_src1 throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_min_2(_arg_src1, _arg_src2, _arg_dst))
+      }
     }
   }
 }
@@ -908,12 +906,12 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::max`
   public static func max(_ src1: Mat, _ src2: Mat, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src1 = unsafe src1.lower(&_arena)
-    let _arg_src2 = unsafe src2.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_max(_arg_src1, _arg_src2, _arg_dst)
+    try src1.withHandle { _arg_src1 throws(CVError) in
+      try src2.withHandle { _arg_src2 throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_core_max(_arg_src1, _arg_src2, _arg_dst))
+        }
+      }
     }
   }
 }
@@ -931,12 +929,11 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::max`
   public static func max(_ src1: Mat, _ src2: Scalar, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src1 = unsafe src1.lower(&_arena)
     let _arg_src2 = try src2.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_max_2(_arg_src1, _arg_src2, _arg_dst)
+    try src1.withHandle { _arg_src1 throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_max_2(_arg_src1, _arg_src2, _arg_dst))
+      }
     }
   }
 }

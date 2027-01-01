@@ -205,14 +205,13 @@ def _clone_fields(t, variable, depth=0):
                 yield from _clone_fields(field.type, variable + field.access, depth)
 
 
-def _argument(p, declared, before, outputs, matrices):
+def _argument(p, declared, before, outputs):
     if p.fixed is not None:
         return p.fixed
     t, name = p.type, "arg_" + p.name
     local = "value_" + p.name
     if t.is_mat and p.mode != "I":
-        matrices.append((local, name))
-        return f"lcv::arrayOrNone({name} ? &{local}.m : nullptr)" if p.nullable and p.mode == "IO" else local + ".m"
+        return f"lcv::arrayOrNone({name})" if p.nullable and p.mode == "IO" else name + "->m"
     if t.kind == "floatref":
         before.append(f"auto {local} = {name} ? cv::makePtr<float>(*{name}) : cv::Ptr<float>();")
         outputs.append((name, f"*{local}", True))
@@ -237,15 +236,10 @@ def _argument(p, declared, before, outputs, matrices):
         value = f"lcv::matOrEmpty({name})"
     else:
         value = _input(t, name)
-    if p.ownership == "clone":
-        if t.is_mat:
-            return value + ".clone()"
-        if t.is_mat_list and not p.fallback:
-            return f"lcv::copies({name})"
     if t.kind in ("value", "list"):
         # Some setters receive a non-const reference even though it is an input.
         before.append(f"auto {local} = {value};")
-        if p.ownership == "clone":
+        if p.ownership == "clone" and not t.is_mat_list:
             before.extend(_clone_fields(t, local))
         return local
     return value + ".c_str()" if declared.type == "c_string" else value
@@ -254,7 +248,7 @@ def _argument(p, declared, before, outputs, matrices):
 def function(call):
     # Stage conversions before writing any out pointers. If one fails, C++ destroys all
     # temporary results and the caller still owns exactly what it did before this call.
-    before, outputs, matrices = [], [], []
+    before, outputs = [], []
     owner, source = call.owner, call.source
     if any(p.fallback is not None or p.fixed is not None for p in call.params):
         before.append("using namespace cv;")
@@ -279,13 +273,13 @@ def function(call):
         if source.name in ("cv.FileStorage.open", "cv.FileStorage.release", "cv.FileStorage.releaseAndGetString"):
             before.append("instance->invalidate();")
         name = f"lcv::ref<{owner.cpp}>(instance).{source.simple_name}"
-    args = [_argument(p, a, before, outputs, matrices) for p, a in zip(call.params, source.arguments)]
+    args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
     if source.name == "cv.MatShape.erase":
         before.append("CV_Assert(arg_index >= 0 && arg_index < self.dims);")
         args = ["self.begin() + arg_index"]
     if source.name == "cv.batchDistance":
         # OpenCV asserts that nidx.needed() == (K > 0), even for a fresh empty Mat.
-        args[4] = "(arg_K > 0 ? cv::_OutputArray(value_nidx.m) : cv::_OutputArray())"
+        args[4] = "(arg_K > 0 ? cv::_OutputArray(arg_nidx->m) : cv::_OutputArray())"
     if source.name == "cv.dnn.Layer.finalize":
         # Without the explicit array view C++ picks a deprecated vector overload.
         args[0] = f"cv::_InputArray({args[0]})"
@@ -302,15 +296,14 @@ def function(call):
         expression = f"lcv::returnsItself<{owner.cpp}>({expression})"
     elif call.result:
         if call.result.is_mat:
-            matrices.append(("returned", "result"))
-            expression = f"returned.assign({expression})"
+            # For a returned matrix, independent storage also protects property getters
+            # and objects that reuse the same result buffer, e.g. KalmanFilter.predict.
+            expression = f"({expression}).copyTo(result->m)"
         else:
             expression = "auto returned = " + expression
             outputs.append(("result", _output(call.result, "returned"), False))
-    body = before + [f"lcv::Output {v}({p});" for v, p in matrices]
+    body = before
     body.append(expression + ";")
-    if source.name == "cv.batchDistance":
-        body.append("if (arg_K <= 0) value_nidx.m.release();")
     conversion = any("results" in v for _, v, _ in outputs)
     if conversion:
         body.append("lcv::Results results;")
@@ -324,12 +317,10 @@ def function(call):
             body.append("static_cast<lcv::NodeOwner &>(*out_result) = *instance;")
         else:
             body.append("out_result->retain(*instance, instance->object);")
-    body += [f"{v}.prepare();" for v, _ in matrices]
     if conversion:
         body.append("results.commit();")
     for p, value, conditional in outputs:
         body.append(f"if ({p}) *{p} = out_{p};" if conditional else f"*{p} = out_{p};")
-    body += [f"{v}.commit();" for v, _ in matrices]
     return "\n".join([_signature(call) + " noexcept {", "  return lcv::guard([&] {"] +
                      ["    " + line for line in body] + ["  });", "}", ""])
 

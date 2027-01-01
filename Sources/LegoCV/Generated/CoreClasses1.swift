@@ -85,8 +85,8 @@ internal import CLegoCV
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_AsyncArray_get(_instance, _arg_dst)
+    try dst.withOutputHandle { _arg_dst throws(CVError) in
+      try unsafe check(lcv_core_AsyncArray_get(_instance, _arg_dst))
     }
   }
 
@@ -113,10 +113,10 @@ internal import CLegoCV
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     var _result = Bool()
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_AsyncArray_get_2(_instance, _arg_dst, timeoutNs, &_result)
+    return try dst.withOutputHandle { _arg_dst throws(CVError) in
+      try unsafe check(lcv_core_AsyncArray_get_2(_instance, _arg_dst, timeoutNs, &_result))
+      return _result
     }
-    return _result
   }
 
   /// C++: `cv::AsyncArray::wait_for`

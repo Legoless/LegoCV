@@ -554,23 +554,17 @@ lcv_status lcv_core_ocl_Device_getDefault(lcv_core_ocl_Device **result) noexcept
 
 lcv_status lcv_core_solveLP(const lcv_mat *arg_Func, const lcv_mat *arg_Constr, lcv_mat *arg_z, double arg_constr_eps, int32_t *result) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_z(arg_z);
-    auto returned = cv::solveLP(lcv::mat(arg_Func), lcv::mat(arg_Constr), value_z.m, arg_constr_eps);
+    auto returned = cv::solveLP(lcv::mat(arg_Func), lcv::mat(arg_Constr), arg_z->m, arg_constr_eps);
     auto out_result = returned;
-    value_z.prepare();
     *result = out_result;
-    value_z.commit();
   });
 }
 
 lcv_status lcv_core_solveLP_2(const lcv_mat *arg_Func, const lcv_mat *arg_Constr, lcv_mat *arg_z, int32_t *result) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_z(arg_z);
-    auto returned = cv::solveLP(lcv::mat(arg_Func), lcv::mat(arg_Constr), value_z.m);
+    auto returned = cv::solveLP(lcv::mat(arg_Func), lcv::mat(arg_Constr), arg_z->m);
     auto out_result = returned;
-    value_z.prepare();
     *result = out_result;
-    value_z.commit();
   });
 }
 

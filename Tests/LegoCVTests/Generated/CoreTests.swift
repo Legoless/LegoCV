@@ -17,7 +17,7 @@ func referenceString(_ name: String) throws -> String {
   String(decoding: try fixture("Generated/\(name)").elements(as: UInt8.self), as: UTF8.self)
 }
 
-@Suite struct GeneratedCoreTests {
+@Suite(.checksKeptArguments) struct GeneratedCoreTests {
   @Test func arithmeticAndOutputParameters() throws {
     let a = try Mat(rows: 2, cols: 2, elements: [4.0, 1, 2, 3])
     let b = try Mat(rows: 2, cols: 2, elements: [1.0, 3, 0, 5])

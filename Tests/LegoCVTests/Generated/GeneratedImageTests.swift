@@ -1,7 +1,7 @@
 import Testing
 @testable import LegoCV
 
-@Suite struct GeneratedImageTests {
+@Suite(.checksKeptArguments) struct GeneratedImageTests {
   @Test func standardOperationsAndReuse() throws {
     let source = try fixture("input/scene")
     // Different CPUs use different fixed-point colour coefficients and interpolation weights.

@@ -25,44 +25,10 @@ inline const cv::Mat &matOrEmpty(const lcv_mat *handle) {
   return handle ? handle->m : empty;
 }
 
-/// A matrix with pixels that nothing else can change. Objects such as networks return matrices
-/// that still point to their own memory, and the next call would overwrite them.
-/// `headers` is how many headers the caller itself holds.
-inline cv::Mat owned(cv::Mat m, int headers = 1) {
-  return !m.empty() && (!m.u || CV_XADD(&m.u->refcount, 0) > headers || CV_XADD(&m.u->urefcount, 0)) ? m.clone() : m;
+/// A null in/out argument requests noArray(), which differs from an empty Mat.
+inline cv::_InputOutputArray arrayOrNone(lcv_mat *handle) {
+  return handle ? cv::_InputOutputArray(handle->m) : cv::_InputOutputArray();
 }
-
-/// An output of a method of an object. The handle changes only when the call succeeds.
-class Output {
- public:
-  explicit Output(lcv_mat *handle) : m(handle ? handle->m : cv::Mat()), handle(handle) {}
-  // For a function returning a Mat by value, OpenCV chooses its own buffer. Keep the
-  // caller's allocation when it fits, or take ownership of the returned pixels.
-  void assign(cv::Mat value) {
-    if (!m.empty() && m.type() == value.type() && m.size == value.size)
-      value.copyTo(m);
-    else
-      m = std::move(value);
-  }
-  void prepare() {
-    if (!handle) return;
-    const int headers = 1 + (handle->m.u == m.u);
-    m = owned(std::move(m), headers);
-  }
-  void commit() noexcept {
-    if (handle) handle->m = std::move(m);
-  }
-  cv::Mat m;
-
- private:
-  lcv_mat *handle;
-};
-
-/// An in/out matrix that may be left out.
-inline cv::_InputOutputArray arrayOrNone(cv::Mat *m) {
-  return m ? cv::_InputOutputArray(*m) : cv::_InputOutputArray();
-}
-inline cv::_InputOutputArray arrayOrNone(lcv_mat *handle) { return arrayOrNone(handle ? &handle->m : nullptr); }
 
 /// OpenCV's depth code, or -1 for "the same as the input".
 inline int depth(int32_t value) { return value < 0 ? -1 : cvDepth(static_cast<lcv_depth>(value)); }
@@ -163,13 +129,25 @@ class Results {
     pending.push_back(std::move(entry));
     return items;
   }
+  lcv_array matrices(const std::vector<cv::Mat> &value) {
+    // copyOut handles failure within this vector. Reserve first so taking ownership of
+    // the completed vector and each of its handles cannot fail.
+    pending.reserve(pending.size() + value.size() + 1);
+    lcv_mat **items = nullptr;
+    size_t count = 0;
+    copyOut(value, &items, &count);
+    pending.emplace_back(items, lcv_free);
+    for (size_t i = 0; i < count; ++i)
+      pending.emplace_back(items[i], [](void *p) { lcv_mat_free(static_cast<lcv_mat *>(p)); });
+    return {items, count};
+  }
   void commit() noexcept {
     for (auto &entry : pending) entry.release();
   }
 };
 
 /// `Bridge<T>::C` is the C type for T. `in` reads a borrowed value, `out` makes one that the
-/// caller owns. `out` takes a local copy: it counts on holding one header of every matrix.
+/// caller owns. Swift takes all handles before checking for shared pixels.
 template <class T, class = void> struct Bridge;
 template <class T> T in(const typename Bridge<T>::C &value) { return Bridge<T>::in(value); }
 template <class T> typename Bridge<T>::C out(Results &results, const T &value) { return Bridge<T>::out(results, value); }
@@ -202,6 +180,14 @@ template <class T> struct Bridge<std::vector<T>> {
   }
 };
 
+template <> struct Bridge<std::vector<cv::Mat>> {
+  using C = lcv_array;
+  static std::vector<cv::Mat> in(const C &value) {
+    return mats(static_cast<const lcv_mat *const *>(value.data), value.count);
+  }
+  static C out(Results &results, const std::vector<cv::Mat> &value) { return results.matrices(value); }
+};
+
 template <> struct Bridge<std::string> {
   using C = lcv_array;
   static std::string in(const C &value) {
@@ -217,7 +203,7 @@ template <> struct Bridge<std::string> {
 template <> struct Bridge<cv::Mat> {
   using C = lcv_mat *;
   static cv::Mat in(const C &value) { return mat(value); }
-  static C out(Results &results, const cv::Mat &value) { return results.keep(newHandle(owned(value, 2))); }
+  static C out(Results &results, const cv::Mat &value) { return results.keep(newHandle(value)); }
 };
 
 template <class T> struct Bridge<cv::Ptr<T>> {

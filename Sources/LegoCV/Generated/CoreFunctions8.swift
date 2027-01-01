@@ -28,23 +28,6 @@
 internal import CLegoCV
 
 extension RotatedRect {
-  /// returns 4 vertices of the rotated rectangle
-  ///
-  /// Note: _Bottom_, _Top_, _Left_ and _Right_ sides refer to the original rectangle (angle is 0),
-  ///   so after 180 degree rotation _bottomLeft_ point will be located at the top right corner of the
-  ///   rectangle.
-  ///
-  /// C++: `cv::RotatedRect::points`
-  /// - Returns: The points array for storing rectangle vertices. The order is _bottomLeft_, _topLeft_, topRight, bottomRight.
-  public func points() throws(CVError) -> [Point2f] {
-    let _instance = try self.c
-    var _arg_pts = unsafe lcv_array()
-    try unsafe check(lcv_core_RotatedRect_points(_instance, &_arg_pts))
-    return try unsafe [Point2f].lift(_arg_pts)
-  }
-}
-
-extension RotatedRect {
   /// C++: `cv::RotatedRect::boundingRect`
   public func boundingRect() throws(CVError) -> Rect {
     let _instance = try self.c

@@ -20,9 +20,10 @@ internal import CLegoCV
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_templ = unsafe templ.lower(&_arena)
     let _arg_templCenter = try templCenter.c
-    try unsafe check(lcv_imgproc_GeneralizedHough_setTemplate(_instance, _arg_templ, _arg_templCenter))
+    try templ.withArgumentHandle("GeneralizedHough.setTemplate", keeping: .no) { _arg_templ throws(CVError) in
+      try unsafe check(lcv_imgproc_GeneralizedHough_setTemplate(_instance, _arg_templ, _arg_templCenter))
+    }
   }
 
   /// C++: `cv::GeneralizedHough::setTemplate`
@@ -30,11 +31,14 @@ internal import CLegoCV
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_edges = unsafe edges.lower(&_arena)
-    let _arg_dx = unsafe dx.lower(&_arena)
-    let _arg_dy = unsafe dy.lower(&_arena)
     let _arg_templCenter = try templCenter.c
-    try unsafe check(lcv_imgproc_GeneralizedHough_setTemplate_2(_instance, _arg_edges, _arg_dx, _arg_dy, _arg_templCenter))
+    try edges.withArgumentHandle("GeneralizedHough.setTemplate", keeping: .no) { _arg_edges throws(CVError) in
+      try dx.withArgumentHandle("GeneralizedHough.setTemplate", keeping: .no) { _arg_dx throws(CVError) in
+        try dy.withArgumentHandle("GeneralizedHough.setTemplate", keeping: .no) { _arg_dy throws(CVError) in
+          try unsafe check(lcv_imgproc_GeneralizedHough_setTemplate_2(_instance, _arg_edges, _arg_dx, _arg_dy, _arg_templCenter))
+        }
+      }
+    }
   }
 
   /// C++: `cv::GeneralizedHough::detect`
@@ -51,10 +55,11 @@ internal import CLegoCV
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_image = unsafe image.lower(&_arena)
-    try positions.withMutableHandle { _arg_positions throws(CVError) in
-      try votes.withOutputHandle { _arg_votes in
-        unsafe lcv_imgproc_GeneralizedHough_detect(_instance, _arg_image, _arg_positions, _arg_votes)
+    try image.withArgumentHandle("GeneralizedHough.detect", keeping: .no) { _arg_image throws(CVError) in
+      try positions.withOutputHandle { _arg_positions throws(CVError) in
+        try votes.withOutputHandle { _arg_votes throws(CVError) in
+          try unsafe check(lcv_imgproc_GeneralizedHough_detect(_instance, _arg_image, _arg_positions, _arg_votes))
+        }
       }
     }
   }
@@ -73,12 +78,15 @@ internal import CLegoCV
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_edges = unsafe edges.lower(&_arena)
-    let _arg_dx = unsafe dx.lower(&_arena)
-    let _arg_dy = unsafe dy.lower(&_arena)
-    try positions.withMutableHandle { _arg_positions throws(CVError) in
-      try votes.withOutputHandle { _arg_votes in
-        unsafe lcv_imgproc_GeneralizedHough_detect_2(_instance, _arg_edges, _arg_dx, _arg_dy, _arg_positions, _arg_votes)
+    try edges.withArgumentHandle("GeneralizedHough.detect", keeping: .no) { _arg_edges throws(CVError) in
+      try dx.withArgumentHandle("GeneralizedHough.detect", keeping: .no) { _arg_dx throws(CVError) in
+        try dy.withArgumentHandle("GeneralizedHough.detect", keeping: .no) { _arg_dy throws(CVError) in
+          try positions.withOutputHandle { _arg_positions throws(CVError) in
+            try votes.withOutputHandle { _arg_votes throws(CVError) in
+              try unsafe check(lcv_imgproc_GeneralizedHough_detect_2(_instance, _arg_edges, _arg_dx, _arg_dy, _arg_positions, _arg_votes))
+            }
+          }
+        }
       }
     }
   }
@@ -476,9 +484,10 @@ internal import CLegoCV
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_src = unsafe src.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_CLAHE_apply(_instance, _arg_src, _arg_dst)
+    try src.withArgumentHandle("CLAHE.apply", keeping: .no) { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_imgproc_CLAHE_apply(_instance, _arg_src, _arg_dst))
+      }
     }
   }
 
@@ -591,13 +600,14 @@ internal import CLegoCV
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    let _arg_image = unsafe image.lower(&_arena)
     var _arg_lines = unsafe lcv_array()
     var _arg_width = unsafe lcv_array()
     var _arg_prec = unsafe lcv_array()
     var _arg_nfa = unsafe lcv_array()
-    try unsafe check(lcv_imgproc_LineSegmentDetector_detect(_instance, _arg_image, &_arg_lines, &_arg_width, &_arg_prec, &_arg_nfa))
-    return (lines: try unsafe [Vec4f].lift(_arg_lines), width: try unsafe [Double].lift(_arg_width), prec: try unsafe [Double].lift(_arg_prec), nfa: try unsafe [Double].lift(_arg_nfa))
+    return try image.withArgumentHandle("LineSegmentDetector.detect", keeping: .reading) { _arg_image throws(CVError) in
+      try unsafe check(lcv_imgproc_LineSegmentDetector_detect(_instance, _arg_image, &_arg_lines, &_arg_width, &_arg_prec, &_arg_nfa))
+      return (lines: try unsafe [Vec4f].lift(_arg_lines), width: try unsafe [Double].lift(_arg_width), prec: try unsafe [Double].lift(_arg_prec), nfa: try unsafe [Double].lift(_arg_nfa))
+    }
   }
 
   /// Draws the line segments on a given image.
@@ -659,10 +669,10 @@ internal import CLegoCV
     let _arg_lines1 = try unsafe _arena.lower(lines1)
     let _arg_lines2 = try unsafe _arena.lower(lines2)
     var _result = Int32()
-    try image.withMutableHandle { _arg_image throws(CVError) in
+    return try image.withMutableHandle { _arg_image throws(CVError) in
       try unsafe check(lcv_imgproc_LineSegmentDetector_compareSegments(_instance, _arg_size, _arg_lines1, _arg_lines2, _arg_image, &_result))
+      return Int(_result)
     }
-    return Int(_result)
   }
 }
 

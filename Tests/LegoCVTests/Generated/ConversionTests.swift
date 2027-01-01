@@ -2,7 +2,7 @@ import Testing
 @testable import LegoCV
 
 /// OpenCV supplies binding-test helpers that exercise a single type at a time.
-@Suite struct GeneratedConversionTests {
+@Suite(.checksKeptArguments) struct GeneratedConversionTests {
   @Test func primitiveTypesStringsAndArrays() throws {
     let source = try Mat(rows: 2, cols: 2, elements: [UInt8(1), 2, 3, 4])
     let rects = try CV.utils.generateVectorOfRect(2)

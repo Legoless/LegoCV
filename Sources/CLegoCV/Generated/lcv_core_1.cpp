@@ -280,21 +280,15 @@ lcv_status lcv_core_AsyncArray_release(lcv_core_AsyncArray *instance) noexcept {
 
 lcv_status lcv_core_AsyncArray_get(lcv_core_AsyncArray *instance, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    lcv::ref<cv::AsyncArray>(instance).get(value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    lcv::ref<cv::AsyncArray>(instance).get(arg_dst->m);
   });
 }
 
 lcv_status lcv_core_AsyncArray_get_2(lcv_core_AsyncArray *instance, lcv_mat *arg_dst, double arg_timeoutNs, bool *result) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    auto returned = lcv::ref<cv::AsyncArray>(instance).get(value_dst.m, arg_timeoutNs);
+    auto returned = lcv::ref<cv::AsyncArray>(instance).get(arg_dst->m, arg_timeoutNs);
     auto out_result = returned;
-    value_dst.prepare();
     *result = out_result;
-    value_dst.commit();
   });
 }
 
@@ -391,14 +385,11 @@ lcv_status lcv_core_utils_dumpInputArrayOfArrays(lcv_array arg_argument, lcv_arr
 
 lcv_status lcv_core_utils_dumpInputOutputArray(lcv_mat *arg_argument, lcv_array *result) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_argument(arg_argument);
-    auto returned = cv::utils::dumpInputOutputArray(value_argument.m);
+    auto returned = cv::utils::dumpInputOutputArray(arg_argument->m);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
-    value_argument.prepare();
     results.commit();
     *result = out_result;
-    value_argument.commit();
   });
 }
 
@@ -705,14 +696,11 @@ lcv_status lcv_core_utils_dumpVec2i(lcv_core_Vec2i arg_value, lcv_array *result)
 lcv_status lcv_core_utils_copyMatAndDumpNamedArguments(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_core_utils_FunctionParams arg_params, lcv_array *result) noexcept {
   return lcv::guard([&] {
     auto value_params = lcv::in<cv::utils::FunctionParams>(arg_params);
-    lcv::Output value_dst(arg_dst);
-    auto returned = cv::utils::copyMatAndDumpNamedArguments(lcv::mat(arg_src), value_dst.m, value_params);
+    auto returned = cv::utils::copyMatAndDumpNamedArguments(lcv::mat(arg_src), arg_dst->m, value_params);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
-    value_dst.prepare();
     results.commit();
     *result = out_result;
-    value_dst.commit();
   });
 }
 

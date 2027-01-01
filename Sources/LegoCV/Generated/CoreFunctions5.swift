@@ -50,11 +50,10 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::sqrt`
   public static func sqrt(_ src: Mat, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_sqrt(_arg_src, _arg_dst)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_sqrt(_arg_src, _arg_dst))
+      }
     }
   }
 }
@@ -100,11 +99,10 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::pow`
   public static func pow(_ src: Mat, power: Double, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_pow(_arg_src, power, _arg_dst)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_pow(_arg_src, power, _arg_dst))
+      }
     }
   }
 }
@@ -140,11 +138,10 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::exp`
   public static func exp(_ src: Mat, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_exp(_arg_src, _arg_dst)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_exp(_arg_src, _arg_dst))
+      }
     }
   }
 }
@@ -176,11 +173,10 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::log`
   public static func log(_ src: Mat, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_log(_arg_src, _arg_dst)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_log(_arg_src, _arg_dst))
+      }
     }
   }
 }
@@ -226,13 +222,13 @@ extension CV {
     into x: inout Mat,
     y: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_magnitude = unsafe magnitude.lower(&_arena)
-    let _arg_angle = unsafe angle.lower(&_arena)
-    try x.withMutableHandle { _arg_x throws(CVError) in
-      try y.withOutputHandle { _arg_y in
-        unsafe lcv_core_polarToCart(_arg_magnitude, _arg_angle, _arg_x, _arg_y, angleInDegrees)
+    try magnitude.withHandle { _arg_magnitude throws(CVError) in
+      try angle.withHandle { _arg_angle throws(CVError) in
+        try x.withOutputHandle { _arg_x throws(CVError) in
+          try y.withOutputHandle { _arg_y throws(CVError) in
+            try unsafe check(lcv_core_polarToCart(_arg_magnitude, _arg_angle, _arg_x, _arg_y, angleInDegrees))
+          }
+        }
       }
     }
   }
@@ -280,13 +276,13 @@ extension CV {
     into magnitude: inout Mat,
     angle: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_x = unsafe x.lower(&_arena)
-    let _arg_y = unsafe y.lower(&_arena)
-    try magnitude.withMutableHandle { _arg_magnitude throws(CVError) in
-      try angle.withOutputHandle { _arg_angle in
-        unsafe lcv_core_cartToPolar(_arg_x, _arg_y, _arg_magnitude, _arg_angle, angleInDegrees)
+    try x.withHandle { _arg_x throws(CVError) in
+      try y.withHandle { _arg_y throws(CVError) in
+        try magnitude.withOutputHandle { _arg_magnitude throws(CVError) in
+          try angle.withOutputHandle { _arg_angle throws(CVError) in
+            try unsafe check(lcv_core_cartToPolar(_arg_x, _arg_y, _arg_magnitude, _arg_angle, angleInDegrees))
+          }
+        }
       }
     }
   }
@@ -321,12 +317,12 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::phase`
   public static func phase(_ x: Mat, y: Mat, angleInDegrees: Bool = false, into angle: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_x = unsafe x.lower(&_arena)
-    let _arg_y = unsafe y.lower(&_arena)
-    try angle.withOutputHandle { _arg_angle in
-      unsafe lcv_core_phase(_arg_x, _arg_y, _arg_angle, angleInDegrees)
+    try x.withHandle { _arg_x throws(CVError) in
+      try y.withHandle { _arg_y throws(CVError) in
+        try angle.withOutputHandle { _arg_angle throws(CVError) in
+          try unsafe check(lcv_core_phase(_arg_x, _arg_y, _arg_angle, angleInDegrees))
+        }
+      }
     }
   }
 }
@@ -358,12 +354,12 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::magnitude`
   public static func magnitude(_ x: Mat, y: Mat, into magnitude: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_x = unsafe x.lower(&_arena)
-    let _arg_y = unsafe y.lower(&_arena)
-    try magnitude.withOutputHandle { _arg_magnitude in
-      unsafe lcv_core_magnitude(_arg_x, _arg_y, _arg_magnitude)
+    try x.withHandle { _arg_x throws(CVError) in
+      try y.withHandle { _arg_y throws(CVError) in
+        try magnitude.withOutputHandle { _arg_magnitude throws(CVError) in
+          try unsafe check(lcv_core_magnitude(_arg_x, _arg_y, _arg_magnitude))
+        }
+      }
     }
   }
 }
@@ -391,13 +387,12 @@ extension CV {
     minVal: Double = -Double.greatestFiniteMagnitude,
     maxVal: Double = Double.greatestFiniteMagnitude
   ) throws(CVError) -> (result: Bool, pos: Point) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_a = unsafe a.lower(&_arena)
     var _arg_pos = lcv_core_Point()
     var _result = Bool()
-    try unsafe check(lcv_core_checkRange(_arg_a, quiet, &_arg_pos, minVal, maxVal, &_result))
-    return (result: _result, pos: Point.lift(_arg_pos))
+    return try a.withHandle { _arg_a throws(CVError) in
+      try unsafe check(lcv_core_checkRange(_arg_a, quiet, &_arg_pos, minVal, maxVal, &_result))
+      return (result: _result, pos: Point.lift(_arg_pos))
+    }
   }
 }
 
@@ -439,11 +434,10 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::finiteMask`
   public static func finiteMask(_ src: Mat, into mask: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    try mask.withOutputHandle { _arg_mask in
-      unsafe lcv_core_finiteMask(_arg_src, _arg_mask)
+    try src.withHandle { _arg_src throws(CVError) in
+      try mask.withOutputHandle { _arg_mask throws(CVError) in
+        try unsafe check(lcv_core_finiteMask(_arg_src, _arg_mask))
+      }
     }
   }
 }
@@ -505,14 +499,15 @@ extension CV {
     flags: GemmFlags = [],
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src1 = unsafe src1.lower(&_arena)
-    let _arg_src2 = unsafe src2.lower(&_arena)
-    let _arg_src3 = unsafe src3.lower(&_arena)
     let _arg_flags = try flags.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_gemm(_arg_src1, _arg_src2, alpha, _arg_src3, beta, _arg_dst, _arg_flags)
+    try src1.withHandle { _arg_src1 throws(CVError) in
+      try src2.withHandle { _arg_src2 throws(CVError) in
+        try src3.withHandle { _arg_src3 throws(CVError) in
+          try dst.withOutputHandle { _arg_dst throws(CVError) in
+            try unsafe check(lcv_core_gemm(_arg_src1, _arg_src2, alpha, _arg_src3, beta, _arg_dst, _arg_flags))
+          }
+        }
+      }
     }
   }
 }
@@ -569,13 +564,13 @@ extension CV {
     dtype: Mat.Depth? = nil,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    let _arg_delta = unsafe delta?.lower(&_arena)
     let _arg_dtype = dtype.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_mulTransposed(_arg_src, _arg_dst, aTa, _arg_delta, scale, _arg_dtype)
+    try src.withHandle { _arg_src throws(CVError) in
+      try delta.withHandle { _arg_delta throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_core_mulTransposed(_arg_src, _arg_dst, aTa, _arg_delta, scale, _arg_dtype))
+        }
+      }
     }
   }
 }
@@ -606,11 +601,10 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::transpose`
   public static func transpose(_ src: Mat, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_transpose(_arg_src, _arg_dst)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_transpose(_arg_src, _arg_dst))
+      }
     }
   }
 }
@@ -639,10 +633,11 @@ extension CV {
   public static func transpose(_ src: Mat, order: [Int], into dst: inout Mat) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_order = try unsafe _arena.lower(order)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_transpose_2(_arg_src, _arg_order, _arg_dst)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_transpose_2(_arg_src, _arg_order, _arg_dst))
+      }
     }
   }
 }
@@ -665,10 +660,11 @@ extension CV {
   public static func transposeND(_ src: Mat, order: [Int], into dst: inout Mat) throws(CVError) {
     var _arena = Arena()
     defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_order = try unsafe _arena.lower(order)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_transposeND(_arg_src, _arg_order, _arg_dst)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_transposeND(_arg_src, _arg_order, _arg_dst))
+      }
     }
   }
 }
@@ -716,12 +712,12 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::transform`
   public static func transform(_ src: Mat, m: Mat, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    let _arg_m = unsafe m.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_transform(_arg_src, _arg_dst, _arg_m)
+    try src.withHandle { _arg_src throws(CVError) in
+      try m.withHandle { _arg_m throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_core_transform(_arg_src, _arg_dst, _arg_m))
+        }
+      }
     }
   }
 }
@@ -773,12 +769,12 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::perspectiveTransform`
   public static func perspectiveTransform(_ src: Mat, m: Mat, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    let _arg_m = unsafe m.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_perspectiveTransform(_arg_src, _arg_dst, _arg_m)
+    try src.withHandle { _arg_src throws(CVError) in
+      try m.withHandle { _arg_m throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_core_perspectiveTransform(_arg_src, _arg_dst, _arg_m))
+        }
+      }
     }
   }
 }
@@ -855,12 +851,11 @@ extension CV {
   /// - Parameters:
   ///   - mtx: input matrix that must have CV_32FC1 or CV_64FC1 type and square size.
   public static func determinant(_ mtx: Mat) throws(CVError) -> Double {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_mtx = unsafe mtx.lower(&_arena)
     var _result = Double()
-    try unsafe check(lcv_core_determinant(_arg_mtx, &_result))
-    return _result
+    return try mtx.withHandle { _arg_mtx throws(CVError) in
+      try unsafe check(lcv_core_determinant(_arg_mtx, &_result))
+      return _result
+    }
   }
 }
 
@@ -878,12 +873,11 @@ extension CV {
   /// - Parameters:
   ///   - mtx: input matrix.
   public static func trace(_ mtx: Mat) throws(CVError) -> Scalar {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_mtx = unsafe mtx.lower(&_arena)
     var _result = lcv_core_Scalar()
-    try unsafe check(lcv_core_trace(_arg_mtx, &_result))
-    return Scalar.lift(_result)
+    return try mtx.withHandle { _arg_mtx throws(CVError) in
+      try unsafe check(lcv_core_trace(_arg_mtx, &_result))
+      return Scalar.lift(_result)
+    }
   }
 }
 
@@ -926,14 +920,13 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::invert`
   public static func invert(_ src: Mat, flags: DecompTypes = .lu, into dst: inout Mat) throws(CVError) -> Double {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_flags = try flags.c
     var _result = Double()
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_invert(_arg_src, _arg_dst, _arg_flags, &_result)
+    return try src.withHandle { _arg_src throws(CVError) in
+      return try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_invert(_arg_src, _arg_dst, _arg_flags, &_result))
+        return _result
+      }
     }
-    return _result
   }
 }

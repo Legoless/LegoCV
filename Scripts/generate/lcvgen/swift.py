@@ -288,14 +288,25 @@ def _lower(t, value):
 
 
 def _lift(t, value):
+    if t.is_mat_list:
+        return f"try unsafe Mat.liftArray({value})"
     if t.kind in ("object", "pointer"):
         return f"unsafe {t.swift}.lift({value})"
     expr, throws = t.lift(value)
     return ("try " if throws else "") + ("unsafe " if _unsafe(t) else "") + expr
 
 
+def _borrow(call, p):
+    method = "withHandle" + ("s" if p.type.is_mat_list else "")
+    if p.ownership:
+        keeping = {"borrow": "no", "retain": "reading", "clone": "writing"}[p.ownership]
+        method = method.replace("with", "withArgument")
+        method += f'("{call.source.name.removeprefix("cv.")}", keeping: .{keeping})'
+    return escaped(p.name) + "." + method
+
+
 def _body(call, inputs):
-    before, args, after, mutable = [], [], [], []
+    before, args, after, borrowed, mutable = [], [], [], [], []
     if call.owner and not (call.static or call.constructor):
         owner = call.owner.type()
         before.append(("var" if call.mutating else "let") + " _instance = " + _lower(owner, "self"))
@@ -310,10 +321,14 @@ def _body(call, inputs):
         if p.mode == "IO" and p not in inputs:
             args.append("nil")
             continue
-        if t.is_mat and p.mode != "I":
+        if p.mode == "I" and (t.is_mat or t.is_mat_list):
+            borrowed.append((_borrow(call, p), arg, t.is_mat_list))
+            args.append(arg)
+            continue
+        if t.is_mat:
             args.append(arg)
             if p.mode == "IO":
-                mutable.append((name, arg))
+                mutable.append((name + ".withMutableHandle", arg, False))
             continue
         if p.mode == "O":
             before.append(f"var {arg} = {_zero(t)}")
@@ -347,23 +362,13 @@ def _body(call, inputs):
     if any("_arena" in line for line in before):
         before = ["var _arena = Arena()", "defer { _arena.end() }"] + before
     for p in call.mats:
-        mutable.append((escaped(p.name), "_result" if p.name == "result" and result and result.is_mat
-                        else "_arg_" + p.name))
+        arg = "_result" if p.name == "result" and result and result.is_mat else "_arg_" + p.name
+        mutable.append((escaped(p.name) + ".withOutputHandle", arg, False))
     operation = f"{call.c}({', '.join(args)})"
-    call_lines, pad, finish = [], "", []
-    for i, (name, arg) in enumerate(mutable):
-        if call.mats and i == len(mutable) - 1:
-            call_lines.append(f"{pad}try {name}.withOutputHandle {{ {arg} in")
-        else:
-            call_lines.append(f"{pad}try {name}.withMutableHandle {{ {arg} throws(CVError) in")
-        finish.insert(0, pad + "}")
-        pad += "  "
-    if call.mats:
-        call_lines.append(pad + "unsafe " + operation)
-    else:
-        unsafe = "unsafe " if any(a.startswith(("&", "nil")) for a in args) or any(
-            "unsafe " in line for line in before) or mutable else ""
-        call_lines.append(pad + f"try {unsafe}check({operation})")
+    scopes = borrowed + mutable
+    unsafe = "unsafe " if scopes or any(a.startswith(("&", "nil")) for a in args) or any(
+        "unsafe " in line for line in before) else ""
+    operation = f"try {unsafe}check({operation})"
     if call.constructor:
         after.append("unsafe self.init(adopting: _result!)" if isinstance(call.owner, ClassInfo)
                      else "self = " + _lift(result, "_result"))
@@ -374,7 +379,20 @@ def _body(call, inputs):
         returns += [(p.name, _lift(p.type, "_arg_" + p.name)) for p in call.outputs if not p.type.is_mat]
         if returns:
             after.append("return " + _tuple(returns))
-    return before + call_lines + finish + after
+    # Adopt owned results before a mutable handle's final exclusivity check can throw.
+    # Initializers must initialize self outside of the closure.
+    tail = after if call.constructor or call.mutating else []
+    body = [operation] + ([] if tail else after)
+    prefix = "return " if body[-1].startswith("return ") else ""
+    for method, arg, array in reversed(scopes):
+        parameters = arg
+        if array:
+            parameters = f"{arg}_items, {arg}_count"
+            body.insert(0, f"let {arg} = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: {arg}_items), "
+                           f"count: {arg}_count)")
+        body = [f"{prefix}try {method} {{ {parameters} throws(CVError) in"] + [
+            "  " + line for line in body] + ["}"]
+    return before + body + tail
 
 
 def functions(call):

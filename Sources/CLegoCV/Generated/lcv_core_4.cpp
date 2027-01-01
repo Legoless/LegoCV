@@ -65,181 +65,124 @@ lcv_status lcv_core_borderInterpolate(int32_t arg_p, int32_t arg_len, int32_t ar
 lcv_status lcv_core_copyMakeBorder(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_top, int32_t arg_bottom, int32_t arg_left, int32_t arg_right, int32_t arg_borderType, lcv_core_Scalar arg_value) noexcept {
   return lcv::guard([&] {
     auto value_value = lcv::in<cv::Scalar>(arg_value);
-    lcv::Output value_dst(arg_dst);
-    cv::copyMakeBorder(lcv::mat(arg_src), value_dst.m, arg_top, arg_bottom, arg_left, arg_right, arg_borderType, value_value);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::copyMakeBorder(lcv::mat(arg_src), arg_dst->m, arg_top, arg_bottom, arg_left, arg_right, arg_borderType, value_value);
   });
 }
 
 lcv_status lcv_core_add(const lcv_mat *arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst, const lcv_mat *arg_mask, int32_t arg_dtype) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::add(lcv::mat(arg_src1), lcv::mat(arg_src2), value_dst.m, lcv::matOrEmpty(arg_mask), lcv::depth(arg_dtype));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::add(lcv::mat(arg_src1), lcv::mat(arg_src2), arg_dst->m, lcv::matOrEmpty(arg_mask), lcv::depth(arg_dtype));
   });
 }
 
 lcv_status lcv_core_add_2(const lcv_mat *arg_src1, lcv_core_Scalar arg_src2, lcv_mat *arg_dst, const lcv_mat *arg_mask, int32_t arg_dtype) noexcept {
   return lcv::guard([&] {
     auto value_src2 = lcv::in<cv::Scalar>(arg_src2);
-    lcv::Output value_dst(arg_dst);
-    cv::add(lcv::mat(arg_src1), value_src2, value_dst.m, lcv::matOrEmpty(arg_mask), lcv::depth(arg_dtype));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::add(lcv::mat(arg_src1), value_src2, arg_dst->m, lcv::matOrEmpty(arg_mask), lcv::depth(arg_dtype));
   });
 }
 
 lcv_status lcv_core_add_3(lcv_core_Scalar arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst, const lcv_mat *arg_mask, int32_t arg_dtype) noexcept {
   return lcv::guard([&] {
     auto value_src1 = lcv::in<cv::Scalar>(arg_src1);
-    lcv::Output value_dst(arg_dst);
-    cv::add(value_src1, lcv::mat(arg_src2), value_dst.m, lcv::matOrEmpty(arg_mask), lcv::depth(arg_dtype));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::add(value_src1, lcv::mat(arg_src2), arg_dst->m, lcv::matOrEmpty(arg_mask), lcv::depth(arg_dtype));
   });
 }
 
 lcv_status lcv_core_subtract(const lcv_mat *arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst, const lcv_mat *arg_mask, int32_t arg_dtype) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::subtract(lcv::mat(arg_src1), lcv::mat(arg_src2), value_dst.m, lcv::matOrEmpty(arg_mask), lcv::depth(arg_dtype));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::subtract(lcv::mat(arg_src1), lcv::mat(arg_src2), arg_dst->m, lcv::matOrEmpty(arg_mask), lcv::depth(arg_dtype));
   });
 }
 
 lcv_status lcv_core_subtract_2(const lcv_mat *arg_src1, lcv_core_Scalar arg_src2, lcv_mat *arg_dst, const lcv_mat *arg_mask, int32_t arg_dtype) noexcept {
   return lcv::guard([&] {
     auto value_src2 = lcv::in<cv::Scalar>(arg_src2);
-    lcv::Output value_dst(arg_dst);
-    cv::subtract(lcv::mat(arg_src1), value_src2, value_dst.m, lcv::matOrEmpty(arg_mask), lcv::depth(arg_dtype));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::subtract(lcv::mat(arg_src1), value_src2, arg_dst->m, lcv::matOrEmpty(arg_mask), lcv::depth(arg_dtype));
   });
 }
 
 lcv_status lcv_core_subtract_3(lcv_core_Scalar arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst, const lcv_mat *arg_mask, int32_t arg_dtype) noexcept {
   return lcv::guard([&] {
     auto value_src1 = lcv::in<cv::Scalar>(arg_src1);
-    lcv::Output value_dst(arg_dst);
-    cv::subtract(value_src1, lcv::mat(arg_src2), value_dst.m, lcv::matOrEmpty(arg_mask), lcv::depth(arg_dtype));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::subtract(value_src1, lcv::mat(arg_src2), arg_dst->m, lcv::matOrEmpty(arg_mask), lcv::depth(arg_dtype));
   });
 }
 
 lcv_status lcv_core_multiply(const lcv_mat *arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst, double arg_scale, int32_t arg_dtype) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::multiply(lcv::mat(arg_src1), lcv::mat(arg_src2), value_dst.m, arg_scale, lcv::depth(arg_dtype));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::multiply(lcv::mat(arg_src1), lcv::mat(arg_src2), arg_dst->m, arg_scale, lcv::depth(arg_dtype));
   });
 }
 
 lcv_status lcv_core_multiply_2(const lcv_mat *arg_src1, lcv_core_Scalar arg_src2, lcv_mat *arg_dst, double arg_scale, int32_t arg_dtype) noexcept {
   return lcv::guard([&] {
     auto value_src2 = lcv::in<cv::Scalar>(arg_src2);
-    lcv::Output value_dst(arg_dst);
-    cv::multiply(lcv::mat(arg_src1), value_src2, value_dst.m, arg_scale, lcv::depth(arg_dtype));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::multiply(lcv::mat(arg_src1), value_src2, arg_dst->m, arg_scale, lcv::depth(arg_dtype));
   });
 }
 
 lcv_status lcv_core_multiply_3(lcv_core_Scalar arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst, double arg_scale, int32_t arg_dtype) noexcept {
   return lcv::guard([&] {
     auto value_src1 = lcv::in<cv::Scalar>(arg_src1);
-    lcv::Output value_dst(arg_dst);
-    cv::multiply(value_src1, lcv::mat(arg_src2), value_dst.m, arg_scale, lcv::depth(arg_dtype));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::multiply(value_src1, lcv::mat(arg_src2), arg_dst->m, arg_scale, lcv::depth(arg_dtype));
   });
 }
 
 lcv_status lcv_core_divide(const lcv_mat *arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst, double arg_scale, int32_t arg_dtype) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::divide(lcv::mat(arg_src1), lcv::mat(arg_src2), value_dst.m, arg_scale, lcv::depth(arg_dtype));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::divide(lcv::mat(arg_src1), lcv::mat(arg_src2), arg_dst->m, arg_scale, lcv::depth(arg_dtype));
   });
 }
 
 lcv_status lcv_core_divide_2(const lcv_mat *arg_src1, lcv_core_Scalar arg_src2, lcv_mat *arg_dst, double arg_scale, int32_t arg_dtype) noexcept {
   return lcv::guard([&] {
     auto value_src2 = lcv::in<cv::Scalar>(arg_src2);
-    lcv::Output value_dst(arg_dst);
-    cv::divide(lcv::mat(arg_src1), value_src2, value_dst.m, arg_scale, lcv::depth(arg_dtype));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::divide(lcv::mat(arg_src1), value_src2, arg_dst->m, arg_scale, lcv::depth(arg_dtype));
   });
 }
 
 lcv_status lcv_core_divide_3(lcv_core_Scalar arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst, double arg_scale, int32_t arg_dtype) noexcept {
   return lcv::guard([&] {
     auto value_src1 = lcv::in<cv::Scalar>(arg_src1);
-    lcv::Output value_dst(arg_dst);
-    cv::divide(value_src1, lcv::mat(arg_src2), value_dst.m, arg_scale, lcv::depth(arg_dtype));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::divide(value_src1, lcv::mat(arg_src2), arg_dst->m, arg_scale, lcv::depth(arg_dtype));
   });
 }
 
 lcv_status lcv_core_divide_4(double arg_scale, const lcv_mat *arg_src2, lcv_mat *arg_dst, int32_t arg_dtype) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::divide(arg_scale, lcv::mat(arg_src2), value_dst.m, lcv::depth(arg_dtype));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::divide(arg_scale, lcv::mat(arg_src2), arg_dst->m, lcv::depth(arg_dtype));
   });
 }
 
 lcv_status lcv_core_divide_5(double arg_scale, lcv_core_Scalar arg_src2, lcv_mat *arg_dst, int32_t arg_dtype) noexcept {
   return lcv::guard([&] {
     auto value_src2 = lcv::in<cv::Scalar>(arg_src2);
-    lcv::Output value_dst(arg_dst);
-    cv::divide(arg_scale, value_src2, value_dst.m, lcv::depth(arg_dtype));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::divide(arg_scale, value_src2, arg_dst->m, lcv::depth(arg_dtype));
   });
 }
 
 lcv_status lcv_core_scaleAdd(const lcv_mat *arg_src1, double arg_alpha, const lcv_mat *arg_src2, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::scaleAdd(lcv::mat(arg_src1), arg_alpha, lcv::mat(arg_src2), value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::scaleAdd(lcv::mat(arg_src1), arg_alpha, lcv::mat(arg_src2), arg_dst->m);
   });
 }
 
 lcv_status lcv_core_addWeighted(const lcv_mat *arg_src1, double arg_alpha, const lcv_mat *arg_src2, double arg_beta, double arg_gamma, lcv_mat *arg_dst, int32_t arg_dtype) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::addWeighted(lcv::mat(arg_src1), arg_alpha, lcv::mat(arg_src2), arg_beta, arg_gamma, value_dst.m, lcv::depth(arg_dtype));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::addWeighted(lcv::mat(arg_src1), arg_alpha, lcv::mat(arg_src2), arg_beta, arg_gamma, arg_dst->m, lcv::depth(arg_dtype));
   });
 }
 
 lcv_status lcv_core_convertScaleAbs(const lcv_mat *arg_src, lcv_mat *arg_dst, double arg_alpha, double arg_beta) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::convertScaleAbs(lcv::mat(arg_src), value_dst.m, arg_alpha, arg_beta);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::convertScaleAbs(lcv::mat(arg_src), arg_dst->m, arg_alpha, arg_beta);
   });
 }
 
 lcv_status lcv_core_LUT(const lcv_mat *arg_src, const lcv_mat *arg_lut, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::LUT(lcv::mat(arg_src), lcv::mat(arg_lut), value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::LUT(lcv::mat(arg_src), lcv::mat(arg_lut), arg_dst->m);
   });
 }
 
@@ -330,23 +273,13 @@ lcv_status lcv_core_PSNR(const lcv_mat *arg_src1, const lcv_mat *arg_src2, doubl
 
 lcv_status lcv_core_batchDistance(const lcv_mat *arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dist, int32_t arg_dtype, lcv_mat *arg_nidx, int32_t arg_normType, int32_t arg_K, const lcv_mat *arg_mask, int32_t arg_update, bool arg_crosscheck) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dist(arg_dist);
-    lcv::Output value_nidx(arg_nidx);
-    cv::batchDistance(lcv::mat(arg_src1), lcv::mat(arg_src2), value_dist.m, lcv::depth(arg_dtype), (arg_K > 0 ? cv::_OutputArray(value_nidx.m) : cv::_OutputArray()), arg_normType, arg_K, lcv::matOrEmpty(arg_mask), arg_update, arg_crosscheck);
-    if (arg_K <= 0) value_nidx.m.release();
-    value_dist.prepare();
-    value_nidx.prepare();
-    value_dist.commit();
-    value_nidx.commit();
+    cv::batchDistance(lcv::mat(arg_src1), lcv::mat(arg_src2), arg_dist->m, lcv::depth(arg_dtype), (arg_K > 0 ? cv::_OutputArray(arg_nidx->m) : cv::_OutputArray()), arg_normType, arg_K, lcv::matOrEmpty(arg_mask), arg_update, arg_crosscheck);
   });
 }
 
 lcv_status lcv_core_normalize(const lcv_mat *arg_src, lcv_mat *arg_dst, double arg_alpha, double arg_beta, int32_t arg_norm_type, int32_t arg_dtype, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::normalize(lcv::mat(arg_src), value_dst.m, arg_alpha, arg_beta, arg_norm_type, lcv::depth(arg_dtype), lcv::matOrEmpty(arg_mask));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::normalize(lcv::mat(arg_src), arg_dst->m, arg_alpha, arg_beta, arg_norm_type, lcv::depth(arg_dtype), lcv::matOrEmpty(arg_mask));
   });
 }
 
@@ -372,28 +305,19 @@ lcv_status lcv_core_minMaxLoc(const lcv_mat *arg_src, double *arg_minVal, double
 
 lcv_status lcv_core_reduceArgMin(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_axis, bool arg_lastIndex) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::reduceArgMin(lcv::mat(arg_src), value_dst.m, arg_axis, arg_lastIndex);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::reduceArgMin(lcv::mat(arg_src), arg_dst->m, arg_axis, arg_lastIndex);
   });
 }
 
 lcv_status lcv_core_reduceArgMax(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_axis, bool arg_lastIndex) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::reduceArgMax(lcv::mat(arg_src), value_dst.m, arg_axis, arg_lastIndex);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::reduceArgMax(lcv::mat(arg_src), arg_dst->m, arg_axis, arg_lastIndex);
   });
 }
 
 lcv_status lcv_core_reduce(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_dim, int32_t arg_rtype, int32_t arg_dtype) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::reduce(lcv::mat(arg_src), value_dst.m, arg_dim, arg_rtype, lcv::depth(arg_dtype));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::reduce(lcv::mat(arg_src), arg_dst->m, arg_dim, arg_rtype, lcv::depth(arg_dtype));
   });
 }
 
@@ -411,20 +335,14 @@ lcv_status lcv_core_ReduceParams_new(int32_t arg_rtype, lcv_array arg_axes, bool
 lcv_status lcv_core_reduce_2(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_core_ReduceParams arg_params) noexcept {
   return lcv::guard([&] {
     auto value_params = lcv::in<cv::ReduceParams>(arg_params);
-    lcv::Output value_dst(arg_dst);
-    cv::reduce(lcv::mat(arg_src), value_dst.m, value_params);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::reduce(lcv::mat(arg_src), arg_dst->m, value_params);
   });
 }
 
 lcv_status lcv_core_merge(lcv_array arg_mv, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
     auto value_mv = lcv::in<std::vector<cv::Mat>>(arg_mv);
-    lcv::Output value_dst(arg_dst);
-    cv::merge(value_mv, value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::merge(value_mv, arg_dst->m);
   });
 }
 
@@ -454,86 +372,59 @@ lcv_status lcv_core_mixChannels(lcv_array arg_src, lcv_array *arg_dst, lcv_array
 
 lcv_status lcv_core_extractChannel(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_coi) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::extractChannel(lcv::mat(arg_src), value_dst.m, arg_coi);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::extractChannel(lcv::mat(arg_src), arg_dst->m, arg_coi);
   });
 }
 
 lcv_status lcv_core_insertChannel(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_coi) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::insertChannel(lcv::mat(arg_src), value_dst.m, arg_coi);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::insertChannel(lcv::mat(arg_src), arg_dst->m, arg_coi);
   });
 }
 
 lcv_status lcv_core_flip(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_flipCode) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::flip(lcv::mat(arg_src), value_dst.m, arg_flipCode);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::flip(lcv::mat(arg_src), arg_dst->m, arg_flipCode);
   });
 }
 
 lcv_status lcv_core_flipND(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_axis) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::flipND(lcv::mat(arg_src), value_dst.m, arg_axis);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::flipND(lcv::mat(arg_src), arg_dst->m, arg_axis);
   });
 }
 
 lcv_status lcv_core_squeeze(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_array arg_axes) noexcept {
   return lcv::guard([&] {
     auto value_axes = lcv::in<std::vector<int>>(arg_axes);
-    lcv::Output value_dst(arg_dst);
-    cv::squeeze(lcv::mat(arg_src), value_dst.m, value_axes);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::squeeze(lcv::mat(arg_src), arg_dst->m, value_axes);
   });
 }
 
 lcv_status lcv_core_unsqueeze(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_array arg_axes) noexcept {
   return lcv::guard([&] {
     auto value_axes = lcv::in<std::vector<int>>(arg_axes);
-    lcv::Output value_dst(arg_dst);
-    cv::unsqueeze(lcv::mat(arg_src), value_dst.m, value_axes);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::unsqueeze(lcv::mat(arg_src), arg_dst->m, value_axes);
   });
 }
 
 lcv_status lcv_core_flatten(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_startAxis, int32_t arg_endAxis) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::flatten(lcv::mat(arg_src), value_dst.m, arg_startAxis, arg_endAxis);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::flatten(lcv::mat(arg_src), arg_dst->m, arg_startAxis, arg_endAxis);
   });
 }
 
 lcv_status lcv_core_reshape(const lcv_mat *arg_src, lcv_mat *arg_dst, lcv_array arg_newShape, bool arg_allowZero) noexcept {
   return lcv::guard([&] {
     auto value_newShape = lcv::in<std::vector<int>>(arg_newShape);
-    lcv::Output value_dst(arg_dst);
-    cv::reshape(lcv::mat(arg_src), value_dst.m, value_newShape, arg_allowZero);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::reshape(lcv::mat(arg_src), arg_dst->m, value_newShape, arg_allowZero);
   });
 }
 
 lcv_status lcv_core_concat(lcv_array arg_src, int32_t arg_axis, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
     auto value_src = lcv::in<std::vector<cv::Mat>>(arg_src);
-    lcv::Output value_dst(arg_dst);
-    cv::concat(value_src, arg_axis, value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::concat(value_src, arg_axis, arg_dst->m);
   });
 }
 
@@ -554,19 +445,13 @@ lcv_status lcv_core_slice(const lcv_mat *arg_src, lcv_array arg_starts, lcv_arra
     auto value_starts = lcv::in<std::vector<int>>(arg_starts);
     auto value_ends = lcv::in<std::vector<int>>(arg_ends);
     auto value_steps = lcv::in<std::vector<int>>(arg_steps);
-    lcv::Output value_dst(arg_dst);
-    cv::slice(lcv::mat(arg_src), value_starts, value_ends, value_steps, value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::slice(lcv::mat(arg_src), value_starts, value_ends, value_steps, arg_dst->m);
   });
 }
 
 lcv_status lcv_core_broadcast(const lcv_mat *arg_src, const lcv_mat *arg_shape, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::broadcast(lcv::mat(arg_src), lcv::mat(arg_shape), value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::broadcast(lcv::mat(arg_src), lcv::mat(arg_shape), arg_dst->m);
   });
 }
 
@@ -584,153 +469,105 @@ lcv_status lcv_core_texpr(lcv_array arg_expr, lcv_array arg_inputs, lcv_array *a
 
 lcv_status lcv_core_rotate(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_rotateCode) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::rotate(lcv::mat(arg_src), value_dst.m, arg_rotateCode);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::rotate(lcv::mat(arg_src), arg_dst->m, arg_rotateCode);
   });
 }
 
 lcv_status lcv_core_repeat(const lcv_mat *arg_src, int32_t arg_ny, int32_t arg_nx, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::repeat(lcv::mat(arg_src), arg_ny, arg_nx, value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::repeat(lcv::mat(arg_src), arg_ny, arg_nx, arg_dst->m);
   });
 }
 
 lcv_status lcv_core_repeat_2(const lcv_mat *arg_src, lcv_array arg_repeats, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
     auto value_repeats = lcv::in<std::vector<int>>(arg_repeats);
-    lcv::Output value_dst(arg_dst);
-    cv::repeat(lcv::mat(arg_src), value_repeats, value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::repeat(lcv::mat(arg_src), value_repeats, arg_dst->m);
   });
 }
 
 lcv_status lcv_core_hconcat(lcv_array arg_src, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
     auto value_src = lcv::in<std::vector<cv::Mat>>(arg_src);
-    lcv::Output value_dst(arg_dst);
-    cv::hconcat(value_src, value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::hconcat(value_src, arg_dst->m);
   });
 }
 
 lcv_status lcv_core_vconcat(lcv_array arg_src, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
     auto value_src = lcv::in<std::vector<cv::Mat>>(arg_src);
-    lcv::Output value_dst(arg_dst);
-    cv::vconcat(value_src, value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::vconcat(value_src, arg_dst->m);
   });
 }
 
 lcv_status lcv_core_bitwise_and(const lcv_mat *arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::bitwise_and(lcv::mat(arg_src1), lcv::mat(arg_src2), value_dst.m, lcv::matOrEmpty(arg_mask));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::bitwise_and(lcv::mat(arg_src1), lcv::mat(arg_src2), arg_dst->m, lcv::matOrEmpty(arg_mask));
   });
 }
 
 lcv_status lcv_core_bitwise_and_2(const lcv_mat *arg_src1, lcv_core_Scalar arg_src2, lcv_mat *arg_dst, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
     auto value_src2 = lcv::in<cv::Scalar>(arg_src2);
-    lcv::Output value_dst(arg_dst);
-    cv::bitwise_and(lcv::mat(arg_src1), value_src2, value_dst.m, lcv::matOrEmpty(arg_mask));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::bitwise_and(lcv::mat(arg_src1), value_src2, arg_dst->m, lcv::matOrEmpty(arg_mask));
   });
 }
 
 lcv_status lcv_core_bitwise_or(const lcv_mat *arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::bitwise_or(lcv::mat(arg_src1), lcv::mat(arg_src2), value_dst.m, lcv::matOrEmpty(arg_mask));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::bitwise_or(lcv::mat(arg_src1), lcv::mat(arg_src2), arg_dst->m, lcv::matOrEmpty(arg_mask));
   });
 }
 
 lcv_status lcv_core_bitwise_or_2(const lcv_mat *arg_src1, lcv_core_Scalar arg_src2, lcv_mat *arg_dst, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
     auto value_src2 = lcv::in<cv::Scalar>(arg_src2);
-    lcv::Output value_dst(arg_dst);
-    cv::bitwise_or(lcv::mat(arg_src1), value_src2, value_dst.m, lcv::matOrEmpty(arg_mask));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::bitwise_or(lcv::mat(arg_src1), value_src2, arg_dst->m, lcv::matOrEmpty(arg_mask));
   });
 }
 
 lcv_status lcv_core_bitwise_xor(const lcv_mat *arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::bitwise_xor(lcv::mat(arg_src1), lcv::mat(arg_src2), value_dst.m, lcv::matOrEmpty(arg_mask));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::bitwise_xor(lcv::mat(arg_src1), lcv::mat(arg_src2), arg_dst->m, lcv::matOrEmpty(arg_mask));
   });
 }
 
 lcv_status lcv_core_bitwise_xor_2(const lcv_mat *arg_src1, lcv_core_Scalar arg_src2, lcv_mat *arg_dst, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
     auto value_src2 = lcv::in<cv::Scalar>(arg_src2);
-    lcv::Output value_dst(arg_dst);
-    cv::bitwise_xor(lcv::mat(arg_src1), value_src2, value_dst.m, lcv::matOrEmpty(arg_mask));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::bitwise_xor(lcv::mat(arg_src1), value_src2, arg_dst->m, lcv::matOrEmpty(arg_mask));
   });
 }
 
 lcv_status lcv_core_bitwise_not(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::bitwise_not(lcv::mat(arg_src), value_dst.m, lcv::matOrEmpty(arg_mask));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::bitwise_not(lcv::mat(arg_src), arg_dst->m, lcv::matOrEmpty(arg_mask));
   });
 }
 
 lcv_status lcv_core_absdiff(const lcv_mat *arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::absdiff(lcv::mat(arg_src1), lcv::mat(arg_src2), value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::absdiff(lcv::mat(arg_src1), lcv::mat(arg_src2), arg_dst->m);
   });
 }
 
 lcv_status lcv_core_absdiff_2(const lcv_mat *arg_src1, lcv_core_Scalar arg_src2, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
     auto value_src2 = lcv::in<cv::Scalar>(arg_src2);
-    lcv::Output value_dst(arg_dst);
-    cv::absdiff(lcv::mat(arg_src1), value_src2, value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::absdiff(lcv::mat(arg_src1), value_src2, arg_dst->m);
   });
 }
 
 lcv_status lcv_core_absdiff_3(lcv_core_Scalar arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
     auto value_src1 = lcv::in<cv::Scalar>(arg_src1);
-    lcv::Output value_dst(arg_dst);
-    cv::absdiff(value_src1, lcv::mat(arg_src2), value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::absdiff(value_src1, lcv::mat(arg_src2), arg_dst->m);
   });
 }
 
 lcv_status lcv_core_copyTo(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::copyTo(lcv::mat(arg_src), value_dst.m, lcv::mat(arg_mask));
-    value_dst.prepare();
-    value_dst.commit();
+    cv::copyTo(lcv::mat(arg_src), arg_dst->m, lcv::mat(arg_mask));
   });
 }
 
@@ -738,75 +575,51 @@ lcv_status lcv_core_inRange(const lcv_mat *arg_src, lcv_core_Scalar arg_lowerb, 
   return lcv::guard([&] {
     auto value_lowerb = lcv::in<cv::Scalar>(arg_lowerb);
     auto value_upperb = lcv::in<cv::Scalar>(arg_upperb);
-    lcv::Output value_dst(arg_dst);
-    cv::inRange(lcv::mat(arg_src), value_lowerb, value_upperb, value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::inRange(lcv::mat(arg_src), value_lowerb, value_upperb, arg_dst->m);
   });
 }
 
 lcv_status lcv_core_inRange_2(const lcv_mat *arg_src, const lcv_mat *arg_lowerb, const lcv_mat *arg_upperb, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::inRange(lcv::mat(arg_src), lcv::mat(arg_lowerb), lcv::mat(arg_upperb), value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::inRange(lcv::mat(arg_src), lcv::mat(arg_lowerb), lcv::mat(arg_upperb), arg_dst->m);
   });
 }
 
 lcv_status lcv_core_compare(const lcv_mat *arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst, int32_t arg_cmpop) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::compare(lcv::mat(arg_src1), lcv::mat(arg_src2), value_dst.m, arg_cmpop);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::compare(lcv::mat(arg_src1), lcv::mat(arg_src2), arg_dst->m, arg_cmpop);
   });
 }
 
 lcv_status lcv_core_compare_2(const lcv_mat *arg_src1, lcv_core_Scalar arg_src2, lcv_mat *arg_dst, int32_t arg_cmpop) noexcept {
   return lcv::guard([&] {
     auto value_src2 = lcv::in<cv::Scalar>(arg_src2);
-    lcv::Output value_dst(arg_dst);
-    cv::compare(lcv::mat(arg_src1), value_src2, value_dst.m, arg_cmpop);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::compare(lcv::mat(arg_src1), value_src2, arg_dst->m, arg_cmpop);
   });
 }
 
 lcv_status lcv_core_min(const lcv_mat *arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::min(lcv::mat(arg_src1), lcv::mat(arg_src2), value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::min(lcv::mat(arg_src1), lcv::mat(arg_src2), arg_dst->m);
   });
 }
 
 lcv_status lcv_core_min_2(const lcv_mat *arg_src1, lcv_core_Scalar arg_src2, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
     auto value_src2 = lcv::in<cv::Scalar>(arg_src2);
-    lcv::Output value_dst(arg_dst);
-    cv::min(lcv::mat(arg_src1), value_src2, value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::min(lcv::mat(arg_src1), value_src2, arg_dst->m);
   });
 }
 
 lcv_status lcv_core_max(const lcv_mat *arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
-    lcv::Output value_dst(arg_dst);
-    cv::max(lcv::mat(arg_src1), lcv::mat(arg_src2), value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::max(lcv::mat(arg_src1), lcv::mat(arg_src2), arg_dst->m);
   });
 }
 
 lcv_status lcv_core_max_2(const lcv_mat *arg_src1, lcv_core_Scalar arg_src2, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
     auto value_src2 = lcv::in<cv::Scalar>(arg_src2);
-    lcv::Output value_dst(arg_dst);
-    cv::max(lcv::mat(arg_src1), value_src2, value_dst.m);
-    value_dst.prepare();
-    value_dst.commit();
+    cv::max(lcv::mat(arg_src1), value_src2, arg_dst->m);
   });
 }

@@ -141,10 +141,10 @@ extension CV {
     let _arg_flags = try flags.c
     let _arg_wrap = try wrap.c
     var _result = lcv_core_Point()
-    try img.withMutableHandle { _arg_img throws(CVError) in
+    return try img.withMutableHandle { _arg_img throws(CVError) in
       try unsafe check(lcv_imgproc_putText_2(_arg_img, _arg_text, _arg_org, _arg_color, _arg_fface, _arg_size, _arg_weight, _arg_flags, _arg_wrap, &_result))
+      return Point.lift(_result)
     }
-    return Point.lift(_result)
   }
 }
 
@@ -233,17 +233,19 @@ extension CV.fisheye {
     into map1: inout Mat,
     map2: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_K = unsafe K.lower(&_arena)
-    let _arg_D = unsafe D.lower(&_arena)
-    let _arg_R = unsafe R.lower(&_arena)
-    let _arg_P = unsafe P.lower(&_arena)
     let _arg_size = try size.c
     let _arg_m1type = try m1type.c
-    try map1.withMutableHandle { _arg_map1 throws(CVError) in
-      try map2.withOutputHandle { _arg_map2 in
-        unsafe lcv_imgproc_fisheye_initUndistortRectifyMap(_arg_K, _arg_D, _arg_R, _arg_P, _arg_size, _arg_m1type, _arg_map1, _arg_map2)
+    try K.withHandle { _arg_K throws(CVError) in
+      try D.withHandle { _arg_D throws(CVError) in
+        try R.withHandle { _arg_R throws(CVError) in
+          try P.withHandle { _arg_P throws(CVError) in
+            try map1.withOutputHandle { _arg_map1 throws(CVError) in
+              try map2.withOutputHandle { _arg_map2 throws(CVError) in
+                try unsafe check(lcv_imgproc_fisheye_initUndistortRectifyMap(_arg_K, _arg_D, _arg_R, _arg_P, _arg_size, _arg_m1type, _arg_map1, _arg_map2))
+              }
+            }
+          }
+        }
       }
     }
   }
@@ -300,15 +302,17 @@ extension CV.fisheye {
     new_size: Size = Size(),
     into undistorted: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_distorted = unsafe distorted.lower(&_arena)
-    let _arg_K = unsafe K.lower(&_arena)
-    let _arg_D = unsafe D.lower(&_arena)
-    let _arg_Knew = unsafe Knew?.lower(&_arena)
     let _arg_new_size = try new_size.c
-    try undistorted.withOutputHandle { _arg_undistorted in
-      unsafe lcv_imgproc_fisheye_undistortImage(_arg_distorted, _arg_undistorted, _arg_K, _arg_D, _arg_Knew, _arg_new_size)
+    try distorted.withHandle { _arg_distorted throws(CVError) in
+      try K.withHandle { _arg_K throws(CVError) in
+        try D.withHandle { _arg_D throws(CVError) in
+          try Knew.withHandle { _arg_Knew throws(CVError) in
+            try undistorted.withOutputHandle { _arg_undistorted throws(CVError) in
+              try unsafe check(lcv_imgproc_fisheye_undistortImage(_arg_distorted, _arg_undistorted, _arg_K, _arg_D, _arg_Knew, _arg_new_size))
+            }
+          }
+        }
+      }
     }
   }
 }

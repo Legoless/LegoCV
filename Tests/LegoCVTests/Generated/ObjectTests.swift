@@ -2,7 +2,7 @@ import CLegoCVTesting
 import Testing
 @testable import LegoCV
 
-@Suite struct GeneratedObjectTests {
+@Suite(.checksKeptArguments) struct GeneratedObjectTests {
   @Test func factoriesAndInheritedMethods() throws {
     let clahe = try CV.createCLAHE(clipLimit: 2.5, tileGridSize: Size(width: 4, height: 4))
     let source = try fixture("input/corners")

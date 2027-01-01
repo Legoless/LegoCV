@@ -62,13 +62,13 @@ extension CV {
     conjB: Bool = false,
     into c: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_a = unsafe a.lower(&_arena)
-    let _arg_b = unsafe b.lower(&_arena)
     let _arg_flags = try flags.c
-    try c.withOutputHandle { _arg_c in
-      unsafe lcv_core_mulSpectrums(_arg_a, _arg_b, _arg_c, _arg_flags, conjB)
+    try a.withHandle { _arg_a throws(CVError) in
+      try b.withHandle { _arg_b throws(CVError) in
+        try c.withOutputHandle { _arg_c throws(CVError) in
+          try unsafe check(lcv_core_mulSpectrums(_arg_a, _arg_b, _arg_c, _arg_flags, conjB))
+        }
+      }
     }
   }
 }
@@ -103,13 +103,13 @@ extension CV {
     conjB: Bool = false,
     into c: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_a = unsafe a.lower(&_arena)
-    let _arg_b = unsafe b.lower(&_arena)
     let _arg_flags = try flags.c
-    try c.withOutputHandle { _arg_c in
-      unsafe lcv_core_divSpectrums(_arg_a, _arg_b, _arg_c, _arg_flags, conjB)
+    try a.withHandle { _arg_a throws(CVError) in
+      try b.withHandle { _arg_b throws(CVError) in
+        try c.withOutputHandle { _arg_c throws(CVError) in
+          try unsafe check(lcv_core_divSpectrums(_arg_a, _arg_b, _arg_c, _arg_flags, conjB))
+        }
+      }
     }
   }
 }
@@ -195,12 +195,12 @@ extension CV {
   /// Generates a single uniformly-distributed random number or an array of random numbers.
   /// C++: `cv::randu`
   public static func randu(_ dst: inout Mat, low: Mat, high: Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_low = unsafe low.lower(&_arena)
-    let _arg_high = unsafe high.lower(&_arena)
-    try dst.withMutableHandle { _arg_dst throws(CVError) in
-      try unsafe check(lcv_core_randu_2(_arg_dst, _arg_low, _arg_high))
+    try low.withHandle { _arg_low throws(CVError) in
+      try high.withHandle { _arg_high throws(CVError) in
+        try dst.withMutableHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_core_randu_2(_arg_dst, _arg_low, _arg_high))
+        }
+      }
     }
   }
 }
@@ -233,12 +233,12 @@ extension CV {
   /// Fills the array with normally distributed random numbers.
   /// C++: `cv::randn`
   public static func randn(_ dst: inout Mat, mean: Mat, stddev: Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_mean = unsafe mean.lower(&_arena)
-    let _arg_stddev = unsafe stddev.lower(&_arena)
-    try dst.withMutableHandle { _arg_dst throws(CVError) in
-      try unsafe check(lcv_core_randn_2(_arg_dst, _arg_mean, _arg_stddev))
+    try mean.withHandle { _arg_mean throws(CVError) in
+      try stddev.withHandle { _arg_stddev throws(CVError) in
+        try dst.withMutableHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_core_randn_2(_arg_dst, _arg_mean, _arg_stddev))
+        }
+      }
     }
   }
 }
@@ -309,20 +309,19 @@ extension CV {
     flags: KmeansFlags,
     into centers: inout Mat
   ) throws(CVError) -> Double {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_data = unsafe data.lower(&_arena)
     let _arg_K = try K.c
     let _arg_criteria = try criteria.c
     let _arg_attempts = try attempts.c
     let _arg_flags = try flags.c
     var _result = Double()
-    try bestLabels.withMutableHandle { _arg_bestLabels throws(CVError) in
-      try centers.withOutputHandle { _arg_centers in
-        unsafe lcv_core_kmeans(_arg_data, _arg_K, _arg_bestLabels, _arg_criteria, _arg_attempts, _arg_flags, _arg_centers, &_result)
+    return try data.withHandle { _arg_data throws(CVError) in
+      return try bestLabels.withMutableHandle { _arg_bestLabels throws(CVError) in
+        return try centers.withOutputHandle { _arg_centers throws(CVError) in
+          try unsafe check(lcv_core_kmeans(_arg_data, _arg_K, _arg_bestLabels, _arg_criteria, _arg_attempts, _arg_flags, _arg_centers, &_result))
+          return _result
+        }
       }
     }
-    return _result
   }
 }
 
@@ -372,24 +371,23 @@ extension CV.ipp {
 extension CV.utils {
   /// C++: `cv::utils::dumpInputArray`
   static func dumpInputArray(_ argument: Mat) throws(CVError) -> String {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_argument = unsafe argument.lower(&_arena)
     var _result = unsafe lcv_array()
-    try unsafe check(lcv_core_utils_dumpInputArray(_arg_argument, &_result))
-    return try unsafe String.lift(_result)
+    return try argument.withHandle { _arg_argument throws(CVError) in
+      try unsafe check(lcv_core_utils_dumpInputArray(_arg_argument, &_result))
+      return try unsafe String.lift(_result)
+    }
   }
 }
 
 extension CV.utils {
   /// C++: `cv::utils::dumpInputArrayOfArrays`
   static func dumpInputArrayOfArrays(_ argument: [Mat]) throws(CVError) -> String {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_argument = try unsafe _arena.lower(argument)
     var _result = unsafe lcv_array()
-    try unsafe check(lcv_core_utils_dumpInputArrayOfArrays(_arg_argument, &_result))
-    return try unsafe String.lift(_result)
+    return try argument.withHandles { _arg_argument_items, _arg_argument_count throws(CVError) in
+      let _arg_argument = unsafe lcv_array(data: UnsafeMutableRawPointer(mutating: _arg_argument_items), count: _arg_argument_count)
+      try unsafe check(lcv_core_utils_dumpInputArrayOfArrays(_arg_argument, &_result))
+      return try unsafe String.lift(_result)
+    }
   }
 }
 
@@ -397,10 +395,10 @@ extension CV.utils {
   /// C++: `cv::utils::dumpInputOutputArray`
   static func dumpInputOutputArray(_ argument: inout Mat) throws(CVError) -> String {
     var _result = unsafe lcv_array()
-    try argument.withMutableHandle { _arg_argument throws(CVError) in
+    return try argument.withMutableHandle { _arg_argument throws(CVError) in
       try unsafe check(lcv_core_utils_dumpInputOutputArray(_arg_argument, &_result))
+      return try unsafe String.lift(_result)
     }
-    return try unsafe String.lift(_result)
   }
 }
 
@@ -412,7 +410,7 @@ extension CV.utils {
     var _arg_argument = try unsafe _arena.lower(argument)
     var _result = unsafe lcv_array()
     try unsafe check(lcv_core_utils_dumpInputOutputArrayOfArrays(&_arg_argument, &_result))
-    argument = try unsafe [Mat].lift(_arg_argument)
+    argument = try unsafe Mat.liftArray(_arg_argument)
     return try unsafe String.lift(_result)
   }
 }
@@ -673,7 +671,7 @@ extension CV.utils {
     let _arg_dtype = dtype.c
     var _arg_vec = unsafe lcv_array()
     try unsafe check(lcv_core_utils_generateVectorOfMat(_arg_len, _arg_rows, _arg_cols, _arg_dtype, &_arg_vec))
-    return try unsafe [Mat].lift(_arg_vec)
+    return try unsafe Mat.liftArray(_arg_vec)
   }
 }
 
@@ -687,12 +685,11 @@ extension CV.utils {
 extension CV.utils {
   /// C++: `cv::utils::testAsyncArray`
   static func testAsyncArray(_ argument: Mat) throws(CVError) -> AsyncArray {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_argument = unsafe argument.lower(&_arena)
     var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_core_utils_testAsyncArray(_arg_argument, &_result))
-    return unsafe AsyncArray.lift(_result)
+    return try argument.withArgumentHandle("utils.testAsyncArray", keeping: .no) { _arg_argument throws(CVError) in
+      try unsafe check(lcv_core_utils_testAsyncArray(_arg_argument, &_result))
+      return unsafe AsyncArray.lift(_result)
+    }
   }
 }
 
@@ -733,15 +730,14 @@ extension CV.utils {
     params: CV.utils.FunctionParams = CV.utils.FunctionParams(),
     into dst: inout Mat
   ) throws(CVError) -> String {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_params = try params.c
     var _result = unsafe lcv_array()
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_utils_copyMatAndDumpNamedArguments(_arg_src, _arg_dst, _arg_params, &_result)
+    return try src.withHandle { _arg_src throws(CVError) in
+      return try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_utils_copyMatAndDumpNamedArguments(_arg_src, _arg_dst, _arg_params, &_result))
+        return try unsafe String.lift(_result)
+      }
     }
-    return try unsafe String.lift(_result)
   }
 }
 
@@ -980,5 +976,22 @@ extension CV.parallel {
     var _result = Bool()
     try unsafe check(lcv_core_parallel_setParallelForBackend(_arg_backendName, propagateNumThreads, &_result))
     return _result
+  }
+}
+
+extension RotatedRect {
+  /// returns 4 vertices of the rotated rectangle
+  ///
+  /// Note: _Bottom_, _Top_, _Left_ and _Right_ sides refer to the original rectangle (angle is 0),
+  ///   so after 180 degree rotation _bottomLeft_ point will be located at the top right corner of the
+  ///   rectangle.
+  ///
+  /// C++: `cv::RotatedRect::points`
+  /// - Returns: The points array for storing rectangle vertices. The order is _bottomLeft_, _topLeft_, topRight, bottomRight.
+  public func points() throws(CVError) -> [Point2f] {
+    let _instance = try self.c
+    var _arg_pts = unsafe lcv_array()
+    try unsafe check(lcv_core_RotatedRect_points(_instance, &_arg_pts))
+    return try unsafe [Point2f].lift(_arg_pts)
   }
 }

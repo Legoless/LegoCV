@@ -229,8 +229,9 @@ internal import CLegoCV
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     let _arg_name = try unsafe _arena.lower(name)
-    let _arg_val = unsafe val.lower(&_arena)
-    try unsafe check(lcv_core_FileStorage_write_6(_instance, _arg_name, _arg_val))
+    try val.withArgumentHandle("FileStorage.write", keeping: .no) { _arg_val throws(CVError) in
+      try unsafe check(lcv_core_FileStorage_write_6(_instance, _arg_name, _arg_val))
+    }
   }
 
   /// C++: `cv::FileStorage::write`
@@ -538,8 +539,8 @@ internal import CLegoCV
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try result.withOutputHandle { _result in
-      unsafe lcv_core_FileNode_mat(_instance, _result)
+    try result.withOutputHandle { _result throws(CVError) in
+      try unsafe check(lcv_core_FileNode_mat(_instance, _result))
     }
   }
 }

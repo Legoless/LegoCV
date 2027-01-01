@@ -105,14 +105,11 @@ lcv_status lcv_imgproc_putText_2(lcv_mat *arg_img, lcv_array arg_text, lcv_core_
     auto value_org = lcv::in<cv::Point>(arg_org);
     auto value_color = lcv::in<cv::Scalar>(arg_color);
     auto value_wrap = lcv::in<cv::Range>(arg_wrap);
-    lcv::Output value_img(arg_img);
-    auto returned = cv::putText(value_img.m, lcv::in<std::string>(arg_text), value_org, value_color, lcv::ref<cv::FontFace>(arg_fface), arg_size, arg_weight, lcv::in<cv::PutTextFlags>(arg_flags), value_wrap);
+    auto returned = cv::putText(arg_img->m, lcv::in<std::string>(arg_text), value_org, value_color, lcv::ref<cv::FontFace>(arg_fface), arg_size, arg_weight, lcv::in<cv::PutTextFlags>(arg_flags), value_wrap);
     lcv::Results results;
     auto out_result = lcv::out<cv::Point>(results, returned);
-    value_img.prepare();
     results.commit();
     *result = out_result;
-    value_img.commit();
   });
 }
 

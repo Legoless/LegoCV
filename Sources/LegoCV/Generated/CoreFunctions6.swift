@@ -74,16 +74,16 @@ extension CV {
     flags: DecompTypes = .lu,
     into dst: inout Mat
   ) throws(CVError) -> Bool {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src1 = unsafe src1.lower(&_arena)
-    let _arg_src2 = unsafe src2.lower(&_arena)
     let _arg_flags = try flags.c
     var _result = Bool()
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_solve(_arg_src1, _arg_src2, _arg_dst, _arg_flags, &_result)
+    return try src1.withHandle { _arg_src1 throws(CVError) in
+      return try src2.withHandle { _arg_src2 throws(CVError) in
+        return try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_core_solve(_arg_src1, _arg_src2, _arg_dst, _arg_flags, &_result))
+          return _result
+        }
+      }
     }
-    return _result
   }
 }
 
@@ -114,12 +114,11 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::sort`
   public static func sort(_ src: Mat, flags: SortFlags, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_flags = try flags.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_sort(_arg_src, _arg_dst, _arg_flags)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_sort(_arg_src, _arg_dst, _arg_flags))
+      }
     }
   }
 }
@@ -157,12 +156,11 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::sortIdx`
   public static func sortIdx(_ src: Mat, flags: SortFlags, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_flags = try flags.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_sortIdx(_arg_src, _arg_dst, _arg_flags)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_sortIdx(_arg_src, _arg_dst, _arg_flags))
+      }
     }
   }
 }
@@ -198,14 +196,13 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::solveCubic`
   public static func solveCubic(_ coeffs: Mat, into roots: inout Mat) throws(CVError) -> Int {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_coeffs = unsafe coeffs.lower(&_arena)
     var _result = Int32()
-    try roots.withOutputHandle { _arg_roots in
-      unsafe lcv_core_solveCubic(_arg_coeffs, _arg_roots, &_result)
+    return try coeffs.withHandle { _arg_coeffs throws(CVError) in
+      return try roots.withOutputHandle { _arg_roots throws(CVError) in
+        try unsafe check(lcv_core_solveCubic(_arg_coeffs, _arg_roots, &_result))
+        return Int(_result)
+      }
     }
-    return Int(_result)
   }
 }
 
@@ -233,15 +230,14 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::solvePoly`
   public static func solvePoly(_ coeffs: Mat, maxIters: Int = 300, into roots: inout Mat) throws(CVError) -> Double {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_coeffs = unsafe coeffs.lower(&_arena)
     let _arg_maxIters = try maxIters.c
     var _result = Double()
-    try roots.withOutputHandle { _arg_roots in
-      unsafe lcv_core_solvePoly(_arg_coeffs, _arg_roots, _arg_maxIters, &_result)
+    return try coeffs.withHandle { _arg_coeffs throws(CVError) in
+      return try roots.withOutputHandle { _arg_roots throws(CVError) in
+        try unsafe check(lcv_core_solvePoly(_arg_coeffs, _arg_roots, _arg_maxIters, &_result))
+        return _result
+      }
     }
-    return _result
   }
 }
 
@@ -274,16 +270,15 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::eigen`
   public static func eigen(_ src: Mat, into eigenvalues: inout Mat, eigenvectors: inout Mat) throws(CVError) -> Bool {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     var _result = Bool()
-    try eigenvalues.withMutableHandle { _arg_eigenvalues throws(CVError) in
-      try eigenvectors.withOutputHandle { _arg_eigenvectors in
-        unsafe lcv_core_eigen(_arg_src, _arg_eigenvalues, _arg_eigenvectors, &_result)
+    return try src.withHandle { _arg_src throws(CVError) in
+      return try eigenvalues.withOutputHandle { _arg_eigenvalues throws(CVError) in
+        return try eigenvectors.withOutputHandle { _arg_eigenvectors throws(CVError) in
+          try unsafe check(lcv_core_eigen(_arg_src, _arg_eigenvalues, _arg_eigenvectors, &_result))
+          return _result
+        }
       }
     }
-    return _result
   }
 }
 
@@ -319,12 +314,11 @@ extension CV {
     into eigenvalues: inout Mat,
     eigenvectors: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    try eigenvalues.withMutableHandle { _arg_eigenvalues throws(CVError) in
-      try eigenvectors.withOutputHandle { _arg_eigenvectors in
-        unsafe lcv_core_eigenNonSymmetric(_arg_src, _arg_eigenvalues, _arg_eigenvectors)
+    try src.withHandle { _arg_src throws(CVError) in
+      try eigenvalues.withOutputHandle { _arg_eigenvalues throws(CVError) in
+        try eigenvectors.withOutputHandle { _arg_eigenvectors throws(CVError) in
+          try unsafe check(lcv_core_eigenNonSymmetric(_arg_src, _arg_eigenvalues, _arg_eigenvectors))
+        }
       }
     }
   }
@@ -362,14 +356,13 @@ extension CV {
     ctype: Mat.Depth = .float64,
     into covar: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_samples = unsafe samples.lower(&_arena)
     let _arg_flags = try flags.c
     let _arg_ctype = ctype.c
-    try mean.withMutableHandle { _arg_mean throws(CVError) in
-      try covar.withOutputHandle { _arg_covar in
-        unsafe lcv_core_calcCovarMatrix(_arg_samples, _arg_covar, _arg_mean, _arg_flags, _arg_ctype)
+    try samples.withHandle { _arg_samples throws(CVError) in
+      try mean.withMutableHandle { _arg_mean throws(CVError) in
+        try covar.withOutputHandle { _arg_covar throws(CVError) in
+          try unsafe check(lcv_core_calcCovarMatrix(_arg_samples, _arg_covar, _arg_mean, _arg_flags, _arg_ctype))
+        }
       }
     }
   }
@@ -394,13 +387,12 @@ extension CV {
     maxComponents: Int = 0,
     into eigenvectors: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_data = unsafe data.lower(&_arena)
     let _arg_maxComponents = try maxComponents.c
-    try mean.withMutableHandle { _arg_mean throws(CVError) in
-      try eigenvectors.withOutputHandle { _arg_eigenvectors in
-        unsafe lcv_core_PCACompute(_arg_data, _arg_mean, _arg_eigenvectors, _arg_maxComponents)
+    try data.withHandle { _arg_data throws(CVError) in
+      try mean.withMutableHandle { _arg_mean throws(CVError) in
+        try eigenvectors.withOutputHandle { _arg_eigenvectors throws(CVError) in
+          try unsafe check(lcv_core_PCACompute(_arg_data, _arg_mean, _arg_eigenvectors, _arg_maxComponents))
+        }
       }
     }
   }
@@ -431,14 +423,13 @@ extension CV {
     into eigenvectors: inout Mat,
     eigenvalues: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_data = unsafe data.lower(&_arena)
     let _arg_maxComponents = try maxComponents.c
-    try mean.withMutableHandle { _arg_mean throws(CVError) in
-      try eigenvectors.withMutableHandle { _arg_eigenvectors throws(CVError) in
-        try eigenvalues.withOutputHandle { _arg_eigenvalues in
-          unsafe lcv_core_PCACompute_2(_arg_data, _arg_mean, _arg_eigenvectors, _arg_eigenvalues, _arg_maxComponents)
+    try data.withHandle { _arg_data throws(CVError) in
+      try mean.withMutableHandle { _arg_mean throws(CVError) in
+        try eigenvectors.withOutputHandle { _arg_eigenvectors throws(CVError) in
+          try eigenvalues.withOutputHandle { _arg_eigenvalues throws(CVError) in
+            try unsafe check(lcv_core_PCACompute_2(_arg_data, _arg_mean, _arg_eigenvectors, _arg_eigenvalues, _arg_maxComponents))
+          }
         }
       }
     }
@@ -464,12 +455,11 @@ extension CV {
     retainedVariance: Double,
     into eigenvectors: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_data = unsafe data.lower(&_arena)
-    try mean.withMutableHandle { _arg_mean throws(CVError) in
-      try eigenvectors.withOutputHandle { _arg_eigenvectors in
-        unsafe lcv_core_PCACompute_3(_arg_data, _arg_mean, _arg_eigenvectors, retainedVariance)
+    try data.withHandle { _arg_data throws(CVError) in
+      try mean.withMutableHandle { _arg_mean throws(CVError) in
+        try eigenvectors.withOutputHandle { _arg_eigenvectors throws(CVError) in
+          try unsafe check(lcv_core_PCACompute_3(_arg_data, _arg_mean, _arg_eigenvectors, retainedVariance))
+        }
       }
     }
   }
@@ -500,13 +490,12 @@ extension CV {
     into eigenvectors: inout Mat,
     eigenvalues: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_data = unsafe data.lower(&_arena)
-    try mean.withMutableHandle { _arg_mean throws(CVError) in
-      try eigenvectors.withMutableHandle { _arg_eigenvectors throws(CVError) in
-        try eigenvalues.withOutputHandle { _arg_eigenvalues in
-          unsafe lcv_core_PCACompute_4(_arg_data, _arg_mean, _arg_eigenvectors, _arg_eigenvalues, retainedVariance)
+    try data.withHandle { _arg_data throws(CVError) in
+      try mean.withMutableHandle { _arg_mean throws(CVError) in
+        try eigenvectors.withOutputHandle { _arg_eigenvectors throws(CVError) in
+          try eigenvalues.withOutputHandle { _arg_eigenvalues throws(CVError) in
+            try unsafe check(lcv_core_PCACompute_4(_arg_data, _arg_mean, _arg_eigenvectors, _arg_eigenvalues, retainedVariance))
+          }
         }
       }
     }
@@ -527,13 +516,14 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::PCAProject`
   public static func PCAProject(_ data: Mat, mean: Mat, eigenvectors: Mat, into result: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_data = unsafe data.lower(&_arena)
-    let _arg_mean = unsafe mean.lower(&_arena)
-    let _arg_eigenvectors = unsafe eigenvectors.lower(&_arena)
-    try result.withOutputHandle { _arg_result in
-      unsafe lcv_core_PCAProject(_arg_data, _arg_mean, _arg_eigenvectors, _arg_result)
+    try data.withHandle { _arg_data throws(CVError) in
+      try mean.withHandle { _arg_mean throws(CVError) in
+        try eigenvectors.withHandle { _arg_eigenvectors throws(CVError) in
+          try result.withOutputHandle { _arg_result throws(CVError) in
+            try unsafe check(lcv_core_PCAProject(_arg_data, _arg_mean, _arg_eigenvectors, _arg_result))
+          }
+        }
+      }
     }
   }
 }
@@ -557,13 +547,14 @@ extension CV {
     eigenvectors: Mat,
     into result: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_data = unsafe data.lower(&_arena)
-    let _arg_mean = unsafe mean.lower(&_arena)
-    let _arg_eigenvectors = unsafe eigenvectors.lower(&_arena)
-    try result.withOutputHandle { _arg_result in
-      unsafe lcv_core_PCABackProject(_arg_data, _arg_mean, _arg_eigenvectors, _arg_result)
+    try data.withHandle { _arg_data throws(CVError) in
+      try mean.withHandle { _arg_mean throws(CVError) in
+        try eigenvectors.withHandle { _arg_eigenvectors throws(CVError) in
+          try result.withOutputHandle { _arg_result throws(CVError) in
+            try unsafe check(lcv_core_PCABackProject(_arg_data, _arg_mean, _arg_eigenvectors, _arg_result))
+          }
+        }
+      }
     }
   }
 }
@@ -590,14 +581,13 @@ extension CV {
     u: inout Mat,
     vt: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_flags = try flags.c
-    try w.withMutableHandle { _arg_w throws(CVError) in
-      try u.withMutableHandle { _arg_u throws(CVError) in
-        try vt.withOutputHandle { _arg_vt in
-          unsafe lcv_core_SVDecomp(_arg_src, _arg_w, _arg_u, _arg_vt, _arg_flags)
+    try src.withHandle { _arg_src throws(CVError) in
+      try w.withOutputHandle { _arg_w throws(CVError) in
+        try u.withOutputHandle { _arg_u throws(CVError) in
+          try vt.withOutputHandle { _arg_vt throws(CVError) in
+            try unsafe check(lcv_core_SVDecomp(_arg_src, _arg_w, _arg_u, _arg_vt, _arg_flags))
+          }
         }
       }
     }
@@ -618,14 +608,16 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::SVBackSubst`
   public static func SVBackSubst(_ w: Mat, u: Mat, vt: Mat, rhs: Mat, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_w = unsafe w.lower(&_arena)
-    let _arg_u = unsafe u.lower(&_arena)
-    let _arg_vt = unsafe vt.lower(&_arena)
-    let _arg_rhs = unsafe rhs.lower(&_arena)
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_SVBackSubst(_arg_w, _arg_u, _arg_vt, _arg_rhs, _arg_dst)
+    try w.withHandle { _arg_w throws(CVError) in
+      try u.withHandle { _arg_u throws(CVError) in
+        try vt.withHandle { _arg_vt throws(CVError) in
+          try rhs.withHandle { _arg_rhs throws(CVError) in
+            try dst.withOutputHandle { _arg_dst throws(CVError) in
+              try unsafe check(lcv_core_SVBackSubst(_arg_w, _arg_u, _arg_vt, _arg_rhs, _arg_dst))
+            }
+          }
+        }
+      }
     }
   }
 }
@@ -648,14 +640,15 @@ extension CV {
   ///   - v2: second 1D input vector.
   ///   - icovar: inverse covariance matrix.
   public static func Mahalanobis(_ v1: Mat, _ v2: Mat, icovar: Mat) throws(CVError) -> Double {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_v1 = unsafe v1.lower(&_arena)
-    let _arg_v2 = unsafe v2.lower(&_arena)
-    let _arg_icovar = unsafe icovar.lower(&_arena)
     var _result = Double()
-    try unsafe check(lcv_core_Mahalanobis(_arg_v1, _arg_v2, _arg_icovar, &_result))
-    return _result
+    return try v1.withHandle { _arg_v1 throws(CVError) in
+      return try v2.withHandle { _arg_v2 throws(CVError) in
+        return try icovar.withHandle { _arg_icovar throws(CVError) in
+          try unsafe check(lcv_core_Mahalanobis(_arg_v1, _arg_v2, _arg_icovar, &_result))
+          return _result
+        }
+      }
+    }
   }
 }
 
@@ -782,13 +775,12 @@ extension CV {
     nonzeroRows: Int = 0,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_flags = try flags.c
     let _arg_nonzeroRows = try nonzeroRows.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_dft(_arg_src, _arg_dst, _arg_flags, _arg_nonzeroRows)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_dft(_arg_src, _arg_dst, _arg_flags, _arg_nonzeroRows))
+      }
     }
   }
 }
@@ -825,13 +817,12 @@ extension CV {
     nonzeroRows: Int = 0,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_flags = try flags.c
     let _arg_nonzeroRows = try nonzeroRows.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_idft(_arg_src, _arg_dst, _arg_flags, _arg_nonzeroRows)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_idft(_arg_src, _arg_dst, _arg_flags, _arg_nonzeroRows))
+      }
     }
   }
 }
@@ -904,12 +895,11 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::dct`
   public static func dct(_ src: Mat, flags: DftFlags = [], into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_flags = try flags.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_dct(_arg_src, _arg_dst, _arg_flags)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_dct(_arg_src, _arg_dst, _arg_flags))
+      }
     }
   }
 }
@@ -937,12 +927,11 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::idct`
   public static func idct(_ src: Mat, flags: DftFlags = [], into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_flags = try flags.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_core_idct(_arg_src, _arg_dst, _arg_flags)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_core_idct(_arg_src, _arg_dst, _arg_flags))
+      }
     }
   }
 }

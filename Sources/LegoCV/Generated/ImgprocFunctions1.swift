@@ -29,13 +29,12 @@ extension CV {
     max_theta: Double = Double.pi,
     use_edgeval: Bool = false
   ) throws(CVError) -> [Vec3f] {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_image = unsafe image.lower(&_arena)
     var _arg_lines = unsafe lcv_array()
     let _arg_threshold = try threshold.c
-    try unsafe check(lcv_imgproc_HoughLinesWithAccumulator(_arg_image, &_arg_lines, rho, theta, _arg_threshold, srn, stn, min_theta, max_theta, use_edgeval))
-    return try unsafe [Vec3f].lift(_arg_lines)
+    return try image.withHandle { _arg_image throws(CVError) in
+      try unsafe check(lcv_imgproc_HoughLinesWithAccumulator(_arg_image, &_arg_lines, rho, theta, _arg_threshold, srn, stn, min_theta, max_theta, use_edgeval))
+      return try unsafe [Vec3f].lift(_arg_lines)
+    }
   }
 }
 
@@ -57,15 +56,14 @@ extension CV {
     minRadius: Int = 0,
     maxRadius: Int = 0
   ) throws(CVError) -> [Vec4f] {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_image = unsafe image.lower(&_arena)
     var _arg_circles = unsafe lcv_array()
     let _arg_method = try method.c
     let _arg_minRadius = try minRadius.c
     let _arg_maxRadius = try maxRadius.c
-    try unsafe check(lcv_imgproc_HoughCirclesWithAccumulator(_arg_image, &_arg_circles, _arg_method, dp, minDist, param1, param2, _arg_minRadius, _arg_maxRadius))
-    return try unsafe [Vec4f].lift(_arg_circles)
+    return try image.withHandle { _arg_image throws(CVError) in
+      try unsafe check(lcv_imgproc_HoughCirclesWithAccumulator(_arg_image, &_arg_circles, _arg_method, dp, minDist, param1, param2, _arg_minRadius, _arg_maxRadius))
+      return try unsafe [Vec4f].lift(_arg_circles)
+    }
   }
 }
 
@@ -149,8 +147,8 @@ extension CV {
   ) throws(CVError) {
     let _arg_ksize = try ksize.c
     let _arg_ktype = ktype.c
-    try result.withOutputHandle { _result in
-      unsafe lcv_imgproc_getGaussianKernel(_arg_ksize, sigma, _arg_ktype, _result)
+    try result.withOutputHandle { _result throws(CVError) in
+      try unsafe check(lcv_imgproc_getGaussianKernel(_arg_ksize, sigma, _arg_ktype, _result))
     }
   }
 }
@@ -200,9 +198,9 @@ extension CV {
     let _arg_dy = try dy.c
     let _arg_ksize = try ksize.c
     let _arg_ktype = ktype.c
-    try kx.withMutableHandle { _arg_kx throws(CVError) in
-      try ky.withOutputHandle { _arg_ky in
-        unsafe lcv_imgproc_getDerivKernels(_arg_kx, _arg_ky, _arg_dx, _arg_dy, _arg_ksize, normalize, _arg_ktype)
+    try kx.withOutputHandle { _arg_kx throws(CVError) in
+      try ky.withOutputHandle { _arg_ky throws(CVError) in
+        try unsafe check(lcv_imgproc_getDerivKernels(_arg_kx, _arg_ky, _arg_dx, _arg_dy, _arg_ksize, normalize, _arg_ktype))
       }
     }
   }
@@ -253,8 +251,8 @@ extension CV {
   ) throws(CVError) {
     let _arg_ksize = try ksize.c
     let _arg_ktype = ktype.c
-    try result.withOutputHandle { _result in
-      unsafe lcv_imgproc_getGaborKernel(_arg_ksize, sigma, theta, lambd, gamma, psi, _arg_ktype, _result)
+    try result.withOutputHandle { _result throws(CVError) in
+      try unsafe check(lcv_imgproc_getGaborKernel(_arg_ksize, sigma, theta, lambd, gamma, psi, _arg_ktype, _result))
     }
   }
 }
@@ -294,8 +292,8 @@ extension CV {
     let _arg_shape = try shape.c
     let _arg_ksize = try ksize.c
     let _arg_anchor = try anchor.c
-    try result.withOutputHandle { _result in
-      unsafe lcv_imgproc_getStructuringElement(_arg_shape, _arg_ksize, _arg_anchor, _result)
+    try result.withOutputHandle { _result throws(CVError) in
+      try unsafe check(lcv_imgproc_getStructuringElement(_arg_shape, _arg_ksize, _arg_anchor, _result))
     }
   }
 }
@@ -326,12 +324,11 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::medianBlur`
   public static func medianBlur(_ src: Mat, ksize: Int, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_ksize = try ksize.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_medianBlur(_arg_src, _arg_dst, _arg_ksize)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_imgproc_medianBlur(_arg_src, _arg_dst, _arg_ksize))
+      }
     }
   }
 }
@@ -379,14 +376,13 @@ extension CV {
     hint: AlgorithmHint = .default,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_ksize = try ksize.c
     let _arg_borderType = try borderType.c
     let _arg_hint = try hint.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_GaussianBlur(_arg_src, _arg_dst, _arg_ksize, sigmaX, sigmaY, _arg_borderType, _arg_hint)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_imgproc_GaussianBlur(_arg_src, _arg_dst, _arg_ksize, sigmaX, sigmaY, _arg_borderType, _arg_hint))
+      }
     }
   }
 }
@@ -440,13 +436,12 @@ extension CV {
     borderType: BorderTypes = .default,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_d = try d.c
     let _arg_borderType = try borderType.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_bilateralFilter(_arg_src, _arg_dst, _arg_d, sigmaColor, sigmaSpace, _arg_borderType)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_imgproc_bilateralFilter(_arg_src, _arg_dst, _arg_d, sigmaColor, sigmaSpace, _arg_borderType))
+      }
     }
   }
 }
@@ -507,15 +502,14 @@ extension CV {
     borderType: BorderTypes = .default,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_ddepth = ddepth.c
     let _arg_ksize = try ksize.c
     let _arg_anchor = try anchor.c
     let _arg_borderType = try borderType.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_boxFilter(_arg_src, _arg_dst, _arg_ddepth, _arg_ksize, _arg_anchor, normalize, _arg_borderType)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_imgproc_boxFilter(_arg_src, _arg_dst, _arg_ddepth, _arg_ksize, _arg_anchor, normalize, _arg_borderType))
+      }
     }
   }
 }
@@ -566,15 +560,14 @@ extension CV {
     borderType: BorderTypes = .default,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_ddepth = ddepth.c
     let _arg_ksize = try ksize.c
     let _arg_anchor = try anchor.c
     let _arg_borderType = try borderType.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_sqrBoxFilter(_arg_src, _arg_dst, _arg_ddepth, _arg_ksize, _arg_anchor, normalize, _arg_borderType)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_imgproc_sqrBoxFilter(_arg_src, _arg_dst, _arg_ddepth, _arg_ksize, _arg_anchor, normalize, _arg_borderType))
+      }
     }
   }
 }
@@ -622,14 +615,13 @@ extension CV {
     borderType: BorderTypes = .default,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_ksize = try ksize.c
     let _arg_anchor = try anchor.c
     let _arg_borderType = try borderType.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_blur(_arg_src, _arg_dst, _arg_ksize, _arg_anchor, _arg_borderType)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_imgproc_blur(_arg_src, _arg_dst, _arg_ksize, _arg_anchor, _arg_borderType))
+      }
     }
   }
 }
@@ -660,12 +652,11 @@ extension CV {
   /// Reuses the destination's pixels when they are exclusive and the shape and type fit.
   /// C++: `cv::stackBlur`
   public static func stackBlur(_ src: Mat, ksize: Size, into dst: inout Mat) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_ksize = try ksize.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_stackBlur(_arg_src, _arg_dst, _arg_ksize)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_imgproc_stackBlur(_arg_src, _arg_dst, _arg_ksize))
+      }
     }
   }
 }
@@ -727,15 +718,15 @@ extension CV {
     borderType: BorderTypes = .default,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_ddepth = ddepth.c
-    let _arg_kernel = unsafe kernel.lower(&_arena)
     let _arg_anchor = try anchor.c
     let _arg_borderType = try borderType.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_filter2D(_arg_src, _arg_dst, _arg_ddepth, _arg_kernel, _arg_anchor, delta, _arg_borderType)
+    try src.withHandle { _arg_src throws(CVError) in
+      try kernel.withHandle { _arg_kernel throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_imgproc_filter2D(_arg_src, _arg_dst, _arg_ddepth, _arg_kernel, _arg_anchor, delta, _arg_borderType))
+        }
+      }
     }
   }
 }
@@ -760,13 +751,13 @@ extension CV {
     params: Filter2DParams = Filter2DParams(),
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
-    let _arg_kernel = unsafe kernel.lower(&_arena)
     let _arg_params = try params.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_filter2D_2(_arg_src, _arg_dst, _arg_kernel, _arg_params)
+    try src.withHandle { _arg_src throws(CVError) in
+      try kernel.withHandle { _arg_kernel throws(CVError) in
+        try dst.withOutputHandle { _arg_dst throws(CVError) in
+          try unsafe check(lcv_imgproc_filter2D_2(_arg_src, _arg_dst, _arg_kernel, _arg_params))
+        }
+      }
     }
   }
 }
@@ -818,16 +809,17 @@ extension CV {
     borderType: BorderTypes = .default,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_ddepth = ddepth.c
-    let _arg_kernelX = unsafe kernelX.lower(&_arena)
-    let _arg_kernelY = unsafe kernelY.lower(&_arena)
     let _arg_anchor = try anchor.c
     let _arg_borderType = try borderType.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_sepFilter2D(_arg_src, _arg_dst, _arg_ddepth, _arg_kernelX, _arg_kernelY, _arg_anchor, delta, _arg_borderType)
+    try src.withHandle { _arg_src throws(CVError) in
+      try kernelX.withHandle { _arg_kernelX throws(CVError) in
+        try kernelY.withHandle { _arg_kernelY throws(CVError) in
+          try dst.withOutputHandle { _arg_dst throws(CVError) in
+            try unsafe check(lcv_imgproc_sepFilter2D(_arg_src, _arg_dst, _arg_ddepth, _arg_kernelX, _arg_kernelY, _arg_anchor, delta, _arg_borderType))
+          }
+        }
+      }
     }
   }
 }
@@ -913,16 +905,15 @@ extension CV {
     borderType: BorderTypes = .default,
     into dst: inout Mat
   ) throws(CVError) {
-    var _arena = Arena()
-    defer { _arena.end() }
-    let _arg_src = unsafe src.lower(&_arena)
     let _arg_ddepth = ddepth.c
     let _arg_dx = try dx.c
     let _arg_dy = try dy.c
     let _arg_ksize = try ksize.c
     let _arg_borderType = try borderType.c
-    try dst.withOutputHandle { _arg_dst in
-      unsafe lcv_imgproc_Sobel(_arg_src, _arg_dst, _arg_ddepth, _arg_dx, _arg_dy, _arg_ksize, scale, delta, _arg_borderType)
+    try src.withHandle { _arg_src throws(CVError) in
+      try dst.withOutputHandle { _arg_dst throws(CVError) in
+        try unsafe check(lcv_imgproc_Sobel(_arg_src, _arg_dst, _arg_ddepth, _arg_dx, _arg_dy, _arg_ksize, scale, delta, _arg_borderType))
+      }
     }
   }
 }

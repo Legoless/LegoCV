@@ -136,19 +136,40 @@ extension OpenCVOptions {
 
 // MARK: Matrices
 
-extension Mat {
-  /// The handle. The caller keeps the matrix alive while it uses it.
-  var handle: OpaquePointer { unsafe storage.handle }
-}
 extension Mat: @unsafe Bridged {
+  // Matrices inside value types and nested lists use the enclosing arena's lifetime.
   func lower(_ arena: inout Arena) -> OpaquePointer? {
     arena.keep(storage)
-    return unsafe handle
+    return unsafe storage.handle
   }
   static func lift(_ value: OpaquePointer?) throws(CVError) -> Mat {
     try Mat.make { out in
       unsafe out = value
       return 0
+    }
+  }
+
+  static func liftArray(_ value: lcv_array) throws(CVError) -> [Mat] {
+    try Mat.makeArray { items, count in
+      unsafe items = value.data?.assumingMemoryBound(to: OpaquePointer?.self)
+      unsafe count = value.count
+      return 0
+    }
+  }
+}
+
+extension Optional where Wrapped == Mat {
+  @safe func withHandle<R>(_ body: (OpaquePointer?) throws(CVError) -> R) throws(CVError) -> R {
+    guard let value = self else { return try body(nil) }
+    return try value.withHandle { handle throws(CVError) in try unsafe body(handle) }
+  }
+
+  @safe func withArgumentHandle<R>(
+    _ function: String, keeping: Mat.Keeping, _ body: (OpaquePointer?) throws(CVError) -> R
+  ) throws(CVError) -> R {
+    guard let value = self else { return try body(nil) }
+    return try value.withArgumentHandle(function, keeping: keeping) { handle throws(CVError) in
+      try unsafe body(handle)
     }
   }
 }
