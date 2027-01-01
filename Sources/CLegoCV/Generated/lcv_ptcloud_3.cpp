@@ -44,6 +44,7 @@ lcv_status lcv_ptcloud_Octree_clear(lcv_ptcloud_Octree *instance) noexcept {
 lcv_status lcv_ptcloud_Octree_deletePoint(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_point, bool *result) noexcept {
   return lcv::guard([&] {
     auto value_point = lcv::in<cv::Point3f>(arg_point);
+    CV_Assert(!lcv::ref<cv::Octree>(instance).empty());
     auto returned = lcv::ref<cv::Octree>(instance).deletePoint(value_point);
     auto out_result = returned;
     *result = out_result;

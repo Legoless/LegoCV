@@ -183,6 +183,11 @@ import Testing
     let short = try Mat(rows: 3, cols: 2, depth: .float32)
     let wrong = try Mat(rows: 4, cols: 2, depth: .float64)
     #expect(throws: CVError.self) { try CV.fitEllipse(short) }
+    #expect(throws: CVError.self) { try CV.minEnclosingConvexPolygon(short, k: 4) }
+    #expect(throws: CVError.self) { try CV.minEnclosingConvexPolygon(wrong, k: 3) }
+    #expect(throws: CVError.self) { try CV.minEnclosingConvexPolygon(short, k: 2) }
+    let invalid = try Mat(rows: 4, cols: 2, elements: [Float(0), 0, 0, 1, 1, 1, 1, .nan])
+    #expect(throws: CVError.self) { try CV.minEnclosingConvexPolygon(invalid, k: 3) }
     #expect(throws: CVError.self) { try CV.convexHull(wrong) }
     #expect(throws: CVError.self) { try CV.getPerspectiveTransform(short, dst: short) }
     let grid = try Subdiv2D(rect: Rect(width: 10, height: 20))

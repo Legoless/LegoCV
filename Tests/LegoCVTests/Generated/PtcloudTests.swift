@@ -5,6 +5,7 @@ import Testing
   @Test func missingRootsInvalidNeighborCountsAndPyramidsThrow() throws {
     let empty = try Octree.createWithDepth(3, size: 4)
     #expect(throws: CVError.self) { try empty.isPointInBound(Point3f()) }
+    #expect(throws: CVError.self) { try empty.deletePoint(Point3f()) }
     #expect(throws: CVError.self) { try empty.getPointCloudByOctree() }
     let points = try Mat(rows: 2, cols: 3, elements: [Float(0), 0, 0, 1.5, 1, 1])
     let tree = try Octree.createWithResolution(0.25, pointCloud: points)
@@ -44,6 +45,8 @@ extension PtcloudTests {
     let removed = try colored.deletePoint(point)
     let again = try colored.deletePoint(point)
     try colored.clear()
+    #expect(throws: CVError.self) { try colored.getPointCloudByOctree() }
+    #expect(throws: CVError.self) { try colored.isPointInBound(point) }
     let state = try [depth.empty(), resolution.empty(), plain.empty()].map { $0 ? 1 : 0 }
     let changes = try [inside, outside, inserted, removed, again, colored.empty()].map { $0 ? 1 : 0 }
     try expectNumbers((state + [within.result, found.result] + changes).map(Double.init), "ptcloud/octree")

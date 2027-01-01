@@ -117,6 +117,13 @@ class GeneratorTests(unittest.TestCase):
             self.assertNotIn(marker, swift.enum(info))
             self.assertTrue(self.all.overrides.excluded(enum + "." + marker))
 
+    def test_empty_octree_and_invalid_polygon_inputs(self):
+        tree = self.all.classes["cv.Octree"]
+        self.assertFalse(any(c.constructor for c in tree.functions))
+        polygon = next(c for c in self.all.calls["geometry"] if c.name == "minEnclosingConvexPolygon")
+        self.assertIn("checkVector(2, CV_32F)", cpp.function(polygon))
+        self.assertIn("cv::checkRange", cpp.function(polygon))
+
     def test_scale_pointer_changes_the_affine_fit(self):
         calls = {c.name: c for c in self.all.calls["geometry"] if c.source.name == "cv.estimateAffine3D"}
         self.assertEqual(set(calls), {"estimateAffine3D", "estimateAffine3DWithScale", "estimateAffine3DWithoutScale"})

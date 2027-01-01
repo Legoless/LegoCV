@@ -12,6 +12,13 @@
   "exclude": {
     "cv.SolvePnPMethod.SOLVEPNP_MAX_COUNT": "counts the solvePnP methods and cannot select a solver"
   },
+  "// polygon": "The native hull uses Point2f. Require enough finite pairs before the polygon solver compares and intersects its supporting lines.",
+  "checks": {
+    "cv.minEnclosingConvexPolygon": [
+      "arg_k >= 3 && lcv::mat(arg_points).checkVector(2, CV_32F) >= arg_k",
+      "cv::checkRange(lcv::mat(arg_points))"
+    ]
+  },
   "// rename": "The similarity fit returns a scale, not the RANSAC inlier mask. Both overloads accept just src and dst.",
   "rename": {
     "cv.estimateAffine3D(src, dst, scale, force_rotation)": "estimateAffine3DWithScale"
