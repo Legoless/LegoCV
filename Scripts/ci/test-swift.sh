@@ -12,7 +12,7 @@ for mode in "$@"; do
     args=(-j "${JOBS:-3}" --scratch-path "local/ci/build-$mode"
           -Xswiftc -warnings-as-errors -Xcc -Werror -Xcxx -Werror)
     case "$mode" in
-        debug) ;;
+        debug) Tests/check-mat-element.sh ;;
         release) args+=(-c release -Xswiftc -enable-testing) ;;
         address)
             args+=(--sanitize address)
