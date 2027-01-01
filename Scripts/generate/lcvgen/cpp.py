@@ -316,6 +316,11 @@ def function(call):
         # OpenCV asserts that nidx.needed() == (K > 0), even for a fresh empty Mat.
         before.append("if (arg_K <= 0) arg_nidx->m.release();")
         args[4] = "(arg_K > 0 ? cv::_OutputArray(arg_nidx->m) : cv::_OutputArray())"
+    if source.name == "cv.warpFrame":
+        # With no image OpenCV leaves the image type at -1 but still creates a requested output.
+        before.append("const bool depthOnly = lcv::mat(arg_image).empty();")
+        before.append("if (depthOnly) arg_warpedImage->m.release();")
+        args[6] = "(depthOnly ? cv::noArray() : cv::_InputOutputArray(arg_warpedImage->m))"
     if source.name == "cv.dnn.Layer.finalize":
         # Without the explicit array view C++ picks a deprecated vector overload.
         args[0] = f"cv::_InputArray({args[0]})"

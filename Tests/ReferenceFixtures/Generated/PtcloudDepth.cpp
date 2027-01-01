@@ -44,6 +44,9 @@ static void depthMaps(const CameraFixtures &out) {
   out.write("warpedDepth", warpedDepth);
   out.write("warpedImage", warpedImage);
   out.write("warpedMask", warpedMask);
+  cv::warpFrame(scaled, cv::noArray(), cv::noArray(), motion, k, warpedDepth, cv::noArray(), warpedMask);
+  out.write("depthOnlyWarp", warpedDepth);
+  out.write("depthOnlyMask", warpedMask);
 
   auto computer = cv::RgbdNormals::create(4, 6, CV_32F, other, 5, 25, cv::RgbdNormals::RGBD_NORMALS_METHOD_CROSS_PRODUCT);
   computer->setRows(depth.rows);

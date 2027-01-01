@@ -39,6 +39,20 @@ func expectDepth(
     try expect(warped.warpedMask, matches: "Generated/ptcloud/warpedMask")
   }
 
+  @Test func depthOnlyWarpReturnsNoColorImage() throws {
+    let depth = try input("scaled"), k = try input("depthK"), motion = try input("motion")
+    let fresh = try CV.warpFrame(depth, image: Mat(), mask: Mat(), rt: motion, cameraMatrix: k)
+    var warped = Mat(), color = try input("depthImage"), mask = Mat()
+    try CV.warpFrame(depth, image: Mat(), mask: Mat(), rt: motion, cameraMatrix: k,
+                     into: &warped, warpedImage: &color, warpedMask: &mask)
+    for (z, image, valid) in [(fresh.warpedDepth, fresh.warpedImage, fresh.warpedMask), (warped, color, mask)] {
+      #expect(image.isEmpty)
+      // The projection stores its z-buffer in Float before converting back to Double.
+      try expectDepth(z, "depthOnlyWarp", tolerance: 5e-7)
+      try expect(valid, matches: "Generated/ptcloud/depthOnlyMask")
+    }
+  }
+
   @Test func sparseCoordinatesCanHavePaddedRows() throws {
     let points = try paddedCameraRows(input("samples").reshaped(to: [2, 2]))
     let depth = try input("depth"), k = try input("depthK")
