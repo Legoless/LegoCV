@@ -2629,6 +2629,9 @@ lcv_status lcv_stitching_Stitcher_stitch_2(lcv_stitching_Stitcher *instance, lcv
 lcv_status lcv_stitching_Stitcher_component(lcv_stitching_Stitcher *instance, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_Stitcher_cameras(lcv_stitching_Stitcher *instance, lcv_array *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_Stitcher_workScale(lcv_stitching_Stitcher *instance, double *result) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_CameraParams_new(lcv_stitching_detail_CameraParams *result) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_ImageFeatures_new(lcv_stitching_detail_ImageFeatures *result) LCV_NOEXCEPT;
+lcv_status lcv_stitching_detail_MatchesInfo_new(lcv_stitching_detail_MatchesInfo *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_SphericalProjector_new(float arg_scale, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_stitching_detail_ProjectorBase **result) LCV_NOEXCEPT;
 
 #ifdef __cplusplus

@@ -112,6 +112,8 @@ image metadata types. `checks` lists C++ conditions for calls that index inputs 
 validating them. They run inside the exception boundary after argument conversion.
 Use `parameter_names` for unnamed parameters, `field_defaults` for defaults from an
 out-of-line constructor and `readonly` for value getters missing C++ `const`.
+`value_initializers` adds a native default initializer beside a Swift memberwise
+initializer when the public C++ constructor is missing from the wrapped declarations.
 The spherical projector has one extra Swift initializer to set the required scale
 and camera parameters before mapping a point. It adds no parsed declaration. `omit` requires a C++ default. `exclude` requires
 a reason. Review the coverage diff, build both configurations, regenerate the independent

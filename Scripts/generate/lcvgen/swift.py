@@ -77,7 +77,7 @@ def _default(info, f):
         member = next((p for p in info.source.properties if p.name == f.name), None)
         if member and member.default:
             return defaults.translate(member.default, f.type)
-        if any(c.constructor for c in info.functions):
+        if any(c.constructor and c.item is not None for c in info.functions):
             return None
     if f.type.kind == "number":
         return "false" if f.type.swift == "Bool" else "0"
@@ -147,10 +147,9 @@ def value(info):
             lines += docs.comment(docs.text(field.doc), 2).splitlines()
             lines.append(f"  public var {escaped(field.name)}: {field.type.swift}")
         constructors = [c for c in info.functions if c.constructor]
-        if constructors:
-            for c in constructors:
-                lines += ["", textwrap.indent(functions(c).rstrip(), "  ")]
-        else:
+        for c in constructors:
+            lines += ["", textwrap.indent(functions(c).rstrip(), "  ")]
+        if not any(c.item is not None for c in constructors):
             lines += [""] + _memberwise(info)
         lines += ["}", ""]
         result = nested(info.swift, _comment(info.doc, info.cpp) + "\n".join(lines))

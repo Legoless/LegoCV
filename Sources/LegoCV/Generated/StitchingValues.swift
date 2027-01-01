@@ -33,6 +33,13 @@ extension CV.detail {
     public var R: Mat
     public var t: Mat
 
+    /// C++: `cv::detail::CameraParams::CameraParams`
+    public init() throws(CVError) {
+      var _result = unsafe lcv_stitching_detail_CameraParams()
+      try unsafe check(lcv_stitching_detail_CameraParams_new(&_result))
+      self = try unsafe CV.detail.CameraParams.lift(_result)
+    }
+
     public init(focal: Double = 1, aspect: Double = 1, ppx: Double = 0, ppy: Double = 0, R: Mat, t: Mat) {
       self.focal = focal
       self.aspect = aspect
@@ -77,6 +84,13 @@ extension CV.detail {
     public var img_size: Size
     public var keypoints: [KeyPoint]
     public var descriptors: Mat
+
+    /// C++: `cv::detail::ImageFeatures::ImageFeatures`
+    public init() throws(CVError) {
+      var _result = unsafe lcv_stitching_detail_ImageFeatures()
+      try unsafe check(lcv_stitching_detail_ImageFeatures_new(&_result))
+      self = try unsafe CV.detail.ImageFeatures.lift(_result)
+    }
 
     public init(img_idx: Int = 0, img_size: Size, keypoints: [KeyPoint], descriptors: Mat) {
       self.img_idx = img_idx
@@ -129,6 +143,13 @@ extension CV.detail {
     public var H: Mat
     /// Confidence two images are from the same panorama
     public var confidence: Double
+
+    /// C++: `cv::detail::MatchesInfo::MatchesInfo`
+    public init() throws(CVError) {
+      var _result = unsafe lcv_stitching_detail_MatchesInfo()
+      try unsafe check(lcv_stitching_detail_MatchesInfo_new(&_result))
+      self = try unsafe CV.detail.MatchesInfo.lift(_result)
+    }
 
     public init(src_img_idx: Int = -1, dst_img_idx: Int = -1, matches: [DMatch], inliers_mask: [UInt8], num_inliers: Int = 0, H: Mat, confidence: Double = 0) {
       self.src_img_idx = src_img_idx

@@ -8,6 +8,25 @@ import Testing
   private typealias Pair = Detail.MatchesInfo
   private typealias Camera = Detail.CameraParams
 
+  @Test func valueInitializersUseOpenCVDefaults() throws {
+    let camera = try Camera()
+    let image = try Features()
+    let pair = try Pair()
+    try expect(camera.R, matches: "stitching/identity")
+    try expect(camera.t, matches: "stitching/zero")
+    try expect(camera.K(), matches: "stitching/identity")
+    var values = [camera.focal, camera.aspect, camera.ppx, camera.ppy]
+    values += [image.img_idx, image.img_size.width, image.img_size.height, image.keypoints.count,
+               image.descriptors.isEmpty ? 1 : 0].map(Double.init)
+    values += [pair.src_img_idx, pair.dst_img_idx, pair.matches.count, pair.inliers_mask.count,
+               pair.num_inliers, pair.H.isEmpty ? 1 : 0].map(Double.init)
+    try expectNumbers(values + [pair.confidence], "stitching/valueDefaults")
+    let explicit = Camera(R: camera.R, t: camera.t)
+    #expect(explicit.focal == camera.focal && explicit.aspect == camera.aspect)
+    let empty = Pair(matches: [], inliers_mask: [], H: Mat())
+    #expect(empty.src_img_idx == pair.src_img_idx && empty.dst_img_idx == pair.dst_img_idx)
+  }
+
   private func verifyFeatures(_ image: Features, _ name: String) throws {
     let keys = try image.getKeypoints()
     #expect(keys == image.keypoints)

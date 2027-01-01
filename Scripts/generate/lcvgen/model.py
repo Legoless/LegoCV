@@ -106,7 +106,7 @@ class Overrides:
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
                "checks", "parameter_names", "field_defaults")
-    _LISTS = ("memberwise", "keeps_alive", "internal", "readonly")
+    _LISTS = ("memberwise", "keeps_alive", "internal", "readonly", "value_initializers")
 
     def __init__(self, folder):
         for key in self._TABLES:
@@ -569,6 +569,19 @@ class Model:
                 self.calls[function.module].append(call)
                 if call.owner:
                     call.owner.functions.append(call)
+        # These value types have a public default constructor outside the
+        # wrapped declarations. Keep the Swift memberwise initializer as well.
+        for qualified in self.overrides.value_initializers:
+            value = self.values.get(qualified)
+            if value is None:
+                continue
+            if any(call.constructor for call in value.functions):
+                raise SystemExit(f"error: {qualified} already has a wrapped constructor")
+            name = qualified + "." + qualified.rsplit(".", 1)[-1]
+            init = Function(value.module, value.header, name, "", "", [], "", False, False, False, owner=qualified)
+            call, = self._calls(init, names)
+            value.functions.insert(0, call)
+            self.calls[value.module].append(call)
         for c in self.classes.values():
             if c.cpp == "cv::detail::SphericalProjector":
                 # No wrapped constructor. The mapping methods need both the scale

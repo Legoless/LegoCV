@@ -184,3 +184,12 @@ class MediaTests(unittest.TestCase):
                 self.assertLess(body.index("COLOR_SPACE_LAB_E_10"), body.index("lcv::in<cv::ccm::ColorSpace>"))
         change = self.call("photo", "cv.ccm.ColorCorrectionModel.setColorSpace")
         self.assertIn("COLOR_SPACE_REC_2020_RGB", cpp.function(change))
+
+    def test_native_value_initializers_also_keep_memberwise_construction(self):
+        for name in ("CameraParams", "ImageFeatures", "MatchesInfo"):
+            info = self.api.values["cv.detail." + name]
+            api = swift.value(info)
+            self.assertIn("public init() throws(", api)
+            self.assertEqual(api.count("public init("), 2)
+            constructor = next(c for c in info.functions if c.constructor)
+            self.assertIn("cv::detail::" + name + "()", cpp.function(constructor))

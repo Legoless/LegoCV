@@ -132,6 +132,17 @@ void estimators(Fixtures &f, const std::vector<ImageFeatures> &images, const std
 }  // namespace
 
 void stitchingFeatures(Fixtures &f) {
+  CameraParams camera;
+  ImageFeatures image{};
+  MatchesInfo pair;
+  f.write("stitching/identity", camera.R);
+  f.write("stitching/zero", camera.t);
+  numbers(f, "stitching/valueDefaults", {
+      camera.focal, camera.aspect, camera.ppx, camera.ppy, double(image.img_idx),
+      double(image.img_size.width), double(image.img_size.height), double(image.keypoints.size()),
+      double(image.descriptors.empty()), double(pair.src_img_idx), double(pair.dst_img_idx),
+      double(pair.matches.size()), double(pair.inliers_mask.size()), double(pair.num_inliers),
+      double(pair.H.empty()), pair.confidence});
   detect(f);
   auto a = grid(0, 0, 0), b = grid(2, -5, 2);
   std::vector<ImageFeatures> images{a, grid(1, 2, 5), b};

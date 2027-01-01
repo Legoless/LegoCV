@@ -565,6 +565,36 @@ lcv_status lcv_stitching_Stitcher_workScale(lcv_stitching_Stitcher *instance, do
   });
 }
 
+lcv_status lcv_stitching_detail_CameraParams_new(lcv_stitching_detail_CameraParams *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::detail::CameraParams();
+    lcv::Results results;
+    auto out_result = lcv::take(results, std::move(returned));
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_stitching_detail_ImageFeatures_new(lcv_stitching_detail_ImageFeatures *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::detail::ImageFeatures();
+    lcv::Results results;
+    auto out_result = lcv::take(results, std::move(returned));
+    results.commit();
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_stitching_detail_MatchesInfo_new(lcv_stitching_detail_MatchesInfo *result) noexcept {
+  return lcv::guard([&] {
+    auto returned = cv::detail::MatchesInfo();
+    lcv::Results results;
+    auto out_result = lcv::take(results, std::move(returned));
+    results.commit();
+    *result = out_result;
+  });
+}
+
 lcv_status lcv_stitching_detail_SphericalProjector_new(float arg_scale, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_stitching_detail_ProjectorBase **result) noexcept {
   return lcv::guard([&] {
     CV_Assert(arg_scale > 0);
