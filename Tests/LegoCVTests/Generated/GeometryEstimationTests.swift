@@ -5,8 +5,9 @@ import Testing
   // Consensus samples use single precision. Exact inlier masks are checked separately.
   private let estimate = Tolerance(maximum: 2e-6, share: 1)
 
-  @Test func planarFitsRejectOneOutlier() throws {
-    let source = try fixture("Generated/geometry/from"), target = try fixture("Generated/geometry/to")
+  @Test(arguments: CameraRows.allCases)
+  func planarFitsRejectOneOutlier(_ rows: CameraRows) throws {
+    let source = try rows.geometry("from"), target = try rows.geometry("to")
     var params = try UsacParams()
     let defaults = [params.confidence, params.isParallel ? 1 : 0, Double(params.loIterations),
                     Double(params.loMethod.rawValue), Double(params.loSampleSize), Double(params.maxIterations),
@@ -29,7 +30,7 @@ import Testing
     try expect(robust.inliers, matches: "Generated/geometry/affineUsacMask")
     try expect(partial.result, matches: "Generated/geometry/partial", estimate)
     try expect(partial.inliers, matches: "Generated/geometry/partialMask")
-    let shift = try CV.estimateTranslation2D(source, to: fixture("Generated/geometry/shifted"),
+    let shift = try CV.estimateTranslation2D(source, to: rows.geometry("shifted"),
                                              ransacReprojThreshold: 0.4)
     try expectNumbers([shift.result.v0, shift.result.v1], "geometry/offset", tolerance: estimate.maximum)
     try expect(shift.inliers, matches: "Generated/geometry/offsetMask")
@@ -42,27 +43,30 @@ import Testing
     try expect(usac.mask, matches: "Generated/geometry/homographyUsacMask")
   }
 
-  @Test func homogeneousCoordinatesAndVisibleSolutions() throws {
-    let h = try fixture("Generated/geometry/planarH")
-    let parts = try CV.decomposeHomographyMat(h, K: fixture("Generated/geometry/identity"))
+  @Test(arguments: CameraRows.allCases)
+  func homogeneousCoordinatesAndVisibleSolutions(_ rows: CameraRows) throws {
+    let h = try rows.geometry("planarH")
+    let parts = try CV.decomposeHomographyMat(h, K: rows.geometry("identity"))
     try expectNumbers([Double(parts.result)], "geometry/decompositions")
     // Normalizing by the middle singular value introduces double-precision SVD rounding.
     try expectViews(parts.rotations, matches: "geometry/homographyR", 1e-10)
     try expectViews(parts.translations, matches: "geometry/homographyT", 1e-10)
     try expectViews(parts.normals, matches: "geometry/homographyN", 1e-10)
     let visible = try CV.filterHomographyDecompByVisibleRefpoints(
-      parts.rotations, normals: parts.normals, beforePoints: fixture("Generated/geometry/before"),
-      afterPoints: fixture("Generated/geometry/after"), pointsMask: fixture("Generated/geometry/homographyUsacMask"))
+      parts.rotations.map(rows.input), normals: parts.normals.map(rows.input),
+      beforePoints: rows.geometry("before"),
+      afterPoints: rows.geometry("after"), pointsMask: rows.geometry("homographyUsacMask"))
     try expect(visible, matches: "Generated/geometry/visible")
-    let homogeneous = try CV.convertPointsToHomogeneous(fixture("Generated/geometry/from"), dtype: .float64)
+    let homogeneous = try CV.convertPointsToHomogeneous(rows.geometry("from"), dtype: .float64)
     try expect(homogeneous, matches: "Generated/geometry/homogeneous")
-    let points = try CV.convertPointsFromHomogeneous(fixture("Generated/geometry/weighted"))
+    let points = try CV.convertPointsFromHomogeneous(rows.geometry("weighted"))
     try expect(points, matches: "Generated/geometry/cartesian")
   }
 
-  @Test func similarityReflectionAndSpatialTranslation() throws {
-    let source = try fixture("Generated/geometry/source3D")
-    let reflected = try fixture("Generated/geometry/reflected")
+  @Test(arguments: CameraRows.allCases)
+  func similarityReflectionAndSpatialTranslation(_ rows: CameraRows) throws {
+    let source = try rows.geometry("source3D")
+    let reflected = try rows.geometry("reflected")
     let similarity = try CV.estimateAffine3DWithScale(source, dst: reflected, forceRotation: false)
     // Umeyama's double-precision SVD permits reflection here and estimates a non-unit scale.
     let svd = Tolerance(maximum: 1e-11, share: 1)
@@ -72,7 +76,7 @@ import Testing
     try expect(CV.estimateAffine3DWithoutScale(source, dst: reflected), matches: "Generated/geometry/properRotation", svd)
     try CV.setRNGSeed(469)
     let affine = try CV.estimateAffine3D(source, dst: reflected, ransacThreshold: 0.3, confidence: 0.95)
-    let shift = try CV.estimateTranslation3D(source, dst: fixture("Generated/geometry/shifted3D"))
+    let shift = try CV.estimateTranslation3D(source, dst: rows.geometry("shifted3D"))
     try expect(affine.out, matches: "Generated/geometry/fit3D", estimate)
     try expect(affine.inliers, matches: "Generated/geometry/fit3DMask")
     try expect(shift.out, matches: "Generated/geometry/translation3D", estimate)

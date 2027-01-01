@@ -13,7 +13,11 @@
 
 lcv_status lcv_geometry_triangulatePoints(const lcv_mat *arg_projMatr1, const lcv_mat *arg_projMatr2, const lcv_mat *arg_projPoints1, const lcv_mat *arg_projPoints2, lcv_mat *arg_points4D) noexcept {
   return lcv::guard([&] {
-    cv::triangulatePoints(lcv::mat(arg_projMatr1), lcv::mat(arg_projMatr2), lcv::mat(arg_projPoints1), lcv::mat(arg_projPoints2), arg_points4D->m);
+    auto value_projPoints1 = lcv::mat(arg_projPoints1);
+    if (!value_projPoints1.isContinuous()) value_projPoints1 = value_projPoints1.clone();
+    auto value_projPoints2 = lcv::mat(arg_projPoints2);
+    if (!value_projPoints2.isContinuous()) value_projPoints2 = value_projPoints2.clone();
+    cv::triangulatePoints(lcv::mat(arg_projMatr1), lcv::mat(arg_projMatr2), value_projPoints1, value_projPoints2, arg_points4D->m);
   });
 }
 
@@ -33,7 +37,11 @@ lcv_status lcv_geometry_sampsonDistance(const lcv_mat *arg_pt1, const lcv_mat *a
 
 lcv_status lcv_geometry_estimateAffine3D(const lcv_mat *arg_src, const lcv_mat *arg_dst, lcv_mat *arg_out, lcv_mat *arg_inliers, double arg_ransacThreshold, double arg_confidence, bool *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::estimateAffine3D(lcv::mat(arg_src), lcv::mat(arg_dst), arg_out->m, arg_inliers->m, arg_ransacThreshold, arg_confidence);
+    auto value_src = lcv::mat(arg_src);
+    if (!value_src.isContinuous()) value_src = value_src.clone();
+    auto value_dst = lcv::mat(arg_dst);
+    if (!value_dst.isContinuous()) value_dst = value_dst.clone();
+    auto returned = cv::estimateAffine3D(value_src, value_dst, arg_out->m, arg_inliers->m, arg_ransacThreshold, arg_confidence);
     auto out_result = returned;
     *result = out_result;
   });
@@ -41,8 +49,12 @@ lcv_status lcv_geometry_estimateAffine3D(const lcv_mat *arg_src, const lcv_mat *
 
 lcv_status lcv_geometry_estimateAffine3D_2(const lcv_mat *arg_src, const lcv_mat *arg_dst, double *arg_scale, bool arg_force_rotation, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    auto value_src = lcv::mat(arg_src);
+    if (!value_src.isContinuous()) value_src = value_src.clone();
+    auto value_dst = lcv::mat(arg_dst);
+    if (!value_dst.isContinuous()) value_dst = value_dst.clone();
     double value_scale{};
-    lcv::assign(result, cv::estimateAffine3D(lcv::mat(arg_src), lcv::mat(arg_dst), &value_scale, arg_force_rotation));
+    lcv::assign(result, cv::estimateAffine3D(value_src, value_dst, &value_scale, arg_force_rotation));
     auto out_arg_scale = value_scale;
     *arg_scale = out_arg_scale;
   });
@@ -51,13 +63,21 @@ lcv_status lcv_geometry_estimateAffine3D_2(const lcv_mat *arg_src, const lcv_mat
 lcv_status lcv_geometry_estimateAffine3D_3(const lcv_mat *arg_src, const lcv_mat *arg_dst, bool arg_force_rotation, lcv_mat *result) noexcept {
   return lcv::guard([&] {
     using namespace cv;
-    lcv::assign(result, cv::estimateAffine3D(lcv::mat(arg_src), lcv::mat(arg_dst), nullptr, arg_force_rotation));
+    auto value_src = lcv::mat(arg_src);
+    if (!value_src.isContinuous()) value_src = value_src.clone();
+    auto value_dst = lcv::mat(arg_dst);
+    if (!value_dst.isContinuous()) value_dst = value_dst.clone();
+    lcv::assign(result, cv::estimateAffine3D(value_src, value_dst, nullptr, arg_force_rotation));
   });
 }
 
 lcv_status lcv_geometry_estimateTranslation3D(const lcv_mat *arg_src, const lcv_mat *arg_dst, lcv_mat *arg_out, lcv_mat *arg_inliers, double arg_ransacThreshold, double arg_confidence, bool *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::estimateTranslation3D(lcv::mat(arg_src), lcv::mat(arg_dst), arg_out->m, arg_inliers->m, arg_ransacThreshold, arg_confidence);
+    auto value_src = lcv::mat(arg_src);
+    if (!value_src.isContinuous()) value_src = value_src.clone();
+    auto value_dst = lcv::mat(arg_dst);
+    if (!value_dst.isContinuous()) value_dst = value_dst.clone();
+    auto returned = cv::estimateTranslation3D(value_src, value_dst, arg_out->m, arg_inliers->m, arg_ransacThreshold, arg_confidence);
     auto out_result = returned;
     *result = out_result;
   });
@@ -65,26 +85,42 @@ lcv_status lcv_geometry_estimateTranslation3D(const lcv_mat *arg_src, const lcv_
 
 lcv_status lcv_geometry_estimateAffine2D(const lcv_mat *arg_from, const lcv_mat *arg_to, lcv_mat *arg_inliers, int32_t arg_method, double arg_ransacReprojThreshold, size_t arg_maxIters, double arg_confidence, size_t arg_refineIters, lcv_mat *result) noexcept {
   return lcv::guard([&] {
-    lcv::assign(result, cv::estimateAffine2D(lcv::mat(arg_from), lcv::mat(arg_to), arg_inliers->m, arg_method, arg_ransacReprojThreshold, arg_maxIters, arg_confidence, arg_refineIters));
+    auto value_from = lcv::mat(arg_from);
+    if (!value_from.isContinuous()) value_from = value_from.clone();
+    auto value_to = lcv::mat(arg_to);
+    if (!value_to.isContinuous()) value_to = value_to.clone();
+    lcv::assign(result, cv::estimateAffine2D(value_from, value_to, arg_inliers->m, arg_method, arg_ransacReprojThreshold, arg_maxIters, arg_confidence, arg_refineIters));
   });
 }
 
 lcv_status lcv_geometry_estimateAffine2D_2(const lcv_mat *arg_pts1, const lcv_mat *arg_pts2, lcv_mat *arg_inliers, lcv_geometry_UsacParams arg_params, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    auto value_pts1 = lcv::mat(arg_pts1);
+    if (!value_pts1.isContinuous()) value_pts1 = value_pts1.clone();
+    auto value_pts2 = lcv::mat(arg_pts2);
+    if (!value_pts2.isContinuous()) value_pts2 = value_pts2.clone();
     auto value_params = lcv::in<cv::UsacParams>(arg_params);
-    lcv::assign(result, cv::estimateAffine2D(lcv::mat(arg_pts1), lcv::mat(arg_pts2), arg_inliers->m, value_params));
+    lcv::assign(result, cv::estimateAffine2D(value_pts1, value_pts2, arg_inliers->m, value_params));
   });
 }
 
 lcv_status lcv_geometry_estimateAffinePartial2D(const lcv_mat *arg_from, const lcv_mat *arg_to, lcv_mat *arg_inliers, int32_t arg_method, double arg_ransacReprojThreshold, size_t arg_maxIters, double arg_confidence, size_t arg_refineIters, lcv_mat *result) noexcept {
   return lcv::guard([&] {
-    lcv::assign(result, cv::estimateAffinePartial2D(lcv::mat(arg_from), lcv::mat(arg_to), arg_inliers->m, arg_method, arg_ransacReprojThreshold, arg_maxIters, arg_confidence, arg_refineIters));
+    auto value_from = lcv::mat(arg_from);
+    if (!value_from.isContinuous()) value_from = value_from.clone();
+    auto value_to = lcv::mat(arg_to);
+    if (!value_to.isContinuous()) value_to = value_to.clone();
+    lcv::assign(result, cv::estimateAffinePartial2D(value_from, value_to, arg_inliers->m, arg_method, arg_ransacReprojThreshold, arg_maxIters, arg_confidence, arg_refineIters));
   });
 }
 
 lcv_status lcv_geometry_estimateTranslation2D(const lcv_mat *arg_from, const lcv_mat *arg_to, lcv_mat *arg_inliers, int32_t arg_method, double arg_ransacReprojThreshold, size_t arg_maxIters, double arg_confidence, size_t arg_refineIters, lcv_core_Vec2d *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::estimateTranslation2D(lcv::mat(arg_from), lcv::mat(arg_to), arg_inliers->m, arg_method, arg_ransacReprojThreshold, arg_maxIters, arg_confidence, arg_refineIters);
+    auto value_from = lcv::mat(arg_from);
+    if (!value_from.isContinuous()) value_from = value_from.clone();
+    auto value_to = lcv::mat(arg_to);
+    if (!value_to.isContinuous()) value_to = value_to.clone();
+    auto returned = cv::estimateTranslation2D(value_from, value_to, arg_inliers->m, arg_method, arg_ransacReprojThreshold, arg_maxIters, arg_confidence, arg_refineIters);
     lcv::Results results;
     auto out_result = lcv::out<cv::Vec2d>(results, returned);
     results.commit();
@@ -115,7 +151,9 @@ lcv_status lcv_geometry_filterHomographyDecompByVisibleRefpoints(lcv_array arg_r
   return lcv::guard([&] {
     auto value_rotations = lcv::in<std::vector<cv::Mat>>(arg_rotations);
     auto value_normals = lcv::in<std::vector<cv::Mat>>(arg_normals);
-    cv::filterHomographyDecompByVisibleRefpoints(value_rotations, value_normals, lcv::mat(arg_beforePoints), lcv::mat(arg_afterPoints), arg_possibleSolutions->m, lcv::matOrEmpty(arg_pointsMask));
+    auto value_pointsMask = lcv::matOrEmpty(arg_pointsMask);
+    if (!value_pointsMask.isContinuous()) value_pointsMask = value_pointsMask.clone();
+    cv::filterHomographyDecompByVisibleRefpoints(value_rotations, value_normals, lcv::mat(arg_beforePoints), lcv::mat(arg_afterPoints), arg_possibleSolutions->m, value_pointsMask);
   });
 }
 

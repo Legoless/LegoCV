@@ -104,13 +104,14 @@ import Testing
     try expect(points, matches: "Generated/stereo/reprojected")
   }
 
-  @Test func rectifyingTwoDifferentCameras() throws {
-    let k1 = try Mat(rows: 3, cols: 3, elements: [145.0, 0, 79, 0, 153, 55, 0, 0, 1])
-    let k2 = try Mat(rows: 3, cols: 3, elements: [155.0, 0, 82, 0, 149, 63, 0, 0, 1])
-    let d1 = try Mat(rows: 4, cols: 1, elements: [-0.03, 0.002, 0.0007, -0.0002])
-    let d2 = try Mat(rows: 4, cols: 1, elements: [-0.01, 0.003, -0.0003, 0.0004])
-    let r = try Mat(rows: 3, cols: 1, elements: [0.01, -0.03, 0.002])
-    let t = try Mat(rows: 3, cols: 1, elements: [-0.25, 0.003, -0.012])
+  @Test(arguments: CameraRows.allCases)
+  func rectifyingTwoDifferentCameras(_ rows: CameraRows) throws {
+    let k1 = try rows.input(Mat(rows: 3, cols: 3, elements: [145.0, 0, 79, 0, 153, 55, 0, 0, 1]))
+    let k2 = try rows.input(Mat(rows: 3, cols: 3, elements: [155.0, 0, 82, 0, 149, 63, 0, 0, 1]))
+    let d1 = try rows.input(Mat(rows: 4, cols: 1, elements: [-0.03, 0.002, 0.0007, -0.0002]))
+    let d2 = try rows.input(Mat(rows: 4, cols: 1, elements: [-0.01, 0.003, -0.0003, 0.0004]))
+    let r = try rows.input(Mat(rows: 3, cols: 1, elements: [0.01, -0.03, 0.002]))
+    let t = try rows.input(Mat(rows: 3, cols: 1, elements: [-0.25, 0.003, -0.012]))
     let size = Size(width: 160, height: 120)
     let pin = try CV.stereoRectify(k1, distCoeffs1: d1, cameraMatrix2: k2, distCoeffs2: d2, imageSize: size,
                                     R: r, T: t, alpha: 0.35, newImageSize: Size(width: 144, height: 116))
@@ -129,10 +130,11 @@ import Testing
     }
   }
 
-  @Test func rectificationFromCorrespondences() throws {
-    let a = try Mat(rows: 6, cols: 2, elements: [Float(12), 22, 38, 48, 72, 10, 120, 71, 133, 16, 60, 94])
-    let b = try Mat(rows: 6, cols: 2, elements: [Float(9), 24, 30, 50, 67, 12, 118, 73, 127, 18, 56, 96])
-    let f = try Mat(rows: 3, cols: 3, elements: [0.0, 0, 0, 0, 0, 1, 0, -1, -2])
+  @Test(arguments: CameraRows.allCases)
+  func rectificationFromCorrespondences(_ rows: CameraRows) throws {
+    let a = try rows.input(Mat(rows: 6, cols: 2, elements: [Float(12), 22, 38, 48, 72, 10, 120, 71, 133, 16, 60, 94]))
+    let b = try rows.input(Mat(rows: 6, cols: 2, elements: [Float(9), 24, 30, 50, 67, 12, 118, 73, 127, 18, 56, 96]))
+    let f = try rows.input(Mat(rows: 3, cols: 3, elements: [0.0, 0, 0, 0, 0, 1, 0, -1, -2]))
     let h = try CV.stereoRectifyUncalibrated(a, b, F: f, imgSize: Size(width: 160, height: 120))
     try expectNumbers([h.result ? 1 : 0], "stereo/uncalibrated")
     // SVD and the least-squares fit can round differently across LAPACK backends.

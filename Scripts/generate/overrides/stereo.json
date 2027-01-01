@@ -20,6 +20,11 @@
     "PREFILTER_NORMALIZED_RESPONSE": "PreFilterType",
     "MODE_SGBM": "Mode"
   },
+  "// mat_layouts": "Uncalibrated rectification expects matched point vectors. Fisheye reshapes the translation and reads each distortion column as a Vec4.",
+  "mat_layouts": {
+    "cv.stereoRectifyUncalibrated": {"points1": "contiguous", "points2": "contiguous"},
+    "cv.fisheye.stereoRectify": {"D1": "contiguous", "D2": "contiguous", "tvec": "contiguous"}
+  },
   "// zeroed": "Matching can leave disparities outside the valid image regions unwritten.",
   "zeroed": {
     "cv.StereoMatcher.compute": ["disparity"]
