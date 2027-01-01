@@ -3,7 +3,7 @@
 # Both modes replace Artifacts/COpenCV.xcframework. JOBS sets the total job limit.
 set -euo pipefail
 umask 077
-cd "$(dirname "$0")/.."
+cd -P "$(dirname "$0")/.."
 source Scripts/opencv.conf
 
 case "${1:-}" in
@@ -17,40 +17,53 @@ if (( $# > 1 )) || ! [[ $jobs =~ ^([1-9]|1[0-2])$ ]]; then
     exit 2
 fi
 
-work="$PWD/local/apple"
+mkdir -p local/apple Artifacts
+work=$(cd local/apple && pwd -P)
 src="$work/opencv"
-mkdir -p "$work" Artifacts
 if [[ ! -d "$src" ]]; then
     git clone --depth 1 --branch "$OPENCV_VERSION" --single-branch "$OPENCV_REPOSITORY" "$src"
 fi
+# OpenCV creates .cache/ during configuration. Other ignored files can change
+# the sources picked up by its recursive globs.
+changes=$(git -C "$src" status --porcelain --ignored --untracked-files=normal)
 if [[ $(git -C "$src" rev-parse HEAD) != "$OPENCV_COMMIT" ||
       $(git -C "$src" rev-parse "refs/tags/$OPENCV_VERSION^{commit}") != "$OPENCV_COMMIT" ||
-      -n $(git -C "$src" status --porcelain) ]]; then
+      ( -n $changes && $changes != '!! .cache/' ) ]]; then
     echo "Expected a clean checkout of OpenCV $OPENCV_VERSION at $OPENCV_COMMIT in local/apple/opencv" >&2
     exit 1
 fi
 
-echo "OpenCV $OPENCV_VERSION ($OPENCV_COMMIT), static Release, $jobs jobs"
-echo "Modules: $OPENCV_MODULES"
-echo "Bundled JPEG, PNG, WebP, TIFF, zlib. Apple Accelerate and AVFoundation."
-echo "No highgui, viz3d, OpenCL, IPP, FFmpeg, GStreamer, OpenEXR, JPEG 2000, AVIF or bindings."
+echo "OpenCV $OPENCV_VERSION ($OPENCV_COMMIT), $jobs jobs"
 framework=COpenCV.xcframework
 stage=$(mktemp -d "$work/stage.XXXXXXXX")
+builders=
 cleanup_stage() {
+    local pid
+    for pid in $builders; do kill -TERM -- "-$pid" 2>/dev/null || true; done
+    for pid in $builders; do wait "$pid" 2>/dev/null || true; done
     if [[ -d "$stage/previous" && ! -e "Artifacts/$framework" ]]; then
         mv "$stage/previous" "Artifacts/$framework" || return 1
     fi
     rm -rf "$stage"
 }
 trap cleanup_stage EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
 
 build_arch() {
     local log="$work/$1-$2.log"
     echo "Building $1 $2 ($3 jobs), see local/apple/$1-$2.log"
-    nice Scripts/apple/build-arch.sh "$1" "$2" "$3" "$stage/$1-$2" > "$log" 2>&1 || {
-        tail -n 50 "$log" >&2
-        return 1
-    }
+    nice Scripts/apple/build-arch.sh "$1" "$2" "$3" "$stage/$1-$2" > "$log" 2>&1 &
+    builders="$builders $!"
+}
+
+wait_for_builders() {
+    local pid
+    for pid in $builders; do
+        wait "$pid" || { tail -n 50 "$work/$sdk-"*.log >&2; exit 1; }
+    done
+    builders=
 }
 
 inputs=()
@@ -62,16 +75,26 @@ for sdk in "${sdks[@]}"; do
         *) archs=(arm64) ;;
     esac
 
+    # Give each builder its own process group so a signal also stops CMake.
+    set -m
     if (( ${#archs[@]} == 2 && jobs > 1 )); then
-        build_arch "$sdk" arm64 "$((jobs / 2))" &
-        pid=$!
-        status=0
-        build_arch "$sdk" x86_64 "$((jobs - jobs / 2))" || status=1
-        wait "$pid" || status=1
-        (( status == 0 )) || exit 1
+        build_arch "$sdk" arm64 "$((jobs / 2))"
+        build_arch "$sdk" x86_64 "$((jobs - jobs / 2))"
+        wait_for_builders
     else
-        for arch in "${archs[@]}"; do build_arch "$sdk" "$arch" "$jobs"; done
+        for arch in "${archs[@]}"; do
+            build_arch "$sdk" "$arch" "$jobs"
+            wait_for_builders
+        done
     fi
+    set +m
+
+    # Show OpenCV's configuration report after feature detection.
+    for arch in "${archs[@]}"; do
+        echo "$sdk $arch"
+        grep -E '^-- +(Configuration|Built as dynamic libs\?|3rdparty dependencies|To be built|Disabled|Applications|JPEG|PNG|SIMD Support( Request)?|AVFoundation|Intel IPP|Lapack):' \
+            "$work/$sdk-$arch.log"
+    done
 
     headers="$stage/$sdk-arm64/include/opencv5"
     library="$stage/$sdk-arm64/libCOpenCV.a"
