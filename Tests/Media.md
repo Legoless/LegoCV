@@ -3,7 +3,8 @@
 The [C++ references](ReferenceFixtures/Generated/Media.hpp) use generated pixels and temporary
 files. The [Swift tests](LegoCVTests/Generated) run against the same OpenCV release.
 See [Tests](README.md) for regeneration and [binding coverage](../Scripts/generate/Coverage.md)
-for omissions and their reasons.
+for omissions and their reasons. The [Swift migration list](MediaAPI.md) covers renamed
+members, option sets and optional masks.
 
 ## Image files
 
