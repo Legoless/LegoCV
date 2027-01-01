@@ -110,11 +110,22 @@ class InputChecksTests(unittest.TestCase):
 
     def test_layouts_reject_wrong_directions_types_and_unknown_rules(self):
         for name, argument, layout in [("cv.merge", "dst", "contiguous"), ("cv.merge", "mv", "triples"),
+                                       ("cv.find4QuadCornerSubpix", "corners", "byte_row"),
                                        ("cv.GaussianBlur", "sigmaX", "contiguous"), ("cv.LUT", "lut", "typo")]:
             choices = model.Overrides(HERE / "overrides")
             choices.mat_layouts[name] = {argument: layout}
             with self.assertRaisesRegex(SystemExit, "invalid input matrix layout"):
                 model.Model(self.parsed, choices, self.modules)
+
+    def test_only_opted_in_inout_arguments_are_packed(self):
+        choices = model.Overrides(HERE / "overrides")
+        choices.mat_layouts["cv.find4QuadCornerSubpix"] = {"corners": "contiguous"}
+        api = model.Model(self.parsed, choices, self.modules)
+        calls = {call.c: cpp.function(call) for call in api.calls["objdetect"]}
+        body = calls["lcv_objdetect_find4QuadCornerSubpix"]
+        self.assertLess(body.index("lcv::packMutable(arg_corners)"), body.index("cv::find4QuadCornerSubpix("))
+        self.assertIn("arg_corners->m", body)
+        self.assertNotIn("packMutable", calls["lcv_objdetect_drawChessboardCorners"])
 
     def test_inventory_excludes_only_internal_and_uninstrumented_calls(self):
         from lcvgen.input_checks import inventory

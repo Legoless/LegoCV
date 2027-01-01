@@ -251,6 +251,8 @@ def _argument(p, declared, before, outputs):
     t, name = p.type, "arg_" + p.name
     local = "value_" + p.name
     if t.is_mat and p.mode != "I":
+        if p.layout == "contiguous":
+            before.append(f"lcv::packMutable({name});")
         return f"lcv::arrayOrNone({name})" if p.nullable and p.mode == "IO" else name + "->m"
     if t.kind == "floatref":
         before.append(f"auto {local} = {name} ? cv::makePtr<float>(*{name}) : cv::Ptr<float>();")

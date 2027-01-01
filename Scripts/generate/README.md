@@ -199,6 +199,8 @@ pointer from `estimateAffine3D` fixes the scale at one and changes the translati
   before OpenCV transposes it. `byte_row` does the same for an encoded byte column.
   Checks can use the packed matrix as `value_name`. A `contiguous` vector packs each
   matrix individually. Scalar and byte-array variants pass through unchanged.
+  An explicit `contiguous` rule on an in/out matrix packs its exclusive handle
+  before the call, so Swift receives the updated pixels.
 - `default_constructors` exposes reviewed public default constructors that lack
   `CV_WRAP` for both classes and value types. Value types retain their Swift
   memberwise initializer. The spherical projector has a separate initializer

@@ -52,6 +52,12 @@ inline void packShortRows(std::vector<cv::Mat> &images) {
   for (auto &image : images) packShortRows(image);
 }
 
+/// Only for explicitly listed in/out parameters. Swift has made the handle
+/// exclusive, and OpenCV must write the result into that same handle.
+inline void packMutable(lcv_mat *input) {
+  if (input && !input->m.isContinuous() && !input->m.empty()) input->m = input->m.clone();
+}
+
 /// Mat.withOutputHandle presents an empty header. When begin_output supplied an
 /// allocator, copy into the reusable destination. Otherwise take the returned header
 /// directly. The shared Swift helper detaches pixels still held by an object.

@@ -602,9 +602,10 @@ class Model:
         param.swift_name = self.overrides.get("parameter_names", function.name, {}).get(name, "")
         layouts = self.overrides.get("mat_layouts", function.name, {})
         if name in layouts:
-            allowed = {"Mat": ("contiguous", "triples", "byte_row", "preserve"),
-                       "vector_Mat": ("contiguous", "preserve")}
-            if mode != "I" or layouts[name] not in allowed.get(argument.type, ()):
+            allowed = {("I", "Mat"): ("contiguous", "triples", "byte_row", "preserve"),
+                       ("I", "vector_Mat"): ("contiguous", "preserve"),
+                       ("IO", "Mat"): ("contiguous",)}
+            if layouts[name] not in allowed.get((mode, argument.type), ()):
                 raise SystemExit(f"error: invalid input matrix layout for {function.name}, {name}")
             # A Mat overload may also have a Scalar or byte-vector variant.
             if type_.is_mat or type_.is_mat_list:
