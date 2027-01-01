@@ -103,6 +103,7 @@ lcv_status lcv_core_finiteMask(const lcv_mat *arg_src, lcv_mat *arg_mask) noexce
 
 lcv_status lcv_core_gemm(const lcv_mat *arg_src1, const lcv_mat *arg_src2, double arg_alpha, const lcv_mat *arg_src3, double arg_beta, lcv_mat *arg_dst, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_beta == 0 || lcv::matOrEmpty(arg_src3).dims == 0 || !lcv::matOrEmpty(arg_src3).empty());
     cv::gemm(lcv::mat(arg_src1), lcv::mat(arg_src2), arg_alpha, lcv::mat(arg_src3), arg_beta, arg_dst->m, arg_flags);
   });
 }
@@ -135,12 +136,14 @@ lcv_status lcv_core_transposeND(const lcv_mat *arg_src, lcv_array arg_order, lcv
 
 lcv_status lcv_core_transform(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv_mat *arg_m) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_m).rows <= CV_CN_MAX);
     cv::transform(lcv::mat(arg_src), arg_dst->m, lcv::mat(arg_m));
   });
 }
 
 lcv_status lcv_core_perspectiveTransform(const lcv_mat *arg_src, lcv_mat *arg_dst, const lcv_mat *arg_m) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_m).rows > 1 && lcv::mat(arg_m).rows <= CV_CN_MAX + 1);
     cv::perspectiveTransform(lcv::mat(arg_src), arg_dst->m, lcv::mat(arg_m));
   });
 }
@@ -178,6 +181,7 @@ lcv_status lcv_core_trace(const lcv_mat *arg_mtx, lcv_core_Scalar *result) noexc
 
 lcv_status lcv_core_invert(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_flags, double *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_src).dims <= 2);
     auto returned = cv::invert(lcv::mat(arg_src), arg_dst->m, arg_flags);
     auto out_result = returned;
     *result = out_result;
@@ -186,6 +190,8 @@ lcv_status lcv_core_invert(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg
 
 lcv_status lcv_core_solve(const lcv_mat *arg_src1, const lcv_mat *arg_src2, lcv_mat *arg_dst, int32_t arg_flags, bool *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(!lcv::mat(arg_src2).empty() && lcv::mat(arg_src2).rows == lcv::mat(arg_src1).rows);
+    CV_Assert(arg_flags != cv::DECOMP_EIG || lcv::mat(arg_src1).rows == lcv::mat(arg_src1).cols);
     auto returned = cv::solve(lcv::mat(arg_src1), lcv::mat(arg_src2), arg_dst->m, arg_flags);
     auto out_result = returned;
     *result = out_result;
@@ -222,6 +228,7 @@ lcv_status lcv_core_solvePoly(const lcv_mat *arg_coeffs, lcv_mat *arg_roots, int
 
 lcv_status lcv_core_eigen(const lcv_mat *arg_src, lcv_mat *arg_eigenvalues, lcv_mat *arg_eigenvectors, bool *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_src).dims <= 2);
     auto returned = cv::eigen(lcv::mat(arg_src), arg_eigenvalues->m, arg_eigenvectors->m);
     auto out_result = returned;
     *result = out_result;
@@ -230,6 +237,7 @@ lcv_status lcv_core_eigen(const lcv_mat *arg_src, lcv_mat *arg_eigenvalues, lcv_
 
 lcv_status lcv_core_eigenNonSymmetric(const lcv_mat *arg_src, lcv_mat *arg_eigenvalues, lcv_mat *arg_eigenvectors) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_src).dims <= 2);
     cv::eigenNonSymmetric(lcv::mat(arg_src), arg_eigenvalues->m, arg_eigenvectors->m);
   });
 }
@@ -278,6 +286,7 @@ lcv_status lcv_core_PCABackProject(const lcv_mat *arg_data, const lcv_mat *arg_m
 
 lcv_status lcv_core_SVDecomp(const lcv_mat *arg_src, lcv_mat *arg_w, lcv_mat *arg_u, lcv_mat *arg_vt, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
+    CV_Assert(!lcv::mat(arg_src).empty() || !(arg_flags & cv::SVD::FULL_UV));
     cv::SVDecomp(lcv::mat(arg_src), arg_w->m, arg_u->m, arg_vt->m, arg_flags);
   });
 }
@@ -310,12 +319,14 @@ lcv_status lcv_core_idft(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_f
 
 lcv_status lcv_core_dct(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_src).dims <= 2);
     cv::dct(lcv::mat(arg_src), arg_dst->m, arg_flags);
   });
 }
 
 lcv_status lcv_core_idct(const lcv_mat *arg_src, lcv_mat *arg_dst, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_src).dims <= 2);
     cv::idct(lcv::mat(arg_src), arg_dst->m, arg_flags);
   });
 }
@@ -350,12 +361,14 @@ lcv_status lcv_core_randu(lcv_mat *arg_dst, lcv_core_Scalar arg_low, lcv_core_Sc
   return lcv::guard([&] {
     auto value_low = lcv::in<cv::Scalar>(arg_low);
     auto value_high = lcv::in<cv::Scalar>(arg_high);
+    CV_Assert(lcv::rangeFits(lcv::mat(arg_dst), arg_low, arg_high));
     cv::randu(arg_dst->m, value_low, value_high);
   });
 }
 
 lcv_status lcv_core_randu_2(lcv_mat *arg_dst, const lcv_mat *arg_low, const lcv_mat *arg_high) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::rangeFits(lcv::mat(arg_dst), arg_low, arg_high));
     cv::randu(arg_dst->m, lcv::mat(arg_low), lcv::mat(arg_high));
   });
 }

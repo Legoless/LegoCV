@@ -8,6 +8,7 @@
 #include "../include/Generated/lcv_runtime.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <limits>
 #include <memory>
@@ -61,6 +62,70 @@ inline bool indices(const cv::Mat &values, size_t count) {
   return std::all_of(values.begin<int>(), values.end<int>(), [&](int i) { return i >= 0 && size_t(i) < count; });
 }
 
+/// An operand of an element-wise function: a matrix, or a scalar with four doubles.
+inline const cv::Mat &operand(const lcv_mat *handle) { return mat(handle); }
+template <class Scalar> cv::Mat operand(const Scalar &value) {
+  static_assert(std::is_class_v<Scalar> && sizeof(Scalar) == 4 * sizeof(double));
+  return cv::Mat(4, 1, CV_64F, const_cast<Scalar *>(&value)).clone();
+}
+
+/// Whether a mask is no larger than the result of broadcasting `a` and `b`. A scalar has no size.
+template <class A, class B> bool maskFits(const lcv_mat *mask, const A &a, const B &b) {
+  const cv::Mat &m = matOrEmpty(mask);
+  auto extent = [](const auto &value, int i) {
+    if constexpr (std::is_convertible_v<decltype(value), const lcv_mat *>)
+      return i < mat(value).dims ? mat(value).size[mat(value).dims - 1 - i] : 1;
+    else
+      return 1;
+  };
+  for (int i = 0; i < (m.empty() ? 0 : m.dims); ++i)
+    if (m.size[m.dims - 1 - i] > std::max(extent(a, i), extent(b, i))) return false;
+  return true;
+}
+
+/// Whether inRange can read a value of the bound for every channel.
+template <class Bound> bool boundFits(const cv::Mat &src, const Bound &bound) {
+  const cv::Mat &b = operand(bound);
+  return b.total() * b.channels() >= size_t(src.channels()) || src.depth() >= CV_32S || b.depth() == src.depth();
+}
+
+/// Whether randu can draw 64-bit integers. It divides by the size of the range unless the size of
+/// every channel's range is a power of two, and Intel processors stop at a division by zero.
+template <class Bound> bool rangeFits(const cv::Mat &dst, const Bound &low, const Bound &high) {
+  const int channels = dst.channels();
+  cv::Mat a, b;
+  operand(low).convertTo(a, CV_64F);
+  operand(high).convertTo(b, CV_64F);
+  a = a.reshape(1, 1);
+  b = b.reshape(1, 1);
+  if (b.total() > 4 && b.total() != size_t(channels)) return false;
+  if ((dst.depth() != CV_64S && dst.depth() != CV_64U) || a.empty() || b.empty()) return true;
+  bool powers = true, empty = false;
+  for (int i = 0; i < channels; ++i) {
+    const double x = a.at<double>(i % int(a.total())), y = b.at<double>(i % int(b.total()));
+    const double first = std::max(std::min(x, y), dst.depth() == CV_64U ? 0. : double(INT64_MIN));
+    const double last = std::min(std::max(x, y), double(INT64_MAX));
+    const double size = std::floor(last) - std::ceil(first);
+    empty = empty || size < 2;
+    powers = powers && last - first <= 4294967296. && (size < 2 || !(int64_t(size) & (int64_t(size) - 1)));
+  }
+  return powers || !empty;
+}
+
+/// Whether a contour hierarchy has an entry for every contour and no link leaves it.
+inline bool links(const std::vector<cv::Vec4i> &hierarchy, size_t contours) {
+  auto inside = [&](int i) { return i >= -1 && i < int(hierarchy.size()); };
+  return hierarchy.size() >= contours && std::all_of(hierarchy.begin(), hierarchy.end(), [&](const cv::Vec4i &v) {
+    return inside(v[0]) && inside(v[1]) && inside(v[2]) && inside(v[3]);
+  });
+}
+
+/// Whether the accumulator of HoughLinesP has a row for the distance of every pixel.
+inline bool distancesFit(const cv::Mat &image, double rho) {
+  const int rows = cvRound(((image.cols + image.rows) * 2 + 1) / rho);
+  return rows > 0 && (rows - 1) / 2 >= cvRound(std::hypot(image.cols - 1, image.rows - 1) / rho);
+}
+
 /// What cv::flann::Index keeps in protected members. A search needs an index and queries of its width.
 template <class Index> struct SearchIndex : Index {
   static bool built(const Index &object) { return object.*&SearchIndex::index; }
@@ -87,7 +152,12 @@ struct Counted {
 /// reached through another node. Explicit release and reopen invalidate all older nodes.
 struct StorageOwner {
   std::shared_ptr<size_t> revision = std::make_shared<size_t>(0);
-  void invalidate() { ++*revision; }
+  /// Structures that were started and not ended. OpenCV can't even be destroyed after ending one too many.
+  size_t structures = 0;
+  void invalidate() {
+    ++*revision;
+    structures = 0;
+  }
 };
 struct NodeOwner {
   cv::Ptr<cv::FileStorage> owner;

@@ -1,6 +1,37 @@
 {
   "checks": {
-    "cv.reduce(src, dst, params)": ["lcv::mat(arg_src).dims > 0 || lcv::mat(arg_src).data"]
+    "cv.reduce(src, dst, params)": ["lcv::mat(arg_src).dims > 0 || lcv::mat(arg_src).data"],
+    "cv.borderInterpolate": ["arg_len > 0"],
+    "cv.add": ["lcv::maskFits(arg_mask, arg_src1, arg_src2)"],
+    "cv.subtract": ["lcv::maskFits(arg_mask, arg_src1, arg_src2)"],
+    "cv.bitwise_and": ["lcv::maskFits(arg_mask, arg_src1, arg_src2)"],
+    "cv.bitwise_or": ["lcv::maskFits(arg_mask, arg_src1, arg_src2)"],
+    "cv.bitwise_xor": ["lcv::maskFits(arg_mask, arg_src1, arg_src2)"],
+    "cv.minMaxLoc": ["!lcv::mat(arg_src).empty() || lcv::matOrEmpty(arg_mask).empty()"],
+    "cv.normalize": ["!lcv::mat(arg_src).empty() || lcv::matOrEmpty(arg_mask).empty()"],
+    "cv.copyTo": ["lcv::mat(arg_src).dims <= 2 || !lcv::mat(arg_src).empty() || lcv::mat(arg_mask).empty()"],
+    "cv.batchDistance": [
+      "lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size() == cv::Size(lcv::mat(arg_src2).rows, lcv::mat(arg_src1).rows)",
+      "!arg_crosscheck || lcv::mat(arg_src1).depth() != CV_32F || (cv::checkRange(lcv::mat(arg_src1), true, nullptr, -1e15, 1e15) && cv::checkRange(lcv::mat(arg_src2), true, nullptr, -1e15, 1e15))"
+    ],
+    "cv.inRange": ["lcv::boundFits(lcv::mat(arg_src), arg_lowerb)", "lcv::boundFits(lcv::mat(arg_src), arg_upperb)"],
+    "cv.randu": ["lcv::rangeFits(lcv::mat(arg_dst), arg_low, arg_high)"],
+    "cv.gemm": ["arg_beta == 0 || lcv::matOrEmpty(arg_src3).dims == 0 || !lcv::matOrEmpty(arg_src3).empty()"],
+    "cv.transform": ["lcv::mat(arg_m).rows <= CV_CN_MAX"],
+    "cv.perspectiveTransform": ["lcv::mat(arg_m).rows > 1 && lcv::mat(arg_m).rows <= CV_CN_MAX + 1"],
+    "cv.solve": [
+      "!lcv::mat(arg_src2).empty() && lcv::mat(arg_src2).rows == lcv::mat(arg_src1).rows",
+      "arg_flags != cv::DECOMP_EIG || lcv::mat(arg_src1).rows == lcv::mat(arg_src1).cols"
+    ],
+    "cv.SVDecomp": ["!lcv::mat(arg_src).empty() || !(arg_flags & cv::SVD::FULL_UV)"],
+    "cv.dct": ["lcv::mat(arg_src).dims <= 2"],
+    "cv.idct": ["lcv::mat(arg_src).dims <= 2"],
+    "cv.invert": ["lcv::mat(arg_src).dims <= 2"],
+    "cv.eigen": ["lcv::mat(arg_src).dims <= 2"],
+    "cv.eigenNonSymmetric": ["lcv::mat(arg_src).dims <= 2"],
+    "cv.MatShape.toLayout": [
+      "arg_newLayout != cv::DATA_LAYOUT_BLOCK || self.layout == cv::DATA_LAYOUT_BLOCK || (self.dims > 0 && self.dims < cv::MatShape::MAX_DIMS)"
+    ]
   },
   "mat_inputs": {
     "cv.FileStorage.write(String name, Mat val)": {"val": "borrow"},

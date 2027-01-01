@@ -132,7 +132,11 @@ untouched as a whole when it finds nothing need no entry. They are empty then.
 OpenCV reads some indices, lists and empty objects without checking them. `checks` lists C++ conditions that
 OpenCV assumes, and a false one throws an error before the call. A check keyed by the full argument list takes
 precedence over the function-wide checks. `arg_name` is the C argument, `value_name` a converted list or struct
-and `instance->object` the object.
+and `instance->object` the object. Helpers that several checks share are in `lcv_runtime.hpp`.
+
+The checks cover empty and mismatched matrices, codes that OpenCV doesn't expect and calls in the wrong order.
+They don't cover sizes, distances or iteration counts near the limits of `int`, infinities, or nested text
+expressions. Some of those still run out of memory, take forever or read outside a matrix in OpenCV 5.1.0.
 
 ## Updating OpenCV
 

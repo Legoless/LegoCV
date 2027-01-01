@@ -10,6 +10,10 @@ import Testing
     #expect(throws: OpenCVError.self, sourceLocation: location, performing: call)
   }
 
+  func ones(_ rows: Int, _ cols: Int) throws -> Mat {
+    try Mat(rows: rows, cols: cols, elements: Array(repeating: 1 as UInt8, count: rows * cols))
+  }
+
   @Test func matrices() throws {
     rejected { _ = try CV.reduce(Mat(), params: ReduceParams()) }
     // A dimension of size zero is valid and gives the sum of nothing.
@@ -29,6 +33,165 @@ import Testing
     rejected { _ = try board.checkCharucoCornersCollinear(Mat(rows: 1, cols: 3)) }
     for (ids, collinear) in [([0, 1, 2], true), ([0, 1, 8], false)] as [([Int32], Bool)] {
       #expect(try board.checkCharucoCornersCollinear(Mat(rows: 1, cols: 3, elements: ids)) == collinear)
+    }
+  }
+
+  @Test func masksAndBounds() throws {
+    let (a, b) = (try Mat(rows: 2, cols: 3, elements: [1, 2, 3, 4, 5, 6] as [UInt8]), try ones(2, 3))
+    let (fitting, large) = (try ones(2, 3), try ones(3, 3))
+    #expect(try CV.add(a, b, mask: fitting).elements() == [2, 3, 4, 5, 6, 7] as [UInt8])
+    #expect(try CV.add(a, Scalar(1), mask: fitting).elements() == [2, 3, 4, 5, 6, 7] as [UInt8])
+    #expect(try CV.subtract(Scalar(7), a, mask: fitting).elements() == [6, 5, 4, 3, 2, 1] as [UInt8])
+    // Operands and masks are broadcast.
+    #expect(try CV.add(a, ones(1, 3), mask: fitting).elements() == [2, 3, 4, 5, 6, 7] as [UInt8])
+    #expect(try CV.add(a, b, mask: Mat(rows: 1, cols: 3, elements: [1, 0, 1] as [UInt8])).elements() == [2, 0, 4, 5, 0, 7] as [UInt8])
+    rejected { _ = try CV.add(a, b, mask: large) }
+    rejected { _ = try CV.add(a, Scalar(1), mask: large) }
+    rejected { _ = try CV.subtract(a, b, mask: large) }
+    rejected { _ = try CV.subtract(Scalar(1), a, mask: large) }
+    rejected { _ = try CV.bitwise_and(a, b, mask: large) }
+    rejected { _ = try CV.bitwise_or(a, b, mask: large) }
+    rejected { _ = try CV.bitwise_xor(a, Scalar(1), mask: large) }
+    rejected { _ = try CV.minMaxLoc(Mat(), mask: fitting) }
+    rejected { _ = try CV.normalize(Mat(), mask: fitting) }
+    rejected { _ = try CV.copyTo(Mat(shape: [2, 0, 3]), mask: fitting) }
+    rejected { _ = try CV.batchDistance(a, b, dtype: .float32, K: 1, mask: ones(2, 1)) }
+    let nearest = try CV.batchDistance(a, b, dtype: .float32, K: 1, mask: Mat(rows: 2, cols: 2, elements: [0, 1, 1, 0] as [UInt8]))
+    #expect(try nearest.nidx.elements() == [1, 0] as [Int32])
+    let missing = try Mat(rows: 1, cols: 2, elements: [Float.nan, 1])
+    rejected { _ = try CV.batchDistance(missing, missing, dtype: .float32, K: 1, crosscheck: true) }
+
+    var gray = Mat()
+    rejected { _ = try CV.thresholdWithMask(a, dst: &gray, mask: ones(1, 3), thresh: 2, maxval: 9, type: .binary) }
+    rejected { _ = try CV.threshold(a, thresh: 2, maxval: 9, type: .mask) }
+
+    let pixel = try Mat(rows: 1, cols: 1, channels: 3, elements: [1, 2, 3] as [UInt8])
+    let bounds = try (Mat(rows: 3, cols: 1, elements: [0, 0, 0] as [Int32]), Mat(rows: 3, cols: 1, elements: [5, 5, 5] as [Int32]))
+    #expect(try CV.inRange(pixel, lowerb: bounds.0, upperb: bounds.1).elements() == [255] as [UInt8])
+    rejected { _ = try CV.inRange(pixel, lowerb: Mat(rows: 1, cols: 1, elements: [Int32(0)]), upperb: bounds.1) }
+    rejected { _ = try CV.inRange(pixel, lowerb: bounds.0, upperb: Mat(rows: 1, cols: 1, elements: [Int32(5)])) }
+    rejected { _ = try CV.inRange(Mat(rows: 1, cols: 1, channels: 5), lowerb: Scalar(0), upperb: Scalar(5)) }
+
+    // Scalar(100) leaves nothing to draw for the second and third channel. Intel processors can't divide by that.
+    var numbers = try Mat(rows: 2, cols: 2, depth: .int64, channels: 3)
+    rejected { try CV.randu(&numbers, low: Scalar(0), high: Scalar(100)) }
+    try CV.randu(&numbers, low: Scalar(0), high: Scalar(100, 100, 100))
+    #expect(try numbers.elements().allSatisfy { (0..<100).contains($0 as Int64) })
+    try CV.randu(&numbers, low: Scalar(0), high: Scalar(64))
+    #expect(try numbers.elements().allSatisfy { (0..<64).contains($0 as Int64) })
+    rejected { try CV.randu(&numbers, low: ones(9, 1), high: ones(9, 1)) }
+  }
+
+  @Test func matrixShapes() throws {
+    let square = try Mat(rows: 2, cols: 2, elements: [Float(2), 0, 0, 4])
+    let volume = try Mat(shape: [1, 2, 2], depth: .float32)
+    let nothing = try Mat(rows: 2, cols: 0, depth: .float32)
+    rejected { _ = try CV.borderInterpolate(1, len: 0, borderType: .reflect101) }
+    #expect(try CV.borderInterpolate(-1, len: 3, borderType: .reflect101) == 1)
+    rejected { _ = try CV.gemm(square, square, alpha: 1, src3: nothing, beta: 1) }
+    #expect(try CV.gemm(square, square, alpha: 1, src3: Mat(), beta: 1).elements() == [4, 0, 0, 16] as [Float])
+    rejected { _ = try CV.transform(square, m: Mat(rows: 129, cols: 2, depth: .float32)) }
+    rejected { _ = try CV.perspectiveTransform(Mat(rows: 1, cols: 1, depth: .float32, channels: 2), m: Mat(rows: 0, cols: 3, depth: .float32)) }
+    rejected { _ = try CV.solve(square, nothing, flags: .svd) }
+    rejected { _ = try CV.solve(Mat(rows: 3, cols: 2, depth: .float32), Mat(rows: 3, cols: 1, depth: .float32), flags: .eig) }
+    #expect(try CV.solve(square, Mat(rows: 2, cols: 1, elements: [Float(2), 4]), flags: .eig).dst.shape == [2, 1])
+    rejected { _ = try CV.SVDecomp(Mat(rows: 3, cols: 0, depth: .float32), flags: .fullUv) }
+    rejected { _ = try CV.dct(volume) }
+    rejected { _ = try CV.idct(volume) }
+    rejected { _ = try CV.invert(volume, flags: .eig) }
+    rejected { _ = try CV.eigen(volume) }
+    rejected { _ = try CV.eigenNonSymmetric(volume) }
+  }
+
+  @Test func images() throws {
+    let gray = try ones(4, 6)
+    for (srn, rho) in [(-1, 1), (1, 20)] as [(Double, Double)] {
+      rejected { _ = try CV.HoughLines(gray, rho: rho, theta: 0.1, threshold: 1, srn: srn, stn: 1) }
+    }
+    rejected { _ = try CV.HoughLinesP(gray, rho: 50, theta: 0.1, threshold: 1) }
+    let outside = Point(x: 3, y: 0)
+    rejected { _ = try CV.blur(gray, ksize: size(3, 3), anchor: outside) }
+    rejected { _ = try CV.boxFilter(gray, ddepth: .uint8, ksize: size(3, 3), anchor: outside) }
+    rejected { _ = try CV.sqrBoxFilter(gray, ddepth: .float32, ksize: size(3, 3), anchor: outside) }
+    rejected { _ = try CV.spatialGradient(ones(4, 1)) }
+    rejected { _ = try CV.Laplacian(Mat(rows: 4, cols: 4, depth: .float16), ddepth: .float16) }
+    rejected { _ = try CV.pyrUp(Mat()) }
+    rejected { _ = try CV.calcHist([gray], channels: [0], mask: Mat(), histSize: [0], ranges: [0, 256]) }
+    rejected { _ = try CV.calcBackProject([gray], channels: [0], hist: ones(4, 1), ranges: [0, 256], scale: 1) }
+    rejected { _ = try CV.EMD(Mat(rows: 1, cols: 0, depth: .float32), Mat(rows: 1, cols: 0, depth: .float32), distType: .l2) }
+    var markers = try Mat(rows: 0, cols: 5, depth: .int32)
+    rejected { try CV.watershed(Mat(rows: 0, cols: 5, channels: 3), markers: &markers) }
+
+    let equalization = try CV.createCLAHE(tileGridSize: size(0, 8))
+    rejected { _ = try equalization.apply(gray) }
+    try equalization.setTilesGridSize(size(2, 2))
+    try equalization.setBitShift(9)
+    rejected { _ = try equalization.apply(gray) }
+    try equalization.setBitShift(0)
+    #expect(try equalization.apply(gray).shape == [4, 6])
+
+    var volume = try Mat(shape: [2, 3, 4])
+    rejected { try CV.ellipse(&volume, center: Point(x: 1, y: 1), axes: size(2, 2), angle: 0, startAngle: 0, endAngle: 360, color: Scalar(1)) }
+    var drawing = try Mat(rows: 4, cols: 6)
+    let contour = [Point(x: 1, y: 1), Point(x: 3, y: 1)]
+    for hierarchy in [[Vec4i(-1, -1, 7, -1)], [Vec4i(-1, -1, -2, -1)]] {
+      rejected { try CV.drawContours(&drawing, contours: [contour], contourIdx: -1, color: Scalar(1), hierarchy: hierarchy) }
+    }
+    rejected { try CV.drawContours(&drawing, contours: [contour, contour], contourIdx: -1, color: Scalar(1), hierarchy: [Vec4i(-1, -1, -1, -1)]) }
+    try CV.drawContours(&drawing, contours: [contour], contourIdx: -1, color: Scalar(1), hierarchy: [Vec4i(-1, -1, -1, -1)])
+    #expect(try drawing.elements().reduce(0) { $0 + Int($1 as UInt8) } == 3)
+
+    // OpenCV writes three channels into an image with four.
+    rejected { _ = try CV.demosaicing(ones(8, 8), code: .bayerBg2bgrVng, dstCn: 4) }
+    rejected { _ = try CV.cvtColor(ones(8, 8), code: .bayerGr2bgrVng, dstCn: 4) }
+    #expect(try CV.demosaicing(ones(8, 8), code: .bayerBg2bgrVng).channels == 3)
+  }
+
+  @Test func maps() throws {
+    let image = try ones(3, 3)
+    let (x, both) = (try Mat(rows: 3, cols: 3, depth: .float32), try Mat(rows: 3, cols: 3, depth: .float32, channels: 2))
+    let (fixed, fractions) = (try Mat(rows: 3, cols: 3, depth: .int16, channels: 2), try Mat(rows: 3, cols: 3, depth: .int16))
+    let identity = try Mat(rows: 2, cols: 3, elements: [Float(1), 0, 0, 0, 1, 0])
+    rejected { _ = try CV.warpAffine(image, M: identity, dsize: size(3, 3), borderMode: .isolated) }
+    rejected { _ = try CV.warpPerspective(image, M: Mat(rows: 3, cols: 3, elements: [Float(1), 0, 0, 0, 1, 0, 0, 0, 1]), dsize: size(3, 3), borderMode: .isolated) }
+    rejected { _ = try CV.remap(image, map1: both, map2: Mat(), interpolation: .linear, borderMode: .isolated) }
+    rejected { _ = try CV.remap(image, map1: x, map2: Mat(), interpolation: .linear) }
+    rejected { _ = try CV.remap(image, map1: fixed, map2: Mat(), interpolation: .linear) }
+    #expect(try CV.remap(image, map1: fixed, map2: Mat(), interpolation: .nearest).elements() == Array(repeating: UInt8(1), count: 9))
+    #expect(try CV.remap(image, map1: both, map2: Mat(), interpolation: .linear).elements() == Array(repeating: UInt8(1), count: 9))
+
+    let (int16, float32) = (MatType(.int16, channels: 2), MatType(.float32))
+    rejected { _ = try CV.convertMaps(x, Mat(), dstmap1type: int16) }
+    rejected { _ = try CV.convertMaps(fixed, fractions, dstmap1type: float32, nninterpolation: true) }
+    // OpenCV would leave the second map unwritten.
+    rejected { _ = try CV.convertMaps(fixed, fractions, dstmap1type: int16) }
+    #expect(try CV.convertMaps(fixed, fractions, dstmap1type: float32).dstmap2.depth == .float32)
+    #expect(try CV.convertMaps(x, x, dstmap1type: int16).dstmap2.depth == .uint16)
+  }
+
+  @Test func fileStorages() throws {
+    for name in ["a.yml", "a.xml", "a.json"] {
+      let storage = try FileStorage(filename: name, flags: [.write, .memory])
+      rejected { try storage.endWriteStruct() }
+      try storage.startWriteStruct("outer", flags: .map)
+      try storage.startWriteStruct("inner", flags: .seq)
+      try storage.write("", val: 7)
+      try storage.endWriteStruct()
+      try storage.endWriteStruct()
+      // OpenCV could neither continue nor be destroyed after this.
+      rejected { try storage.endWriteStruct() }
+      rejected { try storage.startWriteStruct("", flags: .map) }
+      rejected { try storage.endWriteStruct() }
+      try storage.startWriteStruct("open", flags: .map)
+      let text = try storage.releaseAndGetString()
+      #expect(text.contains("inner") && text.contains("7") && text.contains("open"))
+      rejected { try storage.endWriteStruct() }
+      rejected { try storage.write("a", val: 1) }
+      rejected { try storage.write("a", val: ["text"]) }
+      rejected { try storage.startWriteStruct("a", flags: .map) }
+      rejected { try storage.writeComment("a") }
+      #expect(try storage.open(name, flags: [.write, .memory]))
+      rejected { try storage.endWriteStruct() }
     }
   }
 

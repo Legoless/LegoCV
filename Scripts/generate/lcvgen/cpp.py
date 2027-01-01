@@ -277,6 +277,8 @@ def function(call):
     else:
         if source.name in ("cv.FileStorage.open", "cv.FileStorage.release", "cv.FileStorage.releaseAndGetString"):
             before.append("instance->invalidate();")
+        if source.name == "cv.FileStorage.endWriteStruct":
+            before.append("CV_Assert(instance->structures > 0);")
         name = f"lcv::ref<{owner.cpp}>(instance).{source.simple_name}"
     args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
     before.extend(f"CV_Assert({check});" for check in call.checks)
@@ -309,6 +311,10 @@ def function(call):
             outputs.append(("result", _output(call.result, "returned"), False))
     body = before
     body.append(expression + ";")
+    if source.name == "cv.FileStorage.startWriteStruct":
+        body.append("++instance->structures;")
+    elif source.name == "cv.FileStorage.endWriteStruct":
+        body.append("--instance->structures;")
     conversion = any("results" in v for _, v, _ in outputs)
     if conversion:
         body.append("lcv::Results results;")

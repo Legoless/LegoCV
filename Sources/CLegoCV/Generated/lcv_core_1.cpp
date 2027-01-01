@@ -891,6 +891,7 @@ lcv_status lcv_core_MatShape_reshape(lcv_core_MatShape instance, lcv_core_MatSha
 lcv_status lcv_core_MatShape_toLayout(lcv_core_MatShape instance, int32_t arg_newLayout, int32_t arg_C0, lcv_core_MatShape *result) noexcept {
   return lcv::guard([&] {
     auto self = lcv::in<cv::MatShape>(instance);
+    CV_Assert(arg_newLayout != cv::DATA_LAYOUT_BLOCK || self.layout == cv::DATA_LAYOUT_BLOCK || (self.dims > 0 && self.dims < cv::MatShape::MAX_DIMS));
     auto returned = self.toLayout(lcv::in<cv::DataLayout>(arg_newLayout), arg_C0);
     lcv::Results results;
     auto out_result = lcv::out<cv::MatShape>(results, returned);
