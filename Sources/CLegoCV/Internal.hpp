@@ -51,8 +51,34 @@ int cvType(lcv_depth depth, int32_t channels);
 /// LegoCV's number for an OpenCV depth code.
 lcv_depth depthFromCV(int depth) noexcept;
 
-/// A new handle for a matrix OpenCV returned. Copies the pixels if nothing owns them.
+/// A new handle for a matrix OpenCV returned. Copies the pixels if nothing owns them. The handle can
+/// still share pixels with an OpenCV object: the Swift layer copies them then, see `Mat.make`.
 lcv_mat *newHandle(cv::Mat m);
+
+/// The matrices of an input vector. They share pixels with the handles.
+inline std::vector<cv::Mat> mats(const lcv_mat *const *items, size_t count) {
+  std::vector<cv::Mat> result;
+  result.reserve(count);
+  for (size_t i = 0; i < count; ++i) result.push_back(items[i]->m);
+  return result;
+}
+
+/// Returns a vector of matrices as an array of new handles, which `lcv_free` releases. The Swift
+/// layer takes ownership of the handles, see `Mat.makeArray`.
+inline void copyOut(const std::vector<cv::Mat> &from, lcv_mat ***out, size_t *count) {
+  auto **items = static_cast<lcv_mat **>(std::calloc(from.empty() ? 1 : from.size(), sizeof(lcv_mat *)));
+  if (!items) throw std::bad_alloc();
+  try {
+    for (size_t i = 0; i < from.size(); ++i) items[i] = newHandle(from[i]);
+  } catch (...) {
+    for (size_t i = 0; i < from.size(); ++i) delete items[i];
+    std::free(items);
+    throw;
+  }
+  ++balance;
+  *out = items;
+  *count = from.size();
+}
 
 /// Copies a vector to memory that `lcv_free` releases. `convert` must not throw.
 template <class C, class T, class Convert>

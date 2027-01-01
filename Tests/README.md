@@ -26,3 +26,11 @@ and say why in a comment.
 
 `expectNoLeaks { … }` fails if the code in it does not release every handle, array and pixel buffer.
 C++ helpers for the tests are in `CLegoCVTesting`.
+
+## OpenCV objects
+
+Give every suite the trait `.checksKeptArguments`. It fails a test when an OpenCV object keeps a
+matrix argument that its wrapper passes with `keeping: .no`. Then look at what the object does with
+it, and pass it with `keeping: .reading` or `.writing`. The rules are next to the helpers in
+`Sources/LegoCV/Mat.swift`. `KeptMatrixTests` checks them with a small C++ object, `lcvt_keeper`, and
+with `cv::KalmanFilter`.

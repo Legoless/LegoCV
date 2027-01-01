@@ -330,6 +330,83 @@ lcv_status lcv_mat_make_exclusive(lcv_mat *m) noexcept {
   });
 }
 
+size_t lcv_mat_share_count(const lcv_mat *m) noexcept {
+  return m->m.u ? static_cast<size_t>(CV_XADD(&m->m.u->refcount, 0)) : 0;
+}
+
+// MARK: Outputs
+
+namespace {
+
+/// Gives a result the memory that `lcv_mat_begin_output` set aside on this thread, if it has the
+/// same number of bytes. Used only by the headers of outputs, so temporary matrices never get it.
+class ReusingAllocator final : public cv::MatAllocator {
+ public:
+  /// Owned by the allocator, with a reference count of 0.
+  static thread_local std::vector<cv::UMatData *> spares;
+
+  cv::UMatData *allocate(int dims, const int *sizes, int type, void *data, size_t *step, cv::AccessFlag flags,
+                         cv::UMatUsageFlags usage) const override {
+    if (!data && step) {
+      size_t bytes = CV_ELEM_SIZE(type);
+      for (int i = dims - 1; i >= 0; --i) {
+        step[i] = bytes;
+        bytes *= static_cast<size_t>(sizes[i]);
+      }
+      for (auto it = spares.begin(); it != spares.end(); ++it) {
+        if ((*it)->size != bytes) continue;
+        cv::UMatData *u = *it;
+        spares.erase(it);
+        return u;
+      }
+    }
+    return cv::Mat::getDefaultAllocator()->allocate(dims, sizes, type, data, step, flags, usage);
+  }
+  bool allocate(cv::UMatData *data, cv::AccessFlag flags, cv::UMatUsageFlags usage) const override {
+    return cv::Mat::getDefaultAllocator()->allocate(data, flags, usage);
+  }
+  // Not reached: every buffer keeps the allocator that made it.
+  void deallocate(cv::UMatData *data) const override { cv::Mat::getDefaultAllocator()->deallocate(data); }
+
+  static const ReusingAllocator &shared() {
+    static const ReusingAllocator *instance = new ReusingAllocator();
+    return *instance;
+  }
+};
+thread_local std::vector<cv::UMatData *> ReusingAllocator::spares;
+
+}  // namespace
+
+lcv_status lcv_mat_begin_output(lcv_mat *m) noexcept {
+  return lcv::guard([&] {
+    cv::Mat &mat = m->m;
+    if (mat.u && lcv_mat_is_exclusive(m)) {
+      auto &spares = ReusingAllocator::spares;
+      spares.reserve(spares.size() + 1);  // The only step that can fail.
+      cv::UMatData *u = mat.u;
+      mat.u = nullptr;
+      mat = cv::Mat();
+      CV_XADD(&u->refcount, -1);
+      spares.push_back(u);
+    } else {
+      mat = cv::Mat();
+    }
+    mat.allocator = const_cast<ReusingAllocator *>(&ReusingAllocator::shared());
+  });
+}
+
+void lcv_mat_end_output(lcv_mat *m) noexcept {
+  if (m->m.allocator == &ReusingAllocator::shared()) m->m.allocator = nullptr;
+  for (cv::UMatData *u : ReusingAllocator::spares) {
+    try {
+      u->currAllocator->unmap(u);
+    } catch (...) {
+      // Releasing memory does not throw. If it did, leaking is the safe choice.
+    }
+  }
+  ReusingAllocator::spares.clear();
+}
+
 // MARK: Properties
 
 int32_t lcv_mat_rows(const lcv_mat *m) noexcept { return m->m.rows; }

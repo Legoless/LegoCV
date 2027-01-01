@@ -3,7 +3,7 @@ import CLegoCVTesting
 import Testing
 @testable import LegoCV
 
-@Suite struct CreationTests {
+@Suite(.checksKeptArguments) struct CreationTests {
   @Test func zeros() throws {
     let m = try Mat(rows: 4, cols: 5, channels: 3)
     #expect(m.rows == 4 && m.cols == 5 && m.channels == 3 && m.depth == .uint8)
@@ -124,7 +124,7 @@ import Testing
   }
 }
 
-@Suite struct ElementTypeTests {
+@Suite(.checksKeptArguments) struct ElementTypeTests {
   /// Checks that OpenCV sees the type that Swift means, and that values come back unchanged.
   func check<E: MatElement & Equatable>(_ values: [E], name: String) throws {
     #expect(E.depth.byteCount == MemoryLayout<E>.stride)
@@ -201,7 +201,7 @@ import Testing
   }
 }
 
-@Suite struct AccessTests {
+@Suite(.checksKeptArguments) struct AccessTests {
   @Test func bounds() throws {
     let m = try counting(rows: 3, cols: 4, channels: 2)
     #expect(try m.element(at: [2, 3], channel: 1) == 23 as UInt8)
@@ -268,7 +268,7 @@ import Testing
   }
 }
 
-@Suite struct ValueSemanticsTests {
+@Suite(.checksKeptArguments) struct ValueSemanticsTests {
   @Test func copyOnWrite() throws {
     var a = try counting(rows: 2, cols: 2)
     let b = a
@@ -322,10 +322,14 @@ import Testing
   /// OpenCV functions can return a header that shares pixels with their input.
   @Test func sharedHeadersFromOpenCVAreNotWrittenThrough() throws {
     var a = try counting(rows: 2, cols: 2)
-    let alias = try a.withHandle { handle throws(CVError) in try Mat.make { lcvt_alias(handle, &$0) } }
+    let alias = try a.withHandle { handle throws(CVError) in try Mat.makeView { lcvt_alias(handle, &$0) } }
     #expect(address(a) == address(alias))
     try a.setElement(9 as UInt8, at: [0, 0])
     #expect(try alias.elements() == [0, 1, 2, 3] as [UInt8])
+    // A returned matrix gets pixels of its own right away.
+    let own = try a.withHandle { handle throws(CVError) in try Mat.make { lcvt_alias(handle, &$0) } }
+    #expect(address(own) != address(a))
+    #expect(try own.elements() == [9, 1, 2, 3] as [UInt8])
   }
 
   @Test func failedWritesChangeNothing() throws {
@@ -395,7 +399,7 @@ import Testing
   }
 }
 
-@Suite struct WrappingTests {
+@Suite(.checksKeptArguments) struct WrappingTests {
   /// Owns memory and records when it is released.
   final class Owner: @unchecked Sendable {
     final class Flag: @unchecked Sendable { var isReleased = false }
@@ -481,7 +485,7 @@ import Testing
   }
 }
 
-@Suite struct ErrorTests {
+@Suite(.checksKeptArguments) struct ErrorTests {
   @Test func openCVError() throws {
     let error = #expect(throws: CVError.self) { try Mat().converted(.bgrToGray) }
     #expect(error?.code == Code.assertion)

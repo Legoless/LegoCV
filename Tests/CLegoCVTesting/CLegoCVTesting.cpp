@@ -5,6 +5,8 @@
 #include <cstring>
 #include <stdexcept>
 
+#include <opencv2/video/tracking.hpp>
+
 namespace {
 
 /// Shared by the thread that tracks and every buffer it allocated. The last one deletes it.
@@ -80,6 +82,78 @@ double lcvt_sum(const lcv_mat *m) noexcept { return cv::sum(m->m)[0]; }
 lcv_status lcvt_alias(const lcv_mat *m, lcv_mat **out) noexcept {
   return lcv::guard([&] { *out = lcv::newHandle(m->m); });
 }
+namespace {
+/// Writes to the pixels in place. `m += 1` would take a matrix of four or fewer values for a scalar.
+void addOne(cv::Mat &m) {
+  if (m.empty()) return;
+  CV_Assert(m.depth() == CV_8U);
+  m.forEach<uchar>([](uchar &value, const int *) { ++value; });
+}
+}  // namespace
+
+struct lcvt_keeper {
+  cv::Mat state;
+  std::vector<cv::Mat> all;
+};
+
+lcvt_keeper *lcvt_keeper_new(void) noexcept { return new (std::nothrow) lcvt_keeper(); }
+void lcvt_keeper_free(lcvt_keeper *k) noexcept { delete k; }
+lcv_status lcvt_keeper_set_state(lcvt_keeper *k, const lcv_mat *m) noexcept {
+  return lcv::guard([&] { k->state = m->m; });
+}
+lcv_status lcvt_keeper_state(const lcvt_keeper *k, lcv_mat **out) noexcept {
+  return lcv::guard([&] { *out = lcv::newHandle(k->state); });
+}
+lcv_status lcvt_keeper_step(lcvt_keeper *k, lcv_mat **out) noexcept {
+  return lcv::guard([&] {
+    addOne(k->state);
+    for (cv::Mat &m : k->all) addOne(m);
+    *out = lcv::newHandle(k->state);
+  });
+}
+lcv_status lcvt_keeper_fill(const lcvt_keeper *k, lcv_mat *dst) noexcept {
+  return lcv::guard([&] { dst->m = k->state; });
+}
+lcv_status lcvt_keeper_update(lcvt_keeper *k, lcv_mat *m) noexcept {
+  return lcv::guard([&] {
+    addOne(m->m);
+    k->state = m->m;
+  });
+}
+lcv_status lcvt_keeper_sum(const lcvt_keeper *, const lcv_mat *m, double *out) noexcept {
+  return lcv::guard([&] {
+    const cv::Mat copy = m->m;  // a header that lives only during the call
+    *out = cv::sum(copy)[0];
+  });
+}
+lcv_status lcvt_keeper_set_all(lcvt_keeper *k, const lcv_mat *const *items, size_t count) noexcept {
+  return lcv::guard([&] { k->all = lcv::mats(items, count); });
+}
+lcv_status lcvt_keeper_all(const lcvt_keeper *k, lcv_mat ***out, size_t *count) noexcept {
+  return lcv::guard([&] { lcv::copyOut(k->all, out, count); });
+}
+
+struct lcvt_kalman {
+  cv::KalmanFilter filter{2, 1, 0, CV_32F};
+};
+
+lcvt_kalman *lcvt_kalman_new(void) noexcept {
+  auto *k = new (std::nothrow) lcvt_kalman();
+  // The position grows by the speed in every step.
+  if (k) k->filter.transitionMatrix = cv::Mat(cv::Matx22f(1, 1, 0, 1), true);
+  return k;
+}
+void lcvt_kalman_free(lcvt_kalman *k) noexcept { delete k; }
+lcv_status lcvt_kalman_predict(lcvt_kalman *k, lcv_mat **out) noexcept {
+  return lcv::guard([&] { *out = lcv::newHandle(k->filter.predict()); });
+}
+lcv_status lcvt_kalman_set_state_post(lcvt_kalman *k, const lcv_mat *m) noexcept {
+  return lcv::guard([&] { k->filter.statePost = m->m; });
+}
+lcv_status lcvt_kalman_state_post(const lcvt_kalman *k, lcv_mat **out) noexcept {
+  return lcv::guard([&] { *out = lcv::newHandle(k->filter.statePost); });
+}
+
 uint16_t lcvt_bfloat_bits(float value) noexcept {
   const cv::bfloat b(value);
   uint16_t bits;
