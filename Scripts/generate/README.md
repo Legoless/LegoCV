@@ -51,6 +51,9 @@ returned anything else, and every declaration it returned is generated or listed
   such as K, R and P1 stay, because the formulas in the documentation tell R from r. The comments
   name the C++ function, and the overrides use the C++ argument names.
   Overloads that collapse to the same Swift call use the binding alias or an explicit rename.
+  When matching signatures differ only by a level of array nesting, the generator marks
+  the nested form with Swift's `@_disfavoredOverload`. This lets `[]` select the flat
+  form of `drawMatches` while keeping the same name for grouped results.
 - Enum cases drop shared prefixes and use lower camel case. Two numbers next to each other
   keep their underscore, as in dict4x4_50. Duplicate values are aliases,
   unrecognised values round-trip through `other(Int)`, `@nonexhaustive` lets a later release add cases
@@ -73,8 +76,9 @@ returned anything else, and every declaration it returned is generated or listed
 With the matching OpenCV artifact installed in `Artifacts/`, run the package checks.
 ReferenceFixtures is a separate C++ executable linked directly against OpenCV. Its
 [generated-API cases](../../Tests/ReferenceFixtures/Generated) are written by hand.
-They exercise the conversions independently of the generator. See the [media test notes](../../Tests/Media.md)
-for codec support, video backends, hardware limits and fixture comparisons.
+They exercise the conversions independently of the generator. See the [feature test notes](../../Tests/Features.md)
+for matching, boards and network inputs, and the [media test notes](../../Tests/Media.md)
+for codec support, video backends and hardware limits.
 
 ```sh
 swift run ReferenceFixtures Tests/LegoCVTests/Fixtures

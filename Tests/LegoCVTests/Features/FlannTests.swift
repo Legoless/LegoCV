@@ -1,6 +1,6 @@
 import Foundation
+import LegoCV
 import Testing
-@testable import LegoCV
 
 @Suite(.checksKeptArguments) struct FlannTests {
   private func training() throws -> Mat {
