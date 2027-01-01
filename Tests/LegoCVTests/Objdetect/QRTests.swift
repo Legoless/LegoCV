@@ -103,13 +103,16 @@ import Testing
     let image = try fixture("qr/bent"), reader = try detector()
     let points = try reader.detect(image)
     try #require(points.result)
-    try expect(points.points, matches: "qr/bentPoints")
+    // The fitted edge intercept differs by one Float step near pixel 38
+    // on Linux arm64. The rectified modules and payload must agree exactly.
+    let intercept = Tolerance(maximum: 4e-6, share: 1.0 / 8)
+    try expect(points.points, matches: "qr/bentPoints", intercept)
     let separate = try reader.decodeCurved(image, points: points.points)
     #expect(try separate.result == referenceString("qr/text"))
     try expect(separate.straightQrcode, matches: "qr/bentStraight")
     let combined = try reader.detectAndDecodeCurved(image)
     #expect(try combined.result == referenceString("qr/text"))
-    try expect(combined.points, matches: "qr/bentCombined")
+    try expect(combined.points, matches: "qr/bentCombined", intercept)
     try expect(combined.straightQrcode, matches: "qr/bentDecoded")
   }
 
