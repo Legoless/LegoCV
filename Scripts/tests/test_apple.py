@@ -34,8 +34,10 @@ class AppleTests(unittest.TestCase):
         self.link = self.root / "checkout"
         self.link.symlink_to(self.root)
         self.env = dict(os.environ, PATH=f"{self.root}:{os.environ['PATH']}", JOBS="2", BLOCK="")
+        self.env.setdefault("LLVM_OBJCOPY", str(ROOT / "Scripts/apple/llvm-objcopy.sh"))
         self.stub("cmake", """if [[ $1 == --fresh ]]; then
     printf '%s\\n' "$@" > "$5.args"
+    mkdir -p "$5"
     if [[ -n $BLOCK ]]; then echo "$$ $PPID" > "$5.pid"; exec sleep 30; fi
 fi""")
 
@@ -43,6 +45,30 @@ fi""")
         tool = self.root / name
         tool.write_text("#!/bin/bash\n" + body + "\n")
         tool.chmod(0o700)
+
+    def test_cached_objcopy_is_verified_before_execution(self):
+        arch = "aarch64" if os.uname().machine == "arm64" else "x86_64"
+        cache = self.work / f"llvm-tools-1.93.0-{arch}-apple-darwin"
+        cache.mkdir()
+        self.stub(cache / "llvm-objcopy", 'touch ran-unverified-tool')
+        result = subprocess.run([self.root / "Scripts/apple/llvm-objcopy.sh", "--version"],
+                                cwd=self.root, capture_output=True)
+        self.assertFalse((self.root / "ran-unverified-tool").exists())
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_symbol_audit_checks_the_non_native_architecture(self):
+        for arch in ("arm64", "x86_64"):
+            name = "legocv_private" if arch == os.uname().machine else "missed_dependency"
+            subprocess.run(["xcrun", "--sdk", "macosx", "clang", "-arch", arch, "-xc", "-c", "-",
+                            "-o", arch + ".o"], input=f"int {name}(void) {{ return 1; }}",
+                           cwd=self.root, text=True, check=True)
+            subprocess.run(["xcrun", "ar", "rcs", arch + ".a", arch + ".o"], cwd=self.root, check=True)
+        subprocess.run(["xcrun", "lipo", "-create", "arm64.a", "x86_64.a", "-output", "both.a"],
+                       cwd=self.root, check=True)
+        result = subprocess.run(["xcrun", "python3", "Scripts/opencv-symbols.py", "--check", "both.a"],
+                                cwd=self.root, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("missed_dependency", result.stderr)
 
     def test_changed_ptcloud_header(self):
         include = self.root / "include/opencv2"
@@ -72,11 +98,49 @@ fi""")
 
     def test_every_member(self):
         self.assertEqual(self.build_arch().returncode, 0)
+        names = subprocess.check_output(["xcrun", "llvm-nm", "-gjU", self.root / "install/libCOpenCV.a"],
+                                        text=True).splitlines()
+        self.assertIn("_legocv_first", names)
+        self.assertIn("_legocv_last", names)
         for target in ["ios15.0-simulator", "macos14.0", "macos10.13"]:
             with self.subTest(target=target):
                 result = self.build_arch(target)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("last.o", result.stderr)
+
+    def test_missing_c_and_assembly_providers(self):
+        providers = self.root / "install/lib/first.a"
+        providers.parent.mkdir(parents=True)
+        for member, name, language, source in (
+            ("crc32.c.o", "crc32", "c", "unsigned long crc32(void) { return 1; }"),
+            ("SgemmKernelNeon.S.o", "MlasSgemmKernelAdd", "assembler",
+             ".globl _MlasSgemmKernelAdd\n_MlasSgemmKernelAdd:\nret\n"),
+        ):
+            with self.subTest(member=member):
+                subprocess.run(["xcrun", "--sdk", "macosx", "clang", "-target", "arm64-apple-macos15.0",
+                                "-x", language, "-c", "-", "-o", member],
+                               input=source, cwd=self.root, text=True, check=True)
+                subprocess.run(["xcrun", "ar", "rcs", providers, member], cwd=self.root, check=True)
+                caller = f"extern unsigned long {name}(void); unsigned long call(void) {{ return {name}(); }}"
+                result = self.build_arch(arch="arm64", code=caller)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+                # Lost after rewriting: the standalone audit sees a dangling prefixed call.
+                output = self.root / "install/libCOpenCV.a"
+                subprocess.run(["xcrun", "ar", "d", output, member], check=True)
+                audit = subprocess.run(["xcrun", "python3", self.root / "Scripts/opencv-symbols.py",
+                                        "--check", output], capture_output=True, text=True)
+                self.assertNotEqual(audit.returncode, 0)
+                self.assertIn("_legocv_" + name, audit.stderr)
+
+                # Lost before rewriting: the caller still uses the original C name.
+                subprocess.run(["xcrun", "ar", "d", providers, member], check=True)
+                result = self.build_arch(arch="arm64", code=caller)
+                self.assertNotEqual(result.returncode, 0)
+                if name == "crc32":
+                    self.assertIn("unprefixed zlib symbol: _crc32", result.stderr)
+                else:
+                    self.assertIn("_MlasSgemmKernelAdd", result.stderr)
 
     def test_member_without_load_commands(self):
         self.assertEqual(self.build_arch().returncode, 0)

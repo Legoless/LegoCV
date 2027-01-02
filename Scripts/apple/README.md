@@ -6,9 +6,16 @@ Architectures build one at a time, each using up to `JOBS` compile jobs (1–12)
 
 ## Linking other static libraries
 
-An app linking a second static copy of libpng, zlib, libjpeg, libtiff, libwebp
-or HarfBuzz can get duplicate symbols. In a separate experiment, prefixing
-symbols defined only by these libraries with `llvm-objcopy --redefine-syms`
-fixed the conflicts while preserving individual archive members. This needs
-an LLVM tool and a symbol map per architecture. The build leaves the names
-unchanged. [Issue #39](https://github.com/Legoless/LegoCV/issues/39) tracks the decision.
+The [symbol check](../opencv-symbols.py) gives bundled libraries private
+linker names before `lipo` combines architectures. An app can link its own
+codecs. OpenCV entry points and system imports keep their original names.
+
+Xcode supplies `llvm-nm` and `llvm-cxxfilt`. On first use [llvm-objcopy.sh](llvm-objcopy.sh)
+downloads the host's [pinned LLVM tools package](https://static.rust-lang.org/dist/channel-rust-1.93.0.toml),
+checks its SHA-256 and extracts only `llvm-objcopy` into `local/apple/`.
+The wrapper verifies the executable's own SHA-256 before every invocation.
+There is no Rust installation step. For an offline build, set
+`LLVM_OBJCOPY` to an existing LLVM 21 executable.
+
+Run `Scripts/tests/test-codecs.sh` after building. See the
+[shared verification instructions](../bundled-symbols.md) for what it checks.
