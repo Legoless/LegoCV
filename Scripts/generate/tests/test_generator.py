@@ -525,6 +525,15 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn("cv::Size(4, 4)", cpp.function(c))
             self.assertIn("depth", cpp.function(c).lower())
 
+    def test_png_encoder_checks_memory_and_file_paths(self):
+        names = {"imwritemulti": "value_img", "imencodemulti": "value_imgs",
+                 "imwriteanimation": "value_animation.frames", "imencodeanimation": "value_animation.frames"}
+        for name, argument in names.items():
+            call, = [c for c in self.all.calls["imgcodecs"] if c.name == name]
+            body = cpp.function(call)
+            self.assertIn(f", {argument}))", body)
+            self.assertLess(body.index("lcv::framesFit("), body.index(f"cv::{name}("))
+
     def test_video_guards_cover_each_overload(self):
         for name, check, count in (("cv.Tracker.init", "trackable(", 1), ("cv.Tracker.update", "instance->initialized", 1),
                                    ("cv.BackgroundSubtractor.apply", "instance->modelSize", 2),

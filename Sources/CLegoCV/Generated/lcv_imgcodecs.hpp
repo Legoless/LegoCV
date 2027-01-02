@@ -15,6 +15,8 @@
 
 #include <opencv2/imgcodecs.hpp>
 
+#include "lcv_imgcodecs_checks.hpp"
+
 namespace lcv {
 
 

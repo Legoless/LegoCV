@@ -253,6 +253,7 @@ lcv_status lcv_imgcodecs_imwriteanimation(lcv_array arg_filename, lcv_imgcodecs_
   return lcv::guard([&] {
     auto value_animation = lcv::in<cv::Animation>(arg_animation);
     auto value_params = lcv::in<std::vector<int>>(arg_params);
+    CV_Assert(lcv::framesFit(lcv::in<std::string>(arg_filename), value_animation.frames));
     auto returned = cv::imwriteanimation(lcv::in<std::string>(arg_filename), value_animation, value_params);
     auto out_result = returned;
     *result = out_result;
@@ -264,6 +265,7 @@ lcv_status lcv_imgcodecs_imencodeanimation(lcv_array arg_ext, lcv_imgcodecs_Anim
     auto value_animation = lcv::in<cv::Animation>(arg_animation);
     std::vector<uchar> value_buf{};
     auto value_params = lcv::in<std::vector<int>>(arg_params);
+    CV_Assert(lcv::framesFit(lcv::in<std::string>(arg_ext), value_animation.frames));
     auto returned = cv::imencodeanimation(lcv::in<std::string>(arg_ext), value_animation, value_buf, value_params);
     lcv::Results results;
     auto out_arg_buf = lcv::out<std::vector<uchar>>(results, value_buf);
@@ -306,6 +308,7 @@ lcv_status lcv_imgcodecs_imwritemulti(lcv_array arg_filename, lcv_array arg_img,
   return lcv::guard([&] {
     auto value_img = lcv::in<std::vector<cv::Mat>>(arg_img);
     auto value_params = lcv::in<std::vector<int>>(arg_params);
+    CV_Assert(lcv::framesFit(lcv::in<std::string>(arg_filename), value_img));
     auto returned = cv::imwritemulti(lcv::in<std::string>(arg_filename), value_img, value_params);
     auto out_result = returned;
     *result = out_result;
@@ -381,6 +384,7 @@ lcv_status lcv_imgcodecs_imencodemulti(lcv_array arg_ext, lcv_array arg_imgs, lc
     auto value_imgs = lcv::in<std::vector<cv::Mat>>(arg_imgs);
     std::vector<uchar> value_buf{};
     auto value_params = lcv::in<std::vector<int>>(arg_params);
+    CV_Assert(lcv::framesFit(lcv::in<std::string>(arg_ext), value_imgs));
     auto returned = cv::imencodemulti(lcv::in<std::string>(arg_ext), value_imgs, value_buf, value_params);
     lcv::Results results;
     auto out_arg_buf = lcv::out<std::vector<uchar>>(results, value_buf);
