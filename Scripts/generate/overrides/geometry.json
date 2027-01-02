@@ -1,0 +1,107 @@
+{
+  "parameter_names": {"cv.solvePnPRefineVVS": {"VVSlambda": "vvsLambda"}},
+  "exclude": {
+    "cv.SolvePnPMethod.SOLVEPNP_MAX_COUNT": "counts the solvePnP methods and cannot select a solver"
+  },
+  "zeroed": {
+    "cv.solvePnPRansac": ["rvec", "tvec", "inliers"],
+    "cv.fisheye.solvePnPRansac": ["rvec", "tvec", "inliers"]
+  },
+  "mat_layouts": {
+    "cv.minEnclosingConvexPolygon": {"points": "contiguous"},
+    "cv.solvePnP": {"objectPoints": "contiguous", "imagePoints": "contiguous"},
+    "cv.solvePnPGeneric": {"objectPoints": "contiguous", "imagePoints": "contiguous"},
+    "cv.fisheye.solvePnP": {"objectPoints": "contiguous", "imagePoints": "contiguous", "distCoeffs": "contiguous"},
+    "cv.fisheye.solvePnPRansac": {"objectPoints": "contiguous", "imagePoints": "contiguous", "distCoeffs": "contiguous"}
+  },
+  "api_notes": {
+    "cv.minEnclosingConvexPolygon": {
+      "text": "Choose k from 3 through the number of input points. For a triangle around a larger hull, use `CV.minEnclosingTriangle`. For k of 8 or more, avoid a hull with exactly k + 1 vertices."
+    }
+  },
+  "checks": {
+    "cv.minEnclosingConvexPolygon": [
+      "arg_k >= 3 && value_points.checkVector(2, CV_32F) >= arg_k",
+      "cv::checkRange(value_points)",
+      "lcv::polygonFits(value_points, arg_k)"
+    ],
+    "cv.findHomography(srcPoints, dstPoints, mask, params)": ["lcv::samplerFits(value_params)"],
+    "cv.findFundamentalMat(points1, points2, mask, params)": ["lcv::samplerFits(value_params)"],
+    "cv.estimateAffine2D(pts1, pts2, inliers, params)": ["lcv::samplerFits(value_params)"],
+    "cv.solvePnPRansac(objectPoints, imagePoints, cameraMatrix, distCoeffs, rvec, tvec, inliers, params)": [
+      "lcv::samplerFits(value_params)"
+    ],
+    "cv.findEssentialMat(points1, points2, cameraMatrix1, cameraMatrix2, dist_coeff1, dist_coeff2, mask, params)": [
+      "lcv::samplerFits(value_params)",
+      "(lcv::mat(arg_dist_coeff1).empty() && lcv::mat(arg_dist_coeff2).empty()) || !lcv::needsNeighbors(value_params)"
+    ],
+    "cv.buildMST": [
+      "std::none_of(value_inputEdges.begin(), value_inputEdges.end(), [](const cv::MSTEdge &e) { return e.source < 0 || e.target < 0; })"
+    ]
+  },
+  "// pose": "OpenCV reads the initial rvec and tvec despite declaring both as OutputArray. The inout form supplies the guess.",
+  "// failed pose": "On failure RANSAC can assign two uninitialized temporary vectors over even a zeroed destination. Discard these outputs only in the unseeded form.",
+  "initial_guesses": {
+    "cv.solvePnP": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"]},
+    "cv.solvePnPRansac": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"], "empty_on_failure": true},
+    "cv.fisheye.solvePnP": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"]},
+    "cv.fisheye.solvePnPRansac": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"], "empty_on_failure": true}
+  },
+  "// guesses": "The iterative generic solver takes shallow headers of both InputArrays and writes its refined pose through them. Only the returned vectors should change.",
+  "mat_inputs": {
+    "cv.solvePnPGeneric(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, vector_Mat rvecs, vector_Mat tvecs, bool useExtrinsicGuess, int flags, Mat rvec, Mat tvec, Mat reprojectionError)": {
+      "objectPoints": "borrow", "imagePoints": "borrow", "cameraMatrix": "borrow", "distCoeffs": "borrow",
+      "rvec": "clone", "tvec": "clone"
+    }
+  },
+  "// field_defaults": "C++ leaves the fields uninitialised, so Swift asks for them.",
+  "field_defaults": {"cv.MSTEdge": {"*": null}},
+  "returns": {
+    "cv.Subdiv2D.locate": "Subdiv2D_PointLocation"
+  },
+  "arguments": {
+    "cv.Subdiv2D.getEdge": {"nextEdgeType": "Subdiv2D_EdgeType"},
+    "cv.findFundamentalMat": {"method": "FundamentalMatMethod"},
+    "cv.findHomography": {"method": "RobustEstimationMethod"},
+    "cv.solveP3P": {"flags": "SolvePnPMethod"}
+  },
+  "unnamed": {
+    "PTLOC_ERROR": "PointLocation",
+    "NEXT_AROUND_ORG": "EdgeType",
+    "LMEDS": "RobustEstimationMethod",
+    "FM_7POINT": "FundamentalMatMethod"
+  },
+  "enums": {
+    "cv.RectanglesIntersectTypes": "enum",
+    "cv.DistanceTypes": "enum",
+    "cv.Subdiv2D.PointLocation": "enum",
+    "cv.Subdiv2D.EdgeType": "enum",
+    "cv.RobustEstimationMethod": "enum",
+    "cv.SolvePnPMethod": "enum",
+    "cv.FundamentalMatMethod": "enum",
+    "cv.SamplingMethod": "enum",
+    "cv.LocalOptimMethod": "enum",
+    "cv.ScoreMethod": "enum",
+    "cv.NeighborSearchMethod": "enum",
+    "cv.PolishingMethod": "enum",
+    "cv.MatrixType": "enum",
+    "cv.VariableType": "enum",
+    "cv.MSTAlgorithm": "enum",
+    "cv.SacMethod": "enum",
+    "cv.SacModelType": "enum"
+  },
+  "prefixes": {
+    "cv.RectanglesIntersectTypes": ["INTERSECT_"],
+    "cv.DistanceTypes": ["DIST_"],
+    "cv.Subdiv2D.PointLocation": ["PTLOC_"],
+    "cv.SolvePnPMethod": ["SOLVEPNP_"],
+    "cv.FundamentalMatMethod": ["FM_"],
+    "cv.SamplingMethod": ["SAMPLING_"],
+    "cv.LocalOptimMethod": ["LOCAL_OPTIM_"],
+    "cv.ScoreMethod": ["SCORE_METHOD_"],
+    "cv.NeighborSearchMethod": ["NEIGH_"],
+    "cv.MSTAlgorithm": ["MST_"],
+    "cv.SacMethod": ["SAC_"],
+    "cv.SacModelType": ["SAC_MODEL_"]
+  }
+}

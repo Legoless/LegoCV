@@ -1,0 +1,40 @@
+{
+  "arguments": {
+    "cv.calibrateCamera": {"flags": "CalibrationFlags"},
+    "cv.calibrateCameraRO": {"flags": "CalibrationFlags"},
+    "cv.stereoCalibrate": {"flags": "CalibrationFlags"},
+    "cv.registerCameras": {"flags": "CalibrationFlags"},
+    "cv.calibrateMultiview": {"flags": "CalibrationFlags"},
+    "cv.fisheye.calibrate": {"flags": "CalibrationFlags"},
+    "cv.fisheye.stereoCalibrate": {"flags": "CalibrationFlags"}
+  },
+  "unnamed": {
+    "cv.CALIB_USE_INTRINSIC_GUESS": "CalibrationFlags",
+    "cv.fisheye.CALIB_USE_INTRINSIC_GUESS": "CalibrationFlags",
+    "cv.fisheye.CALIB_RECOMPUTE_EXTRINSIC": "CalibrationFlags",
+    "cv.fisheye.CALIB_CHECK_COND": "CalibrationFlags",
+    "cv.fisheye.CALIB_FIX_SKEW": "CalibrationFlags",
+    "cv.fisheye.CALIB_FIX_K1": "CalibrationFlags",
+    "cv.fisheye.CALIB_FIX_K2": "CalibrationFlags",
+    "cv.fisheye.CALIB_FIX_K3": "CalibrationFlags",
+    "cv.fisheye.CALIB_FIX_K4": "CalibrationFlags",
+    "cv.fisheye.CALIB_FIX_INTRINSIC": "CalibrationFlags",
+    "cv.fisheye.CALIB_FIX_PRINCIPAL_POINT": "CalibrationFlags",
+    "cv.fisheye.CALIB_ZERO_DISPARITY": "CalibrationFlags",
+    "cv.fisheye.CALIB_FIX_FOCAL_LENGTH": "CalibrationFlags"
+  },
+  "enums": {
+    "cv.CameraModel": "enum",
+    "cv.CalibrationFlags": "options",
+    "cv.HandEyeCalibrationMethod": "enum",
+    "cv.RobotWorldHandEyeCalibrationMethod": "enum",
+    "cv.fisheye.CalibrationFlags": "options"
+  },
+  "prefixes": {
+    "cv.CameraModel": ["CALIB_MODEL_"],
+    "cv.CalibrationFlags": ["CALIB_"],
+    "cv.HandEyeCalibrationMethod": ["CALIB_HAND_EYE_"],
+    "cv.RobotWorldHandEyeCalibrationMethod": ["CALIB_ROBOT_WORLD_HAND_EYE_"],
+    "cv.fisheye.CalibrationFlags": ["CALIB_"]
+  }
+}

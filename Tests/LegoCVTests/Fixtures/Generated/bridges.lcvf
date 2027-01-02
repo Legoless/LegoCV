@@ -1,0 +1,20 @@
+LCVF uint8 1 1 577
+Bool: True
+Int: -8
+Int64: 5000000000
+size_t: 5000000000
+Float: 0.12
+Double: 1.25
+String: café
+String: naïve
+[3, -7, 0]
+[1.25, 2.50]
+[[x=14, y=13, w=13, h=11], [x=19, y=14, w=12, h=15]]
+Vec2i(12, 14)
+range: all
+InputArray: empty()=false kind=0x00010000 flags=0x01010000 total(-1)=4 dims(-1)=2 size(-1)=2x2 type(-1)=CV_8UC1
+InputArrayOfArrays: empty()=false kind=0x00050000 flags=0x01050000 total(-1)=2 dims(-1)=1 size(-1)=2x1 type(0)=CV_8UC1 dims(0)=2 size(0)=2x2
+lambda=9, sigma=2.5
+overload (int=2, point=(x=42, y=24))
+overload (rect=(x=1, y=2, w=3, h=4))
+OriginalClassName

@@ -1,0 +1,41 @@
+{
+  "checks": {
+    "cv.stereoRectifyUncalibrated": ["lcv::mat(arg_F).size() == cv::Size(3, 3)"],
+    "cv.stereoRectify": [
+      "lcv::mat(arg_cameraMatrix1).size() == cv::Size(3, 3)",
+      "lcv::mat(arg_cameraMatrix2).size() == cv::Size(3, 3)"
+    ]
+  },
+  "returns": {
+    "cv.StereoBM.getPreFilterType": "StereoBM_PreFilterType",
+    "cv.StereoSGBM.getMode": "StereoSGBM_Mode"
+  },
+  "arguments": {
+    "cv.stereoRectify": {"flags": "StereoRectifyFlags"},
+    "cv.fisheye.stereoRectify": {"flags": "StereoRectifyFlags"},
+    "cv.StereoBM.setPreFilterType": {"preFilterType": "StereoBM_PreFilterType"},
+    "cv.StereoSGBM.create": {"mode": "StereoSGBM_Mode"},
+    "cv.StereoSGBM.setMode": {"mode": "StereoSGBM_Mode"}
+  },
+  "unnamed": {
+    "STEREO_ZERO_DISPARITY": "StereoRectifyFlags",
+    "DISP_SHIFT": "Disparity",
+    "PREFILTER_NORMALIZED_RESPONSE": "PreFilterType",
+    "MODE_SGBM": "Mode"
+  },
+  "mat_inputs": {
+    "cv.StereoMatcher.compute(Mat left, Mat right, Mat disparity)": {"left": "borrow", "right": "borrow"}
+  },
+  "enums": {
+    "cv.StereoRectifyFlags": "options",
+    "cv.StereoMatcher.Disparity": "enum",
+    "cv.StereoBM.PreFilterType": "enum",
+    "cv.StereoSGBM.Mode": "enum"
+  },
+  "prefixes": {
+    "cv.StereoRectifyFlags": ["STEREO_"],
+    "cv.StereoMatcher.Disparity": ["DISP_"],
+    "cv.StereoBM.PreFilterType": ["PREFILTER_"],
+    "cv.StereoSGBM.Mode": ["MODE_"]
+  }
+}

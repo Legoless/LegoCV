@@ -1,0 +1,17 @@
+#pragma once
+
+#include "../Fixtures.hpp"
+
+void bindings(Fixtures &f);
+
+namespace generated {
+
+void numbers(Fixtures &f, const std::string &name, const std::vector<double> &values);
+void text(Fixtures &f, const std::string &name, const std::string &value);
+void bindingImages(Fixtures &f);
+void conversions(Fixtures &f);
+void modules(Fixtures &f);
+void rules(Fixtures &f);
+void preconditions(Fixtures &f);
+
+}  // namespace generated

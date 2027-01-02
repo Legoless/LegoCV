@@ -81,10 +81,10 @@ extension Mat {
     if source == target { return self }
     if target == .gray {
       // cv::cvtColor reads BGR with or without alpha.
-      return try (source.blueFirst ? self : pixels(from: source, to: .bgr)).converted(.bgrToGray)
+      return try (source.blueFirst ? self : pixels(from: source, to: .bgr)).converted(.bgr2gray)
     }
-    if source == .gray && target.channels == 3 { return try converted(.grayToBGR) }
-    if source.channels == 3 && target.channels == 3 { return try converted(.bgrToRGB) }
+    if source == .gray && target.channels == 3 { return try converted(.gray2bgr) }
+    if source.channels == 3 && target.channels == 3 { return try converted(.bgr2rgb) }
 
     return try unsafe Mat(width: cols, height: rows, layout: target) { dst throws(OpenCVError) in
       try unsafe withImageBuffer { src throws(OpenCVError) in

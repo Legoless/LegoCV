@@ -1,0 +1,162 @@
+{
+  "defaults": {"cv.warpFrame": {"mask": "noArray()"}},
+  "api_notes": {
+    "cv.registerDepth": {
+      "text": "Choose an output plane at least as wide and as tall as the depth image. To get a smaller result, register first and resize afterward."
+    },
+    "cv.RgbdNormals.apply": {
+      "text": "The cross-product, FALS and SRI methods take four-channel points and return four-channel normals. LINEMOD also accepts a single-channel depth image.",
+      "parameters": {
+        "points": "Four-channel Float or Double points, as returned by `CV.depthTo3d`. LINEMOD also accepts UInt16, Float or Double depth.",
+        "normals": "Four channels per pixel at the configured floating-point depth."
+      }
+    },
+    "cv.Octree.createWithDepth": {
+      "text": "OpenCV 5.1.0 makes the cube half as wide as the points need, so this works only if all points are in one place. Use `createWithResolution` with the point cloud instead."
+    },
+    "cv.Octree.createWithResolution": {
+      "text": "OpenCV 5.1.0 rounds the largest extent of the cloud up to a power of two and needs a cube of at least 1, so scale up a cloud no larger than 0.5, for example from meters to millimeters. The resolution must be smaller than that cube. Every point has to lie inside the grid of cells, not on its far face. If a cloud is refused, try a slightly different resolution: points from 0 to 1 work with 0.26, but not with 0.25."
+    },
+    "cv.Octree.radiusNNSearch": {
+      "text": "Distances are only as precise as the largest single-precision coordinate in the cloud. A search can miss a point just inside the radius, by a few hundredths if coordinates reach 100,000. Move a distant cloud closer to the origin first."
+    },
+    "cv.Octree.KNNSearch": {
+      "text": "Distances are only as precise as the largest single-precision coordinate in the cloud. A search can prefer a point that is slightly farther away, by a few hundredths if coordinates reach 100,000. Move a distant cloud closer to the origin first."
+    },
+    "cv.Octree.deletePoint": {
+      "text": "Deleting a coordinate removes all copies. Use `clear()` to remove the last point. Rebuild a colored tree after deletion because OpenCV leaves the old color in the voxel."
+    },
+    "cv.Octree.insertPoint": {
+      "text": "Returns false for a point outside the tree and throws for positive infinity or a point exactly on its far face, which OpenCV 5.1.0 puts into the wrong cell. Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points."
+    }
+  },
+  "// lists": "The odometry setters read one element per row but use the number of columns as their loop bound for a Mat.",
+  "arguments": {
+    "cv.OdometrySettings.setIterCounts": {"val": "vector_int"},
+    "cv.OdometrySettings.getIterCounts": {"val": "vector_int"},
+    "cv.OdometrySettings.setMinGradientMagnitudes": {"val": "vector_float"},
+    "cv.OdometrySettings.getMinGradientMagnitudes": {"val": "vector_float"}
+  },
+  "zeroed": {"cv.RgbdNormals.apply": ["normals"]},
+  "mat_layouts": {
+    "cv.Octree.createWithDepth": {"pointCloud": "triples", "colors": "triples"},
+    "cv.Octree.createWithResolution": {"pointCloud": "triples", "colors": "triples"}
+  },
+  "checks": {
+    "cv.registerDepth": [
+      "lcv::mat(arg_unregisteredDepth).rows <= value_outputImagePlaneSize.height && lcv::mat(arg_unregisteredDepth).cols <= value_outputImagePlaneSize.width"
+    ],
+    "cv.depthTo3dSparse": [
+      "lcv::mat(arg_in_K).size() == cv::Size(3, 3) && lcv::mat(arg_depth).channels() == 1",
+      "lcv::sparseCoordinatesFit(lcv::mat(arg_in_points), lcv::mat(arg_depth))"
+    ],
+    "cv.RgbdNormals.apply": [
+      "lcv::mat(arg_points).rows == lcv::ref<cv::RgbdNormals>(instance).getRows() && lcv::mat(arg_points).cols == lcv::ref<cv::RgbdNormals>(instance).getCols()"
+    ],
+    "cv.findPlanes": ["arg_block_size > 0", "lcv::mat(arg_normals).empty() || lcv::mat(arg_normals).size() == lcv::mat(arg_points3d).size()"],
+    "cv.Volume.integrate(frame, pose)": [
+      "lcv::mat(arg_pose).size() == cv::Size(4, 4)",
+      "lcv::frameDepthFits(lcv::ref<cv::OdometryFrame>(arg_frame))"
+    ],
+    "cv.Volume.integrate(depth, pose)": [
+      "lcv::mat(arg_pose).size() == cv::Size(4, 4)",
+      "lcv::mat(arg_depth).channels() == 1"
+    ],
+    "cv.Volume.integrate(depth, image, pose)": [
+      "lcv::mat(arg_pose).size() == cv::Size(4, 4)",
+      "!lcv::mat(arg_depth).empty() && lcv::mat(arg_image).size() == lcv::mat(arg_depth).size()",
+      "lcv::mat(arg_depth).channels() == 1"
+    ],
+    "cv.Octree.deletePoint": ["!lcv::ref<cv::Octree>(instance).empty()", "!equal || equal < instance->points"],
+    "cv.Octree.createWithDepth": ["octreeCube.depth > 0"],
+    "cv.Octree.createWithResolution": ["octreeCube.depth > 0"],
+    "cv.Octree.insertPoint": [
+      "!lcv::ref<cv::Octree>(instance).empty()",
+      "!lcv::ref<cv::Octree>(instance).isPointInBound(value_point) || lcv::octreeHolds(value_point, instance->origin, instance->resolution, instance->depth)"
+    ],
+    "cv.Octree.isPointInBound": ["!lcv::ref<cv::Octree>(instance).empty()"],
+    "cv.Octree.getPointCloudByOctree": ["!lcv::ref<cv::Octree>(instance).empty()"],
+    "cv.Octree.KNNSearch": ["arg_K > 0"]
+  },
+  "// points": "The point-cloud factories insert every triple or throw. Removing the last leaf would walk an uninitialized parent.",
+  "state": {
+    "cv.Octree.createWithDepth": {
+      "let": ["const auto octreeCube = lcv::octreeCube(value_pointCloud, 0, arg_maxDepth);"],
+      "after": [
+        "out_result->points = value_pointCloud.total() * value_pointCloud.channels() / 3;",
+        "out_result->origin = octreeCube.origin;",
+        "out_result->resolution = octreeCube.resolution;",
+        "out_result->depth = octreeCube.depth;"
+      ]
+    },
+    "cv.Octree.createWithResolution": {
+      "let": ["const auto octreeCube = lcv::octreeCube(value_pointCloud, arg_resolution);"],
+      "after": [
+        "out_result->points = value_pointCloud.total() * value_pointCloud.channels() / 3;",
+        "out_result->origin = octreeCube.origin;",
+        "out_result->resolution = octreeCube.resolution;",
+        "out_result->depth = octreeCube.depth;"
+      ]
+    },
+    "cv.Octree.insertPoint": {"after": ["instance->points += returned;"]},
+    "cv.Octree.deletePoint": {
+      "let": ["const size_t equal = lcv::equalCount(*instance->object, value_point);"],
+      "after": ["if (returned) instance->points -= equal;"]
+    },
+    "cv.Octree.clear": {"after": ["instance->points = 0;"]}
+  },
+  "mat_inputs": {
+    "cv.Octree.createWithDepth(int maxDepth, Mat pointCloud, Mat colors)": {"colors": "borrow", "pointCloud": "borrow"},
+    "cv.Octree.createWithResolution(double resolution, Mat pointCloud, Mat colors)": {"colors": "borrow", "pointCloud": "borrow"},
+    "cv.Odometry.compute(Mat srcDepth, Mat dstDepth, Mat Rt)": {"dstDepth": "borrow", "srcDepth": "borrow"},
+    "cv.Odometry.compute(Mat srcDepth, Mat srcRGB, Mat dstDepth, Mat dstRGB, Mat Rt)": {"dstDepth": "borrow", "dstRGB": "borrow", "srcDepth": "borrow", "srcRGB": "borrow"},
+    "cv.OdometryFrame.OdometryFrame(Mat depth, Mat image, Mat mask, Mat normals)": {"depth": "borrow", "image": "borrow", "mask": "borrow", "normals": "borrow"},
+    "cv.OdometrySettings.setCameraMatrix(Mat val)": {"val": "borrow"},
+    "cv.RgbdNormals.apply(Mat points, Mat normals)": {"points": "borrow"},
+    "cv.RgbdNormals.create(int rows, int cols, int depth, Mat K, int window_size, float diff_threshold, RgbdNormals_RgbdNormalsMethod method)": {"K": "retain"},
+    "cv.RgbdNormals.setK(Mat val)": {"val": "retain"},
+    "cv.Volume.fetchNormals(Mat points, Mat normals)": {"points": "borrow"},
+    "cv.Volume.integrate(Mat depth, Mat image, Mat pose)": {"depth": "borrow", "image": "borrow", "pose": "borrow"},
+    "cv.Volume.integrate(Mat depth, Mat pose)": {"depth": "borrow", "pose": "borrow"},
+    "cv.Volume.integrate(OdometryFrame frame, Mat pose)": {"pose": "borrow"},
+    "cv.Volume.raycast(Mat cameraPose, Mat points, Mat normals)": {"cameraPose": "borrow"},
+    "cv.Volume.raycast(Mat cameraPose, Mat points, Mat normals, Mat colors)": {"cameraPose": "borrow"},
+    "cv.Volume.raycast(Mat cameraPose, int height, int width, Mat K, Mat points, Mat normals)": {"K": "borrow", "cameraPose": "borrow"},
+    "cv.Volume.raycast(Mat cameraPose, int height, int width, Mat K, Mat points, Mat normals, Mat colors)": {"K": "borrow", "cameraPose": "borrow"},
+    "cv.VolumeSettings.setCameraIntegrateIntrinsics(Mat val)": {"val": "borrow"},
+    "cv.VolumeSettings.setCameraRaycastIntrinsics(Mat val)": {"val": "borrow"},
+    "cv.VolumeSettings.setVolumePose(Mat val)": {"val": "borrow"},
+    "cv.VolumeSettings.setVolumeResolution(Mat val)": {"val": "borrow"},
+    "cv.slam.VisualOdometry.create(Ptr_Feature2D detector, Ptr_DescriptorMatcher matcher, Mat cameraMatrix, Mat distCoeffs, OdometryParams params)": {"cameraMatrix": "borrow", "distCoeffs": "borrow"},
+    "cv.slam.VisualOdometry.processFrame(Mat image)": {"image": "borrow"}
+  },
+  "exclude": {
+    "cv.OdometryFramePyramidType.N_PYRAMIDS": "counts the frame pyramids and is outside the valid range for getPyramidAt",
+    "cv.Octree.createWithDepth(maxDepth, size, origin, withColors)": "OpenCV 5.1.0 leaves the resolution at zero. Inserting points three units apart can produce a single voxel. Use createWithResolution with a point cloud.",
+    "cv.Octree.createWithResolution(resolution, size, origin, withColors)": "OpenCV 5.1.0 leaves the depth at zero. Inserting points three units apart can produce a single voxel. Use createWithResolution with a point cloud.",
+    "cv.viz3d.*": "window API that requires highgui. The build omits its source and header on every platform"
+  },
+  "enums": {
+    "cv.RgbdNormals.RgbdNormalsMethod": "enum",
+    "cv.RgbdPlaneMethod": "enum",
+    "cv.OdometryType": "enum",
+    "cv.OdometryAlgoType": "enum",
+    "cv.OdometryFramePyramidType": "enum",
+    "cv.slam.OdometryState": "enum",
+    "cv.Volume.BoundingBoxPrecision": "enum",
+    "cv.VolumeType": "enum",
+    "cv.GaussianSplatLayout": "enum",
+    "cv.TriangleShadingType": "enum",
+    "cv.TriangleCullingMode": "enum",
+    "cv.TriangleGlCompatibleMode": "enum"
+  },
+  "prefixes": {
+    "cv.RgbdNormals.RgbdNormalsMethod": ["RGBD_NORMALS_METHOD_"],
+    "cv.RgbdPlaneMethod": ["RGBD_"],
+    "cv.OdometryFramePyramidType": ["PYR_"],
+    "cv.GaussianSplatLayout": ["GAUSSIAN_SPLAT_"],
+    "cv.TriangleShadingType": ["RASTERIZE_SHADING_"],
+    "cv.TriangleCullingMode": ["RASTERIZE_CULLING_"],
+    "cv.TriangleGlCompatibleMode": ["RASTERIZE_COMPAT_"]
+  }
+}
