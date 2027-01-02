@@ -111,6 +111,7 @@ extension PreconditionTests {
       let splats = try CV.loadGaussianSplats(path)
       #expect(splats.rows == 2)
     }
+    // Without its own check LegoCV would reserve this much memory first, which only a sanitizer makes visible.
     for count in [3, 2_000_000_000, 4_000_000_000_000] {
       try with("ply", Data(text(count).utf8)) { path in rejected { _ = try CV.loadGaussianSplats(path) } }
     }

@@ -495,6 +495,7 @@ lcv_status lcv_ptcloud_loadGaussianSplats(lcv_array arg_filename, lcv_mat *arg_s
     (void)cv::utils::fs::exists(".");
     auto value_ply_properties = lcv::in<std::vector<std::string>>(arg_ply_properties);
     CV_Assert(cv::utils::fs::exists(lcv::in<std::string>(arg_filename)));
+    CV_Assert(lcv::splatsComplete(lcv::in<std::string>(arg_filename)));
     cv::loadGaussianSplats(lcv::in<std::string>(arg_filename), arg_splats->m, value_ply_properties);
     CV_Assert(!arg_splats->m.empty());
   });

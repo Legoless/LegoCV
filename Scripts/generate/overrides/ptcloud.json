@@ -168,7 +168,10 @@
     ],
     "cv.loadPointCloud": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))", "records.complete"],
     "cv.loadMesh": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))", "records.complete"],
-    "cv.loadGaussianSplats": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))"],
+    "cv.loadGaussianSplats": [
+      "cv::utils::fs::exists(lcv::in<std::string>(arg_filename))",
+      "lcv::splatsComplete(lcv::in<std::string>(arg_filename))"
+    ],
     "cv.savePointCloud": [
       "lcv::pointAttributesFit(lcv::mat(arg_vertices), lcv::matOrEmpty(arg_normals), lcv::matOrEmpty(arg_rgb))"
     ],

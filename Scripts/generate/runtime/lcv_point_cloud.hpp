@@ -294,6 +294,13 @@ inline PointCloudRecords pointCloudRecords(const std::string &filename) {
   return records;
 }
 
+/// OpenCV allocates a row for each splat in the header before it reads the first one.
+inline bool splatsComplete(const std::string &filename) {
+  const auto suffix = std::filesystem::path(filename).extension();
+  return suffix == ".splat" || suffix == ".SPLAT" ||
+         ((suffix == ".ply" || suffix == ".PLY") && pointCloudRecords(filename).complete);
+}
+
 /// Keep the destination intact until the encoder has written all expected records.
 /// The temporary file is on the same filesystem and keeps the encoder's extension.
 class PointCloudOutput {
