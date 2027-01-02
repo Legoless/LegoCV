@@ -19,14 +19,16 @@ cat >> "$package/Sources/CLegoCV/include/CLegoCV.h" <<'EOF'
 #ifdef __cplusplus
 extern "C"
 #endif
-int checkAppleOpenCV(void) LCV_NOEXCEPT;
+int checkAppleOpenCV(const char* fixture) LCV_NOEXCEPT;
 EOF
 cat > "$package/Tests/LegoCVTests/AppleSmoke.swift" <<'EOF'
 import CLegoCV
+import Foundation
 import Testing
 
-@Test func bundledCodecsAndModules() {
-    #expect(checkAppleOpenCV() == 0)
+@Test func bundledCodecsAndModules() throws {
+    let fixture = try #require(Bundle.module.url(forResource: "Fixtures/input/scene", withExtension: "lcvf"))
+    #expect(checkAppleOpenCV(fixture.path) == 0)
 }
 EOF
 
