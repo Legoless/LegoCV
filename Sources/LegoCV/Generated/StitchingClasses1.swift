@@ -288,7 +288,12 @@ extension CV.detail {
       return try unsafe Mat.liftArray(_arg_gains)
     }
 
+    /// Sets the gains that `apply` uses.
+    ///
     /// C++: `cv::detail::ExposureCompensator::setMatGains`
+    ///
+    /// - Parameters:
+    ///   - gains: One matrix per image, as returned by `getMatGains()`. In OpenCV 5.1.0 only `GainCompensator` replaces its gains. The other compensators keep using the gains they already have, so give them to a new object.
     public func setMatGains(_ gains: [Mat]) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -368,6 +373,8 @@ extension CV.detail {
       return Int(_result)
     }
 
+    /// Sets how similar two pixels have to be to take part in the estimate. With a threshold below 1, OpenCV 5.1.0 keeps the comparison from the first call to `feed`. Use a new object for another set of images.
+    ///
     /// C++: `cv::detail::GainCompensator::setSimilarityThreshold`
     public func setSimilarityThreshold(_ similarityThreshold: Double) throws(OpenCVError) {
       var _arena = Arena()

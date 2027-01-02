@@ -57,6 +57,22 @@ import Testing
     #expect(throws: OpenCVError.self) { try feather.createWeightMaps(masks, corners: []) }
   }
 
+  @Test func blendersRejectEmptyAreasAndWeightsWithoutAnInverse() throws {
+    let origin = [Point()], area = [Size(width: 16, height: 16)]
+    let image = try Mat(rows: 16, cols: 16, depth: .int16, channels: 3), mask = try Mat(rows: 16, cols: 16)
+    for blender in try [Detail.MultiBandBlender(), Detail.FeatherBlender()] as [Detail.Blender] {
+      try blender.prepare(origin, sizes: area)
+      expectError(code: Code.assertion, containing: "resultRoi") { try blender.prepare(origin, sizes: [Size()]) }
+      // The rejected area doesn't replace the first one.
+      try blender.feed(image, mask: mask, tl: Point())
+      #expect(try blender.blend().dst.rows == 16)
+    }
+    // 16-bit weights are divided by the weight plus one.
+    let weight = try Mat(rows: 1, cols: 3, elements: [256, -1, 255] as [Int16])
+    var source = try Mat(rows: 1, cols: 3, depth: .int16, channels: 3)
+    expectError(code: Code.assertion, containing: "== -1") { try Detail.normalizeUsingWeightMap(weight, src: &source) }
+  }
+
   @Test func seamFindersWriteEveryMaskAndPreserveSharedStorage() throws {
     let inputs = try tiles().map { image in
       try Mat(rows: image.rows, cols: image.cols, channels: 3, elements: image.elements(as: UInt8.self).map(Float.init))

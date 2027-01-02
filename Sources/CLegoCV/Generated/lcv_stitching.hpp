@@ -81,6 +81,7 @@ struct lcv_stitching_Stitcher : lcv::Counted {
   cv::Ptr<cv::Stitcher> object;
   bool hasTransform = false;
   bool hasSeams = false;
+  std::vector<cv::Size> sizes;
 };
 
 namespace lcv {

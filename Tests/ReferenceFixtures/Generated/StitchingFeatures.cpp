@@ -40,6 +40,12 @@ void detect(Fixtures &f) {
   ImageFeatures single{};
   computeImageFeatures(orb, f.corners, single);
   features(f, "single", single);
+  Mat mask = Mat::zeros(f.corners.size(), CV_8U);
+  mask.colRange(0, 90).setTo(255);
+  ImageFeatures masked{};
+  computeImageFeatures(orb, f.corners, masked, mask);
+  for (const auto &key : masked.keypoints) CV_Assert(key.pt.x < 90);
+  features(f, "masked", masked);
   const auto left = f.corners.colRange(0, 130).clone();
   const auto right = f.corners.colRange(70, 200).clone();
   std::vector<ImageFeatures> pair;
@@ -62,6 +68,23 @@ ImageFeatures grid(int index, float dx, float dy) {
   }
   codes.copyTo(image.descriptors);
   return image;
+}
+
+// Descriptors with `width` bytes. The second set differs by one bit in each row. FLANN reads 16 bytes
+// at a time on arm64. Zeros at the end of each row give the distances that x86_64 has without them.
+std::pair<ImageFeatures, ImageFeatures> binary(int width) {
+  auto first = grid(0, 0, 0), second = grid(2, -5, 2);
+  Mat codes = Mat::zeros(12, (width + 15) / 16 * 16, CV_8U);
+  for (int row = 0; row < 12; ++row) {
+    codes.at<uchar>(row, row % width) = uchar(1 << row % 8 | 1 << (row + 3) % 8);
+    codes.at<uchar>(row, (row + 1) % width) = uchar(1 << (row + 5 + row / 8) % 8);
+  }
+  first.descriptors.release();
+  second.descriptors.release();
+  codes.copyTo(first.descriptors);
+  for (int row = 0; row < 12; ++row) codes.at<uchar>(row, row % width) ^= uchar(1 << (row + 6) % 8);
+  codes.copyTo(second.descriptors);
+  return {first, second};
 }
 
 void matrix(std::vector<double> &fields, const Mat &m) {
@@ -166,6 +189,22 @@ void stitchingFeatures(Fixtures &f) {
   (*neural)(a, blank, empty);
   CV_Assert(ab.matches.size() == 12 && linear.num_inliers == 12);
   matches(f, "matched", {ab, linear, empty, MatchesInfo()});
+  auto loose = makePtr<AffineBestOf2NearestMatcher>(true, false, 0.4f);
+  for (int width : {2, 20, 32, 61}) {
+    const auto [first, second] = binary(width);
+    std::vector<MatchesInfo> pairs(2), all;
+    setRNGSeed(731);
+    (*ordinary)(first, second, pairs[0]);
+    (*loose)(first, second, pairs[1]);
+    (*ordinary)({first, second}, all);
+    pairs.push_back(all[1]);
+    CV_Assert(pairs[0].matches.size() == 12);
+    for (const auto &match : pairs[0].matches) CV_Assert(match.queryIdx == match.trainIdx && match.distance == 1);
+    matches(f, "binary" + std::to_string(width), pairs);
+  }
+  MatchesInfo unmatched;
+  (*ordinary)(blank, blank, unmatched);
+  matches(f, "unmatched", {unmatched});
 
   // The graph maps the first descriptor array to match indices and the
   // second to scores. Thresholds should leave three, two and one pair.

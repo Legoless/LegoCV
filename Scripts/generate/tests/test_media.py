@@ -249,6 +249,12 @@ class MediaTests(unittest.TestCase):
         compose = self.call("stitching", "cv.Stitcher.composePanorama", "pano")
         self.assertIn("instance->hasSeams", cpp.function(compose))
 
+        replace = self.call("stitching", "cv.Stitcher.composePanorama", "images", "pano")
+        body = cpp.function(replace)
+        self.assertLess(body.index("replacesComponent("), body.index("instance->hasSeams = false"))
+        initialize = cpp.function(self.call("stitching", "cv.detail.Timelapser.initialize"))
+        self.assertLess(initialize.index(").initialize("), initialize.index("setTo(cv::Scalar::all(0))"))
+
     def test_every_merge_checks_the_exposure_times(self):
         calls = [c for c in self.api.calls["photo"] if any(p.name == "times" for p in c.params)
                  and not c.source.name.startswith("cv.Align")]

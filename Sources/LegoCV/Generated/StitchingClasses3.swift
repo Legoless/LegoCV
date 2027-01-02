@@ -206,13 +206,13 @@ internal import CLegoCV
     }
   }
 
-  /// Composes a panorama using the last successful transform.
+  /// Composes a panorama from other images with the last successful transform.
   ///
   /// Composition consumes the stored seam images. Supply replacement images or estimate a new transform before composing again.
   /// C++: `cv::Stitcher::composePanorama`
   ///
   /// - Parameters:
-  ///   - images: Replacement images in the original order.
+  ///   - images: One replacement of the original size per retained image. The indices in `component()` must start at zero and have no gaps. For indices such as `[1, 2]`, call `estimateTransform(_:masks:)` with just the retained images first.
   /// - Returns: `result`: The stitching status. `pano`: The panorama when the status is `.ok`.
   public func composePanorama(_ images: [Mat]) throws(OpenCVError) -> (result: Stitcher.Status, pano: Mat) {
     var _out_pano = Mat()
@@ -220,13 +220,13 @@ internal import CLegoCV
     return (result: _other, pano: _out_pano)
   }
 
-  /// Composes a panorama using the last successful transform.
+  /// Composes a panorama from other images with the last successful transform.
   ///
   /// Composition consumes the stored seam images. Supply replacement images or estimate a new transform before composing again.
   /// C++: `cv::Stitcher::composePanorama`
   ///
   /// - Parameters:
-  ///   - images: Replacement images in the original order.
+  ///   - images: One replacement of the original size per retained image. The indices in `component()` must start at zero and have no gaps. For indices such as `[1, 2]`, call `estimateTransform(_:masks:)` with just the retained images first.
   /// - Returns: The stitching status.
   /// - Parameter pano: The panorama when the status is `.ok`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func composePanorama(_ images: [Mat], into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {

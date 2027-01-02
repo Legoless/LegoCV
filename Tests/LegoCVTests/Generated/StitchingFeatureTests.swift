@@ -59,7 +59,63 @@ import Testing
     try #require(pair.count == 2)
     try verifyFeatures(pair[0], "left")
     try verifyFeatures(pair[1], "right")
+    var left = try Mat(rows: image.rows, cols: image.cols)
+    try CV.rectangle(&left, pt1: Point(), pt2: Point(x: 89, y: image.rows - 1), color: Scalar(255), thickness: -1)
+    let orb = try ORB.create(nfeatures: 12, nlevels: 1)
+    try verifyFeatures(Detail.computeImageFeatures(orb, image: image, mask: left), "masked")
     #expect(throws: OpenCVError.self) { try Detail.computeImageFeatures(ORB.create(), images: views, masks: [image]) }
+
+    // SIFT reads past a small mask, and ORB uses whatever is in memory for one of another size or type.
+    let small = try Mat(rows: 10, cols: 10, elements: [UInt8](repeating: 255, count: 100))
+    let float = try Mat(rows: image.rows, cols: image.cols, elements: [Float](repeating: 255, count: image.rows * image.cols))
+    for finder in try [orb, SIFT.create()] as [Feature2D] {
+      for mask in [small, float] {
+        expectError(code: Code.assertion, containing: "mask") { _ = try Detail.computeImageFeatures(finder, image: image, mask: mask) }
+      }
+    }
+    // ORB takes the features of deeper color images from uninitialized memory.
+    let deep = try Mat(rows: image.rows, cols: image.cols, channels: 3,
+                       elements: [UInt16](repeating: 90, count: image.rows * image.cols * 3))
+    expectError(code: Code.assertion, containing: "CV_8U") { _ = try Detail.computeImageFeatures(orb, image: deep) }
+    expectError(code: Code.assertion, containing: "CV_8U") { _ = try Detail.computeImageFeatures(orb, images: [image, deep]) }
+  }
+
+  /// Descriptors with `width` bytes. The second set differs by one bit in each row.
+  private func binary(width: Int) throws -> (Features, Features) {
+    var first = try grid(0, dx: 0, dy: 0), second = try grid(2, dx: -5, dy: 2)
+    var codes = [UInt8](repeating: 0, count: 12 * width)
+    for row in 0..<12 {
+      codes[row * width + row % width] = 1 << (row % 8) | 1 << ((row + 3) % 8)
+      codes[row * width + (row + 1) % width] = 1 << ((row + 5 + row / 8) % 8)
+    }
+    first.descriptors = try Mat(rows: 12, cols: width, elements: codes)
+    for row in 0..<12 { codes[row * width + row % width] ^= 1 << ((row + 6) % 8) }
+    second.descriptors = try Mat(rows: 12, cols: width, elements: codes)
+    return (first, second)
+  }
+
+  /// FLANN reads 16 bytes at a time on arm64, so a shorter row ran into the next one and the last row past the end.
+  @Test(arguments: [2, 20, 32, 61])
+  func binaryDescriptorsOfAnyWidth(_ width: Int) throws {
+    let (first, second) = try binary(width: width)
+    let ordinary = try Detail.BestOf2NearestMatcher(matchConf: 0.4, numMatchesThresh1: 5, numMatchesThresh2: 7)
+    let affine = try Detail.AffineBestOf2NearestMatcher(fullAffine: true, matchConf: 0.4)
+    try CV.setRNGSeed(731)
+    let pairs = try [ordinary.apply(first, second), affine.apply(first, second), ordinary.apply([first, second])[1]]
+    try verifyMatches(pairs, "binary\(width)")
+    #expect(pairs[0].matches.count == 12)
+    for match in pairs[0].matches { #expect(match.distance == 1) }
+  }
+
+  @Test func anImageWithoutFeaturesHasNoMatches() throws {
+    let (binary, _) = try binary(width: 32)
+    let blank = Features(imgIdx: 9, imgSize: Size(width: 80, height: 60), keypoints: [], descriptors: Mat())
+    let float = try grid(0, dx: 0, dy: 0)
+    for matcher in try [Detail.BestOf2NearestMatcher(), Detail.AffineBestOf2NearestMatcher()] {
+      for (first, second) in [(blank, blank), (binary, blank), (blank, binary), (float, blank), (blank, float)] {
+        try verifyMatches([matcher.apply(first, second)], "unmatched")
+      }
+    }
   }
 
   private func grid(_ index: Int, dx: Float, dy: Float) throws -> Features {
@@ -219,6 +275,25 @@ import Testing
     invalid = pairs
     invalid[1].numInliers -= 1
     reject(invalid)
+
+    // The affine adjusters read two rows of three numbers from the starting transforms.
+    let partial = try Detail.BundleAdjusterAffinePartial()
+    try partial.setConfThresh(0.5)
+    for (rows, cols) in [(1, 3), (2, 2), (3, 2), (3, 4)] {
+      var input = cameras
+      input[1].R = try Mat(rows: rows, cols: cols, depth: .float32)
+      for adjuster in [adjuster, partial] {
+        expectError(code: Code.assertion, containing: "R.cols == 3") {
+          _ = try adjuster.apply(features, pairwiseMatches: pairs, cameras: &input)
+        }
+      }
+    }
+    var wide = pairs
+    for i in wide.indices where !wide[i].H.isEmpty { wide[i].H = try Mat(rows: 3, cols: 4, depth: .float64) }
+    var estimated: [Camera] = []
+    expectError(code: Code.assertion, containing: "H.size()") {
+      _ = try Detail.AffineBasedEstimator().apply(features, pairwiseMatches: wide, cameras: &estimated)
+    }
   }
 
   @Test func nestedFeaturesReleaseDescriptorsAndKeypoints() throws {

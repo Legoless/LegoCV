@@ -33,6 +33,28 @@ import Testing
     }
   }
 
+  @Test func timelapserStartsWithABlankFrame() throws {
+    let source = try fixture("stitching/input")
+    let corners = [Point(x: -3, y: 2), Point(x: 1, y: 4)]
+    let sizes = [Size](repeating: Size(width: 9, height: 7), count: 2)
+    for kind in [CV.detail.Timelapser.Kind.asIs, .crop] {
+      let timer = try CV.detail.Timelapser.createDefault(kind)
+      #expect(throws: OpenCVError.self) { try timer.process(source, tl: corners[0]) }
+      #expect(try timer.getDst().isEmpty)
+      let full = try fixture(kind == .asIs ? "stitching/full0" : "stitching/crop0")
+      // The size stays the same, so OpenCV keeps the pixels of its frame.
+      for _ in 0..<2 {
+        try timer.initialize(corners, sizes: sizes)
+        let blank = try timer.getDst()
+        #expect(blank.shape == full.shape && blank.channels == 3 && blank.depth == .int16)
+        #expect(try blank.elements(as: Int16.self).allSatisfy { $0 == 0 })
+        try timer.process(source, tl: corners[0])
+        try expect(timer.getDst(), matches: kind == .asIs ? "stitching/full0" : "stitching/crop0")
+      }
+      #expect(throws: OpenCVError.self) { try timer.initialize([], sizes: []) }
+    }
+  }
+
   @Test func repeatedUMatTransfersReleaseTheirStorage() throws {
     try expectNoLeaks {
       let input = try fixture("stitching/input")

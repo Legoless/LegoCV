@@ -185,7 +185,7 @@ def bridge(model, module):
         if cls.cpp == "cv::detail::Estimator":
             lines.append("  bool suppliedFocals = false;")
         if cls.cpp == "cv::Stitcher":
-            lines += ["  bool hasTransform = false;", "  bool hasSeams = false;"]
+            lines += ["  bool hasTransform = false;", "  bool hasSeams = false;", "  std::vector<cv::Size> sizes;"]
         if cls.cpp == "cv::Tracker":
             # MIL dereferences its model in update. Neural trackers leave their
             # score uninitialized until a prediction has completed.
@@ -357,13 +357,20 @@ def function(call):
     if source.name == "cv.Stitcher.composePanorama":
         # OpenCV consumes seam_est_imgs_. Only the overload with replacement
         # images can replenish it without another call to estimateTransform.
-        if len(args) == 2:
-            before += ["if (!value_images.empty())",
-                       "  for (int i : instance->object->component()) CV_Assert(size_t(i) < value_images.size());"]
         before.append("instance->hasSeams = false;")
     if source.name == "cv.detail.Estimator.operator ()":
         before += ["if (auto *adjuster = dynamic_cast<cv::detail::BundleAdjusterBase *>(instance->object.get()))",
                    "  CV_Assert(lcv::validCorrespondences(value_features, value_pairwise_matches, adjuster->confThresh()));"]
+    if source.name == "cv.detail.FeaturesMatcher.operator ()":
+        before.append("if (dynamic_cast<cv::detail::BestOf2NearestMatcher *>(instance->object.get())) {")
+        if call.params[0].name == "features":
+            before.append("  for (auto &image : value_features) lcv::padDescriptors(image);")
+        else:
+            # The form with a list skips images without features. FLANN dereferences null for them.
+            before += ["  lcv::padDescriptors(value_features1);", "  lcv::padDescriptors(value_features2);",
+                       "  if (value_features1.keypoints.empty() || value_features2.keypoints.empty())",
+                       "    value_features1.descriptors = value_features2.descriptors = cv::UMat();"]
+        before.append("}")
     if source.name == "cv.detail.ExposureCompensator.apply":
         # Only the scalar implementation indexes gains without bounds checks.
         before += ["if (auto *gain = dynamic_cast<cv::detail::GainCompensator *>(instance->object.get()))",
@@ -436,13 +443,17 @@ def function(call):
                  "    instance->bounds = cv::Rect(cv::Point(), input->m.size());",
                  "    break;",
                  "  }"]
+    if source.name == "cv.detail.Timelapser.initialize":
+        # cv::UMat::create keeps the last frame if the size is the same, and never clears a new one.
+        body.append("cv::UMat(instance->object->getDst()).setTo(cv::Scalar::all(0));")
     if source.name == "cv.detail.Blender.prepare":
         roi = "value_dst_roi" if len(args) == 1 else "cv::detail::resultRoi(value_corners, value_sizes)"
         body.append(f"instance->prepared = {roi};")
     if source.name == "cv.detail.Blender.blend":
         body.append("instance->prepared = {};")
     if source.name in ("cv.Stitcher.estimateTransform", "cv.Stitcher.stitch"):
-        body.append("instance->hasTransform = returned == cv::Stitcher::OK;")
+        body += ["instance->hasTransform = returned == cv::Stitcher::OK;", "instance->sizes.clear();",
+                 "for (const auto &image : value_images) instance->sizes.push_back(image.size());"]
         if source.name == "cv.Stitcher.estimateTransform":
             body.append("instance->hasSeams = instance->hasTransform;")
     if source.name == "cv.Tracker.init":

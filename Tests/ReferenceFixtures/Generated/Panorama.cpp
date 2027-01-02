@@ -38,6 +38,46 @@ Ptr<Stitcher> configured(Stitcher::Mode mode) {
   return stitcher;
 }
 
+std::vector<Mat> negatives(const std::vector<Mat> &images) {
+  std::vector<Mat> result;
+  for (const auto &image : images) result.push_back(Scalar::all(255) - image);
+  return result;
+}
+
+// A mask without a set pixel leaves one of three images without features, so OpenCV drops it.
+void droppedImage(Fixtures &f) {
+  const auto pair = crops();
+  const Mat all(pair[0].size(), CV_8U, Scalar(255)), none = Mat::zeros(pair[0].size(), CV_8U);
+  for (bool first : {true, false}) {
+    const std::string name = first ? "stitching/withoutFirst" : "stitching/withoutLast";
+    const std::vector<Mat> images = first ? std::vector<Mat>{pair[0], pair[0], pair[1]}
+                                          : std::vector<Mat>{pair[0], pair[1], pair[1]};
+    const std::vector<Mat> masks = first ? std::vector<Mat>{none, all, all} : std::vector<Mat>{all, all, none};
+    const auto stitcher = configured(Stitcher::SCANS);
+    setRNGSeed(823);
+    CV_Assert(stitcher->estimateTransform(images, masks) == Stitcher::OK);
+    std::vector<double> numbersOfImages;
+    for (int i : stitcher->component()) numbersOfImages.push_back(i);
+    numbers(f, name + "Component", numbersOfImages);
+    Mat output, again;
+    CV_Assert(stitcher->composePanorama(output) == Stitcher::OK);
+    f.write(name, output);
+    const auto direct = configured(Stitcher::SCANS);
+    setRNGSeed(823);
+    CV_Assert(direct->stitch(images, masks, again) == Stitcher::OK && norm(output, again, NORM_INF) == 0);
+
+    // composePanorama(images) keeps only the images it stitched, but looks them up with the numbers
+    // from component(). That works if the kept images are the first ones. With [1, 2] it would read
+    // behind the end of its two images, so estimate the transform from the pair instead.
+    if (first) {
+      setRNGSeed(823);
+      CV_Assert(stitcher->estimateTransform(pair) == Stitcher::OK);
+    }
+    CV_Assert(stitcher->composePanorama(negatives(pair), output) == Stitcher::OK);
+    f.write(name + "Negative", output);
+  }
+}
+
 }  // namespace
 
 void panorama(Fixtures &f) {
@@ -80,6 +120,7 @@ void panorama(Fixtures &f) {
                                                    : direct->stitch(images, masks, replacement);
     CV_Assert(status == Stitcher::OK && norm(output, replacement, NORM_INF) == 0);
   }
+  droppedImage(f);
 }
 
 }  // namespace generated

@@ -145,14 +145,17 @@ lcv_status lcv_stitching_detail_Timelapser_initialize(lcv_stitching_detail_Timel
   return lcv::guard([&] {
     auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
     auto value_sizes = lcv::in<std::vector<cv::Size>>(arg_sizes);
-    CV_Assert(!value_corners.empty() && value_corners.size() == value_sizes.size());
+    CV_Assert(!value_corners.empty() && value_corners.size() == value_sizes.size() && !cv::detail::resultRoi(value_corners, value_sizes).empty());
+    CV_Assert(!dynamic_cast<cv::detail::TimelapserCrop *>(instance->object.get()) || lcv::commonArea(value_corners, value_sizes, false));
     lcv::ref<cv::detail::Timelapser>(instance).initialize(value_corners, value_sizes);
+    cv::UMat(instance->object->getDst()).setTo(cv::Scalar::all(0));
   });
 }
 
 lcv_status lcv_stitching_detail_Timelapser_process(lcv_stitching_detail_Timelapser *instance, const lcv_mat *arg_img, const lcv_mat *arg_mask, lcv_core_Point arg_tl) noexcept {
   return lcv::guard([&] {
     auto value_tl = lcv::in<cv::Point>(arg_tl);
+    CV_Assert(!instance->object->getDst().empty());
     lcv::ref<cv::detail::Timelapser>(instance).process(lcv::mat(arg_img), lcv::matOrEmpty(arg_mask), value_tl);
   });
 }
@@ -184,6 +187,7 @@ lcv_status lcv_stitching_detail_resultRoi(lcv_array arg_corners, lcv_array arg_i
   return lcv::guard([&] {
     auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
     auto value_images = lcv::in<std::vector<cv::UMat>>(arg_images);
+    CV_Assert(!value_corners.empty());
     auto returned = cv::detail::resultRoi(value_corners, value_images);
     lcv::Results results;
     auto out_result = lcv::out<cv::Rect>(results, returned);
@@ -196,6 +200,7 @@ lcv_status lcv_stitching_detail_resultRoi_2(lcv_array arg_corners, lcv_array arg
   return lcv::guard([&] {
     auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
     auto value_sizes = lcv::in<std::vector<cv::Size>>(arg_sizes);
+    CV_Assert(!value_corners.empty());
     auto returned = cv::detail::resultRoi(value_corners, value_sizes);
     lcv::Results results;
     auto out_result = lcv::out<cv::Rect>(results, returned);
@@ -208,6 +213,7 @@ lcv_status lcv_stitching_detail_resultRoiIntersection(lcv_array arg_corners, lcv
   return lcv::guard([&] {
     auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
     auto value_sizes = lcv::in<std::vector<cv::Size>>(arg_sizes);
+    CV_Assert(lcv::commonArea(value_corners, value_sizes, true));
     auto returned = cv::detail::resultRoiIntersection(value_corners, value_sizes);
     lcv::Results results;
     auto out_result = lcv::out<cv::Rect>(results, returned);
@@ -219,6 +225,7 @@ lcv_status lcv_stitching_detail_resultRoiIntersection(lcv_array arg_corners, lcv
 lcv_status lcv_stitching_detail_resultTl(lcv_array arg_corners, lcv_core_Point *result) noexcept {
   return lcv::guard([&] {
     auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
+    CV_Assert(!value_corners.empty());
     auto returned = cv::detail::resultTl(value_corners);
     lcv::Results results;
     auto out_result = lcv::out<cv::Point>(results, returned);
@@ -317,6 +324,7 @@ lcv_status lcv_stitching_PyRotationWarper_warpPointBackward(lcv_stitching_PyRota
 lcv_status lcv_stitching_PyRotationWarper_buildMaps(lcv_stitching_PyRotationWarper *instance, lcv_core_Size arg_src_size, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_mat *arg_xmap, lcv_mat *arg_ymap, lcv_core_Rect *result) noexcept {
   return lcv::guard([&] {
     auto value_src_size = lcv::in<cv::Size>(arg_src_size);
+    CV_Assert(lcv::projects(*instance->object, value_src_size, lcv::mat(arg_K), lcv::mat(arg_R)));
     auto returned = lcv::ref<cv::PyRotationWarper>(instance).buildMaps(value_src_size, lcv::mat(arg_K), lcv::mat(arg_R), arg_xmap->m, arg_ymap->m);
     lcv::Results results;
     auto out_result = lcv::out<cv::Rect>(results, returned);
@@ -327,6 +335,8 @@ lcv_status lcv_stitching_PyRotationWarper_buildMaps(lcv_stitching_PyRotationWarp
 
 lcv_status lcv_stitching_PyRotationWarper_warp(lcv_stitching_PyRotationWarper *instance, const lcv_mat *arg_src, const lcv_mat *arg_K, const lcv_mat *arg_R, int32_t arg_interp_mode, int32_t arg_border_mode, lcv_mat *arg_dst, lcv_core_Point *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_border_mode >= cv::BORDER_CONSTANT && arg_border_mode <= cv::BORDER_TRANSPARENT && !(arg_interp_mode & cv::WARP_RELATIVE_MAP));
+    CV_Assert(lcv::projects(*instance->object, lcv::mat(arg_src).size(), lcv::mat(arg_K), lcv::mat(arg_R)));
     auto returned = lcv::ref<cv::PyRotationWarper>(instance).warp(lcv::mat(arg_src), lcv::mat(arg_K), lcv::mat(arg_R), arg_interp_mode, arg_border_mode, arg_dst->m);
     lcv::Results results;
     auto out_result = lcv::out<cv::Point>(results, returned);
@@ -338,6 +348,8 @@ lcv_status lcv_stitching_PyRotationWarper_warp(lcv_stitching_PyRotationWarper *i
 lcv_status lcv_stitching_PyRotationWarper_warpBackward(lcv_stitching_PyRotationWarper *instance, const lcv_mat *arg_src, const lcv_mat *arg_K, const lcv_mat *arg_R, int32_t arg_interp_mode, int32_t arg_border_mode, lcv_core_Size arg_dst_size, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
     auto value_dst_size = lcv::in<cv::Size>(arg_dst_size);
+    CV_Assert(arg_border_mode >= cv::BORDER_CONSTANT && arg_border_mode <= cv::BORDER_TRANSPARENT && !(arg_interp_mode & cv::WARP_RELATIVE_MAP));
+    CV_Assert(value_dst_size.width > 0 && value_dst_size.height > 0);
     lcv::ref<cv::PyRotationWarper>(instance).warpBackward(lcv::mat(arg_src), lcv::mat(arg_K), lcv::mat(arg_R), arg_interp_mode, arg_border_mode, value_dst_size, arg_dst->m);
   });
 }
@@ -345,6 +357,7 @@ lcv_status lcv_stitching_PyRotationWarper_warpBackward(lcv_stitching_PyRotationW
 lcv_status lcv_stitching_PyRotationWarper_warpRoi(lcv_stitching_PyRotationWarper *instance, lcv_core_Size arg_src_size, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_core_Rect *result) noexcept {
   return lcv::guard([&] {
     auto value_src_size = lcv::in<cv::Size>(arg_src_size);
+    CV_Assert(lcv::projects(*instance->object, value_src_size, lcv::mat(arg_K), lcv::mat(arg_R)));
     auto returned = lcv::ref<cv::PyRotationWarper>(instance).warpRoi(value_src_size, lcv::mat(arg_K), lcv::mat(arg_R));
     lcv::Results results;
     auto out_result = lcv::out<cv::Rect>(results, returned);
@@ -467,10 +480,13 @@ lcv_status lcv_stitching_Stitcher_estimateTransform(lcv_stitching_Stitcher *inst
   return lcv::guard([&] {
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
+    CV_Assert(lcv::areBytes(value_images) && "images have to be CV_8U");
     CV_Assert(value_masks.empty() || lcv::validMasks(value_images, value_masks));
     instance->hasTransform = instance->hasSeams = false;
     auto returned = lcv::ref<cv::Stitcher>(instance).estimateTransform(value_images, value_masks);
     instance->hasTransform = returned == cv::Stitcher::OK;
+    instance->sizes.clear();
+    for (const auto &image : value_images) instance->sizes.push_back(image.size());
     instance->hasSeams = instance->hasTransform;
     lcv::Results results;
     auto out_result = lcv::out<cv::Stitcher::Status>(results, returned);
@@ -495,8 +511,7 @@ lcv_status lcv_stitching_Stitcher_composePanorama_2(lcv_stitching_Stitcher *inst
   return lcv::guard([&] {
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
     CV_Assert(instance->hasTransform && (!value_images.empty() || instance->hasSeams));
-    if (!value_images.empty())
-      for (int i : instance->object->component()) CV_Assert(size_t(i) < value_images.size());
+    CV_Assert(value_images.empty() || lcv::replacesComponent(value_images, instance->object->component(), instance->sizes));
     instance->hasSeams = false;
     auto returned = lcv::ref<cv::Stitcher>(instance).composePanorama(value_images, arg_pano->m);
     lcv::Results results;
@@ -509,9 +524,12 @@ lcv_status lcv_stitching_Stitcher_composePanorama_2(lcv_stitching_Stitcher *inst
 lcv_status lcv_stitching_Stitcher_stitch(lcv_stitching_Stitcher *instance, lcv_array arg_images, lcv_mat *arg_pano, int32_t *result) noexcept {
   return lcv::guard([&] {
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
+    CV_Assert(lcv::areBytes(value_images) && "images have to be CV_8U");
     instance->hasTransform = instance->hasSeams = false;
     auto returned = lcv::ref<cv::Stitcher>(instance).stitch(value_images, arg_pano->m);
     instance->hasTransform = returned == cv::Stitcher::OK;
+    instance->sizes.clear();
+    for (const auto &image : value_images) instance->sizes.push_back(image.size());
     lcv::Results results;
     auto out_result = lcv::out<cv::Stitcher::Status>(results, returned);
     results.commit();
@@ -523,10 +541,13 @@ lcv_status lcv_stitching_Stitcher_stitch_2(lcv_stitching_Stitcher *instance, lcv
   return lcv::guard([&] {
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
+    CV_Assert(lcv::areBytes(value_images) && "images have to be CV_8U");
     CV_Assert(value_masks.empty() || lcv::validMasks(value_images, value_masks));
     instance->hasTransform = instance->hasSeams = false;
     auto returned = lcv::ref<cv::Stitcher>(instance).stitch(value_images, value_masks, arg_pano->m);
     instance->hasTransform = returned == cv::Stitcher::OK;
+    instance->sizes.clear();
+    for (const auto &image : value_images) instance->sizes.push_back(image.size());
     lcv::Results results;
     auto out_result = lcv::out<cv::Stitcher::Status>(results, returned);
     results.commit();

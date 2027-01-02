@@ -22,12 +22,15 @@
     "cv.detail.computeImageFeatures(featuresFinder, images, features, masks)": "Computes keypoints and descriptors for each input image.\n@param masks One matching mask per image. Pass `nil` to use the full images.\n@param features One set of features per image.",
     "cv.detail.computeImageFeatures(featuresFinder, image, features, mask)": "Computes keypoints and descriptors for one input image.\n@param mask Region to search, or `nil` for the full image.\n@param features Keypoints and descriptors for the image.",
     "cv.detail.ExposureCompensator.apply": "Applies the gain for a previously supplied image in place.\n@param index Zero-based image index.\n@param image Image to update.\n@param mask OpenCV 5.1.0 ignores this argument when applying gains. Pass `nil` or omit it.",
-    "cv.detail.Timelapser.process": "Places the current frame at `tl` in panorama coordinates. Retrieve the result with `getDst()`.\n@param mask OpenCV 5.1.0 ignores this argument. Pass `nil` or omit it.",
+    "cv.detail.ExposureCompensator.setMatGains": "Sets the gains that `apply` uses.\n@param arg1 One matrix per image, as returned by `getMatGains()`. In OpenCV 5.1.0 only `GainCompensator` replaces its gains. The other compensators keep using the gains they already have, so give them to a new object.",
+    "cv.detail.GainCompensator.setSimilarityThreshold": "Sets how similar two pixels have to be to take part in the estimate. With a threshold below 1, OpenCV 5.1.0 keeps the comparison from the first call to `feed`. Use a new object for another set of images.",
+    "cv.detail.Timelapser.initialize": "Sets the area of the panorama and starts with a black frame.\n@param corners Top-left corner of each image in panorama coordinates.\n@param sizes Size of each image. With `.crop`, the images must have a common area.",
+    "cv.detail.Timelapser.process": "Places the current frame at `tl` in panorama coordinates. Call `initialize(_:sizes:)` first and retrieve the result with `getDst()`.\n@param mask OpenCV 5.1.0 ignores this argument. Pass `nil` or omit it.",
     "cv.detail.focalsFromHomography": "Estimates two focal lengths from a 3 × 3 `Double` homography. Check `f0Ok` and `f1Ok` before using the corresponding `f0` and `f1` values.",
     "cv.Stitcher": "Combines overlapping images. Use `stitch(_:)` for one pass, or call `estimateTransform(_:masks:)` before composing a panorama.",
     "cv.Stitcher.estimateTransform": "Estimates camera transforms and prepares the input images for `composePanorama()`.\n@param masks One matching mask per image. Pass `nil` to use the full images.\n@return Check for `.ok` before composing the panorama.",
     "cv.Stitcher.composePanorama(pano)": "Composes a panorama from the images saved by `estimateTransform(_:masks:)`.\n@return The stitching status.\n@param pano The panorama when the status is `.ok`.",
-    "cv.Stitcher.composePanorama(images, pano)": "Composes a panorama using the last successful transform.\n@param images Replacement images in the original order.\n@return The stitching status.\n@param pano The panorama when the status is `.ok`.",
+    "cv.Stitcher.composePanorama(images, pano)": "Composes a panorama from other images with the last successful transform.\n@param images One replacement of the original size per retained image. The indices in `component()` must start at zero and have no gaps. For indices such as `[1, 2]`, call `estimateTransform(_:masks:)` with just the retained images first.\n@return The stitching status.\n@param pano The panorama when the status is `.ok`.",
     "cv.Stitcher.stitch(images, pano)": "Estimates the image transforms and composes a panorama.\n@return The stitching status.\n@param pano The panorama when the status is `.ok`.",
     "cv.Stitcher.stitch(images, masks, pano)": "Estimates the image transforms and composes a panorama from the selected regions.\n@param masks One matching mask per image. Pass `nil` to use the full images.\n@return The stitching status.\n@param pano The panorama when the status is `.ok`.",
     "cv.PyRotationWarper.PyRotationWarper()": "Throws `OpenCVError` because a usable warper needs a projection type and scale. Use `PyRotationWarper(type:scale:)`.",
@@ -94,13 +97,22 @@
   },
   "// warper": "OpenCV leaves the implementation pointer null in its empty constructor. Reject it before any method dereferences the pointer.",
   "checks": {
-    "cv.Stitcher.estimateTransform": ["value_masks.empty() || lcv::validMasks(value_images, value_masks)"],
-    "cv.Stitcher.stitch(images, masks, pano)": ["value_masks.empty() || lcv::validMasks(value_images, value_masks)"],
+    "cv.Stitcher.estimateTransform": ["lcv::areBytes(value_images) && \"images have to be CV_8U\"",
+      "value_masks.empty() || lcv::validMasks(value_images, value_masks)"],
+    "cv.Stitcher.stitch(images, pano)": ["lcv::areBytes(value_images) && \"images have to be CV_8U\""],
+    "cv.Stitcher.stitch(images, masks, pano)": ["lcv::areBytes(value_images) && \"images have to be CV_8U\"",
+      "value_masks.empty() || lcv::validMasks(value_images, value_masks)"],
     "cv.Stitcher.composePanorama(pano)": ["instance->hasSeams"],
-    "cv.Stitcher.composePanorama(images, pano)": ["instance->hasTransform && (!value_images.empty() || instance->hasSeams)"],
+    "cv.Stitcher.composePanorama(images, pano)": ["instance->hasTransform && (!value_images.empty() || instance->hasSeams)",
+      "value_images.empty() || lcv::replacesComponent(value_images, instance->object->component(), instance->sizes)"],
     "cv.detail.createLaplacePyr": ["arg_num_levels >= 0", "!lcv::mat(arg_img).empty()"],
-    "cv.detail.normalizeUsingWeightMap": ["lcv::mat(arg_weight).size() == lcv::mat(arg_src).size()"],
-    "cv.detail.Blender.prepare(corners, sizes)": ["!value_corners.empty() && value_corners.size() == value_sizes.size()"],
+    "cv.detail.normalizeUsingWeightMap": [
+      "lcv::mat(arg_weight).size() == lcv::mat(arg_src).size()",
+      "lcv::mat(arg_weight).type() != CV_16S || cv::countNonZero(lcv::mat(arg_weight) == -1) == 0"
+    ],
+    "cv.detail.Blender.prepare(corners, sizes)": [
+      "!value_corners.empty() && value_corners.size() == value_sizes.size() && !cv::detail::resultRoi(value_corners, value_sizes).empty()"
+    ],
     "cv.detail.Blender.prepare(dst_roi)": ["!value_dst_roi.empty()"],
     "cv.detail.Blender.feed": [
       "lcv::mat(arg_img).size() == lcv::mat(arg_mask).size() && !lcv::mat(arg_img).empty()",
@@ -110,7 +122,35 @@
     "cv.detail.MultiBandBlender.MultiBandBlender": ["arg_num_bands >= 0"],
     "cv.detail.MultiBandBlender.setNumBands": ["arg_val >= 0"],
     "cv.detail.FeatherBlender.createWeightMaps": ["!value_masks.empty() && value_masks.size() == value_corners.size()"],
-    "cv.detail.Timelapser.initialize": ["!value_corners.empty() && value_corners.size() == value_sizes.size()"],
+    "cv.detail.Timelapser.initialize": [
+      "!value_corners.empty() && value_corners.size() == value_sizes.size() && !cv::detail::resultRoi(value_corners, value_sizes).empty()",
+      "!dynamic_cast<cv::detail::TimelapserCrop *>(instance->object.get()) || lcv::commonArea(value_corners, value_sizes, false)"
+    ],
+    "cv.detail.Timelapser.process": [
+      "!instance->object->getDst().empty()"
+    ],
+    "cv.detail.resultRoi": [
+      "!value_corners.empty()"
+    ],
+    "cv.detail.resultRoiIntersection": [
+      "lcv::commonArea(value_corners, value_sizes, true)"
+    ],
+    "cv.detail.waveCorrect": [
+      "value_rmats.size() < 2 || std::all_of(value_rmats.begin(), value_rmats.end(), [](const cv::Mat &m) { return m.size() == cv::Size(3, 3) && m.type() == CV_32F; })"
+    ],
+    "cv.detail.resultTl": [
+      "!value_corners.empty()"
+    ],
+    "cv.PyRotationWarper.buildMaps": ["lcv::projects(*instance->object, value_src_size, lcv::mat(arg_K), lcv::mat(arg_R))"],
+    "cv.PyRotationWarper.warpRoi": ["lcv::projects(*instance->object, value_src_size, lcv::mat(arg_K), lcv::mat(arg_R))"],
+    "cv.PyRotationWarper.warp": [
+      "arg_border_mode >= cv::BORDER_CONSTANT && arg_border_mode <= cv::BORDER_TRANSPARENT && !(arg_interp_mode & cv::WARP_RELATIVE_MAP)",
+      "lcv::projects(*instance->object, lcv::mat(arg_src).size(), lcv::mat(arg_K), lcv::mat(arg_R))"
+    ],
+    "cv.PyRotationWarper.warpBackward": [
+      "arg_border_mode >= cv::BORDER_CONSTANT && arg_border_mode <= cv::BORDER_TRANSPARENT && !(arg_interp_mode & cv::WARP_RELATIVE_MAP)",
+      "value_dst_size.width > 0 && value_dst_size.height > 0"
+    ],
     "cv.detail.SeamFinder.find": ["value_src.size() == value_corners.size() && lcv::validMasks(value_src, value_masks)"],
     "cv.detail.GraphCutSeamFinder.find": [
       "value_src.size() == value_corners.size() && lcv::validMasks(value_src, value_masks)",
@@ -131,7 +171,14 @@
     "cv.detail.BlocksGainCompensator.BlocksGainCompensator(bl_width, bl_height)": ["arg_bl_width > 0 && arg_bl_height > 0"],
     "cv.detail.BlocksGainCompensator.BlocksGainCompensator(bl_width, bl_height, nr_feeds)": ["arg_bl_width > 0 && arg_bl_height > 0 && arg_nr_feeds > 0"],
     "cv.detail.BlocksChannelsCompensator.BlocksChannelsCompensator": ["arg_bl_width > 0 && arg_bl_height > 0 && arg_nr_feeds > 0"],
-    "cv.detail.computeImageFeatures(featuresFinder, images, features, masks)": ["value_masks.empty() || lcv::validMasks(value_images, value_masks)"],
+    "cv.detail.computeImageFeatures(featuresFinder, images, features, masks)": [
+      "value_masks.empty() || lcv::validMasks(value_images, value_masks)",
+      "!dynamic_cast<cv::ORB *>(lcv::ptr<cv::Feature2D>(arg_featuresFinder).get()) || (lcv::areBytes(value_images) && \"images have to be CV_8U\")"
+    ],
+    "cv.detail.computeImageFeatures(featuresFinder, image, features, mask)": [
+      "lcv::matOrEmpty(arg_mask).empty() || (lcv::mat(arg_mask).size == lcv::mat(arg_image).size && (lcv::mat(arg_mask).type() == CV_8U || lcv::mat(arg_mask).type() == CV_Bool))",
+      "!dynamic_cast<cv::ORB *>(lcv::ptr<cv::Feature2D>(arg_featuresFinder).get()) || lcv::mat(arg_image).empty() || lcv::mat(arg_image).depth() == CV_8U"
+    ],
     "cv.detail.FeaturesMatcher.operator ()(features1, features2, matches_info)": [
       "lcv::validDescriptors(value_features1) && lcv::validDescriptors(value_features2)"
     ],
@@ -141,7 +188,9 @@
     ],
     "cv.detail.Estimator.operator ()": [
       "value_features.size() >= 2 && value_pairwise_matches.size() == value_features.size() * value_features.size()",
-      "(!instance->suppliedFocals && !dynamic_cast<cv::detail::BundleAdjusterBase *>(instance->object.get())) || value_cameras.size() == value_features.size()"
+      "(!instance->suppliedFocals && !dynamic_cast<cv::detail::BundleAdjusterBase *>(instance->object.get())) || value_cameras.size() == value_features.size()",
+      "(!dynamic_cast<cv::detail::BundleAdjusterAffine *>(instance->object.get()) && !dynamic_cast<cv::detail::BundleAdjusterAffinePartial *>(instance->object.get())) || std::all_of(value_cameras.begin(), value_cameras.end(), [](const auto &camera) { return camera.R.rows >= 2 && camera.R.cols == 3; })",
+      "!dynamic_cast<cv::detail::AffineBasedEstimator *>(instance->object.get()) || std::all_of(value_pairwise_matches.begin(), value_pairwise_matches.end(), [](const auto &pair) { return pair.H.empty() || pair.H.size() == cv::Size(3, 3); })"
     ],
     "cv.detail.leaveBiggestComponent": ["!value_features.empty() && value_pairwise_matches.size() == value_features.size() * value_features.size()"],
     "cv.detail.matchesGraphAsString": ["value_pairwise_matches.size() == value_paths.size() * value_paths.size()"],

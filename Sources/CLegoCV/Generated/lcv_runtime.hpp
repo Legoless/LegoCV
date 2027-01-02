@@ -459,6 +459,16 @@ template <class Features> bool validDescriptors(const Features &image) {
   return size_t(image.descriptors.rows) == image.keypoints.size();
 }
 
+/// FLANN's Hamming distance reads whole blocks of 16 bytes on arm64, and its hash table takes 20 bits from
+/// every row. Zeros at the end of each row give it enough to read and don't change a distance.
+template <class Features> void padDescriptors(Features &image) {
+  const int rest = image.descriptors.cols % 16;
+  if (image.descriptors.empty() || image.descriptors.depth() != CV_8U || rest == 0) return;
+  cv::UMat padded;
+  cv::copyMakeBorder(image.descriptors, padded, 0, 0, 0, 16 - rest, cv::BORDER_CONSTANT);
+  image.descriptors = padded;
+}
+
 /// The bundle adjuster allocates its residual matrix from num_inliers but
 /// writes one residual for every set mask entry, using the match indices.
 template <class Features, class Pair>
@@ -543,6 +553,46 @@ inline bool validCurve(const cv::FileNode &linear, std::initializer_list<const c
         values.rows - 1 != degree) return false;
   }
   return true;
+}
+
+/// The rotation warpers write a map from the first to the last row and column of the projected image.
+/// If an edge is at infinity the size overflows, and the map is smaller than the area that they write.
+template <class Warper> bool projects(Warper &warper, cv::Size size, const cv::Mat &K, const cv::Mat &R) {
+  if (size.width <= 0 || size.height <= 0) return false;
+  const cv::Rect area = warper.warpRoi(size, K, R);  // checks the types of K and R
+  if (cv::determinant(K) == 0 || cv::determinant(R) == 0) return false;
+  return !area.empty() && area.x > INT_MIN + 1 && area.y > INT_MIN + 1;
+}
+
+/// A rectangle constructed from crossed corners represents the gap instead of an intersection.
+/// A shared boundary is a valid result, but cannot hold a cropped frame.
+inline bool commonArea(const std::vector<cv::Point> &corners, const std::vector<cv::Size> &sizes, bool allowTouching) {
+  if (corners.empty() || corners.size() != sizes.size()) return false;
+  int left = INT_MIN, top = INT_MIN, right = INT_MAX, bottom = INT_MAX;
+  for (size_t i = 0; i < corners.size(); ++i) {
+    const auto &p = corners[i];
+    const auto &s = sizes[i];
+    if (s.width < 0 || s.height < 0 || p.x > INT_MAX - s.width || p.y > INT_MAX - s.height) return false;
+    left = std::max(left, p.x);
+    top = std::max(top, p.y);
+    right = std::min(right, p.x + s.width);
+    bottom = std::min(bottom, p.y + s.height);
+  }
+  return allowTouching ? left <= right && top <= bottom : left < right && top < bottom;
+}
+
+/// cv::Stitcher::composePanorama wants one replacement for each image it kept, but looks them up with the
+/// numbers of the original images. It reads behind the end of its list if it left out an earlier one.
+/// It also places the replacements by the sizes of the original images.
+inline bool replacesComponent(const std::vector<cv::Mat> &images, const std::vector<int> &component,
+                              const std::vector<cv::Size> &sizes) {
+  return images.size() == component.size() && std::all_of(component.begin(), component.end(), [&](int i) {
+    return i >= 0 && size_t(i) < images.size() && images[i].size() == sizes.at(i);
+  });
+}
+
+template <class Image> bool areBytes(const std::vector<Image> &images) {
+  return std::all_of(images.begin(), images.end(), [](const Image &image) { return image.empty() || image.depth() == CV_8U; });
 }
 
 /// Stitching indexes corresponding masks without checking the length or pixel layout.

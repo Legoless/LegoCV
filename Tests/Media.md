@@ -78,6 +78,26 @@ and composition with replacement images. Estimation supplies the seam images for
 one call to `composePanorama()`. Pass images again or estimate another transform
 before composing a second time.
 
+After estimating a transform, call `component()` to see which images matched.
+`composePanorama()` works with any retained set. To supply replacements, pass
+one image of the original size for each retained index. For `[0, 1]` of three,
+pass two images. For `[1, 2]` of three, the replacement overload throws because
+the retained indices must start at zero and have no gaps. Estimate again with
+just the two matching images to use replacements. A rejected list leaves the
+estimate usable.
+
+Call `Timelapser.initialize(_:sizes:)` before `process`. Each initialization
+starts with a black frame, even when the size stays the same.
+
+`resultRoi`, `resultTl` and `resultRoiIntersection` require at least one image.
+An intersection can be empty when the images touch. A gap throws an error.
+The crop timelapser needs a nonempty intersection.
+
+The binary descriptor tests exercise widths from 2 to 61 bytes, including
+AKAZE descriptors. Padding a descriptor with zeros preserves Hamming distances.
+An image without features has no matches. Stitching and ORB feature detection
+require 8-bit images.
+
 `CV.detail.SphericalProjector(scale:K:R:)` sets the scale and camera matrices together.
 Choose a projection and a scale with `PyRotationWarper(type: "plane", scale: 9.5)`.
 The empty constructor throws because OpenCV leaves the implementation pointer null.

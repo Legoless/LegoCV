@@ -101,7 +101,7 @@ lcv_status lcv_stitching_detail_Blender_prepare(lcv_stitching_detail_Blender *in
   return lcv::guard([&] {
     auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
     auto value_sizes = lcv::in<std::vector<cv::Size>>(arg_sizes);
-    CV_Assert(!value_corners.empty() && value_corners.size() == value_sizes.size());
+    CV_Assert(!value_corners.empty() && value_corners.size() == value_sizes.size() && !cv::detail::resultRoi(value_corners, value_sizes).empty());
     lcv::ref<cv::detail::Blender>(instance).prepare(value_corners, value_sizes);
     instance->prepared = cv::detail::resultRoi(value_corners, value_sizes);
   });
@@ -202,6 +202,7 @@ lcv_status lcv_stitching_detail_MultiBandBlender_setNumBands(lcv_stitching_detai
 lcv_status lcv_stitching_detail_normalizeUsingWeightMap(const lcv_mat *arg_weight, lcv_mat *arg_src) noexcept {
   return lcv::guard([&] {
     CV_Assert(lcv::mat(arg_weight).size() == lcv::mat(arg_src).size());
+    CV_Assert(lcv::mat(arg_weight).type() != CV_16S || cv::countNonZero(lcv::mat(arg_weight) == -1) == 0);
     cv::detail::normalizeUsingWeightMap(lcv::mat(arg_weight), arg_src->m);
   });
 }
@@ -514,6 +515,7 @@ lcv_status lcv_stitching_detail_computeImageFeatures(lcv_core_Algorithm *arg_fea
     std::vector<cv::detail::ImageFeatures> value_features{};
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
     CV_Assert(value_masks.empty() || lcv::validMasks(value_images, value_masks));
+    CV_Assert(!dynamic_cast<cv::ORB *>(lcv::ptr<cv::Feature2D>(arg_featuresFinder).get()) || (lcv::areBytes(value_images) && "images have to be CV_8U"));
     cv::detail::computeImageFeatures(lcv::ptr<cv::Feature2D>(arg_featuresFinder), value_images, value_features, value_masks);
     lcv::Results results;
     auto out_arg_features = lcv::take(results, std::move(value_features));
@@ -525,6 +527,8 @@ lcv_status lcv_stitching_detail_computeImageFeatures(lcv_core_Algorithm *arg_fea
 lcv_status lcv_stitching_detail_computeImageFeatures_2(lcv_core_Algorithm *arg_featuresFinder, const lcv_mat *arg_image, lcv_stitching_detail_ImageFeatures *arg_features, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
     cv::detail::ImageFeatures value_features{};
+    CV_Assert(lcv::matOrEmpty(arg_mask).empty() || (lcv::mat(arg_mask).size == lcv::mat(arg_image).size && (lcv::mat(arg_mask).type() == CV_8U || lcv::mat(arg_mask).type() == CV_Bool)));
+    CV_Assert(!dynamic_cast<cv::ORB *>(lcv::ptr<cv::Feature2D>(arg_featuresFinder).get()) || lcv::mat(arg_image).empty() || lcv::mat(arg_image).depth() == CV_8U);
     cv::detail::computeImageFeatures(lcv::ptr<cv::Feature2D>(arg_featuresFinder), lcv::mat(arg_image), value_features, lcv::matOrEmpty(arg_mask));
     lcv::Results results;
     auto out_arg_features = lcv::take(results, std::move(value_features));
@@ -561,6 +565,12 @@ lcv_status lcv_stitching_detail_FeaturesMatcher_apply(lcv_stitching_detail_Featu
     auto value_features2 = lcv::in<cv::detail::ImageFeatures>(arg_features2);
     cv::detail::MatchesInfo value_matches_info{};
     CV_Assert(lcv::validDescriptors(value_features1) && lcv::validDescriptors(value_features2));
+    if (dynamic_cast<cv::detail::BestOf2NearestMatcher *>(instance->object.get())) {
+      lcv::padDescriptors(value_features1);
+      lcv::padDescriptors(value_features2);
+      if (value_features1.keypoints.empty() || value_features2.keypoints.empty())
+        value_features1.descriptors = value_features2.descriptors = cv::UMat();
+    }
     lcv::ref<cv::detail::FeaturesMatcher>(instance).operator ()(value_features1, value_features2, value_matches_info);
     lcv::Results results;
     auto out_arg_matches_info = lcv::take(results, std::move(value_matches_info));
@@ -575,6 +585,9 @@ lcv_status lcv_stitching_detail_FeaturesMatcher_apply2(lcv_stitching_detail_Feat
     std::vector<cv::detail::MatchesInfo> value_pairwise_matches{};
     CV_Assert(std::all_of(value_features.begin(), value_features.end(), lcv::validDescriptors<cv::detail::ImageFeatures>));
     CV_Assert(lcv::matOrEmpty(arg_mask).empty() || size_t(lcv::mat(arg_mask).rows) == value_features.size());
+    if (dynamic_cast<cv::detail::BestOf2NearestMatcher *>(instance->object.get())) {
+      for (auto &image : value_features) lcv::padDescriptors(image);
+    }
     lcv::ref<cv::detail::FeaturesMatcher>(instance).operator ()(value_features, value_pairwise_matches, lcv::Bridge<cv::UMat>::in(arg_mask));
     lcv::Results results;
     auto out_arg_pairwise_matches = lcv::take(results, std::move(value_pairwise_matches));
@@ -664,6 +677,8 @@ lcv_status lcv_stitching_detail_Estimator_apply(lcv_stitching_detail_Estimator *
     }
     CV_Assert(value_features.size() >= 2 && value_pairwise_matches.size() == value_features.size() * value_features.size());
     CV_Assert((!instance->suppliedFocals && !dynamic_cast<cv::detail::BundleAdjusterBase *>(instance->object.get())) || value_cameras.size() == value_features.size());
+    CV_Assert((!dynamic_cast<cv::detail::BundleAdjusterAffine *>(instance->object.get()) && !dynamic_cast<cv::detail::BundleAdjusterAffinePartial *>(instance->object.get())) || std::all_of(value_cameras.begin(), value_cameras.end(), [](const auto &camera) { return camera.R.rows >= 2 && camera.R.cols == 3; }));
+    CV_Assert(!dynamic_cast<cv::detail::AffineBasedEstimator *>(instance->object.get()) || std::all_of(value_pairwise_matches.begin(), value_pairwise_matches.end(), [](const auto &pair) { return pair.H.empty() || pair.H.size() == cv::Size(3, 3); }));
     if (auto *adjuster = dynamic_cast<cv::detail::BundleAdjusterBase *>(instance->object.get()))
       CV_Assert(lcv::validCorrespondences(value_features, value_pairwise_matches, adjuster->confThresh()));
     auto returned = lcv::ref<cv::detail::Estimator>(instance).operator ()(value_features, value_pairwise_matches, value_cameras);
@@ -793,6 +808,7 @@ lcv_status lcv_stitching_detail_BundleAdjusterAffinePartial_new(lcv_stitching_de
 lcv_status lcv_stitching_detail_waveCorrect(lcv_array *arg_rmats, int32_t arg_kind) noexcept {
   return lcv::guard([&] {
     auto value_rmats = lcv::copies(*arg_rmats);
+    CV_Assert(value_rmats.size() < 2 || std::all_of(value_rmats.begin(), value_rmats.end(), [](const cv::Mat &m) { return m.size() == cv::Size(3, 3) && m.type() == CV_32F; }));
     cv::detail::waveCorrect(value_rmats, lcv::in<cv::detail::WaveCorrectKind>(arg_kind));
     lcv::Results results;
     auto out_arg_rmats = lcv::take(results, std::move(value_rmats));

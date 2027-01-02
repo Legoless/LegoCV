@@ -34,6 +34,21 @@ import Testing
     return stitcher
   }
 
+  /// ORB looks for features in uninitialized memory if a color image isn't 8-bit.
+  @Test(arguments: [Mat.Depth.uint16, .float32])
+  func deeperImagesAreAnError(_ depth: Mat.Depth) throws {
+    let images = try crops().map { image in
+      let values = try image.elements(as: UInt8.self)
+      return depth == .uint16
+        ? try Mat(rows: image.rows, cols: image.cols, channels: 3, elements: values.map(UInt16.init))
+        : try Mat(rows: image.rows, cols: image.cols, channels: 3, elements: values.map(Float.init))
+    }
+    let stitcher = try configured(.scans)
+    expectError(code: Code.assertion, containing: "CV_8U") { _ = try stitcher.estimateTransform(images) }
+    expectError(code: Code.assertion, containing: "CV_8U") { _ = try stitcher.stitch(images) }
+    expectError(code: Code.assertion, containing: "CV_8U") { _ = try stitcher.stitch(images, masks: nil) }
+  }
+
   @Test func defaultsAndInsufficientImages() throws {
     let stitcher = try Stitcher.create()
     try expectNumbers(settings(stitcher), "stitching/defaults")
@@ -79,11 +94,58 @@ import Testing
     try #require(replacement.result == .ok)
     try expect(replacement.pano, matches: name)
     try expect(first.pano, matches: name)
+    // The corners still come from the sizes of the first set.
+    var smaller = images
+    smaller[1] = try images[1].region(rows: 0..<80, cols: 0..<100)
+    expectError(code: Code.assertion, containing: "replacesComponent") { _ = try stitcher.composePanorama(smaller) }
+    try expect(stitcher.composePanorama(images).pano, matches: name)
 
     let direct = try configured(mode)
     try CV.setRNGSeed(823)
     let result = try mode == .panorama ? direct.stitch(images) : direct.stitch(images, masks: masks)
     try #require(result.result == .ok)
     try expect(result.pano, matches: name)
+  }
+
+  @Test(arguments: [true, false])
+  func replacementImagesAfterOneWasDropped(_ first: Bool) throws {
+    let pair = try crops()
+    let negatives = try pair.map { try CV.subtract(Scalar(255, 255, 255), $0) }
+    let images = first ? [pair[0]] + pair : pair + [pair[1]]
+    let all = try Mat(rows: 112, cols: 128, elements: [UInt8](repeating: 255, count: 112 * 128))
+    let none = try Mat(rows: 112, cols: 128)
+    let masks = first ? [none, all, all] : [all, all, none]
+    let name = first ? "stitching/withoutFirst" : "stitching/withoutLast"
+    let stitcher = try configured(.scans)
+    try CV.setRNGSeed(823)
+    try #require(try stitcher.estimateTransform(images, masks: masks) == .ok)
+    let kept = try stitcher.component()
+    try expectNumbers(kept.map(Double.init), name + "Component")
+
+    // OpenCV wants as many images as it kept. A wrong number leaves the estimate usable.
+    expectError(code: Code.assertion, containing: "component") { _ = try stitcher.composePanorama(images) }
+    if first {
+      // It also looks the images up with the numbers in component(), and 2 is behind the end of a pair.
+      expectError(code: Code.assertion, containing: "component") { _ = try stitcher.composePanorama(pair) }
+    }
+    let output = try stitcher.composePanorama()
+    try #require(output.result == .ok)
+    try expect(output.pano, matches: name)
+    if first {
+      try CV.setRNGSeed(823)
+      try #require(try stitcher.estimateTransform(pair) == .ok)
+      #expect(try stitcher.component() == [0, 1])
+    }
+    for _ in 0..<2 {
+      let replaced = try stitcher.composePanorama(negatives)
+      try #require(replaced.result == .ok)
+      try expect(replaced.pano, matches: name + "Negative")
+    }
+
+    let direct = try configured(.scans)
+    try CV.setRNGSeed(823)
+    let stitched = try direct.stitch(images, masks: masks)
+    #expect(stitched.result == .ok)
+    try expect(stitched.pano, matches: name)
   }
 }

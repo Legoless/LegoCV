@@ -380,7 +380,13 @@ extension CV.detail {
       return unsafe CV.detail.Timelapser.lift(_result)
     }
 
+    /// Sets the area of the panorama and starts with a black frame.
+    ///
     /// C++: `cv::detail::Timelapser::initialize`
+    ///
+    /// - Parameters:
+    ///   - corners: Top-left corner of each image in panorama coordinates.
+    ///   - sizes: Size of each image. With `.crop`, the images must have a common area.
     public func initialize(_ corners: [Point], sizes: [Size]) throws(OpenCVError) {
       var _arena = Arena()
       defer { _arena.end() }
@@ -390,7 +396,7 @@ extension CV.detail {
       try unsafe check(lcv_stitching_detail_Timelapser_initialize(_instance, _arg_corners, _arg_sizes))
     }
 
-    /// Places the current frame at `tl` in panorama coordinates. Retrieve the result with `getDst()`.
+    /// Places the current frame at `tl` in panorama coordinates. Call `initialize(_:sizes:)` first and retrieve the result with `getDst()`.
     ///
     /// C++: `cv::detail::Timelapser::process`
     ///
