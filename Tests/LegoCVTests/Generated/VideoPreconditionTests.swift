@@ -64,6 +64,32 @@ extension PreconditionTests {
     #expect(try mog.getBackgroundImage().shape == image.shape)
   }
 
+  @Test(arguments: [false, true]) func aFailedFrameStillRebuildsTheBackgroundModel(knn: Bool) throws {
+    let image = try fixture("input/scene")
+    let part = try image.region(rows: 0..<image.rows / 2, cols: 0..<image.cols)
+    let model: BackgroundSubtractor
+    let resize: (Int) throws -> Void
+    if knn {
+      let object = try CV.createBackgroundSubtractorKNN()
+      model = object
+      resize = { try object.setNSamples($0) }
+    } else {
+      let object = try CV.createBackgroundSubtractorMOG2()
+      model = object
+      resize = { try object.setNMixtures($0) }
+    }
+    try resize(4)
+    _ = try model.apply(image)
+    // The mask has the wrong size. OpenCV notices only after making room for the new frame.
+    refused { _ = try model.apply(part, knownForegroundMask: Mat(rows: image.rows, cols: image.cols)) }
+    #expect(try model.getBackgroundImage().shape == part.shape)
+    try resize(40)
+    rejected { _ = try model.apply(part) }
+    rejected { _ = try model.getBackgroundImage() }
+    #expect(try model.apply(image).shape == image.shape)
+    #expect(try model.getBackgroundImage().shape == image.shape)
+  }
+
   @Test func opticalFlowCleanupAndPyramidLevels() throws {
     let image = try fixture("input/corners")
     let dis = try DISOpticalFlow.create()
