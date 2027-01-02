@@ -33,18 +33,23 @@ void lcv_video_Tracker_free(lcv_video_Tracker *instance) noexcept { delete insta
 
 lcv_status lcv_video_BackgroundSubtractor_apply(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_mat *arg_fgmask, double arg_learningRate) noexcept {
   return lcv::guard([&] {
+    CV_Assert(!instance->modelSize || arg_learningRate >= 1 || instance->modelSize == lcv::modelSize(*instance->object));
     lcv::ref<cv::BackgroundSubtractor>(instance).apply(lcv::mat(arg_image), arg_fgmask->m, arg_learningRate);
+    instance->modelSize = lcv::modelSize(*instance->object);
   });
 }
 
 lcv_status lcv_video_BackgroundSubtractor_apply_2(lcv_core_Algorithm *instance, const lcv_mat *arg_image, const lcv_mat *arg_knownForegroundMask, lcv_mat *arg_fgmask, double arg_learningRate) noexcept {
   return lcv::guard([&] {
+    CV_Assert(!instance->modelSize || arg_learningRate >= 1 || instance->modelSize == lcv::modelSize(*instance->object));
     lcv::ref<cv::BackgroundSubtractor>(instance).apply(lcv::mat(arg_image), lcv::mat(arg_knownForegroundMask), arg_fgmask->m, arg_learningRate);
+    instance->modelSize = lcv::modelSize(*instance->object);
   });
 }
 
 lcv_status lcv_video_BackgroundSubtractor_getBackgroundImage(lcv_core_Algorithm *instance, lcv_mat *arg_backgroundImage) noexcept {
   return lcv::guard([&] {
+    CV_Assert(instance->modelSize ? instance->modelSize == lcv::modelSize(*instance->object) : !std::dynamic_pointer_cast<cv::BackgroundSubtractorKNN>(instance->object));
     lcv::ref<cv::BackgroundSubtractor>(instance).getBackgroundImage(arg_backgroundImage->m);
   });
 }
@@ -73,6 +78,7 @@ lcv_status lcv_video_BackgroundSubtractorMOG2_getNMixtures(lcv_core_Algorithm *i
 
 lcv_status lcv_video_BackgroundSubtractorMOG2_setNMixtures(lcv_core_Algorithm *instance, int32_t arg_nmixtures) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_nmixtures > 0 && arg_nmixtures <= 255);
     lcv::ref<cv::BackgroundSubtractorMOG2>(instance).setNMixtures(arg_nmixtures);
   });
 }
@@ -251,6 +257,7 @@ lcv_status lcv_video_BackgroundSubtractorKNN_getNSamples(lcv_core_Algorithm *ins
 
 lcv_status lcv_video_BackgroundSubtractorKNN_setNSamples(lcv_core_Algorithm *instance, int32_t arg_nN) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_nN > 0);
     lcv::ref<cv::BackgroundSubtractorKNN>(instance).setNSamples(arg_nN);
   });
 }
@@ -440,6 +447,7 @@ lcv_status lcv_video_findTransformECCMultiScale(const lcv_mat *arg_reference, co
   return lcv::guard([&] {
     using namespace cv;
     auto value_eccParams = (arg_eccParams ? lcv::in<cv::ECCParameters>(*arg_eccParams) : ECCParameters());
+    CV_Assert(value_eccParams.nlevels > 0);
     auto returned = cv::findTransformECCMultiScale(lcv::mat(arg_reference), lcv::mat(arg_sample), arg_warpMatrix->m, value_eccParams, lcv::matOrEmpty(arg_referenceMask), lcv::matOrEmpty(arg_sampleMask));
     auto out_result = returned;
     *result = out_result;
@@ -500,6 +508,7 @@ lcv_status lcv_video_DenseOpticalFlow_calc(lcv_core_Algorithm *instance, const l
 
 lcv_status lcv_video_DenseOpticalFlow_collectGarbage(lcv_core_Algorithm *instance) noexcept {
   return lcv::guard([&] {
+    CV_Assert(!std::dynamic_pointer_cast<cv::DISOpticalFlow>(instance->object));
     lcv::ref<cv::DenseOpticalFlow>(instance).collectGarbage();
   });
 }

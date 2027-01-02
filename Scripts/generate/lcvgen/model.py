@@ -63,6 +63,7 @@ class Call:
     item: object = None
     checks: tuple = ()       # preconditions not checked by the C++ implementation
     state: dict = field(default_factory=dict)  # statements around the checks and the native call
+    api_note: dict = None    # verified behavior or corrected parameter descriptions
 
     @property
     def static(self):
@@ -126,7 +127,7 @@ class Overrides:
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
                "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "defaults", "initial_guesses",
-               "parameter_names", "state")
+               "parameter_names", "state", "api_notes")
     _LISTS = ("memberwise", "keeps_alive", "internal")
     _MEMBERS = ("arguments", "modes", "mat_inputs", "field_defaults", "defaults", "parameter_names")
     _NAMES = ("inputs", "omit", "updates", "zeroed", "prefixes")
@@ -211,6 +212,12 @@ class Overrides:
             if not isinstance(guess, dict) or set(guess) != {"flag", "outputs"} or not isinstance(guess["flag"], str) or \
                     not isinstance(guess["outputs"], list) or not all(isinstance(s, str) for s in guess["outputs"]):
                 raise SystemExit(f"error: initial_guesses: {name} needs a flag and a list of outputs, got {guess!r}")
+        for name, note in self.api_notes.items():
+            if not isinstance(note, dict) or set(note) - {"parameters"} != {"text"} or \
+                    not isinstance(note["text"], str) or not note["text"].strip() or \
+                    not isinstance(note.get("parameters", {}), dict) or \
+                    not all(isinstance(v, str) and v.strip() for v in note.get("parameters", {}).values()):
+                raise SystemExit(f"error: api_notes: {name} has invalid documentation: {note!r}")
         keys = {"memberwise": {"fields"}, "vector": {"shape", "element"},
                 "matrix": {"shape", "element", "access"}, "handwritten": set()}
         for name, info in self.values.items():
@@ -851,6 +858,11 @@ class Model:
             plans.add(tuple(sorted(variant.items())))
             params = [self._param(function, a, scope, docs, variant) for a in function.arguments]
             call = Call(function, owner, self._name(function), "", params, variant=len(result))
+            call.api_note = self.overrides.get("api_notes", function.name)
+            if call.api_note:
+                extra = set(call.api_note.get("parameters", {})) - known
+                if extra:
+                    raise SystemExit(f"error: unknown parameters in api_notes for {function.name}: {sorted(extra)}")
             call.internal = self.overrides.listed("internal", function.name)
             call.checks = self.overrides.get("checks", _signature(function)) or self.overrides.get("checks", function.name, ())
             call.constructor = function.is_constructor

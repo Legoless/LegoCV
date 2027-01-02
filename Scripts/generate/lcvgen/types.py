@@ -187,8 +187,10 @@ class ClassInfo:
     def state_fields(self):
         """C++ fields shared by the classes that use this root handle."""
         return {
+            "cv.Algorithm": {"modelSize": "int"},
             "cv.ANNIndex": {"dimension": "int"},
             "cv.dnn.Model": {"vocPruneSize": "int"},
+            "cv.Tracker": {"initialized": "bool"},
         }.get(self.root.source.name, {})
 
     def type(self, pointer=False):

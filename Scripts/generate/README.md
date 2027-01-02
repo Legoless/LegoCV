@@ -157,6 +157,10 @@ recognizer remembers the beam search prune size when it is set and checks it aga
 vocabulary only at recognition time. Unknown functions, phases, arguments or handle fields stop
 generation.
 
+Use `api_notes` to explain a restriction in every Swift overload and in the binding notes in
+`Coverage.md`. Each entry has a `text` string and an optional `parameters` table keyed by C++ name
+when the header gives an incorrect parameter description.
+
 The checks cover empty and mismatched matrices, codes that OpenCV doesn't expect and calls in the wrong order.
 They don't cover sizes, distances or iteration counts near the limits of `int`, infinities, or nested text
 expressions. Some of those still run out of memory, take forever or read outside a matrix in OpenCV 5.1.0.

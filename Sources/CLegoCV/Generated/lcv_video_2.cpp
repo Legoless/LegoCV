@@ -395,13 +395,17 @@ lcv_status lcv_video_SparsePyrLKOpticalFlow_create(lcv_core_Size arg_winSize, in
 lcv_status lcv_video_Tracker_init(lcv_video_Tracker *instance, const lcv_mat *arg_image, lcv_core_Rect arg_boundingBox) noexcept {
   return lcv::guard([&] {
     auto value_boundingBox = lcv::in<cv::Rect>(arg_boundingBox);
+    CV_Assert(lcv::trackable(lcv::ref<cv::Tracker>(instance), lcv::mat(arg_image), value_boundingBox));
+    instance->initialized = false;
     lcv::ref<cv::Tracker>(instance).init(lcv::mat(arg_image), value_boundingBox);
+    instance->initialized = true;
   });
 }
 
 lcv_status lcv_video_Tracker_update(lcv_video_Tracker *instance, const lcv_mat *arg_image, lcv_core_Rect *arg_boundingBox, bool *result) noexcept {
   return lcv::guard([&] {
     cv::Rect value_boundingBox{};
+    CV_Assert(instance->initialized);
     auto returned = lcv::ref<cv::Tracker>(instance).update(lcv::mat(arg_image), value_boundingBox);
     lcv::Results results;
     auto out_arg_boundingBox = lcv::out<cv::Rect>(results, value_boundingBox);

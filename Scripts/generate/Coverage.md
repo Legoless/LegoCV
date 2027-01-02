@@ -407,6 +407,12 @@ The other 33 lack some or all of their behavior. Several depend on the same miss
 | stitching | `cv.detail.restoreImageFromLaplacePyrGpu(vector_UMat pyr)` | the type UMat |
 | videoio | `cv.VideoCapture.waitAny(vector_VideoCapture streams, vector_int readyIndex, int64 timeoutNs)` | a list of cv::VideoCapture objects held by value |
 
+## Binding notes
+
+- video — `cv.BackgroundSubtractor.apply` — After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model.
+- video — `cv.DenseOpticalFlow.collectGarbage` — OpenCV 5.1.0 cannot safely clear DIS optical flow buffers. Release the DIS object and create a new one instead.
+- video — `cv.Tracker.init` — TrackerMIL needs a box entirely inside the image and large enough to sample features. For a CGRect, clip it with `box.intersection(imageBounds)` before converting it to `Rect`.
+
 ## Arguments left at their C++ defaults
 
 - core — `cv.randShuffle` uses the default `0` for `rng` (RNG*)

@@ -416,6 +416,7 @@ def functions(call):
     optional = any(p.mode == "IO" and p.nullable for p in call.inputs)
     cpp = call.source.name.replace(".", "::")
     names = {p.name: a.name for p, a in zip(call.params, call.source.arguments)}
+    corrections = (call.api_note or {}).get("parameters")
     for omit in ([True, False] if optional else [False]):
         inputs = _inputs(call, omit)
         for into in ([False, True] if call.mats else [False]):
@@ -427,16 +428,20 @@ def functions(call):
                 supplied = call.initial_guess and call.source.name == "cv.Feature2D.detectAndCompute"
                 if supplied:
                     comment = ["Computes descriptors for the supplied keypoints."]
+                if call.api_note:
+                    comment.append(call.api_note["text"])
                 comment.append(f"C++: `{cpp}`")
                 if supplied:
                     comment.append("- Parameter keypoints: OpenCV updates this list to match the descriptor rows.")
                 if into:
                     comment += _unwritten(call)
                     comment += [docs.destination(call.source.doc, names.get(p.name, p.name), p.swift,
-                                                 p.unwritten == "zeroed") for p in call.mats]
+                                                 p.unwritten == "zeroed", corrections) for p in call.mats]
             else:
-                comment = docs.function(call.source.doc, provided, outputs, label_, cpp,
-                                        _unwritten(call, returned=True))
+                notes = _unwritten(call, returned=True)
+                if call.api_note:
+                    notes.append(call.api_note["text"])
+                comment = docs.function(call.source.doc, provided, outputs, label_, cpp, notes, corrections)
             lines = [docs.comment(comment, 0).rstrip()]
             if call.fluent:
                 lines.append("@discardableResult")

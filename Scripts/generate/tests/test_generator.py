@@ -450,6 +450,27 @@ class GeneratorTests(unittest.TestCase):
             self.assertLess(body.index("getVocabulary().size() + 1"), body.index(".recognize("))
             self.assertIn("CTC-prefix-beam-search", body)
 
+    def test_video_guards_cover_each_overload(self):
+        for name, check, count in (("cv.Tracker.init", "trackable(", 1), ("cv.Tracker.update", "instance->initialized", 1),
+                                   ("cv.BackgroundSubtractor.apply", "instance->modelSize", 2),
+                                   ("cv.BackgroundSubtractor.getBackgroundImage", "instance->modelSize", 1),
+                                   ("cv.DenseOpticalFlow.collectGarbage", "cv::DISOpticalFlow", 1),
+                                   ("cv.findTransformECCMultiScale", "value_eccParams.nlevels > 0", 1)):
+            calls = [c for c in self.all.calls["video"] if c.source.name == name]
+            self.assertEqual(len(calls), count, name)
+            for call in calls:
+                self.assertIn(check, cpp.function(call), name)
+        tracker = next(c for c in self.all.calls["video"] if c.source.name == "cv.Tracker.init")
+        self.assertIn("box.intersection(", swift.functions(tracker))
+
+    def test_bad_documentation_fields_stop_generation(self):
+        for note, typo in (({"text": "Test", "paramters": {}}, "paramters"),
+                           ({"text": "Test", "parameters": {"bbx": "Bad label"}}, "bbx")):
+            overrides = model.Overrides(HERE / "overrides")
+            overrides.api_notes["cv.Tracker.init"] = note
+            with self.subTest(note), self.assertRaisesRegex(SystemExit, typo):
+                model.Model(self.parsed, overrides, self.pin.modules)
+
     def test_a_struct_default_that_the_headers_do_not_give_stops_generation(self):
         overrides = model.Overrides(HERE / "overrides")
         del overrides.field_defaults["cv.detail.CameraParams"]

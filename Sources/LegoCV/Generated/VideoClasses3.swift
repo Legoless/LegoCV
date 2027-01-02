@@ -698,6 +698,7 @@ internal import CLegoCV
 
   /// Initialize the tracker with a known bounding box that surrounded the target
   ///
+  /// TrackerMIL needs a box entirely inside the image and large enough to sample features. For a CGRect, clip it with `box.intersection(imageBounds)` before converting it to `Rect`.
   /// C++: `cv::Tracker::init`
   ///
   /// - Parameters:

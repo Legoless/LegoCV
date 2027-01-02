@@ -2,6 +2,9 @@
 
 from .types import ClassInfo, ValueInfo
 
+# Include module-specific helpers only where they are used.
+_CHECK_HEADERS = {"video": "lcv_video_checks.hpp"}
+
 
 def ordered_values(model):
     """C needs a full definition of every field before the enclosing struct."""
@@ -148,6 +151,8 @@ def bridge(model, module):
                 require(field.type)
     lines += [f'#include "lcv_{name}.hpp"' for name in sorted(used - {module})]
     lines += [""] + [f"#include <{h}>" for h in _includes(model, module)] + [""]
+    if module in _CHECK_HEADERS:
+        lines += [f'#include "{_CHECK_HEADERS[module]}"', ""]
     if module == "core":
         major, minor, revision = model.headers.version
         lines += [f"static_assert(CV_VERSION_MAJOR == {major} && CV_VERSION_MINOR == {minor} && "

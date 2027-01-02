@@ -222,9 +222,11 @@ def brief(doc):
     return lines
 
 
-def function(doc, inputs, outputs, result_label, source_name, notes=()):
+def function(doc, inputs, outputs, result_label, source_name, notes=(), corrections=None):
     """The comment of a method. `inputs` and `outputs` are (argument name in C++, name in Swift)."""
     main, parameters, returns = _sections(doc or "")
+    if corrections:
+        parameters = {**parameters, **corrections}
     lines = _body(main)
     lines += ([""] if lines else []) + [*notes, f"C++: `{source_name}`"]
     described = [(swift, _flat(parameters[name])) for name, swift in inputs if name in parameters]
@@ -246,9 +248,11 @@ def _sentence(words):
     return words if words.endswith((".", "!", "?", ":")) else words + "."
 
 
-def destination(doc, name, swift, zeroed):
+def destination(doc, name, swift, zeroed, corrections=None):
     """Describe the local Swift parameter of an into: overload, including outputs with no C++ comment."""
     _, parameters, returns = _sections(doc or "")
+    if corrections:
+        parameters = {**parameters, **corrections}
     words = _flat(returns if name == "result" else parameters.get(name, ""))
     description = _sentence(words) if words else "The destination matrix."
     storage = ("Its contents are replaced. Unwritten elements are zero." if zeroed else

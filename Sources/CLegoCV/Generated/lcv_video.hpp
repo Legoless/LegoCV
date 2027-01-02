@@ -22,12 +22,15 @@
 #include <opencv2/video/detail/tracking.detail.hpp>
 #include <opencv2/video/tracking.hpp>
 
+#include "lcv_video_checks.hpp"
+
 struct lcv_video_KalmanFilter : lcv::Counted {
   cv::Ptr<cv::KalmanFilter> object;
 };
 
 struct lcv_video_Tracker : lcv::Counted {
   cv::Ptr<cv::Tracker> object;
+  bool initialized{};
 };
 
 namespace lcv {
