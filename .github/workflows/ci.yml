@@ -1,0 +1,120 @@
+name: LegoCV
+
+on:
+  pull_request:
+    branches: [feature/opencv-5, master]
+  push:
+    branches: [feature/opencv-5, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: legocv-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: CI checks
+    runs-on: ubuntu-24.04
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -B Scripts/ci/run_python_tests.py Scripts/ci
+      - name: Check generated bindings
+        run: |
+          Scripts/generate/generate.py --check
+          python3 -B Scripts/ci/run_python_tests.py Scripts/generate/tests
+
+  # One Mac avoids three more waits for a hosted runner. Save before testing.
+  apple:
+    name: macOS, iOS and visionOS
+    runs-on: xcode-27
+    timeout-minutes: 350
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - *checkout
+      - &key
+        name: Identify OpenCV inputs
+        id: key
+        run: |
+          key=$(Scripts/ci/opencv-key.sh)
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache
+        with: &framework
+          path: Artifacts/COpenCV.xcframework
+          key: ${{ steps.key.outputs.key }}
+      - name: Build the XCFramework
+        id: build
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          JOBS: 4
+          GIT_HTTP_LOW_SPEED_LIMIT: 1024
+          GIT_HTTP_LOW_SPEED_TIME: 60
+        run: |
+          # Retry only a dropped initial clone, before compilation starts.
+          Scripts/build-opencv-apple.sh || {
+            result=$?
+            if [[ $result != 128 || -e local/apple/opencv ]]; then exit "$result"; fi
+            Scripts/build-opencv-apple.sh
+          }
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.build.outcome == 'success'
+        with: *framework
+      - name: Test the OpenCV build scripts
+        if: hashFiles('Scripts/tests/**') != ''
+        run: python3 -B Scripts/ci/run_python_tests.py Scripts/tests
+      - name: Test macOS in debug, release and AddressSanitizer
+        if: &built ${{ !cancelled() && (steps.cache.outputs.cache-hit == 'true' || steps.build.outcome == 'success') }}
+        run: Scripts/ci/test-apple.sh macOS
+      - name: Build for iOS devices and test on the simulator
+        if: *built
+        run: Scripts/ci/test-apple.sh iOS
+      - name: Build for visionOS devices and test on the simulator
+        if: *built
+        run: Scripts/ci/test-apple.sh visionOS
+
+  opencv-linux:
+    name: OpenCV for Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - *checkout
+      - *key
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache
+        with:
+          path: Artifacts/COpenCV.artifactbundle
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+      - if: steps.cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          JOBS=4 Scripts/build-opencv-linux.sh | tee local/ci/linux-build.log || exit 1
+          python3 Scripts/ci/linux-packages.py --verify local/ci/linux-packages.txt < local/ci/linux-build.log
+
+  linux:
+    name: Linux ${{ matrix.arch }}
+    needs: opencv-linux
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    steps:
+      - *checkout
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: Artifacts/COpenCV.artifactbundle
+          key: ${{ needs.opencv-linux.outputs.key }}
+          fail-on-cache-miss: true
+      - run: Scripts/ci/test-linux.sh

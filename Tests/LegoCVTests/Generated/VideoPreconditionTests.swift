@@ -64,30 +64,91 @@ extension PreconditionTests {
     #expect(try mog.getBackgroundImage().shape == image.shape)
   }
 
-  @Test(arguments: [false, true]) func aFailedFrameStillRebuildsTheBackgroundModel(knn: Bool) throws {
+  @Test(arguments: [false, true]) func aFailedFrameLeavesTheBackgroundModelUsable(knn: Bool) throws {
     let image = try fixture("input/scene")
     let part = try image.region(rows: 0..<image.rows / 2, cols: 0..<image.cols)
     let model: BackgroundSubtractor
-    let resize: (Int) throws -> Void
+    let setCount, setHistory: (Int) throws -> Void
     if knn {
       let object = try CV.createBackgroundSubtractorKNN()
       model = object
-      resize = { try object.setNSamples($0) }
+      setCount = { try object.setNSamples($0) }
+      setHistory = { try object.setHistory($0) }
     } else {
       let object = try CV.createBackgroundSubtractorMOG2()
       model = object
-      resize = { try object.setNMixtures($0) }
+      setCount = { try object.setNMixtures($0) }
+      setHistory = { try object.setHistory($0) }
     }
-    try resize(4)
+    rejected { _ = try model.apply(Mat()) }
+    try setCount(4)
     _ = try model.apply(image)
-    // The mask has the wrong size. OpenCV notices only after making room for the new frame.
-    refused { _ = try model.apply(part, knownForegroundMask: Mat(rows: image.rows, cols: image.cols)) }
-    #expect(try model.getBackgroundImage().shape == part.shape)
-    try resize(40)
-    rejected { _ = try model.apply(part) }
+    let background: [UInt8] = try model.getBackgroundImage().elements()
+
+    // None of these reach OpenCV, which would first make room for the new frame.
+    let cube = try Mat(shape: [4, 5, 6])
+    rejected { _ = try model.apply(Mat()) }
+    rejected { _ = try model.apply(cube, learningRate: 1) }
+    rejected { _ = try model.apply(part, knownForegroundMask: Mat(rows: image.rows, cols: image.cols)) }
+    rejected { _ = try model.apply(part, knownForegroundMask: Mat(rows: part.rows, cols: part.cols, channels: 3)) }
+    #expect(try model.getBackgroundImage().elements() == background)
+    try setCount(40)
+    rejected { _ = try model.apply(image) }
+    try setCount(4)
+    _ = try model.apply(image, knownForegroundMask: Mat())
+
+    // OpenCV refuses a negative learning rate, for a frame of another size after making room for it.
+    try setHistory(-1)
+    refused { _ = try model.apply(image) }
+    #expect(try model.getBackgroundImage().shape == image.shape)
+    refused { _ = try model.apply(part) }
     rejected { _ = try model.getBackgroundImage() }
+    try setHistory(500)
+    try setCount(40)
+    rejected { _ = try model.apply(part) }
     #expect(try model.apply(image).shape == image.shape)
     #expect(try model.getBackgroundImage().shape == image.shape)
+  }
+
+  @Test func aBackgroundModelHasToFitIntoOpenCVsArithmetic() throws {
+    // 3 x 4 x 86 bytes for each of 1920 x 1080 pixels is just below 2^31, so 87 samples are too many.
+    let frame = try Mat(rows: 1080, cols: 1920, channels: 3)
+    let knn = try CV.createBackgroundSubtractorKNN()
+    try knn.setNSamples(87)
+    rejected { _ = try knn.apply(frame) }
+    try knn.setNSamples(200)
+    rejected { _ = try knn.apply(frame) }
+    rejected { _ = try knn.getBackgroundImage() }
+    try knn.setNSamples(7)
+    #expect(try knn.apply(frame).shape == frame.shape)
+    let mog = try CV.createBackgroundSubtractorMOG2()
+    try mog.setNMixtures(255)
+    rejected { _ = try mog.apply(frame) }
+    try mog.setNMixtures(5)
+    #expect(try mog.apply(frame).shape == frame.shape)
+  }
+
+  @Test(arguments: ["BackgroundSubtractor.KNN", "BackgroundSubtractor.MOG2"])
+  func aBackgroundModelNeedsAPositiveCountFromAFile(name: String) throws {
+    let image = try fixture("input/scene")
+    let knn = name.hasSuffix("KNN")
+    let model: BackgroundSubtractor =
+      try knn ? CV.createBackgroundSubtractorKNN() : CV.createBackgroundSubtractorMOG2()
+    func load(_ line: String) throws {
+      let settings = "%YAML:1.0\n---\nname: \"\(name)\"\nhistory: 500\n\(line)"
+      let storage = try FileStorage(filename: settings, flags: [.read, .memory])
+      try model.read(storage.root())
+    }
+    let key = knn ? "nsamples" : "nmixtures"
+    for line in ["", "\(key): 0\n", "\(key): -3\n"] {
+      try load(line)
+      rejected { _ = try model.apply(image) }
+      rejected { _ = try model.apply(image, learningRate: 1) }
+    }
+    try load("\(key): 4\n")
+    #expect(try model.apply(image).shape == image.shape)
+    try load("")
+    rejected { _ = try model.apply(image, learningRate: 1) }
   }
 
   @Test func opticalFlowCleanupAndPyramidLevels() throws {

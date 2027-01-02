@@ -33,27 +33,36 @@ void lcv_video_Tracker_free(lcv_video_Tracker *instance) noexcept { delete insta
 
 lcv_status lcv_video_BackgroundSubtractor_apply(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_mat *arg_fgmask, double arg_learningRate) noexcept {
   return lcv::guard([&] {
-    CV_Assert(!instance->modelSize || arg_learningRate >= 1 || lcv::mat(arg_image).size() != instance->frameSize || lcv::mat(arg_image).type() != instance->frameType || instance->modelSize == lcv::modelSize(*instance->object));
+    const bool newModel = arg_learningRate >= 1 || lcv::mat(arg_image).rows != instance->frameSize.height || lcv::mat(arg_image).cols != instance->frameSize.width || lcv::mat(arg_image).type() != instance->frameType;
+    CV_Assert(lcv::mat(arg_image).dims <= 2 && !lcv::mat(arg_image).empty() && lcv::modelFits(*instance->object, lcv::mat(arg_image)));
+    CV_Assert(!instance->modelSize || newModel || instance->modelSize == lcv::modelSize(*instance->object));
+    instance->modelReady = instance->modelReady && !newModel;
     instance->modelSize = lcv::modelSize(*instance->object);
     instance->frameSize = lcv::mat(arg_image).size();
     instance->frameType = lcv::mat(arg_image).type();
     lcv::ref<cv::BackgroundSubtractor>(instance).apply(lcv::mat(arg_image), arg_fgmask->m, arg_learningRate);
+    instance->modelReady = true;
   });
 }
 
 lcv_status lcv_video_BackgroundSubtractor_apply_2(lcv_core_Algorithm *instance, const lcv_mat *arg_image, const lcv_mat *arg_knownForegroundMask, lcv_mat *arg_fgmask, double arg_learningRate) noexcept {
   return lcv::guard([&] {
-    CV_Assert(!instance->modelSize || arg_learningRate >= 1 || lcv::mat(arg_image).size() != instance->frameSize || lcv::mat(arg_image).type() != instance->frameType || instance->modelSize == lcv::modelSize(*instance->object));
+    const bool newModel = arg_learningRate >= 1 || lcv::mat(arg_image).rows != instance->frameSize.height || lcv::mat(arg_image).cols != instance->frameSize.width || lcv::mat(arg_image).type() != instance->frameType;
+    CV_Assert(lcv::mat(arg_image).dims <= 2 && !lcv::mat(arg_image).empty() && lcv::modelFits(*instance->object, lcv::mat(arg_image)));
+    CV_Assert(!instance->modelSize || newModel || instance->modelSize == lcv::modelSize(*instance->object));
+    CV_Assert(lcv::mat(arg_knownForegroundMask).empty() || (lcv::mat(arg_knownForegroundMask).type() == CV_8UC1 && lcv::mat(arg_knownForegroundMask).size() == lcv::mat(arg_image).size()));
+    instance->modelReady = instance->modelReady && !newModel;
     instance->modelSize = lcv::modelSize(*instance->object);
     instance->frameSize = lcv::mat(arg_image).size();
     instance->frameType = lcv::mat(arg_image).type();
     lcv::ref<cv::BackgroundSubtractor>(instance).apply(lcv::mat(arg_image), lcv::mat(arg_knownForegroundMask), arg_fgmask->m, arg_learningRate);
+    instance->modelReady = true;
   });
 }
 
 lcv_status lcv_video_BackgroundSubtractor_getBackgroundImage(lcv_core_Algorithm *instance, lcv_mat *arg_backgroundImage) noexcept {
   return lcv::guard([&] {
-    CV_Assert(instance->modelSize ? instance->modelSize == lcv::modelSize(*instance->object) : !std::dynamic_pointer_cast<cv::BackgroundSubtractorKNN>(instance->object));
+    CV_Assert(instance->modelSize ? instance->modelReady && instance->modelSize == lcv::modelSize(*instance->object) : !std::dynamic_pointer_cast<cv::BackgroundSubtractorKNN>(instance->object));
     lcv::ref<cv::BackgroundSubtractor>(instance).getBackgroundImage(arg_backgroundImage->m);
   });
 }
