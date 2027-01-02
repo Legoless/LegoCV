@@ -20,10 +20,10 @@ pixels, so its sides measure 20 and 12. Its area is 240 and its perimeter is 64.
 |---|---|
 | A contour from `findContours` or `findContoursLinkRuns` | Pass the `[Point]` directly to `arcLength`, `contourArea`, `boundingRect`, `moments`, the polygon and hull operations, or a shape fit. |
 | A `[Point2f]` from `RotatedRect.points()` | Pass the points to the shape operations without rounding the coordinates. |
-| A matrix from `goodFeaturesToTrack` | Pass it as `corners: &corners` to `cornerSubPix`. The inout `[Point2f]` form still works. |
+| A matrix from `goodFeaturesToTrack` | Check `corners.isEmpty` first. If points were found, pass `corners: &corners` to `cornerSubPix`. The inout `[Point2f]` form still works. |
 | A hull from `convexHull` | Pass the matrix to `fillConvexPoly`. For `convexityDefects`, request indices with `returnPoints: false`. |
 | A histogram from `calcHist` | Pass it to `compareHist` or `calcBackProject`. Channel indices count across the input images in order. |
-| A matrix's `shape` | Pass the `[Int]` to `broadcast`. A matrix of Int32 dimensions also works, including a column with padded rows. |
+| A matrix's `shape` | Pass the `[Int]` to `broadcast`. An empty shape represents a scalar. All dimensions must be nonnegative. An Int32 matrix also works, including a column with padded rows. |
 
 OpenCV limits some operations to one coordinate type. Defects take integer points.
 The minimum enclosing convex polygon and the affine and perspective map fits take
