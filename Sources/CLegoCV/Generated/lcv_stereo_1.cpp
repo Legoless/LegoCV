@@ -24,6 +24,8 @@ lcv_status lcv_stereo_stereoRectify(const lcv_mat *arg_cameraMatrix1, const lcv_
     auto value_newImageSize = lcv::in<cv::Size>(arg_newImageSize);
     cv::Rect value_validPixROI1{};
     cv::Rect value_validPixROI2{};
+    CV_Assert(lcv::mat(arg_cameraMatrix1).size() == cv::Size(3, 3));
+    CV_Assert(lcv::mat(arg_cameraMatrix2).size() == cv::Size(3, 3));
     cv::stereoRectify(lcv::mat(arg_cameraMatrix1), lcv::mat(arg_distCoeffs1), lcv::mat(arg_cameraMatrix2), lcv::mat(arg_distCoeffs2), value_imageSize, lcv::mat(arg_R), lcv::mat(arg_T), arg_R1->m, arg_R2->m, arg_P1->m, arg_P2->m, arg_Q->m, arg_flags, arg_alpha, value_newImageSize, &value_validPixROI1, &value_validPixROI2);
     lcv::Results results;
     auto out_arg_validPixROI1 = lcv::out<cv::Rect>(results, value_validPixROI1);
@@ -37,6 +39,7 @@ lcv_status lcv_stereo_stereoRectify(const lcv_mat *arg_cameraMatrix1, const lcv_
 lcv_status lcv_stereo_stereoRectifyUncalibrated(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_F, lcv_core_Size arg_imgSize, lcv_mat *arg_H1, lcv_mat *arg_H2, double arg_threshold, bool *result) noexcept {
   return lcv::guard([&] {
     auto value_imgSize = lcv::in<cv::Size>(arg_imgSize);
+    CV_Assert(lcv::mat(arg_F).size() == cv::Size(3, 3));
     auto returned = cv::stereoRectifyUncalibrated(lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_F), value_imgSize, arg_H1->m, arg_H2->m, arg_threshold);
     auto out_result = returned;
     *result = out_result;

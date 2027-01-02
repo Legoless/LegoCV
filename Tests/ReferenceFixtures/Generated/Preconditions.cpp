@@ -1,6 +1,7 @@
 #include "Bindings.hpp"
 
 #include <opencv2/geometry.hpp>
+#include <opencv2/stereo.hpp>
 
 namespace generated {
 
@@ -27,6 +28,26 @@ static void poses(Fixtures &f) {
   cv::fisheye::projectPoints(world, fish, r, t, k, d);
   f.write("Generated/poseImage", image);
   f.write("Generated/poseFishImage", fish);
+  cv::Mat second, mask;
+  cv::projectPoints(world, r, t + cv::Mat(cv::Vec3d(0.4, 0, 0)), k, d, second);
+  f.write("Generated/poseSecondImage", second);
+  cv::UsacParams params;
+  params.sampler = cv::SAMPLING_PROSAC;
+  cv::Mat camera = k.clone(), rv, tv;
+  const bool solvedUSAC = cv::solvePnPRansac(world, image, camera, d, rv, tv, mask, params);
+  std::vector<double> sizes{double(cv::findHomography(image, image, mask, params).rows),
+                            double(cv::estimateAffine2D(image, image, mask, params).rows),
+                            double(cv::findFundamentalMat(image, second, mask, params).rows), double(solvedUSAC),
+                            double(cv::findEssentialMat(image, second, camera, camera, d, d, mask, params).rows)};
+  for (auto method : {cv::SAMPLING_NAPSAC, cv::SAMPLING_PROGRESSIVE_NAPSAC, cv::SAMPLING_UNIFORM}) {
+    params.sampler = method;
+    if (method == cv::SAMPLING_UNIFORM) params.loMethod = cv::LOCAL_OPTIM_GC;
+    sizes.push_back(cv::findEssentialMat(image, second, camera, camera, cv::Mat(), cv::Mat(), mask, params).rows);
+  }
+  numbers(f, "usacModels", sizes);
+  const cv::Mat fundamental = cv::Mat_<double>({3, 3}, {0, 0, 0, 0, 0, 1, 0, -1, 0});
+  cv::Mat h1, h2;
+  CV_Assert(cv::stereoRectifyUncalibrated(image, image, fundamental, {160, 120}, h1, h2));
   for (bool wide : {false, true}) {
     const std::string prefix = wide ? "Generated/poseFish" : "Generated/pose";
     const cv::Mat &pixels = wide ? fish : image;

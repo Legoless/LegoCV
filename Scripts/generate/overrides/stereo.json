@@ -1,4 +1,11 @@
 {
+  "checks": {
+    "cv.stereoRectifyUncalibrated": ["lcv::mat(arg_F).size() == cv::Size(3, 3)"],
+    "cv.stereoRectify": [
+      "lcv::mat(arg_cameraMatrix1).size() == cv::Size(3, 3)",
+      "lcv::mat(arg_cameraMatrix2).size() == cv::Size(3, 3)"
+    ]
+  },
   "returns": {
     "cv.StereoBM.getPreFilterType": "StereoBM_PreFilterType",
     "cv.StereoSGBM.getMode": "StereoSGBM_Mode"

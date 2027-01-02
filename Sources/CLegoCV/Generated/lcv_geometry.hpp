@@ -21,6 +21,8 @@
 #include <opencv2/geometry/mst.hpp>
 #include <opencv2/geometry/segment.hpp>
 
+#include "lcv_geometry_checks.hpp"
+
 struct lcv_geometry_Subdiv2D : lcv::Counted {
   cv::Ptr<cv::Subdiv2D> object;
 };

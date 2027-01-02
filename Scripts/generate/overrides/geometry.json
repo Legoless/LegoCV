@@ -8,10 +8,36 @@
     "cv.fisheye.solvePnPRansac": ["rvec", "tvec", "inliers"]
   },
   "mat_layouts": {
+    "cv.minEnclosingConvexPolygon": {"points": "contiguous"},
     "cv.solvePnP": {"objectPoints": "contiguous", "imagePoints": "contiguous"},
     "cv.solvePnPGeneric": {"objectPoints": "contiguous", "imagePoints": "contiguous"},
     "cv.fisheye.solvePnP": {"objectPoints": "contiguous", "imagePoints": "contiguous", "distCoeffs": "contiguous"},
     "cv.fisheye.solvePnPRansac": {"objectPoints": "contiguous", "imagePoints": "contiguous", "distCoeffs": "contiguous"}
+  },
+  "api_notes": {
+    "cv.minEnclosingConvexPolygon": {
+      "text": "Choose k from 3 through the number of input points. For a triangle around a larger hull, use `CV.minEnclosingTriangle`. For k of 8 or more, avoid a hull with exactly k + 1 vertices."
+    }
+  },
+  "checks": {
+    "cv.minEnclosingConvexPolygon": [
+      "arg_k >= 3 && value_points.checkVector(2, CV_32F) >= arg_k",
+      "cv::checkRange(value_points)",
+      "lcv::polygonFits(value_points, arg_k)"
+    ],
+    "cv.findHomography(srcPoints, dstPoints, mask, params)": ["lcv::samplerFits(value_params)"],
+    "cv.findFundamentalMat(points1, points2, mask, params)": ["lcv::samplerFits(value_params)"],
+    "cv.estimateAffine2D(pts1, pts2, inliers, params)": ["lcv::samplerFits(value_params)"],
+    "cv.solvePnPRansac(objectPoints, imagePoints, cameraMatrix, distCoeffs, rvec, tvec, inliers, params)": [
+      "lcv::samplerFits(value_params)"
+    ],
+    "cv.findEssentialMat(points1, points2, cameraMatrix1, cameraMatrix2, dist_coeff1, dist_coeff2, mask, params)": [
+      "lcv::samplerFits(value_params)",
+      "(lcv::mat(arg_dist_coeff1).empty() && lcv::mat(arg_dist_coeff2).empty()) || !lcv::needsNeighbors(value_params)"
+    ],
+    "cv.buildMST": [
+      "std::none_of(value_inputEdges.begin(), value_inputEdges.end(), [](const cv::MSTEdge &e) { return e.source < 0 || e.target < 0; })"
+    ]
   },
   "// pose": "OpenCV reads the initial rvec and tvec despite declaring both as OutputArray. The inout form supplies the guess.",
   "// failed pose": "On failure RANSAC can assign two uninitialized temporary vectors over even a zeroed destination. Discard these outputs only in the unseeded form.",

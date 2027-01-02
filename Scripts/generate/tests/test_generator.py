@@ -489,6 +489,22 @@ class GeneratorTests(unittest.TestCase):
         for arg in ("rvec", "tvec"):
             self.assertIn(f"arg_{arg}->m.release()", cpp.function(usac))
 
+    def test_geometry_and_stereo_preconditions(self):
+        usac = [c for c in self.all.calls["geometry"] if any(p.type and p.type.swift == "UsacParams" for p in c.params)]
+        self.assertEqual(len(usac), 5)
+        for call in usac:
+            body = cpp.function(call)
+            self.assertIn("lcv::samplerFits(value_params)", body)
+            self.assertEqual("needsNeighbors" in body, call.name == "findEssentialMat")
+        for module, name, test in (("geometry", "cv.minEnclosingConvexPolygon", "polygonFits(value_points, arg_k)"),
+                                   ("geometry", "cv.buildMST", "e.source < 0 || e.target < 0"),
+                                   ("stereo", "cv.stereoRectifyUncalibrated", "arg_F).size() == cv::Size(3, 3)"),
+                                   ("stereo", "cv.stereoRectify", "arg_cameraMatrix2).size() == cv::Size(3, 3)")):
+            call, = [c for c in self.all.calls[module] if c.source.name == name]
+            self.assertIn(test, cpp.function(call))
+        polygon, = [c for c in self.all.calls["geometry"] if c.name == "minEnclosingConvexPolygon"]
+        self.assertIn("minEnclosingTriangle", swift.functions(polygon))
+
     def test_video_guards_cover_each_overload(self):
         for name, check, count in (("cv.Tracker.init", "trackable(", 1), ("cv.Tracker.update", "instance->initialized", 1),
                                    ("cv.BackgroundSubtractor.apply", "instance->modelSize", 2),

@@ -6,6 +6,7 @@ from .types import ClassInfo, ValueInfo
 _CHECK_HEADERS = {
     "flann": "lcv_flann_checks.hpp",
     "features": "lcv_feature_checks.hpp",
+    "geometry": "lcv_geometry_checks.hpp",
     "video": "lcv_video_checks.hpp",
 }
 

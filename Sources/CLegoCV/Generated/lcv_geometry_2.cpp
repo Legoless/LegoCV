@@ -56,6 +56,7 @@ lcv_status lcv_geometry_estimateAffine2D(const lcv_mat *arg_from, const lcv_mat 
 lcv_status lcv_geometry_estimateAffine2D_2(const lcv_mat *arg_pts1, const lcv_mat *arg_pts2, lcv_mat *arg_inliers, lcv_geometry_UsacParams arg_params, lcv_mat *result) noexcept {
   return lcv::guard([&] {
     auto value_params = lcv::in<cv::UsacParams>(arg_params);
+    CV_Assert(lcv::samplerFits(value_params));
     lcv::assign(result, cv::estimateAffine2D(lcv::mat(arg_pts1), lcv::mat(arg_pts2), arg_inliers->m, value_params));
   });
 }
@@ -276,6 +277,7 @@ lcv_status lcv_geometry_buildMST(int32_t arg_numNodes, lcv_array arg_inputEdges,
   return lcv::guard([&] {
     auto value_inputEdges = lcv::in<std::vector<cv::MSTEdge>>(arg_inputEdges);
     std::vector<cv::MSTEdge> value_resultingEdges{};
+    CV_Assert(std::none_of(value_inputEdges.begin(), value_inputEdges.end(), [](const cv::MSTEdge &e) { return e.source < 0 || e.target < 0; }));
     auto returned = cv::buildMST(arg_numNodes, value_inputEdges, value_resultingEdges, lcv::in<cv::MSTAlgorithm>(arg_algorithm), arg_root);
     lcv::Results results;
     auto out_arg_resultingEdges = lcv::out<std::vector<cv::MSTEdge>>(results, value_resultingEdges);
