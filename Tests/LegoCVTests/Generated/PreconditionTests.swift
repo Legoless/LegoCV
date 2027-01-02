@@ -372,21 +372,8 @@ import Testing
   }
 
   @Test func vocabularyCanBeSetAfterBeamSearchOptions() throws {
-    // A one-node ONNX graph reshapes three pixels into one time step of CTC scores
-    // (blank, a, b). All protobuf field lengths in this graph fit in one byte.
-    func field(_ number: UInt8, _ bytes: [UInt8]) -> [UInt8] {
-      [number * 8 + 2, UInt8(bytes.count)] + bytes
-    }
-    func tensor(_ name: String, _ shape: [UInt8]) -> [UInt8] {
-      let dimensions = shape.flatMap { field(1, [8, $0]) }
-      let type = [UInt8(8), 1] + field(2, dimensions)
-      return field(1, Array(name.utf8)) + field(2, field(1, type))
-    }
-    let node = field(1, [120]) + field(1, [115]) + field(2, [121]) + field(4, Array("Reshape".utf8))
-    let shape = [UInt8(8), 3, 16, 7, 56, 1, 56, 1, 56, 3] + field(8, [115])
-    let graph = field(1, node) + field(2, [103]) + field(5, shape)
-      + field(11, tensor("x", [1, 1, 1, 3])) + field(12, tensor("y", [1, 1, 3]))
-    let network = try CV.dnn.readNetFromONNX([UInt8(8), 8] + field(7, graph) + field(8, [8, 13]))
+    let network = try CV.dnn.readNetFromONNX(fixture("Generated/textNetwork").elements())
+    let expected = try referenceString("recognized")
     let frame = try Mat(rows: 1, cols: 3, elements: [UInt8(0), 10, 1])
     let recognition = try CV.dnn.TextRecognitionModel(network: network)
     try recognition.setInputParams(size: Size(width: 3, height: 1))
@@ -397,11 +384,11 @@ import Testing
     _ = try recognition.setDecodeOptsCTCPrefixBeamSearch(10, vocPruneSize: 4)
     rejected { _ = try recognition.recognize(frame, roiRects: []) }
     _ = try recognition.setDecodeType("CTC-greedy")
-    #expect(try recognition.recognize(frame) == "a")
+    #expect(try recognition.recognize(frame) == expected)
     _ = try recognition.setDecodeType("CTC-prefix-beam-search")
     _ = try recognition.setDecodeOptsCTCPrefixBeamSearch(10, vocPruneSize: 3)
-    #expect(try recognition.recognize(frame) == "a")
-    #expect(try recognition.recognize(frame, roiRects: []) == ["a"])
+    #expect(try recognition.recognize(frame) == expected)
+    #expect(try recognition.recognize(frame, roiRects: []) == [expected])
     _ = try recognition.setVocabulary(["a"])
     rejected { _ = try recognition.recognize(frame) }
   }
