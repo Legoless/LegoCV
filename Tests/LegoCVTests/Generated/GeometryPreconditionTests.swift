@@ -83,6 +83,7 @@ extension PreconditionTests {
     }
     rejected { _ = try rectify(Mat(), k) }
     rejected { _ = try rectify(k, t) }
+    rejected { _ = try rectify(k, Mat()) }
     #expect(try rectify(k, k).shape == [4, 4])
     let points = try fixture("Generated/poseImage")
     for invalid in [Mat(), t] {

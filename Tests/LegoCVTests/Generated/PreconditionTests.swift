@@ -6,7 +6,15 @@ import Testing
 /// Calls that would end the process, because OpenCV reads an index, a list or an empty object
 /// without checking it.
 @Suite(.checksKeptArguments) struct PreconditionTests {
+  /// The bridge checks its arguments inside a closure, so its errors name `operator()`. Without
+  /// that check OpenCV may read outside its memory first and throw something else afterwards.
   func rejected(_ call: () throws -> Void, _ location: SourceLocation = #_sourceLocation) {
+    let error = #expect(throws: OpenCVError.self, sourceLocation: location, performing: call)
+    #expect(error?.function == "operator()", sourceLocation: location)
+  }
+
+  /// For calls that OpenCV, a helper in the bridge or Swift refuses.
+  func refused(_ call: () throws -> Void, _ location: SourceLocation = #_sourceLocation) {
     #expect(throws: OpenCVError.self, sourceLocation: location, performing: call)
   }
 
@@ -181,16 +189,16 @@ import Testing
       try storage.endWriteStruct()
       // OpenCV could neither continue nor be destroyed after this.
       rejected { try storage.endWriteStruct() }
-      rejected { try storage.startWriteStruct("", flags: .map) }
+      refused { try storage.startWriteStruct("", flags: .map) }
       rejected { try storage.endWriteStruct() }
       try storage.startWriteStruct("open", flags: .map)
       let text = try storage.releaseAndGetString()
       #expect(text.contains("inner") && text.contains("7") && text.contains("open"))
       rejected { try storage.endWriteStruct() }
-      rejected { try storage.write("a", val: 1) }
-      rejected { try storage.write("a", val: ["text"]) }
-      rejected { try storage.startWriteStruct("a", flags: .map) }
-      rejected { try storage.writeComment("a") }
+      refused { try storage.write("a", val: 1) }
+      refused { try storage.write("a", val: ["text"]) }
+      refused { try storage.startWriteStruct("a", flags: .map) }
+      refused { try storage.writeComment("a") }
       #expect(try storage.open(name, flags: [.write, .memory]))
       rejected { try storage.endWriteStruct() }
     }
@@ -311,9 +319,9 @@ import Testing
         rejected { _ = try subdivision.getVoronoiFacetList([number]) }
       }
     }
-    rejected { _ = try empty.insert(Point2f(x: 2, y: 3)) }
-    rejected { _ = try empty.locate(Point2f(x: 2, y: 3)) }
-    rejected { _ = try empty.findNearest(Point2f(x: 2, y: 3)) }
+    refused { _ = try empty.insert(Point2f(x: 2, y: 3)) }
+    refused { _ = try empty.locate(Point2f(x: 2, y: 3)) }
+    refused { _ = try empty.findNearest(Point2f(x: 2, y: 3)) }
     #expect(try empty.getEdgeList().isEmpty && empty.getTriangleList().isEmpty && empty.getLeadingEdgeList().isEmpty)
     #expect(try empty.getVoronoiFacetList([]).facetList.isEmpty)
     #expect(try filled.getVertex(4).result == Point2f(x: 2, y: 3))
@@ -358,10 +366,10 @@ import Testing
 
     let network = try CV.dnn.readNetFromONNX(fixture("Generated/network").elements())
     for index in [-1, 2] {
-      rejected { _ = try network.getParam(0, numParam: index) }
-      rejected { _ = try network.getParam("gemm", numParam: index) }
-      rejected { try network.setParam(0, numParam: index, blob: Mat(rows: 1, cols: 2, depth: .float32)) }
-      rejected { try network.setParam("gemm", numParam: index, blob: Mat(rows: 1, cols: 2, depth: .float32)) }
+      refused { _ = try network.getParam(0, numParam: index) }
+      refused { _ = try network.getParam("gemm", numParam: index) }
+      refused { try network.setParam(0, numParam: index, blob: Mat(rows: 1, cols: 2, depth: .float32)) }
+      refused { try network.setParam("gemm", numParam: index, blob: Mat(rows: 1, cols: 2, depth: .float32)) }
     }
     // The next forward would read bytes as floats.
     rejected { try network.setParam(0, numParam: 0, blob: Mat(rows: 3, cols: 2)) }

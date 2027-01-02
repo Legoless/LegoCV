@@ -9,7 +9,7 @@ extension PreconditionTests {
     let fish = try fixture("Generated/poseFishImage").region(rows: 0..<3, cols: 0..<1)
     let seedR = try fixture("Generated/poseGuessR"), seedT = try fixture("Generated/poseGuessT")
     var r = seedR, t = seedT
-    rejected { _ = try CV.solvePnP(world, imagePoints: image, cameraMatrix: k, distCoeffs: d) }
+    refused { _ = try CV.solvePnP(world, imagePoints: image, cameraMatrix: k, distCoeffs: d) }
     let solved = try CV.solvePnP(world, imagePoints: image, cameraMatrix: k, distCoeffs: d, rvec: &r, tvec: &t)
     #expect(solved)
     // Iterative undistortion and the final linear solve use different math libraries on Linux.

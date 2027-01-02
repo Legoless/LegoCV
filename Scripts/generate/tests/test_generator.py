@@ -431,6 +431,7 @@ class GeneratorTests(unittest.TestCase):
                 (method, {"let": []}, "let"),
                 (method, {"before": "return;"}, "before"),
                 (method, {"before": ["instance->vocPrunSize = 1;"]}, "vocPrunSize"),
+                (method, {"before": ["(*instance).vocPrunSize = 1;"]}, "vocPrunSize"),
                 (method, {"after": ["instance->vocPruneSize = arg_wrong;"]}, "arg_wrong"),
                 (method, {"let": ["auto count = value_roiRects.size();"]}, "value_roiRects"),
                 ("cv.Tracker.init", {"after": ["instance->vocPruneSize = 1;"]}, "vocPruneSize"),

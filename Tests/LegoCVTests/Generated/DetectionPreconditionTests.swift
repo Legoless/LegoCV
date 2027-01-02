@@ -21,7 +21,7 @@ extension PreconditionTests {
     #expect(provided == single)
     try expect(combined, matches: "Generated/siftAngles", .rounding)
     var invalid = try [KeyPoint(x: 70, y: 70, size: 12, angle: .nan)]
-    rejected { _ = try sift.compute(image, keypoints: &invalid) }
+    refused { _ = try sift.compute(image, keypoints: &invalid) }
     var other = supplied
     _ = try ORB.create().compute(image, keypoints: &other)
     #expect(other.map(\.angle) == [-1, 450])

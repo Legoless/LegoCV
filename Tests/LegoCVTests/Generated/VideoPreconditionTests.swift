@@ -14,7 +14,7 @@ extension PreconditionTests {
                 Rect(x: image.cols - 17, y: 14, width: 18, height: 16),
                 Rect(x: 19, y: 14, width: 4, height: 4),
                 Rect(x: 19, y: 14, width: 18, height: 1)] {
-      rejected { try tracker.`init`(image, boundingBox: box) }
+      refused { try tracker.`init`(image, boundingBox: box) }
     }
     rejected { _ = try tracker.update(image) }
     let box = Rect(x: 19, y: 14, width: 18, height: 16)

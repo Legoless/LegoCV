@@ -821,7 +821,8 @@ class Model:
                     handles["out_result"] = call.result.of
             text = "\n".join(lines)
             unknown = set(re.findall(r"\b(?:(?:arg|value)_\w+|returned|out_result)\b", text)) - available
-            for handle, member in re.findall(r"\b(instance|out_result)\s*->\s*(\w+)", text):
+            spelled = re.sub(r"\(\s*\*\s*(\w+)\s*\)\s*\.", r"\1->", text)
+            for handle, member in re.findall(r"\b(instance|out_result)\s*->\s*(\w+)", spelled):
                 if handle not in handles or member not in {"object", *handles[handle].state_fields}:
                     unknown.add(f"{handle}->{member}")
             if unknown:
