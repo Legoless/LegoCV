@@ -84,8 +84,8 @@ import Testing
     let encoded = try CV.imencodemulti(".tif", imgs: images, params: params)
     try #require(encoded.result)
     #expect(try encoded.buf == referenceBytes("pages"))
-    func verify(_ output: (result: Bool, mats: [Mat]), start: Int) throws {
-      try #require(output.result && output.mats.count == 3 - start)
+    func verify(_ output: (result: Bool, mats: [Mat]), start: Int, count: Int? = nil) throws {
+      try #require(output.result && output.mats.count == (count ?? 3 - start))
       for (i, page) in output.mats.enumerated() {
         try expect(page, matches: "imgcodecs/page\(start + i)")
       }
@@ -94,6 +94,9 @@ import Testing
     try verify(CV.imdecodemulti(encoded.buf, flags: .unchanged), start: 0)
     try verify(CV.imdecodemulti(bytes, flags: .unchanged), start: 0)
     try verify(CV.imdecodemulti(bytes, flags: .unchanged, range: CV.Range(start: 1, end: 3)), start: 1)
+    let middle = CV.Range(start: 1, end: 2)
+    try verify(CV.imdecodemulti(encoded.buf, flags: .unchanged, range: middle), start: 1, count: 1)
+    try verify(CV.imdecodemulti(bytes, flags: .unchanged, range: middle), start: 1, count: 1)
     #expect(throws: OpenCVError.self) {
       try CV.imdecodemulti(bytes, flags: .unchanged, range: CV.Range(start: 3, end: 2))
     }
@@ -103,6 +106,7 @@ import Testing
       try expectNumbers([Double(CV.imcount(path))], "imgcodecs/count")
       try verify(CV.imreadmulti(path), start: 0)
       try verify(CV.imreadmulti(path, start: 1, count: 2), start: 1)
+      try verify(CV.imreadmulti(path, start: 1, count: 1), start: 1, count: 1)
       #expect(throws: OpenCVError.self) { try CV.imreadmulti(path, start: -1, count: 2) }
     }
   }
@@ -161,16 +165,20 @@ import Testing
     var input = try CV.Animation(loopCount: 3, bgColor: Scalar(10, 20, 30, 255))
     input.frames = try frames()
     input.durations = [40, 120, 70]
-    if format == "png" { input.stillImage = input.frames[1] }
+    if format == "png" {
+      input.frames = try paddedFrames(input.frames)
+      input.stillImage = input.frames[1]
+    }
     let encoded = try CV.imencodeanimation("." + format, animation: input, params: params)
     try #require(encoded.result)
     #expect(try encoded.buf == referenceBytes("animation-" + format + "-encoded"))
     let fields = try fixture("Generated/" + name).elements(as: Double.self)
-    func verify(_ output: (result: Bool, animation: CV.Animation), start: Int) throws {
+    func verify(_ output: (result: Bool, animation: CV.Animation), start: Int, count: Int? = nil) throws {
       let a = output.animation
-      try #require(output.result && a.frames.count == 3 - start)
+      let count = count ?? 3 - start
+      try #require(output.result && a.frames.count == count)
       #expect([Double(a.loopCount), a.bgColor.v0, a.bgColor.v1, a.bgColor.v2, a.bgColor.v3] == Array(fields.prefix(5)))
-      #expect(a.durations == fields.dropFirst(5 + start).map(Int.init))
+      #expect(a.durations == fields.dropFirst(5 + start).prefix(count).map(Int.init))
       for (i, frame) in a.frames.enumerated() { try expect(frame, matches: name + String(start + i)) }
       if format == "png" {
         try expect(a.stillImage, matches: name + "-still")
@@ -180,10 +188,14 @@ import Testing
     }
     try verify(CV.imdecodeanimation(encoded.buf), start: 0)
     try verify(CV.imdecodeanimation(buffer(encoded.buf), start: 1, count: 2), start: 1)
+    // The middle frame alone needs both the start and the count.
+    try verify(CV.imdecodeanimation(encoded.buf, start: 1, count: 1), start: 1, count: 1)
+    try verify(CV.imdecodeanimation(buffer(encoded.buf), start: 1, count: 1), start: 1, count: 1)
     try withMediaDirectory { directory throws in
       let path = directory.appendingPathComponent("frames." + format).path
       try #require(try CV.imwriteanimation(path, animation: input, params: params))
       try verify(CV.imreadanimation(path), start: 0)
+      try verify(CV.imreadanimation(path, start: 1, count: 1), start: 1, count: 1)
     }
   }
 
@@ -259,6 +271,177 @@ import Testing
     }
     #expect(throws: OpenCVError.self) {
       try CV.imencodeWithMetadata(".png", img: patch, metadataTypes: types, metadata: [chunks[0]])
+    }
+    let settings = [ImwriteFlags.pngCompression.rawValue, 0,
+                    ImwriteFlags.pngFilter.rawValue, ImwritePNGFilterFlags.filterPaeth.rawValue]
+    let configured = try CV.imencodeWithMetadata(".png", img: patch, metadataTypes: types, metadata: chunks, params: settings)
+    try #require(configured.result)
+    #expect(try configured.buf == referenceBytes("metadataSettings"))
+    try withMediaDirectory { directory throws in
+      let file = directory.appendingPathComponent("settings.png")
+      try #require(try CV.imwriteWithMetadata(file.path, img: patch, metadataTypes: types, metadata: chunks, params: settings))
+      #expect(try Data(contentsOf: file) == Data(referenceBytes("metadataSettings")))
+    }
+  }
+
+  /// libpng measures the text with strlen, and most XMP packets don't end with a zero.
+  @Test func unterminatedMetadataStaysInsideItsBuffer() throws {
+    let patch = try fixture("Generated/patch")
+    let text = Array("<x:xmpmeta>sample</x:xmpmeta>".utf8)
+    let types: [ImageMetadataType] = [.cicp, .xmp]
+    for count in stride(from: 16, through: 1024, by: 16) {
+      let packet = [UInt8](repeating: 65, count: count)
+      let known = try CV.imencodeWithMetadata(".png", img: patch, metadataTypes: [.xmp], metadata: [buffer(packet + [0])])
+      let encoded = try CV.imencodeWithMetadata(".png", img: patch, metadataTypes: [.xmp], metadata: [buffer(packet)])
+      #expect(encoded.buf == known.buf, "\(count) bytes")
+    }
+    // The bytes after the packet belong to another one.
+    let long = try buffer(text + Array("neighbor".utf8)).region(rows: 0..<1, cols: 0..<text.count)
+    for xmp in try [buffer(text), long] {
+      let chunks = try [buffer([1, 13, 0, 1]), xmp]
+      let encoded = try CV.imencodeWithMetadata(".png", img: patch, metadataTypes: types, metadata: chunks)
+      #expect(try encoded.result && encoded.buf == referenceBytes("metadata"))
+      try withMediaDirectory { directory throws in
+        let file = directory.appendingPathComponent("metadata.PNG")
+        try #require(try CV.imwriteWithMetadata(file.path, img: patch, metadataTypes: types, metadata: chunks))
+        #expect(try Data(contentsOf: file) == Data(referenceBytes("metadata")))
+      }
+    }
+  }
+
+  @Test func encodersRespectRowsAndDimensions() throws {
+    let region = try fixture("Generated/patch").region(rows: 2..<6, cols: 1..<6)
+    for input in try [region, region.copy()] {
+      let encoded = try CV.imencode(".pam", img: input)
+      #expect(try encoded.result && encoded.buf == referenceBytes("pamRegion"))
+    }
+    let cube = try Mat(shape: [2, 3, 4], depth: .uint8)
+    for format in [".bmp", ".pgm", ".pam", ".pfm", ".hdr", ".ras", ".tif", ".png"] {
+      expectError(code: Code.assertion, containing: "dims") { _ = try CV.imencode(format, img: cube) }
+      expectError(code: Code.assertion, containing: "dims") { _ = try CV.imencodemulti(format, imgs: [cube]) }
+      expectError(code: Code.assertion, containing: "dims") { _ = try CV.imencodemulti(format, imgs: [cube, cube]) }
+    }
+  }
+
+  @Test func gifSettingsMustFitTheColorTable() throws {
+    let images = try frames()
+    let quality = ImwriteFlags.gifQuality.rawValue, dither = ImwriteFlags.gifDither.rawValue
+    for params in [[quality, 3, quality, 2], [quality, 0, quality, 1], [quality, 3, dither, -1], [dither, -2, quality, 4]] {
+      expectError(code: Code.assertion, containing: "validGif") { _ = try CV.imencode(".gif", img: images[0], params: params) }
+      expectError(code: Code.assertion, containing: "validGif") { _ = try CV.imencodemulti(".gif", imgs: images, params: params) }
+      var animation = try CV.Animation()
+      animation.frames = images
+      animation.durations = [40, 40, 40]
+      expectError(code: Code.assertion, containing: "validGif") {
+        _ = try CV.imencodeanimation(".GIF", animation: animation, params: params)
+      }
+      // Other formats ignore these settings.
+      #expect(try CV.imencode(".png", img: images[0], params: params).result)
+    }
+    for params in [[quality, 7, quality, 2], [quality, 5, dither, -1], [quality, 3, dither, 0],
+                   [dither, -1, quality, 1, quality, 3]] {
+      #expect(try CV.imencode(".gif", img: images[0], params: params).result)
+    }
+  }
+
+  /// OpenCV swaps the colors of the still image in place and ignores the padding of its rows.
+  @Test func encodingLeavesTheStillImageAlone() throws {
+    var animation = try CV.Animation()
+    animation.frames = try paddedFrames(frames())
+    animation.durations = [40, 120, 70]
+    animation.stillImage = try animation.frames[1].copy()
+    let before = try animation.stillImage.elements(as: UInt8.self)
+    #expect(try CV.imencodeanimation(".png", animation: animation).result)
+    #expect(try animation.stillImage.elements(as: UInt8.self) == before)
+
+    func encoded(_ still: Mat) throws -> [UInt8] {
+      animation.stillImage = still
+      let output = try CV.imencodeanimation(".png", animation: animation)
+      try #require(output.result)
+      return output.buf
+    }
+    animation.frames = try animation.frames.map { try CV.extractChannel($0, coi: 1) }
+    let gray = animation.frames[1]
+    let wide = try CV.copyMakeBorder(gray, top: 0, bottom: 0, left: 1, right: 2, borderType: .constant, value: Scalar(200))
+    #expect(try encoded(wide.region(rows: 0..<gray.rows, cols: 1..<(1 + gray.cols))) == encoded(gray))
+
+    animation.stillImage = try Mat(rows: gray.rows, cols: gray.cols + 1)
+    expectError(code: Code.assertion, containing: "still_image") { _ = try CV.imencodeanimation(".png", animation: animation) }
+    animation.frames = try frames()
+    animation.stillImage = Mat()
+    #expect(try CV.imencodeanimation(".png", animation: animation).result)
+    animation.stillImage = animation.frames[1]
+    expectError(code: Code.assertion, containing: "still_image") { _ = try CV.imencodeanimation(".png", animation: animation) }
+  }
+
+  /// OpenCV picks the encoder from the name up to the first zero.
+  @Test func theEncoderComesFromTheNameBeforeAZero() throws {
+    let pages = try [frames()[0], CV.extractChannel(frames()[0], coi: 0)]
+    #expect(try CV.imencodemulti(".tif", imgs: pages).result)
+    #expect(throws: OpenCVError.self) { try CV.imencodemulti(".webp\0.tif", imgs: pages) }
+  }
+
+  /// A region with one row counts as continuous, but a decoder can write as much as a row of its parent.
+  @Test func readingIntoOneRowOfALargerMatrix() throws {
+    try withMediaDirectory { directory throws in
+      let line = try Mat(rows: 1, cols: 10, elements: (0..<10).map { UInt16($0 * 25 << 8) })
+      let path = directory.appendingPathComponent("line.pam").path
+      let params = [ImwriteFlags.pamTupleType.rawValue, ImwritePAMFlags.grayscale.rawValue]
+      try #require(try CV.imwrite(path, img: line, params: params))
+      let expected = try CV.imread(path, flags: .grayscale)
+      try #require(expected.cols == 10)
+      for _ in 0..<8 {
+        var row = try Mat(rows: 64, cols: 4096).region(rows: 63..<64, cols: 4086..<4096)
+        try CV.imread(path, dst: &row, flags: .grayscale)
+        #expect(try row.elements(as: UInt8.self) == expected.elements(as: UInt8.self))
+        #expect(row.bytesPerRow == 10)
+      }
+    }
+  }
+
+  /// A Sun raster row has an even number of bytes. OpenCV copies the padding byte from behind the row, where
+  /// a tight matrix has the next row or nothing and a region has its neighbor.
+  @Test(arguments: ["rasColor", "rasGray", "rasBool"])
+  func sunRasterPaddingIsZeroAndInsideTheImage(_ name: String) throws {
+    let patch = try fixture("Generated/patch")
+    let region: Mat, deep: Mat
+    if name == "rasColor" {
+      region = try patch.region(rows: 2..<6, cols: 1..<6)
+    } else {
+      region = try CV.extractChannel(patch, coi: 1).region(rows: 2..<6, cols: 1..<6)
+    }
+    let image: Mat
+    if name == "rasBool" {
+      let values = try region.elements(as: UInt8.self).map { $0 > 100 }
+      image = try Mat(rows: 4, cols: 5, elements: values)
+      deep = image
+    } else {
+      image = region
+      deep = try Mat(rows: 4, cols: 5, channels: region.channels, elements: region.elements(as: UInt8.self).map(UInt16.init))
+    }
+    let expected = try referenceBytes(name)
+    // OpenCV converts other depths to bytes first.
+    for input in try [image, image.copy(), deep] {
+      for format in [".ras", ".sr", ".RAS"] {
+        let encoded = try CV.imencode(format, img: input)
+        #expect(encoded.result && encoded.buf == expected)
+        let withMetadata = try CV.imencodeWithMetadata(format, img: input, metadataTypes: [], metadata: [])
+        #expect(withMetadata.result && withMetadata.buf == expected)
+        let single = try CV.imencodemulti(format, imgs: [input])
+        #expect(single.result && single.buf == expected)
+      }
+      try withMediaDirectory { directory throws in
+        let file = directory.appendingPathComponent("odd.ras")
+        #expect(try CV.imwrite(file.path, img: input))
+        #expect(try Data(contentsOf: file) == Data(expected))
+        #expect(try CV.imwriteWithMetadata(file.path, img: input, metadataTypes: [], metadata: []))
+        #expect(try Data(contentsOf: file) == Data(expected))
+        #expect(try CV.imwritemulti(file.path, img: [input]))
+        #expect(try Data(contentsOf: file) == Data(expected))
+        // The format has one image per file.
+        #expect(try !CV.imwritemulti(file.path, img: [input, input]))
+        #expect(try !CV.imencodemulti(".ras", imgs: [input, input]).result)
+      }
     }
   }
 

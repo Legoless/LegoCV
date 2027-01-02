@@ -1,6 +1,7 @@
 #include "Media.hpp"
 
 #include <opencv2/imgcodecs.hpp>
+#include <opencv2/imgproc.hpp>
 
 namespace generated {
 namespace {
@@ -80,6 +81,10 @@ void pages(Fixtures &f, const MediaDirectory &dir, const std::vector<Mat> &image
     f.write("imgcodecs/page" + std::to_string(i), all[i]);
   }
   numbers(f, "imgcodecs/count", {double(imcount(path))});
+  // A range that stops before the last page.
+  decoded.clear();
+  CV_Assert(imdecodemulti(encoded, IMREAD_UNCHANGED, decoded, Range(1, 2)) && decoded.size() == 1);
+  same(decoded[0], all[1]);
 
   // TIFF gives each page its own directory. Page sizes can differ.
   const std::vector<Mat> mixed{images[0], images[1](Rect(1, 2, 6, 5)).clone()};
@@ -110,12 +115,17 @@ void animation(Fixtures &f, const MediaDirectory &dir, const std::vector<Mat> &i
   Animation input(3, Scalar(10, 20, 30, 255));
   input.frames = images;
   input.durations = {40, 120, 70};
-  if (format == "png") input.still_image = images[1].clone();
+  if (format == "png") {
+    for (size_t i = 0; i < images.size(); ++i)
+      cvtColor(images[i], input.frames[i], COLOR_BGR2BGRA);
+    input.still_image = input.frames[1].clone();
+  }
   const std::vector<int> params = format == "webp" ? std::vector<int>{IMWRITE_WEBP_QUALITY, 101} : std::vector<int>{};
   const auto path = dir.file("frames." + format);
   const auto name = "imgcodecs/animation-" + format;
   std::vector<uchar> bytes;
   CV_Assert(imwriteanimation(path, input, params));
+  if (format == "png") input.still_image = input.frames[1].clone();
   CV_Assert(imencodeanimation("." + format, input, bytes, params));
   f.write(name + "-encoded", Mat(bytes, true));
   Animation all, part;
@@ -132,8 +142,16 @@ void animation(Fixtures &f, const MediaDirectory &dir, const std::vector<Mat> &i
     f.write(name + std::to_string(i), all.frames[i]);
   }
   numbers(f, name, fields);
+  // Only the middle frame, which both the start and the count select.
+  Animation fromFile, fromBytes;
+  CV_Assert(imreadanimation(path, fromFile, 1, 1) && imdecodeanimation(bytes, fromBytes, 1, 1));
+  for (const auto &middle : {fromFile, fromBytes}) {
+    CV_Assert(middle.frames.size() == 1 && middle.durations == std::vector<int>{all.durations[1]});
+    same(middle.frames[0], all.frames[1]);
+  }
   if (!all.still_image.empty()) {
     same(all.still_image, part.still_image);
+    same(all.still_image, input.frames[1]);
     f.write(name + "-still", all.still_image);
   }
 }
@@ -186,6 +204,43 @@ void metadata(Fixtures &f, const MediaDirectory &dir, const Mat &input) {
     same(fileChunks[i], memoryChunks[i]);
     f.write("imgcodecs/chunk" + std::to_string(i), fileChunks[i]);
   }
+
+  // The same image and chunks with other compression settings.
+  const std::vector<int> settings{IMWRITE_PNG_COMPRESSION, 0, IMWRITE_PNG_FILTER, IMWRITE_PNG_FILTER_PAETH};
+  std::vector<uchar> configured;
+  CV_Assert(imencodeWithMetadata(".png", input, types, chunks, configured, settings) && configured != encoded);
+  CV_Assert(imwriteWithMetadata(path, input, types, chunks, settings));
+  std::ifstream file(path, std::ios::binary);
+  CV_Assert(configured == std::vector<uchar>(std::istreambuf_iterator<char>(file), {}));
+  f.write("imgcodecs/metadataSettings", Mat(configured, true));
+
+  const Mat part = input(Rect(1, 2, 5, 4)).clone();
+  CV_Assert(imencode(".pam", part, encoded));
+  same(imdecode(encoded, IMREAD_UNCHANGED), part);
+  f.write("imgcodecs/pamRegion", Mat(encoded, true));
+}
+
+// Sun raster rows have an even number of bytes. The 5.1.0 encoder takes the padding byte from
+// behind the row, so the reference keeps a column of zeros there.
+void oddRaster(Fixtures &f, const Mat &input) {
+  auto encode = [&](const std::string &name, const Mat &image) {
+    Mat padded = Mat::zeros(image.rows, image.cols + 1, image.type());
+    image.copyTo(padded.colRange(0, image.cols));
+    std::vector<uchar> bytes;
+    CV_Assert(image.cols * image.channels() % 2 == 1);
+    CV_Assert(imencode(".ras", padded.colRange(0, image.cols), bytes));
+    // Read as a grey image, a file without a color map is all black in OpenCV 5.1.0.
+    Mat decoded = imdecode(bytes, IMREAD_COLOR_BGR);
+    if (image.channels() == 1) extractChannel(decoded, decoded, 0);
+    same(decoded, image);
+    f.write("imgcodecs/" + name, Mat(bytes, true));
+  };
+  const Mat color = input(Rect(1, 2, 5, 4));
+  Mat gray;
+  extractChannel(color, gray, 1);
+  encode("rasColor", color);
+  encode("rasGray", gray);
+  encode("rasBool", gray > 100);
 }
 
 }  // namespace
@@ -223,6 +278,7 @@ void imgcodecs(Fixtures &f) {
   pages(f, dir, frames);
   for (auto format : {"gif", "png", "webp"}) animation(f, dir, frames, format);
   metadata(f, dir, patch);
+  oddRaster(f, patch);
   readDefaults(f, dir, patch, mono);
   numbers(f, "imgcodecs/options", {IMWRITE_PNG_COMPRESSION, IMWRITE_JPEG_SAMPLING_FACTOR_422,
           IMWRITE_TIFF_COMPRESSION_LZW, IMWRITE_TIFF_PREDICTOR_HORIZONTAL, IMWRITE_TIFF_RESOLUTION_UNIT_INCH,

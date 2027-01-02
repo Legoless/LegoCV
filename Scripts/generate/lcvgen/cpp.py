@@ -155,8 +155,8 @@ def bridge(model, module):
             for field in value.fields:
                 require(field.type)
     lines += [f'#include "lcv_{name}.hpp"' for name in sorted(used - {module})]
-    if module == "videoio":
-        lines.append('#include "lcv_videoio_inputs.hpp"')
+    if module in ("imgcodecs", "videoio"):
+        lines.append(f'#include "lcv_{module}_inputs.hpp"')
     if module == "ptcloud":
         lines.append('#include "lcv_point_cloud.hpp"')
     lines += [""] + [f"#include <{h}>" for h in _includes(model, module)] + [""]
@@ -345,15 +345,23 @@ def function(call):
         before.append('(void)cv::utils::fs::exists(".");')
     args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
     if source.name in ("cv.imencodeanimation", "cv.imwriteanimation"):
-        before.append("lcv::prepareFrames(value_animation.frames);")
+        before += ["lcv::prepareFrames(value_animation.frames);", f"lcv::prepareStill({args[0]}, value_animation);"]
     if source.name in ("cv.imencodemulti", "cv.imwritemulti"):
         before.append(f"lcv::preparePages({args[0]}, {args[1]});")
+    if source.name in ("cv.imencode", "cv.imwrite", "cv.imencodeWithMetadata", "cv.imwriteWithMetadata"):
+        args[1] = f"lcv::prepareRows({args[0]}, {args[1]})"
     if source.name in ("cv.segmentation.IntelligentScissorsMB.applyImage",
                        "cv.segmentation.IntelligentScissorsMB.applyImageFeatures"):
         before.append("instance->bounds = {};")
     if source.name == "cv.Tracker.init":
         before.append("instance->initialized = instance->hasScore = false;")
     before.extend(f"CV_Assert({check});" for check in call.checks)
+    if source.name in ("cv.imencodeWithMetadata", "cv.imwriteWithMetadata"):
+        before.append(f"lcv::terminateText({args[0]}, value_metadataTypes, value_metadata);")
+    if source.name == "cv.imread" and any(p.name == "dst" for p in call.params):
+        # A decoder can write as much as the distance to the next row, even if there is only one.
+        before.append("if (arg_dst->m.rows == 1 && arg_dst->m.step[0] != arg_dst->m.cols * arg_dst->m.elemSize())"
+                      " arg_dst->m = arg_dst->m.clone();")
     if source.name == "cv.VideoCapture.retrieve":
         # The Motion JPEG reader has an invalid iterator until the first frame. Setting the position
         # repairs it, and then OpenCV reports that there is no frame yet.

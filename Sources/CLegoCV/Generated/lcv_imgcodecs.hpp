@@ -12,6 +12,7 @@
 #include "lcv_runtime.hpp"
 #include "../include/Generated/lcv_generated.h"
 #include "lcv_core.hpp"
+#include "lcv_imgcodecs_inputs.hpp"
 
 #include <opencv2/imgcodecs.hpp>
 

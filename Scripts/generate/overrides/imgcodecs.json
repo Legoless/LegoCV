@@ -14,7 +14,7 @@
     "cv.Animation.Animation": "Creates an empty animation.\n@param loopCount Repeat count. Zero repeats forever. Values outside 0 through 65535 become zero.\n@param bgColor Background in blue, green, red, alpha order.",
     "cv.Animation.loop_count": "Repeat count. Zero repeats forever. Players can differ on whether the first play counts as a repeat.",
     "cv.Animation.frames": "Frames in playback order. Each frame has a matching entry in `durations`.",
-    "cv.Animation.still_image": "Fallback image for readers that cannot play the animation, where supported by the format.",
+    "cv.Animation.still_image": "Fallback image for readers that cannot play the animation, where supported by the format. For animated PNG use a grayscale or BGRA fallback with the same size and type as the frames.",
     "cv.imread(filename, flags)": "Reads an image from a file. The `into:` overload replaces the destination and can change its shape or type.\n\nOpenCV identifies the format from the file contents. The default `.colorBgr` decodes three channels in blue, green, red order. Use `.unchanged` to preserve the original depth and alpha channel. OpenCV normally applies EXIF orientation unless you pass `.ignoreOrientation` or `.unchanged`.\n@param filename Path to the file.\n@param flags Decoding options. Choose at most one of `.colorRgb` and `.colorBgr`.\n@return The decoded `Mat`. Check `isEmpty` if the file may be missing, unreadable or damaged.",
     "cv.imread(filename, dst, flags)": "Reads an image into an existing matrix. Use `CV.imread(_:flags:into:)` when the shape or type can change.\n\nA missing file or unreadable header can leave the destination unchanged. Failure during pixel decoding can clear it.\n@param filename Path to the file.\n@param dst An empty matrix or a continuous allocation with the decoded image’s dimensions, depth and channel count.\n@param flags Decoding options. The default is `.colorBgr`.",
     "cv.imreadWithMetadata": "Reads the image and available metadata from a file.\n@param flags Decoding options from `ImreadModes`.\n@return The image, empty if decoding fails.\n@param metadataTypes Types of the returned metadata chunks.\n@param metadata One byte matrix for each type in `metadataTypes`.",
@@ -90,8 +90,14 @@
     "cv.imencodeWithMetadata": {"metadataTypes": "vector_ImageMetadataType"}
   },
   "checks": {
-    "cv.imwriteWithMetadata": ["value_metadataTypes.size() == value_metadata.size()"],
-    "cv.imencodeWithMetadata": ["value_metadataTypes.size() == value_metadata.size()"]
+    "cv.imwrite": ["lcv::validGif(lcv::in<std::string>(arg_filename), value_params)"],
+    "cv.imwritemulti": ["lcv::validGif(lcv::in<std::string>(arg_filename), value_params)"],
+    "cv.imwriteanimation": ["lcv::validGif(lcv::in<std::string>(arg_filename), value_params)"],
+    "cv.imwriteWithMetadata": ["value_metadataTypes.size() == value_metadata.size()", "lcv::validGif(lcv::in<std::string>(arg_filename), value_params)"],
+    "cv.imencode": ["lcv::validGif(lcv::in<std::string>(arg_ext), value_params)"],
+    "cv.imencodemulti": ["lcv::validGif(lcv::in<std::string>(arg_ext), value_params)"],
+    "cv.imencodeanimation": ["lcv::validGif(lcv::in<std::string>(arg_ext), value_params)"],
+    "cv.imencodeWithMetadata": ["value_metadataTypes.size() == value_metadata.size()", "lcv::validGif(lcv::in<std::string>(arg_ext), value_params)"]
   },
   "enums": {
     "cv.ImreadModes": "options",

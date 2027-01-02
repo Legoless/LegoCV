@@ -15,6 +15,14 @@ All four decoders accept the `[UInt8]` buffer from an encoder or a `Mat`.
 Multipage GIF, PNG and WebP files use the animation encoders. Supply frames of the
 same size and type. TIFF pages can have different dimensions.
 
+Sun raster files (`.ras` and `.sr`) have even-length rows. LegoCV supplies a zero
+padding byte for odd-length rows, including regions of larger images. PAM regions
+are packed before encoding. The tests compare the encoded bytes with C++.
+
+For animated PNG with a fallback image, use grayscale or BGRA frames and a
+`stillImage` of the same size and type. BGR frames work without a fallback.
+The Swift input stays unchanged when the encoder writes a file or a buffer.
+
 `CV.imread(path, dst: &pixels)` passes an existing allocation to OpenCV, which checks
 its size, type and continuity. In the 5.1.0 PNG reader, a missing file or broken
 header leaves existing pixels intact. A failure while decoding the pixels clears

@@ -26,7 +26,7 @@ extension CV {
     public var durations: [Int]
     /// Frames in playback order. Each frame has a matching entry in `durations`.
     public var frames: [Mat]
-    /// Fallback image for readers that cannot play the animation, where supported by the format.
+    /// Fallback image for readers that cannot play the animation, where supported by the format. For animated PNG use a grayscale or BGRA fallback with the same size and type as the frames.
     public var stillImage: Mat
 
     /// Creates an empty animation.

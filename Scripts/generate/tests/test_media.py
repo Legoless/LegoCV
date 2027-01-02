@@ -263,6 +263,10 @@ class MediaTests(unittest.TestCase):
         for call in calls:
             self.assertIn("lcv::validExposures(value_src, lcv::mat(arg_times))", cpp.function(call), call.c)
 
+    def test_every_single_image_writer_pads_sun_raster_rows(self):
+        for name in ("imencode", "imwrite", "imencodeWithMetadata", "imwriteWithMetadata"):
+            self.assertIn("lcv::prepareRows(", cpp.function(self.call("imgcodecs", "cv." + name)), name)
+
     def test_retrieve_passes_the_channel(self):
         self.assertIn(".retrieve(arg_image->m, arg_flag)", cpp.function(self.call("videoio", "cv.VideoCapture.retrieve")))
 

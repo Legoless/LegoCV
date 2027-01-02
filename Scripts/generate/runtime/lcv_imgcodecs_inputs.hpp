@@ -1,0 +1,106 @@
+// Input handling for the imgcodecs module.
+#ifndef LCV_IMGCODECS_INPUTS_HPP
+#define LCV_IMGCODECS_INPUTS_HPP
+
+#include "lcv_runtime.hpp"
+#include <opencv2/imgcodecs.hpp>
+#include <cctype>
+
+namespace lcv {
+
+/// Match findEncoder, including a zero in a counted string or punctuation after the suffix.
+inline std::string extension(const std::string &name) {
+  const char *dot = std::strrchr(name.c_str(), '.');
+  std::string ext;
+  if (dot)
+    for (auto p = reinterpret_cast<const unsigned char *>(dot + 1); std::isalnum(*p) && ext.size() < 128; ++p)
+      ext += char(std::tolower(*p));
+  return ext;
+}
+
+/// A Sun raster row has an even number of bytes. cv::SunRasterEncoder::write takes all of them from the
+/// image, so an odd row ends with a byte from behind it. Give those images a column of zeros to read.
+/// OpenCV converts other depths into a tight matrix before writing, so do the same conversion here.
+/// cv::PAMEncoder::write takes all rows at once and ignores the padding between them.
+inline cv::Mat prepareRows(const std::string &name, const cv::Mat &image) {
+  CV_Assert(image.dims <= 2);  // most encoders would write a file with a size of -1
+  if (image.empty()) return image;
+  const bool odd = image.cols % 2 && image.channels() % 2;
+  if (!odd && image.isContinuous()) return image;
+  const auto ext = extension(name);
+  if (!image.isContinuous() && ext == "pam") return image.clone();
+  if (!odd || (ext != "ras" && ext != "sr")) return image;
+  CV_Assert(image.cols < INT_MAX);
+  cv::Mat padded = cv::Mat::zeros(image.rows, image.cols + 1, CV_8UC(image.channels()));
+  cv::Mat rows = padded.colRange(0, image.cols);
+  image.convertTo(rows, CV_8U, image.depth() == CV_Bool ? 255 : 1);
+  return rows;
+}
+
+/// OpenCV forwards multiple GIF, PNG and WebP pages to its animation encoder.
+/// TIFF handles each page separately and permits different shapes and types.
+/// A list with one page is written like a single image.
+inline void preparePages(const std::string &name, std::vector<cv::Mat> &pages) {
+  for (const auto &page : pages) CV_Assert(page.dims <= 2);
+  if (pages.size() == 1) pages[0] = prepareRows(name, pages[0]);
+  if (pages.size() < 2) return;
+  const auto ext = extension(name);
+  if (ext == "gif" || ext == "png" || ext == "apng" || ext == "webp") prepareFrames(pages);
+}
+
+/// The PNG encoder swaps the colors of the still image in place and ignores the padding of its rows.
+/// It also turns three channels into four and then writes them as three.
+inline void prepareStill(const std::string &name, cv::Animation &animation) {
+  if (animation.still_image.empty() || animation.frames.size() < 2) return;
+  const auto ext = extension(name);
+  if (ext != "png" && ext != "apng") return;
+  const auto &first = animation.frames.front();
+  CV_Assert(animation.still_image.size == first.size && animation.still_image.type() == first.type());
+  CV_Assert(animation.still_image.channels() != 3 && "PNG needs BGRA frames and a BGRA still_image");
+  animation.still_image = animation.still_image.clone();
+}
+
+/// libpng finds the end of the XMP text with strlen, but a packet doesn't need to end with a zero.
+inline void terminateText(const std::string &name, const std::vector<int> &types, std::vector<cv::Mat> &metadata) {
+  const auto ext = extension(name);
+  if (ext != "png" && ext != "apng") return;
+  for (size_t i = 0; i < metadata.size(); ++i) {
+    auto &text = metadata[i];
+    if (types[i] != cv::IMAGE_METADATA_XMP || text.empty() || !text.isContinuous() || text.elemSize() != 1) continue;
+    if (std::memchr(text.data, 0, text.total())) continue;
+    CV_Assert(text.total() < INT_MAX);
+    cv::Mat copy = cv::Mat::zeros(1, static_cast<int>(text.total()) + 1, text.type());
+    std::memcpy(copy.data, text.data, text.total());
+    text = copy;
+  }
+}
+
+/// The GIF encoder takes its parameters in order. A fast quality keeps the size of the color table that an
+/// earlier one set but fills in 256 colors, and error diffusion divides by zero with less than 64 colors.
+/// This follows cv::GifEncoder::writeanimation.
+inline bool validGif(const std::string &name, const std::vector<int> &params) {
+  if (params.empty() || extension(name) != "gif") return true;
+  bool fast = true, lowDither = false, transparency = true;
+  int bits = 8;
+  for (size_t i = 0; i + 1 < params.size(); i += 2) {
+    const int value = params[i + 1];
+    if (params[i] == cv::IMWRITE_GIF_QUALITY) {
+      fast = value == cv::IMWRITE_GIF_FAST_NO_DITHER || value == cv::IMWRITE_GIF_FAST_FLOYD_DITHER;
+      if (fast)
+        lowDither = false;
+      else
+        bits = std::clamp(value, 3, 8);
+    } else if (params[i] == cv::IMWRITE_GIF_DITHER) {
+      fast = false;
+      lowDither = value < 0;
+    } else if (params[i] == cv::IMWRITE_GIF_TRANSPARENCY) {
+      transparency = value > 0;
+    }
+  }
+  if (transparency) bits = std::min(8, bits + 1);
+  return fast ? bits == 8 : !lowDither || bits >= 6;
+}
+
+}  // namespace lcv
+
+#endif
