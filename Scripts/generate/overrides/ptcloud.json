@@ -18,16 +18,16 @@
       "text": "OpenCV 5.1.0 rounds the largest extent of the cloud up to a power of two and needs a cube of at least 1, so scale up a cloud no larger than 0.5, for example from meters to millimeters. The resolution must be smaller than that cube. Every point has to lie inside the grid of cells, not on its far face. If a cloud is refused, try a slightly different resolution: points from 0 to 1 work with 0.26, but not with 0.25."
     },
     "cv.Octree.radiusNNSearch": {
-      "text": "Distances are only as precise as single-precision coordinates. Far from the origin, a search can miss a point just inside the radius: by up to about 0.02 where coordinates are around 100,000. Move such a cloud closer to the origin first."
+      "text": "Distances are only as precise as the largest single-precision coordinate in the cloud. A search can miss a point just inside the radius, by a few hundredths if coordinates reach 100,000. Move a distant cloud closer to the origin first."
     },
     "cv.Octree.KNNSearch": {
-      "text": "Distances are only as precise as single-precision coordinates. Far from the origin, a search can prefer a point that is slightly farther away: by up to about 0.02 where coordinates are around 100,000. Move such a cloud closer to the origin first."
+      "text": "Distances are only as precise as the largest single-precision coordinate in the cloud. A search can prefer a point that is slightly farther away, by a few hundredths if coordinates reach 100,000. Move a distant cloud closer to the origin first."
     },
     "cv.Octree.deletePoint": {
       "text": "Deleting a coordinate removes all copies. Use `clear()` to remove the last point. Rebuild a colored tree after deletion because OpenCV leaves the old color in the voxel."
     },
     "cv.Octree.insertPoint": {
-      "text": "Returns false for a point outside the tree and throws for one exactly on its far face, which OpenCV 5.1.0 puts into the wrong cell. Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points."
+      "text": "Returns false for a point outside the tree and throws for an infinite one or one exactly on its far face, which OpenCV 5.1.0 puts into the wrong cell. Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points."
     }
   },
   "// lists": "The odometry setters read one element per row but use the number of columns as their loop bound for a Mat.",

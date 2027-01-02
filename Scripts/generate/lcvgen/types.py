@@ -187,7 +187,8 @@ class ClassInfo:
     def state_fields(self):
         """C++ fields shared by the classes that use this root handle."""
         return {
-            "cv.Algorithm": {"modelSize": "int", "frameSize": "cv::Size", "frameType": "int"},
+            "cv.Algorithm": {"modelSize": "int", "frameSize": "cv::Size", "frameType": "int",
+                             "modelReady": "bool"},
             "cv.ANNIndex": {"dimension": "int", "metric": "int"},
             "cv.dnn.Model": {"vocPruneSize": "int"},
             "cv.Octree": {"points": "size_t", "origin": "cv::Point3f", "resolution": "double", "depth": "int"},

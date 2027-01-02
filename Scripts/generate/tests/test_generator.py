@@ -572,7 +572,8 @@ class GeneratorTests(unittest.TestCase):
 
     def test_video_guards_cover_each_overload(self):
         for name, check, count in (("cv.Tracker.init", "trackable(", 1), ("cv.Tracker.update", "instance->initialized", 1),
-                                   ("cv.BackgroundSubtractor.apply", "instance->modelSize", 2),
+                                   ("cv.BackgroundSubtractor.apply", "|| instance->modelSize ==", 2),
+                                   ("cv.BackgroundSubtractor.apply", "lcv::modelFits(", 2),
                                    ("cv.BackgroundSubtractor.getBackgroundImage", "instance->modelSize", 1),
                                    ("cv.DenseOpticalFlow.collectGarbage", "cv::DISOpticalFlow", 1),
                                    ("cv.findTransformECCMultiScale", "value_eccParams.nlevels > 0", 1)):

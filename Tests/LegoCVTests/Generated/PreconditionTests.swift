@@ -365,11 +365,13 @@ import Testing
     rejected { _ = try empty.registerOutput("out", layerId: 0, outputPort: -9_999_999) }
 
     let network = try CV.dnn.readNetFromONNX(fixture("Generated/network").elements())
-    for index in [-1, 2] {
-      refused { _ = try network.getParam(0, numParam: index) }
-      refused { _ = try network.getParam("gemm", numParam: index) }
-      refused { try network.setParam(0, numParam: index, blob: Mat(rows: 1, cols: 2, depth: .float32)) }
-      refused { try network.setParam("gemm", numParam: index, blob: Mat(rows: 1, cols: 2, depth: .float32)) }
+    let blob = try Mat(rows: 1, cols: 2, depth: .float32)
+    for call: (Int) throws -> Void in [
+      { _ = try network.getParam(0, numParam: $0) }, { _ = try network.getParam("gemm", numParam: $0) },
+      { try network.setParam(0, numParam: $0, blob: blob) }, { try network.setParam("gemm", numParam: $0, blob: blob) },
+    ] {
+      rejected { try call(-1) }
+      refused { try call(2) }
     }
     // The next forward would read bytes as floats.
     rejected { try network.setParam(0, numParam: 0, blob: Mat(rows: 3, cols: 2)) }

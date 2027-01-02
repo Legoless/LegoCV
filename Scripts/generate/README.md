@@ -185,7 +185,7 @@ not validate arbitrary files or guarantee that every OpenCV call terminates.
   refinement on tiny markers can still trigger invalid native reads.
 - Prefer `Octree.createWithResolution(_:pointCloud:colors:)` with an N × 3 point matrix.
   The depth-based factory only takes points that are all in one place. OpenCV builds a wrong
-  tree for a cloud no larger than 0.5, a resolution as large as the cloud, or a point on the far
+  tree for a cloud no larger than 0.5, a resolution as large as its cube, or a point on the far
   face of its cube. The bridge computes the cube first and refuses those. Recreate a tree after
   `clear()` to restore its spatial settings.
 - Give a `TextRecognitionModel` one word or character fewer than the network has classes. Greedy

@@ -15,6 +15,14 @@ inline int modelSize(const cv::Algorithm &object) {
   return 0;
 }
 
+/// OpenCV computes the length of the whole model as an int. KNN keeps three lists of samples with a
+/// flag each, and MOG2 a weight and a variance for each mixture.
+inline bool modelFits(const cv::Algorithm &object, const cv::Mat &image) {
+  const bool knn = dynamic_cast<const cv::BackgroundSubtractorKNN *>(&object);
+  const double values = knn ? 3 * (image.channels() + 1) : image.channels() + 2;
+  return values * modelSize(object) * image.rows * image.cols <= std::numeric_limits<int>::max();
+}
+
 /// MIL samples inside the image. Its Haar feature generator needs room for at least one pair
 /// of adjacent rectangles of area five or more. Otherwise it keeps trying forever.
 inline bool trackable(const cv::Tracker &tracker, const cv::Mat &image, const cv::Rect &box) {

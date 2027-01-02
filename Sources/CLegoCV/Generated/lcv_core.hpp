@@ -77,6 +77,7 @@ struct lcv_core_Algorithm : lcv::Counted {
   int modelSize{};
   cv::Size frameSize{};
   int frameType{};
+  bool modelReady{};
 };
 
 namespace lcv {
