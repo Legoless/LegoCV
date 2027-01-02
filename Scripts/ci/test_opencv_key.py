@@ -77,7 +77,7 @@ class KeyTests(unittest.TestCase):
         self.stub("nasm", "exit 1")
         self.key(False)
         pin = self.root / "Scripts/opencv.conf"
-        pin.write_text(pin.read_text().replace("5.1.0", "5.1.1"))
+        pin.write_text(pin.read_text().replace("OPENCV_VERSION=", "OPENCV_VERSION=test-"))
         c = self.key(ASM_NASM=other)
         self.assertNotEqual(c, a)
         with (self.root / "Scripts/linux/build.sh").open("a") as script:
