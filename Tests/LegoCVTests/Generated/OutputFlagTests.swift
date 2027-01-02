@@ -79,6 +79,22 @@ import Testing
     }
   }
 
+  @Test func multipleAttemptsImproveASeededClusterSplit() throws {
+    let samples = try Mat(rows: 4, cols: 2, elements: [Float(1), -2, 17, -2, 1, 2, 17, 2])
+    let horizontal = try Mat(rows: 4, cols: 1, elements: [Int32(0), 0, 1, 1])
+    let stop = TermCriteria(type: .count, maxCount: 8, epsilon: 0)
+    let flags: KmeansFlags = [.useInitialLabels, .ppCenters]
+    try CV.setRNGSeed(617)
+    var labels = horizontal
+    let initial = try CV.kmeans(samples, K: 2, bestLabels: &labels, criteria: stop, attempts: 1, flags: flags)
+    labels = horizontal
+    let best = try CV.kmeans(samples, K: 2, bestLabels: &labels, criteria: stop, attempts: 4, flags: flags)
+    #expect(best.result < initial.result)
+    try expectNumbers([initial.result, best.result], "flags/attempts")
+    try expect(labels, matches: "core/restartedLabels")
+    try expect(best.centers, matches: "core/restartedCenters")
+  }
+
   @Test func suppliedClusterLabelsAndCovarianceMean() throws {
     let samples = try Mat(rows: 5, cols: 2, elements: [Float(9), 7, -3, 1, 8, 11, -1, 2, -2, 4])
     var labels = try Mat(rows: 5, cols: 1, elements: [Int32(0), 1, 0, 1, 1])

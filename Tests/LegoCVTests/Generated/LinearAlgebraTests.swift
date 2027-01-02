@@ -27,6 +27,8 @@ import Testing
     try CV.completeSymm(&copy)
     try expect(copy, matches: "core/symmetric")
     try expect(CV.sortIdx(b, flags: [.everyRow, .descending]), matches: "core/order")
+    let rows = try Mat(rows: 3, cols: 4, elements: [Int32(7), -4, 6, 2, 5, 8, 2, 9, 3, 1, 5, 0])
+    try expect(CV.sortIdx(rows, flags: .everyColumn), matches: "core/columnOrder")
     var identity = try Mat(rows: 3, cols: 5, channels: 2, elements: [Float](repeating: 31, count: 30))
     try CV.setIdentity(&identity, s: Scalar(1.5, -2.25))
     try expect(identity, matches: "core/identity")

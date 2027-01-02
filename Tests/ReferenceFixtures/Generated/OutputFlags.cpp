@@ -63,6 +63,24 @@ void outputFlags(Fixtures &f) {
   f.write("core/seededRowLabels", rowLabels);
   f.write("core/seededRowCenters", centers);
   numbers(f, "flags/compactness", {compactness, rowCompactness});
+
+  // The initial horizontal split is a local minimum. A restart can separate the two columns.
+  const Mat groups = Mat_<float>({4, 2}, {1, -2, 17, -2, 1, 2, 17, 2});
+  const Mat horizontal = Mat_<int>({4, 1}, {0, 0, 1, 1});
+  const TermCriteria stop(TermCriteria::COUNT, 8, 0);
+  const int flags = KMEANS_USE_INITIAL_LABELS | KMEANS_PP_CENTERS;
+  const auto saved = theRNG().state;
+  setRNGSeed(617);
+  labels = horizontal.clone();
+  const double initial = kmeans(groups, 2, labels, stop, 1, flags, centers);
+  labels = horizontal.clone();
+  const double best = kmeans(groups, 2, labels, stop, 4, flags, centers);
+  theRNG().state = saved;
+  CV_Assert(best < initial);
+  numbers(f, "flags/attempts", {initial, best});
+  f.write("core/restartedLabels", labels);
+  f.write("core/restartedCenters", centers);
+
   Mat mean = Mat_<float>({1, 2}, {1.5f, -2}), covariance;
   calcCovarMatrix(samples, covariance, mean, COVAR_ROWS | COVAR_NORMAL | COVAR_USE_AVG, CV_64F);
   f.write("core/seededMean", mean);

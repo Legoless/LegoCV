@@ -31,6 +31,9 @@ void systems(Fixtures &f) {
   f.write("core/identity", identity);
   sortIdx(b, r, SORT_EVERY_ROW | SORT_DESCENDING);
   f.write("core/order", r);
+  const Mat rows = Mat_<int>({3, 4}, {7, -4, 6, 2, 5, 8, 2, 9, 3, 1, 5, 0});
+  sortIdx(rows, r, SORT_EVERY_COLUMN | SORT_ASCENDING);
+  f.write("core/columnOrder", r);
 }
 
 void components(Fixtures &f) {
