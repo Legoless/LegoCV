@@ -10,6 +10,11 @@ def passed(result):
 
 
 if __name__ == "__main__":
-    suite = unittest.defaultTestLoader.discover(sys.argv[1])
-    if not passed(unittest.TextTestRunner(verbosity=2).run(suite)):
+    try:
+        suite = unittest.defaultTestLoader.discover(sys.argv[1])
+        result = unittest.TextTestRunner(verbosity=2).run(suite)
+    except SystemExit as error:
+        # Discovery and class or module fixtures can exit before unittest returns a result.
+        sys.exit(f"Python test discovery or execution exited early ({error.code!r}).")
+    if not passed(result):
         sys.exit("Python tests must run and pass without skips or expected failures.")
