@@ -263,6 +263,9 @@ class MediaTests(unittest.TestCase):
         for call in calls:
             self.assertIn("lcv::validExposures(value_src, lcv::mat(arg_times))", cpp.function(call), call.c)
 
+    def test_retrieve_passes_the_channel(self):
+        self.assertIn(".retrieve(arg_image->m, arg_flag)", cpp.function(self.call("videoio", "cv.VideoCapture.retrieve")))
+
     def test_decoders_accept_the_bytes_returned_by_encoders(self):
         for name in ("imdecode", "imdecodemulti", "imdecodeanimation", "imdecodeWithMetadata"):
             calls = [c for c in self.api.calls["imgcodecs"] if c.name == name]

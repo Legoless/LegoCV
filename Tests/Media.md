@@ -70,6 +70,13 @@ for exception mode and invalid parameters. Device enumeration also uses this bac
 Live camera capture, device discovery and a successful V4L2 wait require hardware and
 remain unverified. No test requests camera permission.
 
+The backends in these builds ignore the channel passed to `retrieve(flag:)`. The test
+uses a small C++ capture that returns the channel as its pixel. Seeking before the first
+frame throws for Motion JPEG. Image sequences still clamp the same seek to zero.
+The MJPEG writer accepts changes to the stripe setting until a frame is written.
+The effective stripe count can then stay the same or increase. Reopening the writer
+resets the count.
+
 ## Stitching and tracking
 
 The panorama tests use two 128 × 112 crops of a generated 168 × 112 picture. They

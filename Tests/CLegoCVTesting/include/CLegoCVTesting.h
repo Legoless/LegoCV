@@ -2,6 +2,7 @@
 #define CLEGOCV_TESTING_H
 
 #include "CLegoCV.h"
+#include "Generated/lcv_generated.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -33,6 +34,8 @@ lcv_status lcvt_throw(lcvt_exception exception) LCV_NOEXCEPT;
 lcv_status lcvt_partial_results(void) LCV_NOEXCEPT;
 /// A nested array must not require fallible copies while Swift is adopting its handles.
 lcv_status lcvt_nested_result(void) LCV_NOEXCEPT;
+/// An open capture without a device. `retrieve` returns the channel it was asked for as the only pixel.
+lcv_status lcvt_channel_capture(lcv_videoio_VideoCapture **out) LCV_NOEXCEPT;
 
 /// OpenCV's name for the type, for example "CV_8UC3". Valid until the next call on this thread.
 const char *lcvt_type_name(const lcv_mat *m) LCV_NOEXCEPT;

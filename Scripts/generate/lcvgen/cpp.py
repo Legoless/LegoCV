@@ -155,6 +155,8 @@ def bridge(model, module):
             for field in value.fields:
                 require(field.type)
     lines += [f'#include "lcv_{name}.hpp"' for name in sorted(used - {module})]
+    if module == "videoio":
+        lines.append('#include "lcv_videoio_inputs.hpp"')
     if module == "ptcloud":
         lines.append('#include "lcv_point_cloud.hpp"')
     lines += [""] + [f"#include <{h}>" for h in _includes(model, module)] + [""]
@@ -186,6 +188,8 @@ def bridge(model, module):
             lines.append("  bool suppliedFocals = false;")
         if cls.cpp == "cv::Stitcher":
             lines += ["  bool hasTransform = false;", "  bool hasSeams = false;", "  std::vector<cv::Size> sizes;"]
+        if cls.cpp == "cv::VideoWriter":
+            lines.append("  lcv::MjpegStripes stripes;")
         if cls.cpp == "cv::Tracker":
             # MIL dereferences its model in update. Neural trackers leave their
             # score uninitialized until a prediction has completed.
@@ -350,6 +354,13 @@ def function(call):
     if source.name == "cv.Tracker.init":
         before.append("instance->initialized = instance->hasScore = false;")
     before.extend(f"CV_Assert({check});" for check in call.checks)
+    if source.name == "cv.VideoCapture.retrieve":
+        # The Motion JPEG reader has an invalid iterator until the first frame. Setting the position
+        # repairs it, and then OpenCV reports that there is no frame yet.
+        before += ["auto &capture = *instance->object;",
+                   "if (capture.isOpened() && capture.get(cv::CAP_PROP_BACKEND) == cv::CAP_OPENCV_MJPEG &&"
+                   " capture.get(cv::CAP_PROP_POS_FRAMES) == 0)",
+                   "  capture.set(cv::CAP_PROP_POS_FRAMES, 0);"]
     if source.name == "cv.CalibrateCRF.process":
         before.append("lcv::removePadding(value_src);")
     if source.name in ("cv.Stitcher.estimateTransform", "cv.Stitcher.stitch"):
@@ -475,6 +486,12 @@ def function(call):
             body.append("static_cast<lcv::NodeOwner &>(*out_result) = *instance;")
         else:
             body.append("out_result->retain(*instance, instance->object);")
+    if source.name == "cv.VideoWriter.VideoWriter" and args:
+        body.append("out_result->stripes.size = value_frameSize;")
+    if source.name == "cv.VideoWriter.open":
+        body.append("if (returned) instance->stripes = {value_frameSize};")
+    if source.name == "cv.VideoWriter.write":
+        body.append("if (returned) instance->stripes.record(*instance->object, lcv::mat(arg_image));")
     if source.name == "cv.ANNIndex.create":
         body.append("out_result->dimension = arg_dim;")
     if conversion:

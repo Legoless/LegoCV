@@ -252,7 +252,7 @@ internal import CLegoCV
     }
   }
 
-  /// Requests a property change. The device may adjust the requested value. Read it back with `get(_:)` to check.
+  /// Requests a property change. The device may adjust the requested value. Read it back with `get(_:)` to check. For Motion JPEG, seeking before frame zero throws `OpenCVError`.
   ///
   /// C++: `cv::VideoCapture::set`
   /// - Returns: Whether the backend accepted the request.
@@ -619,7 +619,7 @@ internal import CLegoCV
     }
   }
 
-  /// Requests a writer property change.
+  /// Requests a writer property change. With the built-in MJPEG writer, choose at least one stripe or pass a negative value for automatic selection. Once a frame is written, the effective number of stripes cannot decrease.
   ///
   /// C++: `cv::VideoWriter::set`
   /// - Returns: Whether the selected backend accepted the request.

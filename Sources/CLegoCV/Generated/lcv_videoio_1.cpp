@@ -617,6 +617,7 @@ lcv_status lcv_videoio_VideoCapture_new_2(lcv_array arg_filename, int32_t arg_ap
 lcv_status lcv_videoio_VideoCapture_new_3(lcv_array arg_filename, int32_t arg_apiPreference, lcv_array arg_params, lcv_videoio_VideoCapture **result) noexcept {
   return lcv::guard([&] {
     auto value_params = lcv::in<std::vector<int>>(arg_params);
+    CV_Assert(lcv::startsInside(arg_apiPreference, value_params));
     auto returned = cv::makePtr<cv::VideoCapture>(lcv::in<std::string>(arg_filename), arg_apiPreference, value_params);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::VideoCapture>>(results, returned);
@@ -657,6 +658,7 @@ lcv_status lcv_videoio_VideoCapture_open(lcv_videoio_VideoCapture *instance, lcv
 lcv_status lcv_videoio_VideoCapture_open_2(lcv_videoio_VideoCapture *instance, lcv_array arg_filename, int32_t arg_apiPreference, lcv_array arg_params, bool *result) noexcept {
   return lcv::guard([&] {
     auto value_params = lcv::in<std::vector<int>>(arg_params);
+    CV_Assert(lcv::startsInside(arg_apiPreference, value_params));
     auto returned = lcv::ref<cv::VideoCapture>(instance).open(lcv::in<std::string>(arg_filename), arg_apiPreference, value_params);
     auto out_result = returned;
     *result = out_result;
@@ -704,6 +706,9 @@ lcv_status lcv_videoio_VideoCapture_grab(lcv_videoio_VideoCapture *instance, boo
 
 lcv_status lcv_videoio_VideoCapture_retrieve(lcv_videoio_VideoCapture *instance, lcv_mat *arg_image, int32_t arg_flag, bool *result) noexcept {
   return lcv::guard([&] {
+    auto &capture = *instance->object;
+    if (capture.isOpened() && capture.get(cv::CAP_PROP_BACKEND) == cv::CAP_OPENCV_MJPEG && capture.get(cv::CAP_PROP_POS_FRAMES) == 0)
+      capture.set(cv::CAP_PROP_POS_FRAMES, 0);
     auto returned = lcv::ref<cv::VideoCapture>(instance).retrieve(arg_image->m, arg_flag);
     auto out_result = returned;
     *result = out_result;
@@ -720,6 +725,7 @@ lcv_status lcv_videoio_VideoCapture_read(lcv_videoio_VideoCapture *instance, lcv
 
 lcv_status lcv_videoio_VideoCapture_set(lcv_videoio_VideoCapture *instance, int32_t arg_propId, double arg_value, bool *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_propId != cv::CAP_PROP_POS_FRAMES || instance->object->get(cv::CAP_PROP_BACKEND) != cv::CAP_OPENCV_MJPEG || (arg_value > -1 && arg_value <= INT_MAX));
     auto returned = lcv::ref<cv::VideoCapture>(instance).set(arg_propId, arg_value);
     auto out_result = returned;
     *result = out_result;
@@ -789,6 +795,7 @@ lcv_status lcv_videoio_VideoWriter_new_2(lcv_array arg_filename, int32_t arg_fou
     auto returned = cv::makePtr<cv::VideoWriter>(lcv::in<std::string>(arg_filename), arg_fourcc, arg_fps, value_frameSize, arg_isColor);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::VideoWriter>>(results, returned);
+    out_result->stripes.size = value_frameSize;
     results.commit();
     *result = out_result;
   });
@@ -800,6 +807,7 @@ lcv_status lcv_videoio_VideoWriter_new_3(lcv_array arg_filename, int32_t arg_api
     auto returned = cv::makePtr<cv::VideoWriter>(lcv::in<std::string>(arg_filename), arg_apiPreference, arg_fourcc, arg_fps, value_frameSize, arg_isColor);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::VideoWriter>>(results, returned);
+    out_result->stripes.size = value_frameSize;
     results.commit();
     *result = out_result;
   });
@@ -812,6 +820,7 @@ lcv_status lcv_videoio_VideoWriter_new_4(lcv_array arg_filename, int32_t arg_fou
     auto returned = cv::makePtr<cv::VideoWriter>(lcv::in<std::string>(arg_filename), arg_fourcc, arg_fps, value_frameSize, value_params);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::VideoWriter>>(results, returned);
+    out_result->stripes.size = value_frameSize;
     results.commit();
     *result = out_result;
   });
@@ -824,6 +833,7 @@ lcv_status lcv_videoio_VideoWriter_new_5(lcv_array arg_filename, int32_t arg_api
     auto returned = cv::makePtr<cv::VideoWriter>(lcv::in<std::string>(arg_filename), arg_apiPreference, arg_fourcc, arg_fps, value_frameSize, value_params);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::VideoWriter>>(results, returned);
+    out_result->stripes.size = value_frameSize;
     results.commit();
     *result = out_result;
   });
@@ -834,6 +844,7 @@ lcv_status lcv_videoio_VideoWriter_open(lcv_videoio_VideoWriter *instance, lcv_a
     auto value_frameSize = lcv::in<cv::Size>(arg_frameSize);
     auto returned = lcv::ref<cv::VideoWriter>(instance).open(lcv::in<std::string>(arg_filename), arg_fourcc, arg_fps, value_frameSize, arg_isColor);
     auto out_result = returned;
+    if (returned) instance->stripes = {value_frameSize};
     *result = out_result;
   });
 }
@@ -843,6 +854,7 @@ lcv_status lcv_videoio_VideoWriter_open_2(lcv_videoio_VideoWriter *instance, lcv
     auto value_frameSize = lcv::in<cv::Size>(arg_frameSize);
     auto returned = lcv::ref<cv::VideoWriter>(instance).open(lcv::in<std::string>(arg_filename), arg_apiPreference, arg_fourcc, arg_fps, value_frameSize, arg_isColor);
     auto out_result = returned;
+    if (returned) instance->stripes = {value_frameSize};
     *result = out_result;
   });
 }
@@ -853,6 +865,7 @@ lcv_status lcv_videoio_VideoWriter_open_3(lcv_videoio_VideoWriter *instance, lcv
     auto value_params = lcv::in<std::vector<int>>(arg_params);
     auto returned = lcv::ref<cv::VideoWriter>(instance).open(lcv::in<std::string>(arg_filename), arg_fourcc, arg_fps, value_frameSize, value_params);
     auto out_result = returned;
+    if (returned) instance->stripes = {value_frameSize};
     *result = out_result;
   });
 }
@@ -863,6 +876,7 @@ lcv_status lcv_videoio_VideoWriter_open_4(lcv_videoio_VideoWriter *instance, lcv
     auto value_params = lcv::in<std::vector<int>>(arg_params);
     auto returned = lcv::ref<cv::VideoWriter>(instance).open(lcv::in<std::string>(arg_filename), arg_apiPreference, arg_fourcc, arg_fps, value_frameSize, value_params);
     auto out_result = returned;
+    if (returned) instance->stripes = {value_frameSize};
     *result = out_result;
   });
 }
@@ -887,12 +901,14 @@ lcv_status lcv_videoio_VideoWriter_write(lcv_videoio_VideoWriter *instance, cons
     CV_Assert(lcv::mat(arg_image).depth() == CV_8U || instance->object->get(cv::CAP_PROP_BACKEND) != cv::CAP_AVFOUNDATION);
     auto returned = lcv::ref<cv::VideoWriter>(instance).write(lcv::mat(arg_image));
     auto out_result = returned;
+    if (returned) instance->stripes.record(*instance->object, lcv::mat(arg_image));
     *result = out_result;
   });
 }
 
 lcv_status lcv_videoio_VideoWriter_set(lcv_videoio_VideoWriter *instance, int32_t arg_propId, double arg_value, bool *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_propId != cv::VIDEOWRITER_PROP_NSTRIPES || instance->stripes.accepts(*instance->object, arg_value));
     auto returned = lcv::ref<cv::VideoWriter>(instance).set(arg_propId, arg_value);
     auto out_result = returned;
     *result = out_result;

@@ -1,3 +1,4 @@
+import CLegoCVTesting
 import Foundation
 import Testing
 @testable import LegoCV
@@ -195,6 +196,115 @@ import Testing
       try #require(reopened.result)
       try expect(reopened.image, matches: "videoio/png0")
       try images.release()
+
+      // Each backend has a parameter that selects the first frame.
+      func startsWith(_ name: String, _ capture: VideoCapture) throws {
+        let first = try capture.read()
+        try #require(first.result)
+        try expect(first.image, matches: "videoio/" + name)
+      }
+      let number = VideoCaptureProperties.imageSeqStart.rawValue, position = VideoCaptureProperties.posFrames.rawValue
+      let selected = try VideoCapture(filename: sequence, apiPreference: .images, params: [number, 2])
+      try startsWith("png2", selected)
+      try #require(try selected.open(sequence, apiPreference: .images, params: [number, 1]))
+      try startsWith("png1", selected)
+      // Image sequences clamp negative seeks to the start.
+      try #require(try images.open(sequence, apiPreference: .images))
+      try #require(try images.set(.posFrames, value: -1))
+      try startsWith("png0", images)
+      let movie = try VideoCapture(filename: path, apiPreference: .opencvMjpeg, params: [position, 2])
+      try startsWith("frame2", movie)
+      try #require(try movie.open(path, apiPreference: .opencvMjpeg, params: [position, 1]))
+      try startsWith("frame1", movie)
+
+      // The Motion JPEG reader would look for a frame in front of the first one.
+      for negative in [-1, -3] {
+        expectError(code: Code.assertion, containing: "POS_FRAMES") { _ = try movie.set(.posFrames, value: Double(negative)) }
+        expectError(code: Code.assertion, containing: "startsInside") {
+          _ = try movie.open(path, apiPreference: .opencvMjpeg, params: [position, negative])
+        }
+        expectError(code: Code.assertion, containing: "startsInside") {
+          _ = try VideoCapture(filename: path, apiPreference: .opencvMjpeg, params: [position, negative])
+        }
+      }
+      // The Motion JPEG reader has an invalid iterator until the first frame.
+      let fresh = try VideoCapture(filename: path, apiPreference: .opencvMjpeg)
+      for _ in 0..<2 {
+        let early = try fresh.retrieve()
+        #expect(!early.result && early.image.isEmpty)
+      }
+      try startsWith("frame0", fresh)
+      #expect(try fresh.retrieve().result)
+      // A rejected call leaves the open movie as it was.
+      try startsWith("frame2", movie)
+      try #require(try movie.set(.posFrames, value: 0))
+      try startsWith("frame0", movie)
+      #expect(try !movie.set(.posFrames, value: 99))
+      try startsWith("frame1", movie)
+    }
+  }
+
+  /// The backends in these builds ignore the channel, which selects a lens or a depth map on other cameras.
+  @Test func channelsReachTheCapture() throws {
+    var handle: OpaquePointer?
+    try unsafe check(lcvt_channel_capture(&handle))
+    let capture = try unsafe VideoCapture(adopting: #require(handle))
+    var pixels = [Double]()
+    for channel in [0, 1, 5] {
+      let frame = try capture.retrieve(flag: channel)
+      try #require(frame.result)
+      pixels += try frame.image.elements(as: Int32.self).map(Double.init)
+      var reused = try Mat(rows: 1, cols: 1, depth: .int32)
+      #expect(try capture.retrieve(flag: channel, into: &reused))
+      #expect(try reused.elements(as: Int32.self) == [Int32(channel)])
+    }
+    try expectNumbers(pixels, "videoio/channels")
+    #expect(try capture.retrieve().image.elements(as: Int32.self) == [0])
+  }
+
+  /// The Motion JPEG writer divides by the number of stripes and keeps the buffers of the largest one.
+  @Test func stripesOfAnOpenWriter() throws {
+    try withMediaDirectory { directory throws in
+      let large = Size(width: 128, height: 112)
+      let frame = try Mat(rows: 112, cols: 128, channels: 3, elements: [UInt8](repeating: 90, count: 112 * 128 * 3))
+      func writer(_ name: String) throws -> VideoWriter {
+        let path = directory.appendingPathComponent(name).path
+        let writer = try VideoWriter(filename: path, apiPreference: .opencvMjpeg, fourcc: mjpeg(), fps: 12, frameSize: large)
+        try #require(try writer.isOpened())
+        return writer
+      }
+      let output = try writer("stripes.avi")
+      expectError(code: Code.assertion, containing: "NSTRIPES") { _ = try output.set(.numberOfStripes, value: 0) }
+      #expect(try output.set(.numberOfStripes, value: 1))
+      #expect(try output.write(frame))
+      #expect(try output.set(.numberOfStripes, value: 4))
+      #expect(try output.write(frame))
+      expectError(code: Code.assertion, containing: "NSTRIPES") { _ = try output.set(.numberOfStripes, value: 2) }
+      #expect(try output.set(.numberOfStripes, value: 4))
+      #expect(try output.write(frame))
+      try output.release()
+      let standard = try writer("standard.avi")
+      #expect(try standard.write(frame))
+      expectError(code: Code.assertion, containing: "NSTRIPES") { _ = try standard.set(.numberOfStripes, value: 1) }
+      #expect(try standard.write(frame))
+      try standard.release()
+      // Only a write fixes the number of buffers. The default on a small frame is one.
+      let small = directory.appendingPathComponent("small.avi").path
+      try #require(try output.open(small, apiPreference: .opencvMjpeg, fourcc: mjpeg(), fps: 12, frameSize: size))
+      let input = try fixture("videoio/input0")
+      #expect(try output.write(input))
+      #expect(try output.set(.numberOfStripes, value: 1))
+      #expect(try output.set(.numberOfStripes, value: 8))
+      #expect(try output.set(.numberOfStripes, value: 1))
+      #expect(try output.write(input))
+      // At most two 16-row stripes fit in a 32-row color frame.
+      #expect(try output.set(.numberOfStripes, value: 8))
+      #expect(try output.write(input))
+      #expect(try output.set(.numberOfStripes, value: 2))
+      #expect(try output.write(input))
+      try output.release()
+      let movie = try VideoCapture(filename: directory.appendingPathComponent("stripes.avi").path, apiPreference: .opencvMjpeg)
+      #expect(try movie.get(.frameCount) == 3)
     }
   }
 

@@ -57,7 +57,7 @@
     "cv.VideoCapture.grab": "Grabs the next frame without decoding it. Call `retrieve(flag:)` to decode a channel. With several cameras, grab from each before decoding any of them.\n@return Whether a frame was available.",
     "cv.VideoCapture.retrieve": "Decodes the frame most recently grabbed by `grab()` or `waitAny(_:timeoutNs:)`.\n@param flag Backend-specific channel to decode.\n@return Whether decoding succeeded.\n@param image The requested frame. Use it only after successful retrieval.",
     "cv.VideoCapture.read": "Grabs and decodes the next frame. In exception mode a failed read can throw `OpenCVError`.\n@return `true` when a frame is available, `false` at the end of the stream.\n@param image The decoded frame, or an empty matrix at the end of the stream.",
-    "cv.VideoCapture.set": "Requests a property change. The device may adjust the requested value. Read it back with `get(_:)` to check.\n@return Whether the backend accepted the request.",
+    "cv.VideoCapture.set": "Requests a property change. The device may adjust the requested value. Read it back with `get(_:)` to check. For Motion JPEG, seeking before frame zero throws `OpenCVError`.\n@return Whether the backend accepted the request.",
     "cv.VideoCapture.get": "Reads a capture property. A closed capture returns -1, the raw value of `VideoCaptureProperties.unknown`.",
     "cv.VideoCapture.getBackendName": "Returns the name of the active backend. Throws `OpenCVError` for a closed capture.",
     "cv.VideoCapture.waitAny": "Waits until at least one stream has a frame. Call `retrieve(flag:)` on each ready capture to decode it.\n@param streams Open captures from a single backend.\n@param timeoutNs Timeout in nanoseconds. Zero waits indefinitely.\n@return Whether any stream was ready.\n@param readyIndex Zero-based indices into `streams`.",
@@ -66,7 +66,7 @@
     "cv.VideoWriter.VideoWriter": "Opens a writer. Check `isOpened()` for success. For a PNG sequence use a pattern such as `frame_%04d.png` with zero for `fourcc` and `fps`.\n@param fourcc Codec identifier from `VideoWriter.fourcc(_:_:c3:c4:)`.\n@param fps Frames per second.\n@param frameSize Width and height of every frame.",
     "cv.VideoWriter.open": "Closes the current output, then tries to open a new video file or image sequence.\n@param fourcc Codec identifier, or zero for an image sequence.\n@param frameSize Width and height of every frame.\n@return Whether the writer opened.",
     "cv.VideoWriter.release": "Closes the output. Opening another file or releasing the last reference also closes it.",
-    "cv.VideoWriter.set": "Requests a writer property change.\n@return Whether the selected backend accepted the request.",
+    "cv.VideoWriter.set": "Requests a writer property change. With the built-in MJPEG writer, choose at least one stripe or pass a negative value for automatic selection. Once a frame is written, the effective number of stripes cannot decrease.\n@return Whether the selected backend accepted the request.",
     "cv.VideoWriter.get": "Reads a writer property. A closed writer returns -1, the raw value of `VideoWriterProperties.unknown`.",
     "cv.VideoWriter.fourcc": "Packs four ASCII bytes into a codec identifier. For MJPEG use `try VideoWriter.fourcc(UInt8(ascii: \"M\"), UInt8(ascii: \"J\"), c3: UInt8(ascii: \"P\"), c4: UInt8(ascii: \"G\"))`.",
     "cv.VideoWriter.getBackendName": "Returns the name of the active backend. Throws `OpenCVError` for a closed writer."
@@ -175,6 +175,10 @@
   },
   "// depth": "MJPEG reads unsigned bytes and AVFoundation creates an 8-bit image. Image sequences support other depths.",
   "checks": {
+    "cv.VideoCapture.set": ["arg_propId != cv::CAP_PROP_POS_FRAMES || instance->object->get(cv::CAP_PROP_BACKEND) != cv::CAP_OPENCV_MJPEG || (arg_value > -1 && arg_value <= INT_MAX)"],
+    "cv.VideoCapture.VideoCapture(filename, apiPreference, params)": ["lcv::startsInside(arg_apiPreference, value_params)"],
+    "cv.VideoCapture.open(filename, apiPreference, params)": ["lcv::startsInside(arg_apiPreference, value_params)"],
+    "cv.VideoWriter.set": ["arg_propId != cv::VIDEOWRITER_PROP_NSTRIPES || instance->stripes.accepts(*instance->object, arg_value)"],
     "cv.VideoWriter.write": [
       "lcv::mat(arg_image).depth() == CV_8U || instance->object->get(cv::CAP_PROP_BACKEND) != cv::CAP_OPENCV_MJPEG",
       "lcv::mat(arg_image).depth() == CV_8U || instance->object->get(cv::CAP_PROP_BACKEND) != cv::CAP_AVFOUNDATION"

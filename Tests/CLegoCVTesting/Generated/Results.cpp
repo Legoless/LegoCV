@@ -1,5 +1,6 @@
 #include "CLegoCVTesting.h"
 #include "Generated/lcv_core.hpp"
+#include "Generated/lcv_videoio.hpp"
 
 lcv_status lcvt_partial_results(void) noexcept {
   return lcv::guard([&] {
@@ -25,4 +26,18 @@ lcv_status lcvt_nested_result(void) noexcept {
     lcv_free(inner);
     if (!independent) lcv::fail(cv::Error::StsError, "Nested result still aliases its owner", "");
   });
+}
+
+namespace {
+struct ChannelCapture final : cv::VideoCapture {
+  bool isOpened() const override { return true; }
+  bool retrieve(cv::OutputArray image, int flag) override {
+    cv::Mat(1, 1, CV_32S, cv::Scalar(flag)).copyTo(image);
+    return true;
+  }
+};
+}  // namespace
+
+lcv_status lcvt_channel_capture(lcv_videoio_VideoCapture **out) noexcept {
+  return lcv::guard([&] { *out = lcv::newObject<cv::VideoCapture>(cv::makePtr<ChannelCapture>()); });
 }

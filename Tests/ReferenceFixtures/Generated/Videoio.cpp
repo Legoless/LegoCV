@@ -107,6 +107,21 @@ void fileBackendByIndex(Fixtures &f) {
 }  // namespace
 
 void videoio(Fixtures &f) {
+  // File backends ignore retrieve's channel. Echo it through a virtual capture instead.
+  struct ChannelCapture : VideoCapture {
+    bool retrieve(OutputArray dst, int flag) override {
+      Mat_<int>({1, 1}, {flag}).copyTo(dst);
+      return true;
+    }
+  } channel;
+  VideoCapture &base = channel;
+  std::vector<double> pixels;
+  for (int flag : {0, 1, 5}) {
+    Mat pixel;
+    CV_Assert(base.retrieve(pixel, flag));
+    pixels.push_back(pixel.at<int>(0));
+  }
+  numbers(f, "videoio/channels", pixels);
   registry(f);
   fileBackendByIndex(f);
   const MediaDirectory dir;
@@ -197,6 +212,7 @@ void videoio(Fixtures &f) {
   std::vector<int> ready;
   properties.push_back(failure([&] { VideoCapture::waitAny({clip}, ready, 123456); }));
   properties.push_back(failure([&] { VideoCapture::waitAny({clip, images}, ready); }));
+  std::vector<Mat> frames, originals;
   for (int i = 0; i < 3; ++i) {
     Mat frame, original;
     if (i == 0) {
@@ -207,6 +223,8 @@ void videoio(Fixtures &f) {
     CV_Assert(images.read(original));
     f.write("videoio/frame" + std::to_string(i), frame);
     f.write("videoio/png" + std::to_string(i), original);
+    frames.push_back(frame);
+    originals.push_back(original);
     properties.push_back(clip.get(CAP_PROP_POS_FRAMES));
   }
   Mat end;
@@ -219,6 +237,20 @@ void videoio(Fixtures &f) {
   CV_Assert(!clip.isOpened() && !images.isOpened());
   CV_Assert(images.open(sequence, CAP_IMAGES, {}) && images.read(end));
   images.release();
+  // Each backend has a parameter that selects the first frame.
+  auto startsWith = [&](VideoCapture &capture, const Mat &expected) {
+    CV_Assert(capture.read(end) && norm(end, expected, NORM_INF) == 0);
+  };
+  VideoCapture selected(sequence, CAP_IMAGES, {CAP_PROP_IMAGE_SEQ_START, 2});
+  startsWith(selected, originals[2]);
+  CV_Assert(selected.open(sequence, CAP_IMAGES, {CAP_PROP_IMAGE_SEQ_START, 1}));
+  startsWith(selected, originals[1]);
+  CV_Assert(images.open(sequence, CAP_IMAGES) && images.set(CAP_PROP_POS_FRAMES, -1));
+  startsWith(images, originals[0]);
+  VideoCapture movie(path, CAP_OPENCV_MJPEG, {CAP_PROP_POS_FRAMES, 2});
+  startsWith(movie, frames[2]);
+  CV_Assert(movie.open(path, CAP_OPENCV_MJPEG, {CAP_PROP_POS_FRAMES, 1}));
+  startsWith(movie, frames[1]);
 }
 
 }  // namespace generated
