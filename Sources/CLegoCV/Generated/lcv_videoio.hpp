@@ -24,7 +24,7 @@ struct lcv_videoio_VideoCapture : lcv::Counted {
 
 struct lcv_videoio_VideoWriter : lcv::Counted {
   cv::Ptr<cv::VideoWriter> object;
-  lcv::MjpegStripes stripes;
+  lcv::WriterInput input;
 };
 
 namespace lcv {

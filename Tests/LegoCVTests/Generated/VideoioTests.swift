@@ -337,6 +337,27 @@ import Testing
     }
   }
 
+  @Test func imageSequencesRespectRasterPaddingAndPAMRegions() throws {
+    let patch = try fixture("Generated/patch")
+    let region = try patch.region(rows: 2..<6, cols: 1..<6)
+    let dimensions = Size(width: region.cols, height: region.rows)
+    try withMediaDirectory { directory throws in
+      let pattern = directory.appendingPathComponent("frame%02d").path
+      let writer = try VideoWriter(filename: pattern + ".RAS", apiPreference: .images, fourcc: 0,
+                                   fps: 0, frameSize: dimensions)
+      for (suffix, name) in [(".RAS", "rasColor"), (".pam", "pamRegion"), (".sr", "rasColor")] {
+        if suffix != ".RAS" {
+          try #require(try writer.open(pattern + suffix, apiPreference: .images, fourcc: 0, fps: 0, frameSize: dimensions))
+        }
+        try #require(try writer.write(region))
+        try writer.release()
+        let file = directory.appendingPathComponent("frame00" + suffix)
+        let bytes = try fixture("imgcodecs/" + name).elements(as: UInt8.self)
+        #expect(try Data(contentsOf: file) == Data(bytes))
+      }
+    }
+  }
+
   @Test func imageSequencesRetainSixteenBitSamples() throws {
     try withMediaDirectory { directory throws in
       let file = directory.appendingPathComponent("deep%02d.png").path

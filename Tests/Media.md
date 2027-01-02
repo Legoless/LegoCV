@@ -17,7 +17,7 @@ same size and type. TIFF pages can have different dimensions.
 
 Sun raster files (`.ras` and `.sr`) have even-length rows. LegoCV supplies a zero
 padding byte for odd-length rows, including regions of larger images. PAM regions
-are packed before encoding. The tests compare the encoded bytes with C++.
+are packed before encoding. The tests compare the encoded bytes with C++ for both still images and video sequences.
 
 For animated PNG with a fallback image, use grayscale or BGRA frames and a
 `stillImage` of the same size and type. BGR frames work without a fallback.

@@ -4,7 +4,7 @@
 #ifndef LCV_VIDEOIO_INPUTS_HPP
 #define LCV_VIDEOIO_INPUTS_HPP
 
-#include "lcv_runtime.hpp"
+#include "lcv_imgcodecs_inputs.hpp"
 #include <opencv2/videoio.hpp>
 
 namespace lcv {
@@ -18,12 +18,20 @@ inline bool startsInside(int backend, const std::vector<int> &params) {
   return true;
 }
 
-/// The built-in Motion JPEG writer reuses all stripe buffers allocated by earlier writes.
-/// The effective count depends on frame dimensions, color and the last *written* setting.
-struct MjpegStripes {
+/// Only image sequences need an encoder suffix. Keep no copy of the output path.
+struct WriterInput {
   cv::Size size;
   int written = 0;
+  std::string suffix;
 
+  void open(const cv::VideoWriter &writer, cv::Size frameSize, const std::string &name) {
+    size = frameSize;
+    written = 0;
+    suffix = writer.get(cv::CAP_PROP_BACKEND) == cv::CAP_IMAGES ? "." + extension(name) : "";
+  }
+
+  /// The built-in Motion JPEG writer reuses every stripe buffer allocated by earlier writes.
+  /// The effective count depends on frame dimensions, color and the last written setting.
   int count(double value) const {
     if (value < 0) return int64_t(size.width) * size.height > 96 * 96 ? 4 : 1;
     return value > 0 && value <= INT_MAX ? cvCeil(value) : 0;

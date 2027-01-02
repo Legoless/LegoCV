@@ -178,7 +178,7 @@
     "cv.VideoCapture.set": ["arg_propId != cv::CAP_PROP_POS_FRAMES || instance->object->get(cv::CAP_PROP_BACKEND) != cv::CAP_OPENCV_MJPEG || (arg_value > -1 && arg_value <= INT_MAX)"],
     "cv.VideoCapture.VideoCapture(filename, apiPreference, params)": ["lcv::startsInside(arg_apiPreference, value_params)"],
     "cv.VideoCapture.open(filename, apiPreference, params)": ["lcv::startsInside(arg_apiPreference, value_params)"],
-    "cv.VideoWriter.set": ["arg_propId != cv::VIDEOWRITER_PROP_NSTRIPES || instance->stripes.accepts(*instance->object, arg_value)"],
+    "cv.VideoWriter.set": ["arg_propId != cv::VIDEOWRITER_PROP_NSTRIPES || instance->input.accepts(*instance->object, arg_value)"],
     "cv.VideoWriter.write": [
       "lcv::mat(arg_image).depth() == CV_8U || instance->object->get(cv::CAP_PROP_BACKEND) != cv::CAP_OPENCV_MJPEG",
       "lcv::mat(arg_image).depth() == CV_8U || instance->object->get(cv::CAP_PROP_BACKEND) != cv::CAP_AVFOUNDATION"

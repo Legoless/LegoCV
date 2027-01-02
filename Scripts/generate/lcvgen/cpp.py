@@ -189,7 +189,7 @@ def bridge(model, module):
         if cls.cpp == "cv::Stitcher":
             lines += ["  bool hasTransform = false;", "  bool hasSeams = false;", "  std::vector<cv::Size> sizes;"]
         if cls.cpp == "cv::VideoWriter":
-            lines.append("  lcv::MjpegStripes stripes;")
+            lines.append("  lcv::WriterInput input;")
         if cls.cpp == "cv::Tracker":
             # MIL dereferences its model in update. Neural trackers leave their
             # score uninitialized until a prediction has completed.
@@ -376,6 +376,9 @@ def function(call):
         before += ["if (arg_dst->m.rows == 1 && arg_dst->m.step[0] != arg_dst->m.cols * arg_dst->m.elemSize())"
                    " arg_dst->m = arg_dst->m.clone();", "cv::Mat gray;"]
         args[1] = "png.expand ? gray : arg_dst->m"
+    if source.name == "cv.VideoWriter.write":
+        # The image-sequence writer delegates to imwrite, so apply the same row handling.
+        args[0] = f"instance->input.suffix.empty() ? {args[0]} : lcv::prepareRows(instance->input.suffix, {args[0]})"
     if source.name == "cv.VideoCapture.retrieve":
         # The Motion JPEG reader has an invalid iterator until the first frame. Setting the position
         # repairs it, and then OpenCV reports that there is no frame yet.
@@ -516,11 +519,11 @@ def function(call):
         else:
             body.append("out_result->retain(*instance, instance->object);")
     if source.name == "cv.VideoWriter.VideoWriter" and args:
-        body.append("out_result->stripes.size = value_frameSize;")
+        body.append("out_result->input.open(*out_result->object, value_frameSize, lcv::in<std::string>(arg_filename));")
     if source.name == "cv.VideoWriter.open":
-        body.append("if (returned) instance->stripes = {value_frameSize};")
+        body.append("if (returned) instance->input.open(*instance->object, value_frameSize, lcv::in<std::string>(arg_filename));")
     if source.name == "cv.VideoWriter.write":
-        body.append("if (returned) instance->stripes.record(*instance->object, lcv::mat(arg_image));")
+        body.append("if (returned) instance->input.record(*instance->object, lcv::mat(arg_image));")
     if source.name == "cv.ANNIndex.create":
         body.append("out_result->dimension = arg_dim;")
     if conversion:
