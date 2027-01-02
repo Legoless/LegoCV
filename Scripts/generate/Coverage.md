@@ -20,11 +20,11 @@ Availability measures the generated surface. It does not measure runtime test co
 | dnn | 151 | 15 | 14 | 180 | 1 | 9 | 190 |
 | objdetect | 166 | 22 | 10 | 198 | 0 | 0 | 198 |
 | stereo | 48 | 3 | 4 | 55 | 0 | 0 | 55 |
-| ptcloud | 167 | 11 | 12 | 190 | 16 | 2 | 208 |
+| ptcloud | 165 | 11 | 12 | 188 | 18 | 2 | 208 |
 | photo | 120 | 15 | 10 | 145 | 3 | 0 | 148 |
 | video | 148 | 20 | 4 | 172 | 0 | 0 | 172 |
 | stitching | 138 | 39 | 9 | 186 | 0 | 21 | 207 |
-| **Total** | **1801** | **170** | **209** | **2180** | **285** | **40** | **2505** |
+| **Total** | **1799** | **170** | **209** | **2178** | **287** | **40** | **2505** |
 
 ## What the parser sees
 
@@ -329,6 +329,8 @@ Each enum counts once in the table above regardless of how many constants it has
 | photo | `cv.cuda.fastNlMeansDenoising(GpuMat src, GpuMat dst, float h, int search_window, int block_size, Stream stream)` | CUDA is not enabled in the OpenCV builds |
 | photo | `cv.cuda.fastNlMeansDenoisingColored(GpuMat src, GpuMat dst, float h_luminance, float photo_render, int search_window, int block_size, Stream stream)` | CUDA is not enabled in the OpenCV builds |
 | photo | `cv.cuda.nonLocalMeans(GpuMat src, GpuMat dst, float h, int search_window, int block_size, int borderMode, Stream stream)` | CUDA is not enabled in the OpenCV builds |
+| ptcloud | `cv.Octree.createWithDepth(int maxDepth, double size, Point3f origin, bool withColors)` | OpenCV 5.1.0 leaves the resolution at zero. Inserting points three units apart can produce a single voxel. Use createWithResolution with a point cloud. |
+| ptcloud | `cv.Octree.createWithResolution(double resolution, double size, Point3f origin, bool withColors)` | OpenCV 5.1.0 leaves the depth at zero. Inserting points three units apart can produce a single voxel. Use createWithResolution with a point cloud. |
 | ptcloud | `cv.viz3d.RenderMode` | window API that requires highgui. The build omits its source and header on every platform |
 | ptcloud | `cv.viz3d.destroyObject(String win_name, String obj_name)` | window API that requires highgui. The build omits its source and header on every platform |
 | ptcloud | `cv.viz3d.setGridVisible(String win_name, bool visible)` | window API that requires highgui. The build omits its source and header on every platform |
@@ -412,6 +414,11 @@ The other 33 lack some or all of their behavior. Several depend on the same miss
 - features — `cv.Feature2D.compute` — SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`.
 - features — `cv.Feature2D.detectAndCompute` — SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`.
 - geometry — `cv.minEnclosingConvexPolygon` — Choose k from 3 through the number of input points. For a triangle around a larger hull, use `CV.minEnclosingTriangle`. For k of 8 or more, avoid a hull with exactly k + 1 vertices.
+- ptcloud — `cv.Octree.createWithDepth` — OpenCV 5.1.0 can reject a valid cloud as out of bounds when deriving the cube from its depth. Use `createWithResolution` with the point cloud instead.
+- ptcloud — `cv.Octree.deletePoint` — Deleting a coordinate removes all copies. Use `clear()` to remove the last point. Rebuild a colored tree after deletion because OpenCV leaves the old color in the voxel.
+- ptcloud — `cv.Octree.insertPoint` — Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.
+- ptcloud — `cv.RgbdNormals.apply` — The cross-product, FALS and SRI methods take four-channel points and return four-channel normals. LINEMOD also accepts a single-channel depth image.
+- ptcloud — `cv.registerDepth` — Choose an output plane at least as wide and as tall as the depth image. To get a smaller result, register first and resize afterward.
 - video — `cv.BackgroundSubtractor.apply` — After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model.
 - video — `cv.DenseOpticalFlow.collectGarbage` — OpenCV 5.1.0 cannot safely clear DIS optical flow buffers. Release the DIS object and create a new one instead.
 - video — `cv.Tracker.init` — TrackerMIL needs a box entirely inside the image and large enough to sample features. For a CGRect, clip it with `box.intersection(imageBounds)` before converting it to `Rect`.

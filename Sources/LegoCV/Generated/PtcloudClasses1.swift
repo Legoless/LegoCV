@@ -74,11 +74,12 @@ internal import CLegoCV
 
   /// Given a set of 3d points in a depth image, compute the normals at each point.
   ///
+  /// The cross-product, FALS and SRI methods take four-channel points and return four-channel normals. LINEMOD also accepts a single-channel depth image.
   /// C++: `cv::RgbdNormals::apply`
   ///
   /// - Parameters:
-  ///   - points: a rows x cols x 3 matrix of CV_32F/CV64F or a rows x cols x 1 CV_U16S
-  /// - Returns: a rows x cols x 3 matrix
+  ///   - points: Four-channel Float or Double points, as returned by `CV.depthTo3d`. LINEMOD also accepts UInt16, Float or Double depth.
+  /// - Returns: Four channels per pixel at the configured floating-point depth.
   public func apply(_ points: Mat) throws(OpenCVError) -> Mat {
     var _out_normals = Mat()
     try self.apply(points, into: &_out_normals)
@@ -86,14 +87,15 @@ internal import CLegoCV
   }
 
   /// Given a set of 3d points in a depth image, compute the normals at each point.
+  /// The cross-product, FALS and SRI methods take four-channel points and return four-channel normals. LINEMOD also accepts a single-channel depth image.
   /// C++: `cv::RgbdNormals::apply`
-  /// - Parameter normals: a rows x cols x 3 matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter normals: Four channels per pixel at the configured floating-point depth. Its contents are replaced. Unwritten elements are zero.
   public func apply(_ points: Mat, into normals: inout Mat) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
     try points.withArgumentHandle("RgbdNormals.apply", keeping: .no) { _arg_points throws(OpenCVError) in
-      try normals.withOutputHandle { _arg_normals throws(OpenCVError) in
+      try normals.withZeroedHandle { _arg_normals throws(OpenCVError) in
         try unsafe check(lcv_ptcloud_RgbdNormals_apply(_instance, _arg_points, _arg_normals))
       }
     }

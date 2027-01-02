@@ -60,31 +60,9 @@ internal import CLegoCV
   }
   static func lift(_ value: OpaquePointer?) -> Self { unsafe Self(adopting: value!) }
 
-  /// Creates an empty Octree with given maximum depth
-  ///
-  /// C++: `cv::Octree::createWithDepth`
-  ///
-  /// - Parameters:
-  ///   - maxDepth: The max depth of the Octree
-  ///   - size: bounding box size for the Octree
-  ///   - origin: Initial center coordinate
-  ///   - withColors: Whether to keep per-point colors or not
-  /// - Returns: resulting Octree
-  public static func createWithDepth(
-    _ maxDepth: Int,
-    size: Double,
-    origin: Point3f = Point3f(),
-    withColors: Bool = false
-  ) throws(OpenCVError) -> Octree {
-    let _arg_maxDepth = try maxDepth.c
-    let _arg_origin = try origin.c
-    var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_ptcloud_Octree_createWithDepth(_arg_maxDepth, size, _arg_origin, withColors, &_result))
-    return unsafe Octree.lift(_result)
-  }
-
   /// Create an Octree from the PointCloud data with the specific maxDepth
   ///
+  /// OpenCV 5.1.0 can reject a valid cloud as out of bounds when deriving the cube from its depth. Use `createWithResolution` with the point cloud instead.
   /// C++: `cv::Octree::createWithDepth`
   ///
   /// - Parameters:
@@ -101,32 +79,10 @@ internal import CLegoCV
     var _result = unsafe OpaquePointer?.none
     return try pointCloud.withArgumentHandle("Octree.createWithDepth", keeping: .no) { _arg_pointCloud throws(OpenCVError) in
       return try colors.withArgumentHandle("Octree.createWithDepth", keeping: .no) { _arg_colors throws(OpenCVError) in
-        try unsafe check(lcv_ptcloud_Octree_createWithDepth_2(_arg_maxDepth, _arg_pointCloud, _arg_colors, &_result))
+        try unsafe check(lcv_ptcloud_Octree_createWithDepth(_arg_maxDepth, _arg_pointCloud, _arg_colors, &_result))
         return unsafe Octree.lift(_result)
       }
     }
-  }
-
-  /// Creates an empty Octree with given resolution
-  ///
-  /// C++: `cv::Octree::createWithResolution`
-  ///
-  /// - Parameters:
-  ///   - resolution: The size of the octree leaf node
-  ///   - size: bounding box size for the Octree
-  ///   - origin: Initial center coordinate
-  ///   - withColors: Whether to keep per-point colors or not
-  /// - Returns: resulting Octree
-  public static func createWithResolution(
-    _ resolution: Double,
-    size: Double,
-    origin: Point3f = Point3f(),
-    withColors: Bool = false
-  ) throws(OpenCVError) -> Octree {
-    let _arg_origin = try origin.c
-    var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_ptcloud_Octree_createWithResolution(resolution, size, _arg_origin, withColors, &_result))
-    return unsafe Octree.lift(_result)
   }
 
   /// Create an Octree from the PointCloud data with the specific resolution
@@ -146,7 +102,7 @@ internal import CLegoCV
     var _result = unsafe OpaquePointer?.none
     return try pointCloud.withArgumentHandle("Octree.createWithResolution", keeping: .no) { _arg_pointCloud throws(OpenCVError) in
       return try colors.withArgumentHandle("Octree.createWithResolution", keeping: .no) { _arg_colors throws(OpenCVError) in
-        try unsafe check(lcv_ptcloud_Octree_createWithResolution_2(resolution, _arg_pointCloud, _arg_colors, &_result))
+        try unsafe check(lcv_ptcloud_Octree_createWithResolution(resolution, _arg_pointCloud, _arg_colors, &_result))
         return unsafe Octree.lift(_result)
       }
     }
@@ -154,6 +110,7 @@ internal import CLegoCV
 
   /// Insert a point data with color to a OctreeNode.
   ///
+  /// Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.
   /// C++: `cv::Octree::insertPoint`
   ///
   /// - Parameters:
@@ -216,6 +173,7 @@ internal import CLegoCV
   /// does not contain other points after deletion, this node will be deleted. In the same way,
   /// its parent node may also be deleted if its last child is deleted.
   ///
+  /// Deleting a coordinate removes all copies. Use `clear()` to remove the last point. Rebuild a colored tree after deletion because OpenCV leaves the old color in the voxel.
   /// C++: `cv::Octree::deletePoint`
   ///
   /// - Parameters:

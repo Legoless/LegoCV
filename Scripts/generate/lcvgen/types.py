@@ -190,6 +190,7 @@ class ClassInfo:
             "cv.Algorithm": {"modelSize": "int"},
             "cv.ANNIndex": {"dimension": "int", "metric": "int"},
             "cv.dnn.Model": {"vocPruneSize": "int"},
+            "cv.Octree": {"points": "size_t"},
             "cv.Tracker": {"initialized": "bool"},
         }.get(self.root.source.name, {})
 

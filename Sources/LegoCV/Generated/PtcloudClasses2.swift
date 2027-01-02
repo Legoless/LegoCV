@@ -65,31 +65,22 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::setIterCounts`
-  public func setIterCounts(_ val: Mat) throws(OpenCVError) {
+  public func setIterCounts(_ val: [Int]) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withArgumentHandle("OdometrySettings.setIterCounts", keeping: .no) { _arg_val throws(OpenCVError) in
-      try unsafe check(lcv_ptcloud_OdometrySettings_setIterCounts(_instance, _arg_val))
-    }
+    let _arg_val = try unsafe _arena.lower(val)
+    try unsafe check(lcv_ptcloud_OdometrySettings_setIterCounts(_instance, _arg_val))
   }
 
   /// C++: `cv::OdometrySettings::getIterCounts`
-  public func getIterCounts() throws(OpenCVError) -> Mat {
-    var _out_val = Mat()
-    try self.getIterCounts(into: &_out_val)
-    return _out_val
-  }
-
-  /// C++: `cv::OdometrySettings::getIterCounts`
-  /// - Parameter val: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
-  public func getIterCounts(into val: inout Mat) throws(OpenCVError) {
+  public func getIterCounts() throws(OpenCVError) -> [Int] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withOutputHandle { _arg_val throws(OpenCVError) in
-      try unsafe check(lcv_ptcloud_OdometrySettings_getIterCounts(_instance, _arg_val))
-    }
+    var _arg_val = unsafe lcv_array()
+    try unsafe check(lcv_ptcloud_OdometrySettings_getIterCounts(_instance, &_arg_val))
+    return try unsafe [Int].lift(_arg_val)
   }
 
   /// C++: `cv::OdometrySettings::setMinDepth`
@@ -330,31 +321,22 @@ internal import CLegoCV
   }
 
   /// C++: `cv::OdometrySettings::setMinGradientMagnitudes`
-  public func setMinGradientMagnitudes(_ val: Mat) throws(OpenCVError) {
+  public func setMinGradientMagnitudes(_ val: [Float]) throws(OpenCVError) {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withArgumentHandle("OdometrySettings.setMinGradientMagnitudes", keeping: .no) { _arg_val throws(OpenCVError) in
-      try unsafe check(lcv_ptcloud_OdometrySettings_setMinGradientMagnitudes(_instance, _arg_val))
-    }
+    let _arg_val = try unsafe _arena.lower(val)
+    try unsafe check(lcv_ptcloud_OdometrySettings_setMinGradientMagnitudes(_instance, _arg_val))
   }
 
   /// C++: `cv::OdometrySettings::getMinGradientMagnitudes`
-  public func getMinGradientMagnitudes() throws(OpenCVError) -> Mat {
-    var _out_val = Mat()
-    try self.getMinGradientMagnitudes(into: &_out_val)
-    return _out_val
-  }
-
-  /// C++: `cv::OdometrySettings::getMinGradientMagnitudes`
-  /// - Parameter val: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
-  public func getMinGradientMagnitudes(into val: inout Mat) throws(OpenCVError) {
+  public func getMinGradientMagnitudes() throws(OpenCVError) -> [Float] {
     var _arena = Arena()
     defer { _arena.end() }
     let _instance = unsafe self.lower(&_arena)
-    try val.withOutputHandle { _arg_val throws(OpenCVError) in
-      try unsafe check(lcv_ptcloud_OdometrySettings_getMinGradientMagnitudes(_instance, _arg_val))
-    }
+    var _arg_val = unsafe lcv_array()
+    try unsafe check(lcv_ptcloud_OdometrySettings_getMinGradientMagnitudes(_instance, &_arg_val))
+    return try unsafe [Float].lift(_arg_val)
   }
 }
 

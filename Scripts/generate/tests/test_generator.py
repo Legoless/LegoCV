@@ -505,6 +505,26 @@ class GeneratorTests(unittest.TestCase):
         polygon, = [c for c in self.all.calls["geometry"] if c.name == "minEnclosingConvexPolygon"]
         self.assertIn("minEnclosingTriangle", swift.functions(polygon))
 
+    def test_depth_and_octree_guards(self):
+        calls = self.all.calls["ptcloud"]
+        for name in ("createWithDepth", "createWithResolution"):
+            factory, = [c for c in calls if c.source.name == "cv.Octree." + name]
+            self.assertIn("pointCloud", [p.name for p in factory.inputs])
+            self.assertIn("out_result->points", cpp.function(factory))
+        for name, check in (("registerDepth", "value_outputImagePlaneSize.width"),
+                            ("depthTo3dSparse", "sparseCoordinatesFit"), ("findPlanes", "arg_block_size > 0"),
+                            ("deletePoint", "equal < instance->points"), ("KNNSearch", "arg_K > 0")):
+            call, = [c for c in calls if c.name == name]
+            self.assertIn(check, cpp.function(call))
+        for name, element in (("IterCounts", "Int"), ("MinGradientMagnitudes", "Float")):
+            getter, = [c for c in calls if c.name == "get" + name]
+            setter, = [c for c in calls if c.name == "set" + name]
+            self.assertEqual(getter.outputs[0].type.swift, f"[{element}]")
+            self.assertEqual(setter.inputs[0].type.swift, f"[{element}]")
+        for c in [c for c in calls if c.source.name == "cv.Volume.integrate"]:
+            self.assertIn("cv::Size(4, 4)", cpp.function(c))
+            self.assertIn("depth", cpp.function(c).lower())
+
     def test_video_guards_cover_each_overload(self):
         for name, check, count in (("cv.Tracker.init", "trackable(", 1), ("cv.Tracker.update", "instance->initialized", 1),
                                    ("cv.BackgroundSubtractor.apply", "instance->modelSize", 2),

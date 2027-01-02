@@ -18,40 +18,29 @@
 #include "lcv_ptcloud.hpp"
 
 
-lcv_status lcv_ptcloud_Octree_isPointInBound(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_point, bool *result) noexcept {
-  return lcv::guard([&] {
-    auto value_point = lcv::in<cv::Point3f>(arg_point);
-    auto returned = lcv::ref<cv::Octree>(instance).isPointInBound(value_point);
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
-lcv_status lcv_ptcloud_Octree_empty(lcv_ptcloud_Octree *instance, bool *result) noexcept {
-  return lcv::guard([&] {
-    auto returned = lcv::ref<cv::Octree>(instance).empty();
-    auto out_result = returned;
-    *result = out_result;
-  });
-}
-
 lcv_status lcv_ptcloud_Octree_clear(lcv_ptcloud_Octree *instance) noexcept {
   return lcv::guard([&] {
     lcv::ref<cv::Octree>(instance).clear();
+    instance->points = 0;
   });
 }
 
 lcv_status lcv_ptcloud_Octree_deletePoint(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_point, bool *result) noexcept {
   return lcv::guard([&] {
     auto value_point = lcv::in<cv::Point3f>(arg_point);
+    const size_t equal = lcv::equalCount(*instance->object, value_point);
+    CV_Assert(!lcv::ref<cv::Octree>(instance).empty());
+    CV_Assert(!equal || equal < instance->points);
     auto returned = lcv::ref<cv::Octree>(instance).deletePoint(value_point);
     auto out_result = returned;
+    if (returned) instance->points -= equal;
     *result = out_result;
   });
 }
 
 lcv_status lcv_ptcloud_Octree_getPointCloudByOctree(lcv_ptcloud_Octree *instance, lcv_mat *arg_restoredPointCloud, lcv_mat *arg_restoredColor) noexcept {
   return lcv::guard([&] {
+    CV_Assert(!lcv::ref<cv::Octree>(instance).empty());
     lcv::ref<cv::Octree>(instance).getPointCloudByOctree(arg_restoredPointCloud->m, arg_restoredColor->m);
   });
 }
@@ -68,6 +57,7 @@ lcv_status lcv_ptcloud_Octree_radiusNNSearch(lcv_ptcloud_Octree *instance, lcv_c
 lcv_status lcv_ptcloud_Octree_KNNSearch(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_query, int32_t arg_K, lcv_mat *arg_points, lcv_mat *arg_squareDists) noexcept {
   return lcv::guard([&] {
     auto value_query = lcv::in<cv::Point3f>(arg_query);
+    CV_Assert(arg_K > 0);
     lcv::ref<cv::Octree>(instance).KNNSearch(value_query, arg_K, arg_points->m, arg_squareDists->m);
   });
 }

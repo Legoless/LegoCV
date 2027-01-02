@@ -2123,8 +2123,8 @@ lcv_status lcv_ptcloud_OdometryFrame_getPyramidAt(lcv_ptcloud_OdometryFrame *ins
 lcv_status lcv_ptcloud_OdometrySettings_new(lcv_ptcloud_OdometrySettings **result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_OdometrySettings_setCameraMatrix(lcv_ptcloud_OdometrySettings *instance, const lcv_mat *arg_val) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_OdometrySettings_getCameraMatrix(lcv_ptcloud_OdometrySettings *instance, lcv_mat *arg_val) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_OdometrySettings_setIterCounts(lcv_ptcloud_OdometrySettings *instance, const lcv_mat *arg_val) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_OdometrySettings_getIterCounts(lcv_ptcloud_OdometrySettings *instance, lcv_mat *arg_val) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_OdometrySettings_setIterCounts(lcv_ptcloud_OdometrySettings *instance, lcv_array arg_val) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_OdometrySettings_getIterCounts(lcv_ptcloud_OdometrySettings *instance, lcv_array *arg_val) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_OdometrySettings_setMinDepth(lcv_ptcloud_OdometrySettings *instance, float arg_val) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_OdometrySettings_getMinDepth(lcv_ptcloud_OdometrySettings *instance, float *result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_OdometrySettings_setMaxDepth(lcv_ptcloud_OdometrySettings *instance, float arg_val) LCV_NOEXCEPT;
@@ -2151,8 +2151,8 @@ lcv_status lcv_ptcloud_OdometrySettings_setMaxRotation(lcv_ptcloud_OdometrySetti
 lcv_status lcv_ptcloud_OdometrySettings_getMaxRotation(lcv_ptcloud_OdometrySettings *instance, float *result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_OdometrySettings_setMinGradientMagnitude(lcv_ptcloud_OdometrySettings *instance, float arg_val) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_OdometrySettings_getMinGradientMagnitude(lcv_ptcloud_OdometrySettings *instance, float *result) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_OdometrySettings_setMinGradientMagnitudes(lcv_ptcloud_OdometrySettings *instance, const lcv_mat *arg_val) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_OdometrySettings_getMinGradientMagnitudes(lcv_ptcloud_OdometrySettings *instance, lcv_mat *arg_val) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_OdometrySettings_setMinGradientMagnitudes(lcv_ptcloud_OdometrySettings *instance, lcv_array arg_val) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_OdometrySettings_getMinGradientMagnitudes(lcv_ptcloud_OdometrySettings *instance, lcv_array *arg_val) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_slam_OdometryParams_new(lcv_ptcloud_slam_OdometryParams *result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_slam_VisualOdometry_create(lcv_core_Algorithm *arg_detector, lcv_core_Algorithm *arg_matcher, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, const lcv_ptcloud_slam_OdometryParams *arg_params, lcv_ptcloud_slam_VisualOdometry **result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_slam_VisualOdometry_processFrame(lcv_ptcloud_slam_VisualOdometry *instance, const lcv_mat *arg_image, bool *result) LCV_NOEXCEPT;
@@ -2238,10 +2238,8 @@ lcv_status lcv_ptcloud_TriangleRasterizeSettings_setGlCompatibleMode(lcv_ptcloud
 lcv_status lcv_ptcloud_triangleRasterize(const lcv_mat *arg_vertices, const lcv_mat *arg_indices, const lcv_mat *arg_colors, lcv_mat *arg_colorBuf, lcv_mat *arg_depthBuf, const lcv_mat *arg_world2cam, double arg_fovY, double arg_zNear, double arg_zFar, lcv_ptcloud_TriangleRasterizeSettings *arg_settings) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_triangleRasterizeDepth(const lcv_mat *arg_vertices, const lcv_mat *arg_indices, lcv_mat *arg_depthBuf, const lcv_mat *arg_world2cam, double arg_fovY, double arg_zNear, double arg_zFar, lcv_ptcloud_TriangleRasterizeSettings *arg_settings) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_triangleRasterizeColor(const lcv_mat *arg_vertices, const lcv_mat *arg_indices, const lcv_mat *arg_colors, lcv_mat *arg_colorBuf, const lcv_mat *arg_world2cam, double arg_fovY, double arg_zNear, double arg_zFar, lcv_ptcloud_TriangleRasterizeSettings *arg_settings) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_Octree_createWithDepth(int32_t arg_maxDepth, double arg_size, lcv_core_Point3f arg_origin, bool arg_withColors, lcv_ptcloud_Octree **result) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_Octree_createWithDepth_2(int32_t arg_maxDepth, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_Octree_createWithResolution(double arg_resolution, double arg_size, lcv_core_Point3f arg_origin, bool arg_withColors, lcv_ptcloud_Octree **result) LCV_NOEXCEPT;
-lcv_status lcv_ptcloud_Octree_createWithResolution_2(double arg_resolution, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_Octree_createWithDepth(int32_t arg_maxDepth, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) LCV_NOEXCEPT;
+lcv_status lcv_ptcloud_Octree_createWithResolution(double arg_resolution, const lcv_mat *arg_pointCloud, const lcv_mat *arg_colors, lcv_ptcloud_Octree **result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_insertPoint(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_point, lcv_core_Point3f arg_color, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_isPointInBound(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_point, bool *result) LCV_NOEXCEPT;
 lcv_status lcv_ptcloud_Octree_empty(lcv_ptcloud_Octree *instance, bool *result) LCV_NOEXCEPT;

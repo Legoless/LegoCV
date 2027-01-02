@@ -1,6 +1,7 @@
 #include "Bindings.hpp"
 
 #include <opencv2/geometry.hpp>
+#include <opencv2/ptcloud.hpp>
 #include <opencv2/stereo.hpp>
 
 namespace generated {
@@ -77,8 +78,44 @@ static void poses(Fixtures &f) {
   numbers(f, "poseFailure", {double(pin), double(empty), double(wide), double(inliers.empty())});
 }
 
+static void depthInputs(Fixtures &f) {
+  cv::OdometrySettings settings;
+  settings.setIterCounts(std::vector<int>{7, 5, 3, 2});
+  settings.setMinGradientMagnitudes(std::vector<float>{1.25f, 2.5f, 3.75f, 4});
+  std::vector<int> counts;
+  std::vector<float> gradients;
+  settings.getIterCounts(counts);
+  settings.getMinGradientMagnitudes(gradients);
+  std::vector<double> levels(counts.begin(), counts.end());
+  levels.insert(levels.end(), gradients.begin(), gradients.end());
+  numbers(f, "pyramidLevels", levels);
+
+  const cv::Mat k = cv::Mat_<float>({3, 3}, {9, 0, 4, 0, 11, 3, 0, 0, 1});
+  const cv::Mat pose = cv::Mat::eye(4, 4, CV_32F);
+  cv::Mat depth(8, 10, CV_16U), registered, sparse;
+  for (int y = 0; y < depth.rows; ++y)
+    for (int x = 0; x < depth.cols; ++x) depth.at<ushort>(y, x) = ushort(1000 + 10 * y + x);
+  f.write("Generated/depthCamera", k);
+  f.write("Generated/identityPose", pose);
+  f.write("Generated/guardDepth", depth);
+  cv::registerDepth(k, k, cv::noArray(), pose, depth, depth.size(), registered);
+  f.write("Generated/guardRegistered", registered);
+  cv::registerDepth(k, k, cv::noArray(), pose, depth, {11, 9}, registered);
+  f.write("Generated/guardRegisteredLarger", registered);
+  const cv::Mat pixels = cv::Mat_<cv::Vec2f>({2, 1}, {{0, 0}, {9, 7}});
+  cv::depthTo3dSparse(depth, k, pixels, sparse);
+  f.write("Generated/guardSparse", sparse);
+  cv::Mat points, normals, mask, planes;
+  cv::depthTo3d(depth, k, points);
+  auto computer = cv::RgbdNormals::create(8, 10, CV_32F, k, 3, 50, cv::RgbdNormals::RGBD_NORMALS_METHOD_CROSS_PRODUCT);
+  computer->apply(points, normals);
+  cv::findPlanes(points, normals, mask, planes, 4, 16);
+  CV_Assert(mask.size() == depth.size() && normals.channels() == 4);
+}
+
 void preconditions(Fixtures &f) {
   poses(f);
+  depthInputs(f);
 }
 
 }  // namespace generated
