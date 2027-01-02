@@ -61,10 +61,25 @@ void pointVectors(Fixtures &f) {
   const double area = minEnclosingConvexPolygon(subpixel, out, 4);
   f.write("geometry/floatEnclosing", out);
   numbers(f, "points/polygon", {area});
+  const std::vector<Point> reversed(points.rbegin(), points.rend());
+  numbers(f, "points/reversedArea", {contourArea(reversed), contourArea(reversed, true)});
   convexHull(points, hull);
+  f.write("geometry/defaultHull", hull);
   Mat canvas(18, 24, CV_8UC3, Scalar(10, 30, 50));
   fillConvexPoly(canvas, hull, Scalar(61, 93, 29));
   f.write("imgproc/hull", canvas);
+  Mat shifted = Mat::zeros(11, 13, CV_8UC3);
+  fillConvexPoly(shifted, hull, Scalar(61, 93, 29), LINE_8, 1);
+  f.write("imgproc/shiftedHull", shifted);
+
+  const std::vector<std::vector<Point>> nested{
+      {{1, 1}, {20, 1}, {20, 14}, {1, 14}},
+      {{4, 3}, {17, 3}, {17, 11}, {4, 11}},
+      {{7, 5}, {12, 5}, {12, 8}, {7, 8}}};
+  const std::vector<Vec4i> hierarchy{{-1, -1, 1, -1}, {-1, -1, 2, 0}, {-1, -1, -1, 1}};
+  Mat outlines = Mat::zeros(17, 23, CV_8U);
+  drawContours(outlines, nested, 0, Scalar(119), 1, LINE_8, hierarchy, 1, {1, 0});
+  f.write("imgproc/firstChild", outlines);
   const Mat perspective = Mat_<double>({3, 3}, {2, -1, 7, 1, 3, -5, 0.125, 0.25, 1});
   perspectiveTransform(subpixel, out, perspective);
   f.write("core/floatPerspective", out);
@@ -80,8 +95,12 @@ void pointVectors(Fixtures &f) {
   Mat corners;
   goodFeaturesToTrack(f.corners, corners, 8, 0.04, 7);
   f.write("imgproc/featureCorners", corners);
+  Mat withZone = corners.clone();
   cornerSubPix(f.corners, corners, {4, 3}, {-1, -1}, {TermCriteria::COUNT | TermCriteria::EPS, 19, 0.005});
   f.write("imgproc/refinedCorners", corners);
+  cornerSubPix(f.corners, withZone, {4, 3}, {1, 2}, {TermCriteria::COUNT | TermCriteria::EPS, 19, 0.005});
+  CV_Assert(norm(corners, withZone, NORM_INF) > 0.01);
+  f.write("imgproc/refinedWithZone", withZone);
 }
 
 }  // namespace generated

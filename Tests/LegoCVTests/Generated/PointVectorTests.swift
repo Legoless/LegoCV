@@ -39,6 +39,10 @@ import Testing
     try expect(CV.approxPolyDP(points, epsilon: 3.8, closed: true), matches: "geometry/integerDP")
     try expect(CV.approxPolyN(points, nsides: 4), matches: "geometry/integerN")
     try expect(CV.convexHull(points, clockwise: true), matches: "geometry/integerHull")
+    let reversed = Array(points.reversed())
+    try expectNumbers([CV.contourArea(reversed), CV.contourArea(reversed, oriented: true)], "points/reversedArea")
+    let defaultHull = try CV.convexHull(points)
+    try expect(defaultHull, matches: "geometry/defaultHull")
     let indices = try CV.convexHull(points, returnPoints: false)
     try expect(CV.convexityDefects(points, convexhull: indices), matches: "Generated/geometry/defects")
     let ellipse = try RotatedRect(center: Point2f(x: 7, y: 8), size: Size2f(width: 11, height: 6), angle: 20)
@@ -49,11 +53,27 @@ import Testing
     let pixels: [UInt8] = Array(repeating: [10, 30, 50], count: 18 * 24).flatMap { $0 }
     var canvas = try Mat(rows: 18, cols: 24, channels: 3, elements: pixels)
     var copy = canvas
-    try CV.fillConvexPoly(&canvas, points: CV.convexHull(points), color: color)
+    try CV.fillConvexPoly(&canvas, points: defaultHull, color: color)
     try CV.fillConvexPoly(&copy, points: hull, color: color)
     try expect(canvas, matches: "imgproc/hull")
     try expect(copy, matches: "imgproc/hull")
+    var shifted = try Mat(rows: 11, cols: 13, channels: 3)
+    try CV.fillConvexPoly(&shifted, points: defaultHull, color: color, shift: 1)
+    try expect(shifted, matches: "imgproc/shiftedHull")
     #expect(throws: OpenCVError.self) { try CV.boundingRect([Point(x: Int.max, y: 0)]) }
+  }
+
+  @Test func contourDepthIncludesTheChildButNotTheGrandchild() throws {
+    let nested = [
+      [Point(x: 1, y: 1), Point(x: 20, y: 1), Point(x: 20, y: 14), Point(x: 1, y: 14)],
+      [Point(x: 4, y: 3), Point(x: 17, y: 3), Point(x: 17, y: 11), Point(x: 4, y: 11)],
+      [Point(x: 7, y: 5), Point(x: 12, y: 5), Point(x: 12, y: 8), Point(x: 7, y: 8)],
+    ]
+    let links = [Vec4i(-1, -1, 1, -1), Vec4i(-1, -1, 2, 0), Vec4i(-1, -1, -1, 1)]
+    var outlines = try Mat(rows: 17, cols: 23)
+    try CV.drawContours(&outlines, contours: nested, contourIdx: 0, color: Scalar(119),
+                        hierarchy: links, maxLevel: 1, offset: Point(x: 1, y: 0))
+    try expect(outlines, matches: "imgproc/firstChild")
   }
 
   @Test func fractionalContours() throws {
@@ -115,6 +135,10 @@ import Testing
     try expect(corners, matches: "imgproc/refinedCorners", rounding)
     let values = try Mat(rows: list.count, cols: 1, channels: 2, elements: list.flatMap { [$0.x, $0.y] })
     try expect(values, matches: "imgproc/refinedCorners", rounding)
+    var excludedCenter = before
+    try CV.cornerSubPix(image, corners: &excludedCenter, winSize: window,
+                        zeroZone: Size(width: 1, height: 2), criteria: limits)
+    try expect(excludedCenter, matches: "imgproc/refinedWithZone", rounding)
 
     let points = (1...5).map { Point(x: 4, y: $0) }
     let mat = try Mat(rows: 5, cols: 1, channels: 2, elements: points.flatMap { [Int32($0.x), Int32($0.y)] })
