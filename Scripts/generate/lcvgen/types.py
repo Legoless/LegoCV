@@ -190,7 +190,7 @@ class ClassInfo:
             "cv.Algorithm": {"modelSize": "int"},
             "cv.ANNIndex": {"dimension": "int", "metric": "int"},
             "cv.dnn.Model": {"vocPruneSize": "int"},
-            "cv.Octree": {"points": "size_t"},
+            "cv.Octree": {"points": "size_t", "origin": "cv::Point3f", "resolution": "double", "depth": "int"},
             "cv.Stitcher": {"hasTransform": "bool", "hasSeams": "bool"},
             "cv.Tracker": {"initialized": "bool"},
             "cv.detail.Blender": {"prepared": "cv::Rect"},

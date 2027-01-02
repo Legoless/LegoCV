@@ -76,6 +76,9 @@ struct lcv_ptcloud_TriangleRasterizeSettings : lcv::Counted {
 struct lcv_ptcloud_Octree : lcv::Counted {
   cv::Ptr<cv::Octree> object;
   size_t points{};
+  cv::Point3f origin{};
+  double resolution{};
+  int depth{};
 };
 
 namespace lcv {

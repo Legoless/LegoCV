@@ -184,7 +184,9 @@ not validate arbitrary files or guarantee that every OpenCV call terminates.
   `validateDisparity`. Malformed dictionaries, curved QR codes near image edges and AprilTag
   refinement on tiny markers can still trigger invalid native reads.
 - Prefer `Octree.createWithResolution(_:pointCloud:colors:)` with an N × 3 point matrix.
-  The depth-based factory can reject valid points as out of bounds. Recreate a tree after
+  The depth-based factory only takes points that are all in one place. OpenCV builds a wrong
+  tree for a cloud no larger than 0.5, a resolution as large as the cloud, or a point on the far
+  face of its cube. The bridge computes the cube first and refuses those. Recreate a tree after
   `clear()` to restore its spatial settings.
 
 ## Updating OpenCV

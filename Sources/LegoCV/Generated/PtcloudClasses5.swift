@@ -62,7 +62,7 @@ internal import CLegoCV
 
   /// Create an Octree from the PointCloud data with the specific maxDepth
   ///
-  /// OpenCV 5.1.0 can reject a valid cloud as out of bounds when deriving the cube from its depth. Use `createWithResolution` with the point cloud instead.
+  /// OpenCV 5.1.0 makes the cube half as wide as the points need, so this works only if all points are in one place. Use `createWithResolution` with the point cloud instead.
   /// C++: `cv::Octree::createWithDepth`
   ///
   /// - Parameters:
@@ -87,6 +87,7 @@ internal import CLegoCV
 
   /// Create an Octree from the PointCloud data with the specific resolution
   ///
+  /// OpenCV 5.1.0 rounds the largest extent of the cloud up to a power of two and needs a cube of at least 1, so scale up a cloud no larger than 0.5, for example from meters to millimeters. The resolution must be smaller than that cube. Every point has to lie inside the grid of cells, not on its far face. If a cloud is refused, try a slightly different resolution: points from 0 to 1 work with 0.26, but not with 0.25.
   /// C++: `cv::Octree::createWithResolution`
   ///
   /// - Parameters:
@@ -110,7 +111,7 @@ internal import CLegoCV
 
   /// Insert a point data with color to a OctreeNode.
   ///
-  /// Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.
+  /// Returns false for a point outside the tree and throws for one exactly on its far face, which OpenCV 5.1.0 puts into the wrong cell. Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.
   /// C++: `cv::Octree::insertPoint`
   ///
   /// - Parameters:

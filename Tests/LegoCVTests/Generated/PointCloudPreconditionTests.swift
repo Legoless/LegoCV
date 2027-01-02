@@ -13,7 +13,7 @@ extension PreconditionTests {
     try settings.setMinGradientMagnitudes(gradients)
     #expect(try settings.getIterCounts() == counts)
     #expect(try settings.getMinGradientMagnitudes() == gradients)
-    rejected { try settings.setIterCounts([Int.max]) }
+    refused { try settings.setIterCounts([Int.max]) }
   }
 
   @Test func registeredDepthRequiresEnoughRowsAndColumns() throws {
@@ -110,5 +110,73 @@ extension PreconditionTests {
     rejected { _ = try tree.getPointCloudByOctree() }
     rejected { _ = try tree.insertPoint(first) }
     rejected { _ = try tree.deletePoint(first) }
+  }
+
+  @Test func octreeRefusesCloudsOutsideItsCube() throws {
+    let shape: [Float] = [0.1, 0.1, 0.1, 0.9, 0.2, 0.3, 0.4, 0.95, 0.6, 0.5, 0.5, 0.5]
+    func cloud(_ scale: Float = 1) throws -> Mat { try Mat(rows: 4, cols: 3, elements: shape.map { $0 * scale }) }
+    // The cloud is 0.85 wide, so its cube has a side of 1.
+    for resolution in [1, 5, 0, -1, 1e-12, .infinity, .nan] {
+      rejected { _ = try Octree.createWithResolution(resolution, pointCloud: cloud()) }
+    }
+    for scale in [0.05, 0.2, 0.5] as [Float] {
+      for resolution in [0.005, 0.1, 0.5] {
+        rejected { _ = try Octree.createWithResolution(resolution, pointCloud: cloud(scale)) }
+      }
+    }
+    for scale in [0.2, 1, 4] as [Float] { rejected { _ = try Octree.createWithDepth(3, pointCloud: cloud(scale)) } }
+    for value in [Float.nan, .infinity, -.infinity, .greatestFiniteMagnitude] {
+      let invalid = try Mat(rows: 2, cols: 3, elements: [0, 0, 0, value, 1, 1])
+      rejected { _ = try Octree.createWithResolution(0.25, pointCloud: invalid) }
+    }
+    rejected { _ = try Octree.createWithResolution(0.25, pointCloud: Mat()) }
+
+    for resolution in [0.01, 0.1, 0.5, 0.99] {
+      let tree = try Octree.createWithResolution(resolution, pointCloud: cloud())
+      #expect(try tree.radiusNNSearch(Point3f(x: 0.5, y: 0.5, z: 0.5), radius: 1).result == 4)
+    }
+    // One place needs no extent, and the cube is then 1 wide.
+    let single = try Mat(rows: 2, cols: 3, elements: [Float(7), -3, 0.5, 7, -3, 0.5])
+    let place = Point3f(x: 7, y: -3, z: 0.5)
+    for tree in [try Octree.createWithResolution(0.5, pointCloud: single), try Octree.createWithDepth(3, pointCloud: single)] {
+      #expect(try tree.radiusNNSearch(place, radius: 0.1).result == 2)
+    }
+  }
+
+  @Test func octreeFindsTheSamePointsAsAFullSearch() throws {
+    // A grid from 0 to 1 touches the far face with a resolution of 0.25, where a point would get a wrong cell.
+    let steps = (0...4).map { Float($0) / 4 }
+    let points = steps.flatMap { x in steps.flatMap { y in steps.map { Point3f(x: x, y: y, z: $0) } } }
+    let rows = try Mat(rows: points.count, cols: 3, elements: points.flatMap { [$0.x, $0.y, $0.z] })
+    let columns = try CV.transpose(rows)
+    for resolution in [0.25, 0.5] {
+      for layout in [rows, columns] { rejected { _ = try Octree.createWithResolution(resolution, pointCloud: layout) } }
+    }
+    for (resolution, layout) in [(0.26, rows), (0.26, columns), (0.3, rows), (0.1, rows), (0.6, rows)] {
+      let tree = try Octree.createWithResolution(resolution, pointCloud: layout)
+      for center in points {
+        let distances = points.map { point in
+          let (x, y, z) = (point.x - center.x, point.y - center.y, point.z - center.z)
+          return x * x + y * y + z * z
+        }
+        #expect(try tree.radiusNNSearch(center, radius: 0.3).result == distances.count { $0 <= 0.09 })
+        #expect(try tree.KNNSearch(center, K: 1).squareDists.elements() == [Float(0)])
+      }
+    }
+  }
+
+  @Test func octreeInsertsOnlyInsideItsCube() throws {
+    // The cube goes from 0 to 2.
+    let cloud = try Mat(rows: 2, cols: 3, elements: [Float(0), 0, 0, 1.5, 1, 1])
+    let tree = try Octree.createWithResolution(0.25, pointCloud: cloud)
+    for outside in [Point3f(x: 2.5), Point3f(y: -0.5), Point3f(z: .nan)] { #expect(try !tree.insertPoint(outside)) }
+    for face in [Point3f(x: 2), Point3f(x: 1, y: 2, z: 1), Point3f(z: 2)] {
+      #expect(try tree.isPointInBound(face))
+      rejected { _ = try tree.insertPoint(face) }
+    }
+    let inside = Point3f(x: 1.99, y: 1.99, z: 1.99)
+    #expect(try tree.insertPoint(inside))
+    #expect(try tree.radiusNNSearch(inside, radius: 0.01).result == 1)
+    #expect(try tree.KNNSearch(inside, K: 1).squareDists.elements() == [Float(0)])
   }
 }

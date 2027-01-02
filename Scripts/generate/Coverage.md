@@ -428,9 +428,10 @@ The other 33 lack some or all of their behavior. Several depend on the same miss
 - photo — `cv.seamlessClone` — Use BGR images with three 8-bit channels for both the source and the destination.
 - photo — `cv.stylization` — Use a BGR image with three 8-bit channels and a positive `sigmaR`. For a small image with flat regions, reduce `sigmaS` to fit the filter window.
 - photo — `cv.textureFlattening` — Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
-- ptcloud — `cv.Octree.createWithDepth` — OpenCV 5.1.0 can reject a valid cloud as out of bounds when deriving the cube from its depth. Use `createWithResolution` with the point cloud instead.
+- ptcloud — `cv.Octree.createWithDepth` — OpenCV 5.1.0 makes the cube half as wide as the points need, so this works only if all points are in one place. Use `createWithResolution` with the point cloud instead.
+- ptcloud — `cv.Octree.createWithResolution` — OpenCV 5.1.0 rounds the largest extent of the cloud up to a power of two and needs a cube of at least 1, so scale up a cloud no larger than 0.5, for example from meters to millimeters. The resolution must be smaller than that cube. Every point has to lie inside the grid of cells, not on its far face. If a cloud is refused, try a slightly different resolution: points from 0 to 1 work with 0.26, but not with 0.25.
 - ptcloud — `cv.Octree.deletePoint` — Deleting a coordinate removes all copies. Use `clear()` to remove the last point. Rebuild a colored tree after deletion because OpenCV leaves the old color in the voxel.
-- ptcloud — `cv.Octree.insertPoint` — Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.
+- ptcloud — `cv.Octree.insertPoint` — Returns false for a point outside the tree and throws for one exactly on its far face, which OpenCV 5.1.0 puts into the wrong cell. Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.
 - ptcloud — `cv.RgbdNormals.apply` — The cross-product, FALS and SRI methods take four-channel points and return four-channel normals. LINEMOD also accepts a single-channel depth image.
 - ptcloud — `cv.registerDepth` — Choose an output plane at least as wide and as tall as the depth image. To get a smaller result, register first and resize afterward.
 - stitching — `cv.Stitcher.composePanorama` — Composition consumes the stored seam images. Supply replacement images or estimate a new transform before composing again.
