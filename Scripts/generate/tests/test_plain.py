@@ -246,6 +246,37 @@ class PlainTests(unittest.TestCase):
                         self.fail(f"{default} for {header}")
         self.assertGreater(checked, 500)
 
+    def test_every_argument_reaches_opencv(self):
+        for call in self.calls:
+            used = {w for a in call.arguments for w in re.findall(r"\w+", " ".join(a))}
+            for _, name in call.prototype:
+                if name.startswith("arg_"):
+                    with self.subTest(call.name, argument=name):
+                        self.assertTrue({name, "value_" + name[4:]} & used)
+
+    def test_both_forms_of_a_function_have_the_same_parameters(self):
+        """The form that returns a result calls the one that fills it, so a wrong default here hides a right one there."""
+        functions = {}
+        for declared in re.finditer(r"\n( *)(?:[a-z@]+ )*func (`?\w+`?)\(", self.swift):
+            opening = declared.end() - 1
+            depth = 0
+            for close in range(opening, len(self.swift)):
+                depth += (self.swift[close] == "(") - (self.swift[close] == ")")
+                if not depth:
+                    break
+            line = self.swift[close:self.swift.index("\n", close)]
+            end = self.swift.index(f"\n{declared.group(1)}}}\n", close) if line.endswith("{") else close
+            functions.setdefault(declared.group(2), []).append(
+                (parameters(self.swift[opening + 1:close]), self.swift[close:end]))
+        checked = 0
+        for name, forms in functions.items():
+            for given, body in forms:
+                if re.search(rf"try [Ss]elf\.{re.escape(name)}\(.*into:", body):
+                    with self.subTest(name, parameters=given):
+                        self.assertTrue(any(len(p) > len(given) and p[:len(given)] == given for p, _ in forms))
+                        checked += 1
+        self.assertGreater(checked, 400)
+
     def test_defaults_computed_in_cpp_are_those_of_the_headers(self):
         checked = 0
         for call in self.calls:
