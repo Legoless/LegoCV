@@ -122,6 +122,36 @@ public struct Mat: @unchecked Sendable {
     try region([rows, cols])
   }
 
+  /// Writes the result of `body` back into this image, like `cv::Mat::operator()(cv::Rect)`.
+  ///
+  /// The region starts with the current pixels. It can be an `into:` destination, and values
+  /// that escape the closure stay independent. If the closure throws or changes the region's
+  /// size, depth or channel count, the image stays unchanged.
+  public mutating func withMutableRegion<R>(
+    rows: Range<Int>, cols: Range<Int>, _ body: (inout Mat) throws -> R
+  ) throws -> R {
+    var part = try region(rows: rows, cols: cols)
+    let result: R
+    do {
+      // Drop the original view before making the parent exclusive. An unchanged view needs no write.
+      let original = part
+      result = try body(&part)
+      guard part.storage !== original.storage else { return result }
+      try original.withHandle { expected throws(OpenCVError) in
+        try part.withHandle { source throws(OpenCVError) in
+          try unsafe check(lcv_mat_check_region(expected, source))
+        }
+      }
+    }
+    if part.isEmpty { return result }
+    try withMutableHandle { image throws(OpenCVError) in
+      try part.withHandle { source throws(OpenCVError) in
+        try unsafe check(lcv_mat_write_region(image, rows.lowerBound, cols.lowerBound, source))
+      }
+    }
+    return result
+  }
+
   /// Part of a matrix, with one range for every dimension. See ``region(rows:cols:)``.
   public func region(_ ranges: [Range<Int>]) throws(OpenCVError) -> Mat {
     let starts = ranges.map(\.lowerBound)
@@ -157,6 +187,7 @@ public struct Mat: @unchecked Sendable {
 //   factory input               try src.withArgumentHandle("KalmanFilter.correct", keeping: ...) { ... }
 //   new output                  try Mat.output { ... }
 //   reused output (`into:`)     try dst.withOutputHandle { ... }
+//   result that keeps content   try dst.withUpdatedHandle { ... }, or withZeroedHandle
 //   in and out                  try image.withMutableHandle { ... }
 //   returned handle             try Mat.make { ... }, or Mat.makeView for regions and the like
 //   vectors                     try mats.withHandles { ... }, mats.withArgumentHandles(...),
@@ -199,8 +230,8 @@ extension Mat {
     case writing
   }
 
-  /// Called with the function's name when an object keeps an argument passed with `keeping: .no`.
-  /// Tests set it; otherwise nothing checks.
+  /// Called with the function's name when an object keeps an argument passed with `keeping: .no`, or
+  /// writes to it. Tests set it; otherwise nothing checks.
   @TaskLocal static var keptArgumentHandler: (@Sendable (String) -> Void)?
 
   /// A matrix argument that an OpenCV object may keep. Wrap the output handles inside this call.
@@ -215,10 +246,18 @@ extension Mat {
     case .no:
       guard let report = Mat.keptArgumentHandler else { return try withHandle(body) }
       // Replacing a reference to the same pixels would leave the original count unchanged.
-      return try copy().withHandle { handle throws(OpenCVError) in
-        defer { if unsafe lcv_mat_share_count(handle) > 1 { report(function) } }
-        return try unsafe body(handle)
-      }
+      let (argument, before) = (try copy(), try copy())
+      defer { argument.checkUnused(before, by: function, report) }
+      return try argument.withHandle(body)
+    }
+  }
+
+  /// Reports a call that kept this argument, or changed it from `before`. Both have no padding.
+  fileprivate func checkUnused(_ before: Mat, by function: String, _ report: (String) -> Void) {
+    if withHandle({ unsafe lcv_mat_share_count($0) > 1 }) { report(function) }
+    let same = unsafe withUnsafeBytes { now in unsafe before.withUnsafeBytes { unsafe now.elementsEqual($0) } }
+    if !same || shape != before.shape || depth != before.depth || channels != before.channels {
+      report(function + " (wrote to its input)")
     }
   }
 
@@ -254,9 +293,38 @@ extension Mat {
     }
   }
 
+  /// The handle for a result that OpenCV may write only in part, for example inside a mask. The rest
+  /// keeps this value's content if the shape and type fit, and is 0 otherwise.
+  @safe mutating func withUpdatedHandle<R>(
+    dryRun: Bool = false,
+    _ body: (OpaquePointer) throws(OpenCVError) -> R
+  ) throws(OpenCVError) -> R {
+    try withMutableHandle(dryRun: dryRun) { handle throws(OpenCVError) in
+      unsafe lcv_mat_begin_update(handle)
+      defer { unsafe lcv_mat_end_update(handle) }
+      return try unsafe body(handle)
+    }
+  }
+
+  /// The handle for a result that OpenCV may leave partly unwritten by mistake, where neither the old
+  /// content nor uninitialized memory means anything. Those elements are 0.
+  @safe mutating func withZeroedHandle<R>(
+    _ body: (OpaquePointer) throws(OpenCVError) -> R
+  ) throws(OpenCVError) -> R {
+    self = Mat()
+    return try withUpdatedHandle(body)
+  }
+
   /// The handle for changing the pixels, which are copied first if they are shared, and again
   /// afterwards if an OpenCV object kept them.
-  @safe mutating func withMutableHandle<R>(_ body: (OpaquePointer) throws(OpenCVError) -> R) throws(OpenCVError) -> R {
+  @safe mutating func withMutableHandle<R>(
+    dryRun: Bool = false, _ body: (OpaquePointer) throws(OpenCVError) -> R
+  ) throws(OpenCVError) -> R {
+    if dryRun {
+      // OpenCV can still check the destination size and type. Keep a shared region's original stride.
+      var temporary = self
+      return try temporary.withMutableHandle(body)
+    }
     try makeExclusive()
     return try withExclusiveResult(body)
   }
@@ -270,9 +338,7 @@ extension Mat {
       try makeExclusive()
       return result
     } catch {
-      // cv::Mat::create sets the shape before allocating. A failed allocation can leave
-      // a nonzero shape with no pixels, which OpenCV cannot safely copy.
-      if isEmpty || !isExclusive() { self = Mat() }
+      if isExclusive() { withHandle { unsafe lcv_mat_discard_unallocated($0) } } else { self = Mat() }
       throw error
     }
   }
@@ -354,13 +420,13 @@ extension Array where Element == Mat {
     case .reading: return try withHandles(body)
     case .no:
       guard let report = Mat.keptArgumentHandler else { return try withHandles(body) }
-      let copies = try map { mat throws(OpenCVError) in try mat.copy() }
+      let copies = try map { mat throws(OpenCVError) in (try mat.copy(), try mat.copy()) }
       defer {
-        if copies.contains(where: { mat in mat.withHandle { unsafe lcv_mat_share_count($0) > 1 } }) {
-          report(function)
-        }
+        var reports: [String] = []
+        for (argument, before) in copies { argument.checkUnused(before, by: function) { reports.append($0) } }
+        for name in Set(reports).sorted() { report(name) }
       }
-      return try copies.withHandles(body)
+      return try copies.map(\.0).withHandles(body)
     }
   }
 }

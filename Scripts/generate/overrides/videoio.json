@@ -1,0 +1,76 @@
+{
+  "constants": {
+    "cv.ImageSequenceProperty.CAP_PROP_IMAGES_BASE": "base",
+    "cv.VideoCaptureAPIs.CAP_AVFOUNDATION": "avFoundation",
+    "cv.VideoWriterProperties.VIDEOWRITER_PROP_FRAMEBYTES": "frameBytes",
+    "cv.VideoWriterProperties.VIDEOWRITER_PROP_NSTRIPES": "numberOfStripes",
+    "cv.GStreamerProperty.CAP_PROP_GSTREAMER_QUEUE_LENGTH": "queueLength",
+    "cv.AravisProperty.CAP_PROP_ARAVIS_AUTOTRIGGER": "autoTrigger",
+    "cv.AndroidCameraProperty.CAP_PROP_ANDROID_DEVICE_TORCH": "torch",
+    "cv.IOSCameraProperty.CAP_PROP_IOS_DEVICE_WHITEBALANCE": "whiteBalance",
+    "cv.GPhoto2Property.CAP_PROP_EXPOSUREPROGRAM": "exposureProgram",
+    "cv.PvAPIProperty.CAP_PROP_PVAPI_MULTICASTIP": "multicastIP",
+    "cv.PvAPIProperty.CAP_PROP_PVAPI_FRAMESTARTTRIGGERMODE": "frameStartTriggerMode",
+    "cv.PvAPIProperty.CAP_PROP_PVAPI_DECIMATIONHORIZONTAL": "decimationHorizontal",
+    "cv.PvAPIProperty.CAP_PROP_PVAPI_DECIMATIONVERTICAL": "decimationVertical",
+    "cv.PvAPIProperty.CAP_PROP_PVAPI_BINNINGX": "binningX",
+    "cv.PvAPIProperty.CAP_PROP_PVAPI_BINNINGY": "binningY",
+    "cv.PvAPIProperty.CAP_PROP_PVAPI_PIXELFORMAT": "pixelFormat",
+    "cv.PvAPITriggerMode.CAP_PVAPI_FSTRIGMODE_FREERUN": "freeRun",
+    "cv.PvAPITriggerMode.CAP_PVAPI_FSTRIGMODE_SYNCIN1": "syncIn1",
+    "cv.PvAPITriggerMode.CAP_PVAPI_FSTRIGMODE_SYNCIN2": "syncIn2",
+    "cv.PvAPITriggerMode.CAP_PVAPI_FSTRIGMODE_FIXEDRATE": "fixedRate"
+  },
+  "prefixes": {
+    "cv.OpenNIProperty": ["CAP_PROP_OPENNI_", "CAP_PROP_OPENNI2_"],
+    "cv.GPhoto2Property": ["CAP_PROP_GPHOTO2_", "CAP_PROP_"]
+  },
+  "arguments": {
+    "cv.VideoCapture.VideoCapture": {"index": "int", "apiPreference": "VideoCaptureAPIs"},
+    "cv.VideoDeviceInfo": {"cam_idx": "int"},
+    "cv.VideoCapture.open": {"apiPreference": "VideoCaptureAPIs"},
+    "cv.VideoWriter.VideoWriter": {"apiPreference": "VideoCaptureAPIs"},
+    "cv.VideoWriter.open": {"apiPreference": "VideoCaptureAPIs"}
+  },
+  "unnamed": {
+    "CAP_PROP_DC1394_OFF": "DC1394Mode",
+    "CAP_OPENNI_DEPTH_GENERATOR": "OpenNIGeneratorFlags",
+    "CAP_PROP_OPENNI_OUTPUT_MODE": "OpenNIProperty",
+    "CAP_OPENNI_IMAGE_GENERATOR_PRESENT": "OpenNIGeneratorProperty",
+    "CAP_OPENNI_DEPTH_MAP": "OpenNIOutput",
+    "CAP_OPENNI_VGA_30HZ": "OpenNIResolution",
+    "CAP_PROP_GSTREAMER_QUEUE_LENGTH": "GStreamerProperty",
+    "CAP_PROP_PVAPI_MULTICASTIP": "PvAPIProperty",
+    "CAP_PVAPI_FSTRIGMODE_FREERUN": "PvAPITriggerMode",
+    "CAP_PVAPI_DECIMATION_OFF": "PvAPIDecimation",
+    "CAP_PVAPI_PIXELFORMAT_MONO8": "PvAPIPixelFormat",
+    "CAP_PROP_XI_DOWNSAMPLING": "XimeaProperty",
+    "CAP_PROP_ARAVIS_AUTOTRIGGER": "AravisProperty",
+    "CAP_PROP_ANDROID_DEVICE_TORCH": "AndroidCameraProperty",
+    "CAP_PROP_IOS_DEVICE_FOCUS": "IOSCameraProperty",
+    "CAP_PROP_GIGA_FRAME_OFFSET_X": "GigEProperty",
+    "CAP_PROP_INTELPERC_PROFILE_COUNT": "IntelPerCProperty",
+    "CAP_INTELPERC_DEPTH_GENERATOR": "IntelPerCGeneratorFlags",
+    "CAP_INTELPERC_DEPTH_MAP": "IntelPerCOutput",
+    "CAP_PROP_GPHOTO2_PREVIEW": "GPhoto2Property",
+    "CAP_PROP_IMAGES_BASE": "ImageSequenceProperty"
+  },
+  "// depth": "MJPEG reads unsigned bytes and AVFoundation creates an 8-bit image. Image sequences support other depths.",
+  "checks": {
+    "cv.VideoWriter.write": [
+      "lcv::mat(arg_image).depth() == CV_8U || instance->object->get(cv::CAP_PROP_BACKEND) != cv::CAP_OPENCV_MJPEG",
+      "lcv::mat(arg_image).depth() == CV_8U || instance->object->get(cv::CAP_PROP_BACKEND) != cv::CAP_AVFOUNDATION"
+    ]
+  },
+  "mat_inputs": {
+    "cv.VideoWriter.write(Mat image)": {"image": "borrow"}
+  },
+  "exclude": {
+    "cv.ImageSequenceProperty.CAP_PROP_IMAGES_LAST": "exclusive end of the image sequence property range",
+    "cv.DC1394Mode.CAP_PROP_DC1394_MAX": "upper bound on the DC1394 modes",
+    "cv.IStreamReader": "a user callback with a writable char buffer. This needs a Swift callback adapter",
+    "cv.VideoCapture.VideoCapture(source, apiPreference, params)": "requires the IStreamReader callback adapter",
+    "cv.VideoCapture.open(source, apiPreference, params)": "requires the IStreamReader callback adapter",
+    "cv.<unnamed>:OPEN_CAMERA": "the WinRT window message loop is unavailable on the supported platforms"
+  }
+}

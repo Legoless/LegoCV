@@ -1,0 +1,56 @@
+LCVF uint8 1 1 510
+B:õtrackingZ$
+template
+
+
+
+€
+€Z"
+search
+
+
+
+€
+€
+C
+templatea"AveragePool*
+kernel_shape @@*
+strides @@
+A
+searchb"AveragePool*
+kernel_shape @@*
+strides @@
+
+a
+bcombined"Add
+)
+combinedmean"
+ReduceMean*
+axes @
+
+meanoutput1"Sigmoid
+0
+output1
+output1output2"Concat*
+axis 
+ 
+output2
+output2output3"Subb!
+output1
+
+
+
+
+b!
+output2
+
+
+
+
+b!
+output3
+
+
+
+
+

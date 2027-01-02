@@ -1,0 +1,7 @@
+LCVF uint8 1 1 456
+InputOutputArray: empty()=false kind=0x00010000 flags=0x03010000 total(-1)=4 dims(-1)=2 size(-1)=2x2 type(-1)=CV_8UC1
+InputOutputArrayOfArrays: empty()=false kind=0x00050000 flags=0x03050000 total(-1)=2 dims(-1)=1 size(-1)=2x1 type(0)=CV_16SC1 dims(0)=2 size(0)=5x3
+rect: (x=-4, y=3, w=11, h=5)
+rotated_rect: (c_x=1.500000, c_y=-2.000000, w=9.000000, h=4.500000, a=27.000000)
+term_criteria: (type=3, max_count=19, epsilon=0.125000
+arg=12, lambda=-3, from=7

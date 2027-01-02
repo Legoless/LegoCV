@@ -118,6 +118,8 @@ func address(_ mat: Mat) -> UInt { mat.withUnsafeBytes { UInt(bitPattern: $0.bas
 /// OpenCV's name for the type, for example "CV_8UC3".
 func cvTypeName(_ mat: Mat) -> String { mat.withHandle { String(cString: lcvt_type_name($0)) } }
 
+func size(_ width: Int, _ height: Int) -> Size { Size(width: width, height: height) }
+
 /// A matrix with the values 0, 1, 2... which wrap around.
 func counting(rows: Int, cols: Int, channels: Int = 1) throws -> Mat {
   try Mat(
@@ -148,7 +150,7 @@ enum Code {
 // MARK: - Kept arguments
 
 /// Fails a test if an OpenCV object keeps a matrix argument that its wrapper passes with
-/// `keeping: .no`. Give it to every suite.
+/// `keeping: .no`, or writes to it. Give it to every suite.
 struct ChecksKeptArguments: SuiteTrait, TestTrait, TestScoping {
   var isRecursive: Bool { true }
 
@@ -156,8 +158,10 @@ struct ChecksKeptArguments: SuiteTrait, TestTrait, TestScoping {
     for test: Test, testCase: Test.Case?, performing function: @Sendable () async throws -> Void
   ) async throws {
     guard testCase != nil else { return try await function() }
+    // OpenCV's thread and optimization settings can only change outside parallel work.
+    _ = RuntimeTests.settings
     let report: @Sendable (String) -> Void = { name in
-      Issue.record("\(name) kept a matrix argument. Pass it with keeping: .reading or .writing.")
+      Issue.record("\(name) kept or changed a matrix argument. Pass it with keeping: .reading or .writing.")
     }
     try await Mat.$keptArgumentHandler.withValue(report) { try await function() }
   }

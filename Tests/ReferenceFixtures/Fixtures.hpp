@@ -29,5 +29,6 @@ class Fixtures {
   std::filesystem::path directory;
 };
 
+void regions(Fixtures &f);
 void imgproc(Fixtures &f);
 void features(Fixtures &f);

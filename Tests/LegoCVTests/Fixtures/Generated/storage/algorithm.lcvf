@@ -1,0 +1,13 @@
+LCVF uint8 1 1 165
+%YAML 1.2
+---
+name: "Feature2D.ORB"
+nfeatures: 91
+scaleFactor: 1.25
+nlevels: 4
+edgeThreshold: 31
+firstLevel: 0
+wta_k: 2
+scoreType: 0
+patchSize: 31
+fastThreshold: 20

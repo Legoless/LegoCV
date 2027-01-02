@@ -16,18 +16,18 @@ import Testing
         _ = try region.reshaped(to: [45 * 45], channels: 3)
         let shared = image
         try image.withMutableRow(3, as: UInt8.self) { $0[0] = 1 }
-        var gray = try shared.converted(.bgrToGray)
-        try image.convert(.bgrToGray, into: &gray)
-        let small = try gray.resized(width: 20, height: 20)
-        try small.gaussianBlur(kernel: (3, 3), sigmaX: 1, into: &gray)
+        var gray = try shared.converted(.bgr2gray)
+        try image.convert(.bgr2gray, into: &gray)
+        let small = try gray.resized(to: size(20, 20))
+        try small.gaussianBlur(kernel: size(3, 3), sigmaX: 1, into: &gray)
         _ = try gray.canny(low: 10, high: 20)
         _ = try Mat(shape: [2, 3, 4], depth: .float64)
         _ = try Mat(rows: 1, cols: 3, elements: [1, 2, 3] as [Float])
-        #expect(throws: OpenCVError.self) { try Mat().converted(.bgrToGray) }
+        #expect(throws: OpenCVError.self) { try Mat().converted(.bgr2gray) }
         #expect(throws: OpenCVError.self) { try image.region(rows: 0..<1000, cols: 0..<1) }
-        #expect(throws: OpenCVError.self) { try gray.gaussianBlur(kernel: (2, 2), sigmaX: 1, into: &image) }
+        #expect(throws: OpenCVError.self) { try gray.gaussianBlur(kernel: size(2, 2), sigmaX: 1, into: &image) }
       }
-      for _ in 0..<5 { _ = try corners.orb(maxFeatures: 20) }
+      for _ in 0..<5 { _ = try ORB.create(nfeatures: 20).detectAndCompute(corners, mask: Mat()) }
     }
   }
 
@@ -83,7 +83,7 @@ import Testing
       let keeper = Keeper()
       try keeper.setState(source)
       try keeper.keepAll([source, source], keeping: .reading)
-      expectAllocationFailure { _ = try source.converted(.bgrToGray) }
+      expectAllocationFailure { _ = try source.converted(.bgr2gray) }
       expectAllocationFailure { _ = try source.copy() }
       expectAllocationFailure { _ = try keeper.state }
       expectAllocationFailure { _ = try keeper.all() }
@@ -142,10 +142,10 @@ import Testing
 @Suite(.checksKeptArguments) struct ConcurrencyTests {
   @Test func manyReaders() async throws {
     let scene = try fixture("input/scene")
-    let expected = try scene.converted(.bgrToGray).canny(low: 50, high: 150).elements(as: UInt8.self)
+    let expected = try scene.converted(.bgr2gray).canny(low: 50, high: 150).elements(as: UInt8.self)
     try await withThrowingTaskGroup(of: [UInt8].self) { group in
       for _ in 0..<64 {
-        group.addTask { try scene.converted(.bgrToGray).canny(low: 50, high: 150).elements() }
+        group.addTask { try scene.converted(.bgr2gray).canny(low: 50, high: 150).elements() }
       }
       for try await result in group { #expect(result == expected) }
     }
