@@ -82,5 +82,17 @@ for (name, data), obj in zip(members, objects):
             if value.isprintable():
                 sys.exit(f"{name}: non-system absolute path {value}")
 
-if re.search(r"viz3d|highgui|imshow|namedWindow", inspect("nm", "-gj")):
+names = inspect("nm", "-gj")
+if re.search(r"viz3d|highgui|imshow|namedWindow", names):
     sys.exit(f"{sdk}: found a window API")
+
+# We bundle zlib. A framework re-exporting the SDK copy must not hide a
+# missing provider. After rewriting, no reference may use an SDK zlib name.
+sysroot = subprocess.check_output(["xcrun", "--sdk", sdk, "--show-sdk-path"], text=True).strip()
+zlib = subprocess.check_output(["xcrun", "llvm-nm", "--arch=all", "-gjU", Path(sysroot) / "usr/lib/libz.tbd"],
+                               text=True).split()
+if "_crc32" not in zlib:
+    sys.exit(f"{sdk}: could not read SDK zlib exports")
+unprefixed = set(names.splitlines()).intersection(zlib)
+if unprefixed:
+    sys.exit(f"{sdk}: unprefixed zlib symbol: {min(unprefixed)}")

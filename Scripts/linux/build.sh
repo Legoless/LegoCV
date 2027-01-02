@@ -119,6 +119,7 @@ build_slice() {
     } | "$triple-ar" -M
     # NASM records absolute filenames even with GCC's prefix maps.
     "$triple-strip" --strip-debug "$archive"
+    python3 /scripts/opencv-symbols.py "$archive" "$build"
     # Force the linker to check every object for unresolved symbols and non-PIC code.
     "$triple-g++" -shared -Wl,-z,defs -Wl,--whole-archive "$archive" -Wl,--no-whole-archive \
         -o "$build/audit.so"
@@ -166,6 +167,7 @@ python3 /scripts/opencv-notices.py --source "$src" \
     --headers "$bundle/include" --output "$licenses/OpenCV-source-notices.txt"
 cat > "$licenses/NOTICE" <<EOF
 OpenCV $OPENCV_VERSION ($OPENCV_COMMIT), built without ptcloud's viz3d window API.
+LegoCV prefixes the linker names of bundled dependencies.
 This software is based in part on the work of the Independent JPEG Group.
 OpenCV-source-notices.txt has the notices found in the compiled OpenCV sources.
 EOF

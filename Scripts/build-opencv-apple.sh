@@ -125,6 +125,7 @@ cp "$src/3rdparty/mlas/README.md" "$licenses/mlas-README.md"
 cat > "$licenses/NOTICE" <<EOF
 OpenCV $OPENCV_VERSION ($OPENCV_COMMIT) was modified for LegoCV.
 The build removes the viz3d window API from ptcloud and remaps local build paths.
+LegoCV prefixes the linker names of bundled dependencies.
 This software is based in part on the work of the Independent JPEG Group.
 EOF
 # Some third-party notices appear only in the source files OpenCV compiled.

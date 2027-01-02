@@ -13,9 +13,9 @@ build="$work/$sdk-$arch"
 flags="-ffile-prefix-map=\"$work\"=."
 
 case "$sdk" in
-    macosx)                    system=Darwin;   minimum=15.0; xros=OFF ;;
-    iphoneos|iphonesimulator)  system=iOS;      minimum=18.0; xros=OFF ;;
-    xros|xrsimulator)          system=visionOS; minimum=2.0;  xros=ON ;;
+    macosx)                    system=Darwin;   minimum=15.0; xros=OFF; os=macos; ui=AppKit ;;
+    iphoneos|iphonesimulator)  system=iOS;      minimum=18.0; xros=OFF; os=ios;   ui=UIKit ;;
+    xros|xrsimulator)          system=visionOS; minimum=2.0;  xros=ON;  os=xros;  ui=UIKit ;;
     *) echo "Unknown SDK: $sdk" >&2; exit 1 ;;
 esac
 
@@ -55,5 +55,16 @@ cmake --install "$build" --prefix "$install" --component dev
 cmake --install "$build" --prefix "$install" --component licenses
 xcrun libtool -static -D -no_warning_for_no_symbols -o "$install/libCOpenCV.a" \
     "$install/lib/"*.a "$install/lib/opencv5/3rdparty/"*.a
+LLVM_OBJCOPY=${LLVM_OBJCOPY:-Scripts/apple/llvm-objcopy.sh} xcrun python3 Scripts/opencv-symbols.py \
+    "$install/libCOpenCV.a" "$build"
 xcrun lipo -verify_arch "$arch" "$install/libCOpenCV.a"
 xcrun python3 Scripts/apple/check-archive.py "$install/libCOpenCV.a" "$sdk" "$minimum"
+
+# Pull in even the members a client smoke test wouldn't use. Allow only the
+# dependencies declared by Package.swift, ignoring object-file autolinks.
+target="$arch-apple-$os$minimum"
+if [[ $sdk == *simulator ]]; then target+=-simulator; fi
+xcrun --sdk "$sdk" clang++ -target "$target" -dynamiclib -Wl,-ignore_auto_link,-no_implicit_dylibs \
+    -Xlinker -force_load -Xlinker "$install/libCOpenCV.a" -framework Accelerate \
+    -framework AVFoundation -framework CoreGraphics -framework CoreMedia -framework CoreVideo \
+    -framework Foundation -framework "$ui" -o /dev/null
