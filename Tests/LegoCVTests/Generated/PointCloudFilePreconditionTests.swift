@@ -111,6 +111,7 @@ extension PreconditionTests {
       let splats = try CV.loadGaussianSplats(path)
       #expect(splats.rows == 2)
     }
+    // Without its own check LegoCV would reserve this much memory first, which only a sanitizer makes visible.
     for count in [3, 2_000_000_000, 4_000_000_000_000] {
       try with("ply", Data(text(count).utf8)) { path in rejected { _ = try CV.loadGaussianSplats(path) } }
     }
@@ -145,6 +146,12 @@ extension PreconditionTests {
       let mesh = try CV.loadMesh(path)
       #expect(mesh.vertices.isEmpty && mesh.indices.isEmpty)
     }
+    let missing = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).path
+    for suffix in [".ply", ".obj"] {
+      rejected { _ = try CV.loadMesh(missing + suffix) }
+      rejected { _ = try CV.loadPointCloud(missing + suffix) }
+    }
+    for suffix in [".ply", ".splat"] { rejected { _ = try CV.loadGaussianSplats(missing + suffix) } }
     try with("xyz", Data("0 0 0\n".utf8)) { path in
       rejected { _ = try CV.loadPointCloud(path) }
       rejected { _ = try CV.loadMesh(path) }

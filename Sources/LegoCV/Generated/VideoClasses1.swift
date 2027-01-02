@@ -18,7 +18,7 @@ internal import CLegoCV
 
   /// Computes a foreground mask.
   ///
-  /// After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model. A frame of another size or type rebuilds it as well.
+  /// After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model. A frame of another size or type rebuilds it as well. The size of a model is limited: with the default 7 samples, KNN takes color frames of up to 25 megapixels.
   /// C++: `cv::BackgroundSubtractor::apply`
   ///
   /// - Parameters:
@@ -32,7 +32,7 @@ internal import CLegoCV
   }
 
   /// Computes a foreground mask.
-  /// After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model. A frame of another size or type rebuilds it as well.
+  /// After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model. A frame of another size or type rebuilds it as well. The size of a model is limited: with the default 7 samples, KNN takes color frames of up to 25 megapixels.
   /// C++: `cv::BackgroundSubtractor::apply`
   /// - Parameter fgmask: The output foreground mask as an 8-bit binary image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func apply(_ image: Mat, learningRate: Double = -1, into fgmask: inout Mat) throws(OpenCVError) {
@@ -48,7 +48,7 @@ internal import CLegoCV
 
   /// Updates the background model while taking known foreground pixels into account.
   ///
-  /// After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model. A frame of another size or type rebuilds it as well.
+  /// After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model. A frame of another size or type rebuilds it as well. The size of a model is limited: with the default 7 samples, KNN takes color frames of up to 25 megapixels.
   /// C++: `cv::BackgroundSubtractor::apply`
   ///
   /// - Parameters:
@@ -64,7 +64,7 @@ internal import CLegoCV
 
   /// Updates the background model while taking known foreground pixels into account.
   ///
-  /// After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model. A frame of another size or type rebuilds it as well.
+  /// After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model. A frame of another size or type rebuilds it as well. The size of a model is limited: with the default 7 samples, KNN takes color frames of up to 25 megapixels.
   /// C++: `cv::BackgroundSubtractor::apply`
   ///
   /// - Parameters:

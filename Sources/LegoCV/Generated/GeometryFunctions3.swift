@@ -33,6 +33,7 @@ extension CV {
   ///   the method `SOLVEPNP_EPNP` will be used instead.
   ///
   /// When the result is `false`, `rvec` and `tvec` are empty.
+  /// The result varies slightly from run to run with `isParallel` in the parameters, which spreads the samples over several threads.
   /// C++: `cv::solvePnPRansac`
   ///
   /// - Parameters:
@@ -63,6 +64,7 @@ extension CV {
   }
 
   /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences using the RANSAC scheme to deal with bad matches.
+  /// The result varies slightly from run to run with `isParallel` in the parameters, which spreads the samples over several threads.
   /// C++: `cv::solvePnPRansac`
   /// When the result is `false`, `rvec` and `tvec` are empty.
   /// - Parameter rvec: Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. Its contents are replaced. Unwritten elements are zero.
@@ -106,6 +108,7 @@ extension CV {
 extension CV {
   /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences using the RANSAC scheme to deal with bad matches.
   /// Uses `rvec`, `tvec` as the initial estimate and replaces them with the solution.
+  /// The result varies slightly from run to run with `isParallel` in the parameters, which spreads the samples over several threads.
   /// C++: `cv::solvePnPRansac`
   public static func solvePnPRansac(
     _ objectPoints: Mat,
@@ -126,6 +129,7 @@ extension CV {
 
   /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences using the RANSAC scheme to deal with bad matches.
   /// Uses `rvec`, `tvec` as the initial estimate and replaces them with the solution.
+  /// The result varies slightly from run to run with `isParallel` in the parameters, which spreads the samples over several threads.
   /// C++: `cv::solvePnPRansac`
   /// - Parameter inliers: Output vector that contains indices of inliers in objectPoints and imagePoints . Its contents are replaced. Unwritten elements are zero.
   public static func solvePnPRansac(
@@ -165,6 +169,7 @@ extension CV {
 
 extension CV {
   /// When the result is `false`, `rvec` and `tvec` are empty.
+  /// The result varies slightly from run to run with `isParallel` in the parameters, which spreads the samples over several threads.
   /// C++: `cv::solvePnPRansac`
   public static func solvePnPRansac(
     _ objectPoints: Mat,
@@ -180,6 +185,7 @@ extension CV {
     return (result: _other, rvec: _out_rvec, tvec: _out_tvec, inliers: _out_inliers)
   }
 
+  /// The result varies slightly from run to run with `isParallel` in the parameters, which spreads the samples over several threads.
   /// C++: `cv::solvePnPRansac`
   /// When the result is `false`, `rvec` and `tvec` are empty.
   /// - Parameter rvec: The destination matrix. Its contents are replaced. Unwritten elements are zero.
@@ -584,6 +590,7 @@ extension CV {
   ///  findFundamentalMat(points1, points2, FM_RANSAC, 3, 0.99);
   /// ```
   ///
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::findFundamentalMat`
   ///
   /// - Parameters:
@@ -609,6 +616,7 @@ extension CV {
   }
 
   /// Calculates a fundamental matrix from the corresponding points in two images.
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::findFundamentalMat`
   /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter mask: optional output mask. Its contents are replaced. Unwritten elements are zero.
@@ -637,6 +645,7 @@ extension CV {
 }
 
 extension CV {
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::findFundamentalMat`
   public static func findFundamentalMat(
     _ points1: Mat,
@@ -651,6 +660,7 @@ extension CV {
     return (result: _out_result, mask: _out_mask)
   }
 
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::findFundamentalMat`
   /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter mask: The destination matrix. Its contents are replaced. Unwritten elements are zero.
@@ -677,6 +687,7 @@ extension CV {
 }
 
 extension CV {
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::findFundamentalMat`
   public static func findFundamentalMat(
     _ points1: Mat,
@@ -689,6 +700,7 @@ extension CV {
     return (result: _out_result, mask: _out_mask)
   }
 
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::findFundamentalMat`
   /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter mask: The destination matrix. Its contents are replaced. Unwritten elements are zero.
@@ -725,6 +737,7 @@ extension CV {
   /// second images, respectively. The result of this function may be passed further to
   /// `decomposeEssentialMat` or `recoverPose` to recover the relative pose between cameras.
   ///
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::findEssentialMat`
   ///
   /// - Parameters:
@@ -752,6 +765,7 @@ extension CV {
   }
 
   /// Calculates an essential matrix from the corresponding points in two images.
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::findEssentialMat`
   /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter mask: Output array of N elements, every element of which is set to 0 for outliers and to 1 for the other points. The array is computed only in the RANSAC and LMedS methods. Its contents are replaced. Unwritten elements are zero.
@@ -795,6 +809,7 @@ extension CV {
   /// \end{bmatrix}
   /// ```
   ///
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::findEssentialMat`
   ///
   /// - Parameters:
@@ -825,6 +840,7 @@ extension CV {
 
   /// This function differs from the one above that it computes camera intrinsic matrix from focal length and
   /// principal point:
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::findEssentialMat`
   /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter mask: Output array of N elements, every element of which is set to 0 for outliers and to 1 for the other points. The array is computed only in the RANSAC and LMedS methods. Its contents are replaced. Unwritten elements are zero.

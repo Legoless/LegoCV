@@ -26,7 +26,7 @@ extension CV {
   ///
   /// Currently does not check for negative depth values.
   ///
-  /// Choose an output plane at least as wide and as tall as the depth image. To get a smaller result, register first and resize afterward.
+  /// Supply depth with one channel. Choose an output plane at least as wide and as tall as the depth image. To get a smaller result, register first and resize afterward.
   /// C++: `cv::registerDepth`
   ///
   /// - Parameters:
@@ -56,7 +56,7 @@ extension CV {
   /// Registration is performed by creating a depth cloud, transforming the cloud by
   /// the rigid body transformation between the cameras, and then projecting the
   /// transformed points into the RGB camera.
-  /// Choose an output plane at least as wide and as tall as the depth image. To get a smaller result, register first and resize afterward.
+  /// Supply depth with one channel. Choose an output plane at least as wide and as tall as the depth image. To get a smaller result, register first and resize afterward.
   /// C++: `cv::registerDepth`
   /// - Parameter registeredDepth: the result of transforming the depth into the external camera. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func registerDepth(
@@ -344,6 +344,7 @@ extension CV {
   /// -  [Wavefront obj file *.obj](https://en.wikipedia.org/wiki/Wavefront_.obj_file)
   /// -  [Polygon File Format *.ply](https://en.wikipedia.org/wiki/PLY_(file_format))
   ///
+  /// Loads OBJ and PLY files. Throws if the file ends before the last record in its header or can't be read.
   /// C++: `cv::loadPointCloud`
   ///
   /// - Parameters:
@@ -362,6 +363,7 @@ extension CV {
   }
 
   /// Loads a point cloud from a file.
+  /// Loads OBJ and PLY files. Throws if the file ends before the last record in its header or can't be read.
   /// C++: `cv::loadPointCloud`
   /// - Parameter vertices: vertex coordinates, each value contains 3 floats. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter normals: per-vertex normals, each value contains 3 floats. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
@@ -429,6 +431,7 @@ extension CV {
   /// mean distance exceeds `global_mean + stddevMulThresh * global_stddev` are treated as outliers
   /// and dropped. This targets sparse noise scattered around the surface.
   ///
+  /// The search needs a cloud wider than 0.5, unless all points are in one place. Scale a smaller cloud up first, for example from meters to millimeters. Otherwise its points would be compared with the wrong neighbors. In rare cases the function also refuses a cloud whose far side lies exactly on a cell border, such as points on a line from 0 to 1. Any other scale works.
   /// C++: `cv::removeStatisticalOutliers`
   ///
   /// - Parameters:
@@ -448,6 +451,7 @@ extension CV {
   }
 
   /// Removes statistical outliers from a point cloud.
+  /// The search needs a cloud wider than 0.5, unless all points are in one place. Scale a smaller cloud up first, for example from meters to millimeters. Otherwise its points would be compared with the wrong neighbors. In rare cases the function also refuses a cloud whose far side lies exactly on a cell border, such as points on a line from 0 to 1. Any other scale works.
   /// C++: `cv::removeStatisticalOutliers`
   /// - Parameter outputCloud: Output filtered point cloud, Nx1 CV_32FC3. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter keptIndices: Optional output, indices (CV_32S) into the input cloud of the points that were kept. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
@@ -475,6 +479,7 @@ extension CV {
   /// Any point that has fewer than `minNeighbors` other points within `radius` is treated as an
   /// isolated outlier and dropped.
   ///
+  /// The search needs a cloud wider than 0.5, unless all points are in one place. Scale a smaller cloud up first, for example from meters to millimeters. Otherwise its points would be compared with the wrong neighbors. In rare cases the function also refuses a cloud whose far side lies exactly on a cell border, such as points on a line from 0 to 1. Any other scale works.
   /// C++: `cv::removeRadiusOutliers`
   ///
   /// - Parameters:
@@ -494,6 +499,7 @@ extension CV {
   }
 
   /// Removes radius outliers from a point cloud.
+  /// The search needs a cloud wider than 0.5, unless all points are in one place. Scale a smaller cloud up first, for example from meters to millimeters. Otherwise its points would be compared with the wrong neighbors. In rare cases the function also refuses a cloud whose far side lies exactly on a cell border, such as points on a line from 0 to 1. Any other scale works.
   /// C++: `cv::removeRadiusOutliers`
   /// - Parameter outputCloud: Output filtered point cloud, Nx1 CV_32FC3. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter keptIndices: Optional output, indices (CV_32S) into the input cloud of the points that were kept. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
@@ -832,6 +838,7 @@ extension CV {
   /// The attributes are decoded on load, see cv::decodeGaussianSplats and
   /// cv::decodeGaussianSplatsPacked.
   ///
+  /// Loads PLY and SPLAT files. Throws if the file is incomplete or has no splats.
   /// C++: `cv::loadGaussianSplats`
   ///
   /// - Parameters:
@@ -847,6 +854,7 @@ extension CV {
   }
 
   /// Loads a 3D Gaussian Splatting scene from a PLY or `.splat` file.
+  /// Loads PLY and SPLAT files. Throws if the file is incomplete or has no splats.
   /// C++: `cv::loadGaussianSplats`
   /// - Parameter splats: Decoded scene in the layout cv::viz3d::showGaussianSplats expects, see `GaussianSplatLayout`, or empty on failure. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   ///
@@ -880,6 +888,7 @@ extension CV {
   /// -  [Wavefront obj file *.obj](https://en.wikipedia.org/wiki/Wavefront_.obj_file) (ONLY TRIANGULATED FACES)
   /// -  [Polygon File Format *.ply](https://en.wikipedia.org/wiki/PLY_(file_format))
   ///
+  /// Loads OBJ and PLY files. Throws if the file ends before the last record in its header, can't be read, or has a face with a missing point.
   /// C++: `cv::loadMesh`
   ///
   /// - Parameters:
@@ -899,6 +908,7 @@ extension CV {
   }
 
   /// Loads a mesh from a file.
+  /// Loads OBJ and PLY files. Throws if the file ends before the last record in its header, can't be read, or has a face with a missing point.
   /// C++: `cv::loadMesh`
   /// - Parameter vertices: vertex coordinates, each value contains 3 floats. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter normals: per-vertex normals, each value contains 3 floats. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.

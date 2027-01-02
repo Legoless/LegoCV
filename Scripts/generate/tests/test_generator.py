@@ -412,8 +412,8 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(len(calls), 3)
         for call in calls:
             has_image = any(p.name == "image" for p in call.inputs)
-            self.assertEqual("lcv::volumeInputsFit(lcv::mat(arg_depth), lcv::mat(arg_image), instance->colored)" in cpp.function(call),
-                             has_image)
+            self.assertEqual("lcv::volumeInputsFit(lcv::mat(arg_depth), lcv::mat(arg_image), instance->colored)"
+                             in cpp.function(call), has_image)
             self.assertIn("lcv::mat(arg_pose).size()", cpp.function(call))
 
     def test_volume_defaults_follow_the_selected_storage_type(self):
@@ -763,7 +763,8 @@ class GeneratorTests(unittest.TestCase):
 
     def test_video_guards_cover_each_overload(self):
         for name, check, count in (("cv.Tracker.init", "trackable(", 1), ("cv.Tracker.update", "instance->initialized", 1),
-                                   ("cv.BackgroundSubtractor.apply", "instance->modelSize", 2),
+                                   ("cv.BackgroundSubtractor.apply", "|| instance->modelSize ==", 2),
+                                   ("cv.BackgroundSubtractor.apply", "lcv::modelFits(", 2),
                                    ("cv.BackgroundSubtractor.getBackgroundImage", "instance->modelSize", 1),
                                    ("cv.DenseOpticalFlow.collectGarbage", "cv::DISOpticalFlow", 1),
                                    ("cv.findTransformECCMultiScale", "value_eccParams.nlevels > 0", 1)):

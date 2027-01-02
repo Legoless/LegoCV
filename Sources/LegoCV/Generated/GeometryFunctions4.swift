@@ -23,6 +23,7 @@ extension CV {
   /// second images, respectively. The result of this function may be passed further to
   /// `decomposeEssentialMat` or  `recoverPose` to recover the relative pose between cameras.
   ///
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::findEssentialMat`
   ///
   /// - Parameters:
@@ -54,6 +55,7 @@ extension CV {
   }
 
   /// Calculates an essential matrix from the corresponding points in two images from potentially two different cameras.
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::findEssentialMat`
   /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter mask: Output array of N elements, every element of which is set to 0 for outliers and to 1 for the other points. The array is computed only in the RANSAC and LMedS methods. Its contents are replaced. Unwritten elements are zero.
@@ -92,6 +94,7 @@ extension CV {
 }
 
 extension CV {
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::findEssentialMat`
   public static func findEssentialMat(
     _ points1: Mat,
@@ -108,6 +111,7 @@ extension CV {
     return (result: _out_result, mask: _out_mask)
   }
 
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::findEssentialMat`
   /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter mask: The destination matrix. Its contents are replaced. Unwritten elements are zero.

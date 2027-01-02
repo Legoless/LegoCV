@@ -1,4 +1,4 @@
-import LegoCV
+@testable import LegoCV
 import Testing
 
 /// Run a native reference case with packed inputs and with views cut from wider matrices.
@@ -25,6 +25,11 @@ func paddedCameraRows(_ source: Mat) throws -> Mat {
   let view = try wider.region(rows: 0..<source.rows, cols: 0..<source.cols)
   try #require(view.bytesPerRow > source.bytesPerRow)
   return view
+}
+
+/// The check for kept arguments passes a packed copy. Without it a region reaches OpenCV as it is.
+func withoutCopiedArguments<Result>(_ body: () throws -> Result) throws -> Result {
+  try Mat.$keptArgumentHandler.withValue(nil, operation: body)
 }
 
 /// The C++ program stacks equal-shaped matrices along an extra leading dimension.

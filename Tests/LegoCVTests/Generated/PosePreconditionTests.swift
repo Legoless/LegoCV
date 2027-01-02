@@ -112,6 +112,18 @@ extension PreconditionTests {
       rejected { _ = try CV.solvePnP(world, imagePoints: image, cameraMatrix: k, distCoeffs: invalid) }
       rejected { _ = try CV.solvePnPRansac(world, imagePoints: image, cameraMatrix: k, distCoeffs: invalid) }
       rejected { _ = try CV.solvePnPGeneric(world, imagePoints: image, cameraMatrix: k, distCoeffs: invalid) }
+      var camera = k, r = try fixture("Generated/poseGuessR"), t = try fixture("Generated/poseGuessT")
+      rejected { _ = try CV.solvePnP(world, imagePoints: image, cameraMatrix: k, distCoeffs: invalid, rvec: &r, tvec: &t) }
+      rejected { _ = try CV.solvePnPRansac(world, imagePoints: image, cameraMatrix: k, distCoeffs: invalid, rvec: &r, tvec: &t) }
+      rejected { _ = try CV.solvePnPRansac(world, imagePoints: image, cameraMatrix: &camera, distCoeffs: invalid, params: UsacParams()) }
+      let three = try [world, image].map { try $0.reshaped(to: [$0.rows * $0.cols, 1]).region(rows: 0..<3, cols: 0..<1) }
+      rejected { _ = try CV.solveP3P(three[0], imagePoints: three[1], cameraMatrix: k, distCoeffs: invalid, flags: .p3p) }
+      refused { try CV.solvePnPRefineVVS(world, imagePoints: image, cameraMatrix: k, distCoeffs: invalid, rvec: &r, tvec: &t) }
+      refused { try CV.solvePnPRefineLM(world, imagePoints: image, cameraMatrix: k, distCoeffs: invalid, rvec: &r, tvec: &t) }
+      rejected {
+        _ = try CV.findEssentialMat(image, image, cameraMatrix1: k, cameraMatrix2: k, distCoeff1: Mat(), distCoeff2: invalid,
+                                    params: UsacParams())
+      }
       rejected { _ = try CV.getOptimalNewCameraMatrix(k, distCoeffs: invalid, imageSize: size, alpha: 0.5) }
       rejected {
         _ = try CV.findEssentialMat(image, image, cameraMatrix1: k, distCoeffs1: invalid, cameraMatrix2: k, distCoeffs2: Mat())
@@ -137,12 +149,53 @@ extension PreconditionTests {
       rejected { _ = try CV.fisheye.undistortPoints(fish, K: k, D: d, criteria: endless) }
       rejected { _ = try CV.fisheye.solvePnP(world, imagePoints: fish, cameraMatrix: k, distCoeffs: d, criteria: endless) }
       rejected { _ = try CV.fisheye.solvePnPRansac(world, imagePoints: fish, cameraMatrix: k, distCoeffs: d, criteria: endless) }
+      var r = try fixture("Generated/poseGuessR"), t = try fixture("Generated/poseGuessT")
+      rejected {
+        _ = try CV.fisheye.solvePnP(world, imagePoints: fish, cameraMatrix: k, distCoeffs: d, rvec: &r, tvec: &t, criteria: endless)
+      }
+      rejected {
+        _ = try CV.fisheye.solvePnPRansac(world, imagePoints: fish, cameraMatrix: k, distCoeffs: d, rvec: &r, tvec: &t,
+                                          criteria: endless)
+      }
     }
     // A maximum count ends the loop even if the epsilon never can.
     for criteria in [TermCriteria(type: .eps, epsilon: 1e-8), TermCriteria(type: [.count, .eps], maxCount: 20, epsilon: 0)] {
       #expect(try CV.undistortPoints(image, cameraMatrix: k, distCoeffs: d, criteria: criteria).rows == image.rows)
       #expect(try CV.fisheye.undistortPoints(fish, K: k, D: d, criteria: criteria).rows == fish.rows)
     }
+  }
+
+  @Test func ransacGuessesAreTwoVectorsOfThreeNumbers() throws {
+    let k = try fixture("Generated/poseCamera"), d = try fixture("Generated/poseDistortion")
+    let world = try fixture("Generated/poseWorld"), image = try fixture("Generated/poseImage")
+    let fish = try fixture("Generated/poseFishImage")
+    let r = try fixture("Generated/poseGuessR"), t = try fixture("Generated/poseGuessT")
+    for invalid in try [Mat(rows: 3, cols: 1, depth: .int32), Mat(rows: 2, cols: 1, depth: .float64), Mat()] {
+      for (first, second) in [(invalid, t), (r, invalid)] {
+        var rvec = first, tvec = second
+        rejected { _ = try CV.solvePnPRansac(world, imagePoints: image, cameraMatrix: k, distCoeffs: d, rvec: &rvec, tvec: &tvec) }
+        rejected {
+          _ = try CV.fisheye.solvePnPRansac(world, imagePoints: fish, cameraMatrix: k, distCoeffs: d, rvec: &rvec, tvec: &tvec)
+        }
+      }
+    }
+  }
+
+  @Test func genericPoseReadsRegionsOfLargerMatrices() throws {
+    let k = try fixture("Generated/poseCamera"), d = try fixture("Generated/poseDistortion")
+    let world = try fixture("Generated/poseWorld"), image = try fixture("Generated/poseImage")
+    let count = world.rows * world.cols
+    let objects = try world.reshaped(to: [count, 1]), points = try image.reshaped(to: [count, 1])
+    func solve(_ objects: Mat, _ points: Mat) throws -> [Double] {
+      let pose = try CV.solvePnPGeneric(objects, imagePoints: points, cameraMatrix: k, distCoeffs: d, flags: .epnp)
+      return try (pose.rvecs + pose.tvecs).flatMap { try $0.elements(as: Double.self) }
+    }
+    let expected = try solve(objects, points)
+    #expect(expected.count == 6)
+    let padded = try withoutCopiedArguments {
+      try [solve(paddedCameraRows(objects), points), solve(objects, paddedCameraRows(points))]
+    }
+    #expect(padded == [expected, expected])
   }
 
   @Test func fisheyeMapsReadARegionOfALargerDistortion() throws {

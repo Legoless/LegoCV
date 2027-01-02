@@ -13,6 +13,7 @@ internal import CLegoCV
 
   /// Computes disparity map for the specified stereo pair
   ///
+  /// Semi-global matching takes images with one or three channels. In its three-way mode use images at least four times as tall as the block. Rows of smaller images can stay without a match.
   /// C++: `cv::StereoMatcher::compute`
   ///
   /// - Parameters:
@@ -26,6 +27,7 @@ internal import CLegoCV
   }
 
   /// Computes disparity map for the specified stereo pair
+  /// Semi-global matching takes images with one or three channels. In its three-way mode use images at least four times as tall as the block. Rows of smaller images can stay without a match.
   /// C++: `cv::StereoMatcher::compute`
   /// - Parameter disparity: Output disparity map. It has the same size as the input images. Some algorithms, like StereoBM or StereoSGBM compute 16-bit fixed-point disparity map (where each disparity value has 4 fractional bits), whereas other algorithms output 32-bit floating-point disparity map. Its contents are replaced. Unwritten elements are zero.
   public func compute(_ left: Mat, right: Mat, into disparity: inout Mat) throws(OpenCVError) {

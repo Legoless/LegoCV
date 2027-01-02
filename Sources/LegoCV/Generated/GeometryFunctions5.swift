@@ -425,6 +425,7 @@ extension CV {
   ///
   /// See also: estimateAffinePartial2D, getAffineTransform
   ///
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::estimateAffine2D`
   ///
   /// - Parameters:
@@ -452,6 +453,7 @@ extension CV {
   }
 
   /// Computes an optimal affine transformation between two 2D point sets.
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::estimateAffine2D`
   /// - Parameter result: Output 2D affine transformation matrix `2 \times 3` or empty matrix if transformation could not be estimated. The returned matrix has the following form: `\begin{bmatrix} a_{11} & a_{12} & b_1\\ a_{21} & a_{22} & b_2\\ \end{bmatrix}`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter inliers: Output vector indicating which points are inliers (1-inlier, 0-outlier). OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
@@ -482,6 +484,7 @@ extension CV {
 }
 
 extension CV {
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::estimateAffine2D`
   public static func estimateAffine2D(
     _ pts1: Mat,
@@ -494,6 +497,7 @@ extension CV {
     return (result: _out_result, inliers: _out_inliers)
   }
 
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::estimateAffine2D`
   /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter inliers: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.

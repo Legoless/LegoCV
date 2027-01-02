@@ -78,6 +78,21 @@
     "cv.fisheye.solvePnPRansac": {"objectPoints": "contiguous", "imagePoints": "contiguous", "distCoeffs": "contiguous"}
   },
   "api_notes": {
+    "cv.findHomography": {
+      "text": "The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads."
+    },
+    "cv.findFundamentalMat": {
+      "text": "The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads."
+    },
+    "cv.findEssentialMat": {
+      "text": "The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads."
+    },
+    "cv.estimateAffine2D": {
+      "text": "The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads."
+    },
+    "cv.solvePnPRansac": {
+      "text": "The result varies slightly from run to run with `isParallel` in the parameters, which spreads the samples over several threads."
+    },
     "cv.minEnclosingConvexPolygon": {
       "text": "Choose k from 3 through the number of input points. For a triangle around a larger hull, use `CV.minEnclosingTriangle`. For k of 8 or more, avoid a hull with exactly k + 1 vertices."
     }
@@ -95,7 +110,6 @@
     "cv.solvePnP": ["lcv::distortionFits(lcv::matOrEmpty(arg_distCoeffs))"],
     "cv.solvePnPGeneric": ["lcv::distortionFits(lcv::matOrEmpty(arg_distCoeffs))"],
     "cv.solvePnPRansac": ["lcv::distortionFits(lcv::matOrEmpty(arg_distCoeffs))"],
-    "cv.solvePnPRefineVVS": ["lcv::distortionFits(lcv::matOrEmpty(arg_distCoeffs))"],
     "cv.recoverPose(points1, points2, cameraMatrix1, distCoeffs1, cameraMatrix2, distCoeffs2, E, R, t, method, prob, threshold, mask)": [
       "lcv::distortionFits(lcv::mat(arg_distCoeffs1)) && lcv::distortionFits(lcv::mat(arg_distCoeffs2))"
     ],

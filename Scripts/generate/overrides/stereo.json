@@ -25,6 +25,11 @@
     "cv.stereoRectifyUncalibrated": {"points1": "contiguous", "points2": "contiguous"},
     "cv.fisheye.stereoRectify": {"D1": "contiguous", "D2": "contiguous", "tvec": "contiguous"}
   },
+  "api_notes": {
+    "cv.StereoMatcher.compute": {
+      "text": "Semi-global matching takes images with one or three channels. In its three-way mode use images at least four times as tall as the block. Rows of smaller images can stay without a match."
+    }
+  },
   "// checks": "The matchers read a border of rows or columns that a small image doesn't have.",
   "// zeroed": "Matching can leave disparities outside the valid image regions unwritten.",
   "zeroed": {

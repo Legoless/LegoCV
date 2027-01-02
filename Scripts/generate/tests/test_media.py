@@ -274,6 +274,11 @@ class MediaTests(unittest.TestCase):
         for call in self.api.calls["video"]:
             if call.source.name == "cv.BackgroundSubtractor.apply":
                 body = cpp.function(call)
+                self.assertLess(body.index("const bool newModel ="), body.index("CV_Assert("))
+                self.assertLess(body.index("CV_Assert("), body.index("instance->modelReady = instance->modelReady"))
+                self.assertLess(body.index(".apply("), body.index("instance->modelReady = true;"))
+                if any(p.name == "knownForegroundMask" for p in call.inputs):
+                    self.assertIn("lcv::matOrEmpty(arg_knownForegroundMask).empty()", body)
                 for field in ("modelSize", "frameSize", "frameType"):
                     statement = f"instance->{field} = "
                     self.assertEqual(body.count(statement), 1, call.c)

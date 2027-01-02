@@ -1,8 +1,14 @@
 {
   "api_notes": {
-    "cv.Tracker.init": {"text": "TrackerMIL needs a box entirely inside the image and large enough to sample features. For a CGRect, clip it with `box.intersection(imageBounds)` before converting it to `Rect`."},
-    "cv.BackgroundSubtractor.apply": {"text": "After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model. A frame of another size or type rebuilds it as well."},
-    "cv.DenseOpticalFlow.collectGarbage": {"text": "OpenCV 5.1.0 cannot safely clear DIS optical flow buffers. Release the DIS object and create a new one instead."}
+    "cv.Tracker.init": {
+      "text": "TrackerMIL needs a box entirely inside the image and large enough to sample features. For a CGRect, clip it with `box.intersection(imageBounds)` before converting it to `Rect`."
+    },
+    "cv.BackgroundSubtractor.apply": {
+      "text": "After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model. A frame of another size or type rebuilds it as well. The size of a model is limited: with the default 7 samples, KNN takes color frames of up to 25 megapixels."
+    },
+    "cv.DenseOpticalFlow.collectGarbage": {
+      "text": "OpenCV 5.1.0 cannot safely clear DIS optical flow buffers. Release the DIS object and create a new one instead."
+    }
   },
   "documentation": {
     "cv.KalmanFilter": "Estimates a linear system’s state. Use `predict` for a time step and `correct(_:)` when a measurement arrives.",
@@ -62,11 +68,21 @@
   },
   "// tracker": "MIL needs a pair of adjacent Haar rectangles. Its default classifier uses 250 features.",
   "checks": {
-    "cv.BackgroundSubtractor.apply": ["!instance->modelSize || arg_learningRate >= 1 || lcv::mat(arg_image).size() != instance->frameSize || lcv::mat(arg_image).type() != instance->frameType || instance->modelSize == lcv::modelSize(*instance->object)"],
-    "cv.BackgroundSubtractor.getBackgroundImage": ["instance->modelSize ? instance->modelSize == lcv::modelSize(*instance->object) : !std::dynamic_pointer_cast<cv::BackgroundSubtractorKNN>(instance->object)"],
-    "cv.DenseOpticalFlow.collectGarbage": ["!std::dynamic_pointer_cast<cv::DISOpticalFlow>(instance->object)"],
     "cv.BackgroundSubtractorKNN.setNSamples": ["arg_nN > 0"],
     "cv.BackgroundSubtractorMOG2.setNMixtures": ["arg_nmixtures > 0 && arg_nmixtures <= 255"],
+    "cv.BackgroundSubtractor.apply(image, fgmask, learningRate)": [
+      "lcv::mat(arg_image).dims <= 2 && !lcv::mat(arg_image).empty() && lcv::modelFits(*instance->object, lcv::mat(arg_image))",
+      "!instance->modelSize || newModel || instance->modelSize == lcv::modelSize(*instance->object)"
+    ],
+    "cv.BackgroundSubtractor.apply(image, knownForegroundMask, fgmask, learningRate)": [
+      "lcv::mat(arg_image).dims <= 2 && !lcv::mat(arg_image).empty() && lcv::modelFits(*instance->object, lcv::mat(arg_image))",
+      "!instance->modelSize || newModel || instance->modelSize == lcv::modelSize(*instance->object)",
+      "lcv::matOrEmpty(arg_knownForegroundMask).empty() || (lcv::mat(arg_knownForegroundMask).type() == CV_8UC1 && lcv::mat(arg_knownForegroundMask).size() == lcv::mat(arg_image).size())"
+    ],
+    "cv.BackgroundSubtractor.getBackgroundImage": [
+      "instance->modelSize ? instance->modelReady && instance->modelSize == lcv::modelSize(*instance->object) : !std::dynamic_pointer_cast<cv::BackgroundSubtractorKNN>(instance->object)"
+    ],
+    "cv.DenseOpticalFlow.collectGarbage": ["!std::dynamic_pointer_cast<cv::DISOpticalFlow>(instance->object)"],
     "cv.DISOpticalFlow.setPatchStride": ["arg_val > 0"],
     "cv.DISOpticalFlow.setPatchSize": ["arg_val > 0"],
     "cv.DISOpticalFlow.setFinestScale": ["arg_val >= 0"],
@@ -77,14 +93,19 @@
     "cv.Tracker.update": ["instance->initialized", "!lcv::mat(arg_image).empty()"],
     "cv.Tracker.getTrackingScore": ["instance->hasScore"]
   },
-  "// state": "OpenCV makes room for the new frame before it looks at the mask and the learning rate, so the model has changed even if apply throws.",
+  "// state": "OpenCV makes room for a new model first. If apply then throws, the count is right but the model may not exist.",
   "state": {
     "cv.BackgroundSubtractor.apply": {
+      "let": [
+        "const bool newModel = arg_learningRate >= 1 || lcv::mat(arg_image).rows != instance->frameSize.height || lcv::mat(arg_image).cols != instance->frameSize.width || lcv::mat(arg_image).type() != instance->frameType;"
+      ],
       "before": [
+        "instance->modelReady = instance->modelReady && !newModel;",
         "instance->modelSize = lcv::modelSize(*instance->object);",
         "instance->frameSize = lcv::mat(arg_image).size();",
         "instance->frameType = lcv::mat(arg_image).type();"
-      ]
+      ],
+      "after": ["instance->modelReady = true;"]
     },
     "cv.Tracker.init": {
       "let": ["instance->initialized = instance->hasScore = false;"],

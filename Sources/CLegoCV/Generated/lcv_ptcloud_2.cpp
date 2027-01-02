@@ -407,12 +407,14 @@ lcv_status lcv_ptcloud_savePointCloud(lcv_array arg_filename, const lcv_mat *arg
 
 lcv_status lcv_ptcloud_removeStatisticalOutliers(const lcv_mat *arg_inputCloud, lcv_mat *arg_outputCloud, int32_t arg_meanK, double arg_stddevMulThresh, lcv_mat *arg_keptIndices) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::outliersFit(lcv::mat(arg_inputCloud)));
     cv::removeStatisticalOutliers(lcv::mat(arg_inputCloud), arg_outputCloud->m, arg_meanK, arg_stddevMulThresh, arg_keptIndices->m);
   });
 }
 
 lcv_status lcv_ptcloud_removeRadiusOutliers(const lcv_mat *arg_inputCloud, lcv_mat *arg_outputCloud, double arg_radius, int32_t arg_minNeighbors, lcv_mat *arg_keptIndices) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::outliersFit(lcv::mat(arg_inputCloud)));
     cv::removeRadiusOutliers(lcv::mat(arg_inputCloud), arg_outputCloud->m, arg_radius, arg_minNeighbors, arg_keptIndices->m);
   });
 }

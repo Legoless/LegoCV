@@ -264,6 +264,7 @@ extension CV {
   /// getAffineTransform, estimateAffine2D, estimateAffinePartial2D, getPerspectiveTransform, warpPerspective,
   /// perspectiveTransform
   ///
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::findHomography`
   ///
   /// - Parameters:
@@ -289,6 +290,7 @@ extension CV {
   }
 
   /// Finds a perspective transformation between two planes.
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::findHomography`
   /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter mask: Optional output mask set by a robust method ( RANSAC or LMeDS ). Note that the input mask values are ignored. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
@@ -319,6 +321,7 @@ extension CV {
 }
 
 extension CV {
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::findHomography`
   public static func findHomography(
     _ srcPoints: Mat,
@@ -331,6 +334,7 @@ extension CV {
     return (result: _out_result, mask: _out_mask)
   }
 
+  /// The result varies slightly from run to run with `.usacParallel` or `isParallel`, which spread the samples over several threads.
   /// C++: `cv::findHomography`
   /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter mask: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
