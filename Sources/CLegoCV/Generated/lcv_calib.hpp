@@ -13,6 +13,8 @@
 
 #include <opencv2/calib.hpp>
 
+#include "lcv_calib_checks.hpp"
+
 namespace lcv {
 
 

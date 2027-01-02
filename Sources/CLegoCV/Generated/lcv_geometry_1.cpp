@@ -310,6 +310,7 @@ lcv_status lcv_geometry_approxPolyDP(const lcv_mat *arg_curve, lcv_mat *arg_appr
   return lcv::guard([&] {
     auto value_curve = lcv::mat(arg_curve);
     if (!value_curve.isContinuous()) value_curve = value_curve.clone();
+    CV_Assert(cv::checkRange(value_curve));
     cv::approxPolyDP(value_curve, arg_approxCurve->m, arg_epsilon, arg_closed);
   });
 }
@@ -670,6 +671,7 @@ lcv_status lcv_geometry_solvePnP(const lcv_mat *arg_objectPoints, const lcv_mat 
     if (!value_objectPoints.isContinuous()) value_objectPoints = value_objectPoints.clone();
     auto value_imagePoints = lcv::mat(arg_imagePoints);
     if (!value_imagePoints.isContinuous()) value_imagePoints = value_imagePoints.clone();
+    CV_Assert(lcv::distortionFits(lcv::matOrEmpty(arg_distCoeffs)));
     auto returned = cv::solvePnP(value_objectPoints, value_imagePoints, lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, false, arg_flags);
     auto out_result = returned;
     *result = out_result;
@@ -683,6 +685,7 @@ lcv_status lcv_geometry_solvePnP_guess(const lcv_mat *arg_objectPoints, const lc
     if (!value_objectPoints.isContinuous()) value_objectPoints = value_objectPoints.clone();
     auto value_imagePoints = lcv::mat(arg_imagePoints);
     if (!value_imagePoints.isContinuous()) value_imagePoints = value_imagePoints.clone();
+    CV_Assert(lcv::distortionFits(lcv::matOrEmpty(arg_distCoeffs)));
     auto returned = cv::solvePnP(value_objectPoints, value_imagePoints, lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, true, arg_flags);
     auto out_result = returned;
     *result = out_result;
@@ -692,6 +695,7 @@ lcv_status lcv_geometry_solvePnP_guess(const lcv_mat *arg_objectPoints, const lc
 lcv_status lcv_geometry_solvePnPRansac(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, bool *result) noexcept {
   return lcv::guard([&] {
     using namespace cv;
+    CV_Assert(lcv::distortionFits(lcv::matOrEmpty(arg_distCoeffs)));
     auto returned = cv::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, false, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags);
     if (!returned) {
       arg_rvec->m.release();
@@ -711,6 +715,7 @@ lcv_status lcv_geometry_solvePnPRansac_guess(const lcv_mat *arg_objectPoints, co
     CV_Assert((arg_tvec->m.type() == CV_32F || arg_tvec->m.type() == CV_64F) && arg_tvec->m.checkVector(1, -1, false) == 3);
     if (!arg_tvec->m.isContinuous()) arg_tvec->m = arg_tvec->m.clone();
     arg_tvec->m.reshape(1, 3).convertTo(arg_tvec->m, CV_64F);
+    CV_Assert(lcv::distortionFits(lcv::matOrEmpty(arg_distCoeffs)));
     auto returned = cv::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, true, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags);
     auto out_result = returned;
     *result = out_result;
@@ -722,6 +727,7 @@ lcv_status lcv_geometry_solvePnPRansac_2(const lcv_mat *arg_objectPoints, const 
     using namespace cv;
     auto value_params = (arg_params ? lcv::in<cv::UsacParams>(*arg_params) : UsacParams());
     CV_Assert(lcv::samplerFits(value_params));
+    CV_Assert(lcv::distortionFits(lcv::matOrEmpty(arg_distCoeffs)));
     auto returned = cv::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), arg_cameraMatrix->m, lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, arg_inliers->m, value_params);
     if (!returned) {
       arg_rvec->m.release();
@@ -740,6 +746,7 @@ lcv_status lcv_geometry_solveP3P(const lcv_mat *arg_objectPoints, const lcv_mat 
     if (!value_imagePoints.isContinuous()) value_imagePoints = value_imagePoints.clone();
     std::vector<cv::Mat> value_rvecs{};
     std::vector<cv::Mat> value_tvecs{};
+    CV_Assert(lcv::distortionFits(lcv::matOrEmpty(arg_distCoeffs)));
     auto returned = cv::solveP3P(value_objectPoints, value_imagePoints, lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), value_rvecs, value_tvecs, arg_flags);
     lcv::Results results;
     auto out_arg_rvecs = lcv::take(results, std::move(value_rvecs));
@@ -764,6 +771,7 @@ lcv_status lcv_geometry_solvePnPRefineVVS(const lcv_mat *arg_objectPoints, const
   return lcv::guard([&] {
     using namespace cv;
     auto value_criteria = (arg_criteria ? lcv::in<cv::TermCriteria>(*arg_criteria) : TermCriteria(TermCriteria::EPS + TermCriteria::COUNT, 20, FLT_EPSILON));
+    CV_Assert(lcv::distortionFits(lcv::matOrEmpty(arg_distCoeffs)));
     cv::solvePnPRefineVVS(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, value_criteria, arg_VVSlambda);
   });
 }
@@ -776,6 +784,7 @@ lcv_status lcv_geometry_solvePnPGeneric(const lcv_mat *arg_objectPoints, const l
     if (!value_imagePoints.isContinuous()) value_imagePoints = value_imagePoints.clone();
     std::vector<cv::Mat> value_rvecs{};
     std::vector<cv::Mat> value_tvecs{};
+    CV_Assert(lcv::distortionFits(lcv::matOrEmpty(arg_distCoeffs)));
     auto returned = cv::solvePnPGeneric(value_objectPoints, value_imagePoints, lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), value_rvecs, value_tvecs, arg_useExtrinsicGuess, arg_flags, lcv::matOrEmpty(arg_rvec), lcv::matOrEmpty(arg_tvec), arg_reprojectionError->m);
     lcv::Results results;
     auto out_arg_rvecs = lcv::take(results, std::move(value_rvecs));
@@ -822,7 +831,10 @@ lcv_status lcv_geometry_findFundamentalMat_3(const lcv_mat *arg_points1, const l
 
 lcv_status lcv_geometry_findEssentialMat(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix, int32_t arg_method, double arg_prob, double arg_threshold, int32_t arg_maxIters, lcv_mat *arg_mask, lcv_mat *result) noexcept {
   return lcv::guard([&] {
-    lcv::assign(result, cv::findEssentialMat(lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix), arg_method, arg_prob, arg_threshold, arg_maxIters, arg_mask->m));
+    auto value_cameraMatrix = lcv::mat(arg_cameraMatrix);
+    if (!value_cameraMatrix.isContinuous()) value_cameraMatrix = value_cameraMatrix.clone();
+    CV_Assert(lcv::cameraFits(value_cameraMatrix));
+    lcv::assign(result, cv::findEssentialMat(lcv::mat(arg_points1), lcv::mat(arg_points2), value_cameraMatrix, arg_method, arg_prob, arg_threshold, arg_maxIters, arg_mask->m));
   });
 }
 
@@ -835,16 +847,27 @@ lcv_status lcv_geometry_findEssentialMat_2(const lcv_mat *arg_points1, const lcv
 
 lcv_status lcv_geometry_findEssentialMat_3(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix1, const lcv_mat *arg_distCoeffs1, const lcv_mat *arg_cameraMatrix2, const lcv_mat *arg_distCoeffs2, int32_t arg_method, double arg_prob, double arg_threshold, lcv_mat *arg_mask, lcv_mat *result) noexcept {
   return lcv::guard([&] {
-    lcv::assign(result, cv::findEssentialMat(lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix1), lcv::mat(arg_distCoeffs1), lcv::mat(arg_cameraMatrix2), lcv::mat(arg_distCoeffs2), arg_method, arg_prob, arg_threshold, arg_mask->m));
+    auto value_cameraMatrix1 = lcv::mat(arg_cameraMatrix1);
+    if (!value_cameraMatrix1.isContinuous()) value_cameraMatrix1 = value_cameraMatrix1.clone();
+    auto value_cameraMatrix2 = lcv::mat(arg_cameraMatrix2);
+    if (!value_cameraMatrix2.isContinuous()) value_cameraMatrix2 = value_cameraMatrix2.clone();
+    CV_Assert(lcv::distortionFits(lcv::mat(arg_distCoeffs1)) && lcv::distortionFits(lcv::mat(arg_distCoeffs2)));
+    lcv::assign(result, cv::findEssentialMat(lcv::mat(arg_points1), lcv::mat(arg_points2), value_cameraMatrix1, lcv::mat(arg_distCoeffs1), value_cameraMatrix2, lcv::mat(arg_distCoeffs2), arg_method, arg_prob, arg_threshold, arg_mask->m));
   });
 }
 
 lcv_status lcv_geometry_findEssentialMat_4(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix1, const lcv_mat *arg_cameraMatrix2, const lcv_mat *arg_dist_coeff1, const lcv_mat *arg_dist_coeff2, lcv_mat *arg_mask, lcv_geometry_UsacParams arg_params, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    auto value_cameraMatrix1 = lcv::mat(arg_cameraMatrix1);
+    if (!value_cameraMatrix1.isContinuous()) value_cameraMatrix1 = value_cameraMatrix1.clone();
+    auto value_cameraMatrix2 = lcv::mat(arg_cameraMatrix2);
+    if (!value_cameraMatrix2.isContinuous()) value_cameraMatrix2 = value_cameraMatrix2.clone();
     auto value_params = lcv::in<cv::UsacParams>(arg_params);
     CV_Assert(lcv::samplerFits(value_params));
+    CV_Assert(lcv::cameraFits(value_cameraMatrix1) && lcv::cameraFits(value_cameraMatrix2));
+    CV_Assert(lcv::distortionFits(lcv::mat(arg_dist_coeff1)) && lcv::distortionFits(lcv::mat(arg_dist_coeff2)));
     CV_Assert((lcv::mat(arg_dist_coeff1).empty() && lcv::mat(arg_dist_coeff2).empty()) || !lcv::needsNeighbors(value_params));
-    lcv::assign(result, cv::findEssentialMat(lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix1), lcv::mat(arg_cameraMatrix2), lcv::mat(arg_dist_coeff1), lcv::mat(arg_dist_coeff2), arg_mask->m, value_params));
+    lcv::assign(result, cv::findEssentialMat(lcv::mat(arg_points1), lcv::mat(arg_points2), value_cameraMatrix1, value_cameraMatrix2, lcv::mat(arg_dist_coeff1), lcv::mat(arg_dist_coeff2), arg_mask->m, value_params));
   });
 }
 
@@ -856,6 +879,7 @@ lcv_status lcv_geometry_decomposeEssentialMat(const lcv_mat *arg_E, lcv_mat *arg
 
 lcv_status lcv_geometry_recoverPose(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix1, const lcv_mat *arg_distCoeffs1, const lcv_mat *arg_cameraMatrix2, const lcv_mat *arg_distCoeffs2, lcv_mat *arg_E, lcv_mat *arg_R, lcv_mat *arg_t, int32_t arg_method, double arg_prob, double arg_threshold, lcv_mat *arg_mask, int32_t *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::distortionFits(lcv::mat(arg_distCoeffs1)) && lcv::distortionFits(lcv::mat(arg_distCoeffs2)));
     auto returned = cv::recoverPose(lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix1), lcv::mat(arg_distCoeffs1), lcv::mat(arg_cameraMatrix2), lcv::mat(arg_distCoeffs2), arg_E->m, arg_R->m, arg_t->m, arg_method, arg_prob, arg_threshold, lcv::arrayOrNone(arg_mask));
     auto out_result = returned;
     *result = out_result;

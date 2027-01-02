@@ -93,4 +93,84 @@ extension PreconditionTests {
     let rectified = try CV.stereoRectifyUncalibrated(points, points, F: fundamental, imgSize: size)
     #expect(rectified.result && rectified.H1.shape == [3, 3] && rectified.H2.shape == [3, 3])
   }
+
+  @Test func usacReadsARegionOfALargerCameraMatrix() throws {
+    let a = try fixture("Generated/geometry/left"), b = try fixture("Generated/geometry/right")
+    let k = try fixture("Generated/geometry/K1")
+    func fit(_ camera: Mat, _ method: RobustEstimationMethod) throws -> Mat {
+      try CV.findEssentialMat(a, b, cameraMatrix: camera, method: method).result
+    }
+    let packed = try fit(k, .usacDefault)
+    try #require(packed.shape == [3, 3])
+    #expect(try fit(paddedCameraRows(k), .usacDefault).elements(as: Double.self) == packed.elements())
+    let corner = try k.region(rows: 0..<1, cols: 0..<1)
+    let wide = try Mat(rows: 3, cols: 3, depth: .float64, channels: 2)
+    for camera in [corner, wide] {
+      for method in [RobustEstimationMethod.usacDefault, .ransac] { rejected { _ = try fit(camera, method) } }
+    }
+    #expect(try fit(k, .ransac).cols == 3)
+
+    func pair(_ first: Mat, _ second: Mat) throws -> Mat {
+      try CV.findEssentialMat(a, b, cameraMatrix1: first, cameraMatrix2: second, distCoeff1: Mat(), distCoeff2: Mat(),
+                              params: UsacParams()).result
+    }
+    let both = try pair(k, k)
+    #expect(both.shape == [3, 3])
+    #expect(try pair(paddedCameraRows(k), paddedCameraRows(k)).elements(as: Double.self) == both.elements())
+    for camera in [corner, wide] {
+      rejected { _ = try pair(camera, k) }
+      rejected { _ = try pair(k, camera) }
+    }
+  }
+
+  @Test func triangulationNeedsTwoCoordinatesPerPoint() throws {
+    let first = try Mat(rows: 3, cols: 4, elements: [1.0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0])
+    let second = try Mat(rows: 3, cols: 4, elements: [1.0, 0, 0, -1, 0, 1, 0, 0, 0, 0, 1, 0])
+    func solve(_ a: Mat, _ b: Mat) throws -> Mat { try CV.triangulatePoints(first, second, projPoints1: a, projPoints2: b) }
+    let a = try Mat(rows: 2, cols: 3, elements: [0.5, 0.25, 0, 0.1, 0.2, 0.3])
+    let b = try Mat(rows: 2, cols: 3, elements: [0.25, 0, -0.25, 0.1, 0.2, 0.3])
+    for invalid in try [a.region(rows: 0..<1, cols: 0..<3), Mat(rows: 3, cols: 3, depth: .float64),
+                        Mat(rows: 2, cols: 3, depth: .float64, channels: 2)] {
+      rejected { _ = try solve(invalid, b) }
+      rejected { _ = try solve(a, invalid) }
+    }
+    let planar = try solve(a, b)
+    #expect(planar.shape == [4, 3])
+    // The same points with two channels, in a row, in a column and with one point only.
+    let pairs = try [a, b].map { try CV.transpose($0).copy().reshaped(to: [3, 1], channels: 2) }
+    #expect(try solve(pairs[0], pairs[1]).elements(as: Double.self) == planar.elements())
+    let row = try solve(pairs[0].reshaped(to: [1, 3]), pairs[1].reshaped(to: [1, 3]))
+    #expect(try row.elements(as: Double.self) == planar.elements())
+    let single = try pairs.map { try $0.region(rows: 0..<1, cols: 0..<1) }
+    #expect(try solve(single[0], single[1]).shape == [4, 1])
+    #expect(try solve(a.region(rows: 0..<2, cols: 0..<1), b.region(rows: 0..<2, cols: 0..<1)).shape == [4, 1])
+  }
+
+  @Test func visiblePointsComeInPairs() throws {
+    let identity = try Mat(rows: 3, cols: 3, elements: [1.0, 0, 0, 0, 1, 0, 0, 0, 1])
+    let normal = try Mat(rows: 3, cols: 1, elements: [0.0, 0, 1])
+    let points = try Mat(rows: 4, cols: 1, channels: 2, elements: [Float(0), 0, 1, 0, 1, 1, 0, 1])
+    func filter(_ before: Mat, _ after: Mat) throws -> Mat {
+      try CV.filterHomographyDecompByVisibleRefpoints([identity], normals: [normal], beforePoints: before, afterPoints: after)
+    }
+    let fewer = try points.region(rows: 0..<3, cols: 0..<1)
+    rejected { _ = try filter(points, fewer) }
+    rejected { _ = try filter(fewer, points) }
+    #expect(try filter(points, points.reshaped(to: [1, 4])).elements() == [0] as [Int32])
+  }
+
+  @Test func curvesMustBeFinite() throws {
+    let curve = try Mat(rows: 5, cols: 1, channels: 2, elements: [Float(0), 0, 5, 0.1, 10, 0, 10, 10, 0, 10])
+    for value in [Float.nan, .infinity] {
+      for index in 0..<5 {
+        var invalid = curve
+        try invalid.setElement(value, at: [index, 0])
+        rejected { _ = try CV.approxPolyDP(invalid, epsilon: 1, closed: true) }
+        rejected { _ = try CV.approxPolyDP(invalid, epsilon: 1, closed: false) }
+      }
+    }
+    #expect(try CV.approxPolyDP(curve, epsilon: 1, closed: true).rows == 4)
+    let whole = try Mat(rows: 3, cols: 1, channels: 2, elements: [Int32(0), 0, 5, 0, 10, 0])
+    #expect(try CV.approxPolyDP(whole, epsilon: 1, closed: false).rows == 2)
+  }
 }

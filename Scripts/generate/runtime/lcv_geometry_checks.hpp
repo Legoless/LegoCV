@@ -26,5 +26,13 @@ inline bool needsNeighbors(const cv::UsacParams &params) {
          params.loMethod == cv::LOCAL_OPTIM_GC;
 }
 
+/// Triangulation takes points with two channels, or one row for each coordinate.
+inline bool coordinatesFit(const cv::Mat &points) {
+  return points.channels() == 2 ? points.rows == 1 || points.cols == 1 : points.channels() == 1 && points.rows == 2;
+}
+
+/// The fisheye functions read any other depth as Double.
+inline bool isReal(const cv::Mat &values) { return values.depth() == CV_32F || values.depth() == CV_64F; }
+
 }  // namespace lcv
 #endif

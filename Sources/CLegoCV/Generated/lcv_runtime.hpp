@@ -127,6 +127,18 @@ inline bool distancesFit(const cv::Mat &image, double rho) {
   return rows > 0 && (rows - 1) / 2 >= cvRound(std::hypot(image.cols - 1, image.rows - 1) / rho);
 }
 
+/// Whether a matrix can be read as the nine numbers of a camera matrix.
+inline bool cameraFits(const cv::Mat &camera) { return camera.size() == cv::Size(3, 3) && camera.channels() == 1; }
+
+/// OpenCV checks the length of a distortion vector but not its channels before copying it into
+/// fourteen Doubles on the stack.
+inline bool distortionFits(const cv::Mat &values) { return values.total() * size_t(values.channels()) <= 14; }
+
+/// The iterative undistortion stops at a count or below an epsilon. No error is below zero.
+inline bool terminates(const cv::TermCriteria &criteria) {
+  return (criteria.type & cv::TermCriteria::COUNT) || ((criteria.type & cv::TermCriteria::EPS) && criteria.epsilon > 0);
+}
+
 /// Whether a matrix with the ids of markers or corners can be read as `int`, or as four for a diamond.
 inline bool ids(const lcv_mat *handle, int type = CV_32S) {
   return matOrEmpty(handle).empty() || matOrEmpty(handle).type() == type;

@@ -4,12 +4,14 @@ from .types import ClassInfo, ValueInfo
 
 # Include module-specific helpers only where they are used.
 _CHECK_HEADERS = {
+    "calib": "lcv_calib_checks.hpp",
     "flann": "lcv_flann_checks.hpp",
     "features": "lcv_feature_checks.hpp",
     "geometry": "lcv_geometry_checks.hpp",
     "imgcodecs": "lcv_imgcodecs_checks.hpp",
     "photo": "lcv_photo_checks.hpp",
     "ptcloud": "lcv_point_cloud.hpp",
+    "stereo": "lcv_stereo_checks.hpp",
     "stitching": "lcv_stitching_checks.hpp",
     "video": "lcv_video_checks.hpp",
 }
