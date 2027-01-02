@@ -47,7 +47,7 @@ three inputs is three cases. Compare these counts across platforms to spot
 tests that were never discovered.
 Run `python3 -B Scripts/ci/run_python_tests.py Scripts/ci` to test the CI helpers
 without OpenCV. The same runner accepts `Scripts/tests` on macOS and
-`Scripts/generate/tests` when present. It rejects an empty suite, skips,
+`Scripts/generate/tests`. It rejects an empty suite, skips,
 expected failures, unexpected successes and early exits during discovery or
 test execution.
 
