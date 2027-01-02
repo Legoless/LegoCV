@@ -1,6 +1,6 @@
 {
   "api_notes": {
-    "cv.flann.Index.load": {"text": "For a saved LSH index, use 20-bit keys. The OpenCV 5.1.0 loader builds its search table for this key size."}
+    "cv.flann.Index.load": {"text": "Saved LSH indexes are refused. OpenCV 5.1.0's LSH loader leaks the saved feature matrix and builds its search table for 20-bit keys before reading the saved key size."}
   },
   "checks": {
     "cv.flann.Index.load": ["lcv::searchable(lcv::in<std::string>(arg_filename))"],

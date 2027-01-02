@@ -599,7 +599,7 @@ class GeneratorTests(unittest.TestCase):
                 ("geometry", "cv.minEnclosingConvexPolygon", "minEnclosingTriangle"),
                 ("ptcloud", "cv.registerDepth", "at least as wide and as tall"),
                 ("features", "cv.ANNIndex.load", "same layout"),
-                ("flann", "cv.flann.Index.load", "20-bit"),
+                ("flann", "cv.flann.Index.load", "Saved LSH indexes are refused"),
                 ("stitching", "cv.Stitcher.composePanorama", "replacement images")):
             calls = [c for c in self.all.calls[module] if c.source.name == name]
             with self.subTest(name):

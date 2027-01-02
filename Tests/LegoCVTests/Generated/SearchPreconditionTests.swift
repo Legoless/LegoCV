@@ -4,7 +4,7 @@ import Testing
 @testable import LegoCV
 
 extension PreconditionTests {
-  @Test func lshKeySizeMustMatchTheLoader() throws {
+  @Test func savedLshIndexesAreRefused() throws {
     let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: file) }
     let data = try Mat(rows: 8, cols: 32, elements: (0..<256).map { UInt8($0) })
@@ -17,10 +17,42 @@ extension PreconditionTests {
     try save(12)
     rejected { _ = try index.load(data, filename: file.path) }
     try save(20)
-    #expect(try index.load(data, filename: file.path))
-    let result = try index.knnSearch(data, knn: 1)
-    #expect(try result.indices.elements(as: Int32.self) == Array(Int32(0)..<8))
-    try index.release()
+    rejected { _ = try index.load(data, filename: file.path) }
+
+    // FlannBasedMatcher with FLANN_INDEX_SAVED shares the same check.
+    let config = """
+      %YAML:1.0
+      ---
+      format: 3
+      indexParams:
+        - { name: algorithm, type: 9, value: 254 }
+        - { name: filename, type: 7, value: "\(file.path)" }
+      searchParams:
+        - { name: checks, type: 4, value: 32 }
+
+      """
+    let storage = try FileStorage(filename: config, flags: [.read, .memory])
+    let matcher = try FlannBasedMatcher()
+    try matcher.read(storage.root())
+    try matcher.add([data])
+    rejected { try matcher.train() }
+
+    // An autotuned file wrapping an LSH index is also refused before OpenCV constructs LshIndex.
+    var bytes = try Data(contentsOf: file)
+    let autotuned = Int32(255)
+    let lsh = Int32(6)
+    withUnsafeBytes(of: autotuned) { bytes.replaceSubrange(36..<40, with: $0) }
+    // miniflann stores the distance code after the 56-byte header, then the nested index type.
+    withUnsafeBytes(of: lsh) { bytes.replaceSubrange(60..<64, with: $0) }
+    try bytes.write(to: file)
+    rejected { _ = try index.load(data, filename: file.path) }
+
+    // A non-FLANN file that happens to have 6 in the index_type slot reaches OpenCV's own check.
+    bytes[0] = UInt8(ascii: "X")
+    withUnsafeBytes(of: lsh) { bytes.replaceSubrange(36..<40, with: $0) }
+    try bytes.write(to: file)
+    let badHeader = #expect(throws: OpenCVError.self) { _ = try index.load(data, filename: file.path) }
+    #expect(badHeader?.function != "operator()")
   }
 
   @Test func savedMatcherNeedsASearchableIndex() throws {
