@@ -8,7 +8,7 @@ import unittest
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 
-from lcvgen import headers, model, source, swift
+from lcvgen import cpp, headers, model, source, swift
 
 
 class CoreAndImgprocTests(unittest.TestCase):
@@ -58,3 +58,17 @@ class CoreAndImgprocTests(unittest.TestCase):
         self.assertIn("With `.dryrun`, the returned `dst` is empty.", generated)
         self.assertIn("With `.dryrun`, `dst` stays unchanged.", generated)
         self.assertNotIn("outside a mask", generated)
+
+    def test_broadcast_checks_both_shape_forms_before_calling_opencv(self):
+        calls = [c for c in self.api.calls["core"] if c.source.name == "cv.broadcast"]
+        self.assertEqual(len(calls), 2)
+        for call in calls:
+            shape = next(p for p in call.inputs if p.name == "shape")
+            body = cpp.function(call)
+            self.assertIn("lcv::validBroadcastShape(", body)
+            self.assertLess(body.index("lcv::validBroadcastShape("), body.index("cv::broadcast("))
+            if shape.type.is_mat:
+                self.assertEqual(shape.ownership, "clone")
+                self.assertIn('shape.withArgumentHandle("broadcast", keeping: .writing)', swift.functions(call))
+            else:
+                self.assertIn("cv::Mat(value_shape)", body)

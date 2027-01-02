@@ -91,7 +91,8 @@ import Testing
 
   @Test func asynchronousReadOnce() throws {
     let source = try fixture("input/scene").region(rows: 4..<7, cols: 2..<7)
-    let pending = try CV.utils.testAsyncArray(source)
+    // Let OpenCV see the original row stride instead of the retention check's packed copy.
+    let pending = try Mat.$keptArgumentHandler.withValue(nil) { try CV.utils.testAsyncArray(source) }
     let ready = try pending.wait_for(0)
     let fetched = try pending.get(1_000_000)
     try expect(fetched.dst, matches: "core/asyncTimed")

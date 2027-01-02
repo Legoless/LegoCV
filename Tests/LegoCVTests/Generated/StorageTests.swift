@@ -1,5 +1,5 @@
 import Foundation
-import LegoCV
+@testable import LegoCV
 import Testing
 
 @Suite(.checksKeptArguments) struct StorageTests {
@@ -41,7 +41,9 @@ extension StorageTests {
     try file.write("scale", val: 0.15625)
     try file.write("name", val: "red & blue")
     try file.write("names", val: ["north", "south", "east"])
-    try file.write("patch", val: fixture("input/scene").region(rows: 3..<5, cols: 11..<16))
+    let patch = try fixture("input/scene").region(rows: 3..<5, cols: 11..<16)
+    // Test the writer on the padded view, before the retention check can pack it.
+    try Mat.$keptArgumentHandler.withValue(nil) { try file.write("patch", val: patch) }
     try file.startWriteStruct("steps", flags: [.seq, .flow])
     try file.write("", val: 7)
     try file.write("", val: -3)

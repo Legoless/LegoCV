@@ -48,7 +48,8 @@ import Testing
     let padded = try CV.copyMakeBorder(matrix, top: 0, bottom: 0, left: 1, right: 2, borderType: .replicate)
     let view = try padded.region(rows: 0..<3, cols: 1..<4)
     #expect(view.bytesPerRow > 3 * MemoryLayout<Double>.stride)
-    let result = try CV.detail.focalsFromHomography(view)
+    // Only the binding should pack the homography. The retention check also makes a packed copy.
+    let result = try Mat.$keptArgumentHandler.withValue(nil) { try CV.detail.focalsFromHomography(view) }
     // The two estimates divide and take square roots in double precision.
     try expectNumbers([result.f0, result.f1, result.f0Ok ? 1 : 0, result.f1Ok ? 1 : 0],
                       "stitching/focals", tolerance: 1e-12)

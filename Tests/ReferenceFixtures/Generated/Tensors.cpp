@@ -34,6 +34,13 @@ void tensors(Fixtures &f) {
   const Mat target = Mat_<int>({3, 1}, {2, 4, 3});
   broadcast(row, target, out);
   f.write("core/broadcast", out);
+  int unused = 0;
+  Mat scalar(0, &unused, CV_16S);
+  *scalar.ptr<short>() = -23;
+  broadcast(scalar, MatShape::scalar(), out);
+  f.write("core/broadcastScalar", out);
+  broadcast(scalar, std::vector<int>{2, 0, 3}, out);
+  f.write("core/broadcastEmpty", out);
 
   const Mat b = Mat_<float>({3, 4}, {8, -2, 7, -2, 9, 3, 4, 5, 9, -1, 7, 2});
   reduceArgMin(b, out, 1, true);

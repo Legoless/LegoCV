@@ -10,6 +10,7 @@
     "cv.FileStorage.releaseAndGetString": ["instance->object->isOpened() && instance->writing"],
     "cv.FileNode.name": ["lcv::ref<cv::FileNode>(instance).empty() || instance->object->isNamed()"],
     "cv.Algorithm.write": ["arg_fs->object->isOpened() && arg_fs->writing"],
+    "cv.broadcast": ["lcv::validBroadcastShape($shape)"],
     "cv.kmeans": [
       "!(arg_flags & cv::KMEANS_USE_INITIAL_LABELS) || ($bestLabels.dims <= 2 && $bestLabels.checkVector(1, CV_32S) == ($data.rows == 1 ? $data.cols : $data.rows))"
     ],

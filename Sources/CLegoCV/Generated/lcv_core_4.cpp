@@ -464,6 +464,7 @@ lcv_status lcv_core_slice(const lcv_mat *arg_src, lcv_array arg_starts, lcv_arra
 
 lcv_status lcv_core_broadcast(const lcv_mat *arg_src, const lcv_mat *arg_shape, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::validBroadcastShape(lcv::mat(arg_shape)));
     cv::broadcast(lcv::mat(arg_src), lcv::mat(arg_shape), arg_dst->m);
   });
 }
@@ -471,7 +472,8 @@ lcv_status lcv_core_broadcast(const lcv_mat *arg_src, const lcv_mat *arg_shape, 
 lcv_status lcv_core_broadcast_2(const lcv_mat *arg_src, lcv_array arg_shape, lcv_mat *arg_dst) noexcept {
   return lcv::guard([&] {
     auto value_shape = lcv::in<std::vector<int>>(arg_shape);
-    cv::broadcast(lcv::mat(arg_src), value_shape, arg_dst->m);
+    CV_Assert(lcv::validBroadcastShape(cv::Mat(value_shape)));
+    cv::broadcast(lcv::mat(arg_src), cv::Mat(value_shape), arg_dst->m);
   });
 }
 

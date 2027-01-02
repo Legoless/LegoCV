@@ -329,6 +329,9 @@ def function(call):
         # The public filesystem API throws StsNotImplemented for that same build.
         before.append('(void)cv::utils::fs::exists(".");')
     args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
+    if source.name == "cv.broadcast" and call.params[1].type.kind == "list":
+        # InputArray loses the element type of an empty vector. Mat keeps it for a scalar shape.
+        args[1] = f"cv::Mat({args[1]})"
     if source.name in ("cv.imencodeanimation", "cv.imwriteanimation"):
         before.append("lcv::prepareFrames(value_animation.frames);")
     if source.name in ("cv.imencodemulti", "cv.imwritemulti"):

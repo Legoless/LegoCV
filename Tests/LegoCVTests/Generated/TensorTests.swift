@@ -1,4 +1,4 @@
-import LegoCV
+@testable import LegoCV
 import Testing
 
 @Suite(.checksKeptArguments) struct TensorTests {
@@ -65,10 +65,36 @@ import Testing
   @Test func paddedShapeIsReadByRow() throws {
     let source = try Mat(rows: 1, cols: 3, elements: [Int16(2), 7, 5])
     let shape = try Mat(rows: 3, cols: 2, elements: [Int32(2), 7, 4, 9, 3, 5]).region(rows: 0..<3, cols: 0..<1)
-    let expanded = try CV.broadcast(source, shape: shape)
+    #expect(shape.byteStrides[0] == 2 * MemoryLayout<Int32>.stride)
+    // The retention check packs borrowed matrices and would hide the padding.
+    let expanded = try Mat.$keptArgumentHandler.withValue(nil) { try CV.broadcast(source, shape: shape) }
     #expect(expanded.shape == [2, 4, 3])
     try expect(expanded, matches: "core/broadcast")
     try expect(CV.broadcast(source, shape: expanded.shape), matches: "core/broadcast")
+  }
+
+  @Test func scalarAndZeroLengthBroadcasts() throws {
+    let scalar = try Mat(shape: [], elements: [Int16(-23)])
+    let emptyShape = try Mat(rows: 1, cols: 0, depth: .int32)
+    try expect(CV.broadcast(scalar, shape: scalar.shape), matches: "core/broadcastScalar")
+    try expect(CV.broadcast(scalar, shape: emptyShape), matches: "core/broadcastScalar")
+    var dst = try Mat(rows: 2, cols: 1)
+    try CV.broadcast(scalar, shape: [2, 0, 3], into: &dst)
+    try expect(dst, matches: "core/broadcastEmpty")
+    let shape = try Mat(rows: 3, cols: 1, elements: [Int32(2), 0, 3])
+    try expect(CV.broadcast(scalar, shape: shape), matches: "core/broadcastEmpty")
+    #expect(throws: OpenCVError.self) { try CV.broadcast(shape, shape: []) }
+  }
+
+  @Test func zeroExtentCannotHideNegativeBroadcastDimensions() throws {
+    let scalar = try Mat(shape: [], elements: [Int16(-23)])
+    for dims in [[-1, 0], [0, -1], [2, 0, -3], [-3, 0, 2]] {
+      let shape = try Mat(rows: 1, cols: dims.count, elements: dims.map(Int32.init))
+      #expect(throws: OpenCVError.self) { try CV.broadcast(scalar, shape: dims) }
+      #expect(throws: OpenCVError.self) { try CV.broadcast(scalar, shape: shape) }
+    }
+    let wrongType = try Mat(rows: 1, cols: 2, elements: [Float(0), 2])
+    #expect(throws: OpenCVError.self) { try CV.broadcast(scalar, shape: wrongType) }
   }
 
   @Test func missingChannelAxes() {
