@@ -145,6 +145,19 @@ inline OctreeCube octreeCube(const cv::Mat &cloud, double resolution, int depth 
   return {origin, resolution, depth};
 }
 
+/// The outlier filters search an octree whose cells are 1/256 of the diagonal of the cloud's bounding box.
+inline bool outliersFit(const cv::Mat &cloud) {
+  if (cloud.empty()) return true;
+  cv::Mat points, low, high;
+  cloud.convertTo(points, CV_32F);
+  if (points.channels() == 1 && points.cols != 3) points = points.t();
+  if (points.total() * size_t(points.channels()) % 3) return false;
+  points = points.reshape(1, int(points.total() * size_t(points.channels()) / 3));
+  cv::reduce(points, low, 0, cv::REDUCE_MIN);
+  cv::reduce(points, high, 0, cv::REDUCE_MAX);
+  return octreeCube(points, std::max(cv::norm(high - low) / 256, 1e-6)).depth > 0;
+}
+
 /// OpenCV 5.1.0 removes all copies of a point in one call. Use a wider search radius to
 /// accommodate rounding of voxel bounds, then apply deletePoint's per-coordinate tolerance.
 inline size_t equalCount(const cv::Octree &tree, const cv::Point3f &point) {
@@ -281,13 +294,6 @@ inline PointCloudRecords pointCloudRecords(const std::string &filename) {
     records.faces += word == "f";
   }
   return records;
-}
-
-/// OpenCV allocates a row for each splat in the header before it reads the first one.
-inline bool splatsComplete(const std::string &filename) {
-  const auto suffix = std::filesystem::path(filename).extension();
-  return suffix == ".splat" || suffix == ".SPLAT" ||
-         ((suffix == ".ply" || suffix == ".PLY") && pointCloudRecords(filename).complete);
 }
 
 /// Keep the destination intact until the encoder has written all expected records.

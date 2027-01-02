@@ -4,7 +4,7 @@ import Testing
 extension PreconditionTests {
   private func tracking(_ name: String) throws -> Mat { try fixture("Generated/ptcloud/\(name)") }
 
-  private func settings(iterations: [Int] = [5, 3], gradients: [Float] = [5, 8]) throws -> OdometrySettings {
+  func settings(iterations: [Int] = [5, 3], gradients: [Float] = [5, 8]) throws -> OdometrySettings {
     let settings = try OdometrySettings()
     try settings.setCameraMatrix(tracking("trackingK"))
     try settings.setIterCounts(iterations)

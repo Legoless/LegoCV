@@ -293,6 +293,7 @@ internal import CLegoCV
   /// Compute Rigid Transformation between two frames so that Rt * src = dst
   /// Both frames, source and destination, should have been prepared by calling prepareFrame() first
   ///
+  /// Both depth images need the same size. Prepare frames with the same kind of odometry and number of levels first. With the fast algorithm, the default for depth, the result varies slightly from run to run.
   /// C++: `cv::Odometry::compute`
   ///
   /// - Parameters:
@@ -310,6 +311,7 @@ internal import CLegoCV
 
   /// Compute Rigid Transformation between two frames so that Rt * src = dst
   /// Both frames, source and destination, should have been prepared by calling prepareFrame() first
+  /// Both depth images need the same size. Prepare frames with the same kind of odometry and number of levels first. With the fast algorithm, the default for depth, the result varies slightly from run to run.
   /// C++: `cv::Odometry::compute`
   /// - Parameter rt: Rigid transformation, which will be calculated, in form: { R_11 R_12 R_13 t_1 R_21 R_22 R_23 t_2 R_31 R_32 R_33 t_3 0 0 0 1 }. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func compute(
@@ -331,6 +333,7 @@ internal import CLegoCV
 
   /// Compute Rigid Transformation between two frames so that Rt * src = dst
   ///
+  /// Both depth images need the same size. Prepare frames with the same kind of odometry and number of levels first. With the fast algorithm, the default for depth, the result varies slightly from run to run.
   /// C++: `cv::Odometry::compute`
   ///
   /// - Parameters:
@@ -344,6 +347,7 @@ internal import CLegoCV
   }
 
   /// Compute Rigid Transformation between two frames so that Rt * src = dst
+  /// Both depth images need the same size. Prepare frames with the same kind of odometry and number of levels first. With the fast algorithm, the default for depth, the result varies slightly from run to run.
   /// C++: `cv::Odometry::compute`
   /// - Parameter rt: Rigid transformation, which will be calculated, in form: { R_11 R_12 R_13 t_1 R_21 R_22 R_23 t_2 R_31 R_32 R_33 t_3 0 0 0 1 }. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func compute(_ srcDepth: Mat, dstDepth: Mat, into rt: inout Mat) throws(OpenCVError) -> Bool {
@@ -363,6 +367,7 @@ internal import CLegoCV
 
   /// Compute Rigid Transformation between two frames so that Rt * src = dst
   ///
+  /// Both depth images need the same size. Prepare frames with the same kind of odometry and number of levels first. With the fast algorithm, the default for depth, the result varies slightly from run to run.
   /// C++: `cv::Odometry::compute`
   ///
   /// - Parameters:
@@ -383,6 +388,7 @@ internal import CLegoCV
   }
 
   /// Compute Rigid Transformation between two frames so that Rt * src = dst
+  /// Both depth images need the same size. Prepare frames with the same kind of odometry and number of levels first. With the fast algorithm, the default for depth, the result varies slightly from run to run.
   /// C++: `cv::Odometry::compute`
   /// - Parameter rt: Rigid transformation, which will be calculated, in form: { R_11 R_12 R_13 t_1 R_21 R_22 R_23 t_2 R_31 R_32 R_33 t_3 0 0 0 1 }. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func compute(

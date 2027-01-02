@@ -771,7 +771,6 @@ lcv_status lcv_geometry_solvePnPRefineVVS(const lcv_mat *arg_objectPoints, const
   return lcv::guard([&] {
     using namespace cv;
     auto value_criteria = (arg_criteria ? lcv::in<cv::TermCriteria>(*arg_criteria) : TermCriteria(TermCriteria::EPS + TermCriteria::COUNT, 20, FLT_EPSILON));
-    CV_Assert(lcv::distortionFits(lcv::matOrEmpty(arg_distCoeffs)));
     cv::solvePnPRefineVVS(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, value_criteria, arg_VVSlambda);
   });
 }

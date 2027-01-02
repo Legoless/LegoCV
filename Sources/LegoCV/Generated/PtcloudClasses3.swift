@@ -49,6 +49,7 @@ internal import CLegoCV
   ///
   ///   Camera intrinsics are taken from volume settings structure.
   ///
+  /// A volume with color needs an image of the same size as the depth and with three Float channels. To add depth alone, use a volume without color.
   /// C++: `cv::Volume::integrate`
   ///
   /// - Parameters:
@@ -68,6 +69,7 @@ internal import CLegoCV
   ///
   ///   Camera intrinsics are taken from volume settings structure.
   ///
+  /// A volume with color needs an image of the same size as the depth and with three Float channels. To add depth alone, use a volume without color.
   /// C++: `cv::Volume::integrate`
   ///
   /// - Parameters:
@@ -88,6 +90,7 @@ internal import CLegoCV
   ///
   ///   Camera intrinsics are taken from volume settings structure.
   ///
+  /// A volume with color needs an image of the same size as the depth and with three Float channels. To add depth alone, use a volume without color.
   /// C++: `cv::Volume::integrate`
   ///
   /// - Parameters:

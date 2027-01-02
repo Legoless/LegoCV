@@ -43,6 +43,10 @@ extension PreconditionTests {
       let outside = try Mat(rows: 1, cols: 1, channels: 2, elements: pair)
       rejected { _ = try CV.depthTo3dSparse(depth, inK: k, inPoints: outside) }
     }
+    for size in [(8, 9), (9, 10), (1, 1)] {
+      let mask = try Mat(rows: size.0, cols: size.1)
+      rejected { _ = try CV.depthTo3d(depth, K: k, mask: mask) }
+    }
     let rows = try k.region(rows: 0..<2, cols: 0..<3), twice = try Mat(rows: depth.rows, cols: depth.cols, depth: .float32, channels: 2)
     for camera in [Mat(), rows] { rejected { _ = try CV.depthTo3dSparse(depth, inK: camera, inPoints: pixels) } }
     rejected { _ = try CV.depthTo3dSparse(twice, inK: k, inPoints: pixels) }
@@ -138,6 +142,15 @@ extension PreconditionTests {
       try estimator.setCols(2)
       try estimator.cache()
       #expect(try estimator.getRows() == 2 && estimator.getCols() == 2)
+      // SRI divides by the steps between rows and columns.
+      let points = try Mat(rows: 2, cols: 1, depth: .float32, channels: 4)
+      try estimator.setCols(1)
+      if method == .sri {
+        rejected { try estimator.cache() }
+        rejected { _ = try estimator.apply(points) }
+      } else {
+        try estimator.cache()
+      }
     }
   }
 
@@ -258,5 +271,109 @@ extension PreconditionTests {
     #expect(try tree.insertPoint(inside))
     #expect(try tree.radiusNNSearch(inside, radius: 0.01).result == 1)
     #expect(try tree.KNNSearch(inside, K: 1).squareDists.elements() == [Float(0)])
+  }
+
+  @Test func outlierFiltersFindTheRealNeighbors() throws {
+    var state: UInt32 = 5
+    let random = (0..<900).map { _ -> Float in
+      state = state &* 1_664_525 &+ 1_013_904_223
+      return Float(state >> 12) / Float(1 << 20)
+    }
+    /// Compares every pair of points.
+    func kept(_ values: [Float], radius: Float, minNeighbors: Int) -> [Int32] {
+      let points = stride(from: 0, to: values.count, by: 3).map { SIMD3(values[$0], values[$0 + 1], values[$0 + 2]) }
+      return points.indices.filter { i in
+        points.filter { (($0 - points[i]) * ($0 - points[i])).sum() <= radius * radius }.count > minNeighbors
+      }.map { Int32($0) }
+    }
+    func filter(_ cloud: Mat, _ radius: Float) throws -> Mat {
+      try CV.removeRadiusOutliers(cloud, radius: Double(radius), minNeighbors: 4).keptIndices
+    }
+    for scale in [0.01, 0.1, 0.2, 0.4] as [Float] {
+      let cloud = try Mat(rows: 300, cols: 3, elements: random.map { $0 * scale })
+      rejected { _ = try filter(cloud, 0.15 * scale) }
+      rejected { _ = try CV.removeStatisticalOutliers(cloud) }
+    }
+    for scale in [0.6, 1, 10, 1000] as [Float] {
+      let values = random.map { $0 * scale }
+      let cloud = try Mat(rows: 300, cols: 3, elements: values)
+      let expected = kept(values, radius: 0.15 * scale, minNeighbors: 4)
+      for layout in try [cloud, CV.transpose(cloud), cloud.reshaped(to: [300, 1], channels: 3), paddedCameraRows(cloud)] {
+        #expect(try filter(layout, 0.15 * scale).elements() == expected)
+      }
+      #expect(try CV.removeStatisticalOutliers(cloud).keptIndices.elementCount > 250)
+    }
+    // The last point lies on the far side of the cube.
+    let line = try Mat(rows: 11, cols: 3, elements: (0...10).flatMap { [Float($0) / 10, 0, 0] })
+    rejected { _ = try filter(line, 0.15) }
+    let place = try Mat(rows: 6, cols: 3, elements: (0..<6).flatMap { _ in [Float(1), 2, 3] })
+    #expect(try filter(place, 0.1).elementCount == 6)
+    #expect(try filter(Mat(), 0.1).isEmpty)
+    for value in [Float.nan, .infinity] {
+      let broken = try Mat(rows: 2, cols: 3, elements: [0, 0, 0, value, 1, 1])
+      rejected { _ = try filter(broken, 1) }
+    }
+  }
+
+  @Test func objectsReadRegionsOfLargerMatrices() throws {
+    func input(_ name: String) throws -> Mat { try fixture("Generated/ptcloud/\(name)") }
+    /// Everything that the objects compute from matrices which pass through `layout`.
+    func results(_ layout: (Mat) throws -> Mat) throws -> [[Float]] {
+      var results = [[Float]]()
+      let cloud = try input("points"), colors = try input("colors")
+      let query = try Point3f(x: cloud.element(at: [0, 0]), y: cloud.element(at: [0, 1]), z: cloud.element(at: [0, 2]))
+      let transposed = try [cloud, colors].map { try CV.transpose($0) }
+      let vectors = try [cloud, colors].map { try $0.reshaped(to: [cloud.rows, 1], channels: 3) }
+      for form in [[cloud, colors], transposed, vectors] {
+        let tree = try Octree.createWithResolution(0.25, pointCloud: layout(form[0]), colors: layout(form[1]))
+        let found = try tree.radiusNNSearchWithColors(query, radius: 2)
+        #expect(found.result > 1)
+        try results += [found.points.elements(), found.colors.elements(), found.squareDists.elements()]
+      }
+      let k = try input("depthK"), pose = try input("cameraPose"), dense = try input("dense")
+      let normals = try RgbdNormals.create(8, cols: 10, depth: .float32, K: layout(k), windowSize: 3, method: .crossProduct)
+      try results.append(normals.apply(layout(dense)).elements())
+
+      let settings = try VolumeSettings(volumeType: .colorTsdf)
+      try settings.setIntegrateWidth(32)
+      try settings.setIntegrateHeight(24)
+      try settings.setRaycastWidth(14)
+      try settings.setRaycastHeight(10)
+      try settings.setDepthFactor(1)
+      try settings.setVoxelSize(0.0625)
+      try settings.setTsdfTruncateDistance(0.1875)
+      try settings.setMaxDepth(3)
+      try settings.setVolumePose(layout(input("volumeOrigin")))
+      try settings.setVolumeResolution(layout(Mat(rows: 3, cols: 1, elements: [Int32(16), 12, 16])))
+      try settings.setCameraIntegrateIntrinsics(layout(input("integrateK")))
+      try settings.setCameraRaycastIntrinsics(layout(input("raycastK")))
+      let depth = try layout(input("volumeDepth")), image = try layout(input("volumeImage"))
+      for frame in [false, true] {
+        let volume = try Volume(vtype: .colorTsdf, settings: settings)
+        if frame {
+          try volume.integrate(OdometryFrame(depth: depth, image: image), pose: layout(pose))
+        } else {
+          try volume.integrate(depth, image: image, pose: layout(pose))
+        }
+        let rays = try volume.raycastColor(layout(pose), height: 8, width: 10, K: layout(input("smallerK")))
+        try results += [rays.points.elements(), rays.colors.elements()]
+      }
+
+      let source = try layout(input("trackingDepth")), target = try layout(input("targetDepth"))
+      let gray = try layout(input("trackingImage"))
+      let odometry = try Odometry(otype: .rgbDepth, settings: self.settings(), algtype: .common)
+      let motion = try odometry.compute(source, srcRGB: gray, dstDepth: target, dstRGB: gray)
+      try results.append(motion.rt.elements(as: Double.self).map(Float.init))
+
+      let pair = try ["left", "right"].map { try layout(fixture("Generated/stereo/\($0)")) }
+      let matchers = try [StereoBM.create(numDisparities: 16, blockSize: 5), StereoSGBM.create(numDisparities: 16)] as [StereoMatcher]
+      for matcher in matchers {
+        try results.append(matcher.compute(pair[0], right: pair[1]).elements(as: Int16.self).map(Float.init))
+      }
+      return results.map { $0.map { $0.isNaN ? -12345 : $0 } }
+    }
+    let packed = try results { $0 }
+    let padded = try withoutCopiedArguments { try results(paddedCameraRows) }
+    #expect(padded.indices.filter { padded[$0] != packed[$0] } == [])
   }
 }

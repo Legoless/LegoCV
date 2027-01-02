@@ -23,8 +23,23 @@
     "cv.RgbdNormals.create": ["rows", "cols", "depth", "K"]
   },
   "api_notes": {
+    "cv.Volume.integrate": {
+      "text": "A volume with color needs an image of the same size as the depth and with three Float channels. To add depth alone, use a volume without color."
+    },
+    "cv.Odometry.compute": {
+      "text": "Both depth images need the same size. Prepare frames with the same kind of odometry and number of levels first. With the fast algorithm, the default for depth, the result varies slightly from run to run."
+    },
+    "cv.loadMesh": {
+      "text": "Loads OBJ and PLY files. Throws if the file ends before the last record in its header, can't be read, or has a face with a missing point."
+    },
+    "cv.loadPointCloud": {
+      "text": "Loads OBJ and PLY files. Throws if the file ends before the last record in its header or can't be read."
+    },
+    "cv.loadGaussianSplats": {
+      "text": "Loads PLY and SPLAT files. Throws if the file is incomplete or has no splats."
+    },
     "cv.registerDepth": {
-      "text": "Choose an output plane at least as wide and as tall as the depth image. To get a smaller result, register first and resize afterward."
+      "text": "Supply depth with one channel. Choose an output plane at least as wide and as tall as the depth image. To get a smaller result, register first and resize afterward."
     },
     "cv.RgbdNormals.apply": {
       "text": "The cross-product, FALS and SRI methods take four-channel points and return four-channel normals. LINEMOD also accepts a single-channel depth image.",
@@ -50,6 +65,12 @@
     },
     "cv.Octree.insertPoint": {
       "text": "Returns false for a point outside the tree and throws for one exactly on its far face, which OpenCV 5.1.0 puts into the wrong cell. Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points."
+    },
+    "cv.removeStatisticalOutliers": {
+      "text": "The search needs a cloud wider than 0.5, unless all points are in one place. Scale a smaller cloud up first, for example from meters to millimeters. Otherwise its points would be compared with the wrong neighbors. In rare cases the function also refuses a cloud whose far side lies exactly on a cell border, such as points on a line from 0 to 1. Any other scale works."
+    },
+    "cv.removeRadiusOutliers": {
+      "text": "The search needs a cloud wider than 0.5, unless all points are in one place. Scale a smaller cloud up first, for example from meters to millimeters. Otherwise its points would be compared with the wrong neighbors. In rare cases the function also refuses a cloud whose far side lies exactly on a cell border, such as points on a line from 0 to 1. Any other scale works."
     },
     "cv.warpFrame": {
       "text": "Pass an empty image for a depth-only warp. The result contains an empty `warpedImage` and the projected depth and mask."
@@ -147,10 +168,7 @@
     ],
     "cv.loadPointCloud": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))", "records.complete"],
     "cv.loadMesh": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))", "records.complete"],
-    "cv.loadGaussianSplats": [
-      "cv::utils::fs::exists(lcv::in<std::string>(arg_filename))",
-      "lcv::splatsComplete(lcv::in<std::string>(arg_filename))"
-    ],
+    "cv.loadGaussianSplats": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))"],
     "cv.savePointCloud": [
       "lcv::pointAttributesFit(lcv::mat(arg_vertices), lcv::matOrEmpty(arg_normals), lcv::matOrEmpty(arg_rgb))"
     ],
@@ -170,6 +188,8 @@
       "lcv::mat(arg_in_K).size() == cv::Size(3, 3) && lcv::mat(arg_depth).channels() == 1",
       "lcv::sparseCoordinatesFit(lcv::mat(arg_in_points), lcv::mat(arg_depth))"
     ],
+    "cv.removeStatisticalOutliers": ["lcv::outliersFit(lcv::mat(arg_inputCloud))"],
+    "cv.removeRadiusOutliers": ["lcv::outliersFit(lcv::mat(arg_inputCloud))"],
     "cv.RgbdNormals.setRows": ["arg_val > 0"],
     "cv.RgbdNormals.setCols": ["arg_val > 0"],
     "cv.RgbdNormals.cache": ["lcv::sphereFits(lcv::ref<cv::RgbdNormals>(instance))"],

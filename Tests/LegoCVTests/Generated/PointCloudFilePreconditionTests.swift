@@ -145,6 +145,12 @@ extension PreconditionTests {
       let mesh = try CV.loadMesh(path)
       #expect(mesh.vertices.isEmpty && mesh.indices.isEmpty)
     }
+    let missing = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).path
+    for suffix in [".ply", ".obj"] {
+      rejected { _ = try CV.loadMesh(missing + suffix) }
+      rejected { _ = try CV.loadPointCloud(missing + suffix) }
+    }
+    for suffix in [".ply", ".splat"] { rejected { _ = try CV.loadGaussianSplats(missing + suffix) } }
     try with("xyz", Data("0 0 0\n".utf8)) { path in
       rejected { _ = try CV.loadPointCloud(path) }
       rejected { _ = try CV.loadMesh(path) }
