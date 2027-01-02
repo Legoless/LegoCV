@@ -155,6 +155,11 @@ OpenCV assumes, and a false one throws an error before the call. A check keyed b
 precedence over the function-wide checks. `arg_name` is the C argument, `value_name` a converted list or struct
 and `instance->object` the object. Helpers that several checks share are in `lcv_runtime.hpp`.
 
+Some calls need more than a condition. `calls` names a C++ function in `runtime/` to call instead, with the same
+arguments after the object. It checks them and calls OpenCV itself. The searches in `lcv_search.hpp` and
+`lcv_matchers.hpp` do this: they read a saved index before OpenCV does, because OpenCV follows the offsets and
+counts in the file, and they build LSH tables again because OpenCV loads them with the wrong probe masks.
+
 The checks cover empty and mismatched matrices, codes that OpenCV doesn't expect and calls in the wrong order.
 They don't cover sizes, distances or iteration counts near the limits of `int`, infinities, or nested text
 expressions. Some of those still run out of memory, take forever or read outside a matrix in OpenCV 5.1.0.

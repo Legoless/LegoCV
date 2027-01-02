@@ -62,26 +62,25 @@ class FeatureTests(unittest.TestCase):
         self.assertNotIn("OPENCV_FLANN_DEFINES_H_", notice)
         self.assertNotIn("@cs.ubc.ca", notice)
 
-    def test_flann_rejects_empty_inputs_before_searching(self):
-        for call in self.api.classes["cv.flann.Index"].functions:
-            if call.name == "build" or (call.constructor and call.inputs):
-                self.assertIn("!lcv::mat(arg_features).empty()", call.checks)
-            if call.name == "knnSearch":
-                self.assertIn("arg_knn > 0", call.checks)
-            if call.name == "radiusSearch":
-                self.assertIn("lcv::mat(arg_query).rows == 1", call.checks)
-
-    def test_short_binary_descriptors_are_rejected_on_every_flann_training_path(self):
-        for module, name, args in (
-            ("flann", "cv.flann.Index", ("features",)),
-            ("features", "cv.DescriptorMatcher", ("trainDescriptors", "descriptors")),
-        ):
-            checked = []
+    def test_searches_go_through_the_functions_that_check_them(self):
+        expected = {
+            "cv.flann.Index": {"init": "newIndex", "build": "buildIndex", "load": "loadIndex", "save": "saveIndex",
+                               "knnSearch": "searchNearest", "radiusSearch": "searchRadius"},
+            "cv.DescriptorMatcher": {"train": "trainMatcher", "match": "matchDescriptors", "knnMatch": "matchNearest",
+                                     "radiusMatch": "matchRadius"},
+        }
+        for name, helpers in expected.items():
+            checked = set()
             for call in self.api.classes[name].functions:
-                if any(p.name in args for p in call.inputs):
-                    self.assertIn("flannFeatures", cpp.function(call), call.name)
-                    checked.append(call.name)
-            self.assertEqual(len(checked), 3 if module == "flann" else 4)
+                called = "init" if call.constructor else call.source.simple_name
+                if called in helpers:
+                    body = cpp.function(call)
+                    self.assertIn(f"lcv::{helpers[called]}(" + ("" if call.constructor else f"lcv::ref<{name.replace('.', '::')}>(instance)"), body)
+                    self.assertNotIn(f"(instance).{called}(", body)
+                    checked.add(called)
+            self.assertEqual(checked, set(helpers))
+        add, = [c for c in self.api.classes["cv.DescriptorMatcher"].functions if c.name == "add"]
+        self.assertIn("lcv::flannFeatures", cpp.function(add))
 
     def test_feature_results_feed_the_next_operation(self):
         def inputs(module, name):

@@ -15,30 +15,17 @@
   "modes": {
     "cv.flann.IndexParams.getAll": {"names": "O", "types": "O", "strValues": "O", "numValues": "O"}
   },
-  "checks": {
-    "cv.flann.Index.Index(features, params, distType)": [
-      "!lcv::mat(arg_features).empty()", "lcv::flannFeatures(lcv::mat(arg_features))"
-    ],
-    "cv.flann.Index.build": [
-      "!lcv::mat(arg_features).empty()", "lcv::flannFeatures(lcv::mat(arg_features))"
-    ],
-    "cv.flann.Index.load": ["lcv::flannFeatures(lcv::mat(arg_features))"],
-    "cv.flann.Index.knnSearch": [
-      "lcv::SearchIndex<cv::flann::Index>::built(*instance->object)",
-      "arg_knn > 0",
-      "lcv::mat(arg_query).cols == lcv::SearchIndex<cv::flann::Index>::columns(*instance->object)"
-    ],
-    "cv.flann.Index.radiusSearch": [
-      "lcv::SearchIndex<cv::flann::Index>::built(*instance->object)",
-      "lcv::mat(arg_query).rows == 1",
-      "lcv::mat(arg_query).cols == lcv::SearchIndex<cv::flann::Index>::columns(*instance->object)"
-    ],
-    "cv.flann.Index.save": ["lcv::SearchIndex<cv::flann::Index>::built(*instance->object)"]
+  "calls": {
+    "cv.flann.Index.Index": "lcv::newIndex",
+    "cv.flann.Index.build": "lcv::buildIndex",
+    "cv.flann.Index.load": "lcv::loadIndex",
+    "cv.flann.Index.knnSearch": "lcv::searchNearest",
+    "cv.flann.Index.radiusSearch": "lcv::searchRadius",
+    "cv.flann.Index.save": "lcv::saveIndex"
   },
   "exclude": {
     "cv.flann.FlannIndexType.LAST_VALUE_FLANN_INDEX_TYPE": "repeats the last index type"
   },
-  "updates": {"cv.flann.Index.knnSearch": ["indices", "dists"]},
   "mat_inputs": {
     "cv.flann.Index.Index(Mat features, IndexParams params, cvflann_flann_distance_t distType)": {"features": "borrow"},
     "cv.flann.Index.build(Mat features, IndexParams params, cvflann_flann_distance_t distType)": {"features": "borrow"},

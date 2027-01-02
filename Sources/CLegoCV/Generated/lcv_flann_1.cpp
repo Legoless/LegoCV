@@ -264,7 +264,7 @@ lcv_status lcv_flann_flann_SearchParams_new_2(int32_t arg_checks, float arg_eps,
 
 lcv_status lcv_flann_flann_Index_new(lcv_flann_flann_Index **result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::makePtr<cv::flann::Index>();
+    auto returned = lcv::newIndex();
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::flann::Index>>(results, returned);
     results.commit();
@@ -274,10 +274,7 @@ lcv_status lcv_flann_flann_Index_new(lcv_flann_flann_Index **result) noexcept {
 
 lcv_status lcv_flann_flann_Index_new_2(const lcv_mat *arg_features, lcv_flann_flann_IndexParams *arg_params, int32_t arg_distType, lcv_flann_flann_Index **result) noexcept {
   return lcv::guard([&] {
-    CV_Assert(!lcv::mat(arg_features).empty());
-    CV_Assert(lcv::flannFeatures(lcv::mat(arg_features)));
-    auto returned = cv::makePtr<cv::flann::Index>(lcv::mat(arg_features), lcv::ref<cv::flann::IndexParams>(arg_params), lcv::in<cvflann::flann_distance_t>(arg_distType));
-    lcv::SearchIndex<cv::flann::Index>::requireBuilt(*returned, "cv::flann::Index::Index");
+    auto returned = lcv::newIndex(lcv::mat(arg_features), lcv::ref<cv::flann::IndexParams>(arg_params), lcv::in<cvflann::flann_distance_t>(arg_distType));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::flann::Index>>(results, returned);
     results.commit();
@@ -287,10 +284,7 @@ lcv_status lcv_flann_flann_Index_new_2(const lcv_mat *arg_features, lcv_flann_fl
 
 lcv_status lcv_flann_flann_Index_build(lcv_flann_flann_Index *instance, const lcv_mat *arg_features, lcv_flann_flann_IndexParams *arg_params, int32_t arg_distType) noexcept {
   return lcv::guard([&] {
-    CV_Assert(!lcv::mat(arg_features).empty());
-    CV_Assert(lcv::flannFeatures(lcv::mat(arg_features)));
-    lcv::ref<cv::flann::Index>(instance).build(lcv::mat(arg_features), lcv::ref<cv::flann::IndexParams>(arg_params), lcv::in<cvflann::flann_distance_t>(arg_distType));
-    lcv::SearchIndex<cv::flann::Index>::requireBuilt(*instance->object, "cv::flann::Index::build");
+    lcv::buildIndex(lcv::ref<cv::flann::Index>(instance), lcv::mat(arg_features), lcv::ref<cv::flann::IndexParams>(arg_params), lcv::in<cvflann::flann_distance_t>(arg_distType));
   });
 }
 
@@ -298,10 +292,7 @@ lcv_status lcv_flann_flann_Index_knnSearch(lcv_flann_flann_Index *instance, cons
   return lcv::guard([&] {
     using namespace cv;
     using namespace cv::flann;
-    CV_Assert(lcv::SearchIndex<cv::flann::Index>::built(*instance->object));
-    CV_Assert(arg_knn > 0);
-    CV_Assert(lcv::mat(arg_query).cols == lcv::SearchIndex<cv::flann::Index>::columns(*instance->object));
-    lcv::ref<cv::flann::Index>(instance).knnSearch(lcv::mat(arg_query), arg_indices->m, arg_dists->m, arg_knn, (arg_params ? lcv::ref<cv::flann::SearchParams>(arg_params) : static_cast<const cv::flann::SearchParams &>(SearchParams())));
+    lcv::searchNearest(lcv::ref<cv::flann::Index>(instance), lcv::mat(arg_query), arg_indices->m, arg_dists->m, arg_knn, (arg_params ? lcv::ref<cv::flann::SearchParams>(arg_params) : static_cast<const cv::flann::SearchParams &>(SearchParams())));
   });
 }
 
@@ -309,10 +300,7 @@ lcv_status lcv_flann_flann_Index_radiusSearch(lcv_flann_flann_Index *instance, c
   return lcv::guard([&] {
     using namespace cv;
     using namespace cv::flann;
-    CV_Assert(lcv::SearchIndex<cv::flann::Index>::built(*instance->object));
-    CV_Assert(lcv::mat(arg_query).rows == 1);
-    CV_Assert(lcv::mat(arg_query).cols == lcv::SearchIndex<cv::flann::Index>::columns(*instance->object));
-    auto returned = lcv::ref<cv::flann::Index>(instance).radiusSearch(lcv::mat(arg_query), arg_indices->m, arg_dists->m, arg_radius, arg_maxResults, (arg_params ? lcv::ref<cv::flann::SearchParams>(arg_params) : static_cast<const cv::flann::SearchParams &>(SearchParams())));
+    auto returned = lcv::searchRadius(lcv::ref<cv::flann::Index>(instance), lcv::mat(arg_query), arg_indices->m, arg_dists->m, arg_radius, arg_maxResults, (arg_params ? lcv::ref<cv::flann::SearchParams>(arg_params) : static_cast<const cv::flann::SearchParams &>(SearchParams())));
     auto out_result = returned;
     *result = out_result;
   });
@@ -320,15 +308,13 @@ lcv_status lcv_flann_flann_Index_radiusSearch(lcv_flann_flann_Index *instance, c
 
 lcv_status lcv_flann_flann_Index_save(lcv_flann_flann_Index *instance, lcv_array arg_filename) noexcept {
   return lcv::guard([&] {
-    CV_Assert(lcv::SearchIndex<cv::flann::Index>::built(*instance->object));
-    lcv::ref<cv::flann::Index>(instance).save(lcv::in<std::string>(arg_filename));
+    lcv::saveIndex(lcv::ref<cv::flann::Index>(instance), lcv::in<std::string>(arg_filename));
   });
 }
 
 lcv_status lcv_flann_flann_Index_load(lcv_flann_flann_Index *instance, const lcv_mat *arg_features, lcv_array arg_filename, bool *result) noexcept {
   return lcv::guard([&] {
-    CV_Assert(lcv::flannFeatures(lcv::mat(arg_features)));
-    auto returned = lcv::ref<cv::flann::Index>(instance).load(lcv::mat(arg_features), lcv::in<std::string>(arg_filename));
+    auto returned = lcv::loadIndex(lcv::ref<cv::flann::Index>(instance), lcv::mat(arg_features), lcv::in<std::string>(arg_filename));
     auto out_result = returned;
     *result = out_result;
   });

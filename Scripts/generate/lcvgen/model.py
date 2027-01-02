@@ -64,6 +64,7 @@ class Call:
     accessor: str = ""       # get or set for a CV_PROP field of a reference type
     item: object = None
     checks: tuple = ()       # preconditions not checked by the C++ implementation
+    replacement: str = ""    # a C++ function in the runtime that is called instead of OpenCV's
     nested_overload: bool = False  # [] also fits an overload taking flat arrays
 
     @property
@@ -127,7 +128,7 @@ class Overrides:
 
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
-               "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "parameter_names",
+               "inputs", "updates", "zeroed", "checks", "calls", "field_defaults", "combined", "parameter_names",
                "initial_guesses", "required", "defaults")
     _LISTS = ("memberwise", "keeps_alive", "internal", "readonly", "default_constructors", "requires_filesystem")
 
@@ -802,6 +803,7 @@ class Model:
             call.requires_filesystem = self.overrides.listed("requires_filesystem", function.name)
             call.internal = self.overrides.listed("internal", function.name)
             call.checks = self.overrides.get("checks", _signature(function)) or self.overrides.get("checks", function.name, ())
+            call.replacement = self.overrides.get("calls", _signature(function)) or self.overrides.get("calls", function.name, "")
             call.constructor = function.is_constructor
             if not call.constructor and function.returns not in ("", "void"):
                 given = self.overrides.get("returns", function.name)

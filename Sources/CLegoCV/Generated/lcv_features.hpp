@@ -17,6 +17,8 @@
 
 #include <opencv2/features.hpp>
 
+#include "lcv_matchers.hpp"
+
 struct lcv_features_ANNIndex : lcv::Counted, lcv::SearchDimension {
   cv::Ptr<cv::ANNIndex> object;
 };

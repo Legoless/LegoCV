@@ -3,15 +3,6 @@
     "cv.DescriptorMatcher.add": [
       "!dynamic_cast<cv::FlannBasedMatcher *>(instance->object.get()) || std::all_of(value_descriptors.begin(), value_descriptors.end(), lcv::flannFeatures)"
     ],
-    "cv.DescriptorMatcher.match(queryDescriptors, trainDescriptors, matches, mask)": [
-      "!dynamic_cast<cv::FlannBasedMatcher *>(instance->object.get()) || lcv::flannFeatures(lcv::mat(arg_trainDescriptors))"
-    ],
-    "cv.DescriptorMatcher.knnMatch(queryDescriptors, trainDescriptors, matches, k, mask, compactResult)": [
-      "!dynamic_cast<cv::FlannBasedMatcher *>(instance->object.get()) || lcv::flannFeatures(lcv::mat(arg_trainDescriptors))"
-    ],
-    "cv.DescriptorMatcher.radiusMatch(queryDescriptors, trainDescriptors, matches, maxDistance, mask, compactResult)": [
-      "!dynamic_cast<cv::FlannBasedMatcher *>(instance->object.get()) || lcv::flannFeatures(lcv::mat(arg_trainDescriptors))"
-    ],
     "cv.Feature2D.detect(image, keypoints, mask)": [
       "lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size == lcv::mat(arg_image).size"
     ],
@@ -27,6 +18,12 @@
       "instance->object->getItemNumber() == 0",
       "lcv::writable(lcv::in<std::string>(arg_filename))"
     ]
+  },
+  "calls": {
+    "cv.DescriptorMatcher.train": "lcv::trainMatcher",
+    "cv.DescriptorMatcher.match": "lcv::matchDescriptors",
+    "cv.DescriptorMatcher.knnMatch": "lcv::matchNearest",
+    "cv.DescriptorMatcher.radiusMatch": "lcv::matchRadius"
   },
   "arguments": {
     "cv.SIFT.create": {"descriptorType": "Depth"},

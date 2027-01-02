@@ -13,9 +13,14 @@ sys.path[:0] = [str(HERE), str(HERE / "tests")]
 from lcvgen import source          # only to find the checkout
 import plain
 
+# The overrides name a few functions in the runtime that check their arguments and call OpenCV themselves.
+# They take the same arguments, after the object that a method belongs to.
+_HELPERS = {helper: re.sub(r"\(.*", "", function).replace(".", "::") for path in sorted((HERE / "overrides").glob("*.json"))
+            for function, helper in json.loads(path.read_text()).get("calls", {}).items()}
 _C = re.compile(r"^lcv_status (lcv_\w+)\((.*?)\) noexcept \{\n  return lcv::guard\(\[&\] \{\n(.*?)^  \}\);\n\}", re.S | re.M)
 _CALL = re.compile(r"^ +(?:auto (?:&&)?returned = |lcv::assign\(\w+, |lcv::returnsItself<[\w:]+>\()?(?:lcv::ref<(?P<cls>[\w:]+)>\(instance\)\.(?P<method>\w+|operator ?\(\))|"
-                   r"self\.(?P<value>\w+)|cv::makePtr<(?P<made>[\w:]+)>|(?P<function>cv::[\w:]+))\(", re.M)
+                   r"self\.(?P<value>\w+)|cv::makePtr<(?P<made>[\w:]+)>|(?P<function>cv::[\w:]+)|"
+                   r"(?P<helper>" + "|".join(_HELPERS) + r"))\(", re.M)
 _SCALARS = {"double": "double", "float": "float", "int": "int32_t", "bool": "bool", "size_t": "size_t",
             "int64": "int64_t", "int64_t": "int64_t", "uchar": "uint8_t", "unsigned": "uint32_t"}
 
@@ -65,6 +70,13 @@ class Call:
             self.target = f"{found['cls']}::{found['method']}"
         elif found["value"]:
             self.target = re.search(r"auto self = lcv::in<([\w:]+)>", body).group(1) + "::" + found["value"]
+        elif found["helper"]:
+            self.target = _HELPERS[found["helper"]]
+            scope, _, name = self.target.rpartition("::")
+            if name == scope.rpartition("::")[2]:
+                self.target = scope  # a constructor
+            if self.arguments and re.fullmatch(r"lcv :: ref < [\w: ]+ > \( instance \)", " ".join(self.arguments[0])):
+                del self.arguments[0]
         else:
             self.target = found["made"] or found["function"]
 

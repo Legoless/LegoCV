@@ -163,8 +163,9 @@ def bridge(model, module):
                   '              "Rebuild OpenCV and regenerate LegoCV from the same pin");', ""]
     if module == "photo":
         lines += ["#include <mutex>", ""]
-    if module == "objdetect":
-        lines += ['#include "lcv_qr.hpp"', ""]
+    helpers = {"features": "lcv_matchers", "flann": "lcv_search", "objdetect": "lcv_qr"}
+    if module in helpers:
+        lines += [f'#include "{helpers[module]}.hpp"', ""]
     classes = [c for c in model.classes.values() if c.source.module == module]
     for cls in classes:
         if cls.base:
@@ -389,6 +390,11 @@ def function(call):
                    f"projector->setCameraParams({args[1]}, {args[2]});"]
         expression = "std::move(projector)"
     else:
+        if call.replacement:
+            # A helper in the runtime takes the object first, if there is one. A constructor's helper returns it.
+            name = call.replacement
+            if not (call.constructor or call.static):
+                args.insert(0, f"lcv::ref<{owner.cpp}>(instance)")
         expression = f"{name}({', '.join(args)})"
     if call.accessor == "get":
         expression = name
@@ -408,11 +414,6 @@ def function(call):
             outputs.append(("result", _output(call.result, "returned"), False))
     body = before
     body.append(expression + ";")
-    if source.name in ("cv.flann.Index.Index", "cv.flann.Index.build") and args:
-        # Both entry points discard the result of OpenCV's saved-index load.
-        # Check before publishing a handle. Explicit Index.load still returns bool.
-        index = "*returned" if call.constructor else "*instance->object"
-        body.append(f'lcv::SearchIndex<cv::flann::Index>::requireBuilt({index}, "{source.name.replace(".", "::")}");')
     if call.empty_on_failure:
         body.append("if (!returned) {")
         body.extend(f"  arg_{p.name}->m.release();" for p in call.empty_on_failure)
