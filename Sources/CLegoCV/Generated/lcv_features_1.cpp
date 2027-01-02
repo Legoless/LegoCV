@@ -160,6 +160,7 @@ lcv_status lcv_features_Feature2D_read(lcv_core_Algorithm *instance, lcv_array a
 lcv_status lcv_features_Feature2D_write_2(lcv_core_Algorithm *instance, lcv_core_FileStorage *arg_fs, lcv_array arg_name) noexcept {
   return lcv::guard([&] {
     CV_Assert(arg_fs->object->isOpened() && arg_fs->writing);
+    CV_Assert(lcv::validFileText(arg_name));
     lcv::ref<cv::Feature2D>(instance).write(lcv::ref<cv::FileStorage>(arg_fs), lcv::in<std::string>(arg_name));
   });
 }

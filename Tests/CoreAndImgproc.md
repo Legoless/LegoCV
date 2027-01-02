@@ -92,7 +92,9 @@ including a sequence element, returns an empty string from `name()`. Swift check
 
 `root(streamidx:)` takes a zero-based stream index and throws `OpenCVError`
 outside the available streams. Read numeric values with `real()` and text with
-`string()`. Both throw `OpenCVError` on a node of the wrong type.
+`string()`. Both throw `OpenCVError` on a node of the wrong type. File storage
+rejects an embedded zero character in a filename, document, key or string value
+before OpenCV can truncate it. A rejected filename leaves the current reader open.
 
 ## Reference comparisons
 

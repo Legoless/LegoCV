@@ -310,6 +310,7 @@ lcv_status lcv_objdetect_aruco_DetectorParameters_writeDetectorParameters(lcv_ob
   return lcv::guard([&] {
     auto self = lcv::in<cv::aruco::DetectorParameters>(*instance);
     CV_Assert(arg_fs->object->isOpened() && arg_fs->writing);
+    CV_Assert(lcv::validFileText(arg_name));
     auto returned = self.writeDetectorParameters(lcv::ref<cv::FileStorage>(arg_fs), lcv::in<std::string>(arg_name));
     lcv::Results results;
     auto out_instance = lcv::out<cv::aruco::DetectorParameters>(results, self);
@@ -347,6 +348,7 @@ lcv_status lcv_objdetect_aruco_RefineParameters_writeRefineParameters(lcv_objdet
   return lcv::guard([&] {
     auto self = lcv::in<cv::aruco::RefineParameters>(*instance);
     CV_Assert(arg_fs->object->isOpened() && arg_fs->writing);
+    CV_Assert(lcv::validFileText(arg_name));
     auto returned = self.writeRefineParameters(lcv::ref<cv::FileStorage>(arg_fs), lcv::in<std::string>(arg_name));
     lcv::Results results;
     auto out_instance = lcv::out<cv::aruco::RefineParameters>(results, self);
@@ -528,6 +530,7 @@ lcv_status lcv_objdetect_aruco_ArucoDetector_setRefineParameters(lcv_core_Algori
 lcv_status lcv_objdetect_aruco_ArucoDetector_write(lcv_core_Algorithm *instance, lcv_core_FileStorage *arg_fs, lcv_array arg_name) noexcept {
   return lcv::guard([&] {
     CV_Assert(arg_fs->object->isOpened() && arg_fs->writing);
+    CV_Assert(lcv::validFileText(arg_name));
     lcv::ref<cv::aruco::ArucoDetector>(instance).write(lcv::ref<cv::FileStorage>(arg_fs), lcv::in<std::string>(arg_name));
   });
 }
@@ -585,6 +588,7 @@ lcv_status lcv_objdetect_aruco_Dictionary_writeDictionary(lcv_objdetect_aruco_Di
   return lcv::guard([&] {
     auto self = lcv::in<cv::aruco::Dictionary>(*instance);
     CV_Assert(arg_fs->object->isOpened() && arg_fs->writing);
+    CV_Assert(lcv::validFileText(arg_name));
     self.writeDictionary(lcv::ref<cv::FileStorage>(arg_fs), lcv::in<std::string>(arg_name));
     lcv::Results results;
     auto out_instance = lcv::take(results, std::move(self));

@@ -3,6 +3,37 @@ import Foundation
 import Testing
 
 @Suite(.checksKeptArguments) struct StorageTests {
+  @Test(arguments: ["json", "yml", "xml"])
+  func embeddedZerosCannotTruncateStorageText(_ ext: String) throws {
+    let writer = try FileStorage(filename: "names.\(ext)", flags: [.write, .memory])
+    let bad = "begin\0end"
+    #expect(throws: OpenCVError.self) { try writer.write("badValue", val: bad) }
+    #expect(throws: OpenCVError.self) { try writer.write("badList", val: ["north", bad, "south"]) }
+    #expect(throws: OpenCVError.self) { try writer.write("badKey\0suffix", val: 17) }
+    #expect(throws: OpenCVError.self) { try writer.writeComment(bad) }
+    #expect(throws: OpenCVError.self) { try ORB.create().write(writer, name: "params\0other") }
+    #expect(throws: OpenCVError.self) { try writer.startWriteStruct("map\0other", flags: .map) }
+    #expect(throws: OpenCVError.self) { try writer.startWriteStruct("pairs", flags: .seq, typeName: bad) }
+    try writer.write("item", val: "begin")
+    let encoded = try writer.releaseAndGetString()
+    let reader = try FileStorage(filename: encoded, flags: [.read, .memory])
+    let root = try reader.root()
+    #expect(try root.keys() == ["item"])
+    #expect(throws: OpenCVError.self) { try reader.getNode("item\0suffix") }
+    #expect(throws: OpenCVError.self) { try root.getNode("item\0suffix") }
+    #expect(try reader.getNode("item").string() == "begin")
+  }
+
+  @Test func rejectedStorageTextLeavesTheReaderOpen() throws {
+    let text = #"{"n":71}"#
+    let reader = try FileStorage(filename: text, flags: [.read, .memory])
+    let saved = try reader.getNode("n")
+    #expect(throws: OpenCVError.self) { try FileStorage(filename: "name.json\0extra", flags: [.write, .memory]) }
+    #expect(throws: OpenCVError.self) { try reader.open(text + "\0extra", flags: [.read, .memory]) }
+    #expect(throws: OpenCVError.self) { try reader.open(text, flags: [.read, .memory], encoding: "UTF-8\0extra") }
+    #expect(try saved.real() == 71)
+  }
+
   @Test func streamIndicesAndMissingKeys() throws {
     try withMediaDirectory { directory in
       let path = directory.appendingPathComponent("streams.yml").path

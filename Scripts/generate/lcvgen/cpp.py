@@ -332,6 +332,13 @@ def function(call):
         # The public filesystem API throws StsNotImplemented for that same build.
         before.append('(void)cv::utils::fs::exists(".");')
     args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
+    if source.owner in ("cv.FileStorage", "cv.FileNode") or any(a.type == "FileStorage" for a in source.arguments):
+        # Reject the entire request before opening a file or writing any items of a sequence.
+        for p in call.inputs:
+            if p.type.swift == "String":
+                before.append(f"CV_Assert(lcv::validFileText(arg_{p.name}));")
+            elif p.type.swift == "[String]":
+                before.append(f"CV_Assert(lcv::validFileText(value_{p.name}));")
     if source.name == "cv.broadcast" and call.params[1].type.kind == "list":
         # InputArray loses the element type of an empty vector. Mat keeps it for a scalar shape.
         args[1] = f"cv::Mat({args[1]})"

@@ -72,6 +72,15 @@ inline bool validBroadcastShape(const cv::Mat &shape) {
          (shape.empty() || std::all_of(shape.begin<int>(), shape.end<int>(), [](int n) { return n >= 0; }));
 }
 
+/// FileStorage uses null-terminated text even when a method accepts a counted string.
+inline bool validFileText(const lcv_array &text) {
+  return text.count == 0 || !std::memchr(text.data, 0, text.count);
+}
+
+inline bool validFileText(const std::vector<std::string> &items) {
+  return std::all_of(items.begin(), items.end(), [](const auto &s) { return s.find('\0') == std::string::npos; });
+}
+
 /// An operand of an element-wise function: a matrix, or a scalar with four doubles.
 inline const cv::Mat &operand(const lcv_mat *handle) { return mat(handle); }
 template <class Scalar> cv::Mat operand(const Scalar &value) {
