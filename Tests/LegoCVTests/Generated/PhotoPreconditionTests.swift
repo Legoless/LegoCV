@@ -43,6 +43,11 @@ extension PreconditionTests {
     }
     rejected { _ = try CV.stylization(src, sigmaR: 0) }
     rejected { _ = try CV.edgePreservingFilter(src, flags: .normconvFilter, sigmaR: 0) }
+    // Contrast can make even a short line long enough in the filter's transformed coordinates.
+    let checker = (0..<256).flatMap { i in [UInt8](repeating: (i / 16 + i % 16) % 2 == 0 ? 0 : 255, count: 3) }
+    let small = try Mat(rows: 16, cols: 16, channels: 3, elements: checker)
+    #expect(try CV.stylization(small).shape == small.shape)
+    #expect(try CV.edgePreservingFilter(small, flags: .normconvFilter).shape == small.shape)
     // Vectorized floating-point filtering may round a final channel by one byte.
     try expect(CV.stylization(src, sigmaS: 5), matches: "Generated/photoStyle", .rounding)
     try expect(CV.edgePreservingFilter(src, flags: .normconvFilter, sigmaS: 5), matches: "Generated/photoEdge", .rounding)

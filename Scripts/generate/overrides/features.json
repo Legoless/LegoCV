@@ -22,6 +22,7 @@
     }
   },
   "api_notes": {
+    "cv.ANNIndex.load": {"text": "Use the same dimension and metric used to save this index. The file does not record them. Loading checks every node, but some metrics share the same layout."},
     "cv.Feature2D.compute": {"text": "SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`."},
     "cv.Feature2D.detectAndCompute": {"text": "SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`."}
   },

@@ -85,6 +85,7 @@ extension PreconditionTests {
     rejected { _ = try stitcher.composePanorama() }
     rejected { _ = try stitcher.composePanorama(images) }
     rejected { _ = try stitcher.estimateTransform(images, masks: [mask]) }
+    rejected { _ = try stitcher.estimateTransform(images, masks: [mask, images[1]]) }
     rejected { _ = try stitcher.stitch(images, masks: [mask]) }
     rejected { _ = try stitcher.stitch(images, masks: [mask, ones(1, 1)]) }
     try CV.setRNGSeed(823)

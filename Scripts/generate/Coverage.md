@@ -412,8 +412,10 @@ The other 33 lack some or all of their behavior. Several depend on the same miss
 
 ## Binding notes
 
+- features — `cv.ANNIndex.load` — Use the same dimension and metric used to save this index. The file does not record them. Loading checks every node, but some metrics share the same layout.
 - features — `cv.Feature2D.compute` — SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`.
 - features — `cv.Feature2D.detectAndCompute` — SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`.
+- flann — `cv.flann.Index.load` — For a saved LSH index, use 20-bit keys. The OpenCV 5.1.0 loader builds its search table for this key size.
 - geometry — `cv.minEnclosingConvexPolygon` — Choose k from 3 through the number of input points. For a triangle around a larger hull, use `CV.minEnclosingTriangle`. For k of 8 or more, avoid a hull with exactly k + 1 vertices.
 - photo — `cv.CalibrateCRF.process` — Supply one exposure time in seconds per image as a single-channel `Float` matrix. Robertson calibration also needs three 8-bit channels per image.
 - photo — `cv.MergeDebevec.process` — Supply one exposure time in seconds per image as a single-channel `Float` matrix.

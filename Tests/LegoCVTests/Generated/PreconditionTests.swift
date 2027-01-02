@@ -391,5 +391,7 @@ import Testing
     #expect(try recognition.recognize(frame, roiRects: []) == [expected])
     _ = try recognition.setVocabulary(["a"])
     rejected { _ = try recognition.recognize(frame) }
+    _ = try recognition.setVocabulary(["a", "b"])
+    #expect(try recognition.recognize(frame) == expected)
   }
 }

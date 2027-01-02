@@ -769,7 +769,8 @@ class Model:
         for calls in self.calls.values():
             for call in calls:
                 self._matrix_inputs(call)
-                call.state = self.overrides.get("state", _signature(call.source)) or self.overrides.get("state", call.source.name, {})
+                call.state = (self.overrides.get("state", _signature(call.source)) or
+                              self.overrides.get("state", call.source.name, {}))
                 self._check_operands(call)
                 if call.internal:
                     call.item.state, call.item.reason = "excluded", _TEST_HELPER
@@ -812,12 +813,14 @@ class Model:
         for phase in ("let", "checks", "before", "after"):
             lines = call.checks if phase == "checks" else call.state.get(phase, ())
             if phase == "after":
+                if call.constructor or (call.result and not call.fluent and not call.result.is_mat):
+                    available.update(("returned", "out_result"))
                 if call.constructor and isinstance(call.owner, ClassInfo):
                     handles["out_result"] = call.owner
                 elif call.result and not call.fluent and call.result.kind in ("object", "pointer"):
                     handles["out_result"] = call.result.of
             text = "\n".join(lines)
-            unknown = set(re.findall(r"\b(?:arg|value)_\w+", text)) - available
+            unknown = set(re.findall(r"\b(?:(?:arg|value)_\w+|returned|out_result)\b", text)) - available
             for handle, member in re.findall(r"\b(instance|out_result)\s*->\s*(\w+)", text):
                 if handle not in handles or member not in {"object", *handles[handle].state_fields}:
                     unknown.add(f"{handle}->{member}")

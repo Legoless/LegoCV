@@ -75,10 +75,12 @@ extension PreconditionTests {
     rejected { try volume.integrate(color, pose: pose) }
     rejected { try volume.integrate(points, pose: pose) }
     rejected { try volume.integrate(OdometryFrame(depth: points), pose: pose) }
+    rejected { try volume.integrate(OdometryFrame(depth: depth), pose: k) }
     try volume.integrate(depth, pose: pose)
     try volume.integrate(OdometryFrame(depth: depth), pose: pose)
     let colored = try Volume(vtype: .colorTsdf, settings: settings)
     rejected { try colored.integrate(points, image: color, pose: pose) }
+    rejected { try colored.integrate(Mat(), image: color, pose: pose) }
     rejected { try colored.integrate(depth, image: color, pose: k) }
     rejected { try colored.integrate(depth, image: color.region(rows: 0..<23, cols: 0..<32), pose: pose) }
     try colored.integrate(depth, image: color, pose: pose)

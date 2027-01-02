@@ -433,6 +433,9 @@ class GeneratorTests(unittest.TestCase):
                 (method, {"before": ["instance->vocPrunSize = 1;"]}, "vocPrunSize"),
                 (method, {"after": ["instance->vocPruneSize = arg_wrong;"]}, "arg_wrong"),
                 (method, {"let": ["auto count = value_roiRects.size();"]}, "value_roiRects"),
+                ("cv.Tracker.init", {"after": ["instance->vocPruneSize = 1;"]}, "vocPruneSize"),
+                ("cv.Tracker.update", {"before": ["instance->initialized = returned;"]}, "returned"),
+                ("cv.Tracker.init", {"after": ["instance->initialized = returned;"]}, "returned"),
                 ("cv.ANNIndex.create", {"after": ["out_result->dimm = arg_dim;"]}, "dimm"),
                 ("cv.ANNIndex.create", {"before": ["out_result->dimension = arg_dim;"]}, "out_result")):
             overrides = model.Overrides(HERE / "overrides")
@@ -586,6 +589,22 @@ class GeneratorTests(unittest.TestCase):
             overrides.api_notes["cv.Tracker.init"] = note
             with self.subTest(note), self.assertRaisesRegex(SystemExit, typo):
                 model.Model(self.parsed, overrides, self.pin.modules)
+
+    def test_check_guidance_reaches_all_swift_overloads_and_the_report(self):
+        report = coverage.report(self.all, self.pin, HERE / "overrides")
+        for module, name, phrase in (
+                ("video", "cv.Tracker.init", "box.intersection("),
+                ("geometry", "cv.minEnclosingConvexPolygon", "minEnclosingTriangle"),
+                ("ptcloud", "cv.registerDepth", "at least as wide and as tall"),
+                ("features", "cv.ANNIndex.load", "same layout"),
+                ("flann", "cv.flann.Index.load", "20-bit"),
+                ("stitching", "cv.Stitcher.composePanorama", "replacement images")):
+            calls = [c for c in self.all.calls[module] if c.source.name == name]
+            with self.subTest(name):
+                self.assertTrue(calls)
+                self.assertIn(phrase, report)
+                for call in calls:
+                    self.assertEqual(swift.functions(call).count(phrase), len(list(call.forms())))
 
     def test_saved_index_and_matcher_checks(self):
         matcher = [c for c in self.all.calls["features"] if c.source.owner == "cv.DescriptorMatcher"
