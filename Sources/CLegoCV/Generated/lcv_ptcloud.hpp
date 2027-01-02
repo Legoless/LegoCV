@@ -21,7 +21,6 @@
 #include "../include/Generated/lcv_generated.h"
 #include "lcv_core.hpp"
 #include "lcv_features.hpp"
-#include "lcv_point_cloud.hpp"
 
 #include <opencv2/core/utils/filesystem.hpp>
 #include <opencv2/ptcloud.hpp>
@@ -34,6 +33,8 @@
 #include <opencv2/ptcloud/slam/visual_odometry.hpp>
 #include <opencv2/ptcloud/volume.hpp>
 #include <opencv2/ptcloud/volume_settings.hpp>
+
+#include "lcv_point_cloud.hpp"
 
 struct lcv_ptcloud_RgbdNormals : lcv::Counted {
   cv::Ptr<cv::RgbdNormals> object;
@@ -69,6 +70,10 @@ struct lcv_ptcloud_TriangleRasterizeSettings : lcv::Counted {
 
 struct lcv_ptcloud_Octree : lcv::Counted {
   cv::Ptr<cv::Octree> object;
+  size_t points{};
+  cv::Point3f origin{};
+  double resolution{};
+  int depth{};
 };
 
 namespace lcv {

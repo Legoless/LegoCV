@@ -26,6 +26,7 @@ extension CV {
   ///
   /// Currently does not check for negative depth values.
   ///
+  /// Choose an output plane at least as wide and as tall as the depth image. To get a smaller result, register first and resize afterward.
   /// C++: `cv::registerDepth`
   ///
   /// - Parameters:
@@ -55,6 +56,7 @@ extension CV {
   /// Registration is performed by creating a depth cloud, transforming the cloud by
   /// the rigid body transformation between the cameras, and then projecting the
   /// transformed points into the RGB camera.
+  /// Choose an output plane at least as wide and as tall as the depth image. To get a smaller result, register first and resize afterward.
   /// C++: `cv::registerDepth`
   /// - Parameter registeredDepth: the result of transforming the depth into the external camera. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func registerDepth(

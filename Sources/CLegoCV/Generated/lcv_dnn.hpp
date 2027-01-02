@@ -36,6 +36,7 @@ struct lcv_dnn_dnn_Net : lcv::Counted {
 
 struct lcv_dnn_dnn_Model : lcv::Counted {
   cv::Ptr<cv::dnn::Model> object;
+  int vocPruneSize{};
 };
 
 struct lcv_dnn_dnn_Tokenizer : lcv::Counted {

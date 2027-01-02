@@ -310,8 +310,8 @@ class GeneratorTests(unittest.TestCase):
         for module, name, phrase in [
             ("calib", "cv.calibrateMultiview", "ignores the supplied camera poses"),
             ("ptcloud", "cv.RgbdNormals.apply", "four-channel normals"),
-            ("ptcloud", "cv.Octree.deletePoint", "leaves its color in the voxel"),
-            ("ptcloud", "cv.Octree.createWithDepth", "out of bounds"),
+            ("ptcloud", "cv.Octree.deletePoint", "leaves the old color in the voxel"),
+            ("ptcloud", "cv.Octree.createWithDepth", "half as wide as the points need"),
             ("ptcloud", "cv.warpFrame", "an empty `warpedImage`"),
         ]:
             calls = [c for c in self.all.calls[module] if c.source.name == name]
@@ -580,6 +580,7 @@ class GeneratorTests(unittest.TestCase):
     def test_invalid_nested_values_do_not_change_the_api_silently(self):
         for table, key, member, typo in (
                 ("modes", "cv.normalize", "dst", "OUT"),
+                ("initial_guesses", "cv.Feature2D.detectAndCompute", "empty_on_failure", "yes"),
                 ("arguments", "cv.calcOpticalFlowPyrLK", "flags", "OpticalFloFlags"),
                 ("defaults", "cv.calcHist", "mask", "noArry()"),
                 ("initial_guesses", "cv.solvePnPRansac", "empty_on_failure", "yes"),
@@ -591,6 +592,234 @@ class GeneratorTests(unittest.TestCase):
             getattr(overrides, table)[key][member] = typo
             with self.subTest(table, member=member), self.assertRaisesRegex(SystemExit, re.escape(str(typo))):
                 model.Model(self.parsed, overrides, self.pin.modules)
+
+    def test_state_runs_in_order_and_only_on_the_selected_overload(self):
+        overrides = model.Overrides(HERE / "overrides")
+        key = "cv.dnn.TextRecognitionModel.recognize(frame)"
+        overrides.state[key] = {"let": ["const int limit = instance->vocPruneSize;"],
+                                "before": ["instance->vocPruneSize = 0;"],
+                                "after": ["instance->vocPruneSize = limit;"]}
+        overrides.checks[key] = ["limit >= 0"]
+        plan = model.Model(self.parsed, overrides, self.pin.modules)
+        single, regions = [cpp.function(c) for c in plan.calls["dnn"] if c.name == "recognize"]
+        statements = ["const int limit", "CV_Assert(limit >= 0)", "vocPruneSize = 0", ".recognize(",
+                      "vocPruneSize = limit", "results.commit()"]
+        indices = [single.index(s) for s in statements]
+        self.assertEqual(indices, sorted(indices))
+        self.assertNotIn("const int limit", regions)
+
+    def test_invalid_state_stops_generation(self):
+        method = "cv.dnn.TextRecognitionModel.recognize"
+        for key, entry, error in (
+                ("cv.unknown", {"after": ["return;"]}, "cv.unknown"),
+                (method, {"aftr": ["return;"]}, "aftr"),
+                (method, {"let": []}, "let"),
+                (method, {"before": "return;"}, "before"),
+                (method, {"before": ["instance->vocPrunSize = 1;"]}, "vocPrunSize"),
+                (method, {"before": ["(*instance).vocPrunSize = 1;"]}, "vocPrunSize"),
+                (method, {"after": ["instance->vocPruneSize = arg_wrong;"]}, "arg_wrong"),
+                (method, {"let": ["auto count = value_roiRects.size();"]}, "value_roiRects"),
+                ("cv.Tracker.init", {"after": ["instance->vocPruneSize = 1;"]}, "vocPruneSize"),
+                ("cv.Tracker.update", {"before": ["instance->initialized = returned;"]}, "returned"),
+                ("cv.Tracker.init", {"after": ["instance->initialized = returned;"]}, "returned"),
+                ("cv.ANNIndex.create", {"after": ["out_result->dimm = arg_dim;"]}, "dimm"),
+                ("cv.ANNIndex.create", {"before": ["out_result->dimension = arg_dim;"]}, "out_result")):
+            overrides = model.Overrides(HERE / "overrides")
+            overrides.state[key] = entry
+            with self.subTest(key, entry=entry), self.assertRaisesRegex(SystemExit, re.escape(error)):
+                model.Model(self.parsed, overrides, self.pin.modules)
+
+    def test_vocabulary_limits_are_checked_only_when_decoding(self):
+        setter, = [c for c in self.all.calls["dnn"] if c.name == "setDecodeOptsCTCPrefixBeamSearch"]
+        emitted = cpp.function(setter)
+        self.assertNotIn("getVocabulary", emitted)
+        self.assertLess(emitted.index(".setDecodeOpts"), emitted.index("instance->vocPruneSize = arg_vocPruneSize"))
+        recognize = [cpp.function(c) for c in self.all.calls["dnn"] if c.name == "recognize"]
+        self.assertEqual(len(recognize), 2)
+        for body in recognize:
+            self.assertLess(body.index("getVocabulary().size() + 1"), body.index(".recognize("))
+            self.assertIn("CTC-prefix-beam-search", body)
+
+    def test_initial_pose_selects_the_read_write_overload(self):
+        for name in ("cv.solvePnP", "cv.solvePnPRansac", "cv.fisheye.solvePnP", "cv.fisheye.solvePnPRansac"):
+            pair = [c for c in self.all.calls["geometry"] if c.source.name == name
+                    and any(p.name == "useExtrinsicGuess" for p in c.params)]
+            self.assertEqual(len(pair), 2)
+            fresh, seeded = pair
+            self.assertNotIn("useExtrinsicGuess", [p.name for p in fresh.inputs + seeded.inputs])
+            self.assertEqual([p.name for p in fresh.outputs][:2], ["rvec", "tvec"])
+            self.assertEqual([p.name for p in seeded.inputs if p.mode == "IO"], ["rvec", "tvec"])
+            self.assertIn("rvec.withMutableHandle", swift.functions(seeded))
+            self.assertIn("tvec.withMutableHandle", swift.functions(seeded))
+            if name.endswith("Ransac"):
+                for vector in ("rvec", "tvec"):
+                    self.assertIn(f"{vector}.withZeroedHandle", swift.functions(fresh))
+                    self.assertIn(f"arg_{vector}->m.release()", cpp.function(fresh))
+                    self.assertNotIn(f"arg_{vector}->m.release()", cpp.function(seeded))
+                    self.assertIn(f"if (!arg_{vector}->m.isContinuous())", cpp.function(seeded))
+                self.assertIn("if (!returned)", cpp.function(fresh))
+                self.assertIn("are empty", swift.functions(fresh))
+
+    def test_generic_pose_guesses_have_independent_pixels(self):
+        call = next(c for c in self.all.calls["geometry"] if c.name == "solvePnPGeneric")
+        code = swift.functions(call)
+        for guess in ("rvec", "tvec"):
+            self.assertIn(f'{guess}.withArgumentHandle("solvePnPGeneric", keeping: .writing)', code)
+        for points in ("objectPoints", "imagePoints", "cameraMatrix", "distCoeffs"):
+            self.assertIn(f'{points}.withArgumentHandle("solvePnPGeneric", keeping: .no)', code)
+
+    def test_strided_pose_inputs_and_failed_usac_pose(self):
+        for name in ("cv.solvePnP", "cv.solvePnPGeneric", "cv.fisheye.solvePnP", "cv.fisheye.solvePnPRansac"):
+            for call in [c for c in self.all.calls["geometry"] if c.source.name == name]:
+                for arg in ("objectPoints", "imagePoints"):
+                    self.assertIn(f"if (!value_{arg}.isContinuous())", cpp.function(call))
+        usac, = [c for c in self.all.calls["geometry"] if c.name == "solvePnPRansac"
+                 and any(p.name == "params" for p in c.params)]
+        for arg in ("rvec", "tvec"):
+            self.assertIn(f"arg_{arg}->m.release()", cpp.function(usac))
+
+    def test_geometry_and_stereo_preconditions(self):
+        usac = [c for c in self.all.calls["geometry"] if any(p.type and p.type.swift == "UsacParams" for p in c.params)]
+        self.assertEqual(len(usac), 5)
+        for call in usac:
+            body = cpp.function(call)
+            self.assertIn("lcv::samplerFits(value_params)", body)
+            self.assertEqual("needsNeighbors" in body, call.name == "findEssentialMat")
+        for module, name, test in (("geometry", "cv.minEnclosingConvexPolygon", "polygonFits(value_points, arg_k)"),
+                                   ("geometry", "cv.buildMST", "e.source < 0 || e.target < 0"),
+                                   ("stereo", "cv.stereoRectifyUncalibrated", "arg_F).size() == cv::Size(3, 3)"),
+                                   ("stereo", "cv.stereoRectify", "arg_cameraMatrix2).size() == cv::Size(3, 3)")):
+            call, = [c for c in self.all.calls[module] if c.source.name == name]
+            self.assertIn(test, cpp.function(call))
+        polygon, = [c for c in self.all.calls["geometry"] if c.name == "minEnclosingConvexPolygon"]
+        self.assertIn("minEnclosingTriangle", swift.functions(polygon))
+
+    def test_depth_and_octree_guards(self):
+        calls = self.all.calls["ptcloud"]
+        for name in ("createWithDepth", "createWithResolution"):
+            factory, = [c for c in calls if c.source.name == "cv.Octree." + name]
+            self.assertIn("pointCloud", [p.name for p in factory.inputs])
+            self.assertIn("out_result->points", cpp.function(factory))
+        for name, check in (("registerDepth", "value_outputImagePlaneSize.width"),
+                            ("depthTo3dSparse", "sparseCoordinatesFit"), ("findPlanes", "arg_block_size > 0"),
+                            ("deletePoint", "equal < instance->points"), ("KNNSearch", "arg_K > 0")):
+            call, = [c for c in calls if c.name == name]
+            self.assertIn(check, cpp.function(call))
+        for name, element in (("IterCounts", "Int"), ("MinGradientMagnitudes", "Float")):
+            getter, = [c for c in calls if c.name == "get" + name]
+            setter, = [c for c in calls if c.name == "set" + name]
+            self.assertEqual(getter.outputs[0].type.swift, f"[{element}]")
+            self.assertEqual(setter.inputs[0].type.swift, f"[{element}]")
+        for c in [c for c in calls if c.source.name == "cv.Volume.integrate"]:
+            self.assertIn("cv::Size(4, 4)", cpp.function(c))
+            self.assertIn("depth", cpp.function(c).lower())
+
+    def test_png_encoder_checks_memory_and_file_paths(self):
+        names = {"imwritemulti": "value_img", "imencodemulti": "value_imgs",
+                 "imwriteanimation": "value_animation.frames", "imencodeanimation": "value_animation.frames"}
+        for name, argument in names.items():
+            call, = [c for c in self.all.calls["imgcodecs"] if c.name == name]
+            body = cpp.function(call)
+            self.assertIn(f", {argument}))", body)
+            self.assertLess(body.index("lcv::framesFit("), body.index(f"cv::{name}("))
+
+    def test_photo_types_and_exposure_times_are_documented_and_checked(self):
+        calls = self.all.calls["photo"]
+        for name in ("colorChange", "illuminationChange", "textureFlattening", "seamlessClone", "pencilSketch", "stylization"):
+            call, = [c for c in calls if c.name == name]
+            self.assertIn("CV_8UC3", cpp.function(call))
+            self.assertEqual(swift.functions(call).count("three 8-bit channels"), len(list(call.forms())))
+        for owner in ("CalibrateCRF", "MergeExposures", "MergeDebevec", "MergeRobertson"):
+            call, = [c for c in calls if c.source.name == f"cv.{owner}.process"]
+            self.assertIn("CV_32F", cpp.function(call))
+            self.assertIn("exposure time", swift.functions(call))
+        for name in ("cv.AlignExposures.process", "cv.AlignMTB.process", "cv.AlignMTB.calculateShift"):
+            call, = [c for c in calls if c.source.name == name]
+            self.assertIn(">= 2", cpp.function(call))
+
+    def test_stitching_requires_a_transform_and_prepared_buffers(self):
+        calls = self.all.calls["stitching"]
+        create, = [c for c in calls if c.source.name == "cv.PyRotationWarper.PyRotationWarper"]
+        self.assertEqual([p.name for p in create.inputs], ["type", "scale"])
+        for name, part, count in (("cv.Stitcher.estimateTransform", "instance->hasSeams = instance->hasTransform", 1),
+                                  ("cv.Stitcher.stitch", "instance->hasTransform = returned", 2),
+                                  ("cv.Stitcher.composePanorama", "instance->hasSeams = false", 2),
+                                  ("cv.detail.Blender.prepare", "instance->prepared = ", 2),
+                                  ("cv.detail.Blender.feed", "instance->prepared", 1),
+                                  ("cv.detail.Blender.blend", "instance->prepared = {}", 1),
+                                  ("cv.detail.ExposureCompensator.apply", "compensates(", 1),
+                                  ("cv.detail.waveCorrect", "cv::Size(3, 3)", 1),
+                                  ("cv.detail.matchesGraphAsString", "value_paths.size() * value_paths.size()", 1)):
+            methods = [cpp.function(c) for c in calls if c.source.name == name]
+            self.assertEqual(len(methods), count, name)
+            for body in methods:
+                self.assertIn(part, body)
+
+    def test_video_guards_cover_each_overload(self):
+        for name, check, count in (("cv.Tracker.init", "trackable(", 1), ("cv.Tracker.update", "instance->initialized", 1),
+                                   ("cv.BackgroundSubtractor.apply", "instance->modelSize", 2),
+                                   ("cv.BackgroundSubtractor.getBackgroundImage", "instance->modelSize", 1),
+                                   ("cv.DenseOpticalFlow.collectGarbage", "cv::DISOpticalFlow", 1),
+                                   ("cv.findTransformECCMultiScale", "value_eccParams.nlevels > 0", 1)):
+            calls = [c for c in self.all.calls["video"] if c.source.name == name]
+            self.assertEqual(len(calls), count, name)
+            for call in calls:
+                self.assertIn(check, cpp.function(call), name)
+        tracker = next(c for c in self.all.calls["video"] if c.source.name == "cv.Tracker.init")
+        self.assertIn("box.intersection(", swift.functions(tracker))
+
+    def test_bad_documentation_fields_stop_generation(self):
+        for note, typo in (({"text": "Test", "paramters": {}}, "paramters"),
+                           ({"text": "Test", "parameters": {"bbx": "Bad label"}}, "bbx")):
+            overrides = model.Overrides(HERE / "overrides")
+            overrides.api_notes["cv.Tracker.init"] = note
+            with self.subTest(note), self.assertRaisesRegex(SystemExit, typo):
+                model.Model(self.parsed, overrides, self.pin.modules)
+
+    def test_check_guidance_reaches_all_swift_overloads_and_the_report(self):
+        report = coverage.report(self.all, self.pin, HERE / "overrides")
+        for module, name, phrase in (
+                ("video", "cv.Tracker.init", "box.intersection("),
+                ("geometry", "cv.minEnclosingConvexPolygon", "minEnclosingTriangle"),
+                ("ptcloud", "cv.registerDepth", "at least as wide and as tall"),
+                ("features", "cv.ANNIndex.load", "same layout"),
+                ("flann", "cv.flann.Index.load", "20-bit"),
+                ("stitching", "cv.Stitcher.composePanorama", "replacement images")):
+            calls = [c for c in self.all.calls[module] if c.source.name == name]
+            with self.subTest(name):
+                self.assertTrue(calls)
+                self.assertIn(phrase, report)
+                for call in calls:
+                    self.assertEqual(swift.functions(call).count(phrase), len(list(call.forms())))
+
+    def test_saved_index_and_matcher_checks(self):
+        matcher = [c for c in self.all.calls["features"] if c.source.owner == "cv.DescriptorMatcher"
+                   and c.name in ("train", "match", "knnMatch", "radiusMatch")]
+        self.assertEqual(len(matcher), 7)
+        for call in matcher:
+            body = cpp.function(call)
+            self.assertIn("::ready(", body)
+            self.assertEqual("masksFit(" in body, call.name == "radiusMatch")
+        for module, name, check in (("features", "cv.ANNIndex.load", "annoyFits("),
+                                    ("features", "cv.ANNIndex.create", "out_result->metric = arg_distType"),
+                                    ("flann", "cv.flann.Index.load", "searchable(")):
+            call, = [c for c in self.all.calls[module] if c.source.name == name]
+            self.assertIn(check, cpp.function(call))
+
+    def test_feature_and_marker_inputs_are_checked_in_all_forms(self):
+        compute = [c for c in self.all.calls["features"] if c.source.name in
+                   ("cv.Feature2D.compute", "cv.Feature2D.detectAndCompute")]
+        self.assertEqual(len(compute), 4)
+        for call in compute:
+            body = cpp.function(call)
+            self.assertIn("lcv::normalizeSiftAngles(", body)
+            self.assertLess(body.index("lcv::normalizeSiftAngles("), body.index("lcv::ref<cv::Feature2D>"))
+        distances = [c for c in self.all.calls["objdetect"] if c.name == "getDistanceToId"]
+        self.assertEqual(len(distances), 2)
+        for call in distances:
+            self.assertIn("cv::Size(self.markerSize, self.markerSize)", cpp.function(call))
+        crop, = [c for c in self.all.calls["objdetect"] if c.name == "alignCrop"]
+        self.assertIn("lcv::mat(arg_face_box).cols >= 14", cpp.function(crop))
 
     def test_a_struct_default_that_the_headers_do_not_give_stops_generation(self):
         overrides = model.Overrides(HERE / "overrides")

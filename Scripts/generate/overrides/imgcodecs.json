@@ -1,4 +1,10 @@
 {
+  "checks": {
+    "cv.imwritemulti": ["lcv::framesFit(lcv::in<std::string>(arg_filename), value_img)"],
+    "cv.imencodemulti": ["lcv::framesFit(lcv::in<std::string>(arg_ext), value_imgs)"],
+    "cv.imencodeanimation": ["lcv::framesFit(lcv::in<std::string>(arg_ext), value_animation.frames)"],
+    "cv.imwriteanimation": ["lcv::framesFit(lcv::in<std::string>(arg_filename), value_animation.frames)"]
+  },
   "enums": {
     "cv.ImreadModes": "options",
     "cv.ImwriteFlags": "enum",

@@ -292,13 +292,6 @@ extension CV.detail {
     unsafe self.init(adopting: _result!)
   }
 
-  /// C++: `cv::PyRotationWarper::PyRotationWarper`
-  public convenience init() throws(OpenCVError) {
-    var _result = unsafe OpaquePointer?.none
-    try unsafe check(lcv_stitching_PyRotationWarper_new_2(&_result))
-    unsafe self.init(adopting: _result!)
-  }
-
   /// Projects the image point.
   ///
   /// C++: `cv::PyRotationWarper::warpPoint`
@@ -729,6 +722,7 @@ extension CV.detail {
     }
   }
 
+  /// Composition consumes the stored seam images. Supply replacement images or estimate a new transform before composing again.
   /// C++: `cv::Stitcher::composePanorama`
   public func composePanorama() throws(OpenCVError) -> (result: Stitcher.Status, pano: Mat) {
     var _out_pano = Mat()
@@ -736,6 +730,7 @@ extension CV.detail {
     return (result: _other, pano: _out_pano)
   }
 
+  /// Composition consumes the stored seam images. Supply replacement images or estimate a new transform before composing again.
   /// C++: `cv::Stitcher::composePanorama`
   /// - Parameter pano: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func composePanorama(into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {
@@ -756,6 +751,7 @@ extension CV.detail {
   /// Note: Use the functions only if you're aware of the stitching pipeline, otherwise use
   ///   Stitcher::stitch.
   ///
+  /// Composition consumes the stored seam images. Supply replacement images or estimate a new transform before composing again.
   /// C++: `cv::Stitcher::composePanorama`
   ///
   /// - Parameters:
@@ -770,6 +766,7 @@ extension CV.detail {
   /// These functions try to compose the given images (or images stored internally from the other function
   ///   calls) into the final pano under the assumption that the image transformations were estimated
   ///   before.
+  /// Composition consumes the stored seam images. Supply replacement images or estimate a new transform before composing again.
   /// C++: `cv::Stitcher::composePanorama`
   /// - Parameter pano: Final pano. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func composePanorama(_ images: [Mat], into pano: inout Mat) throws(OpenCVError) -> Stitcher.Status {

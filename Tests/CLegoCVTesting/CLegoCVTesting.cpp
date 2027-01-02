@@ -193,3 +193,10 @@ uint16_t lcvt_bfloat_bits(float value) noexcept {
 lcv_status lcvt_save_search_index(const lcv_mat *features, const char *path) noexcept {
   return lcv::guard([&] { cv::flann::Index(features->m, cv::flann::LinearIndexParams()).save(path); });
 }
+
+lcv_status lcvt_save_lsh_index(const lcv_mat *features, const char *path, int32_t key_bits) noexcept {
+  return lcv::guard([&] {
+    cv::flann::Index index(features->m, cv::flann::LshIndexParams(6, key_bits, 1), cvflann::FLANN_DIST_HAMMING);
+    index.save(path);
+  });
+}

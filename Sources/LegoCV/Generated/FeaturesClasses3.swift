@@ -663,6 +663,7 @@ internal import CLegoCV
 
   /// Loads (mmaps) an index from disk.
   ///
+  /// Use the same dimension and metric used to save this index. The file does not record them. Loading checks every node, but some metrics share the same layout.
   /// C++: `cv::ANNIndex::load`
   ///
   /// - Parameters:

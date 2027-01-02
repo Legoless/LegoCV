@@ -23,5 +23,6 @@ void pointSlam(Fixtures &f);
 void geometryPose(Fixtures &f);
 void modules(Fixtures &f);
 void rules(Fixtures &f);
+void preconditions(Fixtures &f);
 
 }  // namespace generated

@@ -712,6 +712,7 @@ extension CV {
   /// (manually selected as the ROI) to be applied effortlessly and seamlessly. These changes can
   /// range from slight distortions to complete replacement by novel content (PM03).
   ///
+  /// Use BGR images with three 8-bit channels for both the source and the destination.
   /// C++: `cv::seamlessClone`
   ///
   /// - Parameters:
@@ -737,6 +738,7 @@ extension CV {
   /// This function is designed for local image editing, allowing changes restricted to a region
   /// (manually selected as the ROI) to be applied effortlessly and seamlessly. These changes can
   /// range from slight distortions to complete replacement by novel content (PM03).
+  /// Use BGR images with three 8-bit channels for both the source and the destination.
   /// C++: `cv::seamlessClone`
   /// - Parameter blend: The output image that stores the result of the seamless cloning. It has the same size and type as `dst`. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func seamlessClone(
@@ -767,6 +769,7 @@ extension CV {
   ///
   /// Multiplication factor is between .5 to 2.5.
   ///
+  /// Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
   /// C++: `cv::colorChange`
   ///
   /// - Parameters:
@@ -790,6 +793,7 @@ extension CV {
 
   /// Given an original color image, two differently colored versions of this image can be mixed
   /// seamlessly.
+  /// Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
   /// C++: `cv::colorChange`
   /// - Parameter dst: Output image with the same size and type as src . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func colorChange(
@@ -816,6 +820,7 @@ extension CV {
   ///
   /// This is useful to highlight under-exposed foreground objects or to reduce specular reflections.
   ///
+  /// Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
   /// C++: `cv::illuminationChange`
   ///
   /// - Parameters:
@@ -837,6 +842,7 @@ extension CV {
 
   /// Applying an appropriate non-linear transformation to the gradient field inside the selection and
   /// then integrating back with a Poisson solver, modifies locally the apparent illumination of an image.
+  /// Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
   /// C++: `cv::illuminationChange`
   /// - Parameter dst: Output image with the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func illuminationChange(
@@ -865,6 +871,7 @@ extension CV {
   /// assumption means that when the colors don't match, the source image color gets tinted toward the
   /// color of the destination image.
   ///
+  /// Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
   /// C++: `cv::textureFlattening`
   ///
   /// - Parameters:
@@ -888,6 +895,7 @@ extension CV {
 
   /// By retaining only the gradients at edge locations, before integrating with the Poisson solver, one
   /// washes out the texture of the selected region, giving its contents a flat aspect. Here Canny Edge Detector is used.
+  /// Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
   /// C++: `cv::textureFlattening`
   /// - Parameter dst: Output image with the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func textureFlattening(

@@ -49,9 +49,9 @@ extension PtcloudTests {
     let state = try [plain.empty() ? 1 : 0]
     let changes = try [inside, outside, inserted, removed, again, colored.empty()].map { $0 ? 1 : 0 }
     try expectNumbers((state + [within.result, found.result] + changes).map(Double.init), "ptcloud/octree")
-    // This overload rejects the same input as out of bounds in native 5.1.0.
-    let error = #expect(throws: OpenCVError.self) { try Octree.createWithDepth(4, pointCloud: points, colors: colors) }
-    try expectNumbers([Double(try #require(error).code)], "ptcloud/depthStatus")
+    // The bridge refuses this cloud before the call. Native 5.1.0 refuses it too, as out of bounds.
+    #expect(throws: OpenCVError.self) { try Octree.createWithDepth(4, pointCloud: points, colors: colors) }
+    try expectNumbers([Double(Code.badArgument)], "ptcloud/depthStatus")
   }
 
   @Test func nativeDeletionLeavesTheOldColorInASharedVoxel() throws {

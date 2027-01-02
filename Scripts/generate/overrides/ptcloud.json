@@ -23,6 +23,9 @@
     "cv.RgbdNormals.create": ["rows", "cols", "depth", "K"]
   },
   "api_notes": {
+    "cv.registerDepth": {
+      "text": "Choose an output plane at least as wide and as tall as the depth image. To get a smaller result, register first and resize afterward."
+    },
     "cv.RgbdNormals.apply": {
       "text": "The cross-product, FALS and SRI methods take four-channel points and return four-channel normals. LINEMOD also accepts a single-channel depth image.",
       "parameters": {
@@ -31,13 +34,16 @@
       }
     },
     "cv.Octree.createWithDepth": {
-      "text": "OpenCV 5.1.0 can reject a valid cloud as out of bounds when deriving the cube from its depth. Use `createWithResolution` with the point cloud instead."
+      "text": "OpenCV 5.1.0 makes the cube half as wide as the points need, so this works only if all points are in one place. Use `createWithResolution` with the point cloud instead."
+    },
+    "cv.Octree.createWithResolution": {
+      "text": "OpenCV 5.1.0 rounds the largest extent of the cloud up to a power of two and needs a cube of at least 1, so scale up a cloud no larger than 0.5, for example from meters to millimeters. The resolution must be smaller than that cube. Every point has to lie inside the grid of cells, not on its far face. If a cloud is refused, try a slightly different resolution: points from 0 to 1 work with 0.26, but not with 0.25."
     },
     "cv.Octree.deletePoint": {
-      "text": "OpenCV 5.1.0 removes the point but leaves its color in the voxel. Nearby points in that voxel can then report the wrong color. Rebuild a colored tree after deletion."
+      "text": "Deleting a coordinate removes all copies. Use `clear()` to remove the last point. Rebuild a colored tree after deletion because OpenCV leaves the old color in the voxel."
     },
     "cv.Octree.insertPoint": {
-      "text": "Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points."
+      "text": "Returns false for a point outside the tree and throws for one exactly on its far face, which OpenCV 5.1.0 puts into the wrong cell. Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points."
     },
     "cv.warpFrame": {
       "text": "Pass an empty image for a depth-only warp. The result contains an empty `warpedImage` and the projected depth and mask."
@@ -94,10 +100,21 @@
   "// files": "The writers can truncate a file and only log an invalid attribute. Require Float32 vectors and valid face indices before opening a file. The bridge checks every record before replacing the destination.",
   "// integration": "Volume integration expects a 4x4 pose. The color overload indexes the image using the depth coordinates.",
   "checks": {
-    "cv.Volume.integrate": ["lcv::mat(arg_pose).size() == cv::Size(4, 4)"],
+    "cv.registerDepth": [
+      "lcv::mat(arg_unregisteredDepth).rows <= value_outputImagePlaneSize.height && lcv::mat(arg_unregisteredDepth).cols <= value_outputImagePlaneSize.width"
+    ],
+    "cv.Volume.integrate(frame, pose)": [
+      "lcv::mat(arg_pose).size() == cv::Size(4, 4)",
+      "lcv::frameDepthFits(lcv::ref<cv::OdometryFrame>(arg_frame))"
+    ],
+    "cv.Volume.integrate(depth, pose)": [
+      "lcv::mat(arg_pose).size() == cv::Size(4, 4)",
+      "lcv::mat(arg_depth).channels() == 1"
+    ],
     "cv.Volume.integrate(depth, image, pose)": [
       "lcv::mat(arg_pose).size() == cv::Size(4, 4)",
-      "!lcv::mat(arg_depth).empty() && lcv::mat(arg_image).size() == lcv::mat(arg_depth).size()"
+      "!lcv::mat(arg_depth).empty() && lcv::mat(arg_image).size() == lcv::mat(arg_depth).size()",
+      "lcv::mat(arg_depth).channels() == 1"
     ],
     "cv.OdometryFrame.OdometryFrame": [
       "lcv::matOrEmpty(arg_depth).empty() || lcv::matOrEmpty(arg_image).empty() || lcv::matOrEmpty(arg_depth).size() == lcv::matOrEmpty(arg_image).size()"
@@ -132,12 +149,44 @@
     "cv.triangleRasterize": ["lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3)"],
     "cv.triangleRasterizeDepth": ["lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3)"],
     "cv.triangleRasterizeColor": ["lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3)"],
-    "cv.Octree.deletePoint": ["!lcv::ref<cv::Octree>(instance).empty()"],
-    "cv.Octree.insertPoint": ["!lcv::ref<cv::Octree>(instance).empty()"],
+    "cv.Octree.deletePoint": ["!lcv::ref<cv::Octree>(instance).empty()", "!equal || equal < instance->points"],
+    "cv.Octree.createWithDepth": ["octreeCube.depth > 0"],
+    "cv.Octree.createWithResolution": ["octreeCube.depth > 0"],
+    "cv.Octree.insertPoint": [
+      "!lcv::ref<cv::Octree>(instance).empty()",
+      "!lcv::ref<cv::Octree>(instance).isPointInBound(value_point) || lcv::octreeHolds(value_point, instance->origin, instance->resolution, instance->depth)"
+    ],
     "cv.Octree.isPointInBound": ["!lcv::ref<cv::Octree>(instance).empty()"],
     "cv.Octree.getPointCloudByOctree": ["!lcv::ref<cv::Octree>(instance).empty()"],
     "cv.Octree.KNNSearch": ["arg_K > 0"],
     "cv.OdometryFrame.getPyramidAt": ["arg_pyrType >= 0"]
+  },
+  "// points": "The point-cloud factories insert every triple or throw. Removing the last leaf would walk an uninitialized parent.",
+  "state": {
+    "cv.Octree.createWithDepth": {
+      "let": ["const auto octreeCube = lcv::octreeCube(value_pointCloud, 0, arg_maxDepth);"],
+      "after": [
+        "out_result->points = value_pointCloud.total() * value_pointCloud.channels() / 3;",
+        "out_result->origin = octreeCube.origin;",
+        "out_result->resolution = octreeCube.resolution;",
+        "out_result->depth = octreeCube.depth;"
+      ]
+    },
+    "cv.Octree.createWithResolution": {
+      "let": ["const auto octreeCube = lcv::octreeCube(value_pointCloud, arg_resolution);"],
+      "after": [
+        "out_result->points = value_pointCloud.total() * value_pointCloud.channels() / 3;",
+        "out_result->origin = octreeCube.origin;",
+        "out_result->resolution = octreeCube.resolution;",
+        "out_result->depth = octreeCube.depth;"
+      ]
+    },
+    "cv.Octree.insertPoint": {"after": ["instance->points += returned;"]},
+    "cv.Octree.deletePoint": {
+      "let": ["const size_t equal = lcv::equalCount(*instance->object, value_point);"],
+      "after": ["if (returned) instance->points -= equal;"]
+    },
+    "cv.Octree.clear": {"after": ["instance->points = 0;"]}
   },
   "mat_inputs": {
     "cv.Octree.createWithDepth(int maxDepth, Mat pointCloud, Mat colors)": {"colors": "borrow", "pointCloud": "borrow"},

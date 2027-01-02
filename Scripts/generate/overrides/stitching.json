@@ -1,4 +1,49 @@
 {
+  "exclude": {
+    "cv.PyRotationWarper.PyRotationWarper()": "OpenCV 5.1.0 leaves the warper uninitialized. Use PyRotationWarper(type:scale:) to select a projection."
+  },
+  "api_notes": {
+    "cv.Stitcher.composePanorama": {
+      "text": "Composition consumes the stored seam images. Supply replacement images or estimate a new transform before composing again."
+    }
+  },
+  "checks": {
+    "cv.detail.matchesGraphAsString": ["value_pairwise_matches.size() == value_paths.size() * value_paths.size()"],
+    "cv.detail.ExposureCompensator.apply": ["lcv::compensates(lcv::ref<cv::detail::ExposureCompensator>(instance), arg_index)"],
+    "cv.Stitcher.estimateTransform": ["value_masks.empty() || lcv::validMasks(value_images, value_masks)"],
+    "cv.Stitcher.stitch(images, masks, pano)": ["value_masks.empty() || lcv::validMasks(value_images, value_masks)"],
+    "cv.Stitcher.composePanorama(pano)": ["instance->hasSeams"],
+    "cv.Stitcher.composePanorama(images, pano)": [
+      "instance->hasTransform && (!value_images.empty() || instance->hasSeams)",
+      "lcv::replacementsFit(*instance->object, value_images)"
+    ],
+    "cv.detail.Blender.prepare(corners, sizes)": ["!value_corners.empty() && value_corners.size() == value_sizes.size()"],
+    "cv.detail.Blender.prepare(dst_roi)": ["!value_dst_roi.empty()"],
+    "cv.detail.Blender.feed": [
+      "lcv::mat(arg_img).size() == lcv::mat(arg_mask).size() && !lcv::mat(arg_img).empty()",
+      "(cv::Rect(value_tl, lcv::mat(arg_img).size()) & instance->prepared) == cv::Rect(value_tl, lcv::mat(arg_img).size())"
+    ],
+    "cv.detail.Blender.blend": ["!instance->prepared.empty()"],
+    "cv.detail.waveCorrect": [
+      "std::all_of(value_rmats.begin(), value_rmats.end(), [](const cv::Mat &m) { return m.size() == cv::Size(3, 3); })"
+    ]
+  },
+  "state": {
+    "cv.Stitcher.estimateTransform": {
+      "before": ["instance->hasTransform = instance->hasSeams = false;"],
+      "after": ["instance->hasTransform = returned == cv::Stitcher::OK;", "instance->hasSeams = instance->hasTransform;"]
+    },
+    "cv.Stitcher.stitch": {
+      "before": ["instance->hasTransform = instance->hasSeams = false;"],
+      "after": ["instance->hasTransform = returned == cv::Stitcher::OK;"]
+    },
+    "cv.Stitcher.composePanorama": {"before": ["instance->hasSeams = false;"]},
+    "cv.detail.Blender.prepare(corners, sizes)": {
+      "after": ["instance->prepared = cv::detail::resultRoi(value_corners, value_sizes);"]
+    },
+    "cv.detail.Blender.prepare(dst_roi)": {"after": ["instance->prepared = value_dst_roi;"]},
+    "cv.detail.Blender.blend": {"after": ["instance->prepared = {};"]}
+  },
   "parameter_names": {
     "cv.detail.ExposureCompensator.getMatGains": {"arg1": "gains"},
     "cv.detail.ExposureCompensator.setMatGains": {"arg1": "gains"},

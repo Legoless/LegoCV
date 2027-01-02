@@ -373,6 +373,7 @@ lcv_status lcv_geometry_minEnclosingConvexPolygon(const lcv_mat *arg_points, lcv
     if (!value_points.isContinuous()) value_points = value_points.clone();
     CV_Assert(arg_k >= 3 && value_points.checkVector(2, CV_32F) >= arg_k);
     CV_Assert(cv::checkRange(value_points));
+    CV_Assert(lcv::polygonFits(value_points, arg_k));
     auto returned = cv::minEnclosingConvexPolygon(value_points, arg_polygon->m, arg_k);
     auto out_result = returned;
     *result = out_result;
@@ -613,6 +614,7 @@ lcv_status lcv_geometry_findHomography(const lcv_mat *arg_srcPoints, const lcv_m
 lcv_status lcv_geometry_findHomography_2(const lcv_mat *arg_srcPoints, const lcv_mat *arg_dstPoints, lcv_mat *arg_mask, lcv_geometry_UsacParams arg_params, lcv_mat *result) noexcept {
   return lcv::guard([&] {
     auto value_params = lcv::in<cv::UsacParams>(arg_params);
+    CV_Assert(lcv::samplerFits(value_params));
     lcv::assign(result, cv::findHomography(lcv::mat(arg_srcPoints), lcv::mat(arg_dstPoints), arg_mask->m, value_params));
   });
 }
@@ -719,7 +721,12 @@ lcv_status lcv_geometry_solvePnPRansac_2(const lcv_mat *arg_objectPoints, const 
   return lcv::guard([&] {
     using namespace cv;
     auto value_params = (arg_params ? lcv::in<cv::UsacParams>(*arg_params) : UsacParams());
+    CV_Assert(lcv::samplerFits(value_params));
     auto returned = cv::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), arg_cameraMatrix->m, lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, arg_inliers->m, value_params);
+    if (!returned) {
+      arg_rvec->m.release();
+      arg_tvec->m.release();
+    }
     auto out_result = returned;
     *result = out_result;
   });
@@ -808,6 +815,7 @@ lcv_status lcv_geometry_findFundamentalMat_2(const lcv_mat *arg_points1, const l
 lcv_status lcv_geometry_findFundamentalMat_3(const lcv_mat *arg_points1, const lcv_mat *arg_points2, lcv_mat *arg_mask, lcv_geometry_UsacParams arg_params, lcv_mat *result) noexcept {
   return lcv::guard([&] {
     auto value_params = lcv::in<cv::UsacParams>(arg_params);
+    CV_Assert(lcv::samplerFits(value_params));
     lcv::assign(result, cv::findFundamentalMat(lcv::mat(arg_points1), lcv::mat(arg_points2), arg_mask->m, value_params));
   });
 }
@@ -834,6 +842,8 @@ lcv_status lcv_geometry_findEssentialMat_3(const lcv_mat *arg_points1, const lcv
 lcv_status lcv_geometry_findEssentialMat_4(const lcv_mat *arg_points1, const lcv_mat *arg_points2, const lcv_mat *arg_cameraMatrix1, const lcv_mat *arg_cameraMatrix2, const lcv_mat *arg_dist_coeff1, const lcv_mat *arg_dist_coeff2, lcv_mat *arg_mask, lcv_geometry_UsacParams arg_params, lcv_mat *result) noexcept {
   return lcv::guard([&] {
     auto value_params = lcv::in<cv::UsacParams>(arg_params);
+    CV_Assert(lcv::samplerFits(value_params));
+    CV_Assert((lcv::mat(arg_dist_coeff1).empty() && lcv::mat(arg_dist_coeff2).empty()) || !lcv::needsNeighbors(value_params));
     lcv::assign(result, cv::findEssentialMat(lcv::mat(arg_points1), lcv::mat(arg_points2), lcv::mat(arg_cameraMatrix1), lcv::mat(arg_cameraMatrix2), lcv::mat(arg_dist_coeff1), lcv::mat(arg_dist_coeff2), arg_mask->m, value_params));
   });
 }

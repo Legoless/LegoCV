@@ -20,15 +20,19 @@
 lcv_status lcv_ptcloud_Octree_clear(lcv_ptcloud_Octree *instance) noexcept {
   return lcv::guard([&] {
     lcv::ref<cv::Octree>(instance).clear();
+    instance->points = 0;
   });
 }
 
 lcv_status lcv_ptcloud_Octree_deletePoint(lcv_ptcloud_Octree *instance, lcv_core_Point3f arg_point, bool *result) noexcept {
   return lcv::guard([&] {
     auto value_point = lcv::in<cv::Point3f>(arg_point);
+    const size_t equal = lcv::equalCount(*instance->object, value_point);
     CV_Assert(!lcv::ref<cv::Octree>(instance).empty());
+    CV_Assert(!equal || equal < instance->points);
     auto returned = lcv::ref<cv::Octree>(instance).deletePoint(value_point);
     auto out_result = returned;
+    if (returned) instance->points -= equal;
     *result = out_result;
   });
 }

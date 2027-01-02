@@ -20,6 +20,8 @@
 #include <opencv2/photo/ccm.hpp>
 #include <opencv2/photo/segmentation.hpp>
 
+#include "lcv_photo_checks.hpp"
+
 struct lcv_photo_ccm_ColorCorrectionModel : lcv::Counted {
   cv::Ptr<cv::ccm::ColorCorrectionModel> object;
 };

@@ -115,6 +115,7 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_new_2(const lcv_mat *arg_src, int3
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_new_3(const lcv_mat *arg_src, const lcv_mat *arg_colors, int32_t arg_refColorSpace, lcv_photo_ccm_ColorCorrectionModel **result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_refColorSpace >= cv::ccm::COLOR_SPACE_SRGB && arg_refColorSpace <= cv::ccm::COLOR_SPACE_LAB_E_10);
     auto returned = cv::makePtr<cv::ccm::ColorCorrectionModel>(lcv::mat(arg_src), lcv::mat(arg_colors), lcv::in<cv::ccm::ColorSpace>(arg_refColorSpace));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::ccm::ColorCorrectionModel>>(results, returned);
@@ -125,6 +126,7 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_new_3(const lcv_mat *arg_src, cons
 
 lcv_status lcv_photo_ccm_ColorCorrectionModel_new_4(const lcv_mat *arg_src, const lcv_mat *arg_colors, int32_t arg_refColorSpace, const lcv_mat *arg_coloredPatchesMask, lcv_photo_ccm_ColorCorrectionModel **result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_refColorSpace >= cv::ccm::COLOR_SPACE_SRGB && arg_refColorSpace <= cv::ccm::COLOR_SPACE_LAB_E_10);
     auto returned = cv::makePtr<cv::ccm::ColorCorrectionModel>(lcv::mat(arg_src), lcv::mat(arg_colors), lcv::in<cv::ccm::ColorSpace>(arg_refColorSpace), lcv::mat(arg_coloredPatchesMask));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::ccm::ColorCorrectionModel>>(results, returned);
@@ -549,6 +551,7 @@ lcv_status lcv_photo_AlignExposures_process(lcv_core_Algorithm *instance, lcv_ar
   return lcv::guard([&] {
     auto value_src = lcv::in<std::vector<cv::Mat>>(arg_src);
     std::vector<cv::Mat> value_dst{};
+    CV_Assert(value_src.size() < 2 || std::max(value_src[0].rows, value_src[0].cols) >= 2);
     lcv::ref<cv::AlignExposures>(instance).process(value_src, value_dst, lcv::mat(arg_times), lcv::mat(arg_response));
     lcv::Results results;
     auto out_arg_dst = lcv::take(results, std::move(value_dst));
@@ -561,6 +564,7 @@ lcv_status lcv_photo_AlignMTB_process_2(lcv_core_Algorithm *instance, lcv_array 
   return lcv::guard([&] {
     auto value_src = lcv::in<std::vector<cv::Mat>>(arg_src);
     std::vector<cv::Mat> value_dst{};
+    CV_Assert(value_src.size() < 2 || std::max(value_src[0].rows, value_src[0].cols) >= 2);
     lcv::ref<cv::AlignMTB>(instance).process(value_src, value_dst);
     lcv::Results results;
     auto out_arg_dst = lcv::take(results, std::move(value_dst));
@@ -571,6 +575,7 @@ lcv_status lcv_photo_AlignMTB_process_2(lcv_core_Algorithm *instance, lcv_array 
 
 lcv_status lcv_photo_AlignMTB_calculateShift(lcv_core_Algorithm *instance, const lcv_mat *arg_img0, const lcv_mat *arg_img1, lcv_core_Point *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(std::max(lcv::mat(arg_img0).rows, lcv::mat(arg_img0).cols) >= 2);
     auto returned = lcv::ref<cv::AlignMTB>(instance).calculateShift(lcv::mat(arg_img0), lcv::mat(arg_img1));
     lcv::Results results;
     auto out_result = lcv::out<cv::Point>(results, returned);
@@ -647,6 +652,8 @@ lcv_status lcv_photo_createAlignMTB(int32_t arg_max_bits, int32_t arg_exclude_ra
 lcv_status lcv_photo_CalibrateCRF_process(lcv_core_Algorithm *instance, lcv_array arg_src, lcv_mat *arg_dst, const lcv_mat *arg_times) noexcept {
   return lcv::guard([&] {
     auto value_src = lcv::in<std::vector<cv::Mat>>(arg_src);
+    CV_Assert(!value_src.empty() && lcv::mat(arg_times).type() == CV_32F);
+    CV_Assert(!dynamic_cast<cv::CalibrateRobertson *>(instance->object.get()) || value_src.front().type() == CV_8UC3);
     lcv::ref<cv::CalibrateCRF>(instance).process(value_src, arg_dst->m, lcv::mat(arg_times));
   });
 }

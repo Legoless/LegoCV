@@ -1,4 +1,9 @@
 {
+  "state": {
+    "cv.dnn.TextRecognitionModel.setDecodeOptsCTCPrefixBeamSearch": {
+      "after": ["instance->vocPruneSize = arg_vocPruneSize;"]
+    }
+  },
   "checks": {
     "cv.dnn.Net.getMemoryConsumption": ["!value_netInputShapes.empty()"],
     "cv.dnn.Net.getFLOPS": ["!value_netInputShapes.empty() || instance->object->getMainGraph()"],
@@ -14,7 +19,9 @@
     ],
     "cv.dnn.Net.registerOutput": ["arg_outputPort >= 0"],
     "cv.dnn.Layer.finalize": ["!value_inputs.empty() && !value_outputs.empty()"],
-    "cv.dnn.TextRecognitionModel.setDecodeOptsCTCPrefixBeamSearch": ["arg_vocPruneSize <= 0 || size_t(arg_vocPruneSize) <= lcv::ref<cv::dnn::TextRecognitionModel>(instance).getVocabulary().size() + 1"]
+    "cv.dnn.TextRecognitionModel.recognize": [
+      "lcv::ref<cv::dnn::TextRecognitionModel>(instance).getDecodeType() != \"CTC-prefix-beam-search\" || instance->vocPruneSize <= 0 || size_t(instance->vocPruneSize) <= lcv::ref<cv::dnn::TextRecognitionModel>(instance).getVocabulary().size() + 1"
+    ]
   },
   "arguments": {
     "cv.dnn.Net.setPreferableBackend": {"backendId": "Backend"},

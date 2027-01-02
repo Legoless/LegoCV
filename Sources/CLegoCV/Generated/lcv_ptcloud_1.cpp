@@ -168,6 +168,7 @@ lcv_status lcv_ptcloud_RgbdNormals_getMethod(lcv_ptcloud_RgbdNormals *instance, 
 lcv_status lcv_ptcloud_registerDepth(const lcv_mat *arg_unregisteredCameraMatrix, const lcv_mat *arg_registeredCameraMatrix, const lcv_mat *arg_registeredDistCoeffs, const lcv_mat *arg_Rt, const lcv_mat *arg_unregisteredDepth, lcv_core_Size arg_outputImagePlaneSize, lcv_mat *arg_registeredDepth, bool arg_depthDilation) noexcept {
   return lcv::guard([&] {
     auto value_outputImagePlaneSize = lcv::in<cv::Size>(arg_outputImagePlaneSize);
+    CV_Assert(lcv::mat(arg_unregisteredDepth).rows <= value_outputImagePlaneSize.height && lcv::mat(arg_unregisteredDepth).cols <= value_outputImagePlaneSize.width);
     cv::registerDepth(lcv::mat(arg_unregisteredCameraMatrix), lcv::mat(arg_registeredCameraMatrix), lcv::mat(arg_registeredDistCoeffs), lcv::mat(arg_Rt), lcv::mat(arg_unregisteredDepth), value_outputImagePlaneSize, arg_registeredDepth->m, arg_depthDilation);
   });
 }

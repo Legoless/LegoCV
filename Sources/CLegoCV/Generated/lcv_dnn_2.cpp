@@ -355,8 +355,8 @@ lcv_status lcv_dnn_dnn_TextRecognitionModel_getDecodeType(lcv_dnn_dnn_Model *ins
 
 lcv_status lcv_dnn_dnn_TextRecognitionModel_setDecodeOptsCTCPrefixBeamSearch(lcv_dnn_dnn_Model *instance, int32_t arg_beamSize, int32_t arg_vocPruneSize) noexcept {
   return lcv::guard([&] {
-    CV_Assert(arg_vocPruneSize <= 0 || size_t(arg_vocPruneSize) <= lcv::ref<cv::dnn::TextRecognitionModel>(instance).getVocabulary().size() + 1);
     lcv::returnsItself<cv::dnn::TextRecognitionModel>(lcv::ref<cv::dnn::TextRecognitionModel>(instance).setDecodeOptsCTCPrefixBeamSearch(arg_beamSize, arg_vocPruneSize));
+    instance->vocPruneSize = arg_vocPruneSize;
   });
 }
 
@@ -379,6 +379,7 @@ lcv_status lcv_dnn_dnn_TextRecognitionModel_getVocabulary(lcv_dnn_dnn_Model *ins
 
 lcv_status lcv_dnn_dnn_TextRecognitionModel_recognize(lcv_dnn_dnn_Model *instance, const lcv_mat *arg_frame, lcv_array *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::ref<cv::dnn::TextRecognitionModel>(instance).getDecodeType() != "CTC-prefix-beam-search" || instance->vocPruneSize <= 0 || size_t(instance->vocPruneSize) <= lcv::ref<cv::dnn::TextRecognitionModel>(instance).getVocabulary().size() + 1);
     auto returned = lcv::ref<cv::dnn::TextRecognitionModel>(instance).recognize(lcv::mat(arg_frame));
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
@@ -391,6 +392,7 @@ lcv_status lcv_dnn_dnn_TextRecognitionModel_recognize_2(lcv_dnn_dnn_Model *insta
   return lcv::guard([&] {
     auto value_roiRects = lcv::in<std::vector<cv::Mat>>(arg_roiRects);
     std::vector<std::string> value_results{};
+    CV_Assert(lcv::ref<cv::dnn::TextRecognitionModel>(instance).getDecodeType() != "CTC-prefix-beam-search" || instance->vocPruneSize <= 0 || size_t(instance->vocPruneSize) <= lcv::ref<cv::dnn::TextRecognitionModel>(instance).getVocabulary().size() + 1);
     lcv::ref<cv::dnn::TextRecognitionModel>(instance).recognize(lcv::mat(arg_frame), value_roiRects, value_results);
     lcv::Results results;
     auto out_arg_results = lcv::out<std::vector<std::string>>(results, value_results);

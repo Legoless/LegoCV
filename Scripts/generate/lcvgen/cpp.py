@@ -2,6 +2,18 @@
 
 from .types import ClassInfo, ValueInfo
 
+# Include module-specific helpers only where they are used.
+_CHECK_HEADERS = {
+    "flann": "lcv_flann_checks.hpp",
+    "features": "lcv_feature_checks.hpp",
+    "geometry": "lcv_geometry_checks.hpp",
+    "imgcodecs": "lcv_imgcodecs_checks.hpp",
+    "photo": "lcv_photo_checks.hpp",
+    "ptcloud": "lcv_point_cloud.hpp",
+    "stitching": "lcv_stitching_checks.hpp",
+    "video": "lcv_video_checks.hpp",
+}
+
 
 def ordered_values(model):
     """C needs a full definition of every field before the enclosing struct."""
@@ -151,9 +163,9 @@ def bridge(model, module):
             for field in value.fields:
                 require(field.type)
     lines += [f'#include "lcv_{name}.hpp"' for name in sorted(used - {module})]
-    if module == "ptcloud":
-        lines.append('#include "lcv_point_cloud.hpp"')
     lines += [""] + [f"#include <{h}>" for h in _includes(model, module)] + [""]
+    if module in _CHECK_HEADERS:
+        lines += [f'#include "{_CHECK_HEADERS[module]}"', ""]
     if module == "core":
         major, minor, revision = model.headers.version
         lines += [f"static_assert(CV_VERSION_MAJOR == {major} && CV_VERSION_MINOR == {minor} && "
@@ -166,12 +178,11 @@ def bridge(model, module):
         lifetime = ""
         if cls.cpp == "cv::FileStorage":
             lifetime = ", lcv::StorageOwner"
-        if cls.cpp == "cv::ANNIndex":
-            lifetime = ", lcv::SearchDimension"
         if cls.keeps_alive:
             lifetime = ", lcv::NodeOwner"
-        lines += [f"struct {cls.handle} : lcv::Counted{lifetime} {{",
-                  f"  cv::Ptr<{cls.cpp}> object;", "};", ""]
+        lines += [f"struct {cls.handle} : lcv::Counted{lifetime} {{", f"  cv::Ptr<{cls.cpp}> object;"]
+        lines += [f"  {type_} {name}{{}};" for name, type_ in cls.state_fields.items()]
+        lines += ["};", ""]
     lines += ["namespace lcv {", ""]
     for cls in classes:
         lines.append(f"template <> struct Handle<{cls.cpp}> {{ using type = {cls.handle}; }};")
@@ -307,11 +318,13 @@ def function(call):
         # The public filesystem API throws StsNotImplemented for that same build.
         before.append('(void)cv::utils::fs::exists(".");')
     args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
+    before.extend(call.state.get("let", ()))
     before.extend(f"CV_Assert({check});" for check in call.checks)
     point_writer = source.name in ("cv.saveMesh", "cv.savePointCloud")
     if point_writer:
         before.append(f"lcv::PointCloudOutput value_filename({args[0]});")
         args[0] = "value_filename.path()"
+    before.extend(call.state.get("before", ()))
     if source.name == "cv.MatShape.erase":
         before.append("CV_Assert(arg_index >= 0 && arg_index < self.dims);")
         args = ["self.begin() + arg_index"]
@@ -372,8 +385,7 @@ def function(call):
             body.append("static_cast<lcv::NodeOwner &>(*out_result) = *instance;")
         else:
             body.append("out_result->retain(*instance, instance->object);")
-    if source.name == "cv.ANNIndex.create":
-        body.append("out_result->dimension = arg_dim;")
+    body.extend(call.state.get("after", ()))
     if conversion:
         body.append("results.commit();")
     for p, value, conditional in outputs:
