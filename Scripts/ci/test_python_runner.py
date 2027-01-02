@@ -15,13 +15,15 @@ class RunnerTests(unittest.TestCase):
         (root / "local").mkdir(mode=0o700, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=root / "local") as folder:
             sample = Path(folder) / "test_sample.py"
-            for hook in ("setUpClass", "tearDownClass", "tearDownModule", "load_tests"):
+            for hook in ("setUpClass", "tearDownClass", "tearDownModule", "load_tests", "os._exit"):
                 with self.subTest(hook=hook):
-                    source = ("import sys, unittest\n"
+                    source = ("import os, sys, unittest\n"
                               "class Checks(unittest.TestCase):\n"
                               "    def test_sample(self): self.fail('before teardown')\n")
                     if hook.endswith("Class"):
                         source += f"    @classmethod\n    def {hook}(cls): sys.exit(0)\n"
+                    elif hook == "os._exit":
+                        source += "def tearDownModule(): os._exit(0)\n"
                     else:
                         source += f"def {hook}(*args): sys.exit(0)\n"
                     sample.write_text(source)
