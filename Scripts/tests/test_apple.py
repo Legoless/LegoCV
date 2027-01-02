@@ -98,11 +98,49 @@ fi""")
 
     def test_every_member(self):
         self.assertEqual(self.build_arch().returncode, 0)
+        names = subprocess.check_output(["xcrun", "llvm-nm", "-gjU", self.root / "install/libCOpenCV.a"],
+                                        text=True).splitlines()
+        self.assertIn("_legocv_first", names)
+        self.assertIn("_legocv_last", names)
         for target in ["ios15.0-simulator", "macos14.0", "macos10.13"]:
             with self.subTest(target=target):
                 result = self.build_arch(target)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("last.o", result.stderr)
+
+    def test_missing_c_and_assembly_providers(self):
+        providers = self.root / "install/lib/first.a"
+        providers.parent.mkdir(parents=True)
+        for member, name, language, source in (
+            ("crc32.c.o", "crc32", "c", "unsigned long crc32(void) { return 1; }"),
+            ("SgemmKernelNeon.S.o", "MlasSgemmKernelAdd", "assembler",
+             ".globl _MlasSgemmKernelAdd\n_MlasSgemmKernelAdd:\nret\n"),
+        ):
+            with self.subTest(member=member):
+                subprocess.run(["xcrun", "--sdk", "macosx", "clang", "-target", "arm64-apple-macos15.0",
+                                "-x", language, "-c", "-", "-o", member],
+                               input=source, cwd=self.root, text=True, check=True)
+                subprocess.run(["xcrun", "ar", "rcs", providers, member], cwd=self.root, check=True)
+                caller = f"extern unsigned long {name}(void); unsigned long call(void) {{ return {name}(); }}"
+                result = self.build_arch(arch="arm64", code=caller)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+                # Lost after rewriting: the standalone audit sees a dangling prefixed call.
+                output = self.root / "install/libCOpenCV.a"
+                subprocess.run(["xcrun", "ar", "d", output, member], check=True)
+                audit = subprocess.run(["xcrun", "python3", self.root / "Scripts/opencv-symbols.py",
+                                        "--check", output], capture_output=True, text=True)
+                self.assertNotEqual(audit.returncode, 0)
+                self.assertIn("_legocv_" + name, audit.stderr)
+
+                # Lost before rewriting: the caller still uses the original C name.
+                subprocess.run(["xcrun", "ar", "d", providers, member], check=True)
+                result = self.build_arch(arch="arm64", code=caller)
+                self.assertNotEqual(result.returncode, 0)
+                if name == "crc32":
+                    self.assertIn("unprefixed zlib symbol: _crc32", result.stderr)
+                else:
+                    self.assertIn("_MlasSgemmKernelAdd", result.stderr)
 
     def test_member_without_load_commands(self):
         self.assertEqual(self.build_arch().returncode, 0)

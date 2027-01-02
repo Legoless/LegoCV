@@ -23,9 +23,8 @@ mkdir -p local/codec-tests
 work=$(mktemp -d "$PWD/local/codec-tests/build.XXXXXXXX")
 echo "Building the client in ${work#"$PWD/"}"
 
-build() {
-    local name=$1 repo=$2 tag=$3 commit=$4 target=$5
-    shift 5
+checkout_sources() {
+    local name=$1 repo=$2 tag=$3 commit=$4
     local clone="$PWD/local/codec-tests/$name-$commit"
     if [[ ! -d $clone ]]; then
         git -c advice.detachedHead=false clone -q --depth 1 --branch "$tag" "https://github.com/$repo.git" "$clone"
@@ -33,6 +32,12 @@ build() {
     [[ $(git -C "$clone" rev-parse HEAD) == "$commit" ]] || { echo "Unexpected $name revision" >&2; exit 1; }
     mkdir "$work/$name-src"
     git -C "$clone" archive HEAD | tar -xf - -C "$work/$name-src"
+}
+
+build() {
+    local name=$1 target=$5
+    checkout_sources "$1" "$2" "$3" "$4"
+    shift 5
     cmake -S "$work/$name-src" -B "$work/$name" -G Ninja -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DBUILD_SHARED_LIBS=OFF "$@"
     cmake --build "$work/$name" --target "$target" --parallel "${JOBS:-4}"
@@ -53,8 +58,39 @@ libs=("$archive" "$work/png/libpng16.a" "$work/zlib/libz.a" "$work/jpeg/libjpeg.
 if [[ $(uname -s) == Darwin ]]; then
     link=()
     for lib in "${libs[@]}"; do link+=(-Xlinker -force_load -Xlinker "$lib"); done
-    link+=(-framework Accelerate -framework AppKit -framework AVFoundation -framework Foundation
-           -framework CoreGraphics -framework CoreMedia -framework CoreVideo)
+    frameworks=(-framework Accelerate -framework AppKit -framework AVFoundation -framework Foundation
+                -framework CoreGraphics -framework CoreMedia -framework CoreVideo)
+    link+=("${frameworks[@]}")
+
+    # The Apple importers emit two weak specializations also reachable from
+    # public headers. Correct values alone don't prove which copy was called.
+    checkout_sources flatbuffers google/flatbuffers v23.5.26 0100f6a5779831fa7a651e4b67ef389a8752bd9b
+    checkout_sources protobuf protocolbuffers/protobuf v3.21.12 f0dc78d7e6e331b8c6bb2d5283e06aa26883ca7c
+    xcrun clang++ -std=c++17 -O2 -I"$headers" -I"$work/flatbuffers-src/include" -I"$work/protobuf-src/src" \
+        -c Scripts/tests/iterator-client.cpp -o "$work/iterators.o"
+    status=0
+    for order in app-first opencv-first; do
+        inputs=(-Xlinker -force_load -Xlinker "$archive")
+        if [[ $order == app-first ]]; then
+            inputs=("$work/iterators.o" "${inputs[@]}")
+        else
+            inputs+=("$work/iterators.o")
+        fi
+        xcrun clang++ "${inputs[@]}" "${frameworks[@]}" -Xlinker -map -Xlinker "$work/$order.map" -o "$work/$order"
+        "$work/$order"
+        # Match the linker's object index to the owner of each live definition.
+        LC_ALL=C awk -F '[][]' '/^\[/ { file[$2+0]=$3 }
+            /^0x/ && /8MatShapeC2IN11flatbuffers|11arrayStringIN6google8protobuf/ { print file[$2+0], $3 }
+        ' "$work/$order.map" > "$work/$order.providers"
+        for type in 8MatShapeC2IN11flatbuffers 11arrayStringIN6google8protobuf; do
+            if ! grep -Eq "/iterators\.o +__ZN2cv.*$type" "$work/$order.providers" ||
+               ! grep -Eq "/libCOpenCV\.a\(.*\) +_legocv__ZN2cv.*$type" "$work/$order.providers"; then
+                echo "$order: expected separate app and OpenCV definitions of $type" >&2
+                status=1
+            fi
+        done
+    done
+    if (( status )); then exit 1; fi
 else
     link=(-Wl,--whole-archive "${libs[@]}" -Wl,--no-whole-archive -pthread -lm)
 fi

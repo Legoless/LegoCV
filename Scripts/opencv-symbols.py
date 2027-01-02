@@ -49,6 +49,9 @@ COMPILER = (b"DW.ref.", b"__clang_", b"__cxa_", b"__block_descriptor_", b"__copy
 # types. Account for RTTI, TLS wrappers, thunks, guards and local statics.
 OFFSET = rb"(?:hn?\d+_|vn?\d+_n?\d+_)"
 OWNER = re.compile(rb"^_Z(?:T[ISVTHWC]|G[VR]|Tc?" + OFFSET + rb"(?:" + OFFSET + rb")?)?[ZPKV]*N?[KrRVO]*")
+# The public MatShape and DictValue templates also instantiate inside the DNN
+# importers. IN starts their argument list with a nested (qualified) type.
+BUNDLED_ARGUMENT = re.compile(rb"IN(?:11flatbuffers|6google8protobuf)")
 
 # For a standard-library template, check *all* its arguments with the native
 # demangler. Keep qualified members of std, cv and their runtime helpers.
@@ -77,7 +80,8 @@ def classify(names):
         elif match:
             owner = raw[match.end():]
             if owner.startswith((b"2cv", b"7cvflann")):
-                opencv.add(name)
+                if not BUNDLED_ARGUMENT.search(owner):
+                    opencv.add(name)
             elif (owner.startswith((b"St", b"Sa", b"Sb", b"Si", b"So", b"Ss", b"Sd", b"9__gnu_cxx", b"10__cxxabiv1"))
                   or raw.startswith((b"_ZTI", b"_ZTS", b"_Zn", b"_Zdl", b"_Zda"))):
                 templates.append((name, raw))

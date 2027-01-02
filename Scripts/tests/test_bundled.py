@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -34,6 +35,8 @@ class BundledTests(unittest.TestCase):
             namespace cv { struct Value { int n; }; int keep() { return 2; } }
             namespace cvflann { int public_api() { return 3; } }
             auto swap_cv = &std::swap<cv::Value>;
+            extern "C" int opencv_dnn_mlas_max_threads() { return 1; }
+            int cvRound(double x) { return int(x); }
             extern "C" int __attribute__((weak)) future_codec() { return 3; }
         """)
         self.compile("unknown.o", "int direct_data __attribute__((common)); int novel_codec(void) { return 23; }", "c")
@@ -101,6 +104,8 @@ class BundledTests(unittest.TestCase):
         self.assertIn("cv::keep()", demangled)
         self.assertIn("cv::client()", demangled)
         self.assertIn("cvflann::public_api()", demangled)
+        self.assertIn("cvRound(double)", demangled)
+        self.assertIn("_opencv_dnn_mlas_max_threads" if APPLE else "opencv_dnn_mlas_max_threads", nm.splitlines())
         self.assertIn("TWN2cv", nm)
         self.assertNotRegex(nm, r"legocv_.*TWN2cv")
         self.assertRegex(demangled, r"::swap(?:\[abi:\w+\])?<int>")
@@ -145,6 +150,37 @@ class BundledTests(unittest.TestCase):
         self.archive("rcs", "importer.o")
         self.archive("d", "unknown.o")
         rejected("legocv_direct_data")
+
+    def test_missing_cpp_dependency(self):
+        self.compile("missing.o", "namespace grove { int lost(); } int use() { return grove::lost(); }")
+        self.archive("rcs", "missing.o")
+        result = self.rewrite()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Missing definition", result.stderr)
+        self.assertIn("lost", result.stderr)
+
+    def test_prefix_collision(self):
+        self.compile("collision.o", "int legocv_future_codec(void) { return 42; }", "c")
+        self.archive("rcs", "collision.o")
+        result = self.rewrite()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("prefix collision", result.stderr)
+
+    def test_extra_definition_keeps_original_and_map(self):
+        # A prefixed extra symbol passes the ownership check but changes the archive.
+        self.compile("extra.o", "int legocv_extra(void) { return 42; }", "c")
+        tool = self.work / "extra"
+        tool.write_text(f'#!/bin/sh\nset -e\n{shlex.quote(self.tool)} "$@"\nar rcs "$3" extra.o\n')
+        tool.chmod(0o700)
+        self.tool = str(tool)
+        original = (self.work / "combined.a").read_bytes()
+        mapping = self.work / "bundled-symbols.map"
+        mapping.write_text("previous map")
+        result = self.rewrite()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Unexpected change to archive", result.stderr)
+        self.assertEqual((self.work / "combined.a").read_bytes(), original)
+        self.assertEqual(mapping.read_text(), "previous map")
 
     def test_incomplete_rewrite_keeps_original(self):
         # Simulate a tool that succeeds without changing any symbol.
