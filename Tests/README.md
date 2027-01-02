@@ -1,15 +1,19 @@
 # Tests
 
 ```sh
-Scripts/test.sh                   # client check, debug, release, AddressSanitizer and ThreadSanitizer
-Scripts/test.sh debug             # client check and one test configuration
+Scripts/test.sh                   # client checks, debug, release, AddressSanitizer and ThreadSanitizer
+Scripts/test.sh debug             # client checks and one test configuration
 Tests/check-mat-element.sh        # only type-check the client and reject invalid MatElement conformances
+Tests/check-client.sh       # what code outside the package can and cannot write
 swift run ReferenceFixtures Tests/LegoCVTests/Fixtures   # regenerate every expected result
 ```
 
 The OpenCV library has to be in `Artifacts/`, see `Scripts/`: `COpenCV.xcframework` on Apple
 platforms and `COpenCV.artifactbundle` on Linux, where `swift test` runs in the official `swift`
 image. For iOS and visionOS use `xcodebuild -scheme LegoCV-Package` with a simulator destination.
+
+See [DNN](Dnn.md) for network formats, task isolation, inference and model generation,
+and [media](Media.md) for image codecs, video backends, tracking and stitching.
 
 ## Expected results
 

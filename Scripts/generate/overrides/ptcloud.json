@@ -1,0 +1,142 @@
+{
+  "constants": {
+    "cv.RgbdPlaneMethod.RGBD_PLANE_METHOD_DEFAULT": "default",
+    "cv.OdometryFramePyramidType.PYR_DIX": "gradientX",
+    "cv.OdometryFramePyramidType.PYR_DIY": "gradientY",
+    "cv.OdometryFramePyramidType.PYR_TEXMASK": "textureMask",
+    "cv.OdometryFramePyramidType.PYR_NORM": "normals",
+    "cv.OdometryFramePyramidType.PYR_NORMMASK": "normalMask",
+    "cv.GaussianSplatLayout.GAUSSIAN_SPLAT_POS": "position",
+    "cv.GaussianSplatLayout.GAUSSIAN_SPLAT_COV": "covariance",
+    "cv.TriangleGlCompatibleMode.RASTERIZE_COMPAT_INVDEPTH": "inverseDepth"
+  },
+  "// constructor": "The public default constructor has no CV_WRAP. Without it the three fluent setters are unreachable.",
+  "default_constructors": ["cv.TriangleRasterizeSettings"],
+  "// rename": "Distinguish color outputs without requiring a tuple type annotation. Keep both camera choices under the same raycast name.",
+  "rename": {
+    "cv.Octree.radiusNNSearch(query, radius, points, colors, squareDists)": "radiusNNSearchWithColors",
+    "cv.Volume.raycast(cameraPose, points, normals, colors)": "raycastColor",
+    "cv.Volume.raycast(cameraPose, height, width, K, points, normals, colors)": "raycastColor"
+  },
+  "// required": "RgbdNormals::create asserts positive dimensions, floating-point depth and 3x3 intrinsics even though the header defaults to zeros and noArray().",
+  "required": {
+    "cv.RgbdNormals.create": ["rows", "cols", "depth", "K"]
+  },
+  "// defaults": "The header always builds TSDF settings. Each of the 8192 hash blocks needs the selected type's 16-cubed grid. The dense grid is 128-cubed.",
+  "defaults": {
+    "cv.Volume.Volume": {"settings": "VolumeSettings(lcv::in<cv::VolumeType>(arg_vtype))"}
+  },
+  "// optional": "Odometry returns an empty pointer before normals are needed and for RGB-only tracking.",
+  "returns": {
+    "cv.Odometry.getNormalsComputer": "Ptr_RgbdNormals?",
+    "cv.RgbdNormals.getDepth": "Depth"
+  },
+  "// filesystem": "The OpenCV 5.1 visionOS build logs a warning and returns without reading or writing. Report the native filesystem error instead.",
+  "requires_filesystem": [
+    "cv.loadPointCloud", "cv.savePointCloud", "cv.loadMesh", "cv.saveMesh", "cv.loadGaussianSplats"
+  ],
+  "// lists": "Use typed vectors for pyramid levels and per-face vertex indices. The odometry setters read one element per row but use the number of columns as their loop bound for a Mat.",
+  "arguments": {
+    "cv.OdometrySettings.setIterCounts": {"val": "vector_int"},
+    "cv.OdometrySettings.getIterCounts": {"val": "vector_int"},
+    "cv.OdometrySettings.setMinGradientMagnitudes": {"val": "vector_float"},
+    "cv.OdometrySettings.getMinGradientMagnitudes": {"val": "vector_float"},
+    "cv.loadMesh": {"indices": "vector_vector_int"},
+    "cv.saveMesh": {"indices": "vector_vector_int"},
+    "cv.RgbdNormals.create": {"depth": "Depth"},
+    "cv.Volume.getBoundingBox": {"precision": "Volume_BoundingBoxPrecision"},
+    "cv.rescaleDepth": {"type": "Depth"}
+  },
+  "// zeroed": "A normal estimator can leave border pixels or padding channels unwritten.",
+  "zeroed": {
+    "cv.RgbdNormals.apply": ["normals"]
+  },
+  "// checks": "OpenCV accesses an absent root on empty trees, the last candidate for K=0 and the negative pyramid index without a bounds check.",
+  "// rasterization": "The OpenCV vertex index bounds check is a debug-only assertion. Check each scalar index before drawing in every build.",
+  "// depth": "Depth projection indexes the mask and sparse pixel coordinates directly. Normals use the configured rows and columns, and plane tiles require a positive block size.",
+  "// volume": "The native setters store unchecked dimensions, divisors and ray increments. A zero increment prevents raycasting from advancing.",
+  "// files": "The readers log missing files. Writers may truncate a file before reporting invalid attributes, and the PLY writer indexes every attribute by vertex.",
+  "// integration": "Volume integration expects a 4x4 pose. The color overload indexes the image using the depth coordinates.",
+  "checks": {
+    "cv.Volume.integrate": ["lcv::mat(arg_pose).size() == cv::Size(4, 4)"],
+    "cv.Volume.integrate(depth, image, pose)": [
+      "lcv::mat(arg_pose).size() == cv::Size(4, 4)",
+      "!lcv::mat(arg_depth).empty() && lcv::mat(arg_image).size() == lcv::mat(arg_depth).size()"
+    ],
+    "cv.OdometryFrame.OdometryFrame": [
+      "lcv::matOrEmpty(arg_depth).empty() || lcv::matOrEmpty(arg_image).empty() || lcv::matOrEmpty(arg_depth).size() == lcv::matOrEmpty(arg_image).size()"
+    ],
+    "cv.loadPointCloud": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))"],
+    "cv.loadMesh": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))"],
+    "cv.loadGaussianSplats": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))"],
+    "cv.savePointCloud": [
+      "!lcv::mat(arg_vertices).empty()",
+      "lcv::matOrEmpty(arg_normals).empty() || lcv::matOrEmpty(arg_normals).total() == lcv::mat(arg_vertices).total()",
+      "lcv::matOrEmpty(arg_rgb).empty() || lcv::matOrEmpty(arg_rgb).total() == lcv::mat(arg_vertices).total()"
+    ],
+    "cv.saveMesh": [
+      "!lcv::mat(arg_vertices).empty()",
+      "lcv::matOrEmpty(arg_normals).empty() || lcv::matOrEmpty(arg_normals).total() == lcv::mat(arg_vertices).total()",
+      "lcv::matOrEmpty(arg_colors).empty() || lcv::matOrEmpty(arg_colors).total() == lcv::mat(arg_vertices).total()",
+      "lcv::matOrEmpty(arg_texCoords).empty() || lcv::matOrEmpty(arg_texCoords).total() == lcv::mat(arg_vertices).total()"
+    ],
+    "cv.VolumeSettings.setVolumeResolution": [
+      "lcv::mat(arg_val).empty() || (lcv::mat(arg_val).total() * lcv::mat(arg_val).channels() == 3 && cv::checkRange(lcv::mat(arg_val), true, nullptr, 1, INT_MAX))"
+    ],
+    "cv.VolumeSettings.setDepthFactor": ["arg_val > 0 && std::isfinite(arg_val)"],
+    "cv.VolumeSettings.setVoxelSize": ["arg_val > 0 && std::isfinite(arg_val)"],
+    "cv.VolumeSettings.setTsdfTruncateDistance": ["arg_val > 0 && std::isfinite(arg_val)"],
+    "cv.VolumeSettings.setRaycastStepFactor": ["arg_val > 0 && std::isfinite(arg_val)"],
+    "cv.depthTo3d": ["lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size() == lcv::mat(arg_depth).size()"],
+    "cv.depthTo3dSparse": [
+      "lcv::mat(arg_in_K).size() == cv::Size(3, 3) && lcv::mat(arg_depth).channels() == 1",
+      "lcv::mat(arg_in_points).channels() == 2 && !lcv::mat(arg_in_points).empty()",
+      "cv::checkRange(lcv::mat(arg_in_points).reshape(1, (int)lcv::mat(arg_in_points).total()).col(0), true, nullptr, 0, lcv::mat(arg_depth).cols)",
+      "cv::checkRange(lcv::mat(arg_in_points).reshape(1, (int)lcv::mat(arg_in_points).total()).col(1), true, nullptr, 0, lcv::mat(arg_depth).rows)"
+    ],
+    "cv.RgbdNormals.apply": [
+      "lcv::mat(arg_points).rows == lcv::ref<cv::RgbdNormals>(instance).getRows() && lcv::mat(arg_points).cols == lcv::ref<cv::RgbdNormals>(instance).getCols()"
+    ],
+    "cv.RgbdNormals.setK": ["lcv::mat(arg_val).size() == cv::Size(3, 3) && (lcv::mat(arg_val).type() == CV_32F || lcv::mat(arg_val).type() == CV_64F)"],
+    "cv.findPlanes": ["arg_block_size > 0", "lcv::mat(arg_normals).empty() || lcv::mat(arg_normals).size() == lcv::mat(arg_points3d).size()"],
+    "cv.triangleRasterize": ["lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3)"],
+    "cv.triangleRasterizeDepth": ["lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3)"],
+    "cv.triangleRasterizeColor": ["lcv::mat(arg_indices).empty() || cv::checkRange(lcv::mat(arg_indices), true, nullptr, 0, lcv::mat(arg_vertices).total() * lcv::mat(arg_vertices).channels() / 3)"],
+    "cv.Octree.deletePoint": ["!lcv::ref<cv::Octree>(instance).empty()"],
+    "cv.Octree.isPointInBound": ["!lcv::ref<cv::Octree>(instance).empty()"],
+    "cv.Octree.getPointCloudByOctree": ["!lcv::ref<cv::Octree>(instance).empty()"],
+    "cv.Octree.KNNSearch": ["arg_K > 0"],
+    "cv.OdometryFrame.getPyramidAt": ["arg_pyrType >= 0"]
+  },
+  "mat_inputs": {
+    "cv.Octree.createWithDepth(int maxDepth, Mat pointCloud, Mat colors)": {"colors": "borrow", "pointCloud": "borrow"},
+    "cv.Octree.createWithResolution(double resolution, Mat pointCloud, Mat colors)": {"colors": "borrow", "pointCloud": "borrow"},
+    "cv.Odometry.compute(Mat srcDepth, Mat dstDepth, Mat Rt)": {"dstDepth": "borrow", "srcDepth": "borrow"},
+    "cv.Odometry.compute(Mat srcDepth, Mat srcRGB, Mat dstDepth, Mat dstRGB, Mat Rt)": {"dstDepth": "borrow", "dstRGB": "borrow", "srcDepth": "borrow", "srcRGB": "borrow"},
+    "cv.OdometryFrame.OdometryFrame(Mat depth, Mat image, Mat mask, Mat normals)": {"depth": "borrow", "image": "borrow", "mask": "borrow", "normals": "borrow"},
+    "cv.OdometrySettings.setCameraMatrix(Mat val)": {"val": "borrow"},
+    "cv.RgbdNormals.apply(Mat points, Mat normals)": {"points": "borrow"},
+    "cv.RgbdNormals.create(int rows, int cols, int depth, Mat K, int window_size, float diff_threshold, RgbdNormals_RgbdNormalsMethod method)": {"K": "retain"},
+    "cv.RgbdNormals.setK(Mat val)": {"val": "retain"},
+    "cv.Volume.fetchNormals(Mat points, Mat normals)": {"points": "borrow"},
+    "cv.Volume.integrate(Mat depth, Mat image, Mat pose)": {"depth": "borrow", "image": "borrow", "pose": "borrow"},
+    "cv.Volume.integrate(Mat depth, Mat pose)": {"depth": "borrow", "pose": "borrow"},
+    "cv.Volume.integrate(OdometryFrame frame, Mat pose)": {"pose": "borrow"},
+    "cv.Volume.raycast(Mat cameraPose, Mat points, Mat normals)": {"cameraPose": "borrow"},
+    "cv.Volume.raycast(Mat cameraPose, Mat points, Mat normals, Mat colors)": {"cameraPose": "borrow"},
+    "cv.Volume.raycast(Mat cameraPose, int height, int width, Mat K, Mat points, Mat normals)": {"K": "borrow", "cameraPose": "borrow"},
+    "cv.Volume.raycast(Mat cameraPose, int height, int width, Mat K, Mat points, Mat normals, Mat colors)": {"K": "borrow", "cameraPose": "borrow"},
+    "cv.VolumeSettings.setCameraIntegrateIntrinsics(Mat val)": {"val": "borrow"},
+    "cv.VolumeSettings.setCameraRaycastIntrinsics(Mat val)": {"val": "borrow"},
+    "cv.VolumeSettings.setVolumePose(Mat val)": {"val": "borrow"},
+    "cv.VolumeSettings.setVolumeResolution(Mat val)": {"val": "borrow"},
+    "cv.slam.VisualOdometry.create(Ptr_Feature2D detector, Ptr_DescriptorMatcher matcher, Mat cameraMatrix, Mat distCoeffs, OdometryParams params)": {"cameraMatrix": "borrow", "distCoeffs": "borrow"},
+    "cv.slam.VisualOdometry.processFrame(Mat image)": {"image": "borrow"}
+  },
+  "exclude": {
+    "cv.OdometryFramePyramidType.N_PYRAMIDS": "counts the frame pyramids and is outside the valid range for getPyramidAt",
+    "cv.Octree.KNNSearch(query, K, points, colors, squareDists)": "OpenCV 5.1.0 returns zero colors for colored points in KNNSearchRecurse. The points-and-distances overload and radius search with colors work.",
+    "cv.detail.PoseGraph": "internal KinFu test interface with no wrapped constructor or methods, as documented in detail/pose_graph.hpp",
+    "cv.viz3d.*": "window API that requires highgui. The build omits its source and header on every platform"
+  }
+}

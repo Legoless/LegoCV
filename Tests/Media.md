@@ -1,0 +1,105 @@
+# OpenCV 5.1 media tests
+
+The [C++ references](ReferenceFixtures/Generated/Media.hpp) use generated pixels and temporary
+files. The [Swift tests](LegoCVTests/Generated) run against the same OpenCV release.
+See [Tests](README.md) for regeneration and [binding coverage](../Scripts/generate/Coverage.md)
+for omissions and their reasons.
+
+## Image files
+
+The builds include JPEG, PNG, WebP, TIFF, GIF, BMP, Sun raster, PXM (PBM, PGM, PPM and PNM),
+PAM, PFM and Radiance HDR. The suite compares the encoded bytes and decoded pixels and
+checks multipage TIFF, GIF, animated PNG, animated WebP and PNG metadata.
+All four decoders accept the `[UInt8]` buffer from an encoder or a `Mat`.
+Multipage GIF, PNG and WebP files use the animation encoders. Supply frames of the
+same size and type. TIFF pages can have different dimensions.
+
+`CV.imread(path, dst: &pixels)` passes an existing allocation to OpenCV, which checks
+its size, type and continuity. In the 5.1.0 PNG reader, a missing file or broken
+header leaves existing pixels intact. A failure while decoding the pixels clears
+the matrix. `CV.imread(path, into: &pixels)` replaces the destination with the
+result of the returning overload and can change shape or type.
+
+## Photo
+
+The suite covers filtering, mask-based edits, alignment, calibration, tone mapping,
+color correction and contour extraction. OpenCV erodes some single-channel editing
+masks in place. The Swift calls give it a copy, so repeated edits see the same mask.
+
+OpenCV 5.1.0 uses shared color-space caches even for separate correction models.
+Calls to `CV.ccm.ColorCorrectionModel` run under a single lock to protect those
+caches. The concurrency test fits eight independent models and compares each fit.
+Use three-channel `Double` samples and reference colors, a one-channel `UInt8`
+patch mask and one `Double` weight per sample. In OpenCV 5.1.0,
+`correctImage(_:isLinear:)` overwrites the intermediate linear result with the
+final corrected image even when `isLinear` is true. The C++ reference and Swift
+test exercise both settings on the same model.
+
+## Video backends
+
+| Build | File reader and writer | Native capture | File round trips in the suite |
+|---|---|---|---|
+| macOS | AVFoundation, CV_IMAGES, CV_MJPEG | AVFoundation | QuickTime JPEG, MJPEG AVI, PNG sequence |
+| iOS | AVFoundation, CV_IMAGES, CV_MJPEG | AVFoundation | MJPEG AVI, PNG sequence |
+| visionOS | AVFoundation, CV_IMAGES, CV_MJPEG | Camera creation is disabled in OpenCV | MJPEG AVI, PNG sequence |
+| Linux arm64 and x86_64 | CV_IMAGES, CV_MJPEG | V4L2 | MJPEG AVI, PNG sequence |
+
+Use `CV.videoio_registry.hasBackend(_:)` to check availability. Desktop registries can
+list plugin slots without an installed plugin. Neither FFmpeg nor GStreamer ships in these
+builds. Linux also registers V4L2 for device paths. It has no V4L2 writer. Mobile
+AVFoundation finalizes files asynchronously, so the file round trips there select
+OpenCV's synchronous backends explicitly.
+
+AVFoundation and CV_MJPEG require unsigned 8-bit frames. The CV_IMAGES sequence
+test also verifies 16-bit PNG. The single-channel MJPEG test uses midrange grays.
+OpenCV 5.1.0's built-in encoder amplifies contrast on this path and can clip or
+reject high-contrast blocks differently on arm64 and x86_64.
+
+For an unavailable backend, capture and writer constructors return closed objects.
+`open`, `read`, `grab`, `retrieve` and `write` return false. A failed read returns an empty
+matrix. Unsupported properties return -1. Asking a closed object for its backend name
+throws `OpenCVError`, as does a failed capture open with exception mode enabled.
+`VideoCapture.waitAny` requires open streams from one V4L2 backend. Closed streams,
+mixed backends and ordinary video files throw `OpenCVError`.
+
+The four untested Swift calls would open a physical camera and require device access
+and permission. No test requests either.
+
+- `VideoCapture.init(index:apiPreference:)`
+- `VideoCapture.init(index:apiPreference:params:)`
+- `VideoCapture.open(_:apiPreference:)` with an integer index
+- `VideoCapture.open(_:apiPreference:params:)` with an integer index
+
+Device enumeration uses a file-only backend. Live device discovery and a successful
+V4L2 wait require hardware and remain unverified.
+
+## Stitching and tracking
+
+The panorama tests use two 128 × 112 crops of a generated 168 × 112 picture. They
+compare all pixels after direct stitching, composition from an estimated transform
+and composition with replacement images. Estimation supplies the seam images for
+one call to `composePanorama()`. Pass images again or estimate another transform
+before composing a second time.
+
+`CV.detail.SphericalProjector(scale:K:R:)` sets the scale and camera matrices together.
+Choose a projection and a scale with `PyRotationWarper(type: "plane", scale: 9.5)`.
+The empty constructor throws because OpenCV leaves the implementation pointer null.
+OpenCV 5.1.0 implements `getScale()` as a constant 1 and ignores `setScale`. The tests
+compare that behavior with the C++ wrapper.
+
+`Tracker.initialize(_:boundingBox:)` is OpenCV's `Tracker::init`. Initialize before
+updating and call `getTrackingScore()` after the first update. MIL uses a single
+candidate window to keep the result independent of random feature selection.
+[Small ONNX graphs](ReferenceFixtures/Generated/MediaNetworks.hpp) exercise LightGlue
+match filtering and Vit predictions on both sides of a confidence threshold. Nano
+uses separate feature and prediction graphs. DaSiamRPN uses different kernel shapes
+for classification and regression, so swapping them would fail. Each tracker checks
+bounding boxes and scores. These tests do not assess the accuracy of trained networks.
+
+## Reproducing the comparisons
+
+The checked-in fixtures are from the Apple arm64 build. Regenerate twice on the same
+host to check byte stability. The Swift tests compare against these files on every
+platform. Their tolerance comments identify differences such as SVD rounding and
+Float interpolation. The only files used at runtime are bundled fixtures and files
+created inside each test's temporary directory.

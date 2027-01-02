@@ -6,7 +6,23 @@
 #include <memory>
 #include <stdexcept>
 
+#include <opencv2/dnn.hpp>
+#include <opencv2/flann.hpp>
 #include <opencv2/video/tracking.hpp>
+
+// OpenCV exports this test counter from modules/dnn/src/mapped_file.hpp.
+// Only the test target needs the declaration, which is absent from the installed headers.
+namespace cv { namespace dnn {
+CV__DNN_INLINE_NS_BEGIN
+uint64_t mappedViewCount();
+CV__DNN_INLINE_NS_END
+}}
+
+uint64_t lcvt_dnn_mapped_views(void) noexcept { return cv::dnn::mappedViewCount(); }
+
+lcv_status lcvt_dnn_target_count(size_t *count) noexcept {
+  return lcv::guard([&] { *count = cv::dnn::getAvailableTargets(cv::dnn::DNN_BACKEND_OPENCV).size(); });
+}
 
 namespace {
 
@@ -118,6 +134,9 @@ void lcvt_keeper_free(lcvt_keeper *k) noexcept { delete k; }
 lcv_status lcvt_keeper_set_state(lcvt_keeper *k, const lcv_mat *m) noexcept {
   return lcv::guard([&] { k->state = m->m; });
 }
+lcv_status lcvt_keeper_create_state(lcvt_keeper *k, int32_t rows, int32_t cols) noexcept {
+  return lcv::guard([&] { k->state.create(rows, cols, CV_8U); });
+}
 lcv_status lcvt_keeper_state(const lcvt_keeper *k, lcv_mat **out) noexcept {
   return lcv::guard([&] { *out = lcv::newHandle(k->state); });
 }
@@ -141,6 +160,11 @@ lcv_status lcvt_keeper_sum(const lcvt_keeper *, const lcv_mat *m, double *out) n
   return lcv::guard([&] {
     const cv::Mat copy = m->m;  // a header that lives only during the call
     *out = cv::sum(copy)[0];
+  });
+}
+lcv_status lcvt_keeper_change(const lcvt_keeper *, const lcv_mat *const *items, size_t count) noexcept {
+  return lcv::guard([&] {
+    for (size_t i = 0; i < count; ++i) addOne(const_cast<cv::Mat &>(items[i]->m));
   });
 }
 lcv_status lcvt_keeper_set_all(lcvt_keeper *k, const lcv_mat *const *items, size_t count) noexcept {
@@ -179,4 +203,8 @@ uint16_t lcvt_bfloat_bits(float value) noexcept {
   static_assert(sizeof b == sizeof bits, "");
   std::memcpy(&bits, &b, sizeof bits);
   return bits;
+}
+
+lcv_status lcvt_save_search_index(const lcv_mat *features, const char *path) noexcept {
+  return lcv::guard([&] { cv::flann::Index(features->m, cv::flann::LinearIndexParams()).save(path); });
 }

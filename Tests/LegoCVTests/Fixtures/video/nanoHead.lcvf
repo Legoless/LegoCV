@@ -1,0 +1,46 @@
+LCVF uint8 1 1 389
+B:üheadZ 
+input1
+
+
+
+
+Z 
+input2
+
+
+
+
+
+&
+input1	reference"GlobalAveragePool
+
+input2
+	referencedelta"Sub
+
+deltascore"Sigmoid
+
+input2
+input2zero"Sub
++
+zero
+scoreoutput1"Concat*
+axis 
+>
+input2
+input2
+input2
+input2output2"Concat*
+axis b!
+output1
+
+
+
+
+b!
+output2
+
+
+
+
+

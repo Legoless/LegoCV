@@ -1,0 +1,5 @@
+module CLegoCV {
+  header "CLegoCV.h"
+  header "Generated/lcv_generated.h"
+  export *
+}

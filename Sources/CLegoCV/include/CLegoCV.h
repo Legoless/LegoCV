@@ -100,6 +100,9 @@ void lcv_mat_free(lcv_mat *m) LCV_NOEXCEPT;
 bool lcv_mat_is_exclusive(const lcv_mat *m) LCV_NOEXCEPT;
 /// Replaces the pixels with a copy unless they are exclusive already.
 lcv_status lcv_mat_make_exclusive(lcv_mat *m) LCV_NOEXCEPT;
+/// Empties a matrix that has elements but no pixels. cv::Mat::create sets the shape first, so a failed
+/// allocation leaves one behind, and OpenCV would read from a null pointer to copy it.
+void lcv_mat_discard_unallocated(lcv_mat *m) LCV_NOEXCEPT;
 /// How many headers share the pixels, 0 if nothing owns them. A nonempty copy passed to an
 /// object for a retention check starts with one owner.
 size_t lcv_mat_share_count(const lcv_mat *m) LCV_NOEXCEPT;
@@ -110,6 +113,12 @@ size_t lcv_mat_share_count(const lcv_mat *m) LCV_NOEXCEPT;
 lcv_status lcv_mat_begin_output(lcv_mat *m) LCV_NOEXCEPT;
 /// Releases the memory that no result reused. Call it even if the operation failed.
 void lcv_mat_end_output(lcv_mat *m) LCV_NOEXCEPT;
+
+/// Prepares `m` for a function that can leave elements of its result unchanged, for example outside
+/// a mask. OpenCV sees the pixels of `m`. If it allocates others, they start as zeros.
+void lcv_mat_begin_update(lcv_mat *m) LCV_NOEXCEPT;
+/// Call it even if the operation failed.
+void lcv_mat_end_update(lcv_mat *m) LCV_NOEXCEPT;
 
 /// -1 if there are more than two dimensions.
 int32_t lcv_mat_rows(const lcv_mat *m) LCV_NOEXCEPT;
@@ -137,37 +146,6 @@ lcv_status lcv_mat_row(const lcv_mat *m, const ptrdiff_t *indices, size_t count,
 /// Copies all values to `out`, tightly packed.
 lcv_status lcv_mat_copy_elements(const lcv_mat *m, lcv_depth depth, size_t element_size, void *out,
                                  size_t count) LCV_NOEXCEPT;
-
-// MARK: Operations
-
-typedef struct lcv_keypoint {
-  float x, y, size, angle, response;
-  int32_t octave, class_id;
-} lcv_keypoint;
-
-typedef enum lcv_color_conversion : int32_t {
-  LCV_COLOR_BGR_TO_GRAY,
-  LCV_COLOR_GRAY_TO_BGR,
-  LCV_COLOR_BGR_TO_RGB
-} lcv_color_conversion;
-
-typedef enum lcv_interpolation : int32_t {
-  LCV_INTERPOLATION_NEAREST,
-  LCV_INTERPOLATION_LINEAR,
-  LCV_INTERPOLATION_CUBIC,
-  LCV_INTERPOLATION_AREA
-} lcv_interpolation;
-
-lcv_status lcv_cvt_color(const lcv_mat *src, lcv_mat *dst, lcv_color_conversion conversion) LCV_NOEXCEPT;
-lcv_status lcv_resize(const lcv_mat *src, lcv_mat *dst, int32_t width, int32_t height,
-                      lcv_interpolation interpolation) LCV_NOEXCEPT;
-lcv_status lcv_gaussian_blur(const lcv_mat *src, lcv_mat *dst, int32_t kernel_width, int32_t kernel_height,
-                             double sigma_x, double sigma_y) LCV_NOEXCEPT;
-lcv_status lcv_canny(const lcv_mat *src, lcv_mat *dst, double low, double high, int32_t aperture,
-                     bool l2_gradient) LCV_NOEXCEPT;
-/// `*keypoints` is released with `lcv_free`.
-lcv_status lcv_orb(const lcv_mat *image, int32_t max_features, lcv_keypoint **keypoints, size_t *count,
-                   lcv_mat *descriptors) LCV_NOEXCEPT;
 
 #ifdef __cplusplus
 }

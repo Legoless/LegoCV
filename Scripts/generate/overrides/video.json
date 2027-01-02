@@ -1,0 +1,71 @@
+{
+  "constants": {
+    "cv.detail.TrackerSamplerCSC.MODE.MODE_INIT_POS": "initialPositive",
+    "cv.detail.TrackerSamplerCSC.MODE.MODE_INIT_NEG": "initialNegative",
+    "cv.detail.TrackerSamplerCSC.MODE.MODE_TRACK_POS": "trackingPositive",
+    "cv.detail.TrackerSamplerCSC.MODE.MODE_TRACK_NEG": "trackingNegative",
+    "cv.OpticalFlowFlags.OPTFLOW_LK_GET_MIN_EIGENVALS": "lkGetMinEigenvalues",
+    "cv.DISOpticalFlow.Preset.PRESET_ULTRAFAST": "ultraFast"
+  },
+  "rename": {
+    "cv.Tracker.init": "initialize"
+  },
+  "parameter_names": {
+    "cv.calcOpticalFlowFarneback": {"winsize": "winSize"}
+  },
+  "// tracker": "MIL samples Haar rectangles of area at least 9 and its default boost classifier always reads 250 features.",
+  "checks": {
+    "cv.BackgroundSubtractorKNN.setNSamples": ["arg_nN > 0"],
+    "cv.BackgroundSubtractorMOG2.setNMixtures": ["arg_nmixtures > 0 && arg_nmixtures <= 255"],
+    "cv.DISOpticalFlow.setPatchStride": ["arg_val > 0"],
+    "cv.DISOpticalFlow.setPatchSize": ["arg_val > 0"],
+    "cv.DISOpticalFlow.setFinestScale": ["arg_val >= 0"],
+    "cv.DISOpticalFlow.setCoarsestScale": ["arg_val >= -1"],
+    "cv.findTransformECCMultiScale": ["value_eccParams.nlevels > 0"],
+    "cv.TrackerMIL.create": ["value_parameters.featureSetNumFeatures >= cv::TrackerMIL::Params().featureSetNumFeatures"],
+    "cv.Tracker.init": [
+      "!value_boundingBox.empty() && value_boundingBox.x >= 0 && value_boundingBox.y >= 0",
+      "value_boundingBox.x <= lcv::mat(arg_image).cols - value_boundingBox.width && value_boundingBox.y <= lcv::mat(arg_image).rows - value_boundingBox.height",
+      "!dynamic_cast<cv::TrackerMIL *>(instance->object.get()) || int64_t(value_boundingBox.width - 1) * (value_boundingBox.height - 1) >= 9"
+    ],
+    "cv.Tracker.update": ["instance->initialized", "!lcv::mat(arg_image).empty()"],
+    "cv.Tracker.getTrackingScore": ["instance->hasScore"]
+  },
+  "returns": {
+    "cv.FarnebackOpticalFlow.getFlags": "OpticalFlowFlags",
+    "cv.SparsePyrLKOpticalFlow.getFlags": "OpticalFlowFlags"
+  },
+  "arguments": {
+    "cv.TrackerDaSiamRPN.Params": {"backend": "dnn_Backend", "target": "dnn_Target"},
+    "cv.TrackerNano.Params": {"backend": "dnn_Backend", "target": "dnn_Target"},
+    "cv.TrackerVit.Params": {"backend": "dnn_Backend", "target": "dnn_Target"},
+    "cv.calcOpticalFlowPyrLK": {"flags": "OpticalFlowFlags"},
+    "cv.calcOpticalFlowFarneback": {"flags": "OpticalFlowFlags"},
+    "cv.FarnebackOpticalFlow.create": {"flags": "OpticalFlowFlags"},
+    "cv.FarnebackOpticalFlow.setFlags": {"flags": "OpticalFlowFlags"},
+    "cv.SparsePyrLKOpticalFlow.create": {"flags": "OpticalFlowFlags"},
+    "cv.SparsePyrLKOpticalFlow.setFlags": {"flags": "OpticalFlowFlags"},
+    "cv.findTransformECC": {"motionType": "MotionType"},
+    "cv.findTransformECCWithMask": {"motionType": "MotionType"},
+    "cv.DISOpticalFlow.create": {"preset": "DISOpticalFlow_Preset"},
+    "cv.KalmanFilter.KalmanFilter": {"type": "Depth"}
+  },
+  "unnamed": {
+    "OPTFLOW_USE_INITIAL_FLOW": "OpticalFlowFlags",
+    "MOTION_TRANSLATION": "MotionType",
+    "PRESET_ULTRAFAST": "Preset"
+  },
+  "inputs": {"cv.SparsePyrLKOpticalFlow.setTermCriteria": ["crit"]},
+  "zeroed": {"cv.SparseOpticalFlow.calc": ["err"], "cv.calcOpticalFlowPyrLK": ["err"]},
+  "mat_inputs": {
+    "cv.BackgroundSubtractor.apply(Mat image, Mat fgmask, double learningRate)": {"image": "borrow"},
+    "cv.BackgroundSubtractor.apply(Mat image, Mat knownForegroundMask, Mat fgmask, double learningRate)": {"image": "borrow", "knownForegroundMask": "borrow"},
+    "cv.DenseOpticalFlow.calc(Mat I0, Mat I1, Mat flow)": {"I0": "borrow", "I1": "borrow", "flow": "inout"},
+    "cv.KalmanFilter.correct(Mat measurement)": {"measurement": "borrow"},
+    "cv.KalmanFilter.predict(Mat control)": {"control": "borrow"},
+    "cv.SparseOpticalFlow.calc(Mat prevImg, Mat nextImg, Mat prevPts, Mat nextPts, Mat status, Mat err)": {"nextImg": "borrow", "nextPts": "inout", "prevImg": "borrow", "prevPts": "borrow"},
+    "cv.Tracker.init(Mat image, Rect boundingBox)": {"image": "borrow"},
+    "cv.Tracker.update(Mat image, Rect boundingBox)": {"image": "borrow"},
+    "cv.VariationalRefinement.calcUV(Mat I0, Mat I1, Mat flow_u, Mat flow_v)": {"I0": "borrow", "I1": "borrow", "flow_u": "inout", "flow_v": "inout"}
+  }
+}

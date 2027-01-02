@@ -1,0 +1,93 @@
+LCVF uint8 1 1 1632
+producer_name: "opencv dnn"
+producer_version: "5.1.0"
+graph {
+  input {
+    name: "values"
+    type {
+      tensor_type {
+        elem_type: 1
+        shape {
+          dim { dim_value: 1 }
+          dim { dim_value: 3 }
+          dim { dim_value: 1 }
+          dim { dim_value: 2 }
+        }
+      }
+    }
+  }
+  node {
+    input: "values"
+    output: "leaky_output0"
+    name: "leaky"
+    op_type: "cv::dnn::ReLU"
+    attribute {
+      name: "negative_slope"
+      type: FLOAT
+      f: 0.250000
+    }
+    attribute {
+      name: "Backend"
+      type: STRING
+      s: "OCV"
+    }
+    attribute {
+      name: "Target"
+      type: STRING
+      s: "CPU"
+    }
+  }
+  node {
+    input: "leaky_output0"
+    output: "result"
+    name: "gain"
+    op_type: "cv::dnn::Scale"
+    attribute {
+      name: "axis"
+      type: INT
+      i: 1
+    }
+    attribute {
+      name: "Backend"
+      type: STRING
+      s: "OCV"
+    }
+    attribute {
+      name: "Target"
+      type: STRING
+      s: "CPU"
+    }
+  }
+  output {
+    name: "result"
+    type {
+      tensor_type {
+        elem_type: 1
+        shape {
+          dim { dim_value: 1 }
+          dim { dim_value: 3 }
+          dim { dim_value: 1 }
+          dim { dim_value: 2 }
+        }
+      }
+    }
+  }
+  value_info {
+    name: "leaky_output0"
+    type {
+      tensor_type {
+        elem_type: 1
+        shape {
+          dim { dim_value: 1 }
+          dim { dim_value: 3 }
+          dim { dim_value: 1 }
+          dim { dim_value: 2 }
+        }
+      }
+    }
+  }
+}
+metadata_props {
+    key: "Preferable Backend"    value: "OCV"}
+metadata_props {
+    key: "Preferable Target"    value: "CPU"}
