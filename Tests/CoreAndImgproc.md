@@ -85,9 +85,14 @@ disk and in memory. Boolean spelling depends on the format.
 A node keeps its storage alive. Explicitly releasing or reopening the storage
 invalidates older nodes, including nested nodes. Read nodes from a reader and
 write values, comments and structures to a writer. A rejected
-`releaseAndGetString()` on a reader leaves its nodes usable. Check `isNamed()`
-before requesting a sequence element's name. OpenCV 5.1 can interpret part of
-an unnamed value as another node's key. Swift throws instead.
+`releaseAndGetString()` on a reader leaves its nodes usable. A missing key
+returns an empty node. Check `empty()` before reading a value. A nameless node,
+including a sequence element, returns an empty string from `name()`. Swift checks
+`isNamed()` first because OpenCV 5.1.0 can mistake the value for a key offset.
+
+`root(streamidx:)` takes a zero-based stream index and throws `OpenCVError`
+outside the available streams. Read numeric values with `real()` and text with
+`string()`. Both throw `OpenCVError` on a node of the wrong type.
 
 ## Reference comparisons
 

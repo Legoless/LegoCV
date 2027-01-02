@@ -401,6 +401,9 @@ def function(call):
         expression = name
     elif call.accessor == "set":
         expression = name + " = " + args[0]
+    if source.name == "cv.FileNode.name":
+        # A nameless node stores its value where a named node stores a key offset.
+        expression = f"lcv::ref<cv::FileNode>(instance).isNamed() ? {expression} : std::string()"
     if call.constructor:
         expression = "auto returned = " + expression
         t = owner.type(True) if isinstance(owner, ClassInfo) else owner.type()
@@ -417,6 +420,8 @@ def function(call):
     body.append(expression + ";")
     if source.name == "cv.thresholdWithMask":
         body.append(f"if (stage) temporary.copyTo(arg_dst->m, {args[2]});")
+    if source.name == "cv.FileStorage.root":
+        body.append("CV_Assert(!returned.empty());")
     if call.empty_on_failure:
         body.append("if (!returned) {")
         body.extend(f"  arg_{p.name}->m.release();" for p in call.empty_on_failure)

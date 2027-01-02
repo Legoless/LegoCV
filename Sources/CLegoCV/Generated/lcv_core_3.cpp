@@ -211,8 +211,7 @@ lcv_status lcv_core_FileNode_isNamed(lcv_core_FileNode *instance, bool *result) 
 
 lcv_status lcv_core_FileNode_name(lcv_core_FileNode *instance, lcv_array *result) noexcept {
   return lcv::guard([&] {
-    CV_Assert(lcv::ref<cv::FileNode>(instance).empty() || instance->object->isNamed());
-    auto returned = lcv::ref<cv::FileNode>(instance).name();
+    auto returned = lcv::ref<cv::FileNode>(instance).isNamed() ? lcv::ref<cv::FileNode>(instance).name() : std::string();
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);
     results.commit();
@@ -238,6 +237,7 @@ lcv_status lcv_core_FileNode_rawSize(lcv_core_FileNode *instance, size_t *result
 
 lcv_status lcv_core_FileNode_real(lcv_core_FileNode *instance, double *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::ref<cv::FileNode>(instance).isInt() || instance->object->isReal());
     auto returned = lcv::ref<cv::FileNode>(instance).real();
     auto out_result = returned;
     *result = out_result;
@@ -246,6 +246,7 @@ lcv_status lcv_core_FileNode_real(lcv_core_FileNode *instance, double *result) n
 
 lcv_status lcv_core_FileNode_string(lcv_core_FileNode *instance, lcv_array *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::ref<cv::FileNode>(instance).isString());
     auto returned = lcv::ref<cv::FileNode>(instance).string();
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);

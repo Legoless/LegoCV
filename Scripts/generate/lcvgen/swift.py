@@ -424,8 +424,21 @@ def _unwritten(call, returned=False):
             "or are 0 if the shape or type does not fit."]
 
 
+def _description(call):
+    if call.name == "getNode" and call.source.name in ("cv.FileStorage.operator[]", "cv.FileNode.operator[]"):
+        return "Looks up a key. A missing key returns an empty node. Check `empty()` before reading its value."
+    return {
+        "cv.FileStorage.root": "Returns the top-level mapping. Throws `OpenCVError` if the stream does not exist.\n"
+                               "@param streamidx Zero-based stream index. A YAML document can contain several streams.",
+        "cv.FileNode.name": "Returns the key or an empty string for a nameless or missing node.",
+        "cv.FileNode.real": "Reads an integer or real value as a `Double`. Throws `OpenCVError` for any other node.",
+        "cv.FileNode.string": "Reads a text value. Throws `OpenCVError` for any other node.",
+    }.get(call.source.name, call.source.doc)
+
+
 def functions(call):
     methods = []
+    doc = _description(call)
     optional = any(p.mode == "IO" and p.nullable for p in call.inputs)
     cpp = call.source.name.replace(".", "::")
     names = {p.name: a.name for p, a in zip(call.params, call.source.arguments)}
@@ -438,7 +451,7 @@ def functions(call):
             outputs = [(names[p.name], p.swift) for p in call.outputs if not (into and p.type.is_mat)]
             label_ = "result" if call.result and not (into and call.result.is_mat) else None
             if into or call.variant:
-                comment = docs.brief(call.source.doc)
+                comment = docs.brief(doc)
                 if call.initial_guess:
                     initial = ", ".join(f"`{p.swift}`" for p in inputs if p.mode == "IO")
                     comment.append(f"Uses {initial} as the initial estimate and replaces them with the solution.")
@@ -448,7 +461,7 @@ def functions(call):
                     comment += _unwritten(call)
                 comment.append(f"C++: `{cpp}`")
             else:
-                comment = docs.function(call.source.doc, provided, outputs, label_, cpp,
+                comment = docs.function(doc, provided, outputs, label_, cpp,
                                         _unwritten(call, returned=True))
             if call.requires_filesystem:
                 comment += ["", "- Throws: `OpenCVError` with `stsNotImplemented` when OpenCV has no filesystem support."]

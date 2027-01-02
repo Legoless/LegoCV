@@ -65,6 +65,18 @@ void storage(Fixtures &f) {
     f.write("core/" + ext + "Patch", pair["patch"].mat());
   }
 
+  const auto streams = directory.file("streams.yml");
+  FileStorage first(streams, FileStorage::WRITE);
+  first.write("level", -59);
+  first.release();
+  FileStorage second(streams, FileStorage::APPEND);
+  second.write("scale", 0.1875);
+  second.release();
+  FileStorage both(streams, FileStorage::READ);
+  numbers(f, "storage/streams", {both.root(0)["level"].real(), both.root(1)["scale"].real(),
+                                  double(both.root(0)["scale"].empty()), double(both["absent"].empty()),
+                                  double(both["absent"].name().size()), double(FileNode().name().size())});
+
   FileStorage settings("settings.yml", FileStorage::WRITE | FileStorage::MEMORY);
   const std::vector<Ptr<Algorithm>> algorithms{
       ORB::create(91), SIFT::create(37), BFMatcher::create(), makePtr<aruco::ArucoDetector>()};

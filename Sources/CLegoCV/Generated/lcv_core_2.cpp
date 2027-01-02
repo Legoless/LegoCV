@@ -663,6 +663,7 @@ lcv_status lcv_core_FileStorage_root(lcv_core_FileStorage *instance, int32_t arg
   return lcv::guard([&] {
     CV_Assert(instance->object->isOpened() && !instance->writing);
     auto returned = lcv::ref<cv::FileStorage>(instance).root(arg_streamidx);
+    CV_Assert(!returned.empty());
     lcv::Results results;
     auto out_result = results.keep(lcv::newObject(cv::makePtr<cv::FileNode>(std::move(returned))));
     out_result->retain(*instance, instance->object);

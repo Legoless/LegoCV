@@ -8,7 +8,8 @@
     "cv.FileStorage.startWriteStruct": ["instance->object->isOpened() && instance->writing"],
     "cv.FileStorage.endWriteStruct": ["instance->structures > 0"],
     "cv.FileStorage.releaseAndGetString": ["instance->object->isOpened() && instance->writing"],
-    "cv.FileNode.name": ["lcv::ref<cv::FileNode>(instance).empty() || instance->object->isNamed()"],
+    "cv.FileNode.real": ["lcv::ref<cv::FileNode>(instance).isInt() || instance->object->isReal()"],
+    "cv.FileNode.string": ["lcv::ref<cv::FileNode>(instance).isString()"],
     "cv.broadcast": ["lcv::validBroadcastShape($shape)"],
     "cv.kmeans": [
       "!(arg_flags & cv::KMEANS_USE_INITIAL_LABELS) || ($bestLabels.dims <= 2 && $bestLabels.checkVector(1, CV_32S) == ($data.rows == 1 ? $data.cols : $data.rows))"

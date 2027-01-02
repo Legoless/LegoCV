@@ -3,6 +3,30 @@ import Foundation
 import Testing
 
 @Suite(.checksKeptArguments) struct StorageTests {
+  @Test func streamIndicesAndMissingKeys() throws {
+    try withMediaDirectory { directory in
+      let path = directory.appendingPathComponent("streams.yml").path
+      let file = try FileStorage(filename: path, flags: .write)
+      try file.write("level", val: -59)
+      try file.release()
+      try #require(try file.open(path, flags: .append))
+      try file.write("scale", val: 0.1875)
+      try file.release()
+      try #require(try file.open(path, flags: .read))
+      let first = try file.root(), second = try file.root(streamidx: 1)
+      let missing = try file.getNode("absent")
+      try expectNumbers([first.getNode("level").real(), second.getNode("scale").real(),
+                         first.getNode("scale").empty() ? 1 : 0, missing.empty() ? 1 : 0,
+                         Double(missing.name().count), Double(FileNode().name().count)], "storage/streams")
+      #expect(try !missing.isNamed())
+      #expect(throws: OpenCVError.self) { try file.root(streamidx: -1) }
+      #expect(throws: OpenCVError.self) { try file.root(streamidx: 2) }
+      #expect(try second.getNode("scale").real() == 0.1875)
+      try file.release()
+      #expect(throws: OpenCVError.self) { try first.name() }
+    }
+  }
+
   @Test func everyAlgorithmWriterRequiresOpenWritableStorage() throws {
     let closed = try FileStorage()
     let released = try FileStorage(filename: "settings.yml", flags: [.write, .memory])
@@ -109,7 +133,14 @@ extension StorageTests {
     try expect(dst, matches: "core/\(ext)Patch")
     #expect(throws: OpenCVError.self) { try names.at(-1) }
     #expect(throws: OpenCVError.self) { try names.at(3) }
-    #expect(throws: OpenCVError.self) { try names.at(1).name() }
+    #expect(throws: OpenCVError.self) { try pair.getNode("name").real() }
+    #expect(throws: OpenCVError.self) { try id.string() }
+    #expect(throws: OpenCVError.self) { try scale.string() }
+    #expect(throws: OpenCVError.self) { try steps.real() }
+    #expect(throws: OpenCVError.self) { try pair.string() }
+    #expect(throws: OpenCVError.self) { try reader.root(streamidx: 1) }
+    #expect(try names.at(1).name().isEmpty)
+    #expect(try root.name().isEmpty)
     #expect(throws: OpenCVError.self) { try id.keys() }
     #expect(throws: OpenCVError.self) { try id.getNode("missing") }
     #expect(throws: OpenCVError.self) { try pair.at(0) }

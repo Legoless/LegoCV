@@ -142,13 +142,12 @@ internal import CLegoCV
     return unsafe FileNode.lift(_result)
   }
 
-  /// Returns the top-level mapping
+  /// Returns the top-level mapping. Throws `OpenCVError` if the stream does not exist.
   ///
   /// C++: `cv::FileStorage::root`
   ///
   /// - Parameters:
-  ///   - streamidx: Zero-based index of the stream. In most cases there is only one stream in the file. However, YAML supports multiple streams and so there can be several.
-  /// - Returns: The top-level mapping.
+  ///   - streamidx: Zero-based stream index. A YAML document can contain several streams.
   public func root(streamidx: Int = 0) throws(OpenCVError) -> FileNode {
     var _arena = Arena()
     defer { _arena.end() }
@@ -159,6 +158,8 @@ internal import CLegoCV
     return unsafe FileNode.lift(_result)
   }
 
+  /// Looks up a key. A missing key returns an empty node. Check `empty()` before reading its value.
+  ///
   /// C++: `cv::FileStorage::operator[]`
   public func getNode(_ nodename: String) throws(OpenCVError) -> FileNode {
     var _arena = Arena()
@@ -339,10 +340,9 @@ internal import CLegoCV
     unsafe self.init(adopting: _result!)
   }
 
-  /// C++: `cv::FileNode::operator[]`
+  /// Looks up a key. A missing key returns an empty node. Check `empty()` before reading its value.
   ///
-  /// - Parameters:
-  ///   - nodename: Name of an element in the mapping node.
+  /// C++: `cv::FileNode::operator[]`
   public func getNode(_ nodename: String) throws(OpenCVError) -> FileNode {
     var _arena = Arena()
     defer { _arena.end() }
@@ -473,6 +473,8 @@ internal import CLegoCV
     return _result
   }
 
+  /// Returns the key or an empty string for a nameless or missing node.
+  ///
   /// C++: `cv::FileNode::name`
   public func name() throws(OpenCVError) -> String {
     var _arena = Arena()
@@ -503,8 +505,7 @@ internal import CLegoCV
     return _result
   }
 
-  /// Internal method used when reading FileStorage.
-  ///   Sets the type (int, real or string) and value of the previously created node.
+  /// Reads an integer or real value as a `Double`. Throws `OpenCVError` for any other node.
   ///
   /// C++: `cv::FileNode::real`
   public func real() throws(OpenCVError) -> Double {
@@ -516,6 +517,8 @@ internal import CLegoCV
     return _result
   }
 
+  /// Reads a text value. Throws `OpenCVError` for any other node.
+  ///
   /// C++: `cv::FileNode::string`
   public func string() throws(OpenCVError) -> String {
     var _arena = Arena()

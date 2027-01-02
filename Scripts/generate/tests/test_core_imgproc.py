@@ -87,3 +87,11 @@ class CoreAndImgprocTests(unittest.TestCase):
         self.assertIn("cv.Feature2D.write", checked)
         self.assertIn("cv.DescriptorMatcher.write", checked)
         self.assertGreaterEqual(sum(checked.values()), 9)
+
+    def test_file_node_documentation_distinguishes_names_and_values(self):
+        descriptions = {c.source.name: swift.functions(c) for c in self.api.calls["core"] if c.name != "at"}
+        for owner in ("cv.FileNode", "cv.FileStorage"):
+            self.assertIn("missing key", descriptions[owner + ".operator[]"])
+        self.assertIn("empty string", descriptions["cv.FileNode.name"])
+        for name in ("cv.FileNode.real", "cv.FileNode.string", "cv.FileStorage.root"):
+            self.assertIn("Throws `OpenCVError`", descriptions[name])
