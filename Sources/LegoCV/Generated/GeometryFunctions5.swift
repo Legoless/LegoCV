@@ -11,6 +11,117 @@
 internal import CLegoCV
 
 extension CV {
+  /// This function reconstructs 3-dimensional points (in homogeneous coordinates) by using
+  /// their observations with a stereo camera.
+  ///
+  /// Note:
+  ///   Keep in mind that all input data should be of float type in order for this function to work.
+  ///
+  /// Note:
+  ///   If the projection matrices from `stereoRectify` are used, then the returned points are
+  ///   represented in the first camera's rectified coordinate system.
+  ///
+  /// See also:
+  ///   reprojectImageTo3D
+  ///
+  /// C++: `cv::triangulatePoints`
+  ///
+  /// - Parameters:
+  ///   - projMatr1: 3x4 projection matrix of the first camera, i.e. this matrix projects 3D points given in the world's coordinate system into the first image.
+  ///   - projMatr2: 3x4 projection matrix of the second camera, i.e. this matrix projects 3D points given in the world's coordinate system into the second image.
+  ///   - projPoints1: 2xN array of feature points in the first image. In the case of the c++ version, it can be also a vector of feature points or two-channel matrix of size 1xN or Nx1.
+  ///   - projPoints2: 2xN array of corresponding points in the second image. In the case of the c++ version, it can be also a vector of feature points or two-channel matrix of size 1xN or Nx1.
+  /// - Returns: 4xN array of reconstructed points in homogeneous coordinates. These points are returned in the world's coordinate system.
+  public static func triangulatePoints(
+    _ projMatr1: Mat,
+    _ projMatr2: Mat,
+    projPoints1: Mat,
+    projPoints2: Mat
+  ) throws(OpenCVError) -> Mat {
+    var _out_points4D = Mat()
+    try Self.triangulatePoints(projMatr1, projMatr2, projPoints1: projPoints1, projPoints2: projPoints2, into: &_out_points4D)
+    return _out_points4D
+  }
+
+  /// This function reconstructs 3-dimensional points (in homogeneous coordinates) by using
+  /// their observations with a stereo camera.
+  /// C++: `cv::triangulatePoints`
+  /// - Parameter points4D: 4xN array of reconstructed points in homogeneous coordinates. These points are returned in the world's coordinate system. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  public static func triangulatePoints(
+    _ projMatr1: Mat,
+    _ projMatr2: Mat,
+    projPoints1: Mat,
+    projPoints2: Mat,
+    into points4D: inout Mat
+  ) throws(OpenCVError) {
+    try projMatr1.withHandle { _arg_projMatr1 throws(OpenCVError) in
+      try projMatr2.withHandle { _arg_projMatr2 throws(OpenCVError) in
+        try projPoints1.withHandle { _arg_projPoints1 throws(OpenCVError) in
+          try projPoints2.withHandle { _arg_projPoints2 throws(OpenCVError) in
+            try points4D.withOutputHandle { _arg_points4D throws(OpenCVError) in
+              try unsafe check(lcv_geometry_triangulatePoints(_arg_projMatr1, _arg_projMatr2, _arg_projPoints1, _arg_projPoints2, _arg_points4D))
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// Refines coordinates of corresponding points.
+  ///
+  /// The function implements the Optimal Triangulation Method (see Multiple View Geometry (HartleyZ00) for details).
+  /// For each given point correspondence points1[i] \<-\> points2[i], and a fundamental matrix F, it
+  /// computes the corrected correspondences newPoints1[i] \<-\> newPoints2[i] that minimize the geometric
+  /// error `d(points1[i], newPoints1[i])^2 + d(points2[i],newPoints2[i])^2` (where `d(a,b)` is the
+  /// geometric distance between points `a` and `b` ) subject to the epipolar constraint
+  /// `newPoints2^T \cdot F \cdot newPoints1 = 0` .
+  ///
+  /// C++: `cv::correctMatches`
+  ///
+  /// - Parameters:
+  ///   - F: 3x3 fundamental matrix.
+  ///   - points1: 1xN array containing the first set of points.
+  ///   - points2: 1xN array containing the second set of points.
+  /// - Returns: `newPoints1`: The optimized points1. `newPoints2`: The optimized points2.
+  public static func correctMatches(
+    _ F: Mat,
+    points1: Mat,
+    points2: Mat
+  ) throws(OpenCVError) -> (newPoints1: Mat, newPoints2: Mat) {
+    var _out_newPoints1 = Mat()
+    var _out_newPoints2 = Mat()
+    try Self.correctMatches(F, points1: points1, points2: points2, into: &_out_newPoints1, newPoints2: &_out_newPoints2)
+    return (newPoints1: _out_newPoints1, newPoints2: _out_newPoints2)
+  }
+
+  /// Refines coordinates of corresponding points.
+  /// C++: `cv::correctMatches`
+  /// - Parameter newPoints1: The optimized points1. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// - Parameter newPoints2: The optimized points2. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  public static func correctMatches(
+    _ F: Mat,
+    points1: Mat,
+    points2: Mat,
+    into newPoints1: inout Mat,
+    newPoints2: inout Mat
+  ) throws(OpenCVError) {
+    try F.withHandle { _arg_F throws(OpenCVError) in
+      try points1.withHandle { _arg_points1 throws(OpenCVError) in
+        try points2.withHandle { _arg_points2 throws(OpenCVError) in
+          try newPoints1.withOutputHandle { _arg_newPoints1 throws(OpenCVError) in
+            try newPoints2.withOutputHandle { _arg_newPoints2 throws(OpenCVError) in
+              try unsafe check(lcv_geometry_correctMatches(_arg_F, _arg_points1, _arg_points2, _arg_newPoints1, _arg_newPoints2))
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
   /// Calculates the Sampson Distance between two points.
   ///
   /// The function cv::sampsonDistance calculates and returns the first order approximation of the geometric error as:
@@ -782,66 +893,6 @@ extension CV {
     try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
       try result.withOutputHandle { _result throws(OpenCVError) in
         try unsafe check(lcv_geometry_getDefaultNewCameraMatrix(_arg_cameraMatrix, _arg_imgsize, centerPrincipalPoint, _result))
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Returns the new camera intrinsic matrix based on the free scaling parameter.
-  ///
-  /// The function computes and returns the optimal new camera intrinsic matrix based on the free scaling parameter.
-  /// By varying this parameter, you may retrieve only sensible pixels alpha=0 , keep all the original
-  /// image pixels if there is valuable information in the corners alpha=1 , or get something in between.
-  /// When alpha\>0 , the undistorted result is likely to have some black pixels corresponding to
-  /// "virtual" pixels outside of the captured distorted image. The original camera intrinsic matrix, distortion
-  /// coefficients, the computed new camera intrinsic matrix, and newImageSize should be passed to
-  /// `initUndistortRectifyMap` to produce the maps for `remap` .
-  ///
-  /// C++: `cv::getOptimalNewCameraMatrix`
-  ///
-  /// - Parameters:
-  ///   - cameraMatrix: Input camera intrinsic matrix.
-  ///   - distCoeffs: Input vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\text{ of 4, 5, 8, 12 or 14 elements}`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-  ///   - imageSize: Original image size.
-  ///   - alpha: Free scaling parameter between 0 (when all the pixels in the undistorted image are valid) and 1 (when all the source image pixels are retained in the undistorted image). See `stereoRectify` for details.
-  ///   - newImgSize: Image size after rectification. By default, it is set to imageSize .
-  ///   - centerPrincipalPoint: Optional flag that indicates whether in the new camera intrinsic matrix the principal point should be at the image center or not. By default, the principal point is chosen to best fit a subset of the source image (determined by alpha) to the corrected image.
-  /// - Returns: `result`: new_camera_matrix Output new camera intrinsic matrix. `validPixROI`: Optional output rectangle that outlines all-good-pixels region in the undistorted image. See roi1, roi2 description in `stereoRectify` .
-  public static func getOptimalNewCameraMatrix(
-    _ cameraMatrix: Mat,
-    distCoeffs: Mat,
-    imageSize: Size,
-    alpha: Double,
-    newImgSize: Size = Size(),
-    centerPrincipalPoint: Bool = false
-  ) throws(OpenCVError) -> (result: Mat, validPixROI: Rect) {
-    var _out_result = Mat()
-    let _other = try Self.getOptimalNewCameraMatrix(cameraMatrix, distCoeffs: distCoeffs, imageSize: imageSize, alpha: alpha, newImgSize: newImgSize, centerPrincipalPoint: centerPrincipalPoint, into: &_out_result)
-    return (result: _out_result, validPixROI: _other)
-  }
-
-  /// Returns the new camera intrinsic matrix based on the free scaling parameter.
-  /// C++: `cv::getOptimalNewCameraMatrix`
-  /// - Parameter result: new_camera_matrix Output new camera intrinsic matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
-  public static func getOptimalNewCameraMatrix(
-    _ cameraMatrix: Mat,
-    distCoeffs: Mat,
-    imageSize: Size,
-    alpha: Double,
-    newImgSize: Size = Size(),
-    centerPrincipalPoint: Bool = false,
-    into result: inout Mat
-  ) throws(OpenCVError) -> Rect {
-    let _arg_imageSize = try imageSize.c
-    let _arg_newImgSize = try newImgSize.c
-    var _arg_validPixROI = lcv_core_Rect()
-    return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
-      return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-        return try result.withOutputHandle { _result throws(OpenCVError) in
-          try unsafe check(lcv_geometry_getOptimalNewCameraMatrix(_arg_cameraMatrix, _arg_distCoeffs, _arg_imageSize, alpha, _arg_newImgSize, &_arg_validPixROI, centerPrincipalPoint, _result))
-          return Rect.lift(_arg_validPixROI)
-        }
       }
     }
   }

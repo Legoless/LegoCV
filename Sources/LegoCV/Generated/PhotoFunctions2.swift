@@ -13,6 +13,7 @@ internal import CLegoCV
 extension CV {
   /// Smooths detail while preserving edges.
   ///
+  /// Normalized convolution needs three color channels and positive spatial and range scales. On small, flat images try a smaller `sigmaS`.
   /// C++: `cv::edgePreservingFilter`
   ///
   /// - Parameters:
@@ -34,6 +35,7 @@ extension CV {
 
   /// Smooths detail while preserving edges.
   ///
+  /// Normalized convolution needs three color channels and positive spatial and range scales. On small, flat images try a smaller `sigmaS`.
   /// C++: `cv::edgePreservingFilter`
   ///
   /// - Parameters:
@@ -94,6 +96,7 @@ extension CV {
 extension CV {
   /// Pencil-like non-photorealistic line drawing
   ///
+  /// Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
   /// C++: `cv::pencilSketch`
   ///
   /// - Parameters:
@@ -115,6 +118,7 @@ extension CV {
   }
 
   /// Pencil-like non-photorealistic line drawing
+  /// Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
   /// C++: `cv::pencilSketch`
   /// - Parameter dst1: Output 8-bit 1-channel image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter dst2: Output image with the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
@@ -141,6 +145,7 @@ extension CV {
   /// photorealism. Edge-aware filters are ideal for stylization, as they can abstract regions of low
   /// contrast while preserving, or enhancing, high-contrast features.
   ///
+  /// Use a BGR image with three 8-bit channels and a positive `sigmaR`. For a small image with flat regions, reduce `sigmaS` to fit the filter window.
   /// C++: `cv::stylization`
   ///
   /// - Parameters:
@@ -157,6 +162,7 @@ extension CV {
   /// Stylization aims to produce digital imagery with a wide variety of effects not focused on
   /// photorealism. Edge-aware filters are ideal for stylization, as they can abstract regions of low
   /// contrast while preserving, or enhancing, high-contrast features.
+  /// Use a BGR image with three 8-bit channels and a positive `sigmaR`. For a small image with flat regions, reduce `sigmaS` to fit the filter window.
   /// C++: `cv::stylization`
   /// - Parameter dst: Output image with the same size and type as src. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func stylization(

@@ -46,6 +46,17 @@ reject "func f(_ type: AdaptiveThresholdTypes) -> Int { switch type { $cases } }
 accept 'var points = [KeyPoint](); _ = try ORB.create().detectAndCompute(Mat(), keypoints: &points)'
 reject '_ = try ORB.create().detectAndCompute(Mat(), mask: nil, useProvidedKeypoints: true)' "extra argument|no exact matches"
 
+pose="Mat(), imagePoints: Mat(), cameraMatrix: Mat(), distCoeffs: Mat()"
+accept "var r = Mat(), t = Mat(); _ = try CV.solvePnP($pose, rvec: &r, tvec: &t)"
+reject "_ = try CV.solvePnP($pose, useExtrinsicGuess: true)" "extra argument|no exact matches"
+
+# Only the point-cloud factories produce initialized octrees.
+accept '_ = try Octree.createWithDepth(4, pointCloud: Mat()); _ = try Octree.createWithResolution(1, pointCloud: Mat())'
+reject '_ = try Octree.createWithDepth(4, size: 2)' 'incorrect argument label|extra argument'
+reject '_ = try Octree.createWithResolution(1, size: 2)' 'incorrect argument label|extra argument'
+accept '_ = try PyRotationWarper(type: "plane", scale: 1)'
+reject '_ = try PyRotationWarper()' 'missing argument|missing arguments'
+
 # Reading accepts a combination of modes. A cloning method or a writer key is a single choice.
 accept 'let modes: ImreadModes = [.color, .ignoreOrientation]'
 reject 'let method: SeamlessCloneFlags = [.normalClone, .mixedClone]' "cannot convert value of type|cannot assign value of type"

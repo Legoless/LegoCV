@@ -1,6 +1,7 @@
 // Extra checks for the XCFramework, run from a disposable copy of the Swift package.
 #include "CLegoCV.h"
 #include <opencv2/opencv.hpp>
+#include <opencv2/core/utils/filesystem.hpp>
 #include <opencv2/ptcloud.hpp>
 #include <opencv2/videoio/registry.hpp>
 #include <cstdio>
@@ -9,10 +10,11 @@
 #error The Apple package must not expose window APIs
 #endif
 
-extern "C" int checkAppleOpenCV() noexcept {
+extern "C" int checkAppleOpenCV(const char* fixture) noexcept {
     try {
         CV_Assert(cv::getVersionString() == CV_VERSION);
         CV_Assert(cv::videoio_registry::isBackendBuiltIn(cv::CAP_AVFOUNDATION));
+        CV_Assert(cv::utils::fs::exists(fixture));
 
         const cv::Mat image(12, 16, CV_8UC3, cv::Scalar(10, 20, 30));
         for (const cv::String ext : {".jpg", ".png", ".webp", ".tiff"}) {

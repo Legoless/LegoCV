@@ -25,6 +25,7 @@
     "cv.stereoRectifyUncalibrated": {"points1": "contiguous", "points2": "contiguous"},
     "cv.fisheye.stereoRectify": {"D1": "contiguous", "D2": "contiguous", "tvec": "contiguous"}
   },
+  "// checks": "The matchers read a border of rows or columns that a small image doesn't have.",
   "// zeroed": "Matching can leave disparities outside the valid image regions unwritten.",
   "zeroed": {
     "cv.StereoMatcher.compute": ["disparity"]
@@ -32,6 +33,15 @@
   "// updates": "Speckle filtering uses only part of its wavefront stack. Preserve the existing workspace and initialize any newly allocated bytes.",
   "updates": {
     "cv.filterSpeckles": ["buf"]
+  },
+  "checks": {
+    "cv.stereoRectifyUncalibrated": ["lcv::mat(arg_F).size() == cv::Size(3, 3)"],
+    "cv.stereoRectify": [
+      "lcv::cameraFits(lcv::mat(arg_cameraMatrix1)) && lcv::cameraFits(lcv::mat(arg_cameraMatrix2))",
+      "lcv::distortionFits(lcv::mat(arg_distCoeffs1)) && lcv::distortionFits(lcv::mat(arg_distCoeffs2))"
+    ],
+    "cv.StereoMatcher.compute": ["lcv::matcherFits(lcv::ref<cv::StereoMatcher>(instance), lcv::mat(arg_left))"],
+    "cv.validateDisparity": ["arg_disparity->m.dims <= 2"]
   },
   "mat_inputs": {
     "cv.StereoMatcher.compute(Mat left, Mat right, Mat disparity)": {"left": "borrow", "right": "borrow"}

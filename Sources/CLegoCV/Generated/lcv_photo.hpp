@@ -20,6 +20,8 @@
 #include <opencv2/photo/ccm.hpp>
 #include <opencv2/photo/segmentation.hpp>
 
+#include "lcv_photo_checks.hpp"
+
 #include <mutex>
 
 struct lcv_photo_ccm_ColorCorrectionModel : lcv::Counted {
@@ -28,7 +30,7 @@ struct lcv_photo_ccm_ColorCorrectionModel : lcv::Counted {
 
 struct lcv_photo_segmentation_IntelligentScissorsMB : lcv::Counted {
   cv::Ptr<cv::segmentation::IntelligentScissorsMB> object;
-  cv::Rect bounds;
+  cv::Rect bounds{};
 };
 
 namespace lcv {

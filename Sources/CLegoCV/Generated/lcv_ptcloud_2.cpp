@@ -30,6 +30,7 @@ lcv_status lcv_ptcloud_Volume_new(int32_t arg_vtype, lcv_ptcloud_VolumeSettings 
     auto returned = cv::makePtr<cv::Volume>(lcv::in<cv::VolumeType>(arg_vtype), (arg_settings ? lcv::ref<cv::VolumeSettings>(arg_settings) : VolumeSettings(lcv::in<cv::VolumeType>(arg_vtype))));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::Volume>>(results, returned);
+    out_result->colored = arg_vtype == int(cv::VolumeType::ColorTSDF) || arg_vtype == int(cv::VolumeType::ColorHashTSDF);
     results.commit();
     *result = out_result;
   });
@@ -38,6 +39,7 @@ lcv_status lcv_ptcloud_Volume_new(int32_t arg_vtype, lcv_ptcloud_VolumeSettings 
 lcv_status lcv_ptcloud_Volume_integrate(lcv_ptcloud_Volume *instance, lcv_ptcloud_OdometryFrame *arg_frame, const lcv_mat *arg_pose) noexcept {
   return lcv::guard([&] {
     CV_Assert(lcv::mat(arg_pose).size() == cv::Size(4, 4));
+    CV_Assert(lcv::volumeInputsFit(lcv::ref<cv::OdometryFrame>(arg_frame), instance->colored));
     lcv::ref<cv::Volume>(instance).integrate(lcv::ref<cv::OdometryFrame>(arg_frame), lcv::mat(arg_pose));
   });
 }
@@ -45,6 +47,7 @@ lcv_status lcv_ptcloud_Volume_integrate(lcv_ptcloud_Volume *instance, lcv_ptclou
 lcv_status lcv_ptcloud_Volume_integrate_2(lcv_ptcloud_Volume *instance, const lcv_mat *arg_depth, const lcv_mat *arg_pose) noexcept {
   return lcv::guard([&] {
     CV_Assert(lcv::mat(arg_pose).size() == cv::Size(4, 4));
+    CV_Assert(lcv::mat(arg_depth).channels() == 1);
     lcv::ref<cv::Volume>(instance).integrate(lcv::mat(arg_depth), lcv::mat(arg_pose));
   });
 }
@@ -52,7 +55,7 @@ lcv_status lcv_ptcloud_Volume_integrate_2(lcv_ptcloud_Volume *instance, const lc
 lcv_status lcv_ptcloud_Volume_integrate_3(lcv_ptcloud_Volume *instance, const lcv_mat *arg_depth, const lcv_mat *arg_image, const lcv_mat *arg_pose) noexcept {
   return lcv::guard([&] {
     CV_Assert(lcv::mat(arg_pose).size() == cv::Size(4, 4));
-    CV_Assert(!lcv::mat(arg_depth).empty() && lcv::mat(arg_image).size() == lcv::mat(arg_depth).size());
+    CV_Assert(lcv::volumeInputsFit(lcv::mat(arg_depth), lcv::mat(arg_image), instance->colored));
     lcv::ref<cv::Volume>(instance).integrate(lcv::mat(arg_depth), lcv::mat(arg_image), lcv::mat(arg_pose));
   });
 }
@@ -381,8 +384,14 @@ lcv_status lcv_ptcloud_VolumeSettings_getCameraRaycastIntrinsics(lcv_ptcloud_Vol
 lcv_status lcv_ptcloud_loadPointCloud(lcv_array arg_filename, lcv_mat *arg_vertices, lcv_mat *arg_normals, lcv_mat *arg_rgb) noexcept {
   return lcv::guard([&] {
     (void)cv::utils::fs::exists(".");
+    const auto records = lcv::pointCloudRecords(lcv::in<std::string>(arg_filename));
     CV_Assert(cv::utils::fs::exists(lcv::in<std::string>(arg_filename)));
+    CV_Assert(records.complete);
+    arg_vertices->m.release();
+    arg_normals->m.release();
+    arg_rgb->m.release();
     cv::loadPointCloud(lcv::in<std::string>(arg_filename), arg_vertices->m, arg_normals->m, arg_rgb->m);
+    CV_Assert(records.match(arg_vertices->m));
   });
 }
 
@@ -473,7 +482,9 @@ lcv_status lcv_ptcloud_decodeGaussianSplats(const lcv_mat *arg_attributes, lcv_m
 
 lcv_status lcv_ptcloud_decodeGaussianSplatsPacked(const lcv_mat *arg_buf, lcv_mat *arg_splats) noexcept {
   return lcv::guard([&] {
-    cv::decodeGaussianSplatsPacked(lcv::mat(arg_buf), arg_splats->m);
+    auto value_buf = lcv::mat(arg_buf);
+    if (!value_buf.isContinuous()) value_buf = value_buf.clone();
+    cv::decodeGaussianSplatsPacked(value_buf, arg_splats->m);
   });
 }
 
@@ -482,7 +493,9 @@ lcv_status lcv_ptcloud_loadGaussianSplats(lcv_array arg_filename, lcv_mat *arg_s
     (void)cv::utils::fs::exists(".");
     auto value_ply_properties = lcv::in<std::vector<std::string>>(arg_ply_properties);
     CV_Assert(cv::utils::fs::exists(lcv::in<std::string>(arg_filename)));
+    CV_Assert(lcv::splatsComplete(lcv::in<std::string>(arg_filename)));
     cv::loadGaussianSplats(lcv::in<std::string>(arg_filename), arg_splats->m, value_ply_properties);
+    CV_Assert(!arg_splats->m.empty());
   });
 }
 
@@ -490,10 +503,17 @@ lcv_status lcv_ptcloud_loadMesh(lcv_array arg_filename, lcv_mat *arg_vertices, l
   return lcv::guard([&] {
     (void)cv::utils::fs::exists(".");
     std::vector<std::vector<int>> value_indices{};
+    const auto records = lcv::pointCloudRecords(lcv::in<std::string>(arg_filename));
     CV_Assert(cv::utils::fs::exists(lcv::in<std::string>(arg_filename)));
+    CV_Assert(records.complete);
+    arg_vertices->m.release();
+    arg_normals->m.release();
+    arg_colors->m.release();
+    arg_texCoords->m.release();
     cv::loadMesh(lcv::in<std::string>(arg_filename), arg_vertices->m, value_indices, arg_normals->m, arg_colors->m, arg_texCoords->m);
     lcv::Results results;
     auto out_arg_indices = lcv::out<std::vector<std::vector<int>>>(results, value_indices);
+    CV_Assert(records.match(arg_vertices->m, value_indices));
     results.commit();
     *arg_indices = out_arg_indices;
   });
@@ -585,9 +605,15 @@ lcv_status lcv_ptcloud_Octree_createWithDepth(int32_t arg_maxDepth, const lcv_ma
     auto value_colors = lcv::matOrEmpty(arg_colors);
     if (!value_colors.isContinuous()) value_colors = value_colors.clone();
     if (value_colors.cols == 1 && value_colors.channels() == 3) value_colors = value_colors.reshape(3, 1);
+    const auto octreeCube = lcv::octreeCube(value_pointCloud, 0, arg_maxDepth);
+    CV_Assert(octreeCube.depth > 0);
     auto returned = cv::Octree::createWithDepth(arg_maxDepth, value_pointCloud, value_colors);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::Octree>>(results, returned);
+    out_result->points = value_pointCloud.total() * value_pointCloud.channels() / 3;
+    out_result->origin = octreeCube.origin;
+    out_result->resolution = octreeCube.resolution;
+    out_result->depth = octreeCube.depth;
     results.commit();
     *result = out_result;
   });
@@ -601,9 +627,15 @@ lcv_status lcv_ptcloud_Octree_createWithResolution(double arg_resolution, const 
     auto value_colors = lcv::matOrEmpty(arg_colors);
     if (!value_colors.isContinuous()) value_colors = value_colors.clone();
     if (value_colors.cols == 1 && value_colors.channels() == 3) value_colors = value_colors.reshape(3, 1);
+    const auto octreeCube = lcv::octreeCube(value_pointCloud, arg_resolution);
+    CV_Assert(octreeCube.depth > 0);
     auto returned = cv::Octree::createWithResolution(arg_resolution, value_pointCloud, value_colors);
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::Octree>>(results, returned);
+    out_result->points = value_pointCloud.total() * value_pointCloud.channels() / 3;
+    out_result->origin = octreeCube.origin;
+    out_result->resolution = octreeCube.resolution;
+    out_result->depth = octreeCube.depth;
     results.commit();
     *result = out_result;
   });
@@ -614,8 +646,10 @@ lcv_status lcv_ptcloud_Octree_insertPoint(lcv_ptcloud_Octree *instance, lcv_core
     auto value_point = lcv::in<cv::Point3f>(arg_point);
     auto value_color = lcv::in<cv::Point3f>(arg_color);
     CV_Assert(!lcv::ref<cv::Octree>(instance).empty());
+    CV_Assert(!lcv::ref<cv::Octree>(instance).isPointInBound(value_point) || lcv::octreeHolds(value_point, instance->origin, instance->resolution, instance->depth));
     auto returned = lcv::ref<cv::Octree>(instance).insertPoint(value_point, value_color);
     auto out_result = returned;
+    instance->points += returned;
     *result = out_result;
   });
 }

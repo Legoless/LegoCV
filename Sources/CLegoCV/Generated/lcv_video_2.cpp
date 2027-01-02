@@ -400,9 +400,7 @@ lcv_status lcv_video_Tracker_init(lcv_video_Tracker *instance, const lcv_mat *ar
   return lcv::guard([&] {
     auto value_boundingBox = lcv::in<cv::Rect>(arg_boundingBox);
     instance->initialized = instance->hasScore = false;
-    CV_Assert(!value_boundingBox.empty() && value_boundingBox.x >= 0 && value_boundingBox.y >= 0);
-    CV_Assert(value_boundingBox.x <= lcv::mat(arg_image).cols - value_boundingBox.width && value_boundingBox.y <= lcv::mat(arg_image).rows - value_boundingBox.height);
-    CV_Assert(!dynamic_cast<cv::TrackerMIL *>(instance->object.get()) || int64_t(value_boundingBox.width - 1) * (value_boundingBox.height - 1) >= 9);
+    CV_Assert(lcv::trackable(lcv::ref<cv::Tracker>(instance), lcv::mat(arg_image), value_boundingBox));
     lcv::ref<cv::Tracker>(instance).init(lcv::mat(arg_image), value_boundingBox);
     instance->initialized = true;
   });
@@ -413,11 +411,12 @@ lcv_status lcv_video_Tracker_update(lcv_video_Tracker *instance, const lcv_mat *
     cv::Rect value_boundingBox{};
     CV_Assert(instance->initialized);
     CV_Assert(!lcv::mat(arg_image).empty());
+    instance->hasScore = false;
     auto returned = lcv::ref<cv::Tracker>(instance).update(lcv::mat(arg_image), value_boundingBox);
-    instance->hasScore = true;
     lcv::Results results;
     auto out_arg_boundingBox = lcv::out<cv::Rect>(results, value_boundingBox);
     auto out_result = returned;
+    instance->hasScore = true;
     results.commit();
     *arg_boundingBox = out_arg_boundingBox;
     *result = out_result;

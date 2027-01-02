@@ -17,6 +17,7 @@ lcv_status lcv_geometry_triangulatePoints(const lcv_mat *arg_projMatr1, const lc
     if (!value_projPoints1.isContinuous()) value_projPoints1 = value_projPoints1.clone();
     auto value_projPoints2 = lcv::mat(arg_projPoints2);
     if (!value_projPoints2.isContinuous()) value_projPoints2 = value_projPoints2.clone();
+    CV_Assert(lcv::coordinatesFit(value_projPoints1) && lcv::coordinatesFit(value_projPoints2));
     cv::triangulatePoints(lcv::mat(arg_projMatr1), lcv::mat(arg_projMatr2), value_projPoints1, value_projPoints2, arg_points4D->m);
   });
 }
@@ -100,6 +101,7 @@ lcv_status lcv_geometry_estimateAffine2D_2(const lcv_mat *arg_pts1, const lcv_ma
     auto value_pts2 = lcv::mat(arg_pts2);
     if (!value_pts2.isContinuous()) value_pts2 = value_pts2.clone();
     auto value_params = lcv::in<cv::UsacParams>(arg_params);
+    CV_Assert(lcv::samplerFits(value_params));
     lcv::assign(result, cv::estimateAffine2D(value_pts1, value_pts2, arg_inliers->m, value_params));
   });
 }
@@ -153,6 +155,7 @@ lcv_status lcv_geometry_filterHomographyDecompByVisibleRefpoints(lcv_array arg_r
     auto value_normals = lcv::in<std::vector<cv::Mat>>(arg_normals);
     auto value_pointsMask = lcv::matOrEmpty(arg_pointsMask);
     if (!value_pointsMask.isContinuous()) value_pointsMask = value_pointsMask.clone();
+    CV_Assert(lcv::mat(arg_beforePoints).total() == lcv::mat(arg_afterPoints).total());
     cv::filterHomographyDecompByVisibleRefpoints(value_rotations, value_normals, lcv::mat(arg_beforePoints), lcv::mat(arg_afterPoints), arg_possibleSolutions->m, value_pointsMask);
   });
 }
@@ -193,6 +196,7 @@ lcv_status lcv_geometry_getOptimalNewCameraMatrix(const lcv_mat *arg_cameraMatri
     auto value_imageSize = lcv::in<cv::Size>(arg_imageSize);
     auto value_newImgSize = lcv::in<cv::Size>(arg_newImgSize);
     cv::Rect value_validPixROI{};
+    CV_Assert(lcv::distortionFits(lcv::matOrEmpty(arg_distCoeffs)));
     lcv::assign(result, cv::getOptimalNewCameraMatrix(lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), value_imageSize, arg_alpha, value_newImgSize, &value_validPixROI, arg_centerPrincipalPoint));
     lcv::Results results;
     auto out_arg_validPixROI = lcv::out<cv::Rect>(results, value_validPixROI);
@@ -206,6 +210,8 @@ lcv_status lcv_geometry_undistortPoints(const lcv_mat *arg_src, lcv_mat *arg_dst
     auto value_src = lcv::mat(arg_src);
     if (!value_src.isContinuous()) value_src = value_src.clone();
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
+    CV_Assert(lcv::distortionFits(lcv::matOrEmpty(arg_distCoeffs)));
+    CV_Assert(lcv::terminates(value_criteria));
     cv::undistortPoints(value_src, arg_dst->m, lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), lcv::matOrEmpty(arg_R), lcv::matOrEmpty(arg_P), value_criteria);
   });
 }
@@ -215,6 +221,8 @@ lcv_status lcv_geometry_undistortImagePoints(const lcv_mat *arg_src, lcv_mat *ar
     auto value_src = lcv::mat(arg_src);
     if (!value_src.isContinuous()) value_src = value_src.clone();
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
+    CV_Assert(lcv::distortionFits(lcv::matOrEmpty(arg_distCoeffs)));
+    CV_Assert(lcv::terminates(value_criteria));
     cv::undistortImagePoints(value_src, arg_dst->m, lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), value_criteria);
   });
 }
@@ -241,6 +249,7 @@ lcv_status lcv_geometry_fisheye_distortPoints(const lcv_mat *arg_undistorted, lc
     if (!value_K.isContinuous()) value_K = value_K.clone();
     auto value_D = lcv::mat(arg_D);
     if (!value_D.isContinuous()) value_D = value_D.clone();
+    CV_Assert(lcv::isReal(value_D));
     cv::fisheye::distortPoints(value_undistorted, arg_distorted->m, value_K, value_D, arg_alpha);
   });
 }
@@ -253,6 +262,7 @@ lcv_status lcv_geometry_fisheye_distortPoints_2(const lcv_mat *arg_undistorted, 
     if (!value_K.isContinuous()) value_K = value_K.clone();
     auto value_D = lcv::mat(arg_D);
     if (!value_D.isContinuous()) value_D = value_D.clone();
+    CV_Assert(lcv::isReal(value_D));
     cv::fisheye::distortPoints(value_undistorted, arg_distorted->m, lcv::mat(arg_Kundistorted), value_K, value_D, arg_alpha);
   });
 }
@@ -264,6 +274,8 @@ lcv_status lcv_geometry_fisheye_undistortPoints(const lcv_mat *arg_distorted, lc
     auto value_D = lcv::mat(arg_D);
     if (!value_D.isContinuous()) value_D = value_D.clone();
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
+    CV_Assert(lcv::isReal(value_D));
+    CV_Assert(lcv::terminates(value_criteria));
     cv::fisheye::undistortPoints(value_distorted, arg_undistorted->m, lcv::mat(arg_K), value_D, lcv::matOrEmpty(arg_R), lcv::matOrEmpty(arg_P), value_criteria);
   });
 }
@@ -289,6 +301,8 @@ lcv_status lcv_geometry_fisheye_solvePnP(const lcv_mat *arg_objectPoints, const 
     auto value_distCoeffs = lcv::mat(arg_distCoeffs);
     if (!value_distCoeffs.isContinuous()) value_distCoeffs = value_distCoeffs.clone();
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
+    CV_Assert(lcv::isReal(value_distCoeffs));
+    CV_Assert(lcv::terminates(value_criteria));
     auto returned = cv::fisheye::solvePnP(value_objectPoints, value_imagePoints, lcv::mat(arg_cameraMatrix), value_distCoeffs, arg_rvec->m, arg_tvec->m, false, arg_flags, value_criteria);
     auto out_result = returned;
     *result = out_result;
@@ -306,6 +320,8 @@ lcv_status lcv_geometry_fisheye_solvePnP_guess(const lcv_mat *arg_objectPoints, 
     auto value_distCoeffs = lcv::mat(arg_distCoeffs);
     if (!value_distCoeffs.isContinuous()) value_distCoeffs = value_distCoeffs.clone();
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
+    CV_Assert(lcv::isReal(value_distCoeffs));
+    CV_Assert(lcv::terminates(value_criteria));
     auto returned = cv::fisheye::solvePnP(value_objectPoints, value_imagePoints, lcv::mat(arg_cameraMatrix), value_distCoeffs, arg_rvec->m, arg_tvec->m, true, arg_flags, value_criteria);
     auto out_result = returned;
     *result = out_result;
@@ -323,6 +339,8 @@ lcv_status lcv_geometry_fisheye_solvePnPRansac(const lcv_mat *arg_objectPoints, 
     auto value_distCoeffs = lcv::mat(arg_distCoeffs);
     if (!value_distCoeffs.isContinuous()) value_distCoeffs = value_distCoeffs.clone();
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
+    CV_Assert(lcv::isReal(value_distCoeffs));
+    CV_Assert(lcv::terminates(value_criteria));
     auto returned = cv::fisheye::solvePnPRansac(value_objectPoints, value_imagePoints, lcv::mat(arg_cameraMatrix), value_distCoeffs, arg_rvec->m, arg_tvec->m, false, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags, value_criteria);
     if (!returned) {
       arg_rvec->m.release();
@@ -350,6 +368,8 @@ lcv_status lcv_geometry_fisheye_solvePnPRansac_guess(const lcv_mat *arg_objectPo
     auto value_distCoeffs = lcv::mat(arg_distCoeffs);
     if (!value_distCoeffs.isContinuous()) value_distCoeffs = value_distCoeffs.clone();
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
+    CV_Assert(lcv::isReal(value_distCoeffs));
+    CV_Assert(lcv::terminates(value_criteria));
     auto returned = cv::fisheye::solvePnPRansac(value_objectPoints, value_imagePoints, lcv::mat(arg_cameraMatrix), value_distCoeffs, arg_rvec->m, arg_tvec->m, true, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags, value_criteria);
     auto out_result = returned;
     *result = out_result;
@@ -360,6 +380,7 @@ lcv_status lcv_geometry_buildMST(int32_t arg_numNodes, lcv_array arg_inputEdges,
   return lcv::guard([&] {
     auto value_inputEdges = lcv::in<std::vector<cv::MSTEdge>>(arg_inputEdges);
     std::vector<cv::MSTEdge> value_resultingEdges{};
+    CV_Assert(std::none_of(value_inputEdges.begin(), value_inputEdges.end(), [](const cv::MSTEdge &e) { return e.source < 0 || e.target < 0; }));
     auto returned = cv::buildMST(arg_numNodes, value_inputEdges, value_resultingEdges, lcv::in<cv::MSTAlgorithm>(arg_algorithm), arg_root);
     lcv::Results results;
     auto out_arg_resultingEdges = lcv::out<std::vector<cv::MSTEdge>>(results, value_resultingEdges);

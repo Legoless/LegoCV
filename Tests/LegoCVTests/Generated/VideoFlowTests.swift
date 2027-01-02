@@ -160,7 +160,8 @@ import Testing
     let a = try fixture("video/first"), b = try fixture("video/second")
     var flow = Mat()
     try dis.calc(a, I1: b, flow: &flow)
-    try dis.collectGarbage()
+    // Clearing DIS would also discard its refinement processors. A refused cleanup leaves it usable.
+    #expect(throws: OpenCVError.self) { try dis.collectGarbage() }
     // Float gradients and refinement accumulate rounding at patch boundaries.
     try expect(flow, matches: "video/dis", Tolerance(maximum: 3e-6, share: 1))
     #expect(throws: OpenCVError.self) { try dis.calc(a, I1: fixture("photo/gray"), flow: &flow) }

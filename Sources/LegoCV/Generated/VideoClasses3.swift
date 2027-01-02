@@ -698,6 +698,7 @@ internal import CLegoCV
 
   /// Starts tracking a target in the first frame and resets any previous score.
   ///
+  /// TrackerMIL needs a box entirely inside the image and large enough to sample features. For a CGRect, clip it with `box.intersection(imageBounds)` before converting it to `Rect`.
   /// C++: `cv::Tracker::init`
   ///
   /// - Parameters:

@@ -91,13 +91,39 @@
   },
   "checks": {
     "cv.imwrite": ["lcv::validGif(lcv::in<std::string>(arg_filename), value_params)"],
-    "cv.imwritemulti": ["lcv::validGif(lcv::in<std::string>(arg_filename), value_params)"],
-    "cv.imwriteanimation": ["lcv::validGif(lcv::in<std::string>(arg_filename), value_params)"],
+    "cv.imwritemulti": ["lcv::validGif(lcv::in<std::string>(arg_filename), value_params)", "lcv::framesFit(lcv::in<std::string>(arg_filename), value_img)"],
+    "cv.imwriteanimation": ["lcv::validGif(lcv::in<std::string>(arg_filename), value_params)", "lcv::framesFit(lcv::in<std::string>(arg_filename), value_animation.frames)"],
     "cv.imwriteWithMetadata": ["value_metadataTypes.size() == value_metadata.size()", "lcv::validGif(lcv::in<std::string>(arg_filename), value_params)"],
     "cv.imencode": ["lcv::validGif(lcv::in<std::string>(arg_ext), value_params)"],
-    "cv.imencodemulti": ["lcv::validGif(lcv::in<std::string>(arg_ext), value_params)"],
-    "cv.imencodeanimation": ["lcv::validGif(lcv::in<std::string>(arg_ext), value_params)"],
+    "cv.imencodemulti": ["lcv::validGif(lcv::in<std::string>(arg_ext), value_params)", "lcv::framesFit(lcv::in<std::string>(arg_ext), value_imgs)"],
+    "cv.imencodeanimation": ["lcv::validGif(lcv::in<std::string>(arg_ext), value_params)", "lcv::framesFit(lcv::in<std::string>(arg_ext), value_animation.frames)"],
     "cv.imencodeWithMetadata": ["value_metadataTypes.size() == value_metadata.size()", "lcv::validGif(lcv::in<std::string>(arg_ext), value_params)"]
+  },
+  "state": {
+    "cv.imwriteanimation": {
+      "before": [
+        "lcv::prepareFrames(value_animation.frames);",
+        "lcv::prepareStill(lcv::in<std::string>(arg_filename), value_animation);"
+      ]
+    },
+    "cv.imwritemulti": {
+      "before": ["lcv::preparePages(lcv::in<std::string>(arg_filename), value_img);"]
+    },
+    "cv.imwriteWithMetadata": {
+      "before": ["lcv::terminateText(lcv::in<std::string>(arg_filename), value_metadataTypes, value_metadata);"]
+    },
+    "cv.imencodeanimation": {
+      "before": [
+        "lcv::prepareFrames(value_animation.frames);",
+        "lcv::prepareStill(lcv::in<std::string>(arg_ext), value_animation);"
+      ]
+    },
+    "cv.imencodemulti": {
+      "before": ["lcv::preparePages(lcv::in<std::string>(arg_ext), value_imgs);"]
+    },
+    "cv.imencodeWithMetadata": {
+      "before": ["lcv::terminateText(lcv::in<std::string>(arg_ext), value_metadataTypes, value_metadata);"]
+    }
   },
   "enums": {
     "cv.ImreadModes": "options",

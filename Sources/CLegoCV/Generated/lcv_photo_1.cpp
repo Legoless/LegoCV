@@ -350,7 +350,7 @@ lcv_status lcv_photo_segmentation_IntelligentScissorsMB_applyImage(lcv_photo_seg
   return lcv::guard([&] {
     instance->bounds = {};
     lcv::returnsItself<cv::segmentation::IntelligentScissorsMB>(lcv::ref<cv::segmentation::IntelligentScissorsMB>(instance).applyImage(lcv::mat(arg_image)));
-    instance->bounds = cv::Rect(cv::Point(), lcv::mat(arg_image).size());
+    instance->bounds = lcv::imageBounds({arg_image});
   });
 }
 
@@ -358,11 +358,7 @@ lcv_status lcv_photo_segmentation_IntelligentScissorsMB_applyImageFeatures(lcv_p
   return lcv::guard([&] {
     instance->bounds = {};
     lcv::returnsItself<cv::segmentation::IntelligentScissorsMB>(lcv::ref<cv::segmentation::IntelligentScissorsMB>(instance).applyImageFeatures(lcv::mat(arg_non_edge), lcv::mat(arg_gradient_direction), lcv::mat(arg_gradient_magnitude), lcv::matOrEmpty(arg_image)));
-    for (auto *input : {arg_non_edge, arg_gradient_direction, arg_gradient_magnitude, arg_image})
-      if (input && !input->m.empty()) {
-        instance->bounds = cv::Rect(cv::Point(), input->m.size());
-        break;
-      }
+    instance->bounds = lcv::imageBounds({arg_non_edge, arg_gradient_direction, arg_gradient_magnitude, arg_image});
   });
 }
 

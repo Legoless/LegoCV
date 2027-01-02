@@ -15,6 +15,7 @@ changes apply to methods that write into an existing matrix.
 | `BackgroundSubtractorKNN` | `getkNNSamples()`, `setkNNSamples(_:)` | `getKNNSamples()`, `setKNNSamples(_:)` |
 | Both `CV.detail.BlocksGainCompensator` initializers | `blWidth:`, `blHeight:` | `blockWidth:`, `blockHeight:` |
 | `CV.detail.BlocksChannelsCompensator` initializer | `blWidth:`, `blHeight:` | `blockWidth:`, `blockHeight:` |
+| `PyRotationWarper` initializer | `init()` | `init(type:scale:)` |
 | `PyRotationWarper.buildMaps(_:K:R:)` result | `xmap`, `ymap` | `xMap`, `yMap` |
 | `PyRotationWarper.buildMaps` destinations | `into:ymap:` | `into:yMap:` |
 

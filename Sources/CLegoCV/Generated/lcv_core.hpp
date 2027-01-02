@@ -74,6 +74,9 @@ struct lcv_core_TickMeter : lcv::Counted {
 
 struct lcv_core_Algorithm : lcv::Counted {
   cv::Ptr<cv::Algorithm> object;
+  int modelSize{};
+  cv::Size frameSize{};
+  int frameType{};
 };
 
 namespace lcv {

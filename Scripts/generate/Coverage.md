@@ -23,8 +23,8 @@ Availability measures the generated surface. It does not measure runtime test co
 | ptcloud | 166 | 10 | 12 | 188 | 20 | 0 | 208 |
 | photo | 120 | 15 | 10 | 145 | 3 | 0 | 148 |
 | video | 148 | 20 | 4 | 172 | 0 | 0 | 172 |
-| stitching | 156 | 39 | 9 | 204 | 3 | 0 | 207 |
-| **Total** | **1822** | **169** | **209** | **2200** | **292** | **13** | **2505** |
+| stitching | 155 | 39 | 9 | 203 | 4 | 0 | 207 |
+| **Total** | **1821** | **169** | **209** | **2199** | **293** | **13** | **2505** |
 
 ## What the parser sees
 
@@ -348,6 +348,7 @@ Each enum counts once in the table above regardless of how many constants it has
 | ptcloud | `cv.viz3d.showPoints(String win_name, String obj_name, Mat points)` | window API that requires highgui. The build omits its source and header on every platform |
 | ptcloud | `cv.viz3d.showRGBD(String win_name, String obj_name, Mat img, Matx33f intrinsics, float scale)` | window API that requires highgui. The build omits its source and header on every platform |
 | ptcloud | `cv.viz3d.showSphere(String win_name, String obj_name, float radius, Vec3f color, RenderMode mode, int divs)` | window API that requires highgui. The build omits its source and header on every platform |
+| stitching | `cv.PyRotationWarper.PyRotationWarper()` | OpenCV 5.1.0 leaves the warper uninitialized. Use PyRotationWarper(type:scale:) to select a projection. |
 | stitching | `cv.WarperCreator` | abstract factory without a wrapped constructor or methods. PyRotationWarper selects the concrete warper |
 | stitching | `cv.detail.createLaplacePyrGpu(Mat img, int num_levels, vector_UMat pyr)` | requires CUDA, which is not enabled. Use createLaplacePyr |
 | stitching | `cv.detail.restoreImageFromLaplacePyrGpu(vector_UMat pyr)` | requires CUDA, which is not enabled. Use restoreImageFromLaplacePyr |
@@ -389,17 +390,40 @@ The other 8 lack some or all of their behavior. Several depend on the same missi
 ## Binding notes
 
 - calib — `cv.calibrateMultiview` — OpenCV 5.1.0 checks the lengths of `rs` and `ts` with `.useExtrinsicGuess` but ignores the supplied camera poses. It passes zero flags to the pairwise initializer.
+- features — `cv.ANNIndex.load` — Use the same dimension and metric used to save this index. The file does not record them. Loading checks every node, but some metrics share the same layout.
+- features — `cv.Feature2D.compute` — SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`.
+- features — `cv.Feature2D.detectAndCompute` — SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`.
+- flann — `cv.flann.Index.load` — For a saved LSH index, use 20-bit keys. The OpenCV 5.1.0 loader builds its search table for this key size.
+- geometry — `cv.minEnclosingConvexPolygon` — Choose k from 3 through the number of input points. For a triangle around a larger hull, use `CV.minEnclosingTriangle`. For k of 8 or more, avoid a hull with exactly k + 1 vertices.
+- photo — `cv.CalibrateCRF.process` — Supply one exposure time in seconds per image as a single-channel `Float` matrix. Robertson calibration also needs three 8-bit channels per image.
+- photo — `cv.MergeDebevec.process` — Supply one exposure time in seconds per image as a single-channel `Float` matrix.
+- photo — `cv.MergeExposures.process` — For Debevec and Robertson, supply one exposure time in seconds per image as a single-channel `Float` matrix.
+- photo — `cv.MergeRobertson.process` — Supply one exposure time in seconds per image as a single-channel `Float` matrix.
 - photo — `cv.ccm.ColorCorrectionModel.correctImage` — In OpenCV 5.1.0, `isLinear: true` computes an intermediate linear image but replaces it with the same final output as `false`.
-- ptcloud — `cv.Octree.createWithDepth` — OpenCV 5.1.0 can reject a valid cloud as out of bounds when deriving the cube from its depth. Use `createWithResolution` with the point cloud instead.
-- ptcloud — `cv.Octree.deletePoint` — OpenCV 5.1.0 removes the point but leaves its color in the voxel. Nearby points in that voxel can then report the wrong color. Rebuild a colored tree after deletion.
-- ptcloud — `cv.Octree.insertPoint` — Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.
+- photo — `cv.colorChange` — Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
+- photo — `cv.edgePreservingFilter` — Normalized convolution needs three color channels and positive spatial and range scales. On small, flat images try a smaller `sigmaS`.
+- photo — `cv.illuminationChange` — Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
+- photo — `cv.pencilSketch` — Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
+- photo — `cv.seamlessClone` — Use a destination with three 8-bit channels. Normal and mixed cloning also accept grayscale sources. Monochrome transfer accepts BGRA sources.
+- photo — `cv.stylization` — Use a BGR image with three 8-bit channels and a positive `sigmaR`. For a small image with flat regions, reduce `sigmaS` to fit the filter window.
+- photo — `cv.textureFlattening` — Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
+- ptcloud — `cv.Octree.KNNSearch` — Distances are only as precise as single-precision coordinates. Far from the origin, a search can prefer a point that is slightly farther away: by up to about 0.02 where coordinates are around 100,000. Move such a cloud closer to the origin first.
+- ptcloud — `cv.Octree.createWithDepth` — OpenCV 5.1.0 makes the cube half as wide as the points need, so this works only if all points are in one place. Use `createWithResolution` with the point cloud instead.
+- ptcloud — `cv.Octree.createWithResolution` — OpenCV 5.1.0 rounds the largest extent of the cloud up to a power of two and needs a cube of at least 1, so scale up a cloud no larger than 0.5, for example from meters to millimeters. The resolution must be smaller than that cube. Every point has to lie inside the grid of cells, not on its far face. If a cloud is refused, try a slightly different resolution: points from 0 to 1 work with 0.26, but not with 0.25.
+- ptcloud — `cv.Octree.deletePoint` — Deleting a coordinate removes all copies. Use `clear()` to remove the last point. Rebuild a colored tree after deletion because OpenCV leaves the old color in the voxel.
+- ptcloud — `cv.Octree.insertPoint` — Returns false for a point outside the tree and throws for one exactly on its far face, which OpenCV 5.1.0 puts into the wrong cell. Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.
+- ptcloud — `cv.Octree.radiusNNSearch` — Distances are only as precise as single-precision coordinates. Far from the origin, a search can miss a point just inside the radius: by up to about 0.02 where coordinates are around 100,000. Move such a cloud closer to the origin first.
 - ptcloud — `cv.RgbdNormals.apply` — The cross-product, FALS and SRI methods take four-channel points and return four-channel normals. LINEMOD also accepts a single-channel depth image.
+- ptcloud — `cv.registerDepth` — Choose an output plane at least as wide and as tall as the depth image. To get a smaller result, register first and resize afterward.
 - ptcloud — `cv.saveMesh` — Use a regular OBJ or PLY file. Each vertex, normal and color has three Float channels. Texture coordinates have two or three. Each face needs at least three valid zero-based indices.
 - ptcloud — `cv.savePointCloud` — Use a regular OBJ or PLY file. Supply one three-channel Float vector per vertex and per optional normal or color. The writer replaces the destination only after checking the complete file.
 - ptcloud — `cv.warpFrame` — Pass an empty image for a depth-only warp. The result contains an empty `warpedImage` and the projected depth and mask.
 - stitching — `cv.PyRotationWarper.getScale` — OpenCV 5.1.0 always returns 1 here, even when the projection uses another scale.
 - stitching — `cv.PyRotationWarper.setScale` — OpenCV 5.1.0 ignores this setter. Choose the scale in `PyRotationWarper(type:scale:)`.
 - stitching — `cv.Stitcher.composePanorama` — Composition consumes the stored seam images. Supply replacement images or estimate a new transform before composing again.
+- video — `cv.BackgroundSubtractor.apply` — After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model. A frame of another size or type rebuilds it as well.
+- video — `cv.DenseOpticalFlow.collectGarbage` — OpenCV 5.1.0 cannot safely clear DIS optical flow buffers. Release the DIS object and create a new one instead.
+- video — `cv.Tracker.init` — TrackerMIL needs a box entirely inside the image and large enough to sample features. For a CGRect, clip it with `box.intersection(imageBounds)` before converting it to `Rect`.
 - videoio — `cv.VideoCapture.waitAny` — OpenCV 5.1.0 supports only V4L2 captures here. Closed streams, mixed backends and ordinary video files throw `OpenCVError`.
 - videoio — `cv.VideoWriter.write` — The built-in MJPEG and AVFoundation writers require `UInt8` frames. The image sequence backend also accepts 16-bit PNG frames.
 

@@ -40,6 +40,8 @@ returned anything else, and every declaration it returned is generated or listed
   The overload with `inout` arguments sets the flag. For example, `detectAndCompute` accepts
   `keypoints: &points` and updates the list to match the descriptors. Without this argument it
   detects the keypoints itself and returns them with the descriptors.
+  For boolean solvers, `empty_on_failure` clears the specified matrix outputs when an unseeded
+  solve returns false. Seeded calls keep the solver's updates to the caller's vectors.
 - A plain `T &` without a mark can be a result, as in `overlapRoi`. Generation stops until someone has
   read the implementation and listed the argument, in `modes` with its direction or in `inputs` when
   OpenCV only reads it. Objects with a handle need no entry, because both sides see the same object.
@@ -136,6 +138,9 @@ Matrix property setters always store clones. A getter or method result must stay
 when the next operation changes the object's buffers. The all-module suite checks both
 directions with KalmanFilter and checks stored training descriptors with BFMatcher.
 
+`mat_layouts` marks matrix inputs whose C++ readers require packed storage. `contiguous` copies
+only strided inputs. `triples` also views an N × 1 column of three-channel points as a single row.
+
 ## Outputs that OpenCV writes in part
 
 The `into:` form normally shows OpenCV an empty matrix, so a result never depends on the destination's
@@ -157,11 +162,49 @@ untouched as a whole when it finds nothing need no entry. They are empty then.
 OpenCV reads some indices, lists and empty objects without checking them. `checks` lists C++ conditions that
 OpenCV assumes, and a false one throws an error before the call. A check keyed by the full argument list takes
 precedence over the function-wide checks. `arg_name` is the C argument, `value_name` a converted list or struct
-and `instance->object` the object. Helpers that several checks share are in `lcv_runtime.hpp`.
+and `instance->object` the object. The shared helpers are in `runtime/lcv_runtime.hpp`.
+Module-specific checks use the headers listed in `lcvgen/cpp.py`.
 
-The checks cover empty and mismatched matrices, codes that OpenCV doesn't expect and calls in the wrong order.
-They don't cover sizes, distances or iteration counts near the limits of `int`, infinities, or nested text
-expressions. Some of those still run out of memory, take forever or read outside a matrix in OpenCV 5.1.0.
+The `state` table tracks information OpenCV does not expose. Each entry names a function or an
+overload, just like `checks`. The overload entry takes precedence. Give each phase a list of C++
+statements. `let` runs after argument conversion and before checking the preconditions. `before`
+runs after the checks and before the call. `after` runs once the call returns normally and the
+C results are ready, before ownership passes to Swift. Check `returned` explicitly when a call
+can report failure without throwing. Both forms of a call with initial values keep these rules.
+
+Declare zero-initialized fields on the root handle in `ClassInfo.state_fields`. Refer to them as
+`instance->field` on methods or `out_result->field` after a factory call. For example, the text
+recognizer remembers the beam search prune size when it is set and checks it against the current
+vocabulary only at recognition time. Unknown functions, phases, arguments or handle fields stop
+generation.
+
+Use `api_notes` to explain a restriction in every Swift overload and in the binding notes in
+`Coverage.md`. Each entry has a `text` string and an optional `parameters` table keyed by C++ name
+when the header gives an incorrect parameter description.
+
+The checks cover specific empty or mismatched inputs and calls in the wrong order. They do
+not validate arbitrary files or guarantee that every OpenCV call terminates.
+
+### Known limits in OpenCV 5.1.0
+
+- Save and load an ANN index with the same vector length and distance metric. Loading checks
+  the node layout and indices in one pass. The format has no header identifying the metric,
+  so a structurally compatible file can still compute different distances.
+- Give iterative fisheye solvers and undistortion a positive epsilon and an iteration limit.
+  An epsilon-only criterion with a nonpositive threshold can run indefinitely.
+- Keep marker and dictionary sizes, affine sampling steps and denoising windows practical.
+  Extreme values, infinities, deeply nested text expressions and incompatible text-expression
+  shapes can still exhaust memory or fail in native code.
+- Use a consistent contour hierarchy for `drawContours` and a two-dimensional disparity map for
+  `validateDisparity`. Malformed dictionaries, curved QR codes near image edges and AprilTag
+  refinement on tiny markers can still trigger invalid native reads.
+- Prefer `Octree.createWithResolution(_:pointCloud:colors:)` with an N × 3 point matrix.
+  The depth-based factory only takes points that are all in one place. OpenCV builds a wrong
+  tree for a cloud no larger than 0.5, a resolution as large as the cloud, or a point on the far
+  face of its cube. The bridge computes the cube first and refuses those. Recreate a tree after
+  `clear()` to restore its spatial settings.
+- Give a `TextRecognitionModel` one word or character fewer than the network has classes. Greedy
+  decoding does not compare the two and reads past the scores if the vocabulary is longer.
 
 ## Additional override rules
 

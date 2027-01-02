@@ -19,14 +19,22 @@
       }
     }
   },
-  "// checks": "OpenCV indexes per-camera frames before validating every list length. Fisheye stereo checks the three lengths with OR.",
+  "// checks": "OpenCV indexes per-camera frames before validating every list length. Fisheye calibration reads each view as triples and pairs without comparing their number, and never ends without a limit.",
   "checks": {
     "cv.calibrateMultiview": [
-      "std::all_of(value_imagePoints.begin(), value_imagePoints.end(), [&](const auto &camera) { return camera.size() == value_objPoints.size(); })"
+      "lcv::viewsFit(value_objPoints, value_imagePoints, value_detectionMask)"
     ],
+    "cv.fisheye.calibrate": ["lcv::viewsFit(value_objectPoints, value_imagePoints)", "lcv::terminates(value_criteria)"],
     "cv.fisheye.stereoCalibrate": [
-      "value_objectPoints.size() == value_imagePoints1.size() && value_imagePoints1.size() == value_imagePoints2.size()"
+      "lcv::viewsFit(value_objectPoints, value_imagePoints1) && lcv::viewsFit(value_objectPoints, value_imagePoints2)",
+      "lcv::terminates(value_criteria)"
     ]
+  },
+  "// state": "Multiview calibration weighs the cameras by the area of their points, which it reads without the row stride.",
+  "state": {
+    "cv.calibrateMultiview": {
+      "before": ["for (auto &camera : value_imagePoints) for (auto &points : camera) if (!points.isContinuous()) points = points.clone();"]
+    }
   },
   "arguments": {
     "cv.calibrateCamera": {"flags": "CalibrationFlags"},

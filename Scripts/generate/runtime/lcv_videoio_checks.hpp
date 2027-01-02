@@ -1,8 +1,8 @@
 // Input handling for the videoio module.
-#ifndef LCV_VIDEOIO_INPUTS_HPP
-#define LCV_VIDEOIO_INPUTS_HPP
+#ifndef LCV_VIDEOIO_CHECKS_HPP
+#define LCV_VIDEOIO_CHECKS_HPP
 
-#include "lcv_imgcodecs_inputs.hpp"
+#include "lcv_imgcodecs_checks.hpp"
 #include <opencv2/videoio.hpp>
 
 namespace lcv {
@@ -14,6 +14,13 @@ inline bool startsInside(int backend, const std::vector<int> &params) {
   for (size_t i = 0; i + 1 < params.size(); i += 2)
     if (params[i] == cv::CAP_PROP_POS_FRAMES) return params[i + 1] >= 0;
   return true;
+}
+
+/// Reset the Motion JPEG iterator before a retrieve with no preceding grab.
+inline void prepareRetrieve(cv::VideoCapture &capture) {
+  if (capture.isOpened() && capture.get(cv::CAP_PROP_BACKEND) == cv::CAP_OPENCV_MJPEG &&
+      capture.get(cv::CAP_PROP_POS_FRAMES) == 0)
+    capture.set(cv::CAP_PROP_POS_FRAMES, 0);
 }
 
 /// Only image sequences need an encoder suffix. Keep no copy of the output path.

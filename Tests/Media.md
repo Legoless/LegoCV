@@ -125,7 +125,7 @@ require 8-bit images.
 
 `CV.detail.SphericalProjector(scale:K:R:)` sets the scale and camera matrices together.
 Choose a projection and a scale with `PyRotationWarper(type: "plane", scale: 9.5)`.
-The empty constructor throws because OpenCV leaves the implementation pointer null.
+There is no zero-argument initializer.
 OpenCV 5.1.0 implements `getScale()` as a constant 1 and ignores `setScale`. The tests
 compare that behavior with the C++ wrapper.
 

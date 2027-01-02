@@ -15,6 +15,8 @@
 
 #include <opencv2/flann/miniflann.hpp>
 
+#include "lcv_flann_checks.hpp"
+
 struct lcv_flann_flann_Index : lcv::Counted {
   cv::Ptr<cv::flann::Index> object;
 };

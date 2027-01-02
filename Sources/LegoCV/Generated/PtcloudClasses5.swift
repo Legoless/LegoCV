@@ -61,7 +61,7 @@ internal import CLegoCV
 
   /// Create an Octree from the PointCloud data with the specific maxDepth
   ///
-  /// OpenCV 5.1.0 can reject a valid cloud as out of bounds when deriving the cube from its depth. Use `createWithResolution` with the point cloud instead.
+  /// OpenCV 5.1.0 makes the cube half as wide as the points need, so this works only if all points are in one place. Use `createWithResolution` with the point cloud instead.
   /// C++: `cv::Octree::createWithDepth`
   ///
   /// - Parameters:
@@ -86,6 +86,7 @@ internal import CLegoCV
 
   /// Create an Octree from the PointCloud data with the specific resolution
   ///
+  /// OpenCV 5.1.0 rounds the largest extent of the cloud up to a power of two and needs a cube of at least 1, so scale up a cloud no larger than 0.5, for example from meters to millimeters. The resolution must be smaller than that cube. Every point has to lie inside the grid of cells, not on its far face. If a cloud is refused, try a slightly different resolution: points from 0 to 1 work with 0.26, but not with 0.25.
   /// C++: `cv::Octree::createWithResolution`
   ///
   /// - Parameters:
@@ -109,7 +110,7 @@ internal import CLegoCV
 
   /// Insert a point data with color to a OctreeNode.
   ///
-  /// Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.
+  /// Returns false for a point outside the tree and throws for one exactly on its far face, which OpenCV 5.1.0 puts into the wrong cell. Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.
   /// C++: `cv::Octree::insertPoint`
   ///
   /// - Parameters:
@@ -172,7 +173,7 @@ internal import CLegoCV
   /// does not contain other points after deletion, this node will be deleted. In the same way,
   /// its parent node may also be deleted if its last child is deleted.
   ///
-  /// OpenCV 5.1.0 removes the point but leaves its color in the voxel. Nearby points in that voxel can then report the wrong color. Rebuild a colored tree after deletion.
+  /// Deleting a coordinate removes all copies. Use `clear()` to remove the last point. Rebuild a colored tree after deletion because OpenCV leaves the old color in the voxel.
   /// C++: `cv::Octree::deletePoint`
   ///
   /// - Parameters:
@@ -225,6 +226,7 @@ internal import CLegoCV
   /// Search all points that are less than or equal to radius.
   /// And return the number of searched points.
   ///
+  /// Distances are only as precise as single-precision coordinates. Far from the origin, a search can miss a point just inside the radius: by up to about 0.02 where coordinates are around 100,000. Move such a cloud closer to the origin first.
   /// C++: `cv::Octree::radiusNNSearch`
   ///
   /// - Parameters:
@@ -242,6 +244,7 @@ internal import CLegoCV
   }
 
   /// Radius Nearest Neighbor Search in Octree.
+  /// Distances are only as precise as single-precision coordinates. Far from the origin, a search can miss a point just inside the radius: by up to about 0.02 where coordinates are around 100,000. Move such a cloud closer to the origin first.
   /// C++: `cv::Octree::radiusNNSearch`
   /// - Parameter points: Point output. Contains searched points in 3-float format, and output vector is not in order, can be replaced by noArray() if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter squareDists: Dist output. Contains searched squared distance in floats, and output vector is not in order, can be omitted if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
@@ -269,6 +272,7 @@ internal import CLegoCV
   /// Search all points that are less than or equal to radius.
   /// And return the number of searched points.
   ///
+  /// Distances are only as precise as single-precision coordinates. Far from the origin, a search can miss a point just inside the radius: by up to about 0.02 where coordinates are around 100,000. Move such a cloud closer to the origin first.
   /// C++: `cv::Octree::radiusNNSearch`
   ///
   /// - Parameters:
@@ -287,6 +291,7 @@ internal import CLegoCV
   }
 
   ///  Radius Nearest Neighbor Search in Octree.
+  /// Distances are only as precise as single-precision coordinates. Far from the origin, a search can miss a point just inside the radius: by up to about 0.02 where coordinates are around 100,000. Move such a cloud closer to the origin first.
   /// C++: `cv::Octree::radiusNNSearch`
   /// - Parameter points: Point output. Contains searched points in 3-float format, and output vector is not in order, can be replaced by noArray() if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter colors: Color output. Contains colors corresponding to points in pointSet, can be replaced by noArray() if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
@@ -317,6 +322,7 @@ internal import CLegoCV
   ///
   /// Find the K nearest neighbors to the query point.
   ///
+  /// Distances are only as precise as single-precision coordinates. Far from the origin, a search can prefer a point that is slightly farther away: by up to about 0.02 where coordinates are around 100,000. Move such a cloud closer to the origin first.
   /// C++: `cv::Octree::KNNSearch`
   ///
   /// - Parameters:
@@ -331,6 +337,7 @@ internal import CLegoCV
   }
 
   /// K Nearest Neighbor Search in Octree.
+  /// Distances are only as precise as single-precision coordinates. Far from the origin, a search can prefer a point that is slightly farther away: by up to about 0.02 where coordinates are around 100,000. Move such a cloud closer to the origin first.
   /// C++: `cv::Octree::KNNSearch`
   /// - Parameter points: Point output. Contains K points in 3-float format, arranged in order of distance from near to far, can be replaced by noArray() if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter squareDists: Dist output. Contains K squared distance in floats, arranged in order of distance from near to far, can be omitted if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.

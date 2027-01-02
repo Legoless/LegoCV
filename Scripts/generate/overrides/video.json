@@ -1,4 +1,9 @@
 {
+  "api_notes": {
+    "cv.Tracker.init": {"text": "TrackerMIL needs a box entirely inside the image and large enough to sample features. For a CGRect, clip it with `box.intersection(imageBounds)` before converting it to `Rect`."},
+    "cv.BackgroundSubtractor.apply": {"text": "After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model. A frame of another size or type rebuilds it as well."},
+    "cv.DenseOpticalFlow.collectGarbage": {"text": "OpenCV 5.1.0 cannot safely clear DIS optical flow buffers. Release the DIS object and create a new one instead."}
+  },
   "documentation": {
     "cv.KalmanFilter": "Estimates a linear system’s state. Use `predict` for a time step and `correct(_:)` when a measurement arrives.",
     "cv.TrackerMIL": "Learns an online classifier to distinguish the target from its background.",
@@ -55,8 +60,11 @@
     "cv.TrackerVit.create": {"meanvalue": "meanValue", "stdvalue": "stdValue"},
     "cv.calcOpticalFlowFarneback": {"winsize": "winSize"}
   },
-  "// tracker": "MIL samples Haar rectangles of area at least 9 and its default boost classifier always reads 250 features.",
+  "// tracker": "MIL needs a pair of adjacent Haar rectangles. Its default classifier uses 250 features.",
   "checks": {
+    "cv.BackgroundSubtractor.apply": ["!instance->modelSize || arg_learningRate >= 1 || lcv::mat(arg_image).size() != instance->frameSize || lcv::mat(arg_image).type() != instance->frameType || instance->modelSize == lcv::modelSize(*instance->object)"],
+    "cv.BackgroundSubtractor.getBackgroundImage": ["instance->modelSize ? instance->modelSize == lcv::modelSize(*instance->object) : !std::dynamic_pointer_cast<cv::BackgroundSubtractorKNN>(instance->object)"],
+    "cv.DenseOpticalFlow.collectGarbage": ["!std::dynamic_pointer_cast<cv::DISOpticalFlow>(instance->object)"],
     "cv.BackgroundSubtractorKNN.setNSamples": ["arg_nN > 0"],
     "cv.BackgroundSubtractorMOG2.setNMixtures": ["arg_nmixtures > 0 && arg_nmixtures <= 255"],
     "cv.DISOpticalFlow.setPatchStride": ["arg_val > 0"],
@@ -65,13 +73,27 @@
     "cv.DISOpticalFlow.setCoarsestScale": ["arg_val >= -1"],
     "cv.findTransformECCMultiScale": ["value_eccParams.nlevels > 0"],
     "cv.TrackerMIL.create": ["value_parameters.featureSetNumFeatures >= cv::TrackerMIL::Params().featureSetNumFeatures"],
-    "cv.Tracker.init": [
-      "!value_boundingBox.empty() && value_boundingBox.x >= 0 && value_boundingBox.y >= 0",
-      "value_boundingBox.x <= lcv::mat(arg_image).cols - value_boundingBox.width && value_boundingBox.y <= lcv::mat(arg_image).rows - value_boundingBox.height",
-      "!dynamic_cast<cv::TrackerMIL *>(instance->object.get()) || int64_t(value_boundingBox.width - 1) * (value_boundingBox.height - 1) >= 9"
-    ],
+    "cv.Tracker.init": ["lcv::trackable(lcv::ref<cv::Tracker>(instance), lcv::mat(arg_image), value_boundingBox)"],
     "cv.Tracker.update": ["instance->initialized", "!lcv::mat(arg_image).empty()"],
     "cv.Tracker.getTrackingScore": ["instance->hasScore"]
+  },
+  "// state": "OpenCV makes room for the new frame before it looks at the mask and the learning rate, so the model has changed even if apply throws.",
+  "state": {
+    "cv.BackgroundSubtractor.apply": {
+      "before": [
+        "instance->modelSize = lcv::modelSize(*instance->object);",
+        "instance->frameSize = lcv::mat(arg_image).size();",
+        "instance->frameType = lcv::mat(arg_image).type();"
+      ]
+    },
+    "cv.Tracker.init": {
+      "let": ["instance->initialized = instance->hasScore = false;"],
+      "after": ["instance->initialized = true;"]
+    },
+    "cv.Tracker.update": {
+      "before": ["instance->hasScore = false;"],
+      "after": ["instance->hasScore = true;"]
+    }
   },
   "returns": {
     "cv.FarnebackOpticalFlow.getFlags": "OpticalFlowFlags",

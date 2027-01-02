@@ -33,18 +33,27 @@ void lcv_video_Tracker_free(lcv_video_Tracker *instance) noexcept { delete insta
 
 lcv_status lcv_video_BackgroundSubtractor_apply(lcv_core_Algorithm *instance, const lcv_mat *arg_image, lcv_mat *arg_fgmask, double arg_learningRate) noexcept {
   return lcv::guard([&] {
+    CV_Assert(!instance->modelSize || arg_learningRate >= 1 || lcv::mat(arg_image).size() != instance->frameSize || lcv::mat(arg_image).type() != instance->frameType || instance->modelSize == lcv::modelSize(*instance->object));
+    instance->modelSize = lcv::modelSize(*instance->object);
+    instance->frameSize = lcv::mat(arg_image).size();
+    instance->frameType = lcv::mat(arg_image).type();
     lcv::ref<cv::BackgroundSubtractor>(instance).apply(lcv::mat(arg_image), arg_fgmask->m, arg_learningRate);
   });
 }
 
 lcv_status lcv_video_BackgroundSubtractor_apply_2(lcv_core_Algorithm *instance, const lcv_mat *arg_image, const lcv_mat *arg_knownForegroundMask, lcv_mat *arg_fgmask, double arg_learningRate) noexcept {
   return lcv::guard([&] {
+    CV_Assert(!instance->modelSize || arg_learningRate >= 1 || lcv::mat(arg_image).size() != instance->frameSize || lcv::mat(arg_image).type() != instance->frameType || instance->modelSize == lcv::modelSize(*instance->object));
+    instance->modelSize = lcv::modelSize(*instance->object);
+    instance->frameSize = lcv::mat(arg_image).size();
+    instance->frameType = lcv::mat(arg_image).type();
     lcv::ref<cv::BackgroundSubtractor>(instance).apply(lcv::mat(arg_image), lcv::matOrEmpty(arg_knownForegroundMask), arg_fgmask->m, arg_learningRate);
   });
 }
 
 lcv_status lcv_video_BackgroundSubtractor_getBackgroundImage(lcv_core_Algorithm *instance, lcv_mat *arg_backgroundImage) noexcept {
   return lcv::guard([&] {
+    CV_Assert(instance->modelSize ? instance->modelSize == lcv::modelSize(*instance->object) : !std::dynamic_pointer_cast<cv::BackgroundSubtractorKNN>(instance->object));
     lcv::ref<cv::BackgroundSubtractor>(instance).getBackgroundImage(arg_backgroundImage->m);
   });
 }
@@ -503,6 +512,7 @@ lcv_status lcv_video_DenseOpticalFlow_calc(lcv_core_Algorithm *instance, const l
 
 lcv_status lcv_video_DenseOpticalFlow_collectGarbage(lcv_core_Algorithm *instance) noexcept {
   return lcv::guard([&] {
+    CV_Assert(!std::dynamic_pointer_cast<cv::DISOpticalFlow>(instance->object));
     lcv::ref<cv::DenseOpticalFlow>(instance).collectGarbage();
   });
 }

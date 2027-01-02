@@ -58,6 +58,7 @@ internal import CLegoCV
   /// Computes the descriptors for a set of keypoints detected in an image (first variant) or image set
   ///   (second variant).
   ///
+  /// SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`.
   /// C++: `cv::Feature2D::compute`
   ///
   /// - Parameters:
@@ -72,6 +73,7 @@ internal import CLegoCV
 
   /// Computes the descriptors for a set of keypoints detected in an image (first variant) or image set
   ///   (second variant).
+  /// SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`.
   /// C++: `cv::Feature2D::compute`
   /// - Parameter descriptors: Computed descriptors. In the second variant of the method descriptors[i] are descriptors computed for a keypoints[i]. Row j is the keypoints (or keypoints[i]) is the descriptor for keypoint j-th keypoint. Its contents are replaced. Unwritten elements are zero.
   public func compute(_ image: Mat, keypoints: inout [KeyPoint], into descriptors: inout Mat) throws(OpenCVError) {
@@ -87,6 +89,7 @@ internal import CLegoCV
     }
   }
 
+  /// SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`.
   /// C++: `cv::Feature2D::compute`
   ///
   /// - Parameters:
@@ -109,6 +112,7 @@ internal import CLegoCV
 
   /// Detects keypoints and computes the descriptors
   ///
+  /// SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`.
   /// C++: `cv::Feature2D::detectAndCompute`
   public func detectAndCompute(
     _ image: Mat,
@@ -120,6 +124,7 @@ internal import CLegoCV
   }
 
   /// Detects keypoints and computes the descriptors
+  /// SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`.
   /// C++: `cv::Feature2D::detectAndCompute`
   /// - Parameter descriptors: The destination matrix. Its contents are replaced. Unwritten elements are zero.
   public func detectAndCompute(
@@ -142,6 +147,7 @@ internal import CLegoCV
   }
 
   /// Computes descriptors for the supplied keypoints.
+  /// SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`.
   /// C++: `cv::Feature2D::detectAndCompute`
   /// - Parameter keypoints: OpenCV updates this list to match the descriptor rows.
   public func detectAndCompute(
@@ -155,6 +161,7 @@ internal import CLegoCV
   }
 
   /// Computes descriptors for the supplied keypoints.
+  /// SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`.
   /// C++: `cv::Feature2D::detectAndCompute`
   /// - Parameter keypoints: OpenCV updates this list to match the descriptor rows.
   /// - Parameter descriptors: The destination matrix. Its contents are replaced. Unwritten elements are zero.

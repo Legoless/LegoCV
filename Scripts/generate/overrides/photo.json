@@ -1,5 +1,16 @@
 {
   "api_notes": {
+    "cv.colorChange": {"text": "Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first."},
+    "cv.illuminationChange": {"text": "Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first."},
+    "cv.textureFlattening": {"text": "Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first."},
+    "cv.seamlessClone": {"text": "Use a destination with three 8-bit channels. Normal and mixed cloning also accept grayscale sources. Monochrome transfer accepts BGRA sources."},
+    "cv.pencilSketch": {"text": "Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first."},
+    "cv.stylization": {"text": "Use a BGR image with three 8-bit channels and a positive `sigmaR`. For a small image with flat regions, reduce `sigmaS` to fit the filter window."},
+    "cv.edgePreservingFilter": {"text": "Normalized convolution needs three color channels and positive spatial and range scales. On small, flat images try a smaller `sigmaS`."},
+    "cv.CalibrateCRF.process": {"text": "Supply one exposure time in seconds per image as a single-channel `Float` matrix. Robertson calibration also needs three 8-bit channels per image."},
+    "cv.MergeExposures.process": {"text": "For Debevec and Robertson, supply one exposure time in seconds per image as a single-channel `Float` matrix."},
+    "cv.MergeDebevec.process": {"text": "Supply one exposure time in seconds per image as a single-channel `Float` matrix."},
+    "cv.MergeRobertson.process": {"text": "Supply one exposure time in seconds per image as a single-channel `Float` matrix."},
     "cv.ccm.ColorCorrectionModel.correctImage": {
       "text": "In OpenCV 5.1.0, `isLinear: true` computes an intermediate linear image but replaces it with the same final output as `false`."
     }
@@ -200,6 +211,19 @@
       "(int(lcv::ref<cv::FileNode>(arg_node)[\"linear_type\"]) != cv::ccm::LINEARIZATION_COLORPOLYFIT && int(lcv::ref<cv::FileNode>(arg_node)[\"linear_type\"]) != cv::ccm::LINEARIZATION_COLORLOGPOLYFIT) || lcv::validCurve(lcv::ref<cv::FileNode>(arg_node)[\"linear\"], {\"pr\", \"pg\", \"pb\"}, int(lcv::ref<cv::FileNode>(arg_node)[\"linear_type\"]) == cv::ccm::LINEARIZATION_COLORLOGPOLYFIT)",
       "(int(lcv::ref<cv::FileNode>(arg_node)[\"linear_type\"]) != cv::ccm::LINEARIZATION_GRAYPOLYFIT && int(lcv::ref<cv::FileNode>(arg_node)[\"linear_type\"]) != cv::ccm::LINEARIZATION_GRAYLOGPOLYFIT) || lcv::validCurve(lcv::ref<cv::FileNode>(arg_node)[\"linear\"], {\"p\"}, int(lcv::ref<cv::FileNode>(arg_node)[\"linear_type\"]) == cv::ccm::LINEARIZATION_GRAYLOGPOLYFIT)"
     ]
+  },
+  "state": {
+    "cv.CalibrateCRF.process": {
+      "before": ["lcv::removePadding(value_src);"]
+    },
+    "cv.segmentation.IntelligentScissorsMB.applyImage": {
+      "before": ["instance->bounds = {};"],
+      "after": ["instance->bounds = lcv::imageBounds({arg_image});"]
+    },
+    "cv.segmentation.IntelligentScissorsMB.applyImageFeatures": {
+      "before": ["instance->bounds = {};"],
+      "after": ["instance->bounds = lcv::imageBounds({arg_non_edge, arg_gradient_direction, arg_gradient_magnitude, arg_image});"]
+    }
   },
   "modes": {
     "cv.denoise_TVL1": {"result": "O"},

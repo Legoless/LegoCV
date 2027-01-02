@@ -164,6 +164,7 @@ extension CV {
 }
 
 extension CV {
+  /// When the result is `false`, `rvec` and `tvec` are empty.
   /// C++: `cv::solvePnPRansac`
   public static func solvePnPRansac(
     _ objectPoints: Mat,
@@ -180,6 +181,7 @@ extension CV {
   }
 
   /// C++: `cv::solvePnPRansac`
+  /// When the result is `false`, `rvec` and `tvec` are empty.
   /// - Parameter rvec: The destination matrix. Its contents are replaced. Unwritten elements are zero.
   /// - Parameter tvec: The destination matrix. Its contents are replaced. Unwritten elements are zero.
   /// - Parameter inliers: The destination matrix. Its contents are replaced. Unwritten elements are zero.
@@ -846,87 +848,6 @@ extension CV {
         try result.withOutputHandle { _result throws(OpenCVError) in
           try mask.withZeroedHandle { _arg_mask throws(OpenCVError) in
             try unsafe check(lcv_geometry_findEssentialMat_2(_arg_points1, _arg_points2, focal, _arg_pp, _arg_method, prob, threshold, _arg_maxIters, _arg_mask, _result))
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Calculates an essential matrix from the corresponding points in two images from potentially two different cameras.
-  ///
-  /// This function estimates essential matrix based on the five-point algorithm solver in (Nister03) . (SteweniusCFS) is also a related. The epipolar geometry is described by the following equation:
-  ///
-  /// ```tex
-  /// [p_2; 1]^T K^{-T} E K^{-1} [p_1; 1] = 0
-  /// ```
-  ///
-  /// where `E` is an essential matrix, `p_1` and `p_2` are corresponding points in the first and the
-  /// second images, respectively. The result of this function may be passed further to
-  /// `decomposeEssentialMat` or  `recoverPose` to recover the relative pose between cameras.
-  ///
-  /// C++: `cv::findEssentialMat`
-  ///
-  /// - Parameters:
-  ///   - points1: Array of N (N \>= 5) 2D points from the first image. The point coordinates should be floating-point (single or double precision).
-  ///   - points2: Array of the second image points of the same size and format as points1.
-  ///   - cameraMatrix1: Camera matrix for the first camera `K = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
-  ///   - distCoeffs1: Input vector of distortion coefficients for the first camera `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])` of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-  ///   - cameraMatrix2: Camera matrix for the second camera `K = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
-  ///   - distCoeffs2: Input vector of distortion coefficients for the second camera `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])` of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-  ///   - method: Method for computing an essential matrix. - `RANSAC` for the RANSAC algorithm. - `LMEDS` for the LMedS algorithm.
-  ///   - prob: Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of confidence (probability) that the estimated matrix is correct.
-  ///   - threshold: Parameter used for RANSAC. It is the maximum distance from a point to an epipolar line in pixels, beyond which the point is considered an outlier and is not used for computing the final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the point localization, image resolution, and the image noise.
-  /// - Returns: `mask`: Output array of N elements, every element of which is set to 0 for outliers and to 1 for the other points. The array is computed only in the RANSAC and LMedS methods.
-  public static func findEssentialMat(
-    _ points1: Mat,
-    _ points2: Mat,
-    cameraMatrix1: Mat,
-    distCoeffs1: Mat,
-    cameraMatrix2: Mat,
-    distCoeffs2: Mat,
-    method: RobustEstimationMethod = .ransac,
-    prob: Double = 0.999,
-    threshold: Double = 1.0
-  ) throws(OpenCVError) -> (result: Mat, mask: Mat) {
-    var _out_result = Mat()
-    var _out_mask = Mat()
-    try Self.findEssentialMat(points1, points2, cameraMatrix1: cameraMatrix1, distCoeffs1: distCoeffs1, cameraMatrix2: cameraMatrix2, distCoeffs2: distCoeffs2, method: method, prob: prob, threshold: threshold, into: &_out_result, mask: &_out_mask)
-    return (result: _out_result, mask: _out_mask)
-  }
-
-  /// Calculates an essential matrix from the corresponding points in two images from potentially two different cameras.
-  /// C++: `cv::findEssentialMat`
-  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
-  /// - Parameter mask: Output array of N elements, every element of which is set to 0 for outliers and to 1 for the other points. The array is computed only in the RANSAC and LMedS methods. Its contents are replaced. Unwritten elements are zero.
-  public static func findEssentialMat(
-    _ points1: Mat,
-    _ points2: Mat,
-    cameraMatrix1: Mat,
-    distCoeffs1: Mat,
-    cameraMatrix2: Mat,
-    distCoeffs2: Mat,
-    method: RobustEstimationMethod = .ransac,
-    prob: Double = 0.999,
-    threshold: Double = 1.0,
-    into result: inout Mat,
-    mask: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_method = try method.c
-    try points1.withHandle { _arg_points1 throws(OpenCVError) in
-      try points2.withHandle { _arg_points2 throws(OpenCVError) in
-        try cameraMatrix1.withHandle { _arg_cameraMatrix1 throws(OpenCVError) in
-          try distCoeffs1.withHandle { _arg_distCoeffs1 throws(OpenCVError) in
-            try cameraMatrix2.withHandle { _arg_cameraMatrix2 throws(OpenCVError) in
-              try distCoeffs2.withHandle { _arg_distCoeffs2 throws(OpenCVError) in
-                try result.withOutputHandle { _result throws(OpenCVError) in
-                  try mask.withZeroedHandle { _arg_mask throws(OpenCVError) in
-                    try unsafe check(lcv_geometry_findEssentialMat_3(_arg_points1, _arg_points2, _arg_cameraMatrix1, _arg_distCoeffs1, _arg_cameraMatrix2, _arg_distCoeffs2, _arg_method, prob, threshold, _arg_mask, _result))
-                  }
-                }
-              }
-            }
           }
         }
       }

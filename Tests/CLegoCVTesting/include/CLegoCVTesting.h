@@ -96,6 +96,8 @@ lcv_status lcvt_kalman_state_post(const lcvt_kalman *k, lcv_mat **out) LCV_NOEXC
 
 /// Saves a `cv::flann::Index` of the rows. Swift can only load one.
 lcv_status lcvt_save_search_index(const lcv_mat *features, const char *path) LCV_NOEXCEPT;
+/// Writes an LSH index using OpenCV's native file format on this platform.
+lcv_status lcvt_save_lsh_index(const lcv_mat *features, const char *path, int32_t key_bits) LCV_NOEXCEPT;
 
 #ifdef __cplusplus
 }

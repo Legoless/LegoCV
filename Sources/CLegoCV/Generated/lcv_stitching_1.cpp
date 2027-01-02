@@ -102,6 +102,7 @@ lcv_status lcv_stitching_detail_Blender_prepare(lcv_stitching_detail_Blender *in
     auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
     auto value_sizes = lcv::in<std::vector<cv::Size>>(arg_sizes);
     CV_Assert(!value_corners.empty() && value_corners.size() == value_sizes.size() && !cv::detail::resultRoi(value_corners, value_sizes).empty());
+    instance->prepared = {};
     lcv::ref<cv::detail::Blender>(instance).prepare(value_corners, value_sizes);
     instance->prepared = cv::detail::resultRoi(value_corners, value_sizes);
   });
@@ -111,6 +112,7 @@ lcv_status lcv_stitching_detail_Blender_prepare_2(lcv_stitching_detail_Blender *
   return lcv::guard([&] {
     auto value_dst_roi = lcv::in<cv::Rect>(arg_dst_roi);
     CV_Assert(!value_dst_roi.empty());
+    instance->prepared = {};
     lcv::ref<cv::detail::Blender>(instance).prepare(value_dst_roi);
     instance->prepared = value_dst_roi;
   });
@@ -128,8 +130,8 @@ lcv_status lcv_stitching_detail_Blender_feed(lcv_stitching_detail_Blender *insta
 lcv_status lcv_stitching_detail_Blender_blend(lcv_stitching_detail_Blender *instance, lcv_mat *arg_dst, lcv_mat *arg_dst_mask) noexcept {
   return lcv::guard([&] {
     CV_Assert(!instance->prepared.empty());
-    lcv::ref<cv::detail::Blender>(instance).blend(arg_dst->m, arg_dst_mask->m);
     instance->prepared = {};
+    lcv::ref<cv::detail::Blender>(instance).blend(arg_dst->m, arg_dst_mask->m);
   });
 }
 
@@ -269,8 +271,7 @@ lcv_status lcv_stitching_detail_ExposureCompensator_feed(lcv_stitching_detail_Ex
 lcv_status lcv_stitching_detail_ExposureCompensator_apply(lcv_stitching_detail_ExposureCompensator *instance, int32_t arg_index, lcv_core_Point arg_corner, lcv_mat *arg_image, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
     auto value_corner = lcv::in<cv::Point>(arg_corner);
-    if (auto *gain = dynamic_cast<cv::detail::GainCompensator *>(instance->object.get()))
-      CV_Assert(size_t(arg_index) < gain->gains().size());
+    CV_Assert(lcv::compensates(lcv::ref<cv::detail::ExposureCompensator>(instance), arg_index));
     lcv::ref<cv::detail::ExposureCompensator>(instance).apply(arg_index, value_corner, arg_image->m, lcv::matOrEmpty(arg_mask));
   });
 }
@@ -585,9 +586,8 @@ lcv_status lcv_stitching_detail_FeaturesMatcher_apply2(lcv_stitching_detail_Feat
     std::vector<cv::detail::MatchesInfo> value_pairwise_matches{};
     CV_Assert(std::all_of(value_features.begin(), value_features.end(), lcv::validDescriptors<cv::detail::ImageFeatures>));
     CV_Assert(lcv::matOrEmpty(arg_mask).empty() || size_t(lcv::mat(arg_mask).rows) == value_features.size());
-    if (dynamic_cast<cv::detail::BestOf2NearestMatcher *>(instance->object.get())) {
+    if (dynamic_cast<cv::detail::BestOf2NearestMatcher *>(instance->object.get()))
       for (auto &image : value_features) lcv::padDescriptors(image);
-    }
     lcv::ref<cv::detail::FeaturesMatcher>(instance).operator ()(value_features, value_pairwise_matches, lcv::Bridge<cv::UMat>::in(arg_mask));
     lcv::Results results;
     auto out_arg_pairwise_matches = lcv::take(results, std::move(value_pairwise_matches));
@@ -675,12 +675,12 @@ lcv_status lcv_stitching_detail_Estimator_apply(lcv_stitching_detail_Estimator *
       element0.R = element0.R.clone();
       element0.t = element0.t.clone();
     }
+    auto *adjuster = dynamic_cast<cv::detail::BundleAdjusterBase *>(instance->object.get());
     CV_Assert(value_features.size() >= 2 && value_pairwise_matches.size() == value_features.size() * value_features.size());
+    CV_Assert(!adjuster || lcv::validCorrespondences(value_features, value_pairwise_matches, adjuster->confThresh()));
     CV_Assert((!instance->suppliedFocals && !dynamic_cast<cv::detail::BundleAdjusterBase *>(instance->object.get())) || value_cameras.size() == value_features.size());
     CV_Assert((!dynamic_cast<cv::detail::BundleAdjusterAffine *>(instance->object.get()) && !dynamic_cast<cv::detail::BundleAdjusterAffinePartial *>(instance->object.get())) || std::all_of(value_cameras.begin(), value_cameras.end(), [](const auto &camera) { return camera.R.rows >= 2 && camera.R.cols == 3; }));
     CV_Assert(!dynamic_cast<cv::detail::AffineBasedEstimator *>(instance->object.get()) || std::all_of(value_pairwise_matches.begin(), value_pairwise_matches.end(), [](const auto &pair) { return pair.H.empty() || pair.H.size() == cv::Size(3, 3); }));
-    if (auto *adjuster = dynamic_cast<cv::detail::BundleAdjusterBase *>(instance->object.get()))
-      CV_Assert(lcv::validCorrespondences(value_features, value_pairwise_matches, adjuster->confThresh()));
     auto returned = lcv::ref<cv::detail::Estimator>(instance).operator ()(value_features, value_pairwise_matches, value_cameras);
     lcv::Results results;
     auto out_arg_cameras = lcv::take(results, std::move(value_cameras));

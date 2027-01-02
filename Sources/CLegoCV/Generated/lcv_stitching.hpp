@@ -39,9 +39,11 @@
 #include <opencv2/stitching/detail/warpers.hpp>
 #include <opencv2/stitching/warpers.hpp>
 
+#include "lcv_stitching_checks.hpp"
+
 struct lcv_stitching_detail_Blender : lcv::Counted {
   cv::Ptr<cv::detail::Blender> object;
-  cv::Rect prepared;
+  cv::Rect prepared{};
 };
 
 struct lcv_stitching_detail_ExposureCompensator : lcv::Counted {
@@ -54,7 +56,7 @@ struct lcv_stitching_detail_FeaturesMatcher : lcv::Counted {
 
 struct lcv_stitching_detail_Estimator : lcv::Counted {
   cv::Ptr<cv::detail::Estimator> object;
-  bool suppliedFocals = false;
+  bool suppliedFocals{};
 };
 
 struct lcv_stitching_detail_SeamFinder : lcv::Counted {
@@ -79,9 +81,9 @@ struct lcv_stitching_PyRotationWarper : lcv::Counted {
 
 struct lcv_stitching_Stitcher : lcv::Counted {
   cv::Ptr<cv::Stitcher> object;
-  bool hasTransform = false;
-  bool hasSeams = false;
-  std::vector<cv::Size> sizes;
+  bool hasTransform{};
+  bool hasSeams{};
+  std::vector<cv::Size> sizes{};
 };
 
 namespace lcv {

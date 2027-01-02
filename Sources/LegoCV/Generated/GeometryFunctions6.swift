@@ -11,6 +11,66 @@
 internal import CLegoCV
 
 extension CV {
+  /// Returns the new camera intrinsic matrix based on the free scaling parameter.
+  ///
+  /// The function computes and returns the optimal new camera intrinsic matrix based on the free scaling parameter.
+  /// By varying this parameter, you may retrieve only sensible pixels alpha=0 , keep all the original
+  /// image pixels if there is valuable information in the corners alpha=1 , or get something in between.
+  /// When alpha\>0 , the undistorted result is likely to have some black pixels corresponding to
+  /// "virtual" pixels outside of the captured distorted image. The original camera intrinsic matrix, distortion
+  /// coefficients, the computed new camera intrinsic matrix, and newImageSize should be passed to
+  /// `initUndistortRectifyMap` to produce the maps for `remap` .
+  ///
+  /// C++: `cv::getOptimalNewCameraMatrix`
+  ///
+  /// - Parameters:
+  ///   - cameraMatrix: Input camera intrinsic matrix.
+  ///   - distCoeffs: Input vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\text{ of 4, 5, 8, 12 or 14 elements}`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
+  ///   - imageSize: Original image size.
+  ///   - alpha: Free scaling parameter between 0 (when all the pixels in the undistorted image are valid) and 1 (when all the source image pixels are retained in the undistorted image). See `stereoRectify` for details.
+  ///   - newImgSize: Image size after rectification. By default, it is set to imageSize .
+  ///   - centerPrincipalPoint: Optional flag that indicates whether in the new camera intrinsic matrix the principal point should be at the image center or not. By default, the principal point is chosen to best fit a subset of the source image (determined by alpha) to the corrected image.
+  /// - Returns: `result`: new_camera_matrix Output new camera intrinsic matrix. `validPixROI`: Optional output rectangle that outlines all-good-pixels region in the undistorted image. See roi1, roi2 description in `stereoRectify` .
+  public static func getOptimalNewCameraMatrix(
+    _ cameraMatrix: Mat,
+    distCoeffs: Mat,
+    imageSize: Size,
+    alpha: Double,
+    newImgSize: Size = Size(),
+    centerPrincipalPoint: Bool = false
+  ) throws(OpenCVError) -> (result: Mat, validPixROI: Rect) {
+    var _out_result = Mat()
+    let _other = try Self.getOptimalNewCameraMatrix(cameraMatrix, distCoeffs: distCoeffs, imageSize: imageSize, alpha: alpha, newImgSize: newImgSize, centerPrincipalPoint: centerPrincipalPoint, into: &_out_result)
+    return (result: _out_result, validPixROI: _other)
+  }
+
+  /// Returns the new camera intrinsic matrix based on the free scaling parameter.
+  /// C++: `cv::getOptimalNewCameraMatrix`
+  /// - Parameter result: new_camera_matrix Output new camera intrinsic matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  public static func getOptimalNewCameraMatrix(
+    _ cameraMatrix: Mat,
+    distCoeffs: Mat,
+    imageSize: Size,
+    alpha: Double,
+    newImgSize: Size = Size(),
+    centerPrincipalPoint: Bool = false,
+    into result: inout Mat
+  ) throws(OpenCVError) -> Rect {
+    let _arg_imageSize = try imageSize.c
+    let _arg_newImgSize = try newImgSize.c
+    var _arg_validPixROI = lcv_core_Rect()
+    return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+      return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+        return try result.withOutputHandle { _result throws(OpenCVError) in
+          try unsafe check(lcv_geometry_getOptimalNewCameraMatrix(_arg_cameraMatrix, _arg_distCoeffs, _arg_imageSize, alpha, _arg_newImgSize, &_arg_validPixROI, centerPrincipalPoint, _result))
+          return Rect.lift(_arg_validPixROI)
+        }
+      }
+    }
+  }
+}
+
+extension CV {
   /// Computes the ideal point coordinates from the observed point coordinates.
   ///
   /// The function is similar to `undistort` and `initUndistortRectifyMap` but it operates on a

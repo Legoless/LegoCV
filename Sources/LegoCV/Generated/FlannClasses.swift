@@ -101,6 +101,7 @@ extension CV.flann {
       try unsafe check(lcv_flann_flann_Index_save(_instance, _arg_filename))
     }
 
+    /// For a saved LSH index, use 20-bit keys. The OpenCV 5.1.0 loader builds its search table for this key size.
     /// C++: `cv::flann::Index::load`
     public func load(_ features: Mat, filename: String) throws(OpenCVError) -> Bool {
       var _arena = Arena()

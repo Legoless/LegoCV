@@ -6,7 +6,7 @@ import functools
 import json
 import re
 from collections import Counter
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 from . import naming, types
 from .defaults import translate
@@ -65,6 +65,7 @@ class Call:
     accessor: str = ""       # get or set for a CV_PROP field of a reference type
     item: object = None
     checks: tuple = ()       # preconditions not checked by the C++ implementation
+    state: dict = field(default_factory=dict)  # statements around the checks and the native call
     api_note: dict = None    # verified behavior or corrected parameter descriptions
     documentation: str = ""  # Swift description when the header describes another language
 
@@ -130,7 +131,7 @@ class Overrides:
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
                "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "defaults", "initial_guesses",
-               "parameter_names", "mat_layouts", "required", "nullable", "api_notes", "documentation")
+               "parameter_names", "mat_layouts", "required", "nullable", "state", "api_notes", "documentation")
     _LISTS = ("memberwise", "keeps_alive", "internal", "readonly", "default_constructors", "requires_filesystem")
     _MEMBERS = ("arguments", "modes", "mat_inputs", "field_defaults", "defaults", "parameter_names", "mat_layouts")
     _NAMES = ("inputs", "omit", "updates", "zeroed", "prefixes", "required", "nullable")
@@ -201,6 +202,12 @@ class Overrides:
                     raise SystemExit(f"error: {table}: {name} needs a nonempty list of strings")
                 if len(set(entries)) != len(entries):
                     raise SystemExit(f"error: {table}: {name} has a duplicate entry")
+        for name, phases in self.state.items():
+            if not isinstance(phases, dict) or not phases or set(phases) - {"let", "before", "after"}:
+                raise SystemExit(f"error: state: {name} needs let, before or after, got {phases!r}")
+            for phase, lines in phases.items():
+                if not isinstance(lines, list) or not lines or not all(isinstance(s, str) and s.strip() for s in lines):
+                    raise SystemExit(f"error: state: {name}: {phase} needs a nonempty list of statements")
         for name, variants in self.variants.items():
             if not isinstance(variants, list) or not variants or not all(
                     isinstance(v, dict) and all((key != "$name" and t is None) or (isinstance(t, str) and t)
@@ -815,6 +822,8 @@ class Model:
         for calls in self.calls.values():
             for call in calls:
                 self._matrix_inputs(call)
+                call.state = (self.overrides.get("state", _signature(call.source)) or
+                              self.overrides.get("state", call.source.name, {}))
                 self._check_operands(call)
                 if call.internal:
                     call.item.state, call.item.reason = "excluded", _TEST_HELPER
@@ -844,17 +853,34 @@ class Model:
     @staticmethod
     def _check_operands(call):
         """A guard shared across overloads must refer to arguments and locals present in each one."""
-        if not call.checks:
+        if not call.checks and not call.state:
             return
         args = [p for p in call.params if p.fixed is None]
         available = {"arg_" + p.name for p in args}
         available.update("value_" + p.name for p in args if p.layout)
         available.update("value_" + p.name for p in args if not p.type.is_mat and
                          (p.mode != "I" or p.type.kind in ("value", "list")))
-        for check in call.checks:
-            unknown = set(re.findall(r"\b(?:arg|value)_\w+", check)) - available
+        handles = {}
+        if isinstance(call.owner, ClassInfo) and not call.static and not call.constructor:
+            handles["instance"] = call.owner
+        for phase in ("let", "checks", "before", "after"):
+            lines = call.checks if phase == "checks" else call.state.get(phase, ())
+            if phase == "after":
+                if call.constructor or (call.result and not call.fluent and not call.result.is_mat):
+                    available.update(("returned", "out_result"))
+                if call.constructor and isinstance(call.owner, ClassInfo):
+                    handles["out_result"] = call.owner
+                elif call.result and not call.fluent and call.result.kind in ("object", "pointer"):
+                    handles["out_result"] = call.result.of
+            text = "\n".join(lines)
+            unknown = set(re.findall(r"\b(?:(?:arg|value)_\w+|returned|out_result)\b", text)) - available
+            spelled = re.sub(r"\(\s*\*\s*(\w+)\s*\)\s*\.", r"\1->", text)
+            for handle, member in re.findall(r"\b(instance|out_result)\s*->\s*(\w+)", spelled):
+                if handle not in handles or member not in {"object", *handles[handle].state_fields}:
+                    unknown.add(f"{handle}->{member}")
             if unknown:
-                raise SystemExit(f"error: checks: {_signature(call.source)} has no {', '.join(sorted(unknown))}")
+                table = "checks" if phase == "checks" else f"state.{phase}"
+                raise SystemExit(f"error: {table}: {_signature(call.source)} has no {', '.join(sorted(unknown))}")
 
     def _accessor(self, cls, prop, type_, item, operation):
         # A throwing Swift property cannot have a setter. Expose both operations as methods.
@@ -953,13 +979,15 @@ class Model:
                           replace(p, mode="IO", unwritten="") if p.name in initial else p for p in params]
                 guess = replace(call, c=call.c + "_guess", params=seeded, initial_guess=True, variant=1)
                 self._label(guess)
-                if guesses.get("empty_on_failure"):
-                    if not call.result or call.result.cpp != "bool" or not initial <= {p.name for p in call.mats}:
-                        raise SystemExit(f"error: {function.name} needs a boolean result and matrix outputs for empty_on_failure")
-                    call.empty_on_failure = tuple(p for p in call.mats if p.name in initial)
                 result.extend([call, guess])
             else:
                 result.append(call)
+            # This also covers overloads without the flag, such as solvePnPRansac with UsacParams.
+            if guesses and guesses.get("empty_on_failure"):
+                initial = set(guesses["outputs"])
+                if not call.result or call.result.cpp != "bool" or not initial <= {p.name for p in call.mats}:
+                    raise SystemExit(f"error: {function.name} needs a boolean result and matrix outputs for empty_on_failure")
+                call.empty_on_failure = tuple(p for p in call.mats if p.name in initial)
         return result
 
     def _name(self, function):

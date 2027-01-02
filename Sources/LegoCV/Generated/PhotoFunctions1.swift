@@ -686,6 +686,7 @@ extension CV {
 extension CV {
   /// Blends a selection from `src` into `dst` around `p`.
   ///
+  /// Use a destination with three 8-bit channels. Normal and mixed cloning also accept grayscale sources. Monochrome transfer accepts BGRA sources.
   /// C++: `cv::seamlessClone`
   ///
   /// - Parameters:
@@ -709,6 +710,7 @@ extension CV {
 
   /// Blends a selection from `src` into `dst` around `p`.
   ///
+  /// Use a destination with three 8-bit channels. Normal and mixed cloning also accept grayscale sources. Monochrome transfer accepts BGRA sources.
   /// C++: `cv::seamlessClone`
   ///
   /// - Parameters:
@@ -743,6 +745,7 @@ extension CV {
 extension CV {
   /// Changes the color of a selection by scaling its red, green and blue components. Each multiplier should be between 0.5 and 2.5.
   ///
+  /// Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
   /// C++: `cv::colorChange`
   ///
   /// - Parameters:
@@ -763,6 +766,7 @@ extension CV {
 
   /// Changes the color of a selection by scaling its red, green and blue components. Each multiplier should be between 0.5 and 2.5.
   ///
+  /// Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
   /// C++: `cv::colorChange`
   ///
   /// - Parameters:
@@ -790,6 +794,7 @@ extension CV {
 extension CV {
   /// Adjusts local illumination by transforming gradients in a selection.
   ///
+  /// Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
   /// C++: `cv::illuminationChange`
   ///
   /// - Parameters:
@@ -811,6 +816,7 @@ extension CV {
 
   /// Adjusts local illumination by transforming gradients in a selection.
   ///
+  /// Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
   /// C++: `cv::illuminationChange`
   ///
   /// - Parameters:
@@ -839,6 +845,7 @@ extension CV {
 extension CV {
   /// Smooths texture inside a selection while retaining edges found by the Canny detector.
   ///
+  /// Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
   /// C++: `cv::textureFlattening`
   ///
   /// - Parameters:
@@ -862,6 +869,7 @@ extension CV {
 
   /// Smooths texture inside a selection while retaining edges found by the Canny detector.
   ///
+  /// Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
   /// C++: `cv::textureFlattening`
   ///
   /// - Parameters:

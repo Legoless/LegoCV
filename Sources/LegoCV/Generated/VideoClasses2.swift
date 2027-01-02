@@ -463,6 +463,7 @@ internal import CLegoCV
 
   /// Releases all inner buffers.
   ///
+  /// OpenCV 5.1.0 cannot safely clear DIS optical flow buffers. Release the DIS object and create a new one instead.
   /// C++: `cv::DenseOpticalFlow::collectGarbage`
   public func collectGarbage() throws(OpenCVError) {
     var _arena = Arena()

@@ -7,6 +7,25 @@
   "initial_guesses": {
     "cv.Feature2D.detectAndCompute": {"flag": "useProvidedKeypoints", "outputs": ["keypoints"]}
   },
+  "state": {
+    "cv.Feature2D.compute(image, keypoints, descriptors)": {
+      "before": ["lcv::normalizeSiftAngles(*instance->object, value_keypoints);"]
+    },
+    "cv.Feature2D.compute(images, keypoints, descriptors)": {
+      "before": ["for (auto &list : value_keypoints) lcv::normalizeSiftAngles(*instance->object, list);"]
+    },
+    "cv.Feature2D.detectAndCompute": {
+      "before": ["lcv::normalizeSiftAngles(*instance->object, value_keypoints);"]
+    },
+    "cv.ANNIndex.create": {
+      "after": ["out_result->dimension = arg_dim;", "out_result->metric = arg_distType;"]
+    }
+  },
+  "api_notes": {
+    "cv.ANNIndex.load": {"text": "Use the same dimension and metric used to save this index. The file does not record them. Loading checks every node, but some metrics share the same layout."},
+    "cv.Feature2D.compute": {"text": "SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`."},
+    "cv.Feature2D.detectAndCompute": {"text": "SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`."}
+  },
   "checks": {
     "cv.Feature2D.detect(image, keypoints, mask)": [
       "lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size == lcv::mat(arg_image).size"
@@ -18,6 +37,30 @@
     "cv.drawMatches(img1, keypoints1, img2, keypoints2, matches1to2, outImg, matchColor, singlePointColor, matchesMask, flags)": [
       "lcv::matchesFit(value_matches1to2, value_matchesMask, value_keypoints1.size(), value_keypoints2.size())"
     ],
+    "cv.DescriptorMatcher.train": [
+      "lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance))"
+    ],
+    "cv.DescriptorMatcher.match(queryDescriptors, trainDescriptors, matches, mask)": [
+      "lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance), &lcv::mat(arg_trainDescriptors))"
+    ],
+    "cv.DescriptorMatcher.match(queryDescriptors, matches, masks)": [
+      "lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance))"
+    ],
+    "cv.DescriptorMatcher.knnMatch(queryDescriptors, trainDescriptors, matches, k, mask, compactResult)": [
+      "lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance), &lcv::mat(arg_trainDescriptors))"
+    ],
+    "cv.DescriptorMatcher.knnMatch(queryDescriptors, matches, k, masks, compactResult)": [
+      "lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance))"
+    ],
+    "cv.DescriptorMatcher.radiusMatch(queryDescriptors, trainDescriptors, matches, maxDistance, mask, compactResult)": [
+      "lcv::masksFit({lcv::matOrEmpty(arg_mask)}, lcv::mat(arg_queryDescriptors), {lcv::mat(arg_trainDescriptors)})",
+      "lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance), &lcv::mat(arg_trainDescriptors))"
+    ],
+    "cv.DescriptorMatcher.radiusMatch(queryDescriptors, matches, maxDistance, masks, compactResult)": [
+      "lcv::masksFit(value_masks, lcv::mat(arg_queryDescriptors), lcv::ref<cv::DescriptorMatcher>(instance).getTrainDescriptors())",
+      "lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance))"
+    ],
+    "cv.ANNIndex.load": ["lcv::annoyFits(lcv::in<std::string>(arg_filename), instance->dimension, instance->metric)"],
     "cv.ANNIndex.knnSearch": ["lcv::mat(arg_query).cols == instance->dimension"],
     "cv.ANNIndex.setOnDiskBuild": [
       "instance->object->getItemNumber() == 0",

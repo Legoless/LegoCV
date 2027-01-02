@@ -187,6 +187,25 @@ class ClassInfo:
     def handle(self):
         return c_name(self.root.source.module, self.root.source.name)
 
+    @property
+    def state_fields(self):
+        """C++ fields shared by the classes that use this root handle."""
+        return {
+            "cv.Algorithm": {"modelSize": "int", "frameSize": "cv::Size", "frameType": "int"},
+            "cv.ANNIndex": {"dimension": "int", "metric": "int"},
+            "cv.dnn.Model": {"vocPruneSize": "int"},
+            "cv.Octree": {"points": "size_t", "origin": "cv::Point3f", "resolution": "double", "depth": "int"},
+            "cv.Odometry": {"type": "cv::OdometryType", "algorithm": "cv::OdometryAlgoType", "levels": "size_t",
+                            "gradients": "size_t"},
+            "cv.Stitcher": {"hasTransform": "bool", "hasSeams": "bool", "sizes": "std::vector<cv::Size>"},
+            "cv.Tracker": {"initialized": "bool", "hasScore": "bool"},
+            "cv.Volume": {"colored": "bool"},
+            "cv.VideoWriter": {"input": "lcv::WriterInput"},
+            "cv.detail.Blender": {"prepared": "cv::Rect"},
+            "cv.detail.Estimator": {"suppliedFocals": "bool"},
+            "cv.segmentation.IntelligentScissorsMB": {"bounds": "cv::Rect"},
+        }.get(self.root.source.name, {})
+
     def type(self, pointer=False):
         return Type("pointer" if pointer else "object", f"cv::Ptr<{self.cpp}>" if pointer else self.cpp,
                     f"{self.handle} *", self.swift, "OpaquePointer?", of=self)

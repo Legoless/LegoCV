@@ -225,6 +225,7 @@ extension CV {
   /// is lower than `\theta(n²log(n)log(k))`. Thus the overall complexity of the function is
   /// `O(n²log(n)log(k))`.
   ///
+  /// Choose k from 3 through the number of input points. For a triangle around a larger hull, use `CV.minEnclosingTriangle`. For k of 8 or more, avoid a hull with exactly k + 1 vertices.
   /// C++: `cv::minEnclosingConvexPolygon`
   ///
   /// - Parameters:
@@ -241,6 +242,7 @@ extension CV {
   }
 
   /// Finds a convex polygon of minimum area enclosing a 2D point set and returns its area.
+  /// Choose k from 3 through the number of input points. For a triangle around a larger hull, use `CV.minEnclosingTriangle`. For k of 8 or more, avoid a hull with exactly k + 1 vertices.
   /// C++: `cv::minEnclosingConvexPolygon`
   /// - Parameter polygon: Output vector of 2D points defining the vertices of the enclosing polygon. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func minEnclosingConvexPolygon(

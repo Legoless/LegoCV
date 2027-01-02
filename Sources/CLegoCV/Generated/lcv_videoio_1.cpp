@@ -706,9 +706,7 @@ lcv_status lcv_videoio_VideoCapture_grab(lcv_videoio_VideoCapture *instance, boo
 
 lcv_status lcv_videoio_VideoCapture_retrieve(lcv_videoio_VideoCapture *instance, lcv_mat *arg_image, int32_t arg_flag, bool *result) noexcept {
   return lcv::guard([&] {
-    auto &capture = *instance->object;
-    if (capture.isOpened() && capture.get(cv::CAP_PROP_BACKEND) == cv::CAP_OPENCV_MJPEG && capture.get(cv::CAP_PROP_POS_FRAMES) == 0)
-      capture.set(cv::CAP_PROP_POS_FRAMES, 0);
+    lcv::prepareRetrieve(*instance->object);
     auto returned = lcv::ref<cv::VideoCapture>(instance).retrieve(arg_image->m, arg_flag);
     auto out_result = returned;
     *result = out_result;

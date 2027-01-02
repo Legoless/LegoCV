@@ -2,6 +2,21 @@
 
 from .types import ClassInfo, ValueInfo
 
+# Include module-specific helpers only where they are used.
+_CHECK_HEADERS = {
+    "calib": "lcv_calib_checks.hpp",
+    "flann": "lcv_flann_checks.hpp",
+    "features": "lcv_feature_checks.hpp",
+    "geometry": "lcv_geometry_checks.hpp",
+    "imgcodecs": "lcv_imgcodecs_checks.hpp",
+    "photo": "lcv_photo_checks.hpp",
+    "ptcloud": "lcv_point_cloud.hpp",
+    "stereo": "lcv_stereo_checks.hpp",
+    "stitching": "lcv_stitching_checks.hpp",
+    "video": "lcv_video_checks.hpp",
+    "videoio": "lcv_videoio_checks.hpp",
+}
+
 
 def ordered_values(model):
     """C needs a full definition of every field before the enclosing struct."""
@@ -155,11 +170,9 @@ def bridge(model, module):
             for field in value.fields:
                 require(field.type)
     lines += [f'#include "lcv_{name}.hpp"' for name in sorted(used - {module})]
-    if module in ("imgcodecs", "videoio"):
-        lines.append(f'#include "lcv_{module}_inputs.hpp"')
-    if module == "ptcloud":
-        lines.append('#include "lcv_point_cloud.hpp"')
     lines += [""] + [f"#include <{h}>" for h in _includes(model, module)] + [""]
+    if module in _CHECK_HEADERS:
+        lines += [f'#include "{_CHECK_HEADERS[module]}"', ""]
     if module == "core":
         major, minor, revision = model.headers.version
         lines += [f"static_assert(CV_VERSION_MAJOR == {major} && CV_VERSION_MINOR == {minor} && "
@@ -174,26 +187,10 @@ def bridge(model, module):
         lifetime = ""
         if cls.cpp == "cv::FileStorage":
             lifetime = ", lcv::StorageOwner"
-        if cls.cpp == "cv::ANNIndex":
-            lifetime = ", lcv::SearchDimension"
         if cls.keeps_alive:
             lifetime = ", lcv::NodeOwner"
-        lines += [f"struct {cls.handle} : lcv::Counted{lifetime} {{",
-                  f"  cv::Ptr<{cls.cpp}> object;"]
-        if cls.cpp == "cv::segmentation::IntelligentScissorsMB":
-            lines.append("  cv::Rect bounds;")
-        if cls.cpp == "cv::detail::Blender":
-            lines.append("  cv::Rect prepared;")
-        if cls.cpp == "cv::detail::Estimator":
-            lines.append("  bool suppliedFocals = false;")
-        if cls.cpp == "cv::Stitcher":
-            lines += ["  bool hasTransform = false;", "  bool hasSeams = false;", "  std::vector<cv::Size> sizes;"]
-        if cls.cpp == "cv::VideoWriter":
-            lines.append("  lcv::WriterInput input;")
-        if cls.cpp == "cv::Tracker":
-            # MIL dereferences its model in update. Neural trackers leave their
-            # score uninitialized until a prediction has completed.
-            lines += ["  bool initialized = false;", "  bool hasScore = false;"]
+        lines += [f"struct {cls.handle} : lcv::Counted{lifetime} {{", f"  cv::Ptr<{cls.cpp}> object;"]
+        lines += [f"  {type_} {name}{{}};" for name, type_ in cls.state_fields.items()]
         lines += ["};", ""]
     lines += ["namespace lcv {", ""]
     if module == "photo":
@@ -344,20 +341,10 @@ def function(call):
         # The public filesystem API throws StsNotImplemented for that same build.
         before.append('(void)cv::utils::fs::exists(".");')
     args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
-    if source.name in ("cv.imencodeanimation", "cv.imwriteanimation"):
-        before += ["lcv::prepareFrames(value_animation.frames);", f"lcv::prepareStill({args[0]}, value_animation);"]
-    if source.name in ("cv.imencodemulti", "cv.imwritemulti"):
-        before.append(f"lcv::preparePages({args[0]}, {args[1]});")
     if source.name in ("cv.imencode", "cv.imwrite", "cv.imencodeWithMetadata", "cv.imwriteWithMetadata"):
         args[1] = f"lcv::prepareRows({args[0]}, {args[1]})"
-    if source.name in ("cv.segmentation.IntelligentScissorsMB.applyImage",
-                       "cv.segmentation.IntelligentScissorsMB.applyImageFeatures"):
-        before.append("instance->bounds = {};")
-    if source.name == "cv.Tracker.init":
-        before.append("instance->initialized = instance->hasScore = false;")
+    before.extend(call.state.get("let", ()))
     before.extend(f"CV_Assert({check});" for check in call.checks)
-    if source.name in ("cv.imencodeWithMetadata", "cv.imwriteWithMetadata"):
-        before.append(f"lcv::terminateText({args[0]}, value_metadataTypes, value_metadata);")
     read_image = source.name in ("cv.imread", "cv.imreadWithMetadata", "cv.imdecode", "cv.imdecodeWithMetadata",
                                  "cv.imreadmulti", "cv.imdecodemulti")
     preallocated = source.name == "cv.imread" and any(p.name == "dst" for p in call.params)
@@ -379,42 +366,11 @@ def function(call):
     if source.name == "cv.VideoWriter.write":
         # The image-sequence writer delegates to imwrite, so apply the same row handling.
         args[0] = f"instance->input.suffix.empty() ? {args[0]} : lcv::prepareRows(instance->input.suffix, {args[0]})"
-    if source.name == "cv.VideoCapture.retrieve":
-        # The Motion JPEG reader has an invalid iterator until the first frame. Setting the position
-        # repairs it, and then OpenCV reports that there is no frame yet.
-        before += ["auto &capture = *instance->object;",
-                   "if (capture.isOpened() && capture.get(cv::CAP_PROP_BACKEND) == cv::CAP_OPENCV_MJPEG &&"
-                   " capture.get(cv::CAP_PROP_POS_FRAMES) == 0)",
-                   "  capture.set(cv::CAP_PROP_POS_FRAMES, 0);"]
-    if source.name == "cv.CalibrateCRF.process":
-        before.append("lcv::removePadding(value_src);")
-    if source.name in ("cv.Stitcher.estimateTransform", "cv.Stitcher.stitch"):
-        before.append("instance->hasTransform = instance->hasSeams = false;")
-    if source.name == "cv.Stitcher.composePanorama":
-        # OpenCV consumes seam_est_imgs_. Only the overload with replacement
-        # images can replenish it without another call to estimateTransform.
-        before.append("instance->hasSeams = false;")
-    if source.name == "cv.detail.Estimator.operator ()":
-        before += ["if (auto *adjuster = dynamic_cast<cv::detail::BundleAdjusterBase *>(instance->object.get()))",
-                   "  CV_Assert(lcv::validCorrespondences(value_features, value_pairwise_matches, adjuster->confThresh()));"]
-    if source.name == "cv.detail.FeaturesMatcher.operator ()":
-        before.append("if (dynamic_cast<cv::detail::BestOf2NearestMatcher *>(instance->object.get())) {")
-        if call.params[0].name == "features":
-            before.append("  for (auto &image : value_features) lcv::padDescriptors(image);")
-        else:
-            # The form with a list skips images without features. FLANN dereferences null for them.
-            before += ["  lcv::padDescriptors(value_features1);", "  lcv::padDescriptors(value_features2);",
-                       "  if (value_features1.keypoints.empty() || value_features2.keypoints.empty())",
-                       "    value_features1.descriptors = value_features2.descriptors = cv::UMat();"]
-        before.append("}")
-    if source.name == "cv.detail.ExposureCompensator.apply":
-        # Only the scalar implementation indexes gains without bounds checks.
-        before += ["if (auto *gain = dynamic_cast<cv::detail::GainCompensator *>(instance->object.get()))",
-                   "  CV_Assert(size_t(arg_index) < gain->gains().size());"]
     point_writer = source.name in ("cv.saveMesh", "cv.savePointCloud")
     if point_writer:
         before.append(f"lcv::PointCloudOutput value_filename({args[0]});")
         args[0] = "value_filename.path()"
+    before.extend(call.state.get("before", ()))
     if source.name == "cv.MatShape.erase":
         before.append("CV_Assert(arg_index >= 0 && arg_index < self.dims);")
         args = ["self.begin() + arg_index"]
@@ -477,32 +433,6 @@ def function(call):
         body.append("++instance->structures;")
     elif source.name == "cv.FileStorage.endWriteStruct":
         body.append("--instance->structures;")
-    if source.name == "cv.segmentation.IntelligentScissorsMB.applyImage":
-        body.append("instance->bounds = cv::Rect(cv::Point(), lcv::mat(arg_image).size());")
-    if source.name == "cv.segmentation.IntelligentScissorsMB.applyImageFeatures":
-        # At least one feature or the optional image is present after a successful call.
-        body += ["for (auto *input : {arg_non_edge, arg_gradient_direction, arg_gradient_magnitude, arg_image})",
-                 "  if (input && !input->m.empty()) {",
-                 "    instance->bounds = cv::Rect(cv::Point(), input->m.size());",
-                 "    break;",
-                 "  }"]
-    if source.name == "cv.detail.Timelapser.initialize":
-        # cv::UMat::create keeps the last frame if the size is the same, and never clears a new one.
-        body.append("cv::UMat(instance->object->getDst()).setTo(cv::Scalar::all(0));")
-    if source.name == "cv.detail.Blender.prepare":
-        roi = "value_dst_roi" if len(args) == 1 else "cv::detail::resultRoi(value_corners, value_sizes)"
-        body.append(f"instance->prepared = {roi};")
-    if source.name == "cv.detail.Blender.blend":
-        body.append("instance->prepared = {};")
-    if source.name in ("cv.Stitcher.estimateTransform", "cv.Stitcher.stitch"):
-        body += ["instance->hasTransform = returned == cv::Stitcher::OK;", "instance->sizes.clear();",
-                 "for (const auto &image : value_images) instance->sizes.push_back(image.size());"]
-        if source.name == "cv.Stitcher.estimateTransform":
-            body.append("instance->hasSeams = instance->hasTransform;")
-    if source.name == "cv.Tracker.init":
-        body.append("instance->initialized = true;")
-    if source.name == "cv.Tracker.update":
-        body.append("instance->hasScore = true;")
     conversion = any("results" in v for _, v, _ in outputs)
     if conversion:
         body.append("lcv::Results results;")
@@ -511,21 +441,12 @@ def function(call):
             body.append(f"auto out_{p} = {p} ? {value} : std::decay_t<decltype({value})>{{}};")
         else:
             body.append(f"auto out_{p} = {value};")
-    if source.name == "cv.detail.HomographyBasedEstimator.HomographyBasedEstimator":
-        body.append("out_result->suppliedFocals = arg_is_focals_estimated;")
     if call.result and call.result.kind == "object" and call.result.of.keeps_alive:
         if owner.keeps_alive:
             body.append("static_cast<lcv::NodeOwner &>(*out_result) = *instance;")
         else:
             body.append("out_result->retain(*instance, instance->object);")
-    if source.name == "cv.VideoWriter.VideoWriter" and args:
-        body.append("out_result->input.open(*out_result->object, value_frameSize, lcv::in<std::string>(arg_filename));")
-    if source.name == "cv.VideoWriter.open":
-        body.append("if (returned) instance->input.open(*instance->object, value_frameSize, lcv::in<std::string>(arg_filename));")
-    if source.name == "cv.VideoWriter.write":
-        body.append("if (returned) instance->input.record(*instance->object, lcv::mat(arg_image));")
-    if source.name == "cv.ANNIndex.create":
-        body.append("out_result->dimension = arg_dim;")
+    body.extend(call.state.get("after", ()))
     if conversion:
         body.append("results.commit();")
     for p, value, conditional in outputs:

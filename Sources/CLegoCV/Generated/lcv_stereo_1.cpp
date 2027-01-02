@@ -24,6 +24,8 @@ lcv_status lcv_stereo_stereoRectify(const lcv_mat *arg_cameraMatrix1, const lcv_
     auto value_newImageSize = lcv::in<cv::Size>(arg_newImageSize);
     cv::Rect value_validPixROI1{};
     cv::Rect value_validPixROI2{};
+    CV_Assert(lcv::cameraFits(lcv::mat(arg_cameraMatrix1)) && lcv::cameraFits(lcv::mat(arg_cameraMatrix2)));
+    CV_Assert(lcv::distortionFits(lcv::mat(arg_distCoeffs1)) && lcv::distortionFits(lcv::mat(arg_distCoeffs2)));
     cv::stereoRectify(lcv::mat(arg_cameraMatrix1), lcv::mat(arg_distCoeffs1), lcv::mat(arg_cameraMatrix2), lcv::mat(arg_distCoeffs2), value_imageSize, lcv::mat(arg_R), lcv::mat(arg_T), arg_R1->m, arg_R2->m, arg_P1->m, arg_P2->m, arg_Q->m, arg_flags, arg_alpha, value_newImageSize, &value_validPixROI1, &value_validPixROI2);
     lcv::Results results;
     auto out_arg_validPixROI1 = lcv::out<cv::Rect>(results, value_validPixROI1);
@@ -41,6 +43,7 @@ lcv_status lcv_stereo_stereoRectifyUncalibrated(const lcv_mat *arg_points1, cons
     auto value_points2 = lcv::mat(arg_points2);
     if (!value_points2.isContinuous()) value_points2 = value_points2.clone();
     auto value_imgSize = lcv::in<cv::Size>(arg_imgSize);
+    CV_Assert(lcv::mat(arg_F).size() == cv::Size(3, 3));
     auto returned = cv::stereoRectifyUncalibrated(value_points1, value_points2, lcv::mat(arg_F), value_imgSize, arg_H1->m, arg_H2->m, arg_threshold);
     auto out_result = returned;
     *result = out_result;
@@ -63,6 +66,7 @@ lcv_status lcv_stereo_fisheye_stereoRectify(const lcv_mat *arg_K1, const lcv_mat
 
 lcv_status lcv_stereo_StereoMatcher_compute(lcv_core_Algorithm *instance, const lcv_mat *arg_left, const lcv_mat *arg_right, lcv_mat *arg_disparity) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::matcherFits(lcv::ref<cv::StereoMatcher>(instance), lcv::mat(arg_left)));
     lcv::ref<cv::StereoMatcher>(instance).compute(lcv::mat(arg_left), lcv::mat(arg_right), arg_disparity->m);
   });
 }
@@ -379,6 +383,7 @@ lcv_status lcv_stereo_getValidDisparityROI(lcv_core_Rect arg_roi1, lcv_core_Rect
 
 lcv_status lcv_stereo_validateDisparity(lcv_mat *arg_disparity, const lcv_mat *arg_cost, int32_t arg_minDisparity, int32_t arg_numberOfDisparities, int32_t arg_disp12MaxDisp) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_disparity->m.dims <= 2);
     cv::validateDisparity(arg_disparity->m, lcv::mat(arg_cost), arg_minDisparity, arg_numberOfDisparities, arg_disp12MaxDisp);
   });
 }

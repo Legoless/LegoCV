@@ -184,6 +184,29 @@
       "lcv::mat(arg_image).depth() == CV_8U || instance->object->get(cv::CAP_PROP_BACKEND) != cv::CAP_AVFOUNDATION"
     ]
   },
+  "state": {
+    "cv.VideoCapture.retrieve": {
+      "before": ["lcv::prepareRetrieve(*instance->object);"]
+    },
+    "cv.VideoWriter.VideoWriter(filename, fourcc, fps, frameSize, isColor)": {
+      "after": ["out_result->input.open(*out_result->object, value_frameSize, lcv::in<std::string>(arg_filename));"]
+    },
+    "cv.VideoWriter.VideoWriter(filename, apiPreference, fourcc, fps, frameSize, isColor)": {
+      "after": ["out_result->input.open(*out_result->object, value_frameSize, lcv::in<std::string>(arg_filename));"]
+    },
+    "cv.VideoWriter.VideoWriter(filename, fourcc, fps, frameSize, params)": {
+      "after": ["out_result->input.open(*out_result->object, value_frameSize, lcv::in<std::string>(arg_filename));"]
+    },
+    "cv.VideoWriter.VideoWriter(filename, apiPreference, fourcc, fps, frameSize, params)": {
+      "after": ["out_result->input.open(*out_result->object, value_frameSize, lcv::in<std::string>(arg_filename));"]
+    },
+    "cv.VideoWriter.open": {
+      "after": ["if (returned) instance->input.open(*instance->object, value_frameSize, lcv::in<std::string>(arg_filename));"]
+    },
+    "cv.VideoWriter.write": {
+      "after": ["if (returned) instance->input.record(*instance->object, lcv::mat(arg_image));"]
+    }
+  },
   "mat_inputs": {
     "cv.VideoWriter.write(Mat image)": {"image": "borrow"}
   },

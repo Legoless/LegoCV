@@ -288,17 +288,6 @@ lcv_status lcv_stitching_PyRotationWarper_new(lcv_array arg_type, float arg_scal
   });
 }
 
-lcv_status lcv_stitching_PyRotationWarper_new_2(lcv_stitching_PyRotationWarper **result) noexcept {
-  return lcv::guard([&] {
-    CV_Assert(false && "PyRotationWarper requires a type and scale");
-    auto returned = cv::makePtr<cv::PyRotationWarper>();
-    lcv::Results results;
-    auto out_result = lcv::out<cv::Ptr<cv::PyRotationWarper>>(results, returned);
-    results.commit();
-    *result = out_result;
-  });
-}
-
 lcv_status lcv_stitching_PyRotationWarper_warpPoint(lcv_stitching_PyRotationWarper *instance, lcv_core_Point2f arg_pt, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_core_Point2f *result) noexcept {
   return lcv::guard([&] {
     auto value_pt = lcv::in<cv::Point2f>(arg_pt);
@@ -483,13 +472,13 @@ lcv_status lcv_stitching_Stitcher_estimateTransform(lcv_stitching_Stitcher *inst
     CV_Assert(lcv::areBytes(value_images) && "images have to be CV_8U");
     CV_Assert(value_masks.empty() || lcv::validMasks(value_images, value_masks));
     instance->hasTransform = instance->hasSeams = false;
-    auto returned = lcv::ref<cv::Stitcher>(instance).estimateTransform(value_images, value_masks);
-    instance->hasTransform = returned == cv::Stitcher::OK;
     instance->sizes.clear();
     for (const auto &image : value_images) instance->sizes.push_back(image.size());
-    instance->hasSeams = instance->hasTransform;
+    auto returned = lcv::ref<cv::Stitcher>(instance).estimateTransform(value_images, value_masks);
     lcv::Results results;
     auto out_result = lcv::out<cv::Stitcher::Status>(results, returned);
+    instance->hasTransform = returned == cv::Stitcher::OK;
+    instance->hasSeams = instance->hasTransform;
     results.commit();
     *result = out_result;
   });
@@ -526,12 +515,12 @@ lcv_status lcv_stitching_Stitcher_stitch(lcv_stitching_Stitcher *instance, lcv_a
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
     CV_Assert(lcv::areBytes(value_images) && "images have to be CV_8U");
     instance->hasTransform = instance->hasSeams = false;
-    auto returned = lcv::ref<cv::Stitcher>(instance).stitch(value_images, arg_pano->m);
-    instance->hasTransform = returned == cv::Stitcher::OK;
     instance->sizes.clear();
     for (const auto &image : value_images) instance->sizes.push_back(image.size());
+    auto returned = lcv::ref<cv::Stitcher>(instance).stitch(value_images, arg_pano->m);
     lcv::Results results;
     auto out_result = lcv::out<cv::Stitcher::Status>(results, returned);
+    instance->hasTransform = returned == cv::Stitcher::OK;
     results.commit();
     *result = out_result;
   });
@@ -544,12 +533,12 @@ lcv_status lcv_stitching_Stitcher_stitch_2(lcv_stitching_Stitcher *instance, lcv
     CV_Assert(lcv::areBytes(value_images) && "images have to be CV_8U");
     CV_Assert(value_masks.empty() || lcv::validMasks(value_images, value_masks));
     instance->hasTransform = instance->hasSeams = false;
-    auto returned = lcv::ref<cv::Stitcher>(instance).stitch(value_images, value_masks, arg_pano->m);
-    instance->hasTransform = returned == cv::Stitcher::OK;
     instance->sizes.clear();
     for (const auto &image : value_images) instance->sizes.push_back(image.size());
+    auto returned = lcv::ref<cv::Stitcher>(instance).stitch(value_images, value_masks, arg_pano->m);
     lcv::Results results;
     auto out_result = lcv::out<cv::Stitcher::Status>(results, returned);
+    instance->hasTransform = returned == cv::Stitcher::OK;
     results.commit();
     *result = out_result;
   });

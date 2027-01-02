@@ -130,6 +130,18 @@ inline bool distancesFit(const cv::Mat &image, double rho) {
   return rows > 0 && (rows - 1) / 2 >= cvRound(std::hypot(image.cols - 1, image.rows - 1) / rho);
 }
 
+/// Whether a matrix can be read as the nine numbers of a camera matrix.
+inline bool cameraFits(const cv::Mat &camera) { return camera.size() == cv::Size(3, 3) && camera.channels() == 1; }
+
+/// OpenCV checks the length of a distortion vector but not its channels before copying it into
+/// fourteen Doubles on the stack.
+inline bool distortionFits(const cv::Mat &values) { return values.total() * size_t(values.channels()) <= 14; }
+
+/// The iterative undistortion stops at a count or below an epsilon. No error is below zero.
+inline bool terminates(const cv::TermCriteria &criteria) {
+  return (criteria.type & cv::TermCriteria::COUNT) || ((criteria.type & cv::TermCriteria::EPS) && criteria.epsilon > 0);
+}
+
 /// Whether a matrix with the ids of markers or corners can be read as `int`, or as four for a diamond.
 inline bool ids(const lcv_mat *handle, int type = CV_32S) {
   return matOrEmpty(handle).empty() || matOrEmpty(handle).type() == type;
@@ -203,10 +215,6 @@ struct StorageOwner {
     ++*revision;
     structures = 0;
   }
-};
-/// The length of the vectors in a cv::ANNIndex, which doesn't check a query's length.
-struct SearchDimension {
-  int dimension = 0;
 };
 struct NodeOwner {
   cv::Ptr<cv::FileStorage> owner;
@@ -427,177 +435,6 @@ template <> struct Bridge<cv::MatShape> {
     return result;
   }
 };
-
-/// Animation encoders use the first frame's layout for later frames. WebP
-/// also assumes that a four-channel frame has no padding between rows.
-inline void prepareFrames(std::vector<cv::Mat> &frames) {
-  for (auto &frame : frames) {
-    CV_Assert(!frame.empty() && frame.dims == 2);
-    CV_Assert(frame.size() == frames.front().size() && frame.type() == frames.front().type());
-    CV_Assert(frame.channels() == 1 || frame.channels() == 3 || frame.channels() == 4);
-    if (!frame.isContinuous()) frame = frame.clone();
-  }
-}
-
-/// One descriptor row per keypoint. The matcher uses row indices as unchecked
-/// offsets into the keypoint vector when estimating the homography.
-template <class Features> bool validDescriptors(const Features &image) {
-  if (image.descriptors.empty()) return image.keypoints.empty();
-  return size_t(image.descriptors.rows) == image.keypoints.size();
-}
-
-/// FLANN's Hamming distance reads whole blocks of 16 bytes on arm64, and its hash table takes 20 bits from
-/// every row. Zeros at the end of each row give it enough to read and don't change a distance.
-template <class Features> void padDescriptors(Features &image) {
-  const int rest = image.descriptors.cols % 16;
-  if (image.descriptors.empty() || image.descriptors.depth() != CV_8U || rest == 0) return;
-  cv::UMat padded;
-  cv::copyMakeBorder(image.descriptors, padded, 0, 0, 0, 16 - rest, cv::BORDER_CONSTANT);
-  image.descriptors = padded;
-}
-
-/// The bundle adjuster allocates its residual matrix from num_inliers but
-/// writes one residual for every set mask entry, using the match indices.
-template <class Features, class Pair>
-bool validCorrespondences(const std::vector<Features> &images, const std::vector<Pair> &pairs, double threshold) {
-  for (size_t i = 0; i < images.size(); ++i) {
-    for (size_t j = i + 1; j < images.size(); ++j) {
-      const auto &pair = pairs[i * images.size() + j];
-      if (pair.confidence <= threshold) continue;
-      if (pair.inliers_mask.size() != pair.matches.size()) return false;
-      int count = 0;
-      for (size_t k = 0; k < pair.matches.size(); ++k) {
-        if (!pair.inliers_mask[k]) continue;
-        const auto &match = pair.matches[k];
-        if (size_t(match.queryIdx) >= images[i].keypoints.size() ||
-            size_t(match.trainIdx) >= images[j].keypoints.size()) return false;
-        ++count;
-      }
-      if (count != pair.num_inliers) return false;
-    }
-  }
-  return true;
-}
-
-/// The exposure functions read the times as Float and take the planes of every image without checking.
-inline bool validExposures(const std::vector<cv::Mat> &images, const cv::Mat &times) {
-  return times.type() == CV_32F && times.dims <= 2 && times.total() == images.size() && !images.empty() &&
-         std::none_of(images.begin(), images.end(), [](const cv::Mat &image) { return image.empty(); });
-}
-
-/// The calibrations step through the pixels of an image as if its rows had no padding.
-inline void removePadding(std::vector<cv::Mat> &images) {
-  for (auto &image : images)
-    if (!image.isContinuous()) image = image.clone();
-}
-
-/// cv::AlignMTB halves images of bytes until the larger side is 1 and needs at least one level.
-inline bool validAlignment(const cv::Mat &image, int maxBits) {
-  return image.depth() == CV_8U && std::max(image.rows, image.cols) > 1 && maxBits > 0;
-}
-
-/// Non-local means keeps the distance of two template windows in an int and looks up its weight with it.
-/// The colored overloads process a luminance plane and a two-channel chroma plane separately.
-inline bool validWindows(const cv::Mat &image, int templateSize, int searchSize, int norm = cv::NORM_L2,
-                         bool colored = false) {
-  if (templateSize < 0 || searchSize < 0) return false;
-  const double side = templateSize / 2 * 2 + 1, top = image.depth() == CV_16U ? 65535 : 255;
-  return side * side * (colored ? 2 : image.channels()) * (norm == cv::NORM_L2 ? top * top : top) <= INT_MAX;
-}
-
-/// The normalized convolution adds up the differences along each row and column and looks for the first
-/// pixel that is farther than its radius from the start. If there is none it reads outside of its sums.
-/// This follows cv::Domain_Filter in photo/src/npr.hpp, including the rounding to Float.
-inline bool fitsConvolution(const cv::Mat &image, float spatial, float range) {
-  const float sigma = float(spatial * std::sqrt(3.0) * 4 / std::sqrt(63.0)), scale = spatial / range;
-  const float end = 1 + float(std::sqrt(3.0)) * sigma;
-  // The filter skips singletons. Every step on a longer line contributes at least one.
-  const auto needsCheck = [&](int length) { return length > 1 && length <= end; };
-  if (!needsCheck(image.cols) && !needsCheck(image.rows)) return true;
-  cv::Mat pixels;
-  image.convertTo(pixels, CV_32F, 1.0 / 255.0);
-  const int channels = pixels.channels();
-  const auto reaches = [&](const float *values, int count, size_t step) {
-    float position = 1;
-    for (int i = 1; i < count && !(position > end); ++i, values += step) {
-      float difference = 0;
-      for (int c = 0; c < channels; ++c) difference += std::abs(values[step + c] - values[c]);
-      position += 1 + difference * scale;
-    }
-    return position > end;
-  };
-  if (needsCheck(pixels.cols)) {
-    for (int y = 0; y < pixels.rows; ++y)
-      if (!reaches(pixels.ptr<float>(y), pixels.cols, channels)) return false;
-  }
-  if (needsCheck(pixels.rows)) {
-    for (int x = 0; x < pixels.cols; ++x)
-      if (!reaches(pixels.ptr<float>() + x * channels, pixels.rows, pixels.step1())) return false;
-  }
-  return true;
-}
-
-/// A stored color model evaluates its polynomials with one Double more than the degree in the file.
-inline bool validCurve(const cv::FileNode &linear, std::initializer_list<const char *> names, bool logarithmic) {
-  for (const char *name : names) {
-    const cv::FileNode node = logarithmic ? linear[name]["p"] : linear[name];
-    if (!node.isMap() || !node["deg"].isInt() || !node["p"].isMap()) return false;
-    const int degree = node["deg"];
-    cv::Mat values;
-    node["p"] >> values;
-    if (degree < 0 || values.type() != CV_64F || values.dims != 2 || values.cols != 1 ||
-        values.rows - 1 != degree) return false;
-  }
-  return true;
-}
-
-/// The rotation warpers write a map from the first to the last row and column of the projected image.
-/// If an edge is at infinity the size overflows, and the map is smaller than the area that they write.
-template <class Warper> bool projects(Warper &warper, cv::Size size, const cv::Mat &K, const cv::Mat &R) {
-  if (size.width <= 0 || size.height <= 0) return false;
-  const cv::Rect area = warper.warpRoi(size, K, R);  // checks the types of K and R
-  if (cv::determinant(K) == 0 || cv::determinant(R) == 0) return false;
-  return !area.empty() && area.x > INT_MIN + 1 && area.y > INT_MIN + 1;
-}
-
-/// A rectangle constructed from crossed corners represents the gap instead of an intersection.
-/// A shared boundary is a valid result, but cannot hold a cropped frame.
-inline bool commonArea(const std::vector<cv::Point> &corners, const std::vector<cv::Size> &sizes, bool allowTouching) {
-  if (corners.empty() || corners.size() != sizes.size()) return false;
-  int left = INT_MIN, top = INT_MIN, right = INT_MAX, bottom = INT_MAX;
-  for (size_t i = 0; i < corners.size(); ++i) {
-    const auto &p = corners[i];
-    const auto &s = sizes[i];
-    if (s.width < 0 || s.height < 0 || p.x > INT_MAX - s.width || p.y > INT_MAX - s.height) return false;
-    left = std::max(left, p.x);
-    top = std::max(top, p.y);
-    right = std::min(right, p.x + s.width);
-    bottom = std::min(bottom, p.y + s.height);
-  }
-  return allowTouching ? left <= right && top <= bottom : left < right && top < bottom;
-}
-
-/// cv::Stitcher::composePanorama wants one replacement for each image it kept, but looks them up with the
-/// numbers of the original images. It reads behind the end of its list if it left out an earlier one.
-/// It also places the replacements by the sizes of the original images.
-inline bool replacesComponent(const std::vector<cv::Mat> &images, const std::vector<int> &component,
-                              const std::vector<cv::Size> &sizes) {
-  return images.size() == component.size() && std::all_of(component.begin(), component.end(), [&](int i) {
-    return i >= 0 && size_t(i) < images.size() && images[i].size() == sizes.at(i);
-  });
-}
-
-template <class Image> bool areBytes(const std::vector<Image> &images) {
-  return std::all_of(images.begin(), images.end(), [](const Image &image) { return image.empty() || image.depth() == CV_8U; });
-}
-
-/// Stitching indexes corresponding masks without checking the length or pixel layout.
-template <class Image> bool validMasks(const std::vector<Image> &images, const std::vector<Image> &masks) {
-  if (images.size() != masks.size()) return false;
-  for (size_t i = 0; i < images.size(); ++i)
-    if (images[i].empty() || masks[i].type() != CV_8U || masks[i].size() != images[i].size()) return false;
-  return true;
-}
 
 /// Matrices that a call changes. Swift may still share the pixels of the ones it passed.
 inline std::vector<cv::Mat> copies(const lcv_array &value) {

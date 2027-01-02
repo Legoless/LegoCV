@@ -104,7 +104,6 @@ import Testing
     try expect(maps.yMap, matches: "stitching/ymap", floating)
     try expect(warped.dst, matches: "stitching/warped")
     try expect(back, matches: "stitching/back")
-    expectError(code: Code.assertion, containing: "requires a type and scale") { _ = try PyRotationWarper() }
     #expect(throws: OpenCVError.self) { try PyRotationWarper(type: "unknown", scale: 1) }
     #expect(throws: OpenCVError.self) { try PyRotationWarper(type: "plane", scale: 0) }
     #expect(throws: OpenCVError.self) { try CV.detail.SphericalProjector(scale: 1, K: image, R: r) }

@@ -13,6 +13,8 @@
 
 #include <opencv2/stereo.hpp>
 
+#include "lcv_stereo_checks.hpp"
+
 namespace lcv {
 
 template <> struct Handle<cv::StereoMatcher> { using type = lcv_core_Algorithm; };

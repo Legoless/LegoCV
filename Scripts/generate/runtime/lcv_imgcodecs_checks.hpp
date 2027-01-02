@@ -1,6 +1,6 @@
 // Input handling for the imgcodecs module.
-#ifndef LCV_IMGCODECS_INPUTS_HPP
-#define LCV_IMGCODECS_INPUTS_HPP
+#ifndef LCV_IMGCODECS_CHECKS_HPP
+#define LCV_IMGCODECS_CHECKS_HPP
 
 #include "lcv_runtime.hpp"
 #include <opencv2/imgcodecs.hpp>
@@ -139,15 +139,36 @@ inline cv::Mat prepareRows(const std::string &name, const cv::Mat &image) {
   return rows;
 }
 
+inline bool animationFormat(const std::string &name) {
+  const auto ext = extension(name);
+  return ext == "gif" || ext == "png" || ext == "apng" || ext == "webp";
+}
+
+/// TIFF supports independent page sizes. Animation encoders use the first frame's layout.
+inline bool framesFit(const std::string &name, const std::vector<cv::Mat> &frames) {
+  if (frames.size() < 2 || !animationFormat(name)) return true;
+  return std::all_of(frames.begin() + 1, frames.end(), [&](const cv::Mat &frame) {
+    return frame.size == frames.front().size && frame.type() == frames.front().type();
+  });
+}
+
+/// Animation encoders use the first frame's layout for later frames. WebP
+/// also assumes that a four-channel frame has no padding between rows.
+inline void prepareFrames(std::vector<cv::Mat> &frames) {
+  for (auto &frame : frames) {
+    CV_Assert(!frame.empty() && frame.dims == 2);
+    CV_Assert(frame.channels() == 1 || frame.channels() == 3 || frame.channels() == 4);
+    if (!frame.isContinuous()) frame = frame.clone();
+  }
+}
+
 /// OpenCV forwards multiple GIF, PNG and WebP pages to its animation encoder.
 /// TIFF handles each page separately and permits different shapes and types.
 /// A list with one page is written like a single image.
 inline void preparePages(const std::string &name, std::vector<cv::Mat> &pages) {
   for (const auto &page : pages) CV_Assert(page.dims <= 2);
   if (pages.size() == 1) pages[0] = prepareRows(name, pages[0]);
-  if (pages.size() < 2) return;
-  const auto ext = extension(name);
-  if (ext == "gif" || ext == "png" || ext == "apng" || ext == "webp") prepareFrames(pages);
+  if (pages.size() > 1 && animationFormat(name)) prepareFrames(pages);
 }
 
 /// The PNG encoder swaps the colors of the still image in place and ignores the padding of its rows.

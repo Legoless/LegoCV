@@ -13,10 +13,11 @@
 #include "lcv_runtime.hpp"
 #include "../include/Generated/lcv_generated.h"
 #include "lcv_core.hpp"
-#include "lcv_videoio_inputs.hpp"
 
 #include <opencv2/videoio.hpp>
 #include <opencv2/videoio/registry.hpp>
+
+#include "lcv_videoio_checks.hpp"
 
 struct lcv_videoio_VideoCapture : lcv::Counted {
   cv::Ptr<cv::VideoCapture> object;
@@ -24,7 +25,7 @@ struct lcv_videoio_VideoCapture : lcv::Counted {
 
 struct lcv_videoio_VideoWriter : lcv::Counted {
   cv::Ptr<cv::VideoWriter> object;
-  lcv::WriterInput input;
+  lcv::WriterInput input{};
 };
 
 namespace lcv {

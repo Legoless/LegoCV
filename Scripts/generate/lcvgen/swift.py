@@ -509,8 +509,9 @@ def files(model):
                 subclasses = [c for c in model.classes.values() if cls in _bases(c)]
                 declared = _class(cls, [functions(c) for c in cls.functions], subclasses)
                 classes.append(_access(model, cls.source.name, declared))
-        # Leave room for the second detectAndCompute overload without moving MSER to a different file.
-        yield from _chunks(name + "Classes", classes, limit=925 if module == "features" else 900)
+        # Keep MSER and Octree in their existing files as the neighboring overloads change.
+        limit = {"features": 925, "ptcloud": 875}.get(module, 900)
+        yield from _chunks(name + "Classes", classes, limit=limit)
         free = defaultdict(list)
         for call in calls:
             if isinstance(call.owner, ValueInfo) and call.constructor:

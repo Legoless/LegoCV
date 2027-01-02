@@ -12,9 +12,8 @@
 
 namespace generated {
 
-/// An ONNX model, written as protobuf fields. It multiplies a row of three floats by a 3 x 2 matrix
-/// and adds a row.
-static std::vector<uchar> networkModel() {
+/// Two small ONNX graphs, written as protobuf fields without external model files.
+static std::vector<uchar> networkModel(bool textScores = false) {
   using Bytes = std::string;
   const auto number = [](int field, int value) { return Bytes{char(field << 3), char(value)}; };
   const auto bytes = [](int field, const Bytes &value) {
@@ -26,14 +25,25 @@ static std::vector<uchar> networkModel() {
     const Bytes raw(reinterpret_cast<const char *>(values.data()), values.size() * sizeof(float));
     return result + number(2, 1) + bytes(8, name) + bytes(9, raw);
   };
-  const auto value = [&](const Bytes &name, int columns) {
-    const Bytes shape = bytes(1, number(1, 1)) + bytes(1, number(1, columns));
+  const auto value = [&](const Bytes &name, std::vector<int> dims) {
+    Bytes shape;
+    for (int dim : dims) shape += bytes(1, number(1, dim));
     return bytes(1, name) + bytes(2, bytes(1, number(1, 1) + bytes(2, shape)));
   };
+  if (textScores) {
+    // Reshape three pixels into one time step of CTC scores (blank, a, b).
+    const Bytes shape = number(1, 3) + number(2, 7) + number(7, 1) + number(7, 1) + number(7, 3) + bytes(8, "s");
+    const Bytes node = bytes(1, "x") + bytes(1, "s") + bytes(2, "y") + bytes(4, "Reshape");
+    const Bytes graph = bytes(1, node) + bytes(2, "graph") + bytes(5, shape) +
+                        bytes(11, value("x", {1, 1, 1, 3})) + bytes(12, value("y", {1, 1, 3}));
+    const Bytes model = number(1, 8) + bytes(7, graph) + bytes(8, number(2, 13));
+    return {model.begin(), model.end()};
+  }
+  // Multiply a row of three floats by a 3 x 2 matrix and add a row.
   const Bytes node = bytes(1, "x") + bytes(1, "weights") + bytes(1, "bias") + bytes(2, "y") + bytes(3, "gemm") +
                      bytes(4, "Gemm");
   const Bytes graph = bytes(1, node) + bytes(2, "graph") + bytes(5, tensor("weights", {3, 2}, {1, 2, 3, 4, 5, 6})) +
-                      bytes(5, tensor("bias", {1, 2}, {10, 20})) + bytes(11, value("x", 3)) + bytes(12, value("y", 2));
+                      bytes(5, tensor("bias", {1, 2}, {10, 20})) + bytes(11, value("x", {1, 3})) + bytes(12, value("y", {1, 2}));
   const Bytes model = number(1, 8) + Bytes{7 << 3 | 2, char(graph.size() | 0x80), char(graph.size() >> 7)} + graph +
                       bytes(8, number(2, 13));
   return {model.begin(), model.end()};
@@ -178,6 +188,15 @@ static void codes(Fixtures &f) {
   numbers(f, "networkCost", {double(net.getFLOPS(shapes, {CV_32F}))});
   net.setInput(cv::Mat_<float>({1, 3}, {1, 2, 3}));
   f.write("Generated/networkOutput", net.forward());
+
+  const auto scores = networkModel(true);
+  f.write("Generated/textNetwork", cv::Mat(scores, true).t());
+  cv::dnn::TextRecognitionModel recognition(cv::dnn::readNetFromONNX(scores));
+  recognition.setInputParams(1, {3, 1});
+  recognition.setDecodeType("CTC-prefix-beam-search").setDecodeOptsCTCPrefixBeamSearch(10, 3);
+  recognition.setVocabulary({"a", "b"});
+  const cv::Mat pixels = cv::Mat_<uchar>({1, 3}, {0, 10, 1});
+  text(f, "recognized", recognition.recognize(pixels));
 }
 
 void rules(Fixtures &f) {
@@ -194,6 +213,17 @@ void rules(Fixtures &f) {
   for (const auto &point : provided) ids.push_back(point.class_id);
   numbers(f, "providedKeypointIds", ids);
   f.write("Generated/providedDescriptors", descriptors);
+
+  // The equivalent positive angles for detectors that supply -1 or wrap past a full turn.
+  std::vector<cv::KeyPoint> oriented{{70, 70, 12, 359}, {90, 80, 10, 90}};
+  cv::SIFT::create()->compute(f.corners, oriented, descriptors);
+  f.write("Generated/siftAngles", descriptors);
+  const auto dictionary = cv::aruco::getPredefinedDictionary(cv::aruco::DICT_4X4_50);
+  const cv::Mat ratios = dictionary.getMarkerBits(49);
+  cv::Mat bits;
+  ratios.convertTo(bits, CV_8U);
+  numbers(f, "markerCellDistances", {double(dictionary.getDistanceToId(bits, 49)),
+                                     double(dictionary.getDistanceToId(ratios, 49, true, 0.5f))});
 
   cv::Mat random(2, 2, CV_64SC3);
   cv::setRNGSeed(12345);

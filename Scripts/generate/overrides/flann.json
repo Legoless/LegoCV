@@ -1,5 +1,9 @@
 {
+  "api_notes": {
+    "cv.flann.Index.load": {"text": "For a saved LSH index, use 20-bit keys. The OpenCV 5.1.0 loader builds its search table for this key size."}
+  },
   "checks": {
+    "cv.flann.Index.load": ["lcv::searchable(lcv::in<std::string>(arg_filename))"],
     "cv.flann.Index.knnSearch": [
       "lcv::SearchIndex<cv::flann::Index>::built(*instance->object)",
       "lcv::mat(arg_query).cols == lcv::SearchIndex<cv::flann::Index>::columns(*instance->object)"

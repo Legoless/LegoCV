@@ -221,8 +221,7 @@ class MediaTests(unittest.TestCase):
         self.assertIn("(u: Float, v: Float)", swift.functions(forward))
         self.assertIn("(x: Float, y: Float)", swift.functions(backward))
         warper = self.api.classes["cv.PyRotationWarper"]
-        empty = next(c for c in warper.functions if c.constructor and not c.inputs)
-        self.assertIn("requires a type and scale", cpp.function(empty))
+        self.assertFalse(any(c.constructor and not c.inputs for c in warper.functions))
         for call in warper.functions:
             if call.name in ("warp", "warpBackward"):
                 self.assertIn("interpMode: InterpolationFlags", swift.functions(call))
