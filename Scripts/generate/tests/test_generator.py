@@ -304,6 +304,20 @@ class GeneratorTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, r"core\.json has \['checks'\] twice"):
                 model.Overrides(Path(folder))
 
+    def test_variant_keys_and_point_inputs_are_checked_even_in_a_subset(self):
+        for modules in (self.pin.modules, ["core", "imgproc"]):
+            with self.subTest(modules=modules, spelling="$nmae"):
+                overrides = model.Overrides(HERE / "overrides")
+                overrides.variants["cv.cornerSubPix"][-1]["$nmae"] = "rename"
+                with self.assertRaisesRegex(SystemExit, r"variants: cv.cornerSubPix.*\$nmae"):
+                    model.Model(self.parsed, overrides, modules)
+            for arguments in ([], ["src", "src"]):
+                with self.subTest(modules=modules, arguments=arguments):
+                    overrides = model.Overrides(HERE / "overrides")
+                    overrides.point_inputs["cv.transform"] = arguments
+                    with self.assertRaisesRegex(SystemExit, "point_inputs: cv.transform"):
+                        model.Model(self.parsed, overrides, modules)
+
     def test_a_struct_default_that_the_headers_do_not_give_stops_generation(self):
         overrides = model.Overrides(HERE / "overrides")
         del overrides.field_defaults["cv.detail.CameraParams"]

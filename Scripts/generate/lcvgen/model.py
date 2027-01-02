@@ -775,8 +775,11 @@ class Model:
                 if "src1" in operands:
                     variants.append({"src1": "Scalar"})
         points = self.overrides.get("point_inputs", function.name)
-        if points:
+        if points is not None:
             # Keep each group in one representation. No overload differs only by result type.
+            if not isinstance(points, list) or not points or not all(isinstance(p, str) for p in points) or \
+                    len(set(points)) != len(points):
+                raise SystemExit(f"error: point_inputs: {function.name} needs a nonempty list of distinct names")
             inputs = {naming.argument(a.name) for a in function.arguments if a.type == "Mat" and a.mode == "I"}
             if not set(points) <= inputs:
                 raise SystemExit(f"error: {function.name} needs matrix inputs for {points}")
@@ -784,6 +787,9 @@ class Model:
         known = {naming.argument(a.name) for a in function.arguments}
         result, plans = [], set()
         for variant in variants:
+            for key in variant:
+                if key.startswith("$") and key != "$name":
+                    raise SystemExit(f"error: variants: {function.name} has an unknown key {key}")
             name = variant.get("$name") or self._name(function)
             variant = {k: v for k, v in variant.items() if k in known}
             if tuple(sorted(variant.items())) in plans:
