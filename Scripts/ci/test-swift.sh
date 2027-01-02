@@ -12,7 +12,19 @@ for mode in "$@"; do
     args=(-j "${JOBS:-3}" --scratch-path "local/ci/build-$mode"
           -Xswiftc -warnings-as-errors -Xcc -Werror -Xcxx -Werror)
     case "$mode" in
-        debug) Tests/check-mat-element.sh ;;
+        debug)
+            if [[ ! -f Tests/check-mat-element.sh ]]; then
+                echo "Missing Tests/check-mat-element.sh" >&2
+                exit 1
+            fi
+            if [[ -f Scripts/generate/generate.py && ! -f Tests/check-client.sh ]]; then
+                echo "Generated bindings require Tests/check-client.sh" >&2
+                exit 1
+            fi
+            for check in Tests/check-*.sh; do
+                "$check"
+            done
+            ;;
         release) args+=(-c release -Xswiftc -enable-testing) ;;
         address)
             args+=(--sanitize address)

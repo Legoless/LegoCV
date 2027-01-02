@@ -28,7 +28,9 @@ Scripts/ci/test-linux.sh
 ```
 
 The macOS and Linux commands run debug, release and AddressSanitizer, including
-the memory tests. Debug also checks MatElement conformances from a client.
+the memory tests. Debug also runs every `Tests/check-*.sh` client check.
+The MatElement check is required, as is `Tests/check-client.sh` when the
+generator is present.
 For one configuration use `Scripts/ci/test-swift.sh address`
 on macOS or `Scripts/ci/test-linux.sh address` on Linux. The sanitizer instruments
 the package and its tests. The cached OpenCV libraries are ordinary release builds.
@@ -46,7 +48,8 @@ tests that were never discovered.
 Run `python3 -B Scripts/ci/run_python_tests.py Scripts/ci` to test the CI helpers
 without OpenCV. The same runner accepts `Scripts/tests` on macOS and
 `Scripts/generate/tests` when present. It rejects an empty suite, skips,
-expected failures and unexpected successes.
+expected failures, unexpected successes and early exits during discovery or
+test execution.
 
 ## GitHub Actions
 

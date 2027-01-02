@@ -43,9 +43,10 @@ class ResultTests(unittest.TestCase):
                    "result": "Expected Failure"}
         with self.assertRaises(ValueError):
             self.xcode([outcome])
-        outcome.update(result="Passed", children=[{"nodeType": "Expected Failure", "name": "known"}])
-        with self.assertRaises(ValueError):
-            self.xcode([outcome])
+        for kind in ("Expected Failure", "Known Issue", "Skip Message", "Failure Message"):
+            with self.subTest(kind=kind), self.assertRaisesRegex(ValueError, kind):
+                outcome.update(result="Passed", children=[{"nodeType": kind, "name": "fixture"}])
+                self.xcode([outcome])
 
     def test_swift_case_events(self):
         test = "Target.Suite/input(_:)"
@@ -118,6 +119,19 @@ class ResultTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "skipped"):
                             swift_results("Target.Suite/testOne", [], log)
 
+    def test_parallel_xctest_skip_disguised_as_a_pass(self):
+        # SwiftPM can write a second, passing xUnit report for a skipped XCTest
+        # in parallel mode. Only the Swift Testing function emitted events.
+        swift = "Target.Suite/passes()"
+        inventory = "Target.OtherTests/testOne\n" + swift
+        report = ET.fromstring('<testsuite><testcase classname="Target.Suite" name="passes()"/></testsuite>')
+        hidden = ET.fromstring('<testsuite><testcase classname="Target.OtherTests" name="testOne"/></testsuite>')
+        serial = "Test Case '-[Target.OtherTests testOne]' passed (0.001 seconds)."
+        self.assertEqual(swift_results(inventory, [report], serial, stream(swift)), (1, 2, 2))
+        parallel = "[1/1] Testing Target.OtherTests/testOne\n"
+        with self.assertRaisesRegex(ValueError, "events and xUnit"):
+            swift_results(inventory, [report, hidden], parallel, stream(swift))
+
     def test_swift(self):
         inventory = "Target.Suite/one()\nTarget.Suite/two()\n"
         one = '<testcase classname="Target.Suite" name="one()"/>'
@@ -130,6 +144,7 @@ class ResultTests(unittest.TestCase):
         self.assertEqual(check(two + one, 'tests="2" skipped="0"'), (0, 2, 2))
         for cases in ("", one, one + one, one + two + two,
                       one + two.replace("/>", "><skipped/></testcase>"),
+                      one + two.replace("/>", "><expectedFailure/></testcase>"),
                       one + two.replace("/>", ' status="notrun"/>')):
             with self.subTest(cases=cases), self.assertRaises(ValueError):
                 check(cases)

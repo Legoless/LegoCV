@@ -115,7 +115,7 @@ def xcode_results(inventory, results):
         nonlocal suites, cases
         for node in nodes:
             kind = node["nodeType"]
-            if kind in ("Expected Failure", "Known Issue"):
+            if kind in ("Expected Failure", "Known Issue", "Skip Message", "Failure Message"):
                 raise ValueError(f"{kind}: {node['name']}")
             if "result" in node or kind in ("Test Case", "Arguments"):
                 if node.get("result") != "Passed":
