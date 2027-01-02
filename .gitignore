@@ -101,3 +101,6 @@ KZBootstrapUserMacros.h
 /Artifacts/
 /.build/
 /.swiftpm/
+
+# Python
+__pycache__/

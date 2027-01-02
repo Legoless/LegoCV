@@ -224,7 +224,7 @@ func testPixels(
     var output = try Mat(unsafelyWrapping: buffer)
     let bgr = try Mat(
       rows: 2, cols: 2, channels: 3, elements: [0, 0, 255, 255, 0, 0, 0, 255, 0, 0, 0, 0] as [UInt8])
-    try bgr.convert(.bgrToGray, into: &output)
+    try bgr.convert(.bgr2gray, into: &output)
     #expect(try output.elements(as: UInt8.self) == [76, 29, 150, 0])
     #expect(try testPixels(buffer, active: 2, checkPadding: true) == [1, 2, 3, 4])
   }

@@ -1,0 +1,102 @@
+{
+  "api_notes": {
+    "cv.Tracker.init": {
+      "text": "TrackerMIL needs a box entirely inside the image and large enough to sample features. For a CGRect, clip it with `box.intersection(imageBounds)` before converting it to `Rect`."
+    },
+    "cv.BackgroundSubtractor.apply": {
+      "text": "After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model. A frame of another size or type rebuilds it as well. The size of a model is limited: with the default 7 samples, KNN takes color frames of up to 25 megapixels."
+    },
+    "cv.DenseOpticalFlow.collectGarbage": {
+      "text": "OpenCV 5.1.0 cannot safely clear DIS optical flow buffers. Release the DIS object and create a new one instead."
+    }
+  },
+  "checks": {
+    "cv.BackgroundSubtractorKNN.setNSamples": ["arg_nN > 0"],
+    "cv.BackgroundSubtractorMOG2.setNMixtures": ["arg_nmixtures > 0 && arg_nmixtures <= 255"],
+    "cv.BackgroundSubtractor.apply(image, fgmask, learningRate)": [
+      "lcv::mat(arg_image).dims <= 2 && !lcv::mat(arg_image).empty() && lcv::modelFits(*instance->object, lcv::mat(arg_image))",
+      "!instance->modelSize || newModel || instance->modelSize == lcv::modelSize(*instance->object)"
+    ],
+    "cv.BackgroundSubtractor.apply(image, knownForegroundMask, fgmask, learningRate)": [
+      "lcv::mat(arg_image).dims <= 2 && !lcv::mat(arg_image).empty() && lcv::modelFits(*instance->object, lcv::mat(arg_image))",
+      "!instance->modelSize || newModel || instance->modelSize == lcv::modelSize(*instance->object)",
+      "lcv::mat(arg_knownForegroundMask).empty() || (lcv::mat(arg_knownForegroundMask).type() == CV_8UC1 && lcv::mat(arg_knownForegroundMask).size() == lcv::mat(arg_image).size())"
+    ],
+    "cv.BackgroundSubtractor.getBackgroundImage": [
+      "instance->modelSize ? instance->modelReady && instance->modelSize == lcv::modelSize(*instance->object) : !std::dynamic_pointer_cast<cv::BackgroundSubtractorKNN>(instance->object)"
+    ],
+    "cv.DenseOpticalFlow.collectGarbage": ["!std::dynamic_pointer_cast<cv::DISOpticalFlow>(instance->object)"],
+    "cv.Tracker.init": ["lcv::trackable(lcv::ref<cv::Tracker>(instance), lcv::mat(arg_image), value_boundingBox)"],
+    "cv.Tracker.update": ["instance->initialized"],
+    "cv.findTransformECCMultiScale": ["value_eccParams.nlevels > 0"]
+  },
+  "// state": "OpenCV makes room for a new model first. If apply then throws, the count is right but the model may not exist.",
+  "state": {
+    "cv.BackgroundSubtractor.apply": {
+      "let": [
+        "const bool newModel = arg_learningRate >= 1 || lcv::mat(arg_image).rows != instance->frameSize.height || lcv::mat(arg_image).cols != instance->frameSize.width || lcv::mat(arg_image).type() != instance->frameType;"
+      ],
+      "before": [
+        "instance->modelReady = instance->modelReady && !newModel;",
+        "instance->modelSize = lcv::modelSize(*instance->object);",
+        "instance->frameSize = lcv::mat(arg_image).size();",
+        "instance->frameType = lcv::mat(arg_image).type();"
+      ],
+      "after": ["instance->modelReady = true;"]
+    },
+    "cv.Tracker.init": {
+      "before": ["instance->initialized = false;"],
+      "after": ["instance->initialized = true;"]
+    }
+  },
+  "defaults": {
+    "cv.findTransformECC": {"inputMask": "noArray()"},
+    "cv.findTransformECCWithMask": {"templateMask": "noArray()", "inputMask": "noArray()"}
+  },
+  "returns": {
+    "cv.FarnebackOpticalFlow.getFlags": "OpticalFlowFlags",
+    "cv.SparsePyrLKOpticalFlow.getFlags": "OpticalFlowFlags"
+  },
+  "arguments": {
+    "cv.calcOpticalFlowPyrLK": {"flags": "OpticalFlowFlags"},
+    "cv.calcOpticalFlowFarneback": {"flags": "OpticalFlowFlags"},
+    "cv.FarnebackOpticalFlow.create": {"flags": "OpticalFlowFlags"},
+    "cv.FarnebackOpticalFlow.setFlags": {"flags": "OpticalFlowFlags"},
+    "cv.SparsePyrLKOpticalFlow.create": {"flags": "OpticalFlowFlags"},
+    "cv.SparsePyrLKOpticalFlow.setFlags": {"flags": "OpticalFlowFlags"},
+    "cv.findTransformECC": {"motionType": "MotionType"},
+    "cv.findTransformECCWithMask": {"motionType": "MotionType"},
+    "cv.DISOpticalFlow.create": {"preset": "DISOpticalFlow_Preset"},
+    "cv.KalmanFilter.KalmanFilter": {"type": "Depth"}
+  },
+  "unnamed": {
+    "OPTFLOW_USE_INITIAL_FLOW": "OpticalFlowFlags",
+    "MOTION_TRANSLATION": "MotionType",
+    "PRESET_ULTRAFAST": "Preset"
+  },
+  "inputs": {"cv.SparsePyrLKOpticalFlow.setTermCriteria": ["crit"]},
+  "zeroed": {"cv.SparseOpticalFlow.calc": ["err"], "cv.calcOpticalFlowPyrLK": ["err"]},
+  "mat_inputs": {
+    "cv.BackgroundSubtractor.apply(Mat image, Mat fgmask, double learningRate)": {"image": "borrow"},
+    "cv.BackgroundSubtractor.apply(Mat image, Mat knownForegroundMask, Mat fgmask, double learningRate)": {"image": "borrow", "knownForegroundMask": "borrow"},
+    "cv.DenseOpticalFlow.calc(Mat I0, Mat I1, Mat flow)": {"I0": "borrow", "I1": "borrow", "flow": "inout"},
+    "cv.KalmanFilter.correct(Mat measurement)": {"measurement": "borrow"},
+    "cv.KalmanFilter.predict(Mat control)": {"control": "borrow"},
+    "cv.SparseOpticalFlow.calc(Mat prevImg, Mat nextImg, Mat prevPts, Mat nextPts, Mat status, Mat err)": {"nextImg": "borrow", "nextPts": "inout", "prevImg": "borrow", "prevPts": "borrow"},
+    "cv.Tracker.init(Mat image, Rect boundingBox)": {"image": "borrow"},
+    "cv.Tracker.update(Mat image, Rect boundingBox)": {"image": "borrow"},
+    "cv.VariationalRefinement.calcUV(Mat I0, Mat I1, Mat flow_u, Mat flow_v)": {"I0": "borrow", "I1": "borrow", "flow_u": "inout", "flow_v": "inout"}
+  },
+  "enums": {
+    "cv.detail.TrackerSamplerCSC.MODE": "enum",
+    "cv.OpticalFlowFlags": "options",
+    "cv.MotionType": "enum",
+    "cv.DISOpticalFlow.Preset": "enum"
+  },
+  "prefixes": {
+    "cv.detail.TrackerSamplerCSC.MODE": ["MODE_"],
+    "cv.OpticalFlowFlags": ["OPTFLOW_"],
+    "cv.MotionType": ["MOTION_"],
+    "cv.DISOpticalFlow.Preset": ["PRESET_"]
+  }
+}

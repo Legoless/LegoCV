@@ -1,0 +1,110 @@
+{
+  "api_notes": {
+    "cv.colorChange": {"text": "Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first."},
+    "cv.illuminationChange": {"text": "Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first."},
+    "cv.textureFlattening": {"text": "Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first."},
+    "cv.seamlessClone": {"text": "Use BGR images with three 8-bit channels for both the source and the destination."},
+    "cv.pencilSketch": {"text": "Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first."},
+    "cv.stylization": {"text": "Use a BGR image with three 8-bit channels and a positive `sigmaR`. For a small image with flat regions, reduce `sigmaS` to fit the filter window."},
+    "cv.edgePreservingFilter": {"text": "Normalized convolution needs three color channels and a positive `sigmaR`. On small, flat images try a smaller `sigmaS`."},
+    "cv.CalibrateCRF.process": {"text": "Supply one exposure time in seconds per image as a single-channel `Float` matrix. Robertson calibration also needs three 8-bit channels per image."},
+    "cv.MergeExposures.process": {"text": "For Debevec and Robertson, supply one exposure time in seconds per image as a single-channel `Float` matrix."},
+    "cv.MergeDebevec.process": {"text": "Supply one exposure time in seconds per image as a single-channel `Float` matrix."},
+    "cv.MergeRobertson.process": {"text": "Supply one exposure time in seconds per image as a single-channel `Float` matrix."}
+  },
+  "checks": {
+    "cv.colorChange": ["lcv::mat(arg_src).type() == CV_8UC3"],
+    "cv.illuminationChange": ["lcv::mat(arg_src).type() == CV_8UC3"],
+    "cv.textureFlattening": ["lcv::mat(arg_src).type() == CV_8UC3"],
+    "cv.seamlessClone": ["lcv::mat(arg_src).type() == CV_8UC3 && lcv::mat(arg_dst).type() == CV_8UC3"],
+    "cv.pencilSketch": ["lcv::mat(arg_src).type() == CV_8UC3"],
+    "cv.stylization": [
+      "lcv::mat(arg_src).type() == CV_8UC3",
+      "lcv::windowsFit(lcv::mat(arg_src), arg_sigma_s, arg_sigma_r)"
+    ],
+    "cv.edgePreservingFilter": [
+      "(lcv::mat(arg_src).depth() == CV_8U || lcv::mat(arg_src).depth() == CV_32F) && (lcv::mat(arg_src).channels() == 1 || lcv::mat(arg_src).channels() == 3)",
+      "arg_flags != cv::NORMCONV_FILTER || (lcv::mat(arg_src).channels() == 3 && lcv::windowsFit(lcv::mat(arg_src), arg_sigma_s, arg_sigma_r))"
+    ],
+    "cv.correctChromaticAberration": ["lcv::mat(arg_input_image).channels() == 1 || lcv::mat(arg_input_image).channels() >= 3"],
+    "cv.AlignMTB.calculateShift": ["std::max(lcv::mat(arg_img0).rows, lcv::mat(arg_img0).cols) >= 2"],
+    "cv.AlignMTB.process(src, dst)": ["value_src.size() < 2 || std::max(value_src[0].rows, value_src[0].cols) >= 2"],
+    "cv.AlignExposures.process": ["value_src.size() < 2 || std::max(value_src[0].rows, value_src[0].cols) >= 2"],
+    "cv.CalibrateCRF.process": [
+      "!value_src.empty() && lcv::mat(arg_times).type() == CV_32F",
+      "!dynamic_cast<cv::CalibrateRobertson *>(instance->object.get()) || value_src.front().type() == CV_8UC3"
+    ],
+    "cv.MergeExposures.process": ["dynamic_cast<cv::MergeMertens *>(instance->object.get()) || lcv::mat(arg_times).type() == CV_32F"],
+    "cv.MergeDebevec.process": ["lcv::mat(arg_times).type() == CV_32F"],
+    "cv.MergeRobertson.process": ["lcv::mat(arg_times).type() == CV_32F"],
+    "cv.ccm.ColorCorrectionModel.ColorCorrectionModel(src, colors, refColorSpace)": [
+      "arg_refColorSpace >= cv::ccm::COLOR_SPACE_SRGB && arg_refColorSpace <= cv::ccm::COLOR_SPACE_LAB_E_10"
+    ],
+    "cv.ccm.ColorCorrectionModel.ColorCorrectionModel(src, colors, refColorSpace, coloredPatchesMask)": [
+      "arg_refColorSpace >= cv::ccm::COLOR_SPACE_SRGB && arg_refColorSpace <= cv::ccm::COLOR_SPACE_LAB_E_10"
+    ]
+  },
+  "defaults": {
+    "cv.seamlessClone": {"mask": "noArray()"},
+    "cv.colorChange": {"mask": "noArray()"},
+    "cv.illuminationChange": {"mask": "noArray()"},
+    "cv.textureFlattening": {"mask": "noArray()"}
+  },
+  "arguments": {
+    "cv.inpaint": {"flags": "InpaintMethod"},
+    "cv.edgePreservingFilter": {"flags": "EdgePreservingFilter"},
+    "cv.correctChromaticAberration": {"bayer_pattern": "ColorConversionCodes"}
+  },
+  "unnamed": {
+    "INPAINT_NS": "InpaintMethod",
+    "LDR_SIZE": "LDR",
+    "RECURS_FILTER": "EdgePreservingFilter"
+  },
+  "mat_inputs": {
+    "cv.AlignExposures.process(vector_Mat src, vector_Mat dst, Mat times, Mat response)": {"response": "borrow", "src": "borrow", "times": "borrow"},
+    "cv.AlignMTB.calculateShift(Mat img0, Mat img1)": {"img0": "borrow", "img1": "borrow"},
+    "cv.AlignMTB.computeBitmaps(Mat img, Mat tb, Mat eb)": {"img": "borrow"},
+    "cv.AlignMTB.process(vector_Mat src, vector_Mat dst)": {"src": "borrow"},
+    "cv.AlignMTB.shiftMat(Mat src, Mat dst, Point shift)": {"src": "borrow"},
+    "cv.CalibrateCRF.process(vector_Mat src, Mat dst, Mat times)": {"src": "borrow", "times": "borrow"},
+    "cv.MergeDebevec.process(vector_Mat src, Mat dst, Mat times)": {"src": "borrow", "times": "borrow"},
+    "cv.MergeExposures.process(vector_Mat src, Mat dst, Mat times, Mat response)": {"response": "borrow", "src": "borrow", "times": "borrow"},
+    "cv.MergeMertens.process(vector_Mat src, Mat dst)": {"src": "borrow"},
+    "cv.MergeRobertson.process(vector_Mat src, Mat dst, Mat times)": {"src": "borrow", "times": "borrow"},
+    "cv.Tonemap.process(Mat src, Mat dst)": {"src": "borrow"},
+    "cv.ccm.ColorCorrectionModel.ColorCorrectionModel(Mat src, Mat colors, ColorSpace refColorSpace)": {"colors": "clone", "src": "clone"},
+    "cv.ccm.ColorCorrectionModel.ColorCorrectionModel(Mat src, Mat colors, ColorSpace refColorSpace, Mat coloredPatchesMask)": {"coloredPatchesMask": "clone", "colors": "clone", "src": "clone"},
+    "cv.ccm.ColorCorrectionModel.ColorCorrectionModel(Mat src, int constColor)": {"src": "clone"},
+    "cv.ccm.ColorCorrectionModel.correctImage(Mat src, Mat dst, bool islinear)": {"src": "borrow"},
+    "cv.ccm.ColorCorrectionModel.setWeightsList(Mat weightsList)": {"weightsList": "clone"},
+    "cv.segmentation.IntelligentScissorsMB.applyImage(Mat image)": {"image": "borrow"},
+    "cv.segmentation.IntelligentScissorsMB.applyImageFeatures(Mat non_edge, Mat gradient_direction, Mat gradient_magnitude, Mat image)": {"gradient_direction": "retain", "gradient_magnitude": "retain", "image": "borrow", "non_edge": "retain"}
+  },
+  "modes": {
+    "cv.denoise_TVL1": {"result": "O"},
+    "cv.AlignExposures.process": {"dst": "O"},
+    "cv.AlignMTB.process": {"dst": "O"}
+  },
+  "enums": {
+    "cv.ccm.CcmType": "enum",
+    "cv.ccm.InitialMethodType": "enum",
+    "cv.ccm.ColorCheckerType": "enum",
+    "cv.ccm.ColorSpace": "enum",
+    "cv.ccm.LinearizationType": "enum",
+    "cv.ccm.DistanceType": "enum",
+    "cv.InpaintMethod": "enum",
+    "cv.LDR": "enum",
+    "cv.SeamlessCloneFlags": "enum",
+    "cv.EdgePreservingFilter": "enum"
+  },
+  "prefixes": {
+    "cv.ccm.CcmType": ["CCM_"],
+    "cv.ccm.InitialMethodType": ["INITIAL_METHOD_"],
+    "cv.ccm.ColorCheckerType": ["COLORCHECKER_"],
+    "cv.ccm.ColorSpace": ["COLOR_SPACE_"],
+    "cv.ccm.LinearizationType": ["LINEARIZATION_"],
+    "cv.ccm.DistanceType": ["DISTANCE_"],
+    "cv.InpaintMethod": ["INPAINT_"],
+    "cv.LDR": ["LDR_"]
+  }
+}

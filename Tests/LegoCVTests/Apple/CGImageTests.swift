@@ -144,7 +144,7 @@ func expectUpright(_ mat: Mat, orientation: CGImagePropertyOrientation, reds: [U
     try #require(bytes.count == 768)
     #expect(bytes[762] < bytes[764], "254 was drawn without a tint")
     let gray = try Mat(copying: image, layout: .gray).elements(as: UInt8.self)
-    #expect(try gray == bgr.converted(.bgrToGray).elements(as: UInt8.self))
+    #expect(try gray == bgr.converted(.bgr2gray).elements(as: UInt8.self))
   }
 
   @Test func threeChannelExports() throws {

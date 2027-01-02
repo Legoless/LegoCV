@@ -1,0 +1,32 @@
+{
+  "api_notes": {
+    "cv.flann.Index.load": {"text": "For a saved LSH index, use 20-bit keys. The OpenCV 5.1.0 loader builds its search table for this key size."}
+  },
+  "checks": {
+    "cv.flann.Index.load": ["lcv::searchable(lcv::in<std::string>(arg_filename))"],
+    "cv.flann.Index.knnSearch": [
+      "lcv::SearchIndex<cv::flann::Index>::built(*instance->object)",
+      "lcv::mat(arg_query).cols == lcv::SearchIndex<cv::flann::Index>::columns(*instance->object)"
+    ],
+    "cv.flann.Index.radiusSearch": [
+      "lcv::SearchIndex<cv::flann::Index>::built(*instance->object)",
+      "lcv::mat(arg_query).cols == lcv::SearchIndex<cv::flann::Index>::columns(*instance->object)"
+    ],
+    "cv.flann.Index.save": ["lcv::SearchIndex<cv::flann::Index>::built(*instance->object)"]
+  },
+  "exclude": {
+    "cv.flann.FlannIndexType.LAST_VALUE_FLANN_INDEX_TYPE": "repeats the last index type"
+  },
+  "updates": {"cv.flann.Index.knnSearch": ["indices", "dists"]},
+  "mat_inputs": {
+    "cv.flann.Index.knnSearch(Mat query, Mat indices, Mat dists, int knn, SearchParams params)": {"query": "borrow"},
+    "cv.flann.Index.load(Mat features, String filename)": {"features": "borrow"},
+    "cv.flann.Index.radiusSearch(Mat query, Mat indices, Mat dists, double radius, int maxResults, SearchParams params)": {"query": "borrow"}
+  },
+  "enums": {
+    "cv.flann.FlannIndexType": "enum"
+  },
+  "prefixes": {
+    "cv.flann.FlannIndexType": ["FLANN_INDEX_TYPE_"]
+  }
+}
