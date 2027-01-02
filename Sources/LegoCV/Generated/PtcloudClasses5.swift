@@ -226,6 +226,7 @@ internal import CLegoCV
   /// Search all points that are less than or equal to radius.
   /// And return the number of searched points.
   ///
+  /// Distances are only as precise as single-precision coordinates. Far from the origin, a search can miss a point just inside the radius: by up to about 0.02 where coordinates are around 100,000. Move such a cloud closer to the origin first.
   /// C++: `cv::Octree::radiusNNSearch`
   ///
   /// - Parameters:
@@ -243,6 +244,7 @@ internal import CLegoCV
   }
 
   /// Radius Nearest Neighbor Search in Octree.
+  /// Distances are only as precise as single-precision coordinates. Far from the origin, a search can miss a point just inside the radius: by up to about 0.02 where coordinates are around 100,000. Move such a cloud closer to the origin first.
   /// C++: `cv::Octree::radiusNNSearch`
   /// - Parameter points: Point output. Contains searched points in 3-float format, and output vector is not in order, can be replaced by noArray() if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter squareDists: Dist output. Contains searched squared distance in floats, and output vector is not in order, can be omitted if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
@@ -318,6 +320,7 @@ internal import CLegoCV
   ///
   /// Find the K nearest neighbors to the query point.
   ///
+  /// Distances are only as precise as single-precision coordinates. Far from the origin, a search can prefer a point that is slightly farther away: by up to about 0.02 where coordinates are around 100,000. Move such a cloud closer to the origin first.
   /// C++: `cv::Octree::KNNSearch`
   ///
   /// - Parameters:
@@ -332,6 +335,7 @@ internal import CLegoCV
   }
 
   /// K Nearest Neighbor Search in Octree.
+  /// Distances are only as precise as single-precision coordinates. Far from the origin, a search can prefer a point that is slightly farther away: by up to about 0.02 where coordinates are around 100,000. Move such a cloud closer to the origin first.
   /// C++: `cv::Octree::KNNSearch`
   /// - Parameter points: Point output. Contains K points in 3-float format, arranged in order of distance from near to far, can be replaced by noArray() if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   /// - Parameter squareDists: Dist output. Contains K squared distance in floats, arranged in order of distance from near to far, can be omitted if not needed. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.

@@ -24,9 +24,10 @@
     "cv.Tracker.update": ["instance->initialized"],
     "cv.findTransformECCMultiScale": ["value_eccParams.nlevels > 0"]
   },
+  "// state": "OpenCV makes room for the new frame before it looks at the mask and the learning rate, so the model has changed even if apply throws.",
   "state": {
     "cv.BackgroundSubtractor.apply": {
-      "after": [
+      "before": [
         "instance->modelSize = lcv::modelSize(*instance->object);",
         "instance->frameSize = lcv::mat(arg_image).size();",
         "instance->frameType = lcv::mat(arg_image).type();"
