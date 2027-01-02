@@ -2,6 +2,53 @@ import LegoCV
 import Testing
 
 @Suite(.checksKeptArguments) struct OutputFlagTests {
+  @Test func integerThresholdLimitsPreserveUnselectedPixels() throws {
+    let mask = try Mat(rows: 2, cols: 3, elements: [UInt8(0), 1, 0, 3, 1, 0])
+    let bits = try Mat(rows: 2, cols: 3, elements: [false, true, false, true, true, false])
+    var results = [Double]()
+    func check<T: FixedWidthInteger & MatElement>(_ type: T.Type) throws {
+      let low = Double(T.min), high = Double(T.max)
+      for channels in [1, 3] {
+        let pixels = (0..<(6 * channels)).map { T(10 + 6 * $0) }
+        let src = try Mat(rows: 2, cols: 3, channels: channels, elements: pixels)
+        let original = try Mat(rows: 2, cols: 3, channels: channels, elements: [T](repeating: 44, count: pixels.count))
+        for mode: ThresholdTypes in [.binary, .binaryInv, .trunc, .tozero, .tozeroInv] {
+          for level in [low - 0.25, low, 43.75, high - 0.25, high, high + 1] {
+            var dst = original
+            results.append(try CV.thresholdWithMask(src, dst: &dst, mask: channels == 1 ? mask : bits,
+                                                    thresh: level, maxval: 202, type: mode))
+            #expect(dst.shape == src.shape && dst.channels == channels)
+            results += try dst.elements(as: T.self).map(Double.init)
+          }
+        }
+      }
+    }
+    try check(UInt8.self)
+    try check(UInt16.self)
+    try check(Int16.self)
+    try expectNumbers(results, "flags/thresholdLimits")
+  }
+
+  @Test func dryRunKeepsSharedAndNestedDestinationsStrided() throws {
+    let source = try Mat(rows: 2, cols: 5, elements: [UInt8(2), 7, 51, 22, 65, 12, 99, 73, 8, 95])
+    let mask = try Mat(rows: 2, cols: 5, elements: [UInt8(0), 3, 0, 1, 0, 1, 0, 1, 2, 0])
+    let backing = try Mat(rows: 4, cols: 9, elements: (0..<36).map(UInt8.init))
+    let original = try backing.region(rows: 1..<3, cols: 2..<7)
+    var plain = original, masked = original, nested = original
+    let dry: ThresholdTypes = [.otsu, .dryrun]
+    let level = try CV.threshold(source, thresh: 0, maxval: 143, type: dry, into: &plain)
+    let partial = try CV.thresholdWithMask(source, dst: &masked, mask: mask, thresh: 0, maxval: 171, type: dry)
+    let indirect = try nested.withMutableRegion(rows: 0..<2, cols: 0..<5) { part in
+      try CV.threshold(source, thresh: 0, maxval: 143, type: dry, into: &part)
+    }
+    let expected = try fixture("Generated/flags/threshold").elements(as: Double.self)
+    #expect([level, partial, indirect] == [expected[0], expected[4], expected[0]])
+    for dst in [plain, masked, nested] {
+      #expect(dst.byteStrides == original.byteStrides)
+      #expect(try dst.elements(as: UInt8.self) == original.elements(as: UInt8.self))
+    }
+  }
+
   @Test func dryRunAndMaskedThresholds() throws {
     let source = try Mat(rows: 2, cols: 5, elements: [UInt8(2), 7, 51, 22, 65, 12, 99, 73, 8, 95])
     let mask = try Mat(rows: 2, cols: 5, elements: [UInt8(0), 3, 0, 1, 0, 1, 0, 1, 2, 0])

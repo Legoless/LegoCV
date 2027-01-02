@@ -587,7 +587,7 @@ extension CV {
     let _arg_type = try type.c
     var _result = Double()
     return try src.withHandle { _arg_src throws(OpenCVError) in
-      return try dst.withUpdatedHandle { _arg_dst throws(OpenCVError) in
+      return try dst.withUpdatedHandle(dryRun: type.contains(.dryrun)) { _arg_dst throws(OpenCVError) in
         try unsafe check(lcv_imgproc_threshold(_arg_src, _arg_dst, thresh, maxval, _arg_type, &_result))
         return _result
       }
@@ -604,6 +604,7 @@ extension CV {
   ///
   /// See also: threshold, adaptiveThreshold, findContours, compare, min, max
   ///
+  /// Pixels outside the mask keep their values. With `.dryrun`, `dst` stays unchanged.
   /// C++: `cv::thresholdWithMask`
   ///
   /// - Parameters:
@@ -626,7 +627,7 @@ extension CV {
     var _result = Double()
     return try src.withHandle { _arg_src throws(OpenCVError) in
       return try mask.withHandle { _arg_mask throws(OpenCVError) in
-        return try dst.withMutableHandle { _arg_dst throws(OpenCVError) in
+        return try dst.withMutableHandle(dryRun: type.contains(.dryrun)) { _arg_dst throws(OpenCVError) in
           try unsafe check(lcv_imgproc_thresholdWithMask(_arg_src, _arg_dst, _arg_mask, thresh, maxval, _arg_type, &_result))
           return _result
         }

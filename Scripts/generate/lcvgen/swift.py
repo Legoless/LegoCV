@@ -394,6 +394,8 @@ def _body(call, inputs):
     body = [operation] + ([] if tail else after)
     prefix = "return " if body[-1].startswith("return ") else ""
     for method, arg, array in reversed(scopes):
+        if arg == "_arg_dst" and call.source.name in ("cv.threshold", "cv.thresholdWithMask"):
+            method += "(dryRun: type.contains(.dryrun))"
         parameters = arg
         if array:
             parameters = f"{arg}_items, {arg}_count"
@@ -406,6 +408,8 @@ def _body(call, inputs):
 
 def _unwritten(call, returned=False):
     """What the caller gets where OpenCV does not write, for example outside a mask."""
+    if call.source.name == "cv.thresholdWithMask":
+        return ["Pixels outside the mask keep their values. With `.dryrun`, `dst` stays unchanged."]
     if call.empty_on_failure:
         outputs = " and ".join(f"`{p.swift}`" for p in call.empty_on_failure)
         return [f"When the result is `false`, {outputs} are empty."]

@@ -122,7 +122,7 @@ public struct Mat: @unchecked Sendable {
     try region([rows, cols])
   }
 
-  /// Writes the result of `body` back into this image, like passing `image(rect)` to OpenCV.
+  /// Writes the result of `body` back into this image, like `cv::Mat::operator()(cv::Rect)`.
   ///
   /// The region starts with the current pixels. It can be an `into:` destination, and values
   /// that escape the closure stay independent. If the closure throws or changes the region's
@@ -296,9 +296,10 @@ extension Mat {
   /// The handle for a result that OpenCV may write only in part, for example inside a mask. The rest
   /// keeps this value's content if the shape and type fit, and is 0 otherwise.
   @safe mutating func withUpdatedHandle<R>(
+    dryRun: Bool = false,
     _ body: (OpaquePointer) throws(OpenCVError) -> R
   ) throws(OpenCVError) -> R {
-    try withMutableHandle { handle throws(OpenCVError) in
+    try withMutableHandle(dryRun: dryRun) { handle throws(OpenCVError) in
       unsafe lcv_mat_begin_update(handle)
       defer { unsafe lcv_mat_end_update(handle) }
       return try unsafe body(handle)
@@ -316,7 +317,14 @@ extension Mat {
 
   /// The handle for changing the pixels, which are copied first if they are shared, and again
   /// afterwards if an OpenCV object kept them.
-  @safe mutating func withMutableHandle<R>(_ body: (OpaquePointer) throws(OpenCVError) -> R) throws(OpenCVError) -> R {
+  @safe mutating func withMutableHandle<R>(
+    dryRun: Bool = false, _ body: (OpaquePointer) throws(OpenCVError) -> R
+  ) throws(OpenCVError) -> R {
+    if dryRun {
+      // OpenCV can still check the destination size and type. Keep a shared region's original stride.
+      var temporary = self
+      return try temporary.withMutableHandle(body)
+    }
     try makeExclusive()
     return try withExclusiveResult(body)
   }

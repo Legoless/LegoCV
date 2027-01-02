@@ -55,8 +55,8 @@ compare masked, replaced and overlapping rectangles with [C++](ReferenceFixtures
 |---|---|
 | Masked copy, add, subtract, bitwise operations and normalization | The `into:` form preserves unselected pixels in a matching destination. A fresh or resized destination starts at zero. |
 | Affine, perspective, polar and remap operations | A transparent border preserves pixels outside the source. |
-| Threshold with `.dryrun` | Returns the level and leaves an existing destination unchanged. The returning form has an empty image. |
-| `thresholdWithMask` | Supply a destination matching the input and a single-channel byte or Boolean mask of the same size. |
+| Threshold with `.dryrun` | Returns the level and preserves the pixels and strides of an existing destination. The returning form has an empty image. |
+| `thresholdWithMask` | Supply a destination matching the input and a single-channel byte or Boolean mask of the same size. Unselected pixels keep their values, including at the limits of `UInt8`, `UInt16` and `Int16`. |
 | `calcHist` and `batchDistance` | `accumulate` reads previous bins. A nonzero `update` with positive `K` reads the earlier distances and indices. |
 | `kmeans` | `.useInitialLabels` requires a continuous Int32 label vector with one element per sample. OpenCV otherwise creates a new buffer before reading the guess. |
 | `calcCovarMatrix` and PCA | `.useAvg` uses the supplied covariance mean. PCA uses a nonempty mean and computes one when given an empty matrix. |
@@ -67,6 +67,12 @@ The tests check masks, shared values, fresh outputs, swapped destination order,
 invalid sizes and partial writes. See [output rules](LegoCVTests/Generated/RuleTests.swift),
 [flags](LegoCVTests/Generated/OutputFlagTests.swift) and
 [image statistics](LegoCVTests/Generated/ImageStatisticsTests.swift).
+
+OpenCV 5.1.0 can fill or copy an entire integer image when the threshold falls
+below the minimum or reaches the maximum. For these cases the bridge puts the
+result in a temporary matrix and copies only the selected pixels. The
+[C++ reference](ReferenceFixtures/Generated/OutputFlags.cpp) computes the
+expected result with an unmasked threshold and a separate masked copy.
 
 ## Files and borrowed nodes
 

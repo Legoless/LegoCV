@@ -309,7 +309,16 @@ lcv_status lcv_imgproc_thresholdWithMask(const lcv_mat *arg_src, lcv_mat *arg_ds
   return lcv::guard([&] {
     CV_Assert((arg_type & cv::THRESH_MASK) <= cv::THRESH_TOZERO_INV);
     CV_Assert(lcv::mat(arg_mask).empty() || (lcv::mat(arg_mask).size == lcv::mat(arg_src).size && (lcv::mat(arg_mask).type() == CV_8U || lcv::mat(arg_mask).type() == CV_Bool)));
-    auto returned = cv::thresholdWithMask(lcv::mat(arg_src), arg_dst->m, lcv::mat(arg_mask), arg_thresh, arg_maxval, arg_type);
+    const int depth = lcv::mat(arg_src).depth();
+    const bool stage = !lcv::mat(arg_mask).empty() && !(arg_type & cv::THRESH_DRYRUN) && (
+        (arg_type & cv::THRESH_TRIANGLE) ||
+        (depth == CV_8U && (arg_thresh < 0 || arg_thresh >= 255)) ||
+        (depth == CV_16U && (arg_thresh < 0 || arg_thresh >= 65535)) ||
+        (depth == CV_16S && (arg_thresh < -32768 || arg_thresh >= 32767)));
+    cv::Mat temporary;
+    if (stage) temporary.create(arg_dst->m.size(), arg_dst->m.type());
+    auto returned = cv::thresholdWithMask(lcv::mat(arg_src), (stage ? temporary : arg_dst->m), lcv::mat(arg_mask), arg_thresh, arg_maxval, arg_type);
+    if (stage) temporary.copyTo(arg_dst->m, lcv::mat(arg_mask));
     auto out_result = returned;
     *result = out_result;
   });

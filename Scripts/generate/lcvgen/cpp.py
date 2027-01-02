@@ -370,6 +370,18 @@ def function(call):
         # OpenCV asserts that nidx.needed() == (K > 0), even for a fresh empty Mat.
         before.append("if (arg_K <= 0) arg_nidx->m.release();")
         args[4] = "(arg_K > 0 ? cv::_OutputArray(arg_nidx->m) : cv::_OutputArray())"
+    if source.name == "cv.thresholdWithMask":
+        # OpenCV 5.1.0 uses an unmasked fill or copy outside the integer range.
+        # Triangle can choose an endpoint regardless of the supplied threshold.
+        before += [f"const int depth = {args[0]}.depth();",
+                   f"const bool stage = !{args[2]}.empty() && !(arg_type & cv::THRESH_DRYRUN) && (",
+                   "    (arg_type & cv::THRESH_TRIANGLE) ||",
+                   "    (depth == CV_8U && (arg_thresh < 0 || arg_thresh >= 255)) ||",
+                   "    (depth == CV_16U && (arg_thresh < 0 || arg_thresh >= 65535)) ||",
+                   "    (depth == CV_16S && (arg_thresh < -32768 || arg_thresh >= 32767)));",
+                   "cv::Mat temporary;",
+                   "if (stage) temporary.create(arg_dst->m.size(), arg_dst->m.type());"]
+        args[1] = "(stage ? temporary : arg_dst->m)"
     if source.name == "cv.dnn.Layer.finalize":
         # Without the explicit array view C++ picks a deprecated vector overload.
         args[0] = f"cv::_InputArray({args[0]})"
@@ -397,6 +409,8 @@ def function(call):
             outputs.append(("result", _output(call.result, "returned"), False))
     body = before
     body.append(expression + ";")
+    if source.name == "cv.thresholdWithMask":
+        body.append(f"if (stage) temporary.copyTo(arg_dst->m, {args[2]});")
     if call.empty_on_failure:
         body.append("if (!returned) {")
         body.extend(f"  arg_{p.name}->m.release();" for p in call.empty_on_failure)
