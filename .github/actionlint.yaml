@@ -1,0 +1,3 @@
+# actionlint 1.7.12 predates GitHub's standard xcode-27 runner label.
+self-hosted-runner:
+  labels: [xcode-27]
