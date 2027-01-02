@@ -199,10 +199,6 @@ struct StorageOwner {
     structures = 0;
   }
 };
-/// The length of the vectors in a cv::ANNIndex, which doesn't check a query's length.
-struct SearchDimension {
-  int dimension = 0;
-};
 struct NodeOwner {
   cv::Ptr<cv::FileStorage> owner;
   std::shared_ptr<size_t> revision;

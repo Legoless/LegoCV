@@ -144,6 +144,19 @@ OpenCV assumes, and a false one throws an error before the call. A check keyed b
 precedence over the function-wide checks. `arg_name` is the C argument, `value_name` a converted list or struct
 and `instance->object` the object. Helpers that several checks share are in `lcv_runtime.hpp`.
 
+The `state` table tracks information OpenCV does not expose. Each entry names a function or an
+overload, just like `checks`. The overload entry takes precedence. Give each phase a list of C++
+statements. `let` runs after argument conversion and before checking the preconditions. `before`
+runs after the checks and before the call. `after` runs on success once the C results have been
+prepared, before ownership passes to Swift. Check the returned status explicitly when a call can
+report failure without throwing. Both forms of a call with initial values keep these rules.
+
+Declare zero-initialized fields on the root handle in `ClassInfo.state_fields`. Refer to them as
+`instance->field` on methods or `out_result->field` after a factory call. For example, the text
+recognizer remembers the beam search prune size when it is set and checks it against the current
+vocabulary only at recognition time. Unknown functions, phases, arguments or handle fields stop
+generation.
+
 The checks cover empty and mismatched matrices, codes that OpenCV doesn't expect and calls in the wrong order.
 They don't cover sizes, distances or iteration counts near the limits of `int`, infinities, or nested text
 expressions. Some of those still run out of memory, take forever or read outside a matrix in OpenCV 5.1.0.

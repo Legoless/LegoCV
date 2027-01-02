@@ -160,12 +160,11 @@ def bridge(model, module):
         lifetime = ""
         if cls.cpp == "cv::FileStorage":
             lifetime = ", lcv::StorageOwner"
-        if cls.cpp == "cv::ANNIndex":
-            lifetime = ", lcv::SearchDimension"
         if cls.keeps_alive:
             lifetime = ", lcv::NodeOwner"
-        lines += [f"struct {cls.handle} : lcv::Counted{lifetime} {{",
-                  f"  cv::Ptr<{cls.cpp}> object;", "};", ""]
+        lines += [f"struct {cls.handle} : lcv::Counted{lifetime} {{", f"  cv::Ptr<{cls.cpp}> object;"]
+        lines += [f"  {type_} {name}{{}};" for name, type_ in cls.state_fields.items()]
+        lines += ["};", ""]
     lines += ["namespace lcv {", ""]
     for cls in classes:
         lines.append(f"template <> struct Handle<{cls.cpp}> {{ using type = {cls.handle}; }};")
@@ -283,7 +282,9 @@ def function(call):
             before.append("CV_Assert(instance->structures > 0);")
         name = f"lcv::ref<{owner.cpp}>(instance).{source.simple_name}"
     args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
+    before.extend(call.state.get("let", ()))
     before.extend(f"CV_Assert({check});" for check in call.checks)
+    before.extend(call.state.get("before", ()))
     if source.name == "cv.MatShape.erase":
         before.append("CV_Assert(arg_index >= 0 && arg_index < self.dims);")
         args = ["self.begin() + arg_index"]
@@ -330,8 +331,7 @@ def function(call):
             body.append("static_cast<lcv::NodeOwner &>(*out_result) = *instance;")
         else:
             body.append("out_result->retain(*instance, instance->object);")
-    if source.name == "cv.ANNIndex.create":
-        body.append("out_result->dimension = arg_dim;")
+    body.extend(call.state.get("after", ()))
     if conversion:
         body.append("results.commit();")
     for p, value, conditional in outputs:

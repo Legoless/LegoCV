@@ -407,6 +407,49 @@ class GeneratorTests(unittest.TestCase):
             with self.subTest(table, member=member), self.assertRaisesRegex(SystemExit, re.escape(str(typo))):
                 model.Model(self.parsed, overrides, self.pin.modules)
 
+    def test_state_runs_in_order_and_only_on_the_selected_overload(self):
+        overrides = model.Overrides(HERE / "overrides")
+        key = "cv.dnn.TextRecognitionModel.recognize(frame)"
+        overrides.state[key] = {"let": ["const int limit = instance->vocPruneSize;"],
+                                "before": ["instance->vocPruneSize = 0;"],
+                                "after": ["instance->vocPruneSize = limit;"]}
+        overrides.checks[key] = ["limit >= 0"]
+        plan = model.Model(self.parsed, overrides, self.pin.modules)
+        single, regions = [cpp.function(c) for c in plan.calls["dnn"] if c.name == "recognize"]
+        statements = ["const int limit", "CV_Assert(limit >= 0)", "vocPruneSize = 0", ".recognize(",
+                      "vocPruneSize = limit", "results.commit()"]
+        indices = [single.index(s) for s in statements]
+        self.assertEqual(indices, sorted(indices))
+        self.assertNotIn("const int limit", regions)
+
+    def test_invalid_state_stops_generation(self):
+        method = "cv.dnn.TextRecognitionModel.recognize"
+        for key, entry, error in (
+                ("cv.unknown", {"after": ["return;"]}, "cv.unknown"),
+                (method, {"aftr": ["return;"]}, "aftr"),
+                (method, {"let": []}, "let"),
+                (method, {"before": "return;"}, "before"),
+                (method, {"before": ["instance->vocPrunSize = 1;"]}, "vocPrunSize"),
+                (method, {"after": ["instance->vocPruneSize = arg_wrong;"]}, "arg_wrong"),
+                (method, {"let": ["auto count = value_roiRects.size();"]}, "value_roiRects"),
+                ("cv.ANNIndex.create", {"after": ["out_result->dimm = arg_dim;"]}, "dimm"),
+                ("cv.ANNIndex.create", {"before": ["out_result->dimension = arg_dim;"]}, "out_result")):
+            overrides = model.Overrides(HERE / "overrides")
+            overrides.state[key] = entry
+            with self.subTest(key, entry=entry), self.assertRaisesRegex(SystemExit, re.escape(error)):
+                model.Model(self.parsed, overrides, self.pin.modules)
+
+    def test_vocabulary_limits_are_checked_only_when_decoding(self):
+        setter, = [c for c in self.all.calls["dnn"] if c.name == "setDecodeOptsCTCPrefixBeamSearch"]
+        emitted = cpp.function(setter)
+        self.assertNotIn("getVocabulary", emitted)
+        self.assertLess(emitted.index(".setDecodeOpts"), emitted.index("instance->vocPruneSize = arg_vocPruneSize"))
+        recognize = [cpp.function(c) for c in self.all.calls["dnn"] if c.name == "recognize"]
+        self.assertEqual(len(recognize), 2)
+        for body in recognize:
+            self.assertLess(body.index("getVocabulary().size() + 1"), body.index(".recognize("))
+            self.assertIn("CTC-prefix-beam-search", body)
+
     def test_a_struct_default_that_the_headers_do_not_give_stops_generation(self):
         overrides = model.Overrides(HERE / "overrides")
         del overrides.field_defaults["cv.detail.CameraParams"]

@@ -16,8 +16,9 @@
 
 #include <opencv2/features.hpp>
 
-struct lcv_features_ANNIndex : lcv::Counted, lcv::SearchDimension {
+struct lcv_features_ANNIndex : lcv::Counted {
   cv::Ptr<cv::ANNIndex> object;
+  int dimension{};
 };
 
 namespace lcv {
