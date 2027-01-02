@@ -254,6 +254,31 @@ class MediaTests(unittest.TestCase):
         initialize = cpp.function(self.call("stitching", "cv.detail.Timelapser.initialize"))
         self.assertLess(initialize.index(").initialize("), initialize.index("setTo(cv::Scalar::all(0))"))
 
+    def test_failures_cannot_keep_stale_media_state(self):
+        for module, name, statement, native, expected in (
+            ("stitching", "cv.detail.Blender.prepare", "instance->prepared = {};", ".prepare(", 2),
+            ("stitching", "cv.detail.Blender.blend", "instance->prepared = {};", ".blend(", 1),
+            ("stitching", "cv.Stitcher.composePanorama", "instance->hasSeams = false;", ".composePanorama(", 2),
+            ("photo", "cv.segmentation.IntelligentScissorsMB.applyImage", "instance->bounds = {};", ".applyImage(", 1),
+            ("photo", "cv.segmentation.IntelligentScissorsMB.applyImageFeatures", "instance->bounds = {};", ".applyImageFeatures(", 1),
+            ("video", "cv.Tracker.update", "instance->hasScore = false;", ".update(", 1),
+            ("videoio", "cv.VideoWriter.open", "instance->input = {};", ".open(", 4),
+            ("videoio", "cv.VideoWriter.release", "instance->input = {};", ".release(", 1),
+        ):
+            calls = [c for c in self.api.calls[module] if c.source.name == name]
+            self.assertEqual(len(calls), expected, name)
+            for call in calls:
+                body = cpp.function(call)
+                self.assertEqual(body.count(statement), 1, call.c)
+                self.assertLess(body.index(statement), body.index(native), call.c)
+        for call in self.api.calls["video"]:
+            if call.source.name == "cv.BackgroundSubtractor.apply":
+                body = cpp.function(call)
+                for field in ("modelSize", "frameSize", "frameType"):
+                    statement = f"instance->{field} = "
+                    self.assertEqual(body.count(statement), 1, call.c)
+                    self.assertLess(body.index(statement), body.index(".apply("), call.c)
+
     def test_every_merge_checks_the_exposure_times(self):
         calls = [c for c in self.api.calls["photo"] if any(p.name == "times" for p in c.params)
                  and not c.source.name.startswith("cv.Align")]

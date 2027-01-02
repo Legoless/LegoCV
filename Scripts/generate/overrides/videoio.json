@@ -200,7 +200,9 @@
     "cv.VideoWriter.VideoWriter(filename, apiPreference, fourcc, fps, frameSize, params)": {
       "after": ["out_result->input.open(*out_result->object, value_frameSize, lcv::in<std::string>(arg_filename));"]
     },
+    "cv.VideoWriter.release": {"before": ["instance->input = {};"]},
     "cv.VideoWriter.open": {
+      "before": ["instance->input = {};"],
       "after": ["if (returned) instance->input.open(*instance->object, value_frameSize, lcv::in<std::string>(arg_filename));"]
     },
     "cv.VideoWriter.write": {

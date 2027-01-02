@@ -1,3 +1,4 @@
+import CLegoCVTesting
 import Testing
 @testable import LegoCV
 
@@ -56,6 +57,32 @@ extension PreconditionTests {
     try blender.feed(image, mask: mask, tl: origin)
     try blender.blend(into: &result, dstMask: &selection)
     #expect(result.shape == image.shape)
+  }
+
+  @Test func failedPreparationDoesNotKeepTheOldBlenderBounds() throws {
+    let area = Rect(x: 0, y: 0, width: 6, height: 4)
+    for corners in [false, true] {
+      let blender = try CV.detail.Blender.createDefault(.none)
+      try blender.prepare(area)
+      func resize() throws {
+        if corners {
+          try blender.prepare([Point()], sizes: [Size(width: 8, height: 9)])
+        } else {
+          try blender.prepare(Rect(x: 0, y: 0, width: 8, height: 9))
+        }
+      }
+      // UMat can report allocation failure as an assertion in its allocator.
+      do {
+        lcvt_fail_allocations(true)
+        defer { lcvt_fail_allocations(false) }
+        refused { try resize() }
+      }
+      rejected { _ = try blender.blend() }
+      try resize()
+      let blank = try blender.blend()
+      #expect(try blank.dst.elements(as: Int16.self).allSatisfy { $0 == 0 })
+      #expect(blank.dst.shape == [9, 8])
+    }
   }
 
   private func overlappingFrames() throws -> [Mat] {

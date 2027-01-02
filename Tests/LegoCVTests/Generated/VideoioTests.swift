@@ -358,6 +358,25 @@ import Testing
     }
   }
 
+  @Test func aClosedWriterForgetsTheSequenceFormat() throws {
+    try withMediaDirectory { directory throws in
+      let pattern = directory.appendingPathComponent("frame%02d.ras").path
+      let writer = try VideoWriter(filename: pattern, apiPreference: .images, fourcc: 0, fps: 0, frameSize: size)
+      let cube = try Mat(shape: [2, 3, 4], depth: .uint8)
+      try #require(try writer.isOpened())
+      expectError(code: Code.assertion, containing: "dims") { _ = try writer.write(cube) }
+      try writer.release()
+      #expect(try !writer.write(cube))
+      try #require(try writer.open(pattern, apiPreference: .images, fourcc: 0, fps: 0, frameSize: size))
+      // OpenCV closes the old stream before parsing the new parameter pairs.
+      #expect(throws: OpenCVError.self) {
+        try writer.open(pattern, apiPreference: .images, fourcc: 0, fps: 0, frameSize: size, params: [1])
+      }
+      #expect(try !writer.isOpened())
+      #expect(try !writer.write(cube))
+    }
+  }
+
   @Test func imageSequencesRetainSixteenBitSamples() throws {
     try withMediaDirectory { directory throws in
       let file = directory.appendingPathComponent("deep%02d.png").path

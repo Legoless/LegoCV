@@ -840,6 +840,7 @@ lcv_status lcv_videoio_VideoWriter_new_5(lcv_array arg_filename, int32_t arg_api
 lcv_status lcv_videoio_VideoWriter_open(lcv_videoio_VideoWriter *instance, lcv_array arg_filename, int32_t arg_fourcc, double arg_fps, lcv_core_Size arg_frameSize, bool arg_isColor, bool *result) noexcept {
   return lcv::guard([&] {
     auto value_frameSize = lcv::in<cv::Size>(arg_frameSize);
+    instance->input = {};
     auto returned = lcv::ref<cv::VideoWriter>(instance).open(lcv::in<std::string>(arg_filename), arg_fourcc, arg_fps, value_frameSize, arg_isColor);
     auto out_result = returned;
     if (returned) instance->input.open(*instance->object, value_frameSize, lcv::in<std::string>(arg_filename));
@@ -850,6 +851,7 @@ lcv_status lcv_videoio_VideoWriter_open(lcv_videoio_VideoWriter *instance, lcv_a
 lcv_status lcv_videoio_VideoWriter_open_2(lcv_videoio_VideoWriter *instance, lcv_array arg_filename, int32_t arg_apiPreference, int32_t arg_fourcc, double arg_fps, lcv_core_Size arg_frameSize, bool arg_isColor, bool *result) noexcept {
   return lcv::guard([&] {
     auto value_frameSize = lcv::in<cv::Size>(arg_frameSize);
+    instance->input = {};
     auto returned = lcv::ref<cv::VideoWriter>(instance).open(lcv::in<std::string>(arg_filename), arg_apiPreference, arg_fourcc, arg_fps, value_frameSize, arg_isColor);
     auto out_result = returned;
     if (returned) instance->input.open(*instance->object, value_frameSize, lcv::in<std::string>(arg_filename));
@@ -861,6 +863,7 @@ lcv_status lcv_videoio_VideoWriter_open_3(lcv_videoio_VideoWriter *instance, lcv
   return lcv::guard([&] {
     auto value_frameSize = lcv::in<cv::Size>(arg_frameSize);
     auto value_params = lcv::in<std::vector<int>>(arg_params);
+    instance->input = {};
     auto returned = lcv::ref<cv::VideoWriter>(instance).open(lcv::in<std::string>(arg_filename), arg_fourcc, arg_fps, value_frameSize, value_params);
     auto out_result = returned;
     if (returned) instance->input.open(*instance->object, value_frameSize, lcv::in<std::string>(arg_filename));
@@ -872,6 +875,7 @@ lcv_status lcv_videoio_VideoWriter_open_4(lcv_videoio_VideoWriter *instance, lcv
   return lcv::guard([&] {
     auto value_frameSize = lcv::in<cv::Size>(arg_frameSize);
     auto value_params = lcv::in<std::vector<int>>(arg_params);
+    instance->input = {};
     auto returned = lcv::ref<cv::VideoWriter>(instance).open(lcv::in<std::string>(arg_filename), arg_apiPreference, arg_fourcc, arg_fps, value_frameSize, value_params);
     auto out_result = returned;
     if (returned) instance->input.open(*instance->object, value_frameSize, lcv::in<std::string>(arg_filename));
@@ -889,6 +893,7 @@ lcv_status lcv_videoio_VideoWriter_isOpened(lcv_videoio_VideoWriter *instance, b
 
 lcv_status lcv_videoio_VideoWriter_release(lcv_videoio_VideoWriter *instance) noexcept {
   return lcv::guard([&] {
+    instance->input = {};
     lcv::ref<cv::VideoWriter>(instance).release();
   });
 }
