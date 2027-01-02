@@ -297,6 +297,7 @@ lcv_status lcv_photo_ccm_ColorCorrectionModel_correctImage(lcv_photo_ccm_ColorCo
 lcv_status lcv_photo_ccm_ColorCorrectionModel_write(lcv_photo_ccm_ColorCorrectionModel *instance, lcv_core_FileStorage *arg_fs) noexcept {
   return lcv::guard([&] {
     std::lock_guard<std::mutex> lock(lcv::colorSpaces);
+    CV_Assert(arg_fs->object->isOpened() && arg_fs->writing);
     CV_Assert(!instance->object->getColorCorrectionMatrix().empty());
     lcv::ref<cv::ccm::ColorCorrectionModel>(instance).write(lcv::ref<cv::FileStorage>(arg_fs));
   });

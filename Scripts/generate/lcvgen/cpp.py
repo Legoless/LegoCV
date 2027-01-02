@@ -250,6 +250,9 @@ def _argument(p, declared, before, outputs):
         return p.fixed
     t, name = p.type, "arg_" + p.name
     local = "value_" + p.name
+    if declared.type == "FileStorage" and declared.writable:
+        # An override can bypass Algorithm.write and silently drop a write on closed storage.
+        before.append(f"CV_Assert({name}->object->isOpened() && {name}->writing);")
     if t.is_mat and p.mode != "I":
         return f"lcv::arrayOrNone({name})" if p.nullable and p.mode == "IO" else name + "->m"
     if t.kind == "floatref":

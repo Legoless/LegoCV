@@ -3,6 +3,38 @@ import Foundation
 import Testing
 
 @Suite(.checksKeptArguments) struct StorageTests {
+  @Test func everyAlgorithmWriterRequiresOpenWritableStorage() throws {
+    let closed = try FileStorage()
+    let released = try FileStorage(filename: "settings.yml", flags: [.write, .memory])
+    try released.release()
+    let reader = try FileStorage(filename: #"{"value":73}"#, flags: [.read, .memory])
+    let saved = try reader.getNode("value")
+    let algorithms: [Algorithm] = try [ORB.create(nfeatures: 91), SIFT.create(nfeatures: 37),
+                                       BFMatcher.create(), CV.aruco.ArucoDetector()]
+    var detector = try CV.aruco.DetectorParameters()
+    var refine = try CV.aruco.RefineParameters()
+    var dictionary = try CV.aruco.getPredefinedDictionary(.dict4x4_50)
+    for file in [closed, released, reader] {
+      for model in algorithms {
+        #expect(throws: OpenCVError.self) { try model.write(file) }
+        #expect(throws: OpenCVError.self) { try model.write(file, name: "settings") }
+      }
+      #expect(throws: OpenCVError.self) { try detector.writeDetectorParameters(file, name: "detector") }
+      #expect(throws: OpenCVError.self) { try refine.writeRefineParameters(file, name: "refine") }
+      #expect(throws: OpenCVError.self) { try dictionary.writeDictionary(file, name: "dictionary") }
+    }
+    #expect(try saved.real() == 73)
+
+    let writer = try FileStorage(filename: "settings.yml", flags: [.write, .memory])
+    for (index, model) in algorithms.enumerated() {
+      try model.write(writer, name: "algorithm\(index)")
+    }
+    #expect(try detector.writeDetectorParameters(writer, name: "detector"))
+    #expect(try refine.writeRefineParameters(writer, name: "refine"))
+    try dictionary.writeDictionary(writer, name: "dictionary")
+    #expect(try writer.releaseAndGetString() == referenceString("storage/writers"))
+  }
+
   @Test func wrongCallOrderDoesNotInvalidateAnOpenReader() throws {
     let file = try FileStorage()
     #expect(try !file.isOpened())

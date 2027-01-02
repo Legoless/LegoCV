@@ -60,6 +60,7 @@ import Testing
     // The C++ reference verifies that OpenCV 5.1.0 overwrites its linear result.
     try expect(weighted.correctImage(input, isLinear: true), matches: "photo/corrected")
 
+    #expect(throws: OpenCVError.self) { try weighted.write(FileStorage()) }
     let file = try FileStorage(filename: "model.yml", flags: [.write, .memory])
     try weighted.write(file)
     let stored = try FileStorage(filename: file.releaseAndGetString(), flags: [.read, .memory])

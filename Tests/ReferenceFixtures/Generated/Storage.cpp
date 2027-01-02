@@ -2,6 +2,7 @@
 
 #include <opencv2/features.hpp>
 #include <opencv2/imgproc.hpp>
+#include <opencv2/objdetect/aruco_detector.hpp>
 
 namespace generated {
 namespace {
@@ -63,6 +64,16 @@ void storage(Fixtures &f) {
         root["tail"].real(), double(missing.empty()), double(missing.isNone()), double(FileNode().empty())});
     f.write("core/" + ext + "Patch", pair["patch"].mat());
   }
+
+  FileStorage settings("settings.yml", FileStorage::WRITE | FileStorage::MEMORY);
+  const std::vector<Ptr<Algorithm>> algorithms{
+      ORB::create(91), SIFT::create(37), BFMatcher::create(), makePtr<aruco::ArucoDetector>()};
+  for (size_t i = 0; i < algorithms.size(); ++i)
+    algorithms[i]->write(settings, "algorithm" + std::to_string(i));
+  CV_Assert(aruco::DetectorParameters().writeDetectorParameters(settings, "detector"));
+  CV_Assert(aruco::RefineParameters().writeRefineParameters(settings, "refine"));
+  aruco::getPredefinedDictionary(aruco::DICT_4X4_50).writeDictionary(settings, "dictionary");
+  text(f, "storage/writers", settings.releaseAndGetString());
 
   Ptr<Algorithm> model = ORB::create(91, 1.25f, 4);
   FileStorage file("algorithm.yml", FileStorage::WRITE | FileStorage::MEMORY);

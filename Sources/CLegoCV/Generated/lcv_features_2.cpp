@@ -462,6 +462,7 @@ lcv_status lcv_features_DescriptorMatcher_create_2(int32_t arg_matcherType, lcv_
 
 lcv_status lcv_features_DescriptorMatcher_write_2(lcv_core_Algorithm *instance, lcv_core_FileStorage *arg_fs, lcv_array arg_name) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_fs->object->isOpened() && arg_fs->writing);
     lcv::ref<cv::DescriptorMatcher>(instance).write(lcv::ref<cv::FileStorage>(arg_fs), lcv::in<std::string>(arg_name));
   });
 }

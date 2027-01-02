@@ -72,3 +72,18 @@ class CoreAndImgprocTests(unittest.TestCase):
                 self.assertIn('shape.withArgumentHandle("broadcast", keeping: .writing)', swift.functions(call))
             else:
                 self.assertIn("cv::Mat(value_shape)", body)
+
+    def test_all_writable_storage_arguments_check_the_destination(self):
+        checked = Counter()
+        for calls in self.api.calls.values():
+            for call in calls:
+                for arg in call.source.arguments:
+                    if arg.type == "FileStorage" and arg.writable:
+                        checked[call.source.name] += 1
+                        with self.subTest(call.c):
+                            self.assertIn(f"arg_{arg.name}->object->isOpened() && arg_{arg.name}->writing",
+                                          cpp.function(call))
+        self.assertEqual(checked["cv.Algorithm.write"], 2)
+        self.assertIn("cv.Feature2D.write", checked)
+        self.assertIn("cv.DescriptorMatcher.write", checked)
+        self.assertGreaterEqual(sum(checked.values()), 9)
