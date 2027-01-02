@@ -406,7 +406,7 @@ lcv_status lcv_photo_fastNlMeansDenoising_2(const lcv_mat *arg_src, lcv_mat *arg
 
 lcv_status lcv_photo_fastNlMeansDenoisingColored(const lcv_mat *arg_src, lcv_mat *arg_dst, float arg_h, float arg_hColor, int32_t arg_templateWindowSize, int32_t arg_searchWindowSize) noexcept {
   return lcv::guard([&] {
-    CV_Assert(lcv::validWindows(lcv::mat(arg_src), arg_templateWindowSize, arg_searchWindowSize));
+    CV_Assert(lcv::validWindows(lcv::mat(arg_src), arg_templateWindowSize, arg_searchWindowSize, cv::NORM_L2, true));
     cv::fastNlMeansDenoisingColored(lcv::mat(arg_src), arg_dst->m, arg_h, arg_hColor, arg_templateWindowSize, arg_searchWindowSize);
   });
 }
@@ -434,7 +434,7 @@ lcv_status lcv_photo_fastNlMeansDenoisingColoredMulti(lcv_array arg_srcImgs, lcv
   return lcv::guard([&] {
     auto value_srcImgs = lcv::in<std::vector<cv::Mat>>(arg_srcImgs);
     CV_Assert(arg_temporalWindowSize > 0 && !value_srcImgs.empty());
-    CV_Assert(lcv::validWindows(value_srcImgs.front(), arg_templateWindowSize, arg_searchWindowSize));
+    CV_Assert(lcv::validWindows(value_srcImgs.front(), arg_templateWindowSize, arg_searchWindowSize, cv::NORM_L2, true));
     cv::fastNlMeansDenoisingColoredMulti(value_srcImgs, arg_dst->m, arg_imgToDenoiseIndex, arg_temporalWindowSize, arg_h, arg_hColor, arg_templateWindowSize, arg_searchWindowSize);
   });
 }

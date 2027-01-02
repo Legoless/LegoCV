@@ -18,8 +18,8 @@ extension CV {
   /// - Parameters:
   ///   - src: A three-channel `UInt8` image.
   ///   - flags: Choose `.recursive` or `.normalizedConvolution`.
-  ///   - sigmaS: Spatial scale from 0 to 200.
-  ///   - sigmaR: Range scale from 0 to 1. Larger values smooth more color variation.
+  ///   - sigmaS: Spatial scale up to 200. Zero leaves the image unchanged with the recursive filter. Normalized convolution needs a positive scale.
+  ///   - sigmaR: Positive range scale up to 1. Larger values smooth more color variation.
   /// - Returns: The filtered image.
   public static func edgePreservingFilter(
     _ src: Mat,
@@ -39,8 +39,8 @@ extension CV {
   /// - Parameters:
   ///   - src: A three-channel `UInt8` image.
   ///   - flags: Choose `.recursive` or `.normalizedConvolution`.
-  ///   - sigmaS: Spatial scale from 0 to 200.
-  ///   - sigmaR: Range scale from 0 to 1. Larger values smooth more color variation.
+  ///   - sigmaS: Spatial scale up to 200. Zero leaves the image unchanged with the recursive filter. Normalized convolution needs a positive scale.
+  ///   - sigmaR: Positive range scale up to 1. Larger values smooth more color variation.
   /// - Parameter dst: The filtered image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public static func edgePreservingFilter(
     _ src: Mat,

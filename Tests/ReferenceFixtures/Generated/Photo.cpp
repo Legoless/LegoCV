@@ -97,6 +97,34 @@ void edits(Fixtures &f, const Mat &src) {
   f.write("photo/style", out);
 }
 
+void smallImage(Fixtures &f) {
+  Mat gray = Mat_<uchar>({3, 3}, {0, 255, 0, 255, 0, 255, 0, 255, 0});
+  Mat color, out;
+  cvtColor(gray, color, COLOR_GRAY2BGR);
+  f.write("photo/tiny", gray);
+
+  segmentation::IntelligentScissorsMB scissors;
+  scissors.applyImage(gray).buildMap({2, 2});
+  scissors.getContour({0, 0}, out);
+  f.write("photo/tinyPath", out);
+
+  // The border is reflected. Templates can span the whole image many times.
+  fastNlMeansDenoising(gray, out, 3, 181, 3);
+  f.write("photo/tinyDenoised", out);
+  fastNlMeansDenoisingColored(color, out, 3, 3, 127, 3);
+  f.write("photo/tinyColored", out);
+  fastNlMeansDenoisingColoredMulti(std::vector<Mat>{color}, out, 0, 1, 3, 3, 127, 3);
+  f.write("photo/tinyMulti", out);
+
+  edgePreservingFilter(color, out, RECURS_FILTER, 0);
+  CV_Assert(norm(out, color, NORM_INF) == 0);
+  f.write("photo/tinyRecursive", out);
+  edgePreservingFilter(color, out, NORMCONV_FILTER, 0.1f);
+  f.write("photo/tinyNormalized", out);
+  edgePreservingFilter(color.row(0), out, NORMCONV_FILTER, 0.1f);
+  f.write("photo/tinyRow", out);
+}
+
 void contour(Fixtures &f, const Mat &src) {
   segmentation::IntelligentScissorsMB scissors;
   const Point start(2, 4), end(19, 16);
@@ -145,6 +173,7 @@ blue_channel: { coeffs_x: [-0.5, 0., 0.], coeffs_y: [0.75, 0.125, 0.] }
 }  // namespace
 
 void photo(Fixtures &f) {
+  smallImage(f);
   const Mat src = f.scene(Rect(6, 5, 24, 20)).clone();
   Mat gray;
   cvtColor(src, gray, COLOR_BGR2GRAY);

@@ -35,6 +35,13 @@ The suite covers filtering, mask-based edits, alignment, calibration, tone mappi
 color correction and contour extraction. OpenCV erodes some single-channel editing
 masks in place. The Swift calls give it a copy, so repeated edits see the same mask.
 
+Use a single-channel `Float` matrix with one time per image for calibration and
+exposure merging. Rows, columns and strided column views give the same result.
+Mertens fusion ignores exposure times. Denoising can reflect the border to handle
+a template wider than the image when the accumulated distances fit in an `Int32`.
+A spatial scale of zero is valid for recursive edge filtering. Use a positive
+scale for normalized convolution.
+
 OpenCV 5.1.0 uses shared color-space caches even for separate correction models.
 Calls to `CV.ccm.ColorCorrectionModel` run under a single lock to protect those
 caches. The concurrency test fits eight independent models and compares each fit.

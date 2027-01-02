@@ -119,7 +119,7 @@ import Testing
       let model = try Model(src: source, colors: colors, refColorSpace: .linearSrgb)
       try model.setLinearization(type)
       try model.setLinearizationDegree(2)
-      try model.compute()
+      _ = try model.compute()
       let file = try FileStorage(filename: "model.yml", flags: [.write, .memory])
       try model.write(file)
       let text = try file.releaseAndGetString()

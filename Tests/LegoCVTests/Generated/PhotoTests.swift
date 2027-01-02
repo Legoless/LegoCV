@@ -208,6 +208,47 @@ import Testing
     }
   }
 
+  @Test func liveWireUsesTheCurrentImageBounds() throws {
+    let source = try fixture("photo/tiny")
+    let scissors = try CV.segmentation.IntelligentScissorsMB()
+    try scissors.applyImage(fixture("photo/gray"))
+    try scissors.applyImage(source)
+    expectError(code: Code.assertion, containing: "bounds.contains") {
+      try scissors.buildMap(Point(x: 3, y: 4))
+    }
+    try scissors.buildMap(Point(x: 2, y: 2))
+    try expect(scissors.getContour(Point()), matches: "photo/tinyPath")
+  }
+
+  @Test func windowsOnTinyImages() throws {
+    let gray = try fixture("photo/tiny")
+    let color = try CV.cvtColor(gray, code: .gray2bgr)
+    for (template, search) in [(65_535, 3), (3, -3)] {
+      expectError(code: Code.assertion, containing: "validWindows") {
+        _ = try CV.fastNlMeansDenoising(gray, templateWindowSize: template, searchWindowSize: search)
+      }
+    }
+    try expect(CV.fastNlMeansDenoising(gray, templateWindowSize: 181, searchWindowSize: 3),
+               matches: "photo/tinyDenoised")
+    try expect(CV.fastNlMeansDenoisingColored(color, templateWindowSize: 127, searchWindowSize: 3),
+               matches: "photo/tinyColored")
+    try expect(CV.fastNlMeansDenoisingColoredMulti([color], imgToDenoiseIndex: 0, temporalWindowSize: 1,
+                                                  templateWindowSize: 127, searchWindowSize: 3),
+               matches: "photo/tinyMulti")
+  }
+
+  @Test func zeroSpatialScaleDependsOnTheFilter() throws {
+    let color = try CV.cvtColor(fixture("photo/tiny"), code: .gray2bgr)
+    try expect(CV.edgePreservingFilter(color, flags: .recursive, sigmaS: 0), matches: "photo/tinyRecursive")
+    expectError(code: Code.assertion, containing: "arg_sigma_s") {
+      _ = try CV.edgePreservingFilter(color, flags: .normalizedConvolution, sigmaS: 0)
+    }
+    try expect(CV.edgePreservingFilter(color, flags: .normalizedConvolution, sigmaS: 0.1),
+               matches: "photo/tinyNormalized")
+    let row = try color.region(rows: 0..<1, cols: 0..<3)
+    try expect(CV.edgePreservingFilter(row, flags: .normalizedConvolution, sigmaS: 0.1), matches: "photo/tinyRow")
+  }
+
   @Test func denoisingWindowsHaveLimits() throws {
     let source = try fixture("photo/input"), gray = try fixture("photo/gray")
     for window in [-5, -3] {

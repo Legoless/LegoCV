@@ -27,7 +27,7 @@
     "cv.colorChange": "Changes the color of a selection by scaling its red, green and blue components. Each multiplier should be between 0.5 and 2.5.\n@param src A three-channel `UInt8` image.\n@param mask An 8-bit selection with the same dimensions as `src`. Pass `nil` to start with every pixel selected. The caller’s mask is unchanged.\n@param dst The edited image.",
     "cv.illuminationChange": "Adjusts local illumination by transforming gradients in a selection.\n@param src A three-channel `UInt8` image.\n@param mask An 8-bit selection with the same dimensions as `src`. Pass `nil` to start with every pixel selected. The caller’s mask is unchanged.\n@param alpha Gradient scaling parameter.\n@param beta Gradient exponent parameter.\n@param dst The edited image.",
     "cv.textureFlattening": "Smooths texture inside a selection while retaining edges found by the Canny detector.\n@param src A three-channel `UInt8` image.\n@param mask An 8-bit selection with the same dimensions as `src`. Pass `nil` to start with every pixel selected. The caller’s mask is unchanged.\n@param low_threshold Lower edge threshold.\n@param high_threshold Upper edge threshold.\n@param kernel_size Aperture of the gradient operator.\n@param dst The edited image.",
-    "cv.edgePreservingFilter": "Smooths detail while preserving edges.\n@param src A three-channel `UInt8` image.\n@param flags Choose `.recursive` or `.normalizedConvolution`.\n@param sigma_s Spatial scale from 0 to 200.\n@param sigma_r Range scale from 0 to 1. Larger values smooth more color variation.\n@param dst The filtered image.",
+    "cv.edgePreservingFilter": "Smooths detail while preserving edges.\n@param src A three-channel `UInt8` image.\n@param flags Choose `.recursive` or `.normalizedConvolution`.\n@param sigma_s Spatial scale up to 200. Zero leaves the image unchanged with the recursive filter. Normalized convolution needs a positive scale.\n@param sigma_r Positive range scale up to 1. Larger values smooth more color variation.\n@param dst The filtered image.",
     "cv.correctChromaticAberration": "Corrects blue and red channel positions using the polynomial calibration from `CV.loadChromaticAberrationParams(_:)`.\n@param input_image A BGR image or a single-channel Bayer mosaic.\n@param coefficients The returned `coeffMat`.\n@param image_size The returned `calibSize`. It must match the input dimensions.\n@param calib_degree The returned polynomial `degree`.\n@param bayer_pattern Required for a Bayer mosaic, for example `.bayerBg2bgr`. Ignored for BGR input.\n@param output_image The corrected BGR image.",
     "cv.loadChromaticAberrationParams": "Reads a polynomial calibration from `FileStorage` for `CV.correctChromaticAberration`.\n@param node The node containing the calibration.\n@param coeffMat Four rows of `Float` coefficients for blue x, blue y, red x and red y displacements.\n@param calib_size The calibrated image dimensions.\n@param degree Polynomial degree.",
     "cv.ccm.ColorCorrectionModel": "Learns a color correction matrix from measured and reference chart patches. Fit the model with `compute()` or load one with `read(_:)` before correcting images.",
@@ -165,7 +165,7 @@
     "cv.denoise_TVL1": ["!value_observations.empty() && std::all_of(value_observations.begin(), value_observations.end(), [](const auto &image) { return image.type() == CV_8U && !image.empty(); })"],
     "cv.fastNlMeansDenoising(src, dst, h, templateWindowSize, searchWindowSize)": ["lcv::validWindows(lcv::mat(arg_src), arg_templateWindowSize, arg_searchWindowSize)"],
     "cv.fastNlMeansDenoising(src, dst, h, templateWindowSize, searchWindowSize, normType)": ["lcv::validWindows(lcv::mat(arg_src), arg_templateWindowSize, arg_searchWindowSize, arg_normType)"],
-    "cv.fastNlMeansDenoisingColored": ["lcv::validWindows(lcv::mat(arg_src), arg_templateWindowSize, arg_searchWindowSize)"],
+    "cv.fastNlMeansDenoisingColored": ["lcv::validWindows(lcv::mat(arg_src), arg_templateWindowSize, arg_searchWindowSize, cv::NORM_L2, true)"],
     "cv.fastNlMeansDenoisingMulti(srcImgs, dst, imgToDenoiseIndex, temporalWindowSize, h, templateWindowSize, searchWindowSize)": [
       "arg_temporalWindowSize > 0 && !value_srcImgs.empty()",
       "lcv::validWindows(value_srcImgs.front(), arg_templateWindowSize, arg_searchWindowSize)"
@@ -176,7 +176,7 @@
     ],
     "cv.fastNlMeansDenoisingColoredMulti": [
       "arg_temporalWindowSize > 0 && !value_srcImgs.empty()",
-      "lcv::validWindows(value_srcImgs.front(), arg_templateWindowSize, arg_searchWindowSize)"
+      "lcv::validWindows(value_srcImgs.front(), arg_templateWindowSize, arg_searchWindowSize, cv::NORM_L2, true)"
     ],
     "cv.inpaint": ["(lcv::mat(arg_src).rows > 1 && lcv::mat(arg_src).cols > 1) || lcv::mat(arg_inpaintMask).empty() || size_t(cv::countNonZero(lcv::mat(arg_inpaintMask))) % lcv::mat(arg_inpaintMask).total() == 0"],
     "cv.seamlessClone": [
