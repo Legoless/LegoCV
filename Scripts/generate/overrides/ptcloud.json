@@ -27,7 +27,7 @@
       "text": "Deleting a coordinate removes all copies. Use `clear()` to remove the last point. Rebuild a colored tree after deletion because OpenCV leaves the old color in the voxel."
     },
     "cv.Octree.insertPoint": {
-      "text": "Returns false for a point outside the tree and throws for an infinite one or one exactly on its far face, which OpenCV 5.1.0 puts into the wrong cell. Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points."
+      "text": "Returns false for a point outside the tree and throws for positive infinity or a point exactly on its far face, which OpenCV 5.1.0 puts into the wrong cell. Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points."
     }
   },
   "// lists": "The odometry setters read one element per row but use the number of columns as their loop bound for a Mat.",

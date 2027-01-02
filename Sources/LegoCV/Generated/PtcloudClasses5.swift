@@ -111,7 +111,7 @@ internal import CLegoCV
 
   /// Insert a point data with color to a OctreeNode.
   ///
-  /// Returns false for a point outside the tree and throws for an infinite one or one exactly on its far face, which OpenCV 5.1.0 puts into the wrong cell. Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.
+  /// Returns false for a point outside the tree and throws for positive infinity or a point exactly on its far face, which OpenCV 5.1.0 puts into the wrong cell. Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.
   /// C++: `cv::Octree::insertPoint`
   ///
   /// - Parameters:

@@ -66,5 +66,5 @@ A pull request can reuse its base branch's caches.
 New caches built for a pull request stay in its merge ref, including on forks.
 The workflow never uploads the binaries as release or workflow artifacts.
 
-The generated bindings check runs when the generator or generated sources are
-present. Its command is `Scripts/generate/generate.py --check`.
+CI always checks the generated bindings with
+`Scripts/generate/generate.py --check`.

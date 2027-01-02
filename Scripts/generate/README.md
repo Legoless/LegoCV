@@ -188,6 +188,8 @@ not validate arbitrary files or guarantee that every OpenCV call terminates.
   tree for a cloud no larger than 0.5, a resolution as large as its cube, or a point on the far
   face of its cube. The bridge computes the cube first and refuses those. Recreate a tree after
   `clear()` to restore its spatial settings.
+- `getBackgroundImage()` of a KNN background model with gray frames can read one byte past the model.
+  OpenCV does not use that byte, so the result is right.
 - Give a `TextRecognitionModel` one word or character fewer than the network has classes. Greedy
   decoding does not compare the two and reads past the scores if the vocabulary is longer.
 
