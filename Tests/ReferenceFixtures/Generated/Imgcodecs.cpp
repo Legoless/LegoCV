@@ -281,13 +281,17 @@ void oddRaster(Fixtures &f, const Mat &input) {
     if (image.channels() == 1) extractChannel(decoded, decoded, 0);
     same(decoded, image);
     f.write("imgcodecs/" + name, Mat(bytes, true));
+    f.write("imgcodecs/" + name + "Pixels", decoded);
   };
   const Mat color = input(Rect(1, 2, 5, 4));
   Mat gray;
   extractChannel(color, gray, 1);
   encode("rasColor", color);
   encode("rasGray", gray);
-  encode("rasBool", gray > 100);
+  Mat mask;
+  threshold(gray, mask, 24, 255, THRESH_BINARY);
+  CV_Assert(countNonZero(mask) > 0 && size_t(countNonZero(mask)) < mask.total());
+  encode("rasBool", mask);
 }
 
 }  // namespace

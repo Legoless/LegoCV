@@ -11,14 +11,22 @@ namespace lcv {
 
 /// PNG identifies an animation with an acTL chunk before the first IDAT. Inspect the
 /// headers only. OpenCV still owns decoding, validation and frame composition.
-struct PngFrames {
+struct ImageHeader {
   bool animated = false;
   bool monochrome = false;
+  bool grayRaster = false;
 
-  template <class Read> static PngFrames inspect(Read read, bool needRange) {
+  template <class Read> static ImageHeader inspect(Read read, bool needRange) {
     constexpr uchar signature[] = {137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 'I', 'H', 'D', 'R'};
     uchar header[33];
-    if (!read(0, header, sizeof(header)) || std::memcmp(header, signature, sizeof(signature))) return {};
+    if (!read(0, header, sizeof(header))) return {};
+    // Big-endian Sun raster, 1 or 8 bits per pixel, no color map.
+    constexpr uchar raster[] = {0x59, 0xa6, 0x6a, 0x95};
+    constexpr uchar noMap[8]{};
+    if (!std::memcmp(header, raster, sizeof(raster)) && !header[12] && !header[13] && !header[14] &&
+        (header[15] == 1 || header[15] == 8) && !std::memcmp(header + 24, noMap, sizeof(noMap)))
+      return {false, false, true};
+    if (std::memcmp(header, signature, sizeof(signature))) return {};
     const bool gray = header[25] == 0;
     if (!gray && !needRange) return {};
     for (size_t offset = sizeof(header);;) {
@@ -35,14 +43,14 @@ struct PngFrames {
     }
   }
 
-  static PngFrames read(const std::string &name, bool needRange) {
+  static ImageHeader read(const std::string &name, bool needRange) {
     std::ifstream file(name, std::ios::binary);
     return inspect([&](size_t offset, uchar *data, size_t count) {
       return bool(file.seekg(offset).read(reinterpret_cast<char *>(data), count));
     }, needRange);
   }
 
-  static PngFrames read(const cv::Mat &bytes, bool needRange) {
+  static ImageHeader read(const cv::Mat &bytes, bool needRange) {
     if (bytes.type() != CV_8U || !bytes.isContinuous()) return {};
     return inspect([&](size_t offset, uchar *data, size_t count) {
       if (offset > bytes.total() || bytes.total() - offset < count) return false;
@@ -51,7 +59,7 @@ struct PngFrames {
     }, needRange);
   }
 
-  static PngFrames read(const std::vector<uchar> &bytes, bool needRange) {
+  static ImageHeader read(const std::vector<uchar> &bytes, bool needRange) {
     return read(cv::Mat(bytes), needRange);
   }
 };
@@ -59,21 +67,29 @@ struct PngFrames {
 /// OpenCV composes animated PNGs sequentially. Start the page reader at zero and
 /// discard preceding frames only after composition. For grayscale PNGs the disposal
 /// step needs single-channel rows even when the caller requests a color result.
-struct PngRead {
+struct ImageRead {
   int skip = 0;
-  bool expand = false;
+  int conversion = -1;
 
-  template <class Input> PngRead(const Input &input, int &flags, int first = 0) {
+  template <class Input> ImageRead(const Input &input, int &flags, int first = 0) {
     const int color = flags & (cv::IMREAD_COLOR_BGR | cv::IMREAD_COLOR_RGB);
     constexpr int keepType = cv::IMREAD_COLOR | cv::IMREAD_ANYCOLOR | cv::IMREAD_ANYDEPTH;
     const bool wantsColor = (color == cv::IMREAD_COLOR_BGR || color == cv::IMREAD_COLOR_RGB) &&
                             !(flags & cv::IMREAD_LOAD_GDAL) && (flags & keepType) != keepType;
-    if (!wantsColor && first <= 0) return;
-    const auto png = PngFrames::read(input, first > 0);
-    if (!png.animated) return;
+    if (flags != cv::IMREAD_UNCHANGED && color == (cv::IMREAD_COLOR_BGR | cv::IMREAD_COLOR_RGB)) return;
+    const auto header = ImageHeader::read(input, first > 0);
+    // Without a color map OpenCV fills the intensity ramp only for a color decode.
+    if (header.grayRaster && !wantsColor) {
+      conversion = cv::COLOR_BGR2GRAY;
+      flags = flags == cv::IMREAD_UNCHANGED ? cv::IMREAD_COLOR_BGR :
+              (flags & ~(cv::IMREAD_COLOR_RGB | cv::IMREAD_ANYCOLOR | cv::IMREAD_LOAD_GDAL)) | cv::IMREAD_COLOR_BGR;
+    }
+    if (!header.animated) return;
     if (first > 0) skip = first;
-    expand = png.monochrome && wantsColor;
-    if (expand) flags &= ~(cv::IMREAD_COLOR_BGR | cv::IMREAD_COLOR_RGB);
+    if (header.monochrome && wantsColor) {
+      conversion = cv::COLOR_GRAY2BGR;
+      flags &= ~(cv::IMREAD_COLOR_BGR | cv::IMREAD_COLOR_RGB);
+    }
   }
 
   void includePrefix(int &start, int &count) const {
@@ -87,7 +103,7 @@ struct PngRead {
   }
 
   void finish(cv::Mat &image) const {
-    if (expand && !image.empty()) cv::cvtColor(image, image, cv::COLOR_GRAY2BGR);
+    if (conversion >= 0 && !image.empty()) cv::cvtColor(image, image, conversion);
   }
 
   void finish(std::vector<cv::Mat> &pages, bool &ok) const {
@@ -95,18 +111,20 @@ struct PngRead {
       pages.erase(pages.begin(), pages.begin() + std::min(size_t(skip), pages.size()));
       ok = !pages.empty();
     }
-    if (expand)
+    if (conversion >= 0)
       for (auto &page : pages) finish(page);
   }
 
-  void finish(const cv::Mat &gray, cv::Mat &dst) const {
-    if (!expand) return;
-    if (gray.empty()) {
+  void finish(const cv::Mat &decoded, cv::Mat &dst) const {
+    if (conversion < 0) return;
+    if (decoded.empty()) {
       dst.release();
       return;
     }
-    CV_Assert(dst.empty() || (dst.isContinuous() && dst.size == gray.size && dst.depth() == gray.depth() && dst.channels() == 3));
-    cv::cvtColor(gray, dst, cv::COLOR_GRAY2BGR);
+    const int channels = conversion == cv::COLOR_GRAY2BGR ? 3 : 1;
+    CV_Assert(dst.empty() || (dst.isContinuous() && dst.size == decoded.size && dst.depth() == decoded.depth() &&
+                              dst.channels() == channels));
+    cv::cvtColor(decoded, dst, conversion);
   }
 };
 

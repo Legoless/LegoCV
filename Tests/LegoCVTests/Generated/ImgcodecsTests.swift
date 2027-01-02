@@ -462,7 +462,7 @@ import Testing
     }
     let image: Mat
     if name == "rasBool" {
-      let values = try region.elements(as: UInt8.self).map { $0 > 100 }
+      let values = try region.elements(as: UInt8.self).map { $0 > 24 }
       image = try Mat(rows: 4, cols: 5, elements: values)
       deep = image
     } else {
@@ -491,6 +491,37 @@ import Testing
         // The format has one image per file.
         #expect(try !CV.imwritemulti(file.path, img: [input, input]))
         #expect(try !CV.imencodemulti(".ras", imgs: [input, input]).result)
+      }
+    }
+  }
+
+  @Test func sunRasterDecodingKeepsSamplesWithoutAColorMap() throws {
+    for name in ["rasGray", "rasBool", "rasColor"] {
+      let bytes = try referenceBytes(name)
+      let expected = "imgcodecs/" + name + "Pixels"
+      let source = try fixture(expected)
+      for flags in [ImreadModes.unchanged, .anyColor, [.color, .anyColor, .anyDepth]] {
+        try expect(CV.imdecode(bytes, flags: flags), matches: expected)
+        try expect(CV.imdecodeWithMetadata(buffer(bytes), flags: flags).result, matches: expected)
+        let pages = try CV.imdecodemulti(bytes, flags: flags)
+        try #require(pages.result && pages.mats.count == 1)
+        try expect(pages.mats[0], matches: expected)
+      }
+      if source.channels == 1 {
+        try expect(CV.imdecode(buffer(bytes), flags: .grayscale), matches: expected)
+        let color = try CV.imdecode(bytes, flags: .colorRgb)
+        try #require(color.channels == 3)
+        for channel in 0..<3 { try expect(CV.extractChannel(color, coi: channel), matches: expected) }
+      }
+      try withMediaDirectory { directory throws in
+        let file = directory.appendingPathComponent("image.data")
+        try Data(bytes).write(to: file)
+        try expect(CV.imread(file.path, flags: .unchanged), matches: expected)
+        var dst = try Mat(rows: source.rows, cols: source.cols, channels: source.channels)
+        let before = address(dst)
+        try CV.imread(file.path, dst: &dst, flags: .unchanged)
+        #expect(address(dst) == before)
+        try expect(dst, matches: expected)
       }
     }
   }

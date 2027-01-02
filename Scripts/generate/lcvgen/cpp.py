@@ -354,15 +354,15 @@ def function(call):
             first = ", value_range.start"
         elif source.name == "cv.imreadmulti" and len(args) == 5:
             first = ", arg_start"
-        before.append(f"lcv::PngRead png({args[0]}, arg_flags{first});")
+        before.append(f"lcv::ImageRead decode({args[0]}, arg_flags{first});")
         if first:
-            before.append("png.includePrefix(value_range);" if "range" in first else
-                          "png.includePrefix(arg_start, arg_count);")
+            before.append("decode.includePrefix(value_range);" if "range" in first else
+                          "decode.includePrefix(arg_start, arg_count);")
     if preallocated:
         # A decoder can write as much as the distance to the next row, even if there is only one.
         before += ["if (arg_dst->m.rows == 1 && arg_dst->m.step[0] != arg_dst->m.cols * arg_dst->m.elemSize())"
-                   " arg_dst->m = arg_dst->m.clone();", "cv::Mat gray;"]
-        args[1] = "png.expand ? gray : arg_dst->m"
+                   " arg_dst->m = arg_dst->m.clone();", "cv::Mat decoded;"]
+        args[1] = "decode.conversion >= 0 ? decoded : arg_dst->m"
     if source.name == "cv.VideoWriter.write":
         # The image-sequence writer delegates to imwrite, so apply the same row handling.
         args[0] = f"instance->input.suffix.empty() ? {args[0]} : lcv::prepareRows(instance->input.suffix, {args[0]})"
@@ -415,11 +415,11 @@ def function(call):
     body.append(expression + ";")
     if read_image:
         if preallocated:
-            body.append("png.finish(gray, arg_dst->m);")
+            body.append("decode.finish(decoded, arg_dst->m);")
         elif source.name in ("cv.imreadmulti", "cv.imdecodemulti"):
-            body.append("png.finish(value_mats, returned);")
+            body.append("decode.finish(value_mats, returned);")
         else:
-            body.append("png.finish(result->m);")
+            body.append("decode.finish(result->m);")
     if point_writer:
         counts = ["lcv::mat(arg_vertices).total()", "lcv::matOrEmpty(arg_normals).total()"]
         if source.name == "cv.saveMesh":
