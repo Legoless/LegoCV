@@ -1,5 +1,8 @@
 {
   "checks": {
+    "cv.FaceRecognizerSF.alignCrop": [
+      "lcv::mat(arg_face_box).type() == CV_32FC1 && lcv::mat(arg_face_box).rows > 0 && lcv::mat(arg_face_box).cols >= 14"
+    ],
     "cv.aruco.CharucoBoard.checkCharucoCornersCollinear": [
       "lcv::indices(lcv::mat(arg_charucoIds), lcv::ref<cv::aruco::CharucoBoard>(instance).getChessboardCorners().size())"
     ],
@@ -26,7 +29,14 @@
     "cv.aruco.CharucoDetector.detectBoard": ["lcv::ids(arg_markerIds)", "lcv::quads(value_markerCorners)"],
     "cv.aruco.CharucoDetector.detectDiamonds": ["lcv::ids(arg_markerIds)", "lcv::quads(value_markerCorners)"],
     "cv.aruco.Dictionary.identify": ["lcv::complete(self)"],
-    "cv.aruco.Dictionary.getDistanceToId": ["lcv::complete(self)"],
+    "cv.aruco.Dictionary.getDistanceToId(bits, id, allRotations)": [
+      "lcv::complete(self)",
+      "lcv::mat(arg_bits).size() == cv::Size(self.markerSize, self.markerSize)"
+    ],
+    "cv.aruco.Dictionary.getDistanceToId(onlyCellPixelRatio, id, allRotations, validBitIdThreshold)": [
+      "lcv::complete(self)",
+      "lcv::mat(arg_onlyCellPixelRatio).size() == cv::Size(self.markerSize, self.markerSize)"
+    ],
     "cv.aruco.drawDetectedMarkers": ["lcv::ids(arg_ids)"],
     "cv.aruco.drawDetectedCornersCharuco": ["lcv::ids(arg_charucoIds)"],
     "cv.aruco.drawDetectedDiamonds": ["lcv::ids(arg_diamondIds, CV_32SC4)"],

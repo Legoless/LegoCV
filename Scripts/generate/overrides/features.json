@@ -8,9 +8,22 @@
     "cv.Feature2D.detectAndCompute": {"flag": "useProvidedKeypoints", "outputs": ["keypoints"]}
   },
   "state": {
+    "cv.Feature2D.compute(image, keypoints, descriptors)": {
+      "before": ["lcv::normalizeSiftAngles(*instance->object, value_keypoints);"]
+    },
+    "cv.Feature2D.compute(images, keypoints, descriptors)": {
+      "before": ["for (auto &list : value_keypoints) lcv::normalizeSiftAngles(*instance->object, list);"]
+    },
+    "cv.Feature2D.detectAndCompute": {
+      "before": ["lcv::normalizeSiftAngles(*instance->object, value_keypoints);"]
+    },
     "cv.ANNIndex.create": {
       "after": ["out_result->dimension = arg_dim;", "out_result->metric = arg_distType;"]
     }
+  },
+  "api_notes": {
+    "cv.Feature2D.compute": {"text": "SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`."},
+    "cv.Feature2D.detectAndCompute": {"text": "SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`."}
   },
   "checks": {
     "cv.Feature2D.detect(image, keypoints, mask)": [

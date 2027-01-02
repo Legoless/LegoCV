@@ -649,6 +649,7 @@ lcv_status lcv_objdetect_aruco_Dictionary_getDistanceToId(lcv_objdetect_aruco_Di
   return lcv::guard([&] {
     auto self = lcv::in<cv::aruco::Dictionary>(instance);
     CV_Assert(lcv::complete(self));
+    CV_Assert(lcv::mat(arg_bits).size() == cv::Size(self.markerSize, self.markerSize));
     auto returned = self.getDistanceToId(lcv::mat(arg_bits), arg_id, arg_allRotations);
     auto out_result = returned;
     *result = out_result;
@@ -659,6 +660,7 @@ lcv_status lcv_objdetect_aruco_Dictionary_getDistanceToId_2(lcv_objdetect_aruco_
   return lcv::guard([&] {
     auto self = lcv::in<cv::aruco::Dictionary>(instance);
     CV_Assert(lcv::complete(self));
+    CV_Assert(lcv::mat(arg_onlyCellPixelRatio).size() == cv::Size(self.markerSize, self.markerSize));
     auto returned = self.getDistanceToId(lcv::mat(arg_onlyCellPixelRatio), arg_id, arg_allRotations, arg_validBitIdThreshold);
     auto out_result = returned;
     *result = out_result;

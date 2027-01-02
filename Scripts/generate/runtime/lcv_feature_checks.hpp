@@ -6,6 +6,18 @@
 
 namespace lcv {
 
+/// SIFT bins angles in [0, 360). Detectors without an orientation use -1 for that field.
+/// Only change the converted list, and only for the SIFT implementation.
+inline void normalizeSiftAngles(const cv::Algorithm &object, std::vector<cv::KeyPoint> &points) {
+  if (!dynamic_cast<const cv::SIFT *>(&object)) return;
+  for (auto &point : points) {
+    CV_Assert(std::isfinite(point.angle));
+    point.angle = std::fmod(point.angle, 360.f);
+    if (point.angle < 0) point.angle += 360.f;
+    if (point.angle == 360.f) point.angle = 0;  // rounding after adding a tiny negative angle
+  }
+}
+
 /// Annoy stores no file header. Validate the node layout for the requested vector length and
 /// metric before OpenCV replaces the current index. Metrics with identical layouts cannot be
 /// distinguished. Offsets follow modules/features/3rdparty/annoy/annoylib.h in OpenCV 5.1.0.

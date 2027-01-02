@@ -195,6 +195,17 @@ void rules(Fixtures &f) {
   numbers(f, "providedKeypointIds", ids);
   f.write("Generated/providedDescriptors", descriptors);
 
+  // The equivalent positive angles for detectors that supply -1 or wrap past a full turn.
+  std::vector<cv::KeyPoint> oriented{{70, 70, 12, 359}, {90, 80, 10, 90}};
+  cv::SIFT::create()->compute(f.corners, oriented, descriptors);
+  f.write("Generated/siftAngles", descriptors);
+  const auto dictionary = cv::aruco::getPredefinedDictionary(cv::aruco::DICT_4X4_50);
+  const cv::Mat ratios = dictionary.getMarkerBits(49);
+  cv::Mat bits;
+  ratios.convertTo(bits, CV_8U);
+  numbers(f, "markerCellDistances", {double(dictionary.getDistanceToId(bits, 49)),
+                                     double(dictionary.getDistanceToId(ratios, 49, true, 0.5f))});
+
   cv::Mat random(2, 2, CV_64SC3);
   cv::setRNGSeed(12345);
   cv::randu(random, cv::Scalar(0), cv::Scalar(100, 100, 100));

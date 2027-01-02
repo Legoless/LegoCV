@@ -409,6 +409,8 @@ The other 33 lack some or all of their behavior. Several depend on the same miss
 
 ## Binding notes
 
+- features — `cv.Feature2D.compute` — SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`.
+- features — `cv.Feature2D.detectAndCompute` — SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`.
 - video — `cv.BackgroundSubtractor.apply` — After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model.
 - video — `cv.DenseOpticalFlow.collectGarbage` — OpenCV 5.1.0 cannot safely clear DIS optical flow buffers. Release the DIS object and create a new one instead.
 - video — `cv.Tracker.init` — TrackerMIL needs a box entirely inside the image and large enough to sample features. For a CGRect, clip it with `box.intersection(imageBounds)` before converting it to `Rect`.

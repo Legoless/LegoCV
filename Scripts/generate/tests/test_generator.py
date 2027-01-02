@@ -485,6 +485,21 @@ class GeneratorTests(unittest.TestCase):
             call, = [c for c in self.all.calls[module] if c.source.name == name]
             self.assertIn(check, cpp.function(call))
 
+    def test_feature_and_marker_inputs_are_checked_in_all_forms(self):
+        compute = [c for c in self.all.calls["features"] if c.source.name in
+                   ("cv.Feature2D.compute", "cv.Feature2D.detectAndCompute")]
+        self.assertEqual(len(compute), 4)
+        for call in compute:
+            body = cpp.function(call)
+            self.assertIn("lcv::normalizeSiftAngles(", body)
+            self.assertLess(body.index("lcv::normalizeSiftAngles("), body.index("lcv::ref<cv::Feature2D>"))
+        distances = [c for c in self.all.calls["objdetect"] if c.name == "getDistanceToId"]
+        self.assertEqual(len(distances), 2)
+        for call in distances:
+            self.assertIn("cv::Size(self.markerSize, self.markerSize)", cpp.function(call))
+        crop, = [c for c in self.all.calls["objdetect"] if c.name == "alignCrop"]
+        self.assertIn("lcv::mat(arg_face_box).cols >= 14", cpp.function(crop))
+
     def test_a_struct_default_that_the_headers_do_not_give_stops_generation(self):
         overrides = model.Overrides(HERE / "overrides")
         del overrides.field_defaults["cv.detail.CameraParams"]
