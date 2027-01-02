@@ -8,7 +8,8 @@ import unittest
 
 
 def passed(result):
-    return (result.testsRun > 0 and result.wasSuccessful() and not result.skipped
+    # An interrupted run stops early and still counts as successful.
+    return (result.testsRun > 0 and result.wasSuccessful() and not result.shouldStop and not result.skipped
             and not result.expectedFailures and not result.unexpectedSuccesses)
 
 
@@ -19,6 +20,7 @@ if __name__ == "__main__":
             marker = Path(folder) / "passed"
             code = subprocess.call([sys.executable, "-B", __file__, sys.argv[1], str(marker)])
             sys.exit(code or (None if marker.exists() else "Python test process exited early."))
+    marker = Path(sys.argv.pop())  # before any test can change the arguments
     try:
         suite = unittest.defaultTestLoader.discover(sys.argv[1])
         result = unittest.TextTestRunner(verbosity=2).run(suite)
@@ -26,5 +28,5 @@ if __name__ == "__main__":
         # Discovery and class or module fixtures can exit before unittest returns a result.
         sys.exit(f"Python test discovery or execution exited early ({error.code!r}).")
     if not passed(result):
-        sys.exit("Python tests must run and pass without skips or expected failures.")
-    Path(sys.argv[2]).touch()
+        sys.exit("Python tests must all run and pass without skips or expected failures.")
+    marker.touch()
