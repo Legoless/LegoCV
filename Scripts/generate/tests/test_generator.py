@@ -364,8 +364,8 @@ class GeneratorTests(unittest.TestCase):
 
     def test_check_arguments_before_native_indexing(self):
         for module, name, test in [
-            ("calib", "cv.calibrateMultiview", "camera.size() == value_objPoints.size()"),
-            ("calib", "cv.fisheye.stereoCalibrate", "value_imagePoints1.size() == value_imagePoints2.size()"),
+            ("calib", "cv.calibrateMultiview", "lcv::viewsFit(value_objPoints, value_imagePoints, value_detectionMask)"),
+            ("calib", "cv.fisheye.stereoCalibrate", "lcv::viewsFit(value_objectPoints, value_imagePoints2)"),
             ("ptcloud", "cv.Octree.KNNSearch", "arg_K > 0"),
             ("ptcloud", "cv.Octree.isPointInBound", "!lcv::ref<cv::Octree>(instance).empty()"),
             ("ptcloud", "cv.OdometryFrame.getPyramidAt", "arg_pyrType >= 0"),
@@ -410,7 +410,8 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(len(calls), 3)
         for call in calls:
             has_image = any(p.name == "image" for p in call.inputs)
-            self.assertEqual("lcv::mat(arg_image).size()" in cpp.function(call), has_image)
+            self.assertEqual("lcv::volumeInputsFit(lcv::mat(arg_depth), lcv::mat(arg_image), instance->colored)"
+                             in cpp.function(call), has_image)
             self.assertIn("lcv::mat(arg_pose).size()", cpp.function(call))
 
     def test_volume_defaults_follow_the_selected_storage_type(self):
@@ -688,7 +689,7 @@ class GeneratorTests(unittest.TestCase):
         for module, name, test in (("geometry", "cv.minEnclosingConvexPolygon", "polygonFits(value_points, arg_k)"),
                                    ("geometry", "cv.buildMST", "e.source < 0 || e.target < 0"),
                                    ("stereo", "cv.stereoRectifyUncalibrated", "arg_F).size() == cv::Size(3, 3)"),
-                                   ("stereo", "cv.stereoRectify", "arg_cameraMatrix2).size() == cv::Size(3, 3)")):
+                                   ("stereo", "cv.stereoRectify", "lcv::cameraFits(lcv::mat(arg_cameraMatrix2))")):
             call, = [c for c in self.all.calls[module] if c.source.name == name]
             self.assertIn(test, cpp.function(call))
         polygon, = [c for c in self.all.calls["geometry"] if c.name == "minEnclosingConvexPolygon"]
@@ -712,7 +713,8 @@ class GeneratorTests(unittest.TestCase):
             self.assertEqual(setter.inputs[0].type.swift, f"[{element}]")
         for c in [c for c in calls if c.source.name == "cv.Volume.integrate"]:
             self.assertIn("cv::Size(4, 4)", cpp.function(c))
-            self.assertIn("depth", cpp.function(c).lower())
+            self.assertIn("lcv::volumeInputsFit(" if any(p.name in ("image", "frame") for p in c.inputs) else "arg_depth",
+                          cpp.function(c))
 
     def test_png_encoder_checks_memory_and_file_paths(self):
         names = {"imwritemulti": "value_img", "imencodemulti": "value_imgs",
