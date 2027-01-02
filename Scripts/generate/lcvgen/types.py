@@ -191,8 +191,11 @@ class ClassInfo:
             "cv.ANNIndex": {"dimension": "int", "metric": "int"},
             "cv.dnn.Model": {"vocPruneSize": "int"},
             "cv.Octree": {"points": "size_t", "origin": "cv::Point3f", "resolution": "double", "depth": "int"},
+            "cv.Odometry": {"type": "cv::OdometryType", "algorithm": "cv::OdometryAlgoType", "levels": "size_t",
+                            "gradients": "size_t"},
             "cv.Stitcher": {"hasTransform": "bool", "hasSeams": "bool"},
             "cv.Tracker": {"initialized": "bool"},
+            "cv.Volume": {"colored": "bool"},
             "cv.detail.Blender": {"prepared": "cv::Rect"},
         }.get(self.root.source.name, {})
 

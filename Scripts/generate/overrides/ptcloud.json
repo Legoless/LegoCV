@@ -95,6 +95,7 @@
   "mat_layouts": {
     "cv.Octree.createWithDepth": {"pointCloud": "triples", "colors": "triples"},
     "cv.Octree.createWithResolution": {"pointCloud": "triples", "colors": "triples"},
+    "cv.decodeGaussianSplatsPacked": {"buf": "contiguous"},
     "cv.triangleRasterize": {"vertices": "triples", "indices": "triples", "colors": "triples"},
     "cv.triangleRasterizeDepth": {"vertices": "triples", "indices": "triples"},
     "cv.triangleRasterizeColor": {"vertices": "triples", "indices": "triples", "colors": "triples"}
@@ -107,11 +108,12 @@
   "// integration": "Volume integration expects a 4x4 pose. The color overload indexes the image using the depth coordinates.",
   "checks": {
     "cv.registerDepth": [
+      "lcv::mat(arg_unregisteredDepth).channels() == 1",
       "lcv::mat(arg_unregisteredDepth).rows <= value_outputImagePlaneSize.height && lcv::mat(arg_unregisteredDepth).cols <= value_outputImagePlaneSize.width"
     ],
     "cv.Volume.integrate(frame, pose)": [
       "lcv::mat(arg_pose).size() == cv::Size(4, 4)",
-      "lcv::frameDepthFits(lcv::ref<cv::OdometryFrame>(arg_frame))"
+      "lcv::volumeInputsFit(lcv::ref<cv::OdometryFrame>(arg_frame), instance->colored)"
     ],
     "cv.Volume.integrate(depth, pose)": [
       "lcv::mat(arg_pose).size() == cv::Size(4, 4)",
@@ -119,15 +121,36 @@
     ],
     "cv.Volume.integrate(depth, image, pose)": [
       "lcv::mat(arg_pose).size() == cv::Size(4, 4)",
-      "!lcv::mat(arg_depth).empty() && lcv::mat(arg_image).size() == lcv::mat(arg_depth).size()",
-      "lcv::mat(arg_depth).channels() == 1"
+      "lcv::volumeInputsFit(lcv::mat(arg_depth), lcv::mat(arg_image), instance->colored)"
     ],
     "cv.OdometryFrame.OdometryFrame": [
-      "lcv::matOrEmpty(arg_depth).empty() || lcv::matOrEmpty(arg_image).empty() || lcv::matOrEmpty(arg_depth).size() == lcv::matOrEmpty(arg_image).size()"
+      "lcv::matOrEmpty(arg_depth).empty() || lcv::matOrEmpty(arg_image).empty() || lcv::matOrEmpty(arg_depth).size() == lcv::matOrEmpty(arg_image).size()",
+      "lcv::matOrEmpty(arg_depth).empty() || lcv::matOrEmpty(arg_normals).empty() || lcv::matOrEmpty(arg_depth).size() == lcv::matOrEmpty(arg_normals).size()"
     ],
-    "cv.loadPointCloud": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))"],
-    "cv.loadMesh": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))"],
-    "cv.loadGaussianSplats": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))"],
+    "cv.Odometry.Odometry(otype, settings, algtype)": [
+      "counts.first <= counts.second"
+    ],
+    "cv.Odometry.prepareFrame": [
+      "lcv::frameCanBePrepared(lcv::ref<cv::OdometryFrame>(arg_frame), instance->levels, instance->gradients)"
+    ],
+    "cv.Odometry.prepareFrames": [
+      "lcv::frameCanBePrepared(lcv::ref<cv::OdometryFrame>(arg_srcFrame), instance->levels, instance->gradients)",
+      "lcv::frameCanBePrepared(lcv::ref<cv::OdometryFrame>(arg_dstFrame), instance->levels, instance->gradients)"
+    ],
+    "cv.Odometry.compute(srcFrame, dstFrame, Rt)": [
+      "lcv::framesFit(lcv::ref<cv::OdometryFrame>(arg_srcFrame), lcv::ref<cv::OdometryFrame>(arg_dstFrame), instance->type, instance->algorithm, instance->levels)"
+    ],
+    "cv.Odometry.compute(srcDepth, dstDepth, Rt)": ["lcv::mat(arg_srcDepth).size() == lcv::mat(arg_dstDepth).size()"],
+    "cv.Odometry.compute(srcDepth, srcRGB, dstDepth, dstRGB, Rt)": [
+      "lcv::mat(arg_srcDepth).size() == lcv::mat(arg_dstDepth).size()",
+      "instance->type != cv::OdometryType::RGB || instance->algorithm != cv::OdometryAlgoType::FAST"
+    ],
+    "cv.loadPointCloud": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))", "records.complete"],
+    "cv.loadMesh": ["cv::utils::fs::exists(lcv::in<std::string>(arg_filename))", "records.complete"],
+    "cv.loadGaussianSplats": [
+      "cv::utils::fs::exists(lcv::in<std::string>(arg_filename))",
+      "lcv::splatsComplete(lcv::in<std::string>(arg_filename))"
+    ],
     "cv.savePointCloud": [
       "lcv::pointAttributesFit(lcv::mat(arg_vertices), lcv::matOrEmpty(arg_normals), lcv::matOrEmpty(arg_rgb))"
     ],
@@ -147,7 +170,11 @@
       "lcv::mat(arg_in_K).size() == cv::Size(3, 3) && lcv::mat(arg_depth).channels() == 1",
       "lcv::sparseCoordinatesFit(lcv::mat(arg_in_points), lcv::mat(arg_depth))"
     ],
+    "cv.RgbdNormals.setRows": ["arg_val > 0"],
+    "cv.RgbdNormals.setCols": ["arg_val > 0"],
+    "cv.RgbdNormals.cache": ["lcv::sphereFits(lcv::ref<cv::RgbdNormals>(instance))"],
     "cv.RgbdNormals.apply": [
+      "lcv::sphereFits(lcv::ref<cv::RgbdNormals>(instance))",
       "lcv::mat(arg_points).rows == lcv::ref<cv::RgbdNormals>(instance).getRows() && lcv::mat(arg_points).cols == lcv::ref<cv::RgbdNormals>(instance).getCols()"
     ],
     "cv.RgbdNormals.setK": ["lcv::mat(arg_val).size() == cv::Size(3, 3) && (lcv::mat(arg_val).type() == CV_32F || lcv::mat(arg_val).type() == CV_64F)"],
@@ -168,7 +195,43 @@
     "cv.OdometryFrame.getPyramidAt": ["arg_pyrType >= 0"]
   },
   "// points": "The point-cloud factories insert every triple or throw. Removing the last leaf would walk an uninitialized parent.",
+  "// frames": "An odometry keeps its settings to itself. Remember which pyramids it expects in a frame.",
+  "// loading": "An empty file leaves the destinations alone. Clear them, then compare the result with the records in the file.",
   "state": {
+    "cv.Volume.Volume": {
+      "after": ["out_result->colored = arg_vtype == int(cv::VolumeType::ColorTSDF) || arg_vtype == int(cv::VolumeType::ColorHashTSDF);"]
+    },
+    "cv.Odometry.Odometry()": {
+      "after": ["std::tie(out_result->levels, out_result->gradients) = lcv::levelCounts({}, out_result->type);"]
+    },
+    "cv.Odometry.Odometry(otype)": {
+      "after": [
+        "out_result->type = lcv::in<cv::OdometryType>(arg_otype);",
+        "out_result->algorithm = out_result->type == cv::OdometryType::DEPTH ? cv::OdometryAlgoType::FAST : cv::OdometryAlgoType::COMMON;",
+        "std::tie(out_result->levels, out_result->gradients) = lcv::levelCounts({}, out_result->type);"
+      ]
+    },
+    "cv.Odometry.Odometry(otype, settings, algtype)": {
+      "let": ["const auto counts = lcv::levelCounts(lcv::ref<cv::OdometrySettings>(arg_settings), lcv::in<cv::OdometryType>(arg_otype));"],
+      "after": [
+        "out_result->type = lcv::in<cv::OdometryType>(arg_otype);",
+        "out_result->algorithm = lcv::in<cv::OdometryAlgoType>(arg_algtype);",
+        "std::tie(out_result->levels, out_result->gradients) = counts;"
+      ]
+    },
+    "cv.loadPointCloud": {
+      "let": ["const auto records = lcv::pointCloudRecords(lcv::in<std::string>(arg_filename));"],
+      "before": ["arg_vertices->m.release();", "arg_normals->m.release();", "arg_rgb->m.release();"],
+      "after": ["CV_Assert(records.match(arg_vertices->m));"]
+    },
+    "cv.loadMesh": {
+      "let": ["const auto records = lcv::pointCloudRecords(lcv::in<std::string>(arg_filename));"],
+      "before": [
+        "arg_vertices->m.release();", "arg_normals->m.release();", "arg_colors->m.release();", "arg_texCoords->m.release();"
+      ],
+      "after": ["CV_Assert(records.match(arg_vertices->m, value_indices));"]
+    },
+    "cv.loadGaussianSplats": {"after": ["CV_Assert(!arg_splats->m.empty());"]},
     "cv.Octree.createWithDepth": {
       "let": ["const auto octreeCube = lcv::octreeCube(value_pointCloud, 0, arg_maxDepth);"],
       "after": [

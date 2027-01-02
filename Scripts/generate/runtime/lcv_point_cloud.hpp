@@ -7,6 +7,8 @@
 
 #include <cstdio>
 #include <filesystem>
+#include <map>
+#include <set>
 
 namespace lcv {
 
@@ -21,11 +23,68 @@ inline bool sparseCoordinatesFit(const cv::Mat &points, const cv::Mat &depth) {
   return true;
 }
 
-/// The frame overload forwards its depth to the same integrator as the matrix overload.
-inline bool frameDepthFits(const cv::OdometryFrame &frame) {
-  cv::Mat depth;
+/// The volumes index the image with the depth coordinates. Those with color read three Floats per pixel.
+inline bool volumeInputsFit(const cv::Mat &depth, const cv::Mat &image, bool colored) {
+  return !depth.empty() && depth.channels() == 1 &&
+         (!colored || (image.type() == CV_32FC3 && image.size() == depth.size()));
+}
+
+/// The frame overload forwards to the same integrator as the matrices.
+inline bool volumeInputsFit(const cv::OdometryFrame &frame, bool colored) {
+  cv::Mat depth, image;
   frame.getDepth(depth);
-  return !depth.empty() && depth.channels() == 1;
+  frame.getImage(image);
+  return volumeInputsFit(depth, image, colored);
+}
+
+/// The levels of an odometry, and how many of them have a gradient limit. Only color needs those.
+inline std::pair<size_t, size_t> levelCounts(const cv::OdometrySettings &settings, cv::OdometryType type) {
+  std::vector<int> iterations;
+  std::vector<float> gradients;
+  settings.getIterCounts(iterations);
+  settings.getMinGradientMagnitudes(gradients);
+  return {iterations.size(), type == cv::OdometryType::DEPTH ? SIZE_MAX : gradients.size()};
+}
+
+inline size_t pyramidLevels(const cv::OdometryFrame &frame, cv::OdometryFramePyramidType kind) {
+  cv::Mat image;
+  size_t level = 0;
+  for (; frame.getPyramidAt(image, kind, level), !image.empty(); ++level) {}
+  return level;
+}
+
+/// Preparation keeps the pyramids that a frame already has, but walks through the levels in the settings.
+inline bool frameCanBePrepared(const cv::OdometryFrame &frame, size_t levels, size_t gradients) {
+  const size_t present = pyramidLevels(frame, cv::PYR_DEPTH);
+  return (present == 0 || present >= levels) && pyramidLevels(frame, cv::PYR_IMAGE) <= gradients;
+}
+
+/// OpenCV indexes the source with positions in the target, and takes missing pyramids for empty images.
+inline bool framesFit(const cv::OdometryFrame &source, const cv::OdometryFrame &target, cv::OdometryType type,
+                      cv::OdometryAlgoType algorithm, size_t levels) {
+  cv::Mat from, to;
+  source.getDepth(from);
+  target.getDepth(to);
+  std::vector<cv::OdometryFramePyramidType> first{cv::PYR_DEPTH, cv::PYR_MASK, cv::PYR_CLOUD}, second{cv::PYR_DEPTH};
+  if (type != cv::OdometryType::DEPTH) {
+    first.push_back(cv::PYR_IMAGE);
+    second.insert(second.end(), {cv::PYR_IMAGE, cv::PYR_DIX, cv::PYR_DIY, cv::PYR_TEXMASK});
+  }
+  if (algorithm == cv::OdometryAlgoType::FAST) {
+    first.push_back(cv::PYR_NORM);
+    second.insert(second.end(), {cv::PYR_CLOUD, cv::PYR_NORM});
+  } else if (type != cv::OdometryType::RGB) {
+    second.insert(second.end(), {cv::PYR_CLOUD, cv::PYR_NORM, cv::PYR_NORMMASK});
+  }
+  const auto prepared = [levels](const cv::OdometryFrame &frame, const auto &kinds) {
+    return std::all_of(kinds.begin(), kinds.end(), [&](auto kind) { return pyramidLevels(frame, kind) >= levels; });
+  };
+  return from.size() == to.size() && prepared(source, first) && prepared(target, second);
+}
+
+/// SRI looks at the column before the middle one, and divides by the steps between rows and columns.
+inline bool sphereFits(const cv::RgbdNormals &normals) {
+  return normals.getMethod() != cv::RgbdNormals::RGBD_NORMALS_METHOD_SRI || (normals.getRows() > 1 && normals.getCols() > 1);
 }
 
 /// The cube that OpenCV builds around a point cloud. Depth 0 marks a cloud it can't hold.
@@ -114,6 +173,119 @@ inline bool meshFacesFit(const std::vector<std::vector<int>> &faces, size_t coun
       if (vertex < 0 || size_t(vertex) >= count) return false;
   }
   return true;
+}
+
+/// What a point cloud file holds. OpenCV reads past the end of a PLY file and gives up on an invalid
+/// OBJ file without an error.
+struct PointCloudRecords {
+  bool complete = false, exact = false;
+  size_t points = 0, faces = 0;
+  /// Loading an OBJ file can repeat a point for each face.
+  bool match(const cv::Mat &vertices) const {
+    return exact ? vertices.total() == points : vertices.empty() == (points == 0);
+  }
+  bool match(const cv::Mat &vertices, const std::vector<std::vector<int>> &indices) const {
+    return match(vertices) && indices.size() == faces && meshFacesFit(indices, vertices.total());
+  }
+};
+
+/// Reads one number the way cv::PlyDecoder does. Returns false at the end of the file.
+inline bool skipNumber(std::istream &file, bool text, const std::string &type, int *count = nullptr) {
+  static const std::map<std::string, int> sizes{
+      {"char", 1}, {"int8", 1}, {"uchar", 1}, {"uint8", 1}, {"short", 2}, {"int16", 2}, {"ushort", 2}, {"uint16", 2},
+      {"int", 4}, {"int32", 4}, {"uint", 4}, {"uint32", 4}, {"float", 4}, {"float32", 4}, {"double", 8}, {"float64", 8}};
+  const auto size = sizes.find(type);
+  if (size == sizes.end()) return false;
+  const auto read = [&](auto value) {
+    file >> value;
+    if (count) *count = uchar(value);
+  };
+  if (!text) {
+    char bytes[8];
+    file.read(bytes, size->second);
+    if (count) *count = uchar(bytes[0]);
+  } else if (size->second == 1) {
+    read(int());
+  } else if (size->second == 2) {
+    read(ushort());
+  } else if (size->second == 8) {
+    read(double());
+  } else if (type[0] == 'f') {
+    read(float());
+  } else {
+    read(uint());
+  }
+  return bool(file);
+}
+
+inline PointCloudRecords plyRecords(std::istream &file, size_t size) {
+  struct Element {
+    size_t count = 0;
+    std::vector<std::pair<std::string, std::string>> properties;  // the type, and that of a list's length
+  } points, faces, other, *element = &other;
+  PointCloudRecords records;
+  std::string line, word, type, length, name;
+  if (!std::getline(file, line) || line.find("ply") == std::string::npos || !std::getline(file, line)) return records;
+  std::istringstream(line) >> word >> type;
+  const bool text = type == "ascii";
+  std::set<std::string> names;
+  while (std::getline(file, line) && line.compare(0, 10, "end_header") != 0) {
+    std::istringstream words(line);
+    words >> word >> type;
+    if (word == "element") {
+      element = type == "vertex" ? &points : type == "face" ? &faces : &other;
+      words >> element->count;
+    } else if (word == "property") {
+      length.clear();
+      if (type == "list") words >> length >> type;
+      words >> name;
+      if (element == &points) names.insert(name);
+      element->properties.emplace_back(type, length);
+    }
+  }
+  records.exact = true;
+  records.points = points.count;
+  // Each record takes at least a byte.
+  if (!names.count("x") || !names.count("y") || !names.count("z") || points.count > size || faces.count > size) return records;
+  for (size_t i = 0; i < points.count; ++i)
+    for (const auto &property : points.properties)
+      if (!skipNumber(file, text, property.first)) return records;
+  for (size_t i = 0; i < faces.count; ++i) {
+    for (const auto &property : faces.properties) {
+      int corners = 1;
+      if (!property.second.empty()) {
+        if (!skipNumber(file, text, property.second, &corners)) return records;
+        // OpenCV splits a face into triangles.
+        records.faces += size_t(std::max(corners - 2, 0));
+      }
+      for (; corners > 0; --corners)
+        if (!skipNumber(file, text, property.first)) return records;
+    }
+  }
+  records.complete = true;
+  return records;
+}
+
+inline PointCloudRecords pointCloudRecords(const std::string &filename) {
+  const auto suffix = std::filesystem::path(filename).extension();
+  std::ifstream file(filename, std::ios::binary);
+  std::error_code error;
+  if (suffix == ".ply" || suffix == ".PLY") return plyRecords(file, size_t(std::filesystem::file_size(filename, error)));
+  PointCloudRecords records;
+  records.complete = suffix == ".obj" || suffix == ".OBJ";
+  for (std::string line, word; records.complete && std::getline(file, line); word.clear()) {
+    std::istringstream(line) >> word;
+    records.points += word == "v";
+    records.faces += word == "f";
+  }
+  return records;
+}
+
+/// OpenCV allocates a row for each splat in the header before it reads the first one.
+inline bool splatsComplete(const std::string &filename) {
+  const auto suffix = std::filesystem::path(filename).extension();
+  return suffix == ".splat" || suffix == ".SPLAT" ||
+         ((suffix == ".ply" || suffix == ".PLY") && pointCloudRecords(filename).complete);
 }
 
 /// Keep the destination intact until the encoder has written all expected records.

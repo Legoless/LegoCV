@@ -42,6 +42,10 @@ struct lcv_ptcloud_RgbdNormals : lcv::Counted {
 
 struct lcv_ptcloud_Odometry : lcv::Counted {
   cv::Ptr<cv::Odometry> object;
+  cv::OdometryType type{};
+  cv::OdometryAlgoType algorithm{};
+  size_t levels{};
+  size_t gradients{};
 };
 
 struct lcv_ptcloud_OdometryFrame : lcv::Counted {
@@ -58,6 +62,7 @@ struct lcv_ptcloud_slam_VisualOdometry : lcv::Counted {
 
 struct lcv_ptcloud_Volume : lcv::Counted {
   cv::Ptr<cv::Volume> object;
+  bool colored{};
 };
 
 struct lcv_ptcloud_VolumeSettings : lcv::Counted {

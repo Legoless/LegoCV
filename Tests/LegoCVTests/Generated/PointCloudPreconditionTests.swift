@@ -26,6 +26,12 @@ extension PreconditionTests {
     }
     rejected { _ = try register(depth.cols, depth.rows - 1) }
     rejected { _ = try register(depth.cols - 1, depth.rows + 1) }
+    // Three channels would be read as three times as many columns.
+    let wide = try Mat(rows: depth.rows, cols: depth.cols, depth: depth.depth, channels: 3)
+    rejected {
+      _ = try CV.registerDepth(camera, registeredCameraMatrix: camera, registeredDistCoeffs: Mat(), rt: pose,
+                               unregisteredDepth: wide, outputImagePlaneSize: Size(width: depth.cols, height: depth.rows))
+    }
     try expect(register(depth.cols, depth.rows), matches: "Generated/guardRegistered")
     try expect(register(depth.cols + 1, depth.rows + 1), matches: "Generated/guardRegisteredLarger")
   }
@@ -37,7 +43,9 @@ extension PreconditionTests {
       let outside = try Mat(rows: 1, cols: 1, channels: 2, elements: pair)
       rejected { _ = try CV.depthTo3dSparse(depth, inK: k, inPoints: outside) }
     }
-    rejected { _ = try CV.depthTo3dSparse(depth, inK: Mat(), inPoints: pixels) }
+    let rows = try k.region(rows: 0..<2, cols: 0..<3), twice = try Mat(rows: depth.rows, cols: depth.cols, depth: .float32, channels: 2)
+    for camera in [Mat(), rows] { rejected { _ = try CV.depthTo3dSparse(depth, inK: camera, inPoints: pixels) } }
+    rejected { _ = try CV.depthTo3dSparse(twice, inK: k, inPoints: pixels) }
     rejected { _ = try CV.depthTo3dSparse(depth, inK: k, inPoints: Mat()) }
     rejected { _ = try CV.depthTo3dSparse(pixels, inK: k, inPoints: pixels) }
     // The projected coordinates are products of single-precision rays and depth.
@@ -50,7 +58,8 @@ extension PreconditionTests {
     rejected { _ = try computer.apply(short) }
     let normals = try computer.apply(points)
     #expect(normals.shape == points.shape && normals.channels == 4)
-    rejected { _ = try CV.findPlanes(points, normals: short, blockSize: 4) }
+    let fewer = try normals.region(rows: 0..<7, cols: 0..<10), slim = try normals.region(rows: 0..<8, cols: 0..<9)
+    for wrong in [fewer, slim] { rejected { _ = try CV.findPlanes(points, normals: wrong, blockSize: 4) } }
     rejected { _ = try CV.findPlanes(points, normals: normals, blockSize: 0) }
     let result = try CV.findPlanes(points, normals: normals, blockSize: 4, minSize: 16)
     #expect(result.mask.shape == depth.shape)
@@ -86,6 +95,75 @@ extension PreconditionTests {
     try colored.integrate(depth, image: color, pose: pose)
   }
 
+  @Test(arguments: [VolumeType.colorTsdf, .colorHashTsdf])
+  func colorVolumesNeedThreeFloatChannels(_ type: VolumeType) throws {
+    let settings = try VolumeSettings(volumeType: type)
+    try settings.setIntegrateWidth(32)
+    try settings.setIntegrateHeight(24)
+    try settings.setDepthFactor(1)
+    try settings.setVoxelSize(0.0625)
+    try settings.setTsdfTruncateDistance(0.1875)
+    try settings.setVolumeResolution(Mat(rows: 3, cols: 1, elements: [Int32(16), 16, 16]))
+    try settings.setCameraIntegrateIntrinsics(Mat(rows: 3, cols: 3, elements: [Float(32), 0, 15.5, 0, 31, 11.5, 0, 0, 1]))
+    let pose = try fixture("Generated/identityPose")
+    let depth = try Mat(rows: 24, cols: 32, elements: [Float](repeating: 1.03125, count: 24 * 32))
+    let volume = try Volume(vtype: type, settings: settings)
+    func image(_ depth: Mat.Depth, _ channels: Int) throws -> Mat { try Mat(rows: 24, cols: 32, depth: depth, channels: channels) }
+    for (kind, channels) in [(Mat.Depth.float32, 1), (.float32, 2), (.float32, 4), (.uint8, 3), (.uint8, 1), (.float64, 3)] {
+      let wrong = try image(kind, channels)
+      rejected { try volume.integrate(depth, image: wrong, pose: pose) }
+      rejected { try volume.integrate(OdometryFrame(depth: depth, image: wrong), pose: pose) }
+    }
+    rejected { try volume.integrate(depth, image: Mat(), pose: pose) }
+    rejected { try volume.integrate(OdometryFrame(depth: depth), pose: pose) }
+    let colors = try image(.float32, 3)
+    try volume.integrate(depth, image: colors, pose: pose)
+    try volume.integrate(OdometryFrame(depth: depth, image: colors), pose: pose)
+    // Volumes without color ignore the image of a frame, whatever its type.
+    let plain = try Volume(vtype: type == .colorTsdf ? .tsdf : .hashTsdf, settings: settings)
+    for (kind, channels) in [(Mat.Depth.uint8, 3), (.uint8, 1), (.float32, 4)] {
+      try plain.integrate(OdometryFrame(depth: depth, image: image(kind, channels)), pose: pose)
+    }
+  }
+
+  @Test func normalEstimatorsKeepAtLeastOneRowAndColumn() throws {
+    let k = try fixture("Generated/depthCamera")
+    for method in [RgbdNormals.RgbdNormalsMethod.fals, .linemod, .sri, .crossProduct] {
+      let estimator = try RgbdNormals.create(8, cols: 10, depth: .float32, K: k, windowSize: 3, method: method)
+      for size in [0, -1] {
+        rejected { try estimator.setRows(size) }
+        rejected { try estimator.setCols(size) }
+      }
+      try estimator.setRows(2)
+      try estimator.setCols(2)
+      try estimator.cache()
+      #expect(try estimator.getRows() == 2 && estimator.getCols() == 2)
+    }
+  }
+
+  @Test func rasterizedColorsUseExistingVertices() throws {
+    let pose = try fixture("Generated/identityPose")
+    let vertices = try Mat(rows: 3, cols: 3, elements: [Float(-1), -1, -2, 1, -1, -2, 0, 1, -2])
+    var colors = try Mat(rows: 8, cols: 8, depth: .float32, channels: 3)
+    var depth = try Mat(rows: 8, cols: 8, elements: [Float](repeating: 1, count: 64))
+    func draw(_ indices: [Int32]) throws {
+      let faces = try Mat(rows: 1, cols: 3, elements: indices)
+      try CV.triangleRasterizeColor(vertices, indices: faces, colors: vertices, colorBuf: &colors, world2cam: pose,
+                                    fovY: 1, zNear: 0.5, zFar: 8)
+      try CV.triangleRasterize(vertices, indices: faces, colors: vertices, colorBuf: &colors, depthBuf: &depth,
+                               world2cam: pose, fovY: 1, zNear: 0.5, zFar: 8)
+    }
+    for indices in [[0, 1, 3], [-1, 1, 2], [0, .max, 2]] as [[Int32]] {
+      rejected { try draw(indices) }
+      let faces = try Mat(rows: 1, cols: 3, elements: indices)
+      rejected {
+        try CV.triangleRasterize(vertices, indices: faces, colors: vertices, colorBuf: &colors, depthBuf: &depth,
+                                 world2cam: pose, fovY: 1, zNear: 0.5, zFar: 8)
+      }
+    }
+    try draw([0, 1, 2])
+  }
+
   @Test func octreeKeepsItsLastPointUntilClear() throws {
     // A column of three-channel points needs a row view before OpenCV transposes it.
     let cloud = try Mat(rows: 3, cols: 1, channels: 3, elements: [Float(0), 0, 0, 0, 0, 0, 1.5, 1, 1])
@@ -106,6 +184,8 @@ extension PreconditionTests {
     #expect(try tree.radiusNNSearch(first, radius: 0.1).result == 2)
     try tree.clear()
     #expect(try tree.empty())
+    #expect(try tree.KNNSearch(first, K: 2).squareDists.isEmpty)
+    #expect(try tree.radiusNNSearch(first, radius: 1).result == 0)
     rejected { _ = try tree.isPointInBound(first) }
     rejected { _ = try tree.getPointCloudByOctree() }
     rejected { _ = try tree.insertPoint(first) }

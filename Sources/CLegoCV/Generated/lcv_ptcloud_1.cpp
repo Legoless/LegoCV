@@ -81,6 +81,7 @@ lcv_status lcv_ptcloud_RgbdNormals_create(int32_t arg_rows, int32_t arg_cols, in
 
 lcv_status lcv_ptcloud_RgbdNormals_apply(lcv_ptcloud_RgbdNormals *instance, const lcv_mat *arg_points, lcv_mat *arg_normals) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::sphereFits(lcv::ref<cv::RgbdNormals>(instance)));
     CV_Assert(lcv::mat(arg_points).rows == lcv::ref<cv::RgbdNormals>(instance).getRows() && lcv::mat(arg_points).cols == lcv::ref<cv::RgbdNormals>(instance).getCols());
     lcv::ref<cv::RgbdNormals>(instance).apply(lcv::mat(arg_points), arg_normals->m);
   });
@@ -88,6 +89,7 @@ lcv_status lcv_ptcloud_RgbdNormals_apply(lcv_ptcloud_RgbdNormals *instance, cons
 
 lcv_status lcv_ptcloud_RgbdNormals_cache(lcv_ptcloud_RgbdNormals *instance) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::sphereFits(lcv::ref<cv::RgbdNormals>(instance)));
     lcv::ref<cv::RgbdNormals>(instance).cache();
   });
 }
@@ -102,6 +104,7 @@ lcv_status lcv_ptcloud_RgbdNormals_getRows(lcv_ptcloud_RgbdNormals *instance, in
 
 lcv_status lcv_ptcloud_RgbdNormals_setRows(lcv_ptcloud_RgbdNormals *instance, int32_t arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_val > 0);
     lcv::ref<cv::RgbdNormals>(instance).setRows(arg_val);
   });
 }
@@ -116,6 +119,7 @@ lcv_status lcv_ptcloud_RgbdNormals_getCols(lcv_ptcloud_RgbdNormals *instance, in
 
 lcv_status lcv_ptcloud_RgbdNormals_setCols(lcv_ptcloud_RgbdNormals *instance, int32_t arg_val) noexcept {
   return lcv::guard([&] {
+    CV_Assert(arg_val > 0);
     lcv::ref<cv::RgbdNormals>(instance).setCols(arg_val);
   });
 }
@@ -168,6 +172,7 @@ lcv_status lcv_ptcloud_RgbdNormals_getMethod(lcv_ptcloud_RgbdNormals *instance, 
 lcv_status lcv_ptcloud_registerDepth(const lcv_mat *arg_unregisteredCameraMatrix, const lcv_mat *arg_registeredCameraMatrix, const lcv_mat *arg_registeredDistCoeffs, const lcv_mat *arg_Rt, const lcv_mat *arg_unregisteredDepth, lcv_core_Size arg_outputImagePlaneSize, lcv_mat *arg_registeredDepth, bool arg_depthDilation) noexcept {
   return lcv::guard([&] {
     auto value_outputImagePlaneSize = lcv::in<cv::Size>(arg_outputImagePlaneSize);
+    CV_Assert(lcv::mat(arg_unregisteredDepth).channels() == 1);
     CV_Assert(lcv::mat(arg_unregisteredDepth).rows <= value_outputImagePlaneSize.height && lcv::mat(arg_unregisteredDepth).cols <= value_outputImagePlaneSize.width);
     cv::registerDepth(lcv::mat(arg_unregisteredCameraMatrix), lcv::mat(arg_registeredCameraMatrix), lcv::mat(arg_registeredDistCoeffs), lcv::mat(arg_Rt), lcv::mat(arg_unregisteredDepth), value_outputImagePlaneSize, arg_registeredDepth->m, arg_depthDilation);
   });
@@ -216,6 +221,7 @@ lcv_status lcv_ptcloud_Odometry_new(lcv_ptcloud_Odometry **result) noexcept {
     auto returned = cv::makePtr<cv::Odometry>();
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::Odometry>>(results, returned);
+    std::tie(out_result->levels, out_result->gradients) = lcv::levelCounts({}, out_result->type);
     results.commit();
     *result = out_result;
   });
@@ -226,6 +232,9 @@ lcv_status lcv_ptcloud_Odometry_new_2(int32_t arg_otype, lcv_ptcloud_Odometry **
     auto returned = cv::makePtr<cv::Odometry>(lcv::in<cv::OdometryType>(arg_otype));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::Odometry>>(results, returned);
+    out_result->type = lcv::in<cv::OdometryType>(arg_otype);
+    out_result->algorithm = out_result->type == cv::OdometryType::DEPTH ? cv::OdometryAlgoType::FAST : cv::OdometryAlgoType::COMMON;
+    std::tie(out_result->levels, out_result->gradients) = lcv::levelCounts({}, out_result->type);
     results.commit();
     *result = out_result;
   });
@@ -233,9 +242,14 @@ lcv_status lcv_ptcloud_Odometry_new_2(int32_t arg_otype, lcv_ptcloud_Odometry **
 
 lcv_status lcv_ptcloud_Odometry_new_3(int32_t arg_otype, lcv_ptcloud_OdometrySettings *arg_settings, int32_t arg_algtype, lcv_ptcloud_Odometry **result) noexcept {
   return lcv::guard([&] {
+    const auto counts = lcv::levelCounts(lcv::ref<cv::OdometrySettings>(arg_settings), lcv::in<cv::OdometryType>(arg_otype));
+    CV_Assert(counts.first <= counts.second);
     auto returned = cv::makePtr<cv::Odometry>(lcv::in<cv::OdometryType>(arg_otype), lcv::ref<cv::OdometrySettings>(arg_settings), lcv::in<cv::OdometryAlgoType>(arg_algtype));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::Odometry>>(results, returned);
+    out_result->type = lcv::in<cv::OdometryType>(arg_otype);
+    out_result->algorithm = lcv::in<cv::OdometryAlgoType>(arg_algtype);
+    std::tie(out_result->levels, out_result->gradients) = counts;
     results.commit();
     *result = out_result;
   });
@@ -243,18 +257,22 @@ lcv_status lcv_ptcloud_Odometry_new_3(int32_t arg_otype, lcv_ptcloud_OdometrySet
 
 lcv_status lcv_ptcloud_Odometry_prepareFrame(lcv_ptcloud_Odometry *instance, lcv_ptcloud_OdometryFrame *arg_frame) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::frameCanBePrepared(lcv::ref<cv::OdometryFrame>(arg_frame), instance->levels, instance->gradients));
     lcv::ref<cv::Odometry>(instance).prepareFrame(lcv::ref<cv::OdometryFrame>(arg_frame));
   });
 }
 
 lcv_status lcv_ptcloud_Odometry_prepareFrames(lcv_ptcloud_Odometry *instance, lcv_ptcloud_OdometryFrame *arg_srcFrame, lcv_ptcloud_OdometryFrame *arg_dstFrame) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::frameCanBePrepared(lcv::ref<cv::OdometryFrame>(arg_srcFrame), instance->levels, instance->gradients));
+    CV_Assert(lcv::frameCanBePrepared(lcv::ref<cv::OdometryFrame>(arg_dstFrame), instance->levels, instance->gradients));
     lcv::ref<cv::Odometry>(instance).prepareFrames(lcv::ref<cv::OdometryFrame>(arg_srcFrame), lcv::ref<cv::OdometryFrame>(arg_dstFrame));
   });
 }
 
 lcv_status lcv_ptcloud_Odometry_compute(lcv_ptcloud_Odometry *instance, lcv_ptcloud_OdometryFrame *arg_srcFrame, lcv_ptcloud_OdometryFrame *arg_dstFrame, lcv_mat *arg_Rt, bool *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::framesFit(lcv::ref<cv::OdometryFrame>(arg_srcFrame), lcv::ref<cv::OdometryFrame>(arg_dstFrame), instance->type, instance->algorithm, instance->levels));
     auto returned = lcv::ref<cv::Odometry>(instance).compute(lcv::ref<cv::OdometryFrame>(arg_srcFrame), lcv::ref<cv::OdometryFrame>(arg_dstFrame), arg_Rt->m);
     auto out_result = returned;
     *result = out_result;
@@ -263,6 +281,7 @@ lcv_status lcv_ptcloud_Odometry_compute(lcv_ptcloud_Odometry *instance, lcv_ptcl
 
 lcv_status lcv_ptcloud_Odometry_compute_2(lcv_ptcloud_Odometry *instance, const lcv_mat *arg_srcDepth, const lcv_mat *arg_dstDepth, lcv_mat *arg_Rt, bool *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_srcDepth).size() == lcv::mat(arg_dstDepth).size());
     auto returned = lcv::ref<cv::Odometry>(instance).compute(lcv::mat(arg_srcDepth), lcv::mat(arg_dstDepth), arg_Rt->m);
     auto out_result = returned;
     *result = out_result;
@@ -271,6 +290,8 @@ lcv_status lcv_ptcloud_Odometry_compute_2(lcv_ptcloud_Odometry *instance, const 
 
 lcv_status lcv_ptcloud_Odometry_compute_3(lcv_ptcloud_Odometry *instance, const lcv_mat *arg_srcDepth, const lcv_mat *arg_srcRGB, const lcv_mat *arg_dstDepth, const lcv_mat *arg_dstRGB, lcv_mat *arg_Rt, bool *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::mat(arg_srcDepth).size() == lcv::mat(arg_dstDepth).size());
+    CV_Assert(instance->type != cv::OdometryType::RGB || instance->algorithm != cv::OdometryAlgoType::FAST);
     auto returned = lcv::ref<cv::Odometry>(instance).compute(lcv::mat(arg_srcDepth), lcv::mat(arg_srcRGB), lcv::mat(arg_dstDepth), lcv::mat(arg_dstRGB), arg_Rt->m);
     auto out_result = returned;
     *result = out_result;
@@ -290,6 +311,7 @@ lcv_status lcv_ptcloud_Odometry_getNormalsComputer(lcv_ptcloud_Odometry *instanc
 lcv_status lcv_ptcloud_OdometryFrame_new(const lcv_mat *arg_depth, const lcv_mat *arg_image, const lcv_mat *arg_mask, const lcv_mat *arg_normals, lcv_ptcloud_OdometryFrame **result) noexcept {
   return lcv::guard([&] {
     CV_Assert(lcv::matOrEmpty(arg_depth).empty() || lcv::matOrEmpty(arg_image).empty() || lcv::matOrEmpty(arg_depth).size() == lcv::matOrEmpty(arg_image).size());
+    CV_Assert(lcv::matOrEmpty(arg_depth).empty() || lcv::matOrEmpty(arg_normals).empty() || lcv::matOrEmpty(arg_depth).size() == lcv::matOrEmpty(arg_normals).size());
     auto returned = cv::makePtr<cv::OdometryFrame>(lcv::matOrEmpty(arg_depth), lcv::matOrEmpty(arg_image), lcv::matOrEmpty(arg_mask), lcv::matOrEmpty(arg_normals));
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::OdometryFrame>>(results, returned);
