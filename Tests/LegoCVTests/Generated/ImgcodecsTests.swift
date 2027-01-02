@@ -186,6 +186,11 @@ import Testing
         #expect(a.stillImage.isEmpty)
       }
     }
+    if format == "png" {
+      let middle = try CV.imdecodemulti(encoded.buf, flags: .unchanged, range: CV.Range(start: 1, end: 2))
+      try #require(middle.result && middle.mats.count == 1)
+      try expect(middle.mats[0], matches: name + "1")
+    }
     try verify(CV.imdecodeanimation(encoded.buf), start: 0)
     try verify(CV.imdecodeanimation(buffer(encoded.buf), start: 1, count: 2), start: 1)
     // The middle frame alone needs both the start and the count.
@@ -215,6 +220,51 @@ import Testing
       let path = directory.appendingPathComponent("bad.webp").path
       #expect(throws: OpenCVError.self) { try CV.imwriteanimation(path, animation: animation) }
       #expect(!FileManager.default.fileExists(atPath: path))
+    }
+  }
+
+  /// Each frame disposes its rectangle after display. Decoding a slice still needs the preceding frames.
+  @Test func grayscaleAnimationsCanBeReadInColor() throws {
+    let bytes = try referenceBytes("grayAnimation")
+    #expect(throws: OpenCVError.self) { try CV.imdecode(bytes, flags: [.colorBgr, .colorRgb]) }
+    for flags in [ImreadModes.color, .colorRgb, .anyColor, .grayscale, .unchanged] {
+      let name = flags == .color || flags == .colorRgb ? "imgcodecs/colorFrame" : "imgcodecs/grayFrame"
+      func verify(_ output: (result: Bool, mats: [Mat])) throws {
+        try #require(output.result && output.mats.count == 3)
+        for (i, frame) in output.mats.enumerated() { try expect(frame, matches: name + String(i)) }
+      }
+      try verify(CV.imdecodemulti(bytes, flags: flags))
+      try verify(CV.imdecodemulti(buffer(bytes), flags: flags))
+      let slice = CV.Range(start: 1, end: 2)
+      for decoded in try [CV.imdecodemulti(bytes, flags: flags, range: slice),
+                          CV.imdecodemulti(buffer(bytes), flags: flags, range: slice)] {
+        try #require(decoded.result && decoded.mats.count == 1)
+        try expect(decoded.mats[0], matches: name + "1")
+      }
+      try expect(CV.imdecode(bytes, flags: flags), matches: name + "0")
+      try expect(CV.imdecode(buffer(bytes), flags: flags), matches: name + "0")
+      try expect(CV.imdecodeWithMetadata(bytes, flags: flags).result, matches: name + "0")
+      try expect(CV.imdecodeWithMetadata(buffer(bytes), flags: flags).result, matches: name + "0")
+      try withMediaDirectory { directory throws in
+        // The format comes from the contents, independent of the suffix.
+        let file = directory.appendingPathComponent("gray.data")
+        try Data(bytes).write(to: file)
+        try verify(CV.imreadmulti(file.path, flags: flags))
+        let past = try CV.imreadmulti(file.path, start: 3, count: 1, flags: flags)
+        #expect(!past.result && past.mats.isEmpty)
+        let middle = try CV.imreadmulti(file.path, start: 1, count: 1, flags: flags)
+        try #require(middle.result && middle.mats.count == 1)
+        try expect(middle.mats[0], matches: name + "1")
+        try expect(CV.imread(file.path, flags: flags), matches: name + "0")
+        try expect(CV.imreadWithMetadata(file.path, flags: flags).result, matches: name + "0")
+        var dst = try Mat(rows: 8, cols: 16, channels: flags == .color || flags == .colorRgb ? 3 : 1)
+        let before = address(dst)
+        try CV.imread(file.path, dst: &dst, flags: flags)
+        #expect(address(dst) == before)
+        try expect(dst, matches: name + "0")
+        var wrong = try Mat(rows: 8, cols: 15, channels: dst.channels)
+        #expect(throws: OpenCVError.self) { try CV.imread(file.path, dst: &wrong, flags: flags) }
+      }
     }
   }
 

@@ -156,6 +156,53 @@ void animation(Fixtures &f, const MediaDirectory &dir, const std::vector<Mat> &i
   }
 }
 
+unsigned checksum(const uchar *data, size_t size) {
+  unsigned crc = ~0u;
+  for (size_t i = 0; i < size; ++i) {
+    crc ^= data[i];
+    for (int bit = 0; bit < 8; ++bit) crc = (crc >> 1) ^ (crc & 1 ? 0xedb88320u : 0);
+  }
+  return ~crc;
+}
+
+// Three grayscale frames, each of which is cleared before the next. OpenCV 5.1.0 clears the wrong bytes
+// if the result has color, so convert the grayscale result instead.
+void grayAnimation(Fixtures &f) {
+  Animation input;
+  for (int i = 0; i < 3; ++i) {
+    Mat frame(8, 16, CV_8U);
+    for (int y = 0; y < 8; ++y)
+      for (int x = 0; x < 16; ++x) frame.at<uchar>(y, x) = uchar(40 + 9 * x + 5 * y);
+    if (i > 0) frame(Rect(3 + i, 2, 4, 6)).setTo(255 - 70 * i);
+    input.frames.push_back(frame);
+    input.durations.push_back(50);
+  }
+  std::vector<uchar> bytes;
+  CV_Assert(imencodeanimation(".png", input, bytes));
+  auto number = [&](size_t at) { return unsigned(bytes[at]) << 24 | bytes[at + 1] << 16 | bytes[at + 2] << 8 | bytes[at + 3]; };
+  int controls = 0;
+  for (size_t at = 8; at + 12 <= bytes.size(); at += number(at) + 12) {
+    if (std::string(bytes.begin() + at + 4, bytes.begin() + at + 8) != "fcTL") continue;
+    CV_Assert(number(at) == 26 && at + 38 <= bytes.size());
+    bytes[at + 8 + 24] = 1;  // APNG_DISPOSE_OP_BACKGROUND
+    bytes[at + 8 + 25] = 0;  // APNG_BLEND_OP_SOURCE
+    const unsigned crc = checksum(&bytes[at + 4], 30);
+    for (int i = 0; i < 4; ++i) bytes[at + 8 + 26 + i] = uchar(crc >> (24 - 8 * i));
+    ++controls;
+  }
+  CV_Assert(controls == 3);
+  f.write("imgcodecs/grayAnimation", Mat(bytes, true));
+  std::vector<Mat> frames;
+  CV_Assert(imdecodemulti(bytes, IMREAD_GRAYSCALE, frames) && frames.size() == 3);
+  CV_Assert(frames[2].at<uchar>(0, 0) == 0 && frames[0].channels() == 1);
+  for (int i = 0; i < 3; ++i) {
+    Mat color;
+    cvtColor(frames[i], color, COLOR_GRAY2BGR);
+    f.write("imgcodecs/grayFrame" + std::to_string(i), frames[i]);
+    f.write("imgcodecs/colorFrame" + std::to_string(i), color);
+  }
+}
+
 void readDefaults(Fixtures &f, const MediaDirectory &dir, const Mat &input, const Mat &mono) {
   // The full TIFF overload defaults to BGR. The range overload keeps grayscale.
   const auto path = dir.file("gray.tif");
@@ -276,6 +323,7 @@ void imgcodecs(Fixtures &f) {
   still(f, dir, "hdr", floating, {IMWRITE_HDR_COMPRESSION, IMWRITE_HDR_COMPRESSION_NONE});
   std::vector<Mat> frames{patch, f.scene(Rect(18, 14, 8, 8)).clone(), f.scene(Rect(51, 40, 8, 8)).clone()};
   pages(f, dir, frames);
+  grayAnimation(f);
   for (auto format : {"gif", "png", "webp"}) animation(f, dir, frames, format);
   metadata(f, dir, patch);
   oddRaster(f, patch);

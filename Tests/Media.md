@@ -22,6 +22,9 @@ are packed before encoding. The tests compare the encoded bytes with C++.
 For animated PNG with a fallback image, use grayscale or BGRA frames and a
 `stillImage` of the same size and type. BGR frames work without a fallback.
 The Swift input stays unchanged when the encoder writes a file or a buffer.
+To read a slice of an animated PNG, the page reader composes preceding frames
+before discarding them. It expands grayscale frames to color after composition,
+so each new frame sees the correct background.
 
 `CV.imread(path, dst: &pixels)` passes an existing allocation to OpenCV, which checks
 its size, type and continuity. In the 5.1.0 PNG reader, a missing file or broken

@@ -176,14 +176,19 @@ lcv_status lcv_imgcodecs_Animation_new(int32_t arg_loopCount, lcv_core_Scalar ar
 
 lcv_status lcv_imgcodecs_imread(lcv_array arg_filename, int32_t arg_flags, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    lcv::PngRead png(lcv::in<std::string>(arg_filename), arg_flags);
     lcv::assign(result, cv::imread(lcv::in<std::string>(arg_filename), arg_flags));
+    png.finish(result->m);
   });
 }
 
 lcv_status lcv_imgcodecs_imread_2(lcv_array arg_filename, lcv_mat *arg_dst, int32_t arg_flags) noexcept {
   return lcv::guard([&] {
+    lcv::PngRead png(lcv::in<std::string>(arg_filename), arg_flags);
     if (arg_dst->m.rows == 1 && arg_dst->m.step[0] != arg_dst->m.cols * arg_dst->m.elemSize()) arg_dst->m = arg_dst->m.clone();
-    cv::imread(lcv::in<std::string>(arg_filename), arg_dst->m, arg_flags);
+    cv::Mat gray;
+    cv::imread(lcv::in<std::string>(arg_filename), png.expand ? gray : arg_dst->m, arg_flags);
+    png.finish(gray, arg_dst->m);
   });
 }
 
@@ -191,7 +196,9 @@ lcv_status lcv_imgcodecs_imreadWithMetadata(lcv_array arg_filename, lcv_array *a
   return lcv::guard([&] {
     std::vector<int> value_metadataTypes{};
     std::vector<cv::Mat> value_metadata{};
+    lcv::PngRead png(lcv::in<std::string>(arg_filename), arg_flags);
     lcv::assign(result, cv::imreadWithMetadata(lcv::in<std::string>(arg_filename), value_metadataTypes, value_metadata, arg_flags));
+    png.finish(result->m);
     lcv::Results results;
     auto out_arg_metadataTypes = lcv::out<std::vector<int>>(results, value_metadataTypes);
     auto out_arg_metadata = lcv::take(results, std::move(value_metadata));
@@ -204,7 +211,9 @@ lcv_status lcv_imgcodecs_imreadWithMetadata(lcv_array arg_filename, lcv_array *a
 lcv_status lcv_imgcodecs_imreadmulti(lcv_array arg_filename, lcv_array *arg_mats, int32_t arg_flags, bool *result) noexcept {
   return lcv::guard([&] {
     std::vector<cv::Mat> value_mats{};
+    lcv::PngRead png(lcv::in<std::string>(arg_filename), arg_flags);
     auto returned = cv::imreadmulti(lcv::in<std::string>(arg_filename), value_mats, arg_flags);
+    png.finish(value_mats, returned);
     lcv::Results results;
     auto out_arg_mats = lcv::take(results, std::move(value_mats));
     auto out_result = returned;
@@ -217,7 +226,10 @@ lcv_status lcv_imgcodecs_imreadmulti(lcv_array arg_filename, lcv_array *arg_mats
 lcv_status lcv_imgcodecs_imreadmulti_2(lcv_array arg_filename, lcv_array *arg_mats, int32_t arg_start, int32_t arg_count, int32_t arg_flags, bool *result) noexcept {
   return lcv::guard([&] {
     std::vector<cv::Mat> value_mats{};
+    lcv::PngRead png(lcv::in<std::string>(arg_filename), arg_flags, arg_start);
+    png.includePrefix(arg_start, arg_count);
     auto returned = cv::imreadmulti(lcv::in<std::string>(arg_filename), value_mats, arg_start, arg_count, arg_flags);
+    png.finish(value_mats, returned);
     lcv::Results results;
     auto out_arg_mats = lcv::take(results, std::move(value_mats));
     auto out_result = returned;
@@ -347,14 +359,18 @@ lcv_status lcv_imgcodecs_imwritemulti(lcv_array arg_filename, lcv_array arg_img,
 
 lcv_status lcv_imgcodecs_imdecode(const lcv_mat *arg_buf, int32_t arg_flags, lcv_mat *result) noexcept {
   return lcv::guard([&] {
+    lcv::PngRead png(lcv::mat(arg_buf), arg_flags);
     lcv::assign(result, cv::imdecode(lcv::mat(arg_buf), arg_flags));
+    png.finish(result->m);
   });
 }
 
 lcv_status lcv_imgcodecs_imdecode_2(lcv_array arg_buf, int32_t arg_flags, lcv_mat *result) noexcept {
   return lcv::guard([&] {
     auto value_buf = lcv::in<std::vector<uchar>>(arg_buf);
+    lcv::PngRead png(value_buf, arg_flags);
     lcv::assign(result, cv::imdecode(value_buf, arg_flags));
+    png.finish(result->m);
   });
 }
 
@@ -362,7 +378,9 @@ lcv_status lcv_imgcodecs_imdecodeWithMetadata(const lcv_mat *arg_buf, lcv_array 
   return lcv::guard([&] {
     std::vector<int> value_metadataTypes{};
     std::vector<cv::Mat> value_metadata{};
+    lcv::PngRead png(lcv::mat(arg_buf), arg_flags);
     lcv::assign(result, cv::imdecodeWithMetadata(lcv::mat(arg_buf), value_metadataTypes, value_metadata, arg_flags));
+    png.finish(result->m);
     lcv::Results results;
     auto out_arg_metadataTypes = lcv::out<std::vector<int>>(results, value_metadataTypes);
     auto out_arg_metadata = lcv::take(results, std::move(value_metadata));
@@ -377,7 +395,9 @@ lcv_status lcv_imgcodecs_imdecodeWithMetadata_2(lcv_array arg_buf, lcv_array *ar
     auto value_buf = lcv::in<std::vector<uchar>>(arg_buf);
     std::vector<int> value_metadataTypes{};
     std::vector<cv::Mat> value_metadata{};
+    lcv::PngRead png(value_buf, arg_flags);
     lcv::assign(result, cv::imdecodeWithMetadata(value_buf, value_metadataTypes, value_metadata, arg_flags));
+    png.finish(result->m);
     lcv::Results results;
     auto out_arg_metadataTypes = lcv::out<std::vector<int>>(results, value_metadataTypes);
     auto out_arg_metadata = lcv::take(results, std::move(value_metadata));
@@ -391,7 +411,10 @@ lcv_status lcv_imgcodecs_imdecodemulti(const lcv_mat *arg_buf, int32_t arg_flags
   return lcv::guard([&] {
     std::vector<cv::Mat> value_mats{};
     auto value_range = lcv::in<cv::Range>(arg_range);
+    lcv::PngRead png(lcv::mat(arg_buf), arg_flags, value_range.start);
+    png.includePrefix(value_range);
     auto returned = cv::imdecodemulti(lcv::mat(arg_buf), arg_flags, value_mats, value_range);
+    png.finish(value_mats, returned);
     lcv::Results results;
     auto out_arg_mats = lcv::take(results, std::move(value_mats));
     auto out_result = returned;
@@ -406,7 +429,10 @@ lcv_status lcv_imgcodecs_imdecodemulti_2(lcv_array arg_buf, int32_t arg_flags, l
     auto value_buf = lcv::in<std::vector<uchar>>(arg_buf);
     std::vector<cv::Mat> value_mats{};
     auto value_range = lcv::in<cv::Range>(arg_range);
+    lcv::PngRead png(value_buf, arg_flags, value_range.start);
+    png.includePrefix(value_range);
     auto returned = cv::imdecodemulti(value_buf, arg_flags, value_mats, value_range);
+    png.finish(value_mats, returned);
     lcv::Results results;
     auto out_arg_mats = lcv::take(results, std::move(value_mats));
     auto out_result = returned;

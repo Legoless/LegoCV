@@ -358,10 +358,24 @@ def function(call):
     before.extend(f"CV_Assert({check});" for check in call.checks)
     if source.name in ("cv.imencodeWithMetadata", "cv.imwriteWithMetadata"):
         before.append(f"lcv::terminateText({args[0]}, value_metadataTypes, value_metadata);")
-    if source.name == "cv.imread" and any(p.name == "dst" for p in call.params):
+    read_image = source.name in ("cv.imread", "cv.imreadWithMetadata", "cv.imdecode", "cv.imdecodeWithMetadata",
+                                 "cv.imreadmulti", "cv.imdecodemulti")
+    preallocated = source.name == "cv.imread" and any(p.name == "dst" for p in call.params)
+    if read_image:
+        first = ""
+        if source.name == "cv.imdecodemulti":
+            first = ", value_range.start"
+        elif source.name == "cv.imreadmulti" and len(args) == 5:
+            first = ", arg_start"
+        before.append(f"lcv::PngRead png({args[0]}, arg_flags{first});")
+        if first:
+            before.append("png.includePrefix(value_range);" if "range" in first else
+                          "png.includePrefix(arg_start, arg_count);")
+    if preallocated:
         # A decoder can write as much as the distance to the next row, even if there is only one.
-        before.append("if (arg_dst->m.rows == 1 && arg_dst->m.step[0] != arg_dst->m.cols * arg_dst->m.elemSize())"
-                      " arg_dst->m = arg_dst->m.clone();")
+        before += ["if (arg_dst->m.rows == 1 && arg_dst->m.step[0] != arg_dst->m.cols * arg_dst->m.elemSize())"
+                   " arg_dst->m = arg_dst->m.clone();", "cv::Mat gray;"]
+        args[1] = "png.expand ? gray : arg_dst->m"
     if source.name == "cv.VideoCapture.retrieve":
         # The Motion JPEG reader has an invalid iterator until the first frame. Setting the position
         # repairs it, and then OpenCV reports that there is no frame yet.
@@ -440,6 +454,13 @@ def function(call):
             outputs.append(("result", _output(call.result, "returned"), False))
     body = before
     body.append(expression + ";")
+    if read_image:
+        if preallocated:
+            body.append("png.finish(gray, arg_dst->m);")
+        elif source.name in ("cv.imreadmulti", "cv.imdecodemulti"):
+            body.append("png.finish(value_mats, returned);")
+        else:
+            body.append("png.finish(result->m);")
     if point_writer:
         counts = ["lcv::mat(arg_vertices).total()", "lcv::matOrEmpty(arg_normals).total()"]
         if source.name == "cv.saveMesh":

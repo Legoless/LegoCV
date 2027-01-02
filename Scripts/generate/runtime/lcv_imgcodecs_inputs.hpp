@@ -4,9 +4,111 @@
 
 #include "lcv_runtime.hpp"
 #include <opencv2/imgcodecs.hpp>
+#include <opencv2/imgproc.hpp>
 #include <cctype>
 
 namespace lcv {
+
+/// PNG identifies an animation with an acTL chunk before the first IDAT. Inspect the
+/// headers only. OpenCV still owns decoding, validation and frame composition.
+struct PngFrames {
+  bool animated = false;
+  bool monochrome = false;
+
+  template <class Read> static PngFrames inspect(Read read, bool needRange) {
+    constexpr uchar signature[] = {137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 'I', 'H', 'D', 'R'};
+    uchar header[33];
+    if (!read(0, header, sizeof(header)) || std::memcmp(header, signature, sizeof(signature))) return {};
+    const bool gray = header[25] == 0;
+    if (!gray && !needRange) return {};
+    for (size_t offset = sizeof(header);;) {
+      uchar chunk[8];
+      if (!read(offset, chunk, sizeof(chunk)) || !std::memcmp(chunk + 4, "IDAT", 4) ||
+          !std::memcmp(chunk + 4, "IEND", 4)) return {};
+      const uint32_t length = uint32_t(chunk[0]) << 24 | chunk[1] << 16 | chunk[2] << 8 | chunk[3];
+      if (length == 8 && !std::memcmp(chunk + 4, "acTL", 4)) {
+        uchar count[4];
+        if (!read(offset + 8, count, sizeof(count))) return {};
+        return {count[0] || count[1] || count[2] || count[3] > 1, gray};
+      }
+      offset += size_t(length) + 12;
+    }
+  }
+
+  static PngFrames read(const std::string &name, bool needRange) {
+    std::ifstream file(name, std::ios::binary);
+    return inspect([&](size_t offset, uchar *data, size_t count) {
+      return bool(file.seekg(offset).read(reinterpret_cast<char *>(data), count));
+    }, needRange);
+  }
+
+  static PngFrames read(const cv::Mat &bytes, bool needRange) {
+    if (bytes.type() != CV_8U || !bytes.isContinuous()) return {};
+    return inspect([&](size_t offset, uchar *data, size_t count) {
+      if (offset > bytes.total() || bytes.total() - offset < count) return false;
+      std::memcpy(data, bytes.data + offset, count);
+      return true;
+    }, needRange);
+  }
+
+  static PngFrames read(const std::vector<uchar> &bytes, bool needRange) {
+    return read(cv::Mat(bytes), needRange);
+  }
+};
+
+/// OpenCV composes animated PNGs sequentially. Start the page reader at zero and
+/// discard preceding frames only after composition. For grayscale PNGs the disposal
+/// step needs single-channel rows even when the caller requests a color result.
+struct PngRead {
+  int skip = 0;
+  bool expand = false;
+
+  template <class Input> PngRead(const Input &input, int &flags, int first = 0) {
+    const int color = flags & (cv::IMREAD_COLOR_BGR | cv::IMREAD_COLOR_RGB);
+    constexpr int keepType = cv::IMREAD_COLOR | cv::IMREAD_ANYCOLOR | cv::IMREAD_ANYDEPTH;
+    const bool wantsColor = (color == cv::IMREAD_COLOR_BGR || color == cv::IMREAD_COLOR_RGB) &&
+                            !(flags & cv::IMREAD_LOAD_GDAL) && (flags & keepType) != keepType;
+    if (!wantsColor && first <= 0) return;
+    const auto png = PngFrames::read(input, first > 0);
+    if (!png.animated) return;
+    if (first > 0) skip = first;
+    expand = png.monochrome && wantsColor;
+    if (expand) flags &= ~(cv::IMREAD_COLOR_BGR | cv::IMREAD_COLOR_RGB);
+  }
+
+  void includePrefix(int &start, int &count) const {
+    if (!skip || count == 0) return;
+    start = 0;
+    if (count > 0) count = std::min(count, INT_MAX - skip) + skip;
+  }
+
+  void includePrefix(cv::Range &range) const {
+    if (skip && range.end > range.start) range.start = 0;
+  }
+
+  void finish(cv::Mat &image) const {
+    if (expand && !image.empty()) cv::cvtColor(image, image, cv::COLOR_GRAY2BGR);
+  }
+
+  void finish(std::vector<cv::Mat> &pages, bool &ok) const {
+    if (skip) {
+      pages.erase(pages.begin(), pages.begin() + std::min(size_t(skip), pages.size()));
+      ok = !pages.empty();
+    }
+    if (expand)
+      for (auto &page : pages) finish(page);
+  }
+
+  void finish(const cv::Mat &gray, cv::Mat &dst) const {
+    if (!expand) return;
+    if (gray.empty()) {
+      dst.release();
+      return;
+    }
+    CV_Assert(dst.empty() || (dst.isContinuous() && dst.size == gray.size && dst.depth() == gray.depth() && dst.channels() == 3));
+    cv::cvtColor(gray, dst, cv::COLOR_GRAY2BGR);
+  }
+};
 
 /// Match findEncoder, including a zero in a counted string or punctuation after the suffix.
 inline std::string extension(const std::string &name) {
