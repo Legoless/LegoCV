@@ -1,0 +1,73 @@
+{
+  "constants": {
+    "cv.SacMethod.SAC_METHOD_RANSAC": "ransac",
+    "cv.PolishingMethod.NONE_POLISHER": "none",
+    "cv.PolishingMethod.LSQ_POLISHER": "leastSquares",
+    "cv.PolishingMethod.COV_POLISHER": "covariance",
+    "cv.LocalOptimMethod.LOCAL_OPTIM_NULL": "none",
+    "cv.LocalOptimMethod.LOCAL_OPTIM_INNER_LO": "inner",
+    "cv.LocalOptimMethod.LOCAL_OPTIM_INNER_AND_ITER_LO": "innerAndIterative",
+    "cv.LocalOptimMethod.LOCAL_OPTIM_GC": "graphCut"
+  },
+  "exclude": {
+    "cv.SolvePnPMethod.SOLVEPNP_MAX_COUNT": "counts the solvePnP methods and cannot select a solver"
+  },
+  "// zeroed": "A failed consensus fit can allocate a mask without writing it. Unspecified derivatives and the unused fractional map for fixed-point inverse rectification also start at zero.",
+  "zeroed": {
+    "cv.findFundamentalMat": ["mask"],
+    "cv.findEssentialMat": ["mask"],
+    "cv.estimateAffine3D": ["inliers"],
+    "cv.estimateTranslation3D": ["inliers"],
+    "cv.solvePnPRansac": ["rvec", "tvec", "inliers"],
+    "cv.fisheye.solvePnPRansac": ["rvec", "tvec", "inliers"],
+    "cv.projectPoints": ["jacobian"],
+    "cv.fisheye.projectPoints": ["jacobian"],
+    "cv.initInverseRectificationMap": ["map2"]
+  },
+  "// fisheye map": "OpenCV accepts CV_8U (type zero) and allocates both maps, but its loop only writes these two formats.",
+  "// polygon": "The native hull uses Point2f. Require enough finite pairs before the polygon solver compares and intersects its supporting lines.",
+  "checks": {
+    "cv.fisheye.initUndistortRectifyMap": [
+      "lcv::type(arg_m1type) == CV_16SC2 || lcv::type(arg_m1type) == CV_32FC1"
+    ],
+    "cv.minEnclosingConvexPolygon": [
+      "arg_k >= 3 && lcv::mat(arg_points).checkVector(2, CV_32F) >= arg_k",
+      "cv::checkRange(lcv::mat(arg_points))"
+    ]
+  },
+  "// rename": "The similarity fit returns a scale, not the RANSAC inlier mask. Both overloads accept just src and dst.",
+  "rename": {
+    "cv.estimateAffine3D(src, dst, scale, force_rotation)": "estimateAffine3DWithScale"
+  },
+  "// scale": "A null scale pointer fixes the scale at one and changes the fitted translation. Expose both fits.",
+  "variants": {
+    "cv.findHomography": [{}, {"srcPoints": "vector_Point2f", "dstPoints": "vector_Point2f"}],
+    "cv.estimateAffine3D": [{}, {"scale": null, "$name": "estimateAffine3DWithoutScale"}]
+  },
+  "// pose": "OpenCV reads the initial rvec and tvec despite declaring both as OutputArray. The inout form supplies the guess.",
+  "// failed pose": "On failure RANSAC can assign two uninitialized temporary vectors over even a zeroed destination. Discard these outputs only in the unseeded form.",
+  "initial_guesses": {
+    "cv.solvePnP": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"]},
+    "cv.solvePnPRansac": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"], "empty_on_failure": true},
+    "cv.fisheye.solvePnP": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"]},
+    "cv.fisheye.solvePnPRansac": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"], "empty_on_failure": true}
+  },
+  "// field_defaults": "C++ leaves the fields uninitialised, so Swift asks for them.",
+  "field_defaults": {"cv.MSTEdge": {"*": null}},
+  "returns": {
+    "cv.rotatedRectangleIntersection": "RectanglesIntersectTypes",
+    "cv.Subdiv2D.locate": "Subdiv2D_PointLocation"
+  },
+  "arguments": {
+    "cv.Subdiv2D.getEdge": {"nextEdgeType": "Subdiv2D_EdgeType"},
+    "cv.findFundamentalMat": {"method": "FundamentalMatMethod"},
+    "cv.findHomography": {"method": "RobustEstimationMethod"},
+    "cv.solveP3P": {"flags": "SolvePnPMethod"}
+  },
+  "unnamed": {
+    "PTLOC_ERROR": "PointLocation",
+    "NEXT_AROUND_ORG": "EdgeType",
+    "LMEDS": "RobustEstimationMethod",
+    "FM_7POINT": "FundamentalMatMethod"
+  }
+}

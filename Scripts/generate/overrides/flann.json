@@ -1,0 +1,36 @@
+{
+  "enums": {
+    "cvflann.flann_algorithm_t": "enum",
+    "cvflann.flann_distance_t": "enum",
+    "cvflann.flann_centers_init_t": "enum"
+  },
+  "prefixes": {
+    "cvflann.flann_algorithm_t": ["FLANN_INDEX_"],
+    "cvflann.flann_distance_t": ["FLANN_DIST_"],
+    "cvflann.flann_centers_init_t": ["FLANN_CENTERS_", "CENTERS_"]
+  },
+  "arguments": {
+    "cv.flann.IndexParams.setAlgorithm": {"value": "cvflann_flann_algorithm_t"}
+  },
+  "modes": {
+    "cv.flann.IndexParams.getAll": {"names": "O", "types": "O", "strValues": "O", "numValues": "O"}
+  },
+  "calls": {
+    "cv.flann.Index.Index": "lcv::newIndex",
+    "cv.flann.Index.build": "lcv::buildIndex",
+    "cv.flann.Index.load": "lcv::loadIndex",
+    "cv.flann.Index.knnSearch": "lcv::searchNearest",
+    "cv.flann.Index.radiusSearch": "lcv::searchRadius",
+    "cv.flann.Index.save": "lcv::saveIndex"
+  },
+  "exclude": {
+    "cv.flann.FlannIndexType.LAST_VALUE_FLANN_INDEX_TYPE": "repeats the last index type"
+  },
+  "mat_inputs": {
+    "cv.flann.Index.Index(Mat features, IndexParams params, cvflann_flann_distance_t distType)": {"features": "borrow"},
+    "cv.flann.Index.build(Mat features, IndexParams params, cvflann_flann_distance_t distType)": {"features": "borrow"},
+    "cv.flann.Index.knnSearch(Mat query, Mat indices, Mat dists, int knn, SearchParams params)": {"query": "borrow"},
+    "cv.flann.Index.load(Mat features, String filename)": {"features": "borrow"},
+    "cv.flann.Index.radiusSearch(Mat query, Mat indices, Mat dists, double radius, int maxResults, SearchParams params)": {"query": "borrow"}
+  }
+}

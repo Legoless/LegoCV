@@ -1,0 +1,66 @@
+{
+  "checks": {
+    "cv.DescriptorMatcher.add": [
+      "!dynamic_cast<cv::FlannBasedMatcher *>(instance->object.get()) || std::all_of(value_descriptors.begin(), value_descriptors.end(), lcv::flannFeatures)"
+    ],
+    "cv.Feature2D.detect(image, keypoints, mask)": [
+      "lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size == lcv::mat(arg_image).size"
+    ],
+    "cv.Feature2D.detect(images, keypoints, masks)": ["lcv::sizesFit(value_masks, value_images)"],
+    "cv.Feature2D.detectAndCompute": [
+      "lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size == lcv::mat(arg_image).size"
+    ],
+    "cv.drawMatches(img1, keypoints1, img2, keypoints2, matches1to2, outImg, matchColor, singlePointColor, matchesMask, flags)": [
+      "lcv::matchesFit(value_matches1to2, value_matchesMask, value_keypoints1.size(), value_keypoints2.size())"
+    ],
+    "cv.ANNIndex.knnSearch": ["lcv::mat(arg_query).cols == instance->dimension"],
+    "cv.ANNIndex.setOnDiskBuild": [
+      "instance->object->getItemNumber() == 0",
+      "lcv::writable(lcv::in<std::string>(arg_filename))"
+    ]
+  },
+  "calls": {
+    "cv.DescriptorMatcher.train": "lcv::trainMatcher",
+    "cv.DescriptorMatcher.match": "lcv::matchDescriptors",
+    "cv.DescriptorMatcher.knnMatch": "lcv::matchNearest",
+    "cv.DescriptorMatcher.radiusMatch": "lcv::matchRadius"
+  },
+  "arguments": {
+    "cv.SIFT.create": {"descriptorType": "Depth"},
+    "cv.ORB.create": {"WTA_K": "int"},
+    "cv.ALIKED.Params": {"engine": "dnn_EngineType", "backend": "dnn_Backend", "target": "dnn_Target"},
+    "cv.DISK.create": {"backendId": "dnn_Backend", "targetId": "dnn_Target"},
+    "cv.XFeat.create": {"backendId": "dnn_Backend", "targetId": "dnn_Target"},
+    "cv.LightGlueMatcher.create": {"backend": "dnn_Backend", "target": "dnn_Target"},
+    "cv.LightGlueMatcher.setKeypointNormalization": {"normalization": "LightGlueNormalization"}
+  },
+  "returns": {
+    "cv.Feature2D.descriptorType": "Depth",
+    "cv.Feature2D.defaultNorm": "NormTypes",
+    "cv.LightGlueMatcher.getKeypointNormalization": "LightGlueNormalization"
+  },
+  "unnamed": {
+    "THRESHOLD": "Property"
+  },
+  "modes": {"cv.AffineFeature.getViewParams": {"tilts": "O", "rolls": "O"}},
+  "updates": {"cv.ANNIndex.knnSearch": ["indices", "dists"]},
+  "zeroed": {"cv.Feature2D.compute(image, keypoints, descriptors)": ["descriptors"], "cv.Feature2D.detectAndCompute": ["descriptors"]},
+  "mat_inputs": {
+    "cv.ANNIndex.addItems(Mat features)": {"features": "borrow"},
+    "cv.ANNIndex.knnSearch(Mat query, Mat indices, Mat dists, int knn, int search_k)": {"query": "borrow"},
+    "cv.DescriptorMatcher.add(vector_Mat descriptors)": {"descriptors": "retain"},
+    "cv.DescriptorMatcher.knnMatch(Mat queryDescriptors, Mat trainDescriptors, vector_vector_DMatch matches, int k, Mat mask, bool compactResult)": {"mask": "borrow", "queryDescriptors": "borrow", "trainDescriptors": "borrow"},
+    "cv.DescriptorMatcher.knnMatch(Mat queryDescriptors, vector_vector_DMatch matches, int k, vector_Mat masks, bool compactResult)": {"masks": "borrow", "queryDescriptors": "borrow"},
+    "cv.DescriptorMatcher.match(Mat queryDescriptors, Mat trainDescriptors, vector_DMatch matches, Mat mask)": {"mask": "borrow", "queryDescriptors": "borrow", "trainDescriptors": "borrow"},
+    "cv.DescriptorMatcher.match(Mat queryDescriptors, vector_DMatch matches, vector_Mat masks)": {"masks": "borrow", "queryDescriptors": "borrow"},
+    "cv.DescriptorMatcher.radiusMatch(Mat queryDescriptors, Mat trainDescriptors, vector_vector_DMatch matches, float maxDistance, Mat mask, bool compactResult)": {"mask": "borrow", "queryDescriptors": "borrow", "trainDescriptors": "borrow"},
+    "cv.DescriptorMatcher.radiusMatch(Mat queryDescriptors, vector_vector_DMatch matches, float maxDistance, vector_Mat masks, bool compactResult)": {"masks": "borrow", "queryDescriptors": "borrow"},
+    "cv.Feature2D.compute(Mat image, vector_KeyPoint keypoints, Mat descriptors)": {"image": "borrow"},
+    "cv.Feature2D.compute(vector_Mat images, vector_vector_KeyPoint keypoints, vector_Mat descriptors)": {"images": "borrow"},
+    "cv.Feature2D.detect(Mat image, vector_KeyPoint keypoints, Mat mask)": {"image": "borrow", "mask": "borrow"},
+    "cv.Feature2D.detect(vector_Mat images, vector_vector_KeyPoint keypoints, vector_Mat masks)": {"images": "borrow", "masks": "borrow"},
+    "cv.Feature2D.detectAndCompute(Mat image, Mat mask, vector_KeyPoint keypoints, Mat descriptors, bool useProvidedKeypoints)": {"image": "borrow", "mask": "borrow"},
+    "cv.LightGlueMatcher.setPairInfo(Mat queryKpts, Mat trainKpts, Size queryImageSize, Size trainImageSize)": {"queryKpts": "borrow", "trainKpts": "borrow"},
+    "cv.MSER.detectRegions(Mat image, vector_vector_Point msers, vector_Rect bboxes)": {"image": "borrow"}
+  }
+}

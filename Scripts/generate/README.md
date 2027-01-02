@@ -1,0 +1,203 @@
+# Generating LegoCV
+
+Run from the package root with Python 3.9 or newer and Git. The generator uses the Python
+standard library and OpenCV's own `modules/python/src2/hdr_parser.py`. It reads the version,
+commit and module list from [opencv.conf](../opencv.conf). It shallow-clones the tag into
+`local/opencv` on the first run. Use `--source PATH` for an existing clean checkout.
+The commit and working files are checked before loading the parser.
+
+```sh
+Scripts/generate/generate.py
+Scripts/generate/generate.py --check
+python3 -m unittest discover -s Scripts/generate/tests
+```
+
+The default output covers all 15 configured modules. The most extensive reference cases
+are in core and imgproc. Commit the generator, its output, [coverage](Coverage.md)
+and [upstream notices](OpenCV-NOTICES.txt) together. The check compares bytes without
+rewriting files. It fails on missing, changed and obsolete output.
+
+## What the headers contain
+
+The 15 modules in OpenCV 5.1.0 have 614 wrapped free functions, 1,458 methods including
+147 constructors, 187 classes, 289 fields and 246 enums with 1,967 constants. This includes
+the unsupported CUDA and viz3d interfaces so each exclusion has a reason. The parser sees
+172 argument type spellings, 155 non-void result spellings and 1,107 parameter defaults.
+
+hdr_parser drops some declarations without a word: what a macro like `HAVE_OPENCV_DNN` hides, and
+fields such as `Scalar borderValue = Scalar()`. So `lcvgen/inventory.py` counts the `CV_EXPORTS_W`,
+`CV_WRAP` and `CV_PROP` marks on its own, without looking at macros. Generation stops if the parser
+returned anything else, and every declaration it returned is generated or listed in the coverage.
+
+- Numbers, strings, structs, enums, matrices and handles have one conversion in each direction.
+  A vector is an array of the element's C representation, recursively for nested lists.
+  Strings are counted UTF-8 bytes. Native byte arrays stay bytes. Narrowing to C++ int is checked.
+- The parser marks outputs and in/out arguments. Results come first in a labelled tuple,
+  followed by output arguments in declaration order. The `into:` form takes the first
+  destination and labels the others by name. In/out matrices use Mat's copy-on-write path.
+  An arena retains borrowed inputs. C++ releases partial results if a later conversion fails.
+- A plain `T &` without a mark can be a result, as in `overlapRoi`. Generation stops until someone has
+  read the implementation and listed the argument, in `modes` with its direction or in `inputs` when
+  OpenCV only reads it. Objects with a handle need no entry, because both sides see the same object.
+- Value types such as Point, Scalar and MatShape are Sendable. Classes keep the OpenCV
+  inheritance chain and a cv::Ptr handle. They have no Sendable conformance. FileNode retains
+  its storage and detects explicit release or reopen. Writable class fields use throwing get
+  and set methods because a throwing Swift property cannot have a setter.
+- A free function of cv is a static method of CV. Nested namespaces stay nested under CV.
+  Top-level types keep their names unless they collide with Swift, Foundation or SwiftUI,
+  in which case they also go under CV, as in CV.Range. A nested Type gets its owner's name
+  as a prefix. A required first argument and paired inputs such as src1 and src2 omit labels.
+  Labels, result names and fields are in lower camel case, such as tryUseGpu for try_use_gpu. Symbols
+  such as K, R and P1 stay, because the formulas in the documentation tell R from r. The comments
+  name the C++ function, and the overrides use the C++ argument names.
+  Overloads that collapse to the same Swift call use the binding alias or an explicit rename.
+  When matching signatures differ only by a level of array nesting, the generator marks
+  the nested form with Swift's `@_disfavoredOverload`. This lets `[]` select the flat
+  form of `drawMatches` while keeping the same name for grouped results.
+- Enum cases drop shared prefixes and use lower camel case. Two numbers next to each other
+  keep their underscore, as in dict4x4_50. Duplicate values are aliases,
+  unrecognised values round-trip through `other(Int)`, `@nonexhaustive` lets a later release add cases
+  without breaking a `switch`, and flags use OptionSet. Every
+  emitted constant has a C++ static assertion, including dependencies on macros and other enums.
+  In the overrides, `unnamed` gives each anonymous group a type named by its first constant.
+  Qualify the constant by scope when names repeat. Several groups can share an option set.
+  `combined` adds the constants of one enum to another when OpenCV takes both in one argument.
+  When only C++ can compute a default, nil requests that expression in the wrapper.
+- OpenCV ships FLANN’s parameter classes without wrapper marks. The parser reads their
+  public methods and constructors from `miniflann.hpp`, plus the distance, algorithm
+  and center initialization enums from `defines.h`. These add 21 calls, 10 classes
+  and 3 enums to the wrapped inventory above.
+- DNN layer parameters and callbacks such as IStreamReader
+  need additional handling. [Coverage.md](Coverage.md) lists the exact omissions and their
+  reasons. The 39 OpenCV binding-test helpers in core are internal to the test suite.
+
+## Testing
+
+With the matching OpenCV artifact installed in `Artifacts/`, run the package checks.
+ReferenceFixtures is a separate C++ executable linked directly against OpenCV. Its
+[generated-API cases](../../Tests/ReferenceFixtures/Generated) are written by hand.
+They exercise the conversions independently of the generator. See the [feature test notes](../../Tests/Features.md)
+for matching, boards and network inputs, and the [media test notes](../../Tests/Media.md)
+for codec support, video backends and hardware limits.
+
+```sh
+swift run ReferenceFixtures Tests/LegoCVTests/Fixtures
+JOBS=6 Scripts/test.sh debug release address
+JOBS=6 Scripts/generate/test-all.sh
+```
+
+Run `Scripts/untested.py geometry calib` (or any list of modules) to run the tests with
+coverage and print each uncalled public Swift function and initializer. This counts Swift
+overloads and `into:` forms separately. A forwarding call counts as execution. It does
+not prove a test checked the result. To reuse SwiftPM’s matching `llvm-cov export` JSON
+without rebuilding, pass `--coverage "$(swift test --show-codecov-path)"`.
+
+When using an OpenCV archive built with AddressSanitizer, enable the same libc++ container
+annotations for the bridge. On Apple Swift 6.4.4, add `-Xcc -U__SANITIZER_DISABLE_CONTAINER_OVERFLOW__`
+to `swift test --sanitize address` if the native library uses those annotations.
+
+`tests/test_plain.py` reads OpenCV's headers a second time with the small reader in `tests/plain.py`, which
+shares no code with the generator, and compares them with the generated files: the order, direction and number
+type of arguments, defaults, struct fields and what happens to matrices that an object keeps.
+
+The all-module test regenerates and builds an isolated, temporary package under `local/`.
+To inspect a smaller set without replacing the committed bindings, use the following
+command. The generator brings in the distance enum that imgproc needs from geometry.
+
+```sh
+Scripts/generate/generate.py --modules core,imgproc --output local/preview
+```
+
+## Matrices kept by an object
+
+For each constructor, factory and method taking matrices, the owning module's
+`mat_inputs` table records a decision per argument and overload. The same check applies
+to a list or value containing matrices. Generation fails on an unreviewed input.
+Read the implementation before choosing a rule.
+
+- `borrow` means OpenCV reads the input during the call or makes its own copy.
+- `retain` means the object can keep a header for reading. A later Swift write detaches.
+  DescriptorMatcher.add is an example.
+- `clone` gives the object its own pixels before the call. Use this for possible writes,
+  including nominal inputs that OpenCV modifies, such as both features in FaceRecognizerSF.match.
+- `inout` requires an actual input/output parameter. The bridge isolates mutable pixels
+  before the call and takes independent ownership of any results that an object also keeps.
+
+With OpenCL disabled, Swift also represents `cv::UMat` as `Mat`. The bridge copies pixels
+in both directions, including fields and vector elements. Stitching can keep an input
+mask or overwrite a result buffer on the next call. A mapped view alone would still
+share those pixels. Use `mat_inputs` for free functions too when OpenCV writes through
+an input, as in `createLaplacePyr` on signed images.
+
+Matrix property setters always store clones. A getter or method result must stay unchanged
+when the next operation changes the object's buffers. The all-module suite checks both
+directions with KalmanFilter and checks stored training descriptors with BFMatcher.
+
+## Outputs that OpenCV writes in part
+
+The `into:` form normally shows OpenCV an empty matrix, so a result never depends on the destination's
+old shape or pixels. That is wrong for a function that leaves elements alone, such as those outside a
+mask or behind a transparent border, or that adds to what is there. Two tables list such outputs:
+
+- `updates`: OpenCV sees the destination. Elements it doesn't write keep their content. If the shape
+  or type doesn't fit, and in the form that returns a new matrix, they start as zeros.
+- `zeroed`: OpenCV creates the output and can return without filling it, as `solve` does for a
+  singular matrix. Neither the old content nor uninitialised memory means anything, so they are zeros.
+
+A name can include the argument names to pick one overload. A test lists the other functions with a
+mask, border or accumulate flag, whose implementation writes every element. Outputs that OpenCV leaves
+untouched as a whole when it finds nothing need no entry. They are empty then.
+
+## Calls that would end the process
+
+OpenCV reads some indices, lists and empty objects without checking them. `checks` lists C++ conditions that
+OpenCV assumes, and a false one throws an error before the call. A check keyed by the full argument list takes
+precedence over the function-wide checks. `arg_name` is the C argument, `value_name` a converted list or struct
+and `instance->object` the object. Helpers that several checks share are in `lcv_runtime.hpp`.
+
+Some calls need more than a condition. `calls` names a C++ function in `runtime/` to call instead, with the same
+arguments after the object. It checks them and calls OpenCV itself. The searches in `lcv_search.hpp` and
+`lcv_matchers.hpp` do this: they read a saved index before OpenCV does, because OpenCV follows the offsets and
+counts in the file, and they build LSH tables again because OpenCV loads them with the wrong probe masks.
+
+The checks cover empty and mismatched matrices, codes that OpenCV doesn't expect and calls in the wrong order.
+They don't cover sizes, distances or iteration counts near the limits of `int`, infinities, or nested text
+expressions. Some of those still run out of memory, take forever or read outside a matrix in OpenCV 5.1.0.
+
+## Additional override rules
+
+A `vector_int` can carry enum values, for example image metadata types. Use
+`parameter_names` for unnamed parameters or irregular Swift spellings. Keys in
+the other overrides and checks still use the original C++ names. Use `readonly`
+for value getters missing C++ `const`.
+
+A variant can set a parameter to `null` to use its C++ default in just that form, with
+`$name` to give the Swift overload a distinct name. For example, omitting the scale
+pointer from `estimateAffine3D` fixes the scale at one and changes the translation.
+
+- `initial_guesses` adds an inout form when a flag makes output matrices inputs too.
+  Its `empty_on_failure` option discards the unseeded outputs when the solver returns
+  false. OpenCV can assign uninitialized temporary pose vectors over a zeroed buffer.
+- `required` removes invalid defaults. `defaults` can replace a C++ default that depends
+  on another argument, as with the settings for a hash volume.
+- `default_constructors` exposes reviewed public default constructors that lack
+  `CV_WRAP` for both classes and value types. Value types retain their Swift
+  memberwise initializer. The spherical projector has a separate initializer
+  that sets the scale and camera matrices before mapping a point. These extra
+  initializers do not change the parsed declaration count.
+- A `Ptr_Type?` result allows a documented empty smart pointer.
+- `requires_filesystem` makes calls that only log a warning without filesystem support
+  throw `OpenCVError` with `stsNotImplemented` on the OpenCV 5.1.0 visionOS build.
+
+## Updating OpenCV
+
+Update the pin one upstream release at a time and use a clean checkout of that tag.
+The header reader and model run before either emitter. Keep module-specific exceptions in
+`overrides/*.json`. Use `arguments` or `returns` for information lost to int or
+InputArray. An `int` whose documentation names an enum or one of its constants stops the generator until
+`arguments` gives its type, or `int` if it is a number. Use `modes` for a missing direction, `variants` for valid alternative argument
+types and `rename` for an overload. `omit` requires a C++ default. A struct field without a default
+in the headers stops the generator. Read the C++ constructor and put its value in `field_defaults`, with
+null for a field that C++ leaves uninitialised. An override that matches nothing is an error. `exclude` requires
+a reason. It also accepts an individual `cv.Enum.CONSTANT`, for example a count sentinel. Review the coverage diff, build both configurations, regenerate the independent
+fixtures and rerun the tests. Never patch the generated sources.

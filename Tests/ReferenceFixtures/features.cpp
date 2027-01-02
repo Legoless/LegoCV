@@ -1,4 +1,5 @@
 #include "Fixtures.hpp"
+#include "Features/Checks.hpp"
 
 #include <algorithm>
 #include <numeric>
@@ -30,4 +31,9 @@ void features(Fixtures &f) {
   }
   f.write("features/ORB-keypoints", table);
   f.write("features/ORB-descriptors", sorted);
+  generated::flann(f);
+  generated::featurePipeline(f);
+  generated::detectors(f);
+  generated::matchers(f);
+  generated::neuralFeatures(f);
 }

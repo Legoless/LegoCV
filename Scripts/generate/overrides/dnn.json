@@ -1,0 +1,48 @@
+{
+  "checks": {
+    "cv.dnn.Net.getMemoryConsumption": ["!value_netInputShapes.empty()"],
+    "cv.dnn.Net.getFLOPS": ["!value_netInputShapes.empty() || instance->object->getMainGraph()"],
+    "cv.dnn.Net.getLayerShapes": ["!value_netInputShapes.empty() || instance->object->getMainGraph()"],
+    "cv.dnn.Net.getParam": ["arg_numParam >= 0"],
+    "cv.dnn.Net.setParam(layer, numParam, blob)": [
+      "arg_numParam >= 0",
+      "lcv::mat(arg_blob).empty() || lcv::mat(arg_blob).type() == instance->object->getParam(arg_layer, arg_numParam).type()"
+    ],
+    "cv.dnn.Net.setParam(layerName, numParam, blob)": [
+      "arg_numParam >= 0",
+      "lcv::mat(arg_blob).empty() || instance->object->getLayerId(lcv::in<std::string>(arg_layerName)) < 0 || lcv::mat(arg_blob).type() == instance->object->getParam(lcv::in<std::string>(arg_layerName), arg_numParam).type()"
+    ],
+    "cv.dnn.Net.registerOutput": ["arg_outputPort >= 0"],
+    "cv.dnn.Layer.finalize": ["!value_inputs.empty() && !value_outputs.empty()"],
+    "cv.dnn.TextRecognitionModel.setDecodeOptsCTCPrefixBeamSearch": ["arg_vocPruneSize <= 0 || size_t(arg_vocPruneSize) <= lcv::ref<cv::dnn::TextRecognitionModel>(instance).getVocabulary().size() + 1"]
+  },
+  "arguments": {
+    "cv.dnn.Net.setPreferableBackend": {"backendId": "Backend"},
+    "cv.dnn.Net.setPreferableTarget": {"targetId": "Target"},
+    "cv.dnn.Layer": {"preferableTarget": "Target"},
+    "cv.dnn.readNetFromONNX": {"engine": "EngineType"},
+    "cv.dnn.Image2BlobParams": {"interpolation": "InterpolationFlags"},
+    "cv.dnn.Net.getLayerShapes": {"netInputTypes": "vector_MatType"},
+    "cv.dnn.Net.getFLOPS": {"netInputTypes": "vector_MatType"},
+    "cv.dnn.Net.getMemoryConsumption": {"netInputTypes": "vector_MatType"}
+  },
+  "mat_inputs": {
+    "cv.dnn.ClassificationModel.classify(Mat frame, int classId, float conf)": {"frame": "borrow"},
+    "cv.dnn.DetectionModel.detect(Mat frame, vector_int classIds, vector_float confidences, vector_Rect boxes, float confThreshold, float nmsThreshold)": {"frame": "borrow"},
+    "cv.dnn.KeypointsModel.estimate(Mat frame, float thresh)": {"frame": "borrow"},
+    "cv.dnn.Layer.finalize(vector_Mat inputs, vector_Mat outputs)": {"inputs": "clone", "outputs": "clone"},
+    "cv.dnn.Model.predict(Mat frame, vector_Mat outs)": {"frame": "borrow"},
+    "cv.dnn.Net.setInput(Mat blob, String name, double scalefactor, Scalar mean)": {"blob": "borrow"},
+    "cv.dnn.Net.setParam(String layerName, int numParam, Mat blob)": {"blob": "clone"},
+    "cv.dnn.Net.setParam(int layer, int numParam, Mat blob)": {"blob": "clone"},
+    "cv.dnn.SegmentationModel.segment(Mat frame, Mat mask)": {"frame": "borrow"},
+    "cv.dnn.TextDetectionModel.detect(Mat frame, vector_vector_Point detections, vector_float confidences)": {"frame": "borrow"},
+    "cv.dnn.TextDetectionModel.detectTextRectangles(Mat frame, vector_RotatedRect detections, vector_float confidences)": {"frame": "borrow"},
+    "cv.dnn.TextRecognitionModel.recognize(Mat frame)": {"frame": "borrow"},
+    "cv.dnn.TextRecognitionModel.recognize(Mat frame, vector_Mat roiRects, vector_string results)": {"frame": "borrow", "roiRects": "borrow"}
+  },
+  "modes": {"cv.dnn.Layer.finalize": {"outputs": "I"}},
+  "exclude": {
+    "cv.dnn.Layer.run": "deprecated upstream and scheduled for removal. Use Layer.forward"
+  }
+}

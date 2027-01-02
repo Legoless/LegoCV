@@ -1,4 +1,7 @@
 #include "Fixtures.hpp"
+#include "Generated/Bindings.hpp"
+#include "Generated/Media.hpp"
+#include "Objdetect/Checks.hpp"
 
 #include <cstdio>
 #include <fstream>
@@ -94,6 +97,15 @@ int main(int argc, char **argv) {
     Fixtures f(argv[1]);
     imgproc(f);
     features(f);
+    bindings(f);
+    generated::media(f);
+    generated::boards(f);
+    generated::markers(f);
+    generated::faces(f);
+    generated::qrCodes(f);
+    generated::barcodes(f);
+    generated::colorCheckers(f);
+    generated::calibrationTargets(f);
   } catch (const std::exception &e) {
     std::fprintf(stderr, "%s\n", e.what());
     return 1;

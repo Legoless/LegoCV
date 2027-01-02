@@ -1,0 +1,132 @@
+{
+  "returns": {
+    "cv.mcc.CCheckerDetector.getBestColorChecker": "Ptr_mcc_CChecker?"
+  },
+  "variants": {
+    "cv.aruco.Board.Board": [{}, {"objPoints": "vector_vector_Point3f", "ids": "vector_int"}],
+    "cv.aruco.Board.matchImagePoints": [{}, {"detectedCorners": "Mat"}]
+  },
+  "checks": {
+    "cv.mcc.CCheckerDetector.setDetectionParams": [
+      "value_params.adaptiveThreshWinSizeStep > 0",
+      "value_params.adaptiveThreshWinSizeMin > 1 && value_params.adaptiveThreshWinSizeMin <= value_params.adaptiveThreshWinSizeMax"
+    ],
+    "cv.QRCodeEncoder.create": [
+      "lcv::validQRMode(value_parameters.mode)",
+      "value_parameters.version >= 0 && value_parameters.version <= 40",
+      "unsigned(value_parameters.correction_level) <= unsigned(cv::QRCodeEncoder::CORRECT_LEVEL_H)"
+    ],
+    "cv.FaceRecognizerSF.alignCrop": [
+      "lcv::mat(arg_face_box).type() == CV_32F",
+      "lcv::mat(arg_face_box).rows > 0 && lcv::mat(arg_face_box).cols >= 14"
+    ],
+    "cv.aruco.CharucoBoard.checkCharucoCornersCollinear": [
+      "lcv::indices(lcv::mat(arg_charucoIds), lcv::ref<cv::aruco::CharucoBoard>(instance).getChessboardCorners().size())"
+    ],
+    "cv.aruco.Board.matchImagePoints": [
+      "lcv::ids(arg_detectedIds)",
+      "lcv::boardCorners(arg_detectedCorners)"
+    ],
+    "cv.aruco.GridBoard.GridBoard": ["value_size.width > 0 && value_size.height > 0"],
+    "cv.aruco.ArucoDetector.ArucoDetector(dictionary, detectorParams, refineParams)": [
+      "lcv::complete(value_dictionary)"
+    ],
+    "cv.aruco.ArucoDetector.ArucoDetector(dictionaries, detectorParams, refineParams)": [
+      "std::all_of(value_dictionaries.begin(), value_dictionaries.end(), lcv::complete<cv::aruco::Dictionary>)"
+    ],
+    "cv.aruco.ArucoDetector.setDictionary": ["lcv::complete(value_dictionary)"],
+    "cv.aruco.ArucoDetector.setDictionaries": [
+      "std::all_of(value_dictionaries.begin(), value_dictionaries.end(), lcv::complete<cv::aruco::Dictionary>)"
+    ],
+    "cv.aruco.ArucoDetector.refineDetectedMarkers": [
+      "lcv::ids(arg_detectedIds)",
+      "lcv::quads(value_detectedCorners) && lcv::quads(value_rejectedCorners)"
+    ],
+    "cv.aruco.CharucoBoard.CharucoBoard": ["lcv::complete(value_dictionary)"],
+    "cv.aruco.CharucoDetector.detectBoard": ["lcv::ids(arg_markerIds)", "lcv::quads(value_markerCorners)"],
+    "cv.aruco.CharucoDetector.detectDiamonds": ["lcv::ids(arg_markerIds)", "lcv::quads(value_markerCorners)"],
+    "cv.aruco.Dictionary.identify": ["lcv::complete(self)"],
+    "cv.aruco.Dictionary.getDistanceToId": ["lcv::complete(self)"],
+    "cv.aruco.Dictionary.getDistanceToId(bits, id, allRotations)": [
+      "lcv::complete(self)",
+      "lcv::mat(arg_bits).rows == self.markerSize && lcv::mat(arg_bits).cols == self.markerSize"
+    ],
+    "cv.aruco.Dictionary.getBitsFromByteList": [
+      "arg_markerSize > 0 && lcv::mat(arg_byteList).total() == lcv::markerBytes(arg_markerSize)",
+      "lcv::mat(arg_byteList).type() == CV_8UC4 && lcv::mat(arg_byteList).isContinuous()"
+    ],
+    "cv.aruco.Dictionary.getMarkerBits": ["lcv::complete(self)"],
+    "cv.aruco.Dictionary.generateImageMarker": ["lcv::complete(self)"],
+    "cv.aruco.generateImageMarker": ["lcv::complete(value_dictionary)"],
+    "cv.aruco.drawDetectedMarkers": ["lcv::ids(arg_ids)"],
+    "cv.aruco.drawDetectedCornersCharuco": ["lcv::ids(arg_charucoIds)"],
+    "cv.aruco.drawDetectedDiamonds": ["lcv::ids(arg_diamondIds, CV_32SC4)"],
+    "cv.findCirclesGrid": [
+      "value_patternSize.width > 0 && value_patternSize.height > 0 && value_patternSize != cv::Size(1, 1)"
+    ]
+  },
+  "unnamed": {
+    "CALIB_CB_ADAPTIVE_THRESH": "ChessboardFlags",
+    "CALIB_CB_SYMMETRIC_GRID": "CirclesGridFlags"
+  },
+  "arguments": {
+    "cv.findChessboardCorners": {"flags": "ChessboardFlags"},
+    "cv.findChessboardCornersSB": {"flags": "ChessboardFlags"},
+    "cv.findCirclesGrid": {"flags": "CirclesGridFlags"},
+    "cv.aruco.getPredefinedDictionary": {"dict": "aruco_PredefinedDictionaryType"},
+    "cv.FaceDetectorYN.create": {"backend_id": "dnn_Backend", "target_id": "dnn_Target"},
+    "cv.FaceRecognizerSF.create": {"backend_id": "dnn_Backend", "target_id": "dnn_Target"},
+    "cv.aruco.DetectorParameters": {"cornerRefinementMethod": "aruco_CornerRefineMethod"}
+  },
+  "inputs": {
+    "cv.aruco.CharucoDetector.setCharucoParameters": ["charucoParameters"],
+    "cv.mcc.CCheckerDetector.draw": ["checkers"]
+  },
+  "mat_inputs": {
+    "cv.FaceDetectorYN.detect(Mat image, Mat faces)": {"image": "borrow"},
+    "cv.FaceRecognizerSF.alignCrop(Mat src_img, Mat face_box, Mat aligned_img)": {"face_box": "borrow", "src_img": "borrow"},
+    "cv.FaceRecognizerSF.feature(Mat aligned_img, Mat face_feature)": {"aligned_img": "borrow"},
+    "cv.FaceRecognizerSF.match(Mat face_feature1, Mat face_feature2, int dis_type)": {"face_feature1": "clone", "face_feature2": "clone"},
+    "cv.GraphicalCodeDetector.decode(Mat img, Mat points, Mat straight_code)": {"img": "borrow", "points": "borrow"},
+    "cv.GraphicalCodeDetector.decodeMulti(Mat img, Mat points, vector_NativeByteArray decoded_info, vector_Mat straight_code)": {"img": "borrow", "points": "borrow"},
+    "cv.GraphicalCodeDetector.decodeMulti(Mat img, Mat points, vector_string decoded_info, vector_Mat straight_code)": {"img": "borrow", "points": "borrow"},
+    "cv.GraphicalCodeDetector.detect(Mat img, Mat points)": {"img": "borrow"},
+    "cv.GraphicalCodeDetector.detectAndDecode(Mat img, Mat points, Mat straight_code)": {"img": "borrow"},
+    "cv.GraphicalCodeDetector.detectAndDecodeMulti(Mat img, vector_NativeByteArray decoded_info, Mat points, vector_Mat straight_code)": {"img": "borrow"},
+    "cv.GraphicalCodeDetector.detectAndDecodeMulti(Mat img, vector_string decoded_info, Mat points, vector_Mat straight_code)": {"img": "borrow"},
+    "cv.GraphicalCodeDetector.detectMulti(Mat img, Mat points)": {"img": "borrow"},
+    "cv.QRCodeDetector.decodeCurved(Mat img, Mat points, Mat straight_qrcode)": {"img": "borrow", "points": "borrow"},
+    "cv.QRCodeDetector.detectAndDecodeCurved(Mat img, Mat points, Mat straight_qrcode)": {"img": "borrow"},
+    "cv.aruco.ArucoDetector.ArucoDetector(Dictionary dictionary, DetectorParameters detectorParams, RefineParameters refineParams)": {"dictionary": "clone"},
+    "cv.aruco.ArucoDetector.ArucoDetector(vector_Dictionary dictionaries, DetectorParameters detectorParams, RefineParameters refineParams)": {"dictionaries": "clone"},
+    "cv.aruco.ArucoDetector.detectMarkers(Mat image, vector_Mat corners, Mat ids, vector_Mat rejectedImgPoints)": {"image": "borrow"},
+    "cv.aruco.ArucoDetector.detectMarkersMultiDict(Mat image, vector_Mat corners, Mat ids, vector_Mat rejectedImgPoints, Mat dictIndices)": {"image": "borrow"},
+    "cv.aruco.ArucoDetector.detectMarkersWithConfidence(Mat image, vector_Mat corners, Mat ids, Mat markersConfidence, vector_Mat rejectedImgPoints)": {"image": "borrow"},
+    "cv.aruco.ArucoDetector.refineDetectedMarkers(Mat image, Board board, vector_Mat detectedCorners, Mat detectedIds, vector_Mat rejectedCorners, Mat cameraMatrix, Mat distCoeffs, Mat recoveredIdxs)": {"cameraMatrix": "borrow", "detectedCorners": "inout", "detectedIds": "inout", "distCoeffs": "borrow", "image": "borrow", "rejectedCorners": "inout"},
+    "cv.aruco.ArucoDetector.setDictionaries(vector_Dictionary dictionaries)": {"dictionaries": "clone"},
+    "cv.aruco.ArucoDetector.setDictionary(Dictionary dictionary)": {"dictionary": "clone"},
+    "cv.aruco.Board.Board(vector_Mat objPoints, Dictionary dictionary, Mat ids)": {"dictionary": "retain", "ids": "borrow", "objPoints": "borrow"},
+    "cv.aruco.Board.matchImagePoints(vector_Mat detectedCorners, Mat detectedIds, Mat objPoints, Mat imgPoints)": {"detectedCorners": "borrow", "detectedIds": "borrow"},
+    "cv.aruco.CharucoBoard.CharucoBoard(Size size, float squareLength, float markerLength, Dictionary dictionary, Mat ids)": {"dictionary": "retain", "ids": "borrow"},
+    "cv.aruco.CharucoBoard.checkCharucoCornersCollinear(Mat charucoIds)": {"charucoIds": "borrow"},
+    "cv.aruco.CharucoDetector.CharucoDetector(CharucoBoard board, CharucoParameters charucoParams, DetectorParameters detectorParams, RefineParameters refineParams)": {"charucoParams": "retain"},
+    "cv.aruco.CharucoDetector.detectBoard(Mat image, Mat charucoCorners, Mat charucoIds, vector_Mat markerCorners, Mat markerIds)": {"image": "borrow", "markerCorners": "inout", "markerIds": "inout"},
+    "cv.aruco.CharucoDetector.detectDiamonds(Mat image, vector_Mat diamondCorners, Mat diamondIds, vector_Mat markerCorners, Mat markerIds)": {"image": "borrow", "markerCorners": "inout", "markerIds": "inout"},
+    "cv.aruco.CharucoDetector.setCharucoParameters(CharucoParameters charucoParameters)": {"charucoParameters": "retain"},
+    "cv.aruco.Dictionary.Dictionary(Mat bytesList, int markerSize, int maxcorr)": {"bytesList": "retain"},
+    "cv.aruco.Dictionary.getBitsFromByteList(Mat byteList, int markerSize, int rotationId)": {"byteList": "borrow"},
+    "cv.aruco.Dictionary.getByteListFromBits(Mat bits)": {"bits": "borrow"},
+    "cv.aruco.Dictionary.getDistanceToId(Mat bits, int id, bool allRotations)": {"bits": "borrow"},
+    "cv.aruco.Dictionary.getDistanceToId(Mat onlyCellPixelRatio, int id, bool allRotations, float validBitIdThreshold)": {"onlyCellPixelRatio": "borrow"},
+    "cv.aruco.Dictionary.identify(Mat onlyBits, int idx, int rotation, double maxCorrectionRate)": {"onlyBits": "borrow"},
+    "cv.aruco.Dictionary.identify(Mat onlyCellPixelRatio, int idx, int rotation, double maxCorrectionRate, float validBitIdThreshold)": {"onlyCellPixelRatio": "borrow"},
+    "cv.aruco.GridBoard.GridBoard(Size size, float markerLength, float markerSeparation, Dictionary dictionary, Mat ids)": {"dictionary": "retain", "ids": "borrow"},
+    "cv.barcode.BarcodeDetector.decodeWithType(Mat img, Mat points, vector_string decoded_info, vector_string decoded_type)": {"img": "borrow", "points": "borrow"},
+    "cv.barcode.BarcodeDetector.detectAndDecodeWithType(Mat img, vector_string decoded_info, vector_string decoded_type, Mat points)": {"img": "borrow"},
+    "cv.mcc.CChecker.setChartsRGB(Mat chartsRGB)": {"chartsRGB": "clone"},
+    "cv.mcc.CChecker.setChartsYCbCr(Mat chartsYCbCr)": {"chartsYCbCr": "clone"},
+    "cv.mcc.CCheckerDetector.draw(vector_Ptr_CChecker checkers, Mat img, Scalar color, int thickness)": {"img": "inout"},
+    "cv.mcc.CCheckerDetector.process(Mat image, int nc)": {"image": "borrow"},
+    "cv.mcc.CCheckerDetector.process(Mat image, vector_Rect regionsOfInterest, int nc)": {"image": "borrow"}
+  }
+}
