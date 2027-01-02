@@ -217,6 +217,7 @@ internal import CLegoCV
 
   /// Recovers inverse camera response.
   ///
+  /// Supply one exposure time in seconds per image as a single-channel `Float` matrix. Robertson calibration also needs three 8-bit channels per image.
   /// C++: `cv::CalibrateCRF::process`
   ///
   /// - Parameters:
@@ -230,6 +231,7 @@ internal import CLegoCV
   }
 
   /// Recovers inverse camera response.
+  /// Supply one exposure time in seconds per image as a single-channel `Float` matrix. Robertson calibration also needs three 8-bit channels per image.
   /// C++: `cv::CalibrateCRF::process`
   /// - Parameter dst: 256x1 matrix with inverse camera response function. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func process(_ src: [Mat], times: Mat, into dst: inout Mat) throws(OpenCVError) {
@@ -383,6 +385,7 @@ internal import CLegoCV
 
   /// Merges images.
   ///
+  /// For Debevec and Robertson, supply one exposure time in seconds per image as a single-channel `Float` matrix.
   /// C++: `cv::MergeExposures::process`
   ///
   /// - Parameters:
@@ -397,6 +400,7 @@ internal import CLegoCV
   }
 
   /// Merges images.
+  /// For Debevec and Robertson, supply one exposure time in seconds per image as a single-channel `Float` matrix.
   /// C++: `cv::MergeExposures::process`
   /// - Parameter dst: result image. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func process(_ src: [Mat], times: Mat, response: Mat, into dst: inout Mat) throws(OpenCVError) {
@@ -424,6 +428,7 @@ internal import CLegoCV
 /// C++: `cv::MergeDebevec`
 @safe public final class MergeDebevec: MergeExposures {
 
+  /// Supply one exposure time in seconds per image as a single-channel `Float` matrix.
   /// C++: `cv::MergeDebevec::process`
   public func process(_ src: [Mat], times: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
@@ -431,6 +436,7 @@ internal import CLegoCV
     return _out_dst
   }
 
+  /// Supply one exposure time in seconds per image as a single-channel `Float` matrix.
   /// C++: `cv::MergeDebevec::process`
   /// - Parameter dst: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func process(_ src: [Mat], times: Mat, into dst: inout Mat) throws(OpenCVError) {
@@ -553,6 +559,7 @@ internal import CLegoCV
 /// C++: `cv::MergeRobertson`
 @safe public final class MergeRobertson: MergeExposures {
 
+  /// Supply one exposure time in seconds per image as a single-channel `Float` matrix.
   /// C++: `cv::MergeRobertson::process`
   public func process(_ src: [Mat], times: Mat) throws(OpenCVError) -> Mat {
     var _out_dst = Mat()
@@ -560,6 +567,7 @@ internal import CLegoCV
     return _out_dst
   }
 
+  /// Supply one exposure time in seconds per image as a single-channel `Float` matrix.
   /// C++: `cv::MergeRobertson::process`
   /// - Parameter dst: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
   public func process(_ src: [Mat], times: Mat, into dst: inout Mat) throws(OpenCVError) {

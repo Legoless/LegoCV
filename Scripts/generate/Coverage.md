@@ -414,6 +414,17 @@ The other 33 lack some or all of their behavior. Several depend on the same miss
 - features — `cv.Feature2D.compute` — SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`.
 - features — `cv.Feature2D.detectAndCompute` — SIFT wraps supplied angles into `0..<360` degrees. A missing orientation of `-1` becomes `359`.
 - geometry — `cv.minEnclosingConvexPolygon` — Choose k from 3 through the number of input points. For a triangle around a larger hull, use `CV.minEnclosingTriangle`. For k of 8 or more, avoid a hull with exactly k + 1 vertices.
+- photo — `cv.CalibrateCRF.process` — Supply one exposure time in seconds per image as a single-channel `Float` matrix. Robertson calibration also needs three 8-bit channels per image.
+- photo — `cv.MergeDebevec.process` — Supply one exposure time in seconds per image as a single-channel `Float` matrix.
+- photo — `cv.MergeExposures.process` — For Debevec and Robertson, supply one exposure time in seconds per image as a single-channel `Float` matrix.
+- photo — `cv.MergeRobertson.process` — Supply one exposure time in seconds per image as a single-channel `Float` matrix.
+- photo — `cv.colorChange` — Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
+- photo — `cv.edgePreservingFilter` — Normalized convolution needs three color channels and a positive `sigmaR`. On small, flat images try a smaller `sigmaS`.
+- photo — `cv.illuminationChange` — Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
+- photo — `cv.pencilSketch` — Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
+- photo — `cv.seamlessClone` — Use BGR images with three 8-bit channels for both the source and the destination.
+- photo — `cv.stylization` — Use a BGR image with three 8-bit channels and a positive `sigmaR`. For a small image with flat regions, reduce `sigmaS` to fit the filter window.
+- photo — `cv.textureFlattening` — Supply a BGR image with three 8-bit channels. Convert grayscale or BGRA images first.
 - ptcloud — `cv.Octree.createWithDepth` — OpenCV 5.1.0 can reject a valid cloud as out of bounds when deriving the cube from its depth. Use `createWithResolution` with the point cloud instead.
 - ptcloud — `cv.Octree.deletePoint` — Deleting a coordinate removes all copies. Use `clear()` to remove the last point. Rebuild a colored tree after deletion because OpenCV leaves the old color in the voxel.
 - ptcloud — `cv.Octree.insertPoint` — Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.

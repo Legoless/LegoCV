@@ -8,6 +8,7 @@ _CHECK_HEADERS = {
     "features": "lcv_feature_checks.hpp",
     "geometry": "lcv_geometry_checks.hpp",
     "imgcodecs": "lcv_imgcodecs_checks.hpp",
+    "photo": "lcv_photo_checks.hpp",
     "ptcloud": "lcv_point_cloud.hpp",
     "video": "lcv_video_checks.hpp",
 }

@@ -1,6 +1,7 @@
 #include "Bindings.hpp"
 
 #include <opencv2/geometry.hpp>
+#include <opencv2/photo.hpp>
 #include <opencv2/ptcloud.hpp>
 #include <opencv2/stereo.hpp>
 
@@ -113,9 +114,51 @@ static void depthInputs(Fixtures &f) {
   CV_Assert(mask.size() == depth.size() && normals.channels() == 4);
 }
 
+static void photoInputs(Fixtures &f) {
+  const cv::Mat source = f.scene(cv::Rect(6, 5, 24, 20)).clone();
+  f.write("Generated/photoSource", source);
+  cv::Mat result;
+  cv::colorChange(source, cv::Mat(), result, 1.3f);
+  f.write("Generated/photoColor", result);
+  cv::illuminationChange(source, cv::Mat(), result);
+  f.write("Generated/photoLight", result);
+  cv::textureFlattening(source, cv::Mat(), result);
+  f.write("Generated/photoTexture", result);
+  cv::seamlessClone(source, source, cv::Mat(), {12, 10}, result, cv::NORMAL_CLONE);
+  f.write("Generated/photoClone", result);
+  cv::stylization(source, result, 5);
+  f.write("Generated/photoStyle", result);
+  cv::edgePreservingFilter(source, result, cv::NORMCONV_FILTER, 5);
+  f.write("Generated/photoEdge", result);
+
+  // Give every channel all 256 intensities so Robertson has a sample at every level.
+  cv::Mat ramp(16, 16, CV_8UC3);
+  for (int i = 0; i < 256; ++i)
+    ramp.at<cv::Vec3b>(i) = cv::Vec3b(i, (i * 17 + 9) % 256, 255 - i);
+  const cv::Mat times = cv::Mat_<float>({3, 1}, {0.25f, 0.5f, 1});
+  std::vector<cv::Mat> frames(3);
+  for (int i = 0; i < 3; ++i) {
+    ramp.convertTo(frames[i], CV_8U, times.at<float>(i));
+    for (size_t j = 0; j < ramp.total() * ramp.channels(); ++j)
+      if (ramp.data[j] && !frames[i].data[j]) frames[i].data[j] = 1;
+    f.write("Generated/guardExposure" + std::to_string(i), frames[i]);
+  }
+  cv::Mat curve;
+  cv::createCalibrateRobertson(3)->process(frames, curve, times);
+  f.write("Generated/guardResponse", curve);
+  cv::createMergeDebevec()->process(frames, result, times);
+  f.write("Generated/guardDebevec", result);
+  auto linear = cv::createMergeRobertson();
+  linear->process(frames, result, times);
+  f.write("Generated/guardRobertson", result);
+  linear->process(frames, result, times, curve);
+  f.write("Generated/guardRadiance", result);
+}
+
 void preconditions(Fixtures &f) {
   poses(f);
   depthInputs(f);
+  photoInputs(f);
 }
 
 }  // namespace generated

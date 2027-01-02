@@ -534,6 +534,20 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn(f", {argument}))", body)
             self.assertLess(body.index("lcv::framesFit("), body.index(f"cv::{name}("))
 
+    def test_photo_types_and_exposure_times_are_documented_and_checked(self):
+        calls = self.all.calls["photo"]
+        for name in ("colorChange", "illuminationChange", "textureFlattening", "seamlessClone", "pencilSketch", "stylization"):
+            call, = [c for c in calls if c.name == name]
+            self.assertIn("CV_8UC3", cpp.function(call))
+            self.assertEqual(swift.functions(call).count("three 8-bit channels"), len(list(call.forms())))
+        for owner in ("CalibrateCRF", "MergeExposures", "MergeDebevec", "MergeRobertson"):
+            call, = [c for c in calls if c.source.name == f"cv.{owner}.process"]
+            self.assertIn("CV_32F", cpp.function(call))
+            self.assertIn("exposure time", swift.functions(call))
+        for name in ("cv.AlignExposures.process", "cv.AlignMTB.process", "cv.AlignMTB.calculateShift"):
+            call, = [c for c in calls if c.source.name == name]
+            self.assertIn(">= 2", cpp.function(call))
+
     def test_video_guards_cover_each_overload(self):
         for name, check, count in (("cv.Tracker.init", "trackable(", 1), ("cv.Tracker.update", "instance->initialized", 1),
                                    ("cv.BackgroundSubtractor.apply", "instance->modelSize", 2),
