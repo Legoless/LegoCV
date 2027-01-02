@@ -1,0 +1,176 @@
+{
+  "api_notes": {
+    "cv.Tracker.init": {
+      "text": "TrackerMIL needs a box entirely inside the image and large enough to sample features. For a CGRect, clip it with `box.intersection(imageBounds)` before converting it to `Rect`."
+    },
+    "cv.BackgroundSubtractor.apply": {
+      "text": "After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model. A frame of another size or type rebuilds it as well. The size of a model is limited: with the default 7 samples, KNN takes color frames of up to 25 megapixels."
+    },
+    "cv.DenseOpticalFlow.collectGarbage": {
+      "text": "OpenCV 5.1.0 cannot safely clear DIS optical flow buffers. Release the DIS object and create a new one instead."
+    }
+  },
+  "documentation": {
+    "cv.KalmanFilter": "Estimates a linear system’s state. Use `predict` for a time step and `correct(_:)` when a measurement arrives.",
+    "cv.TrackerMIL": "Learns an online classifier to distinguish the target from its background.",
+    "cv.TrackerVit": "Tracks an object with a vision transformer. Create it from a network or provide model settings in `TrackerVit.Params`.",
+    "cv.Tracker.init": "Starts tracking a target in the first frame and resets any previous score.\n@param boundingBox A nonempty rectangle contained in the image.",
+    "cv.Tracker.update": "Locates the target in a new frame. Call `initialize(_:boundingBox:)` first.\n@return Whether the target was located in this frame. A later update can succeed after a miss.\n@param boundingBox The new rectangle when `result` is `true`.",
+    "cv.Tracker.getTrackingScore": "Returns the last prediction score. Call `update(_:)` after each initialization before requesting a score.",
+    "cv.TrackerMIL.create(parameters)": "Creates a tracker. Call `initialize(_:boundingBox:)` before `update(_:)`.\n@param parameters A `TrackerMIL.Params` value, or `nil` for the default settings.",
+    "cv.TrackerDaSiamRPN.create(parameters)": "Creates a tracker. Call `initialize(_:boundingBox:)` before `update(_:)`.\n@param parameters A `TrackerDaSiamRPN.Params` value, or `nil` for the default settings.",
+    "cv.TrackerNano.create(parameters)": "Creates a tracker. Call `initialize(_:boundingBox:)` before `update(_:)`.\n@param parameters A `TrackerNano.Params` value, or `nil` for the default settings.",
+    "cv.TrackerVit.create(parameters)": "Creates a tracker. Call `initialize(_:boundingBox:)` before `update(_:)`.\n@param parameters A `TrackerVit.Params` value, or `nil` for the default settings.",
+    "cv.BackgroundSubtractor.apply(image, knownForegroundMask, fgmask, learningRate)": "Updates the background model while taking known foreground pixels into account.\n@param image Next video frame.\n@param knownForegroundMask An 8-bit, single-channel mask matching `image`. Pass `nil` for no prior mask.\n@param learningRate Negative values select an automatic rate. Use zero to freeze the model or one to reinitialize it.\n@param fgmask The foreground mask for this frame.",
+    "cv.CamShift": "Finds the position, size and orientation of the tracked object.\n@param probImage A probability map, typically a histogram back projection from `CV.calcBackProject`.\n@param window The initial search window. The call replaces it with the window for the next frame.\n@param criteria Termination criteria for the mean-shift iterations.\n@return The rotated rectangle enclosing the object.",
+    "cv.calcOpticalFlowPyrLK": "Tracks sparse points between two images with pyramidal Lucas–Kanade optical flow.\n@param prevImg First image.\n@param nextImg Second image, matching the first in size and type.\n@param prevPts Two-channel `Float` coordinates in the first image.\n@param nextPts Tracked points in the second image. With `.useInitialFlow`, provide one starting estimate per input point. Otherwise pass an empty `Mat`.\n@param winSize Search window at each pyramid level.\n@param maxLevel Highest pyramid level, starting at zero.\n@param criteria Stopping criteria for the search.\n@param flags Use `.lkGetMinEigenvalues` to report minimum eigenvalues instead of patch differences.\n@param minEigThreshold Reject features whose minimum eigenvalue is below this threshold.\n@param status One byte per point. A nonzero value indicates a successful track.\n@param err Per-point error or eigenvalue. Only read entries whose `status` is nonzero.",
+    "cv.calcOpticalFlowFarneback": "Estimates dense optical flow from `prev` to `next`.\n@param prev A single-channel `UInt8` image.\n@param next A second image of the same size and type.\n@param flow A two-channel `Float` displacement field updated in place. Supply a starting field with `.useInitialFlow`, or pass an empty `Mat` for a fresh estimate.\n@param pyr_scale Scale factor between pyramid levels. Use 0.5 to halve each dimension.\n@param levels Number of pyramid levels, including the original image.\n@param winsize Averaging window size.\n@param iterations Number of iterations per level.\n@param poly_n Neighborhood size for the polynomial expansion.\n@param poly_sigma Smoothing deviation. Common pairs are 1.1 with `polyN` of 5 and 1.5 with `polyN` of 7.\n@param flags Options for the initial flow and Gaussian filtering.",
+    "cv.findTransformECC": "Aligns the input image to the template by maximizing their enhanced correlation coefficient. The fitted transform maps template coordinates to input coordinates. Large displacements can require a starting estimate.\n@param warpMatrix An initial `Float` transform, updated in place. Pass an empty `Mat` for the identity or supply a 2 × 3 transform, or a 3 × 3 matrix for `.homography`.\n@param inputMask Single-channel mask of valid input pixels. Pass `nil` for all pixels.\n@return The final correlation coefficient.",
+    "cv.findTransformECCWithMask": "Aligns the input image to the template by maximizing their enhanced correlation coefficient. The fitted transform maps template coordinates to input coordinates. Large displacements can require a starting estimate.\n@param templateMask Valid pixels in the template. Pass `nil` for all pixels.\n@param inputMask Valid pixels in the input image. Pass `nil` for all pixels.\n@param warpMatrix An initial `Float` transform, updated in place. Pass an empty `Mat` for the identity or supply a 2 × 3 transform, or a 3 × 3 matrix for `.homography`.\n@param gaussFiltSize Size of the Gaussian smoothing kernel.\n@return The final correlation coefficient.",
+    "cv.findTransformECCMultiScale": "Aligns `sample` to `reference` from coarse to fine using enhanced correlation. The transform maps reference coordinates to sample coordinates.\n@param warpMatrix An initial `Float` transform, updated in place. Pass an empty `Mat` for the identity or supply a 2 × 3 transform, or a 3 × 3 matrix for `.homography`.\n@param eccParams Pyramid and convergence settings. Pass `nil` for the OpenCV defaults.\n@param referenceMask Valid reference pixels, or `nil` for all pixels.\n@param sampleMask Valid sample pixels, or `nil` for all pixels.\n@return The final correlation coefficient.",
+    "cv.ECCParameters": "Pyramid and convergence settings for `CV.findTransformECCMultiScale`.",
+    "cv.ECCParameters.itersPerLevel": "Iteration limits by pyramid level. Supply `nLevels` entries or leave the array empty to use `criteria.maxCount` at every level.",
+    "cv.ECCParameters.nlevels": "Number of pyramid levels, including the original image. Use at least one level.",
+    "cv.ECCParameters.interpolation": "Interpolation during alignment. The supported choices are `.nearest` and `.linear`.",
+    "cv.ECCParameters.gaussFiltSize": "Size of the Gaussian smoothing kernel.",
+    "cv.ECCParameters.motionType": "Motion model to estimate. The default is `.affine`.",
+    "cv.ECCParameters.criteria": "Iteration limit and convergence tolerance.",
+    "cv.BackgroundSubtractor": "Learns a background model and produces a foreground mask for each frame.",
+    "cv.TrackerDaSiamRPN.create(siam_rpn, kernel_cls1, kernel_r1)": "Creates a tracker from three loaded networks.\n@param siam_rpn Region proposal network.\n@param kernel_cls1 Classification kernel network.\n@param kernel_r1 Bounding box regression kernel network.",
+    "cv.TrackerNano.create(backbone, neckhead)": "Creates a tracker from a feature network and a prediction network.\n@param backbone Extracts image features.\n@param neckhead Combines features to predict the target location.",
+    "cv.TrackerVit.create(model, meanvalue, stdvalue, tracking_score_threshold)": "Creates a tracker from a loaded vision transformer.\n@param model Tracker network.\n@param meanvalue Channel means for input normalization.\n@param stdvalue Channel standard deviations for input normalization.\n@param tracking_score_threshold Minimum score for accepting a prediction.",
+    "cv.SparseOpticalFlow.calc": "Tracks sparse points between two images.\n@param prevPts Two-channel `Float` coordinates in the first image.\n@param nextPts Tracked coordinates in the next image. Supply starting estimates here when using `.useInitialFlow`.\n@param status One byte per point. Nonzero indicates a successful track.\n@param err Per-point error or eigenvalue. Only read entries whose `status` is nonzero.",
+    "cv.DenseOpticalFlow.calc": "Computes a dense displacement field between two matching images.\n@param flow Two-channel `Float` coordinates updated in place. If the algorithm uses an initial estimate, supply it here."
+  },
+  "constants": {
+    "cv.detail.TrackerSamplerCSC.MODE.MODE_INIT_POS": "initialPositive",
+    "cv.detail.TrackerSamplerCSC.MODE.MODE_INIT_NEG": "initialNegative",
+    "cv.detail.TrackerSamplerCSC.MODE.MODE_TRACK_POS": "trackingPositive",
+    "cv.detail.TrackerSamplerCSC.MODE.MODE_TRACK_NEG": "trackingNegative",
+    "cv.OpticalFlowFlags.OPTFLOW_LK_GET_MIN_EIGENVALS": "lkGetMinEigenvalues",
+    "cv.DISOpticalFlow.Preset.PRESET_ULTRAFAST": "ultraFast"
+  },
+  "rename": {
+    "cv.BackgroundSubtractorKNN.getkNNSamples": "getKNNSamples",
+    "cv.BackgroundSubtractorKNN.setkNNSamples": "setKNNSamples",
+    "cv.Tracker.init": "initialize"
+  },
+  "parameter_names": {
+    "cv.BackgroundSubtractorKNN.setNSamples": {"nN": "sampleCount"},
+    "cv.BackgroundSubtractorKNN.setkNNSamples": {"nkNN": "neighborCount"},
+    "cv.BackgroundSubtractorMOG2.setNMixtures": {"nmixtures": "mixtureCount"},
+    "cv.ECCParameters": {"nlevels": "nLevels"},
+    "cv.TrackerNano.Params": {"neckhead": "neckHead"},
+    "cv.TrackerNano.create": {"neckhead": "neckHead"},
+    "cv.TrackerVit.Params": {"meanvalue": "meanValue", "stdvalue": "stdValue"},
+    "cv.TrackerVit.create": {"meanvalue": "meanValue", "stdvalue": "stdValue"},
+    "cv.calcOpticalFlowFarneback": {"winsize": "winSize"}
+  },
+  "// tracker": "MIL needs a pair of adjacent Haar rectangles. Its default classifier uses 250 features.",
+  "checks": {
+    "cv.BackgroundSubtractorKNN.setNSamples": ["arg_nN > 0"],
+    "cv.BackgroundSubtractorMOG2.setNMixtures": ["arg_nmixtures > 0 && arg_nmixtures <= 255"],
+    "cv.BackgroundSubtractor.apply(image, fgmask, learningRate)": [
+      "lcv::mat(arg_image).dims <= 2 && !lcv::mat(arg_image).empty() && lcv::modelFits(*instance->object, lcv::mat(arg_image))",
+      "!instance->modelSize || newModel || instance->modelSize == lcv::modelSize(*instance->object)"
+    ],
+    "cv.BackgroundSubtractor.apply(image, knownForegroundMask, fgmask, learningRate)": [
+      "lcv::mat(arg_image).dims <= 2 && !lcv::mat(arg_image).empty() && lcv::modelFits(*instance->object, lcv::mat(arg_image))",
+      "!instance->modelSize || newModel || instance->modelSize == lcv::modelSize(*instance->object)",
+      "lcv::matOrEmpty(arg_knownForegroundMask).empty() || (lcv::mat(arg_knownForegroundMask).type() == CV_8UC1 && lcv::mat(arg_knownForegroundMask).size() == lcv::mat(arg_image).size())"
+    ],
+    "cv.BackgroundSubtractor.getBackgroundImage": [
+      "instance->modelSize ? instance->modelReady && instance->modelSize == lcv::modelSize(*instance->object) : !std::dynamic_pointer_cast<cv::BackgroundSubtractorKNN>(instance->object)"
+    ],
+    "cv.DenseOpticalFlow.collectGarbage": ["!std::dynamic_pointer_cast<cv::DISOpticalFlow>(instance->object)"],
+    "cv.DISOpticalFlow.setPatchStride": ["arg_val > 0"],
+    "cv.DISOpticalFlow.setPatchSize": ["arg_val > 0"],
+    "cv.DISOpticalFlow.setFinestScale": ["arg_val >= 0"],
+    "cv.DISOpticalFlow.setCoarsestScale": ["arg_val >= -1"],
+    "cv.findTransformECCMultiScale": ["value_eccParams.nlevels > 0"],
+    "cv.TrackerMIL.create": ["value_parameters.featureSetNumFeatures >= cv::TrackerMIL::Params().featureSetNumFeatures"],
+    "cv.Tracker.init": ["lcv::trackable(lcv::ref<cv::Tracker>(instance), lcv::mat(arg_image), value_boundingBox)"],
+    "cv.Tracker.update": ["instance->initialized", "!lcv::mat(arg_image).empty()"],
+    "cv.Tracker.getTrackingScore": ["instance->hasScore"]
+  },
+  "// state": "OpenCV makes room for a new model first. If apply then throws, the count is right but the model may not exist.",
+  "state": {
+    "cv.BackgroundSubtractor.apply": {
+      "let": [
+        "const bool newModel = arg_learningRate >= 1 || lcv::mat(arg_image).rows != instance->frameSize.height || lcv::mat(arg_image).cols != instance->frameSize.width || lcv::mat(arg_image).type() != instance->frameType;"
+      ],
+      "before": [
+        "instance->modelReady = instance->modelReady && !newModel;",
+        "instance->modelSize = lcv::modelSize(*instance->object);",
+        "instance->frameSize = lcv::mat(arg_image).size();",
+        "instance->frameType = lcv::mat(arg_image).type();"
+      ],
+      "after": ["instance->modelReady = true;"]
+    },
+    "cv.Tracker.init": {
+      "let": ["instance->initialized = instance->hasScore = false;"],
+      "after": ["instance->initialized = true;"]
+    },
+    "cv.Tracker.update": {
+      "before": ["instance->hasScore = false;"],
+      "after": ["instance->hasScore = true;"]
+    }
+  },
+  "returns": {
+    "cv.FarnebackOpticalFlow.getFlags": "OpticalFlowFlags",
+    "cv.SparsePyrLKOpticalFlow.getFlags": "OpticalFlowFlags"
+  },
+  "arguments": {
+    "cv.TrackerDaSiamRPN.Params": {"backend": "dnn_Backend", "target": "dnn_Target"},
+    "cv.TrackerNano.Params": {"backend": "dnn_Backend", "target": "dnn_Target"},
+    "cv.TrackerVit.Params": {"backend": "dnn_Backend", "target": "dnn_Target"},
+    "cv.calcOpticalFlowPyrLK": {"flags": "OpticalFlowFlags"},
+    "cv.calcOpticalFlowFarneback": {"flags": "OpticalFlowFlags"},
+    "cv.FarnebackOpticalFlow.create": {"flags": "OpticalFlowFlags"},
+    "cv.FarnebackOpticalFlow.setFlags": {"flags": "OpticalFlowFlags"},
+    "cv.SparsePyrLKOpticalFlow.create": {"flags": "OpticalFlowFlags"},
+    "cv.SparsePyrLKOpticalFlow.setFlags": {"flags": "OpticalFlowFlags"},
+    "cv.findTransformECC": {"motionType": "MotionType"},
+    "cv.findTransformECCWithMask": {"motionType": "MotionType"},
+    "cv.DISOpticalFlow.create": {"preset": "DISOpticalFlow_Preset"},
+    "cv.KalmanFilter.KalmanFilter": {"type": "Depth"}
+  },
+  "unnamed": {
+    "OPTFLOW_USE_INITIAL_FLOW": "OpticalFlowFlags",
+    "MOTION_TRANSLATION": "MotionType",
+    "PRESET_ULTRAFAST": "Preset"
+  },
+  "inputs": {"cv.SparsePyrLKOpticalFlow.setTermCriteria": ["crit"]},
+  "zeroed": {"cv.SparseOpticalFlow.calc": ["err"], "cv.calcOpticalFlowPyrLK": ["err"]},
+  "mat_inputs": {
+    "cv.BackgroundSubtractor.apply(Mat image, Mat fgmask, double learningRate)": {"image": "borrow"},
+    "cv.BackgroundSubtractor.apply(Mat image, Mat knownForegroundMask, Mat fgmask, double learningRate)": {"image": "borrow", "knownForegroundMask": "borrow"},
+    "cv.DenseOpticalFlow.calc(Mat I0, Mat I1, Mat flow)": {"I0": "borrow", "I1": "borrow", "flow": "inout"},
+    "cv.KalmanFilter.correct(Mat measurement)": {"measurement": "borrow"},
+    "cv.KalmanFilter.predict(Mat control)": {"control": "borrow"},
+    "cv.SparseOpticalFlow.calc(Mat prevImg, Mat nextImg, Mat prevPts, Mat nextPts, Mat status, Mat err)": {"nextImg": "borrow", "nextPts": "inout", "prevImg": "borrow", "prevPts": "borrow"},
+    "cv.Tracker.init(Mat image, Rect boundingBox)": {"image": "borrow"},
+    "cv.Tracker.update(Mat image, Rect boundingBox)": {"image": "borrow"},
+    "cv.VariationalRefinement.calcUV(Mat I0, Mat I1, Mat flow_u, Mat flow_v)": {"I0": "borrow", "I1": "borrow", "flow_u": "inout", "flow_v": "inout"}
+  },
+  "defaults": {
+    "cv.findTransformECC": {"inputMask": "noArray()"},
+    "cv.findTransformECCWithMask": {"templateMask": "noArray()", "inputMask": "noArray()"}
+  },
+  "nullable": {
+    "cv.BackgroundSubtractor.apply": ["knownForegroundMask"],
+    "cv.BackgroundSubtractorMOG2.apply": ["knownForegroundMask"]
+  },
+  "enums": {
+    "cv.detail.TrackerSamplerCSC.MODE": "enum",
+    "cv.OpticalFlowFlags": "options",
+    "cv.MotionType": "enum",
+    "cv.DISOpticalFlow.Preset": "enum"
+  },
+  "prefixes": {
+    "cv.detail.TrackerSamplerCSC.MODE": ["MODE_"],
+    "cv.OpticalFlowFlags": ["OPTFLOW_"],
+    "cv.MotionType": ["MOTION_"],
+    "cv.DISOpticalFlow.Preset": ["PRESET_"]
+  }
+}

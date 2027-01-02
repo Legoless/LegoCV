@@ -1,0 +1,164 @@
+{
+  "documentation": {
+    "cv.ImwriteFlags.IMWRITE_JPEG_SAMPLING_FACTOR": "JPEG chroma sampling. Use the raw value of an `ImwriteJPEGSamplingFactorParams` case.",
+    "cv.ImwriteFlags.IMWRITE_PNG_STRATEGY": "PNG compression strategy from `ImwritePNGFlags`. The default is `.rle`.",
+    "cv.ImwriteFlags.IMWRITE_PNG_FILTER": "PNG filter from `ImwritePNGFilterFlags`. The default is `.filterSub`. APNG ignores this option.",
+    "cv.ImwriteFlags.IMWRITE_WEBP_LOSSLESS_MODE": "Lossless strategy from `ImwriteWEBPLosslessMode` for still WebP images.",
+    "cv.ImwriteFlags.IMWRITE_TIFF_COMPRESSION": "TIFF compression from `ImwriteTiffCompressionFlags`. The default is `.lzw`, except for `Float` pixels, which use `.none`.",
+    "cv.ImwriteFlags.IMWRITE_TIFF_PREDICTOR": "TIFF predictor from `ImwriteTiffPredictorFlags`. The default is `.horizontal`.",
+    "cv.ImwriteFlags.IMWRITE_BMP_COMPRESSION": "Compression for 32-bit BMP. The default is `ImwriteBMPCompressionFlags.bitfields`.",
+    "cv.ImwriteFlags.IMWRITE_GIF_LOOP": "Ignored since OpenCV 4.12. Set `CV.Animation.loopCount` instead.",
+    "cv.ImwriteFlags.IMWRITE_GIF_SPEED": "Ignored since OpenCV 4.12. Set `CV.Animation.durations` instead.",
+    "cv.ImwriteFlags.IMWRITE_GIF_QUALITY": "GIF quality from `ImwriteGIFCompressionFlags`. Valid raw values are 1 through 8. The default is 2.",
+    "cv.Animation": "Frames and timing for an animated image. See `CV.imreadanimation` and `CV.imencodeanimation`.",
+    "cv.Animation.Animation": "Creates an empty animation.\n@param loopCount Repeat count. Zero repeats forever. Values outside 0 through 65535 become zero.\n@param bgColor Background in blue, green, red, alpha order.",
+    "cv.Animation.loop_count": "Repeat count. Zero repeats forever. Players can differ on whether the first play counts as a repeat.",
+    "cv.Animation.frames": "Frames in playback order. Each frame has a matching entry in `durations`.",
+    "cv.Animation.still_image": "Fallback image for readers that cannot play the animation, where supported by the format. For animated PNG use a grayscale or BGRA fallback with the same size and type as the frames.",
+    "cv.imread(filename, flags)": "Reads an image from a file. The `into:` overload replaces the destination and can change its shape or type.\n\nOpenCV identifies the format from the file contents. The default `.colorBgr` decodes three channels in blue, green, red order. Use `.unchanged` to preserve the original depth and alpha channel. OpenCV normally applies EXIF orientation unless you pass `.ignoreOrientation` or `.unchanged`.\n@param filename Path to the file.\n@param flags Decoding options. Choose at most one of `.colorRgb` and `.colorBgr`.\n@return The decoded `Mat`. Check `isEmpty` if the file may be missing, unreadable or damaged.",
+    "cv.imread(filename, dst, flags)": "Reads an image into an existing matrix. Use `CV.imread(_:flags:into:)` when the shape or type can change.\n\nA missing file or unreadable header can leave the destination unchanged. Failure during pixel decoding can clear it.\n@param filename Path to the file.\n@param dst An empty matrix or a continuous allocation with the decoded image’s dimensions, depth and channel count.\n@param flags Decoding options. The default is `.colorBgr`.",
+    "cv.imreadWithMetadata": "Reads the image and available metadata from a file.\n@param flags Decoding options from `ImreadModes`.\n@return The image, empty if decoding fails.\n@param metadataTypes Types of the returned metadata chunks.\n@param metadata One byte matrix for each type in `metadataTypes`.",
+    "cv.imreadmulti(filename, mats, flags)": "Reads every page of a multipage image. The default `.colorBgr` decodes color images even for grayscale pages.\n@return Whether OpenCV read any pages.\n@param mats The decoded pages in file order.",
+    "cv.imreadmulti(filename, mats, start, count, flags)": "Reads a slice of a multipage image. The default `.anyColor` preserves grayscale pages.\n@param start Zero-based index of the first page.\n@param count Maximum number of pages.\n@return Whether OpenCV read any pages.\n@param mats The decoded pages in file order.",
+    "cv.imreadanimation": "Reads an animated image from a file.\n@param start Zero-based index of the first frame.\n@param count Maximum number of frames. Pass `nil` to read the remaining frames.\n@return Whether decoding succeeded.\n@param animation The decoded frames, timing and loop settings.",
+    "cv.imdecodeanimation": "Decodes an animated image from memory.\n@param buf Encoded bytes as `[UInt8]` or a continuous byte matrix.\n@param start Zero-based index of the first frame.\n@param count Maximum number of frames. Pass `nil` to read the remaining frames.\n@return Whether decoding succeeded.\n@param animation The decoded frames, timing and loop settings.",
+    "cv.imwriteanimation": "Writes an animation in the format selected by the file extension. Supply one duration in milliseconds per frame, with matching frame sizes and types.\n@param params Alternating `ImwriteFlags` raw values and option values, for example `[ImwriteFlags.pngCompression.rawValue, 3]`.\n@return Whether the write succeeded.",
+    "cv.imencodeanimation": "Encodes an animated image in memory. Supply one duration in milliseconds per frame, with matching frame sizes and types.\n@param ext A file extension with its leading period, such as `\".png\"`.\n@param params Alternating `ImwriteFlags` raw values and option values, for example `[ImwriteFlags.pngCompression.rawValue, 3]`.\n@return Whether encoding succeeded.\n@param buf Encoded bytes for `CV.imdecodeanimation`.",
+    "cv.imcount": "Counts the pages of a multipage file or frames of an animated image. Returns zero if OpenCV cannot decode the file.\n\nWith `.loadGdal` the result is at most one because GDAL cannot read multiple pages.",
+    "cv.imwrite": "Writes a single image. The file extension selects the encoder.\n\nMost encoders accept one-channel or three-channel `UInt8` images in grayscale or BGR order. PNG and TIFF also accept `UInt16` and support a fourth alpha channel in BGRA order. Use `CV.imwritemulti` for several pages.\n@param params Alternating `ImwriteFlags` raw values and option values, for example `[ImwriteFlags.pngCompression.rawValue, 3]`.\n@return Whether the write succeeded.",
+    "cv.imwriteWithMetadata": "Writes an image and its metadata. Each entry in `metadataTypes` describes the `Mat` at the same index in `metadata`.\n@param params Alternating `ImwriteFlags` raw values and option values, for example `[ImwriteFlags.pngCompression.rawValue, 3]`.\n@return Whether the write succeeded.",
+    "cv.imwritemulti": "Writes several pages to a file. TIFF pages can have different dimensions. GIF, PNG and WebP use animation encoders and require matching sizes and types.\n@param params Alternating `ImwriteFlags` raw values and option values, for example `[ImwriteFlags.pngCompression.rawValue, 3]`.\n@return Whether the write succeeded.",
+    "cv.imdecode": "Decodes an image from memory. Use `.unchanged` to preserve the original depth and alpha channel. OpenCV normally applies EXIF orientation unless you pass `.ignoreOrientation` or `.unchanged`.\n@param buf Encoded bytes as `[UInt8]` or a continuous byte matrix.\n@param flags Decoding options from `ImreadModes`.\n@return The decoded image. Check `isEmpty` for invalid or truncated image data.",
+    "cv.imdecodeWithMetadata": "Decodes an image and available metadata from memory.\n@param buf Encoded bytes as `[UInt8]` or a continuous byte matrix.\n@return The image, empty if decoding fails.\n@param metadataTypes Types of the returned metadata chunks.\n@param metadata One byte matrix for each type in `metadataTypes`.",
+    "cv.imdecodemulti": "Decodes pages of a multipage image in memory.\n@param buf Encoded bytes as `[UInt8]` or a continuous byte matrix.\n@param range Zero-based half-open range of pages, or `.all` for every page.\n@return Whether OpenCV decoded any pages.\n@param mats The decoded pages in order.",
+    "cv.imencode": "Encodes an image in memory. Pass the returned `buf` directly to `CV.imdecode`.\n@param ext A file extension with its leading period, such as `\".png\"`.\n@param params Alternating `ImwriteFlags` raw values and option values, for example `[ImwriteFlags.pngCompression.rawValue, 3]`.\n@return Whether encoding succeeded.\n@param buf The encoded bytes.",
+    "cv.imencodeWithMetadata": "Encodes an image and metadata in memory. Each entry in `metadataTypes` describes the `Mat` at the same index in `metadata`.\n@param ext A file extension with its leading period, such as `\".png\"`.\n@param params Alternating `ImwriteFlags` raw values and option values, for example `[ImwriteFlags.pngCompression.rawValue, 3]`.\n@return Whether encoding succeeded.\n@param buf The encoded bytes.",
+    "cv.imencodemulti": "Encodes several pages in memory. GIF, PNG and WebP require matching sizes and types. TIFF accepts pages of different sizes.\n@param ext A file extension with its leading period, such as `\".tiff\"`.\n@param params Alternating `ImwriteFlags` raw values and option values, for example `[ImwriteFlags.pngCompression.rawValue, 3]`.\n@return Whether encoding succeeded.\n@param buf The encoded bytes.",
+    "cv.haveImageReader": "Checks the signature of an existing file for an available decoder. The full image can still fail to decode.",
+    "cv.haveImageWriter": "Checks whether an encoder is available for this extension or file name. This does not open the file or check write permission."
+  },
+  "exclude": {
+    "cv.ImageMetadataType.IMAGE_METADATA_MAX": "upper bound on metadata types. Use IMAGE_METADATA_CICP for the actual type"
+  },
+  "constants": {
+    "cv.ImreadModes.IMREAD_ANYCOLOR": "anyColor",
+    "cv.ImreadModes.IMREAD_ANYDEPTH": "anyDepth",
+    "cv.ImwriteFlags.IMWRITE_PNG_ZLIBBUFFER_SIZE": "pngZlibBufferSize",
+    "cv.ImwriteFlags.IMWRITE_PAM_TUPLETYPE": "pamTupleType",
+    "cv.ImwriteFlags.IMWRITE_TIFF_RESUNIT": "tiffResolutionUnit",
+    "cv.ImwriteFlags.IMWRITE_TIFF_XDPI": "tiffXDpi",
+    "cv.ImwriteFlags.IMWRITE_TIFF_YDPI": "tiffYDpi",
+    "cv.ImwriteFlags.IMWRITE_TIFF_ROWSPERSTRIP": "tiffRowsPerStrip",
+    "cv.ImwriteFlags.IMWRITE_JPEGXL_QUALITY": "jpegXLQuality",
+    "cv.ImwriteFlags.IMWRITE_JPEGXL_EFFORT": "jpegXLEffort",
+    "cv.ImwriteFlags.IMWRITE_JPEGXL_DISTANCE": "jpegXLDistance",
+    "cv.ImwriteFlags.IMWRITE_JPEGXL_DECODING_SPEED": "jpegXLDecodingSpeed",
+    "cv.ImwriteFlags.IMWRITE_GIF_COLORTABLE": "gifColorTable",
+    "cv.ImwriteTiffCompressionFlags.IMWRITE_TIFF_COMPRESSION_CCITTRLE": "ccittRle",
+    "cv.ImwriteTiffCompressionFlags.IMWRITE_TIFF_COMPRESSION_CCITTFAX3": "ccittFax3",
+    "cv.ImwriteTiffCompressionFlags.IMWRITE_TIFF_COMPRESSION_CCITTFAX4": "ccittFax4",
+    "cv.ImwriteTiffCompressionFlags.IMWRITE_TIFF_COMPRESSION_CCITTRLEW": "ccittRleW",
+    "cv.ImwriteTiffCompressionFlags.IMWRITE_TIFF_COMPRESSION_PACKBITS": "packBits",
+    "cv.ImwriteTiffCompressionFlags.IMWRITE_TIFF_COMPRESSION_THUNDERSCAN": "thunderScan",
+    "cv.ImwriteTiffCompressionFlags.IMWRITE_TIFF_COMPRESSION_PIXARFILM": "pixarFilm",
+    "cv.ImwriteTiffCompressionFlags.IMWRITE_TIFF_COMPRESSION_PIXARLOG": "pixarLog",
+    "cv.ImwriteTiffCompressionFlags.IMWRITE_TIFF_COMPRESSION_SGILOG": "sgiLog",
+    "cv.ImwriteTiffCompressionFlags.IMWRITE_TIFF_COMPRESSION_SGILOG24": "sgiLog24",
+    "cv.ImwriteTiffPredictorFlags.IMWRITE_TIFF_PREDICTOR_FLOATINGPOINT": "floatingPoint",
+    "cv.ImwriteEXRCompressionFlags.IMWRITE_EXR_COMPRESSION_NO": "none",
+    "cv.ImwritePAMFlags.IMWRITE_PAM_FORMAT_BLACKANDWHITE": "blackAndWhite",
+    "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_8": "colorTableSize8",
+    "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_16": "colorTableSize16",
+    "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_32": "colorTableSize32",
+    "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_64": "colorTableSize64",
+    "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_128": "colorTableSize128",
+    "cv.ImwriteGIFCompressionFlags.IMWRITE_GIF_COLORTABLE_SIZE_256": "colorTableSize256"
+  },
+  "parameter_names": {"cv.Animation": {"bgcolor": "bgColor"}},
+  "// imread": "The dst overload validates an existing allocation. The generated into overload of the returning function replaces it.",
+  "modes": {"cv.imread": {"dst": "IO"}},
+  "variants": {
+    "cv.imdecode": [{}, {"buf": "vector_uchar"}],
+    "cv.imdecodemulti": [{}, {"buf": "vector_uchar"}],
+    "cv.imdecodeanimation": [{}, {"buf": "vector_uchar"}],
+    "cv.imdecodeWithMetadata": [{}, {"buf": "vector_uchar"}]
+  },
+  "arguments": {
+    "cv.imreadWithMetadata": {"metadataTypes": "vector_ImageMetadataType"},
+    "cv.imdecodeWithMetadata": {"metadataTypes": "vector_ImageMetadataType"},
+    "cv.imwriteWithMetadata": {"metadataTypes": "vector_ImageMetadataType"},
+    "cv.imencodeWithMetadata": {"metadataTypes": "vector_ImageMetadataType"}
+  },
+  "checks": {
+    "cv.imwrite": ["lcv::validGif(lcv::in<std::string>(arg_filename), value_params)"],
+    "cv.imwritemulti": ["lcv::validGif(lcv::in<std::string>(arg_filename), value_params)", "lcv::framesFit(lcv::in<std::string>(arg_filename), value_img)"],
+    "cv.imwriteanimation": ["lcv::validGif(lcv::in<std::string>(arg_filename), value_params)", "lcv::framesFit(lcv::in<std::string>(arg_filename), value_animation.frames)"],
+    "cv.imwriteWithMetadata": ["value_metadataTypes.size() == value_metadata.size()", "lcv::validGif(lcv::in<std::string>(arg_filename), value_params)"],
+    "cv.imencode": ["lcv::validGif(lcv::in<std::string>(arg_ext), value_params)"],
+    "cv.imencodemulti": ["lcv::validGif(lcv::in<std::string>(arg_ext), value_params)", "lcv::framesFit(lcv::in<std::string>(arg_ext), value_imgs)"],
+    "cv.imencodeanimation": ["lcv::validGif(lcv::in<std::string>(arg_ext), value_params)", "lcv::framesFit(lcv::in<std::string>(arg_ext), value_animation.frames)"],
+    "cv.imencodeWithMetadata": ["value_metadataTypes.size() == value_metadata.size()", "lcv::validGif(lcv::in<std::string>(arg_ext), value_params)"]
+  },
+  "state": {
+    "cv.imwriteanimation": {
+      "before": [
+        "lcv::prepareFrames(value_animation.frames);",
+        "lcv::prepareStill(lcv::in<std::string>(arg_filename), value_animation);"
+      ]
+    },
+    "cv.imwritemulti": {
+      "before": ["lcv::preparePages(lcv::in<std::string>(arg_filename), value_img);"]
+    },
+    "cv.imwriteWithMetadata": {
+      "before": ["lcv::terminateText(lcv::in<std::string>(arg_filename), value_metadataTypes, value_metadata);"]
+    },
+    "cv.imencodeanimation": {
+      "before": [
+        "lcv::prepareFrames(value_animation.frames);",
+        "lcv::prepareStill(lcv::in<std::string>(arg_ext), value_animation);"
+      ]
+    },
+    "cv.imencodemulti": {
+      "before": ["lcv::preparePages(lcv::in<std::string>(arg_ext), value_imgs);"]
+    },
+    "cv.imencodeWithMetadata": {
+      "before": ["lcv::terminateText(lcv::in<std::string>(arg_ext), value_metadataTypes, value_metadata);"]
+    }
+  },
+  "enums": {
+    "cv.ImreadModes": "options",
+    "cv.ImwriteFlags": "enum",
+    "cv.ImwriteJPEGSamplingFactorParams": "enum",
+    "cv.ImwriteTiffCompressionFlags": "enum",
+    "cv.ImwriteTiffPredictorFlags": "enum",
+    "cv.ImwriteTiffResolutionUnitFlags": "enum",
+    "cv.ImwriteEXRTypeFlags": "enum",
+    "cv.ImwriteEXRCompressionFlags": "enum",
+    "cv.ImwritePNGFlags": "enum",
+    "cv.ImwritePNGFilterFlags": "enum",
+    "cv.ImwritePAMFlags": "enum",
+    "cv.ImwriteWEBPLosslessMode": "enum",
+    "cv.ImwriteHDRCompressionFlags": "enum",
+    "cv.ImwriteBMPCompressionFlags": "enum",
+    "cv.ImwriteGIFCompressionFlags": "enum",
+    "cv.ImageMetadataType": "enum"
+  },
+  "prefixes": {
+    "cv.ImreadModes": ["IMREAD_"],
+    "cv.ImwriteFlags": ["IMWRITE_"],
+    "cv.ImwriteJPEGSamplingFactorParams": ["IMWRITE_JPEG_SAMPLING_FACTOR_"],
+    "cv.ImwriteTiffCompressionFlags": ["IMWRITE_TIFF_COMPRESSION_"],
+    "cv.ImwriteTiffPredictorFlags": ["IMWRITE_TIFF_PREDICTOR_"],
+    "cv.ImwriteTiffResolutionUnitFlags": ["IMWRITE_TIFF_RESOLUTION_UNIT_"],
+    "cv.ImwriteEXRTypeFlags": ["IMWRITE_EXR_TYPE_"],
+    "cv.ImwriteEXRCompressionFlags": ["IMWRITE_EXR_COMPRESSION_"],
+    "cv.ImwritePNGFlags": ["IMWRITE_PNG_STRATEGY_"],
+    "cv.ImwritePNGFilterFlags": ["IMWRITE_PNG_"],
+    "cv.ImwritePAMFlags": ["IMWRITE_PAM_FORMAT_"],
+    "cv.ImwriteWEBPLosslessMode": ["IMWRITE_WEBP_LOSSLESS_"],
+    "cv.ImwriteHDRCompressionFlags": ["IMWRITE_HDR_COMPRESSION_"],
+    "cv.ImwriteBMPCompressionFlags": ["IMWRITE_BMP_COMPRESSION_"],
+    "cv.ImwriteGIFCompressionFlags": ["IMWRITE_GIF_"],
+    "cv.ImageMetadataType": ["IMAGE_METADATA_"]
+  }
+}

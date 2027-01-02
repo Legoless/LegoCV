@@ -25,9 +25,6 @@ jobs:
           persist-credentials: false
       - run: python3 -B Scripts/ci/run_python_tests.py Scripts/ci
       - name: Check generated bindings
-        if: >-
-          hashFiles('Scripts/generate/**', 'Sources/LegoCV/Generated/**',
-                    'Sources/CLegoCV/Generated/**', 'Sources/CLegoCV/include/Generated/**') != ''
         run: |
           Scripts/generate/generate.py --check
           python3 -B Scripts/ci/run_python_tests.py Scripts/generate/tests

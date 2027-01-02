@@ -1,0 +1,187 @@
+{
+  "defaults": {
+    "cv.calcHist": {"mask": "noArray()"},
+    "cv.thresholdWithMask": {"mask": "noArray()"}
+  },
+  "checks": {
+    "cv.wrapperEMD": [
+      "!lcv::mat(arg_signature1).empty() && !lcv::mat(arg_signature2).empty()",
+      "arg_distType != cv::DIST_USER || !lcv::matOrEmpty(arg_cost).empty()"
+    ],
+    "cv.Subdiv2D.nextEdge": ["lcv::Subdivision<cv::Subdiv2D>::edge(*instance->object, arg_edge)"],
+    "cv.Subdiv2D.getEdge": ["lcv::Subdivision<cv::Subdiv2D>::edge(*instance->object, arg_edge)"],
+    "cv.Subdiv2D.edgeOrg": ["lcv::Subdivision<cv::Subdiv2D>::edge(*instance->object, arg_edge)"],
+    "cv.Subdiv2D.edgeDst": ["lcv::Subdivision<cv::Subdiv2D>::edge(*instance->object, arg_edge)"],
+    "cv.Subdiv2D.getVertex": ["lcv::Subdivision<cv::Subdiv2D>::vertex(*instance->object, arg_vertex)"],
+    "cv.Subdiv2D.getVoronoiFacetList": [
+      "std::all_of(value_idx.begin(), value_idx.end(), [&](int i) { return lcv::Subdivision<cv::Subdiv2D>::vertex(*instance->object, i); })"
+    ],
+    "cv.HoughLines": [
+      "(arg_srn == 0 && arg_stn == 0) || (arg_srn >= 0 && arg_stn >= 0 && arg_rho <= std::hypot(lcv::mat(arg_image).cols, lcv::mat(arg_image).rows))"
+    ],
+    "cv.HoughLinesWithAccumulator": [
+      "(arg_srn == 0 && arg_stn == 0) || (arg_srn >= 0 && arg_stn >= 0 && arg_rho <= std::hypot(lcv::mat(arg_image).cols, lcv::mat(arg_image).rows))"
+    ],
+    "cv.HoughLinesP": ["lcv::distancesFit(lcv::mat(arg_image), arg_rho)"],
+    "cv.boxFilter": ["arg_anchor.x < arg_ksize.width && arg_anchor.y < arg_ksize.height"],
+    "cv.blur": ["arg_anchor.x < arg_ksize.width && arg_anchor.y < arg_ksize.height"],
+    "cv.sqrBoxFilter": ["arg_anchor.x < arg_ksize.width && arg_anchor.y < arg_ksize.height"],
+    "cv.spatialGradient": ["lcv::mat(arg_src).cols != 1"],
+    "cv.Laplacian": [
+      "(arg_ksize != 1 && arg_ksize != 3) || std::max(lcv::depth(arg_ddepth), lcv::mat(arg_src).depth()) <= CV_64F"
+    ],
+    "cv.warpAffine": ["arg_borderMode >= cv::BORDER_CONSTANT && arg_borderMode <= cv::BORDER_TRANSPARENT"],
+    "cv.warpPerspective": ["arg_borderMode >= cv::BORDER_CONSTANT && arg_borderMode <= cv::BORDER_TRANSPARENT"],
+    "cv.remap": [
+      "arg_borderMode >= cv::BORDER_CONSTANT && arg_borderMode <= cv::BORDER_TRANSPARENT",
+      "!lcv::mat(arg_map2).empty() || lcv::mat(arg_map1).type() == CV_32FC2 || (lcv::mat(arg_map1).type() == CV_16SC2 && (arg_interpolation & ~cv::WARP_RELATIVE_MAP) == cv::INTER_NEAREST)"
+    ],
+    "cv.convertMaps": [
+      "lcv::mat(arg_map1).empty() || !lcv::mat(arg_map2).empty() || lcv::mat(arg_map1).type() == CV_32FC2 || (lcv::mat(arg_map1).type() == CV_16SC2 && arg_nninterpolation)",
+      "!arg_nninterpolation || lcv::type(arg_dstmap1type) != CV_32FC1 || (lcv::mat(arg_map1).type() != CV_16SC2 && lcv::mat(arg_map2).type() != CV_16SC2)",
+      "arg_nninterpolation || lcv::type(arg_dstmap1type) != CV_16SC2 || (lcv::mat(arg_map1).type() != CV_16SC1 && lcv::mat(arg_map2).type() != CV_16SC1)"
+    ],
+    "cv.cvtColor": ["arg_dstCn != 4 || arg_code < cv::COLOR_BayerBG2BGR_VNG || arg_code > cv::COLOR_BayerGR2BGR_VNG"],
+    "cv.demosaicing": [
+      "arg_dstCn != 4 || arg_code < cv::COLOR_BayerBG2BGR_VNG || arg_code > cv::COLOR_BayerGR2BGR_VNG"
+    ],
+    "cv.threshold": ["(arg_type & cv::THRESH_MASK) <= cv::THRESH_TOZERO_INV"],
+    "cv.thresholdWithMask": [
+      "(arg_type & cv::THRESH_MASK) <= cv::THRESH_TOZERO_INV",
+      "lcv::matOrEmpty(arg_mask).empty() || lcv::matOrEmpty(arg_mask).size == lcv::mat(arg_src).size"
+    ],
+    "cv.pyrUp": ["!lcv::mat(arg_src).empty()"],
+    "cv.calcHist": ["std::all_of(value_histSize.begin(), value_histSize.end(), [](int n) { return n > 0; })"],
+    "cv.calcBackProject": ["lcv::mat(arg_hist).depth() == CV_32F"],
+    "cv.watershed": ["!lcv::mat(arg_image).empty()"],
+    "cv.ellipse": ["lcv::mat(arg_img).dims <= 2"],
+    "cv.drawContours": [
+      "lcv::mat(arg_image).dims <= 2",
+      "value_hierarchy.empty() || arg_maxLevel == 0 || lcv::links(value_hierarchy, value_contours.size())"
+    ],
+    "cv.CLAHE.apply": [
+      "!lcv::ref<cv::CLAHE>(instance).getTilesGridSize().empty()",
+      "lcv::ref<cv::CLAHE>(instance).getBitShift() >= 0 && lcv::ref<cv::CLAHE>(instance).getBitShift() <= (lcv::mat(arg_src).depth() == CV_8U ? 8 : 16)"
+    ]
+  },
+  "combined": {
+    "cv.WarpPolarMode": "cv.InterpolationFlags"
+  },
+  "mat_inputs": {
+    "cv.CLAHE.apply(Mat src, Mat dst)": {"src": "borrow"},
+    "cv.GeneralizedHough.detect(Mat edges, Mat dx, Mat dy, Mat positions, Mat votes)": {"dx": "borrow", "dy": "borrow", "edges": "borrow"},
+    "cv.GeneralizedHough.detect(Mat image, Mat positions, Mat votes)": {"image": "borrow"},
+    "cv.GeneralizedHough.setTemplate(Mat edges, Mat dx, Mat dy, Point templCenter)": {"dx": "borrow", "dy": "borrow", "edges": "borrow"},
+    "cv.GeneralizedHough.setTemplate(Mat templ, Point templCenter)": {"templ": "borrow"},
+    "cv.LineSegmentDetector.compareSegments(Size size, Mat lines1, Mat lines2, Mat image)": {"image": "inout"},
+    "cv.LineSegmentDetector.detect(Mat image, Mat lines, Mat width, Mat prec, Mat nfa)": {"image": "retain"},
+    "cv.LineSegmentDetector.drawSegments(Mat image, Mat lines)": {"image": "inout"}
+  },
+  "exclude": {
+    "cv.ColorConversionCodes.COLOR_COLORCVT_MAX": "counts the conversion codes",
+    "cv.ConnectedComponentsTypes.CC_STAT_MAX": "counts the statistics"
+  },
+  "updates": {
+    "cv.calcHist": ["hist"],
+    "cv.remap": ["dst"],
+    "cv.warpAffine": ["dst"],
+    "cv.warpPerspective": ["dst"],
+    "cv.warpPolar": ["dst"]
+  },
+  "rename": {
+    "cv.wrapperEMD": "EMD",
+    "cv.findContoursLinkRuns(image, contours, hierarchy)": "findContoursLinkRunsWithHierarchy"
+  },
+  "enums": {
+    "cv.SpecialFilter": "enum",
+    "cv.MorphTypes": "enum",
+    "cv.MorphShapes": "enum",
+    "cv.InterpolationFlags": "options",
+    "cv.InterpolationMasks": "enum",
+    "cv.DistanceTransformMasks": "enum",
+    "cv.ThresholdTypes": "options",
+    "cv.AdaptiveThresholdTypes": "enum",
+    "cv.GrabCutClasses": "enum",
+    "cv.GrabCutModes": "enum",
+    "cv.DistanceTransformLabelTypes": "enum",
+    "cv.FloodFillFlags": "options",
+    "cv.AlphaCompositeOperations": "enum",
+    "cv.ConnectedComponentsTypes": "enum",
+    "cv.ConnectedComponentsAlgorithmsTypes": "enum",
+    "cv.RetrievalModes": "enum",
+    "cv.ContourApproximationModes": "enum",
+    "cv.ShapeMatchModes": "enum",
+    "cv.HoughModes": "enum",
+    "cv.HistCompMethods": "enum",
+    "cv.LineSegmentDetectorModes": "enum",
+    "cv.ColorConversionCodes": "enum",
+    "cv.LineTypes": "enum",
+    "cv.HersheyFonts": "options",
+    "cv.MarkerTypes": "enum",
+    "cv.UndistortTypes": "enum",
+    "cv.TemplateMatchModes": "enum",
+    "cv.ColormapTypes": "enum",
+    "cv.PutTextFlags": "options"
+  },
+  "import_enums": {"cv.DistanceTypes": "imgproc"},
+  "arguments": {
+    "cv.wrapperEMD": {"distType": "DistanceTypes"},
+    "cv.cvtColor": {"code": "ColorConversionCodes"},
+    "cv.cvtColorTwoPlane": {"code": "ColorConversionCodes"},
+    "cv.createHanningWindow": {"type": "Depth"},
+    "cv.getRectSubPix": {"patchType": "Depth?"},
+    "cv.distanceTransform": {"dstType": "Depth", "distanceType": "DistanceTypes"},
+    "cv.cornerSubPix": {"corners": "vector_Point2f"},
+    "cv.ellipse2Poly": {"pts": "vector_Point"},
+    "cv.HoughLines": {"lines": "vector_Vec2f"},
+    "cv.HoughLinesWithAccumulator": {"lines": "vector_Vec3f"},
+    "cv.HoughLinesP": {"lines": "vector_Vec4i"},
+    "cv.HoughLinesPointSet": {"lines": "vector_Vec3d", "point": "vector_Point2f"},
+    "cv.HoughCircles": {"circles": "vector_Vec3f", "maxRadius": "int"},
+    "cv.HoughCirclesWithAccumulator": {"circles": "vector_Vec4f", "method": "HoughModes"},
+    "cv.LineSegmentDetector.detect": {"lines": "vector_Vec4f", "width": "vector_double", "prec": "vector_double", "nfa": "vector_double"},
+    "cv.LineSegmentDetector.drawSegments": {"lines": "vector_Vec4f"},
+    "cv.LineSegmentDetector.compareSegments": {"lines1": "vector_Vec4f", "lines2": "vector_Vec4f"},
+    "cv.findContours": {"contours": "vector_vector_Point", "hierarchy": "vector_Vec4i"},
+    "cv.findContoursLinkRuns": {"contours": "vector_vector_Point", "hierarchy": "vector_Vec4i"},
+    "cv.drawContours": {"contours": "vector_vector_Point", "hierarchy": "vector_Vec4i"},
+    "cv.fillConvexPoly": {"points": "vector_Point"},
+    "cv.fillPoly": {"pts": "vector_vector_Point"},
+    "cv.polylines": {"pts": "vector_vector_Point"},
+    "cv.demosaicing": {"code": "ColorConversionCodes"},
+    "cv.warpPolar": {"flags": "InterpolationFlags"},
+    "cv.getDerivKernels": {"ksize": "int"},
+    "cv.grabCut": {"iterCount": "int"}
+  },
+  "prefixes": {
+    "cv.SpecialFilter": ["FILTER_"],
+    "cv.MorphTypes": ["MORPH_"],
+    "cv.MorphShapes": ["MORPH_"],
+    "cv.InterpolationFlags": ["INTER_"],
+    "cv.InterpolationMasks": ["INTER_"],
+    "cv.DistanceTransformMasks": ["DIST_MASK_"],
+    "cv.ThresholdTypes": ["THRESH_"],
+    "cv.AdaptiveThresholdTypes": ["ADAPTIVE_THRESH_"],
+    "cv.GrabCutClasses": ["GC_"],
+    "cv.GrabCutModes": ["GC_"],
+    "cv.DistanceTransformLabelTypes": ["DIST_LABEL_"],
+    "cv.FloodFillFlags": ["FLOODFILL_"],
+    "cv.AlphaCompositeOperations": ["ALPHA_COMPOSITE_"],
+    "cv.ConnectedComponentsTypes": ["CC_STAT_"],
+    "cv.ConnectedComponentsAlgorithmsTypes": ["CCL_"],
+    "cv.RetrievalModes": ["RETR_"],
+    "cv.ContourApproximationModes": ["CHAIN_"],
+    "cv.ShapeMatchModes": ["CONTOURS_MATCH_"],
+    "cv.HoughModes": ["HOUGH_"],
+    "cv.HistCompMethods": ["HISTCMP_"],
+    "cv.LineSegmentDetectorModes": ["LSD_REFINE_"],
+    "cv.ColorConversionCodes": ["COLOR_"],
+    "cv.LineTypes": ["LINE_"],
+    "cv.HersheyFonts": ["FONT_"],
+    "cv.MarkerTypes": ["MARKER_"],
+    "cv.UndistortTypes": ["PROJ_SPHERICAL_"],
+    "cv.TemplateMatchModes": ["TM_"],
+    "cv.ColormapTypes": ["COLORMAP_"],
+    "cv.PutTextFlags": ["PUT_TEXT_"]
+  }
+}

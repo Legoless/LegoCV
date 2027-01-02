@@ -1,0 +1,66 @@
+{
+  "constants": {
+    "cv.StereoBM.PreFilterType.PREFILTER_XSOBEL": "xSobel",
+    "cv.StereoSGBM.Mode.MODE_SGBM_3WAY": "sgbm3Way"
+  },
+  "returns": {
+    "cv.StereoBM.getPreFilterType": "StereoBM_PreFilterType",
+    "cv.StereoSGBM.getMode": "StereoSGBM_Mode"
+  },
+  "arguments": {
+    "cv.stereoRectify": {"flags": "StereoRectifyFlags"},
+    "cv.fisheye.stereoRectify": {"flags": "StereoRectifyFlags"},
+    "cv.StereoBM.setPreFilterType": {"preFilterType": "StereoBM_PreFilterType"},
+    "cv.StereoSGBM.create": {"mode": "StereoSGBM_Mode"},
+    "cv.StereoSGBM.setMode": {"mode": "StereoSGBM_Mode"}
+  },
+  "unnamed": {
+    "STEREO_ZERO_DISPARITY": "StereoRectifyFlags",
+    "DISP_SHIFT": "Disparity",
+    "PREFILTER_NORMALIZED_RESPONSE": "PreFilterType",
+    "MODE_SGBM": "Mode"
+  },
+  "// mat_layouts": "Uncalibrated rectification expects matched point vectors. Fisheye reshapes the translation and reads each distortion column as a Vec4.",
+  "mat_layouts": {
+    "cv.stereoRectifyUncalibrated": {"points1": "contiguous", "points2": "contiguous"},
+    "cv.fisheye.stereoRectify": {"D1": "contiguous", "D2": "contiguous", "tvec": "contiguous"}
+  },
+  "api_notes": {
+    "cv.StereoMatcher.compute": {
+      "text": "Semi-global matching takes images with one or three channels. In its three-way mode use images at least four times as tall as the block. Rows of smaller images can stay without a match."
+    }
+  },
+  "// checks": "The matchers read a border of rows or columns that a small image doesn't have.",
+  "// zeroed": "Matching can leave disparities outside the valid image regions unwritten.",
+  "zeroed": {
+    "cv.StereoMatcher.compute": ["disparity"]
+  },
+  "// updates": "Speckle filtering uses only part of its wavefront stack. Preserve the existing workspace and initialize any newly allocated bytes.",
+  "updates": {
+    "cv.filterSpeckles": ["buf"]
+  },
+  "checks": {
+    "cv.stereoRectifyUncalibrated": ["lcv::mat(arg_F).size() == cv::Size(3, 3)"],
+    "cv.stereoRectify": [
+      "lcv::cameraFits(lcv::mat(arg_cameraMatrix1)) && lcv::cameraFits(lcv::mat(arg_cameraMatrix2))",
+      "lcv::distortionFits(lcv::mat(arg_distCoeffs1)) && lcv::distortionFits(lcv::mat(arg_distCoeffs2))"
+    ],
+    "cv.StereoMatcher.compute": ["lcv::matcherFits(lcv::ref<cv::StereoMatcher>(instance), lcv::mat(arg_left))"],
+    "cv.validateDisparity": ["arg_disparity->m.dims <= 2"]
+  },
+  "mat_inputs": {
+    "cv.StereoMatcher.compute(Mat left, Mat right, Mat disparity)": {"left": "borrow", "right": "borrow"}
+  },
+  "enums": {
+    "cv.StereoRectifyFlags": "options",
+    "cv.StereoMatcher.Disparity": "enum",
+    "cv.StereoBM.PreFilterType": "enum",
+    "cv.StereoSGBM.Mode": "enum"
+  },
+  "prefixes": {
+    "cv.StereoRectifyFlags": ["STEREO_"],
+    "cv.StereoMatcher.Disparity": ["DISP_"],
+    "cv.StereoBM.PreFilterType": ["PREFILTER_"],
+    "cv.StereoSGBM.Mode": ["MODE_"]
+  }
+}
