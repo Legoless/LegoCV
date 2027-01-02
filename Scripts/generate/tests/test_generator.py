@@ -396,6 +396,7 @@ class GeneratorTests(unittest.TestCase):
     def test_invalid_nested_values_do_not_change_the_api_silently(self):
         for table, key, member, typo in (
                 ("modes", "cv.normalize", "dst", "OUT"),
+                ("initial_guesses", "cv.Feature2D.detectAndCompute", "empty_on_failure", "yes"),
                 ("arguments", "cv.calcOpticalFlowPyrLK", "flags", "OpticalFloFlags"),
                 ("defaults", "cv.calcHist", "mask", "noArry()"),
                 ("initial_guesses", "cv.Feature2D.detectAndCompute", "flag", "useProvidedKeypoint"),
@@ -449,6 +450,44 @@ class GeneratorTests(unittest.TestCase):
         for body in recognize:
             self.assertLess(body.index("getVocabulary().size() + 1"), body.index(".recognize("))
             self.assertIn("CTC-prefix-beam-search", body)
+
+    def test_initial_pose_selects_the_read_write_overload(self):
+        for name in ("cv.solvePnP", "cv.solvePnPRansac", "cv.fisheye.solvePnP", "cv.fisheye.solvePnPRansac"):
+            pair = [c for c in self.all.calls["geometry"] if c.source.name == name
+                    and any(p.name == "useExtrinsicGuess" for p in c.params)]
+            self.assertEqual(len(pair), 2)
+            fresh, seeded = pair
+            self.assertNotIn("useExtrinsicGuess", [p.name for p in fresh.inputs + seeded.inputs])
+            self.assertEqual([p.name for p in fresh.outputs][:2], ["rvec", "tvec"])
+            self.assertEqual([p.name for p in seeded.inputs if p.mode == "IO"], ["rvec", "tvec"])
+            self.assertIn("rvec.withMutableHandle", swift.functions(seeded))
+            self.assertIn("tvec.withMutableHandle", swift.functions(seeded))
+            if name.endswith("Ransac"):
+                for vector in ("rvec", "tvec"):
+                    self.assertIn(f"{vector}.withZeroedHandle", swift.functions(fresh))
+                    self.assertIn(f"arg_{vector}->m.release()", cpp.function(fresh))
+                    self.assertNotIn(f"arg_{vector}->m.release()", cpp.function(seeded))
+                    self.assertIn(f"if (!arg_{vector}->m.isContinuous())", cpp.function(seeded))
+                self.assertIn("if (!returned)", cpp.function(fresh))
+                self.assertIn("are empty", swift.functions(fresh))
+
+    def test_generic_pose_guesses_have_independent_pixels(self):
+        call = next(c for c in self.all.calls["geometry"] if c.name == "solvePnPGeneric")
+        code = swift.functions(call)
+        for guess in ("rvec", "tvec"):
+            self.assertIn(f'{guess}.withArgumentHandle("solvePnPGeneric", keeping: .writing)', code)
+        for points in ("objectPoints", "imagePoints", "cameraMatrix", "distCoeffs"):
+            self.assertIn(f'{points}.withArgumentHandle("solvePnPGeneric", keeping: .no)', code)
+
+    def test_strided_pose_inputs_and_failed_usac_pose(self):
+        for name in ("cv.solvePnP", "cv.solvePnPGeneric", "cv.fisheye.solvePnP", "cv.fisheye.solvePnPRansac"):
+            for call in [c for c in self.all.calls["geometry"] if c.source.name == name]:
+                for arg in ("objectPoints", "imagePoints"):
+                    self.assertIn(f"if (!value_{arg}.isContinuous())", cpp.function(call))
+        usac, = [c for c in self.all.calls["geometry"] if c.name == "solvePnPRansac"
+                 and any(p.name == "params" for p in c.params)]
+        for arg in ("rvec", "tvec"):
+            self.assertIn(f"arg_{arg}->m.release()", cpp.function(usac))
 
     def test_video_guards_cover_each_overload(self):
         for name, check, count in (("cv.Tracker.init", "trackable(", 1), ("cv.Tracker.update", "instance->initialized", 1),

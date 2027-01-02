@@ -40,6 +40,8 @@ returned anything else, and every declaration it returned is generated or listed
   The overload with `inout` arguments sets the flag. For example, `detectAndCompute` accepts
   `keypoints: &points` and updates the list to match the descriptors. Without this argument it
   detects the keypoints itself and returns them with the descriptors.
+  For boolean solvers, `empty_on_failure` clears the specified matrix outputs when an unseeded
+  solve returns false. Seeded calls keep the solver's updates to the caller's vectors.
 - A plain `T &` without a mark can be a result, as in `overlapRoi`. Generation stops until someone has
   read the implementation and listed the argument, in `modes` with its direction or in `inputs` when
   OpenCV only reads it. Objects with a handle need no entry, because both sides see the same object.
@@ -121,6 +123,9 @@ Read the implementation before choosing a rule.
 Matrix property setters always store clones. A getter or method result must stay unchanged
 when the next operation changes the object's buffers. The all-module suite checks both
 directions with KalmanFilter and checks stored training descriptors with BFMatcher.
+
+`mat_layouts` marks matrix inputs whose C++ readers require packed storage. `contiguous` copies
+only strided inputs. `triples` also views an N × 1 column of three-channel points as a single row.
 
 ## Outputs that OpenCV writes in part
 

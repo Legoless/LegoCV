@@ -402,6 +402,9 @@ def _body(call, inputs):
 
 def _unwritten(call, returned=False):
     """What the caller gets where OpenCV does not write, for example outside a mask."""
+    if call.empty_on_failure:
+        outputs = " and ".join(f"`{p.swift}`" for p in call.empty_on_failure)
+        return [f"When the result is `false`, {outputs} are empty."]
     updated = " and ".join(f"`{p.swift}`" for p in call.mats if p.unwritten == "updates")
     if not updated:
         return []
@@ -428,6 +431,9 @@ def functions(call):
                 supplied = call.initial_guess and call.source.name == "cv.Feature2D.detectAndCompute"
                 if supplied:
                     comment = ["Computes descriptors for the supplied keypoints."]
+                elif call.initial_guess:
+                    initial = ", ".join(f"`{p.swift}`" for p in inputs if p.mode == "IO")
+                    comment.append(f"Uses {initial} as the initial estimate and replaces them with the solution.")
                 if call.api_note:
                     comment.append(call.api_note["text"])
                 comment.append(f"C++: `{cpp}`")

@@ -31,6 +31,7 @@ class Param:
     ownership: str = ""       # borrow, retain, clone or inout for an object's matrix input
     fixed: str = None         # C++ expression for an argument that Swift does not have
     unwritten: str = ""       # an output that OpenCV can fill only in part: "updates" or "zeroed"
+    layout: str = ""          # contiguous rows or a row of three-channel points
     swift_name: str = ""      # spelling for unnamed parameters and irregular names in Swift only
 
     @property
@@ -56,6 +57,7 @@ class Call:
     fluent: bool = False      # returns self
     variant: int = 0
     initial_guess: bool = False
+    empty_on_failure: tuple = ()  # unseeded outputs without a defined value when the call returns false
     override: bool = False
     overridden: bool = False
     internal: bool = False
@@ -127,9 +129,9 @@ class Overrides:
     _TABLES = ("exclude", "rename", "arguments", "variants", "modes", "returns", "enums", "classes",
                "constants", "values", "prefixes", "unnamed", "argument_names", "omit", "import_enums", "mat_inputs",
                "inputs", "updates", "zeroed", "checks", "field_defaults", "combined", "defaults", "initial_guesses",
-               "parameter_names", "state", "api_notes")
+               "parameter_names", "state", "api_notes", "mat_layouts")
     _LISTS = ("memberwise", "keeps_alive", "internal")
-    _MEMBERS = ("arguments", "modes", "mat_inputs", "field_defaults", "defaults", "parameter_names")
+    _MEMBERS = ("arguments", "modes", "mat_inputs", "field_defaults", "defaults", "parameter_names", "mat_layouts")
     _NAMES = ("inputs", "omit", "updates", "zeroed", "prefixes")
 
     def __init__(self, folder):
@@ -209,7 +211,8 @@ class Overrides:
                     isinstance(v, dict) and all(isinstance(t, str) and t for t in v.values()) for v in variants):
                 raise SystemExit(f"error: variants: {name} needs a list of argument types")
         for name, guess in self.initial_guesses.items():
-            if not isinstance(guess, dict) or set(guess) != {"flag", "outputs"} or not isinstance(guess["flag"], str) or \
+            if not isinstance(guess, dict) or set(guess) - {"empty_on_failure"} != {"flag", "outputs"} or \
+                    not isinstance(guess.get("empty_on_failure", False), bool) or not isinstance(guess["flag"], str) or \
                     not isinstance(guess["outputs"], list) or not all(isinstance(s, str) for s in guess["outputs"]):
                 raise SystemExit(f"error: initial_guesses: {name} needs a flag and a list of outputs, got {guess!r}")
         for name, note in self.api_notes.items():
@@ -668,6 +671,9 @@ class Model:
                              f"and list it in overrides/{function.module}.json, in modes or, if it is only read, inputs")
         param = Param(name, type_, mode, pointer=pointer)
         param.swift_name = self.overrides.member("parameter_names", function.name, name, "")
+        param.layout = self.overrides.member("mat_layouts", function.name, name, "")
+        if param.layout and (mode != "I" or not type_.is_mat or param.layout not in ("contiguous", "triples")):
+            raise SystemExit(f"error: invalid input matrix layout for {function.name}, {name}")
         signature = _signature(function)
         for table in ("updates", "zeroed"):
             key = signature if signature in getattr(self.overrides, table) else function.name
@@ -773,9 +779,11 @@ class Model:
 
     def _matrix_inputs(self, call):
         """Require a decision for each overload. Even an InputArray can be written by OpenCV."""
-        if not call.owner and not (call.result and call.result.kind in ("object", "pointer")):
-            return
         signature = _signature(call.source, typed=True)
+        if not call.owner and not (call.result and call.result.kind in ("object", "pointer")):
+            # A few free functions write through a nominal InputArray.
+            if signature not in self.overrides.mat_inputs:
+                return
         for p in call.inputs:
             if not p.type.contains_mat:
                 continue
@@ -795,6 +803,7 @@ class Model:
             return
         args = [p for p in call.params if p.fixed is None]
         available = {"arg_" + p.name for p in args}
+        available.update("value_" + p.name for p in args if p.layout)
         available.update("value_" + p.name for p in args if not p.type.is_mat and
                          (p.mode != "I" or p.type.kind in ("value", "list")))
         handles = {}
@@ -898,6 +907,12 @@ class Model:
                 result.extend([call, guess])
             else:
                 result.append(call)
+            # This also covers overloads without the flag, such as solvePnPRansac with UsacParams.
+            if guesses and guesses.get("empty_on_failure"):
+                initial = set(guesses["outputs"])
+                if not call.result or call.result.cpp != "bool" or not initial <= {p.name for p in call.mats}:
+                    raise SystemExit(f"error: {function.name} needs a boolean result and matrix outputs for empty_on_failure")
+                call.empty_on_failure = tuple(p for p in call.mats if p.name in initial)
         return result
 
     def _name(self, function):

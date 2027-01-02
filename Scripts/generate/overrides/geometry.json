@@ -3,6 +3,31 @@
   "exclude": {
     "cv.SolvePnPMethod.SOLVEPNP_MAX_COUNT": "counts the solvePnP methods and cannot select a solver"
   },
+  "zeroed": {
+    "cv.solvePnPRansac": ["rvec", "tvec", "inliers"],
+    "cv.fisheye.solvePnPRansac": ["rvec", "tvec", "inliers"]
+  },
+  "mat_layouts": {
+    "cv.solvePnP": {"objectPoints": "contiguous", "imagePoints": "contiguous"},
+    "cv.solvePnPGeneric": {"objectPoints": "contiguous", "imagePoints": "contiguous"},
+    "cv.fisheye.solvePnP": {"objectPoints": "contiguous", "imagePoints": "contiguous", "distCoeffs": "contiguous"},
+    "cv.fisheye.solvePnPRansac": {"objectPoints": "contiguous", "imagePoints": "contiguous", "distCoeffs": "contiguous"}
+  },
+  "// pose": "OpenCV reads the initial rvec and tvec despite declaring both as OutputArray. The inout form supplies the guess.",
+  "// failed pose": "On failure RANSAC can assign two uninitialized temporary vectors over even a zeroed destination. Discard these outputs only in the unseeded form.",
+  "initial_guesses": {
+    "cv.solvePnP": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"]},
+    "cv.solvePnPRansac": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"], "empty_on_failure": true},
+    "cv.fisheye.solvePnP": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"]},
+    "cv.fisheye.solvePnPRansac": {"flag": "useExtrinsicGuess", "outputs": ["rvec", "tvec"], "empty_on_failure": true}
+  },
+  "// guesses": "The iterative generic solver takes shallow headers of both InputArrays and writes its refined pose through them. Only the returned vectors should change.",
+  "mat_inputs": {
+    "cv.solvePnPGeneric(Mat objectPoints, Mat imagePoints, Mat cameraMatrix, Mat distCoeffs, vector_Mat rvecs, vector_Mat tvecs, bool useExtrinsicGuess, int flags, Mat rvec, Mat tvec, Mat reprojectionError)": {
+      "objectPoints": "borrow", "imagePoints": "borrow", "cameraMatrix": "borrow", "distCoeffs": "borrow",
+      "rvec": "clone", "tvec": "clone"
+    }
+  },
   "// field_defaults": "C++ leaves the fields uninitialised, so Swift asks for them.",
   "field_defaults": {"cv.MSTEdge": {"*": null}},
   "returns": {

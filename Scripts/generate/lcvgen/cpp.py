@@ -251,6 +251,12 @@ def _argument(p, declared, before, outputs):
         value = f"lcv::matOrEmpty({name})"
     else:
         value = _input(t, name)
+    if p.layout:
+        before.append(f"auto {local} = {value};")
+        before.append(f"if (!{local}.isContinuous()) {local} = {local}.clone();")
+        if p.layout == "triples":
+            before.append(f"if ({local}.cols == 1 && {local}.channels() == 3) {local} = {local}.reshape(3, 1);")
+        return local
     if t.kind in ("value", "list"):
         # Some setters receive a non-const reference even though it is an input.
         before.append(f"auto {local} = {value};")
@@ -290,6 +296,14 @@ def function(call):
         if source.name == "cv.FileStorage.endWriteStruct":
             before.append("CV_Assert(instance->structures > 0);")
         name = f"lcv::ref<{owner.cpp}>(instance).{source.simple_name}"
+    if call.initial_guess and source.name in ("cv.solvePnPRansac", "cv.fisheye.solvePnPRansac"):
+        # solvePnPRansac calls create(3, 1, CV_64F) before reading the guess. Any other
+        # layout would be replaced by an uninitialized buffer. Normalize valid vectors.
+        for vector in ("arg_rvec->m", "arg_tvec->m"):
+            before += [f"CV_Assert(({vector}.type() == CV_32F || {vector}.type() == CV_64F) &&"
+                       f" {vector}.checkVector(1, -1, false) == 3);",
+                       f"if (!{vector}.isContinuous()) {vector} = {vector}.clone();",
+                       f"{vector}.reshape(1, 3).convertTo({vector}, CV_64F);"]
     args = [_argument(p, a, before, outputs) for p, a in zip(call.params, source.arguments)]
     before.extend(call.state.get("let", ()))
     before.extend(f"CV_Assert({check});" for check in call.checks)
@@ -323,6 +337,10 @@ def function(call):
             outputs.append(("result", _output(call.result, "returned"), False))
     body = before
     body.append(expression + ";")
+    if call.empty_on_failure:
+        body.append("if (!returned) {")
+        body.extend(f"  arg_{p.name}->m.release();" for p in call.empty_on_failure)
+        body.append("}")
     if source.name == "cv.FileStorage.startWriteStruct":
         body.append("++instance->structures;")
     elif source.name == "cv.FileStorage.endWriteStruct":

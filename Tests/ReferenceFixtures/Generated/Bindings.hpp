@@ -12,5 +12,6 @@ void bindingImages(Fixtures &f);
 void conversions(Fixtures &f);
 void modules(Fixtures &f);
 void rules(Fixtures &f);
+void preconditions(Fixtures &f);
 
 }  // namespace generated

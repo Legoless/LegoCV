@@ -601,17 +601,55 @@ lcv_status lcv_geometry_projectPoints_2(const lcv_mat *arg_objectPoints, const l
   });
 }
 
-lcv_status lcv_geometry_solvePnP(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, bool arg_useExtrinsicGuess, int32_t arg_flags, bool *result) noexcept {
+lcv_status lcv_geometry_solvePnP(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_flags, bool *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::solvePnP(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, arg_useExtrinsicGuess, arg_flags);
+    using namespace cv;
+    auto value_objectPoints = lcv::mat(arg_objectPoints);
+    if (!value_objectPoints.isContinuous()) value_objectPoints = value_objectPoints.clone();
+    auto value_imagePoints = lcv::mat(arg_imagePoints);
+    if (!value_imagePoints.isContinuous()) value_imagePoints = value_imagePoints.clone();
+    auto returned = cv::solvePnP(value_objectPoints, value_imagePoints, lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, false, arg_flags);
     auto out_result = returned;
     *result = out_result;
   });
 }
 
-lcv_status lcv_geometry_solvePnPRansac(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, bool arg_useExtrinsicGuess, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, bool *result) noexcept {
+lcv_status lcv_geometry_solvePnP_guess(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_flags, bool *result) noexcept {
   return lcv::guard([&] {
-    auto returned = cv::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, arg_useExtrinsicGuess, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags);
+    using namespace cv;
+    auto value_objectPoints = lcv::mat(arg_objectPoints);
+    if (!value_objectPoints.isContinuous()) value_objectPoints = value_objectPoints.clone();
+    auto value_imagePoints = lcv::mat(arg_imagePoints);
+    if (!value_imagePoints.isContinuous()) value_imagePoints = value_imagePoints.clone();
+    auto returned = cv::solvePnP(value_objectPoints, value_imagePoints, lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, true, arg_flags);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_solvePnPRansac(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, bool *result) noexcept {
+  return lcv::guard([&] {
+    using namespace cv;
+    auto returned = cv::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, false, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags);
+    if (!returned) {
+      arg_rvec->m.release();
+      arg_tvec->m.release();
+    }
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_solvePnPRansac_guess(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, bool *result) noexcept {
+  return lcv::guard([&] {
+    using namespace cv;
+    CV_Assert((arg_rvec->m.type() == CV_32F || arg_rvec->m.type() == CV_64F) && arg_rvec->m.checkVector(1, -1, false) == 3);
+    if (!arg_rvec->m.isContinuous()) arg_rvec->m = arg_rvec->m.clone();
+    arg_rvec->m.reshape(1, 3).convertTo(arg_rvec->m, CV_64F);
+    CV_Assert((arg_tvec->m.type() == CV_32F || arg_tvec->m.type() == CV_64F) && arg_tvec->m.checkVector(1, -1, false) == 3);
+    if (!arg_tvec->m.isContinuous()) arg_tvec->m = arg_tvec->m.clone();
+    arg_tvec->m.reshape(1, 3).convertTo(arg_tvec->m, CV_64F);
+    auto returned = cv::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, true, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags);
     auto out_result = returned;
     *result = out_result;
   });
@@ -622,6 +660,10 @@ lcv_status lcv_geometry_solvePnPRansac_2(const lcv_mat *arg_objectPoints, const 
     using namespace cv;
     auto value_params = (arg_params ? lcv::in<cv::UsacParams>(*arg_params) : UsacParams());
     auto returned = cv::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), arg_cameraMatrix->m, lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, arg_inliers->m, value_params);
+    if (!returned) {
+      arg_rvec->m.release();
+      arg_tvec->m.release();
+    }
     auto out_result = returned;
     *result = out_result;
   });
@@ -661,9 +703,13 @@ lcv_status lcv_geometry_solvePnPRefineVVS(const lcv_mat *arg_objectPoints, const
 
 lcv_status lcv_geometry_solvePnPGeneric(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_array *arg_rvecs, lcv_array *arg_tvecs, bool arg_useExtrinsicGuess, int32_t arg_flags, const lcv_mat *arg_rvec, const lcv_mat *arg_tvec, lcv_mat *arg_reprojectionError, int32_t *result) noexcept {
   return lcv::guard([&] {
+    auto value_objectPoints = lcv::mat(arg_objectPoints);
+    if (!value_objectPoints.isContinuous()) value_objectPoints = value_objectPoints.clone();
+    auto value_imagePoints = lcv::mat(arg_imagePoints);
+    if (!value_imagePoints.isContinuous()) value_imagePoints = value_imagePoints.clone();
     std::vector<cv::Mat> value_rvecs{};
     std::vector<cv::Mat> value_tvecs{};
-    auto returned = cv::solvePnPGeneric(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), value_rvecs, value_tvecs, arg_useExtrinsicGuess, arg_flags, lcv::matOrEmpty(arg_rvec), lcv::matOrEmpty(arg_tvec), arg_reprojectionError->m);
+    auto returned = cv::solvePnPGeneric(value_objectPoints, value_imagePoints, lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), value_rvecs, value_tvecs, arg_useExtrinsicGuess, arg_flags, lcv::matOrEmpty(arg_rvec), lcv::matOrEmpty(arg_tvec), arg_reprojectionError->m);
     lcv::Results results;
     auto out_arg_rvecs = lcv::take(results, std::move(value_rvecs));
     auto out_arg_tvecs = lcv::take(results, std::move(value_tvecs));

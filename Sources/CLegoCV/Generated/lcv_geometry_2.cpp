@@ -194,19 +194,79 @@ lcv_status lcv_geometry_fisheye_estimateNewCameraMatrixForUndistortRectify(const
   });
 }
 
-lcv_status lcv_geometry_fisheye_solvePnP(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, bool arg_useExtrinsicGuess, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, bool *result) noexcept {
+lcv_status lcv_geometry_fisheye_solvePnP(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, bool *result) noexcept {
   return lcv::guard([&] {
+    using namespace cv;
+    using namespace cv::fisheye;
+    auto value_objectPoints = lcv::mat(arg_objectPoints);
+    if (!value_objectPoints.isContinuous()) value_objectPoints = value_objectPoints.clone();
+    auto value_imagePoints = lcv::mat(arg_imagePoints);
+    if (!value_imagePoints.isContinuous()) value_imagePoints = value_imagePoints.clone();
+    auto value_distCoeffs = lcv::mat(arg_distCoeffs);
+    if (!value_distCoeffs.isContinuous()) value_distCoeffs = value_distCoeffs.clone();
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
-    auto returned = cv::fisheye::solvePnP(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, arg_useExtrinsicGuess, arg_flags, value_criteria);
+    auto returned = cv::fisheye::solvePnP(value_objectPoints, value_imagePoints, lcv::mat(arg_cameraMatrix), value_distCoeffs, arg_rvec->m, arg_tvec->m, false, arg_flags, value_criteria);
     auto out_result = returned;
     *result = out_result;
   });
 }
 
-lcv_status lcv_geometry_fisheye_solvePnPRansac(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, bool arg_useExtrinsicGuess, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, bool *result) noexcept {
+lcv_status lcv_geometry_fisheye_solvePnP_guess(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, bool *result) noexcept {
   return lcv::guard([&] {
+    using namespace cv;
+    using namespace cv::fisheye;
+    auto value_objectPoints = lcv::mat(arg_objectPoints);
+    if (!value_objectPoints.isContinuous()) value_objectPoints = value_objectPoints.clone();
+    auto value_imagePoints = lcv::mat(arg_imagePoints);
+    if (!value_imagePoints.isContinuous()) value_imagePoints = value_imagePoints.clone();
+    auto value_distCoeffs = lcv::mat(arg_distCoeffs);
+    if (!value_distCoeffs.isContinuous()) value_distCoeffs = value_distCoeffs.clone();
     auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
-    auto returned = cv::fisheye::solvePnPRansac(lcv::mat(arg_objectPoints), lcv::mat(arg_imagePoints), lcv::mat(arg_cameraMatrix), lcv::mat(arg_distCoeffs), arg_rvec->m, arg_tvec->m, arg_useExtrinsicGuess, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags, value_criteria);
+    auto returned = cv::fisheye::solvePnP(value_objectPoints, value_imagePoints, lcv::mat(arg_cameraMatrix), value_distCoeffs, arg_rvec->m, arg_tvec->m, true, arg_flags, value_criteria);
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_fisheye_solvePnPRansac(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, bool *result) noexcept {
+  return lcv::guard([&] {
+    using namespace cv;
+    using namespace cv::fisheye;
+    auto value_objectPoints = lcv::mat(arg_objectPoints);
+    if (!value_objectPoints.isContinuous()) value_objectPoints = value_objectPoints.clone();
+    auto value_imagePoints = lcv::mat(arg_imagePoints);
+    if (!value_imagePoints.isContinuous()) value_imagePoints = value_imagePoints.clone();
+    auto value_distCoeffs = lcv::mat(arg_distCoeffs);
+    if (!value_distCoeffs.isContinuous()) value_distCoeffs = value_distCoeffs.clone();
+    auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
+    auto returned = cv::fisheye::solvePnPRansac(value_objectPoints, value_imagePoints, lcv::mat(arg_cameraMatrix), value_distCoeffs, arg_rvec->m, arg_tvec->m, false, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags, value_criteria);
+    if (!returned) {
+      arg_rvec->m.release();
+      arg_tvec->m.release();
+    }
+    auto out_result = returned;
+    *result = out_result;
+  });
+}
+
+lcv_status lcv_geometry_fisheye_solvePnPRansac_guess(const lcv_mat *arg_objectPoints, const lcv_mat *arg_imagePoints, const lcv_mat *arg_cameraMatrix, const lcv_mat *arg_distCoeffs, lcv_mat *arg_rvec, lcv_mat *arg_tvec, int32_t arg_iterationsCount, float arg_reprojectionError, double arg_confidence, lcv_mat *arg_inliers, int32_t arg_flags, lcv_core_TermCriteria arg_criteria, bool *result) noexcept {
+  return lcv::guard([&] {
+    using namespace cv;
+    using namespace cv::fisheye;
+    CV_Assert((arg_rvec->m.type() == CV_32F || arg_rvec->m.type() == CV_64F) && arg_rvec->m.checkVector(1, -1, false) == 3);
+    if (!arg_rvec->m.isContinuous()) arg_rvec->m = arg_rvec->m.clone();
+    arg_rvec->m.reshape(1, 3).convertTo(arg_rvec->m, CV_64F);
+    CV_Assert((arg_tvec->m.type() == CV_32F || arg_tvec->m.type() == CV_64F) && arg_tvec->m.checkVector(1, -1, false) == 3);
+    if (!arg_tvec->m.isContinuous()) arg_tvec->m = arg_tvec->m.clone();
+    arg_tvec->m.reshape(1, 3).convertTo(arg_tvec->m, CV_64F);
+    auto value_objectPoints = lcv::mat(arg_objectPoints);
+    if (!value_objectPoints.isContinuous()) value_objectPoints = value_objectPoints.clone();
+    auto value_imagePoints = lcv::mat(arg_imagePoints);
+    if (!value_imagePoints.isContinuous()) value_imagePoints = value_imagePoints.clone();
+    auto value_distCoeffs = lcv::mat(arg_distCoeffs);
+    if (!value_distCoeffs.isContinuous()) value_distCoeffs = value_distCoeffs.clone();
+    auto value_criteria = lcv::in<cv::TermCriteria>(arg_criteria);
+    auto returned = cv::fisheye::solvePnPRansac(value_objectPoints, value_imagePoints, lcv::mat(arg_cameraMatrix), value_distCoeffs, arg_rvec->m, arg_tvec->m, true, arg_iterationsCount, arg_reprojectionError, arg_confidence, arg_inliers->m, arg_flags, value_criteria);
     auto out_result = returned;
     *result = out_result;
   });

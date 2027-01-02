@@ -176,4 +176,5 @@ void bindings(Fixtures &f) {
   generated::conversions(f);
   generated::modules(f);
   generated::rules(f);
+  generated::preconditions(f);
 }

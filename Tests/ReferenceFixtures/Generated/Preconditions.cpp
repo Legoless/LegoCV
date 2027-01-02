@@ -1,0 +1,63 @@
+#include "Bindings.hpp"
+
+#include <opencv2/geometry.hpp>
+
+namespace generated {
+
+/// With three observations the iterative solver requires an initial estimate. The full set
+/// of twelve observations also supports the pinhole and fisheye RANSAC paths.
+static void poses(Fixtures &f) {
+  const cv::Mat k = cv::Mat_<double>({3, 3}, {180, 0, 86, 0, 168, 69, 0, 0, 1});
+  const cv::Mat d = cv::Mat_<double>({4, 1}, {-0.03, 0.008, -0.0004, 0.0007});
+  const cv::Mat r = cv::Mat_<double>({3, 1}, {0.17, -0.09, 0.06});
+  const cv::Mat t = cv::Mat_<double>({3, 1}, {0.25, -0.17, 5.2});
+  const cv::Mat world = cv::Mat_<cv::Vec3d>({12, 1}, {
+      {-1, -0.5, 0.3}, {0.8, 0.25, -0.6}, {-0.35, 1.1, 0.8}, {1.4, -0.4, 1.2},
+      {0.3, -1.2, 0.1}, {-1.3, 0.8, -0.3}, {0.6, 0.7, 0.6}, {0.9, -0.9, -0.7},
+      {-0.7, -0.3, 1.5}, {-1, 1.3, 0.7}, {1.1, 1.05, 0.2}, {0.4, 0.15, 1.3}});
+  const cv::Mat guessR = cv::Mat_<double>({3, 1}, {0.20, -0.11, 0.04});
+  const cv::Mat guessT = cv::Mat_<double>({3, 1}, {0.23, -0.12, 5.0});
+  f.write("Generated/poseCamera", k);
+  f.write("Generated/poseDistortion", d);
+  f.write("Generated/poseWorld", world);
+  f.write("Generated/poseGuessR", guessR);
+  f.write("Generated/poseGuessT", guessT);
+  cv::Mat image, fish, inliers;
+  cv::projectPoints(world, r, t, k, d, image);
+  cv::fisheye::projectPoints(world, fish, r, t, k, d);
+  f.write("Generated/poseImage", image);
+  f.write("Generated/poseFishImage", fish);
+  for (bool wide : {false, true}) {
+    const std::string prefix = wide ? "Generated/poseFish" : "Generated/pose";
+    const cv::Mat &pixels = wide ? fish : image;
+    cv::Mat rotation = guessR.clone(), translation = guessT.clone();
+    const cv::Mat three = world.rowRange(0, 3), projected = pixels.rowRange(0, 3);
+    const bool solved = wide ? cv::fisheye::solvePnP(three, projected, k, d, rotation, translation, true)
+                             : cv::solvePnP(three, projected, k, d, rotation, translation, true);
+    CV_Assert(solved);
+    f.write(prefix + "MinimalR", rotation);
+    f.write(prefix + "MinimalT", translation);
+    guessR.convertTo(rotation, CV_32F);
+    rotation.convertTo(rotation, CV_64F);
+    translation = guessT.clone();
+    const bool consensus = wide ? cv::fisheye::solvePnPRansac(world, pixels, k, d, rotation, translation, true, 100, 8, 0.99, inliers)
+                                : cv::solvePnPRansac(world, pixels, k, d, rotation, translation, true, 100, 8, 0.99, inliers);
+    CV_Assert(consensus && inliers.total() == world.total());
+    f.write(prefix + "RobustR", rotation);
+    f.write(prefix + "RobustT", translation);
+  }
+
+  // Only the status and the inlier list are defined when unseeded RANSAC fails.
+  const cv::Mat points = cv::Mat::zeros(6, 1, CV_32FC3), pixels = cv::Mat::zeros(6, 1, CV_32FC2);
+  cv::Mat rotation, translation;
+  const bool pin = cv::solvePnPRansac(points, pixels, k, d, rotation, translation, false, 1, 8, 0.99, inliers, cv::SOLVEPNP_P3P);
+  const bool empty = inliers.empty();
+  const bool wide = cv::fisheye::solvePnPRansac(points, pixels, k, d, rotation, translation, false, 1, 8, 0.99, inliers, cv::SOLVEPNP_P3P);
+  numbers(f, "poseFailure", {double(pin), double(empty), double(wide), double(inliers.empty())});
+}
+
+void preconditions(Fixtures &f) {
+  poses(f);
+}
+
+}  // namespace generated

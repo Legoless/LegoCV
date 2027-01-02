@@ -32,6 +32,7 @@ extension CV {
   ///   flags parameters unless it is equal to `SOLVEPNP_P3P` or `SOLVEPNP_AP3P`. In this case,
   ///   the method `SOLVEPNP_EPNP` will be used instead.
   ///
+  /// When the result is `false`, `rvec` and `tvec` are empty.
   /// C++: `cv::solvePnPRansac`
   ///
   /// - Parameters:
@@ -39,7 +40,6 @@ extension CV {
   ///   - imagePoints: Array of corresponding image points, Nx2 1-channel or 1xN/Nx1 2-channel, where N is the number of points. vector\<Point2d\> can be also passed here.
   ///   - cameraMatrix: Input camera intrinsic matrix `A = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
   ///   - distCoeffs: Input vector of distortion coefficients `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])\text{ of 4, 5, 8, 12 or 14 elements}`. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-  ///   - useExtrinsicGuess: Parameter used for `SOLVEPNP_ITERATIVE`. If true (1), the function uses the provided rvec and tvec values as initial approximations of the rotation and translation vectors, respectively, and further optimizes them.
   ///   - iterationsCount: Number of iterations.
   ///   - reprojectionError: Inlier threshold value used by the RANSAC procedure. The parameter value is the maximum allowed distance between the observed and computed point projections to consider it an inlier.
   ///   - confidence: The probability that the algorithm produces a useful result.
@@ -50,7 +50,6 @@ extension CV {
     imagePoints: Mat,
     cameraMatrix: Mat,
     distCoeffs: Mat,
-    useExtrinsicGuess: Bool = false,
     iterationsCount: Int = 100,
     reprojectionError: Float = 8.0,
     confidence: Double = 0.99,
@@ -59,21 +58,21 @@ extension CV {
     var _out_rvec = Mat()
     var _out_tvec = Mat()
     var _out_inliers = Mat()
-    let _other = try Self.solvePnPRansac(objectPoints, imagePoints: imagePoints, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, useExtrinsicGuess: useExtrinsicGuess, iterationsCount: iterationsCount, reprojectionError: reprojectionError, confidence: confidence, flags: flags, into: &_out_rvec, tvec: &_out_tvec, inliers: &_out_inliers)
+    let _other = try Self.solvePnPRansac(objectPoints, imagePoints: imagePoints, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, iterationsCount: iterationsCount, reprojectionError: reprojectionError, confidence: confidence, flags: flags, into: &_out_rvec, tvec: &_out_tvec, inliers: &_out_inliers)
     return (result: _other, rvec: _out_rvec, tvec: _out_tvec, inliers: _out_inliers)
   }
 
   /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences using the RANSAC scheme to deal with bad matches.
   /// C++: `cv::solvePnPRansac`
-  /// - Parameter rvec: Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
-  /// - Parameter tvec: Output translation vector. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
-  /// - Parameter inliers: Output vector that contains indices of inliers in objectPoints and imagePoints . OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// When the result is `false`, `rvec` and `tvec` are empty.
+  /// - Parameter rvec: Output rotation vector (see `Rodrigues` ) that, together with tvec, brings points from the model coordinate system to the camera coordinate system. Its contents are replaced. Unwritten elements are zero.
+  /// - Parameter tvec: Output translation vector. Its contents are replaced. Unwritten elements are zero.
+  /// - Parameter inliers: Output vector that contains indices of inliers in objectPoints and imagePoints . Its contents are replaced. Unwritten elements are zero.
   public static func solvePnPRansac(
     _ objectPoints: Mat,
     imagePoints: Mat,
     cameraMatrix: Mat,
     distCoeffs: Mat,
-    useExtrinsicGuess: Bool = false,
     iterationsCount: Int = 100,
     reprojectionError: Float = 8.0,
     confidence: Double = 0.99,
@@ -89,10 +88,10 @@ extension CV {
       return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
         return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
           return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-            return try rvec.withOutputHandle { _arg_rvec throws(OpenCVError) in
-              return try tvec.withOutputHandle { _arg_tvec throws(OpenCVError) in
-                return try inliers.withOutputHandle { _arg_inliers throws(OpenCVError) in
-                  try unsafe check(lcv_geometry_solvePnPRansac(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, useExtrinsicGuess, _arg_iterationsCount, reprojectionError, confidence, _arg_inliers, _arg_flags, &_result))
+            return try rvec.withZeroedHandle { _arg_rvec throws(OpenCVError) in
+              return try tvec.withZeroedHandle { _arg_tvec throws(OpenCVError) in
+                return try inliers.withZeroedHandle { _arg_inliers throws(OpenCVError) in
+                  try unsafe check(lcv_geometry_solvePnPRansac(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_iterationsCount, reprojectionError, confidence, _arg_inliers, _arg_flags, &_result))
                   return _result
                 }
               }
@@ -105,6 +104,67 @@ extension CV {
 }
 
 extension CV {
+  /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences using the RANSAC scheme to deal with bad matches.
+  /// Uses `rvec`, `tvec` as the initial estimate and replaces them with the solution.
+  /// C++: `cv::solvePnPRansac`
+  public static func solvePnPRansac(
+    _ objectPoints: Mat,
+    imagePoints: Mat,
+    cameraMatrix: Mat,
+    distCoeffs: Mat,
+    rvec: inout Mat,
+    tvec: inout Mat,
+    iterationsCount: Int = 100,
+    reprojectionError: Float = 8.0,
+    confidence: Double = 0.99,
+    flags: SolvePnPMethod = .iterative
+  ) throws(OpenCVError) -> (result: Bool, inliers: Mat) {
+    var _out_inliers = Mat()
+    let _other = try Self.solvePnPRansac(objectPoints, imagePoints: imagePoints, cameraMatrix: cameraMatrix, distCoeffs: distCoeffs, rvec: &rvec, tvec: &tvec, iterationsCount: iterationsCount, reprojectionError: reprojectionError, confidence: confidence, flags: flags, into: &_out_inliers)
+    return (result: _other, inliers: _out_inliers)
+  }
+
+  /// Finds an object pose `{}^{c}\mathbf{T}_o` from 3D-2D point correspondences using the RANSAC scheme to deal with bad matches.
+  /// Uses `rvec`, `tvec` as the initial estimate and replaces them with the solution.
+  /// C++: `cv::solvePnPRansac`
+  /// - Parameter inliers: Output vector that contains indices of inliers in objectPoints and imagePoints . Its contents are replaced. Unwritten elements are zero.
+  public static func solvePnPRansac(
+    _ objectPoints: Mat,
+    imagePoints: Mat,
+    cameraMatrix: Mat,
+    distCoeffs: Mat,
+    rvec: inout Mat,
+    tvec: inout Mat,
+    iterationsCount: Int = 100,
+    reprojectionError: Float = 8.0,
+    confidence: Double = 0.99,
+    flags: SolvePnPMethod = .iterative,
+    into inliers: inout Mat
+  ) throws(OpenCVError) -> Bool {
+    let _arg_iterationsCount = try iterationsCount.c
+    let _arg_flags = try flags.c
+    var _result = Bool()
+    return try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
+      return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
+        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
+          return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
+            return try rvec.withMutableHandle { _arg_rvec throws(OpenCVError) in
+              return try tvec.withMutableHandle { _arg_tvec throws(OpenCVError) in
+                return try inliers.withZeroedHandle { _arg_inliers throws(OpenCVError) in
+                  try unsafe check(lcv_geometry_solvePnPRansac_guess(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_iterationsCount, reprojectionError, confidence, _arg_inliers, _arg_flags, &_result))
+                  return _result
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+extension CV {
+  /// When the result is `false`, `rvec` and `tvec` are empty.
   /// C++: `cv::solvePnPRansac`
   public static func solvePnPRansac(
     _ objectPoints: Mat,
@@ -121,9 +181,10 @@ extension CV {
   }
 
   /// C++: `cv::solvePnPRansac`
-  /// - Parameter rvec: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
-  /// - Parameter tvec: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
-  /// - Parameter inliers: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
+  /// When the result is `false`, `rvec` and `tvec` are empty.
+  /// - Parameter rvec: The destination matrix. Its contents are replaced. Unwritten elements are zero.
+  /// - Parameter tvec: The destination matrix. Its contents are replaced. Unwritten elements are zero.
+  /// - Parameter inliers: The destination matrix. Its contents are replaced. Unwritten elements are zero.
   public static func solvePnPRansac(
     _ objectPoints: Mat,
     imagePoints: Mat,
@@ -142,9 +203,9 @@ extension CV {
       return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
         return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
           return try cameraMatrix.withMutableHandle { _arg_cameraMatrix throws(OpenCVError) in
-            return try rvec.withOutputHandle { _arg_rvec throws(OpenCVError) in
-              return try tvec.withOutputHandle { _arg_tvec throws(OpenCVError) in
-                return try inliers.withOutputHandle { _arg_inliers throws(OpenCVError) in
+            return try rvec.withZeroedHandle { _arg_rvec throws(OpenCVError) in
+              return try tvec.withZeroedHandle { _arg_tvec throws(OpenCVError) in
+                return try inliers.withZeroedHandle { _arg_inliers throws(OpenCVError) in
                   try unsafe check(lcv_geometry_solvePnPRansac_2(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, _arg_rvec, _arg_tvec, _arg_inliers, _arg_params, &_result))
                   return _result
                 }
@@ -396,12 +457,12 @@ extension CV {
     var _arg_tvecs = unsafe lcv_array()
     let _arg_flags = try flags.c
     var _result = Int32()
-    return try objectPoints.withHandle { _arg_objectPoints throws(OpenCVError) in
-      return try imagePoints.withHandle { _arg_imagePoints throws(OpenCVError) in
-        return try cameraMatrix.withHandle { _arg_cameraMatrix throws(OpenCVError) in
-          return try distCoeffs.withHandle { _arg_distCoeffs throws(OpenCVError) in
-            return try rvec.withHandle { _arg_rvec throws(OpenCVError) in
-              return try tvec.withHandle { _arg_tvec throws(OpenCVError) in
+    return try objectPoints.withArgumentHandle("solvePnPGeneric", keeping: .no) { _arg_objectPoints throws(OpenCVError) in
+      return try imagePoints.withArgumentHandle("solvePnPGeneric", keeping: .no) { _arg_imagePoints throws(OpenCVError) in
+        return try cameraMatrix.withArgumentHandle("solvePnPGeneric", keeping: .no) { _arg_cameraMatrix throws(OpenCVError) in
+          return try distCoeffs.withArgumentHandle("solvePnPGeneric", keeping: .no) { _arg_distCoeffs throws(OpenCVError) in
+            return try rvec.withArgumentHandle("solvePnPGeneric", keeping: .writing) { _arg_rvec throws(OpenCVError) in
+              return try tvec.withArgumentHandle("solvePnPGeneric", keeping: .writing) { _arg_tvec throws(OpenCVError) in
                 return try reprojectionError.withOutputHandle { _arg_reprojectionError throws(OpenCVError) in
                   try unsafe check(lcv_geometry_solvePnPGeneric(_arg_objectPoints, _arg_imagePoints, _arg_cameraMatrix, _arg_distCoeffs, &_arg_rvecs, &_arg_tvecs, useExtrinsicGuess, _arg_flags, _arg_rvec, _arg_tvec, _arg_reprojectionError, &_result))
                   return (result: Int(_result), rvecs: try unsafe Mat.liftArray(_arg_rvecs), tvecs: try unsafe Mat.liftArray(_arg_tvecs))
@@ -787,139 +848,6 @@ extension CV {
         try result.withOutputHandle { _result throws(OpenCVError) in
           try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
             try unsafe check(lcv_geometry_findEssentialMat_2(_arg_points1, _arg_points2, focal, _arg_pp, _arg_method, prob, threshold, _arg_maxIters, _arg_mask, _result))
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// Calculates an essential matrix from the corresponding points in two images from potentially two different cameras.
-  ///
-  /// This function estimates essential matrix based on the five-point algorithm solver in (Nister03) . (SteweniusCFS) is also a related. The epipolar geometry is described by the following equation:
-  ///
-  /// ```tex
-  /// [p_2; 1]^T K^{-T} E K^{-1} [p_1; 1] = 0
-  /// ```
-  ///
-  /// where `E` is an essential matrix, `p_1` and `p_2` are corresponding points in the first and the
-  /// second images, respectively. The result of this function may be passed further to
-  /// `decomposeEssentialMat` or  `recoverPose` to recover the relative pose between cameras.
-  ///
-  /// C++: `cv::findEssentialMat`
-  ///
-  /// - Parameters:
-  ///   - points1: Array of N (N \>= 5) 2D points from the first image. The point coordinates should be floating-point (single or double precision).
-  ///   - points2: Array of the second image points of the same size and format as points1.
-  ///   - cameraMatrix1: Camera matrix for the first camera `K = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
-  ///   - distCoeffs1: Input vector of distortion coefficients for the first camera `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])` of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-  ///   - cameraMatrix2: Camera matrix for the second camera `K = \begin{bmatrix} f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0 & 0 & 1 \end{bmatrix}` .
-  ///   - distCoeffs2: Input vector of distortion coefficients for the second camera `(k_1, k_2, p_1, p_2[, k_3[, k_4, k_5, k_6[, s_1, s_2, s_3, s_4[, \tau_x, \tau_y]]]])` of 4, 5, 8, 12 or 14 elements. If the vector is NULL/empty, the zero distortion coefficients are assumed.
-  ///   - method: Method for computing an essential matrix. - `RANSAC` for the RANSAC algorithm. - `LMEDS` for the LMedS algorithm.
-  ///   - prob: Parameter used for the RANSAC or LMedS methods only. It specifies a desirable level of confidence (probability) that the estimated matrix is correct.
-  ///   - threshold: Parameter used for RANSAC. It is the maximum distance from a point to an epipolar line in pixels, beyond which the point is considered an outlier and is not used for computing the final fundamental matrix. It can be set to something like 1-3, depending on the accuracy of the point localization, image resolution, and the image noise.
-  /// - Returns: `mask`: Output array of N elements, every element of which is set to 0 for outliers and to 1 for the other points. The array is computed only in the RANSAC and LMedS methods.
-  public static func findEssentialMat(
-    _ points1: Mat,
-    _ points2: Mat,
-    cameraMatrix1: Mat,
-    distCoeffs1: Mat,
-    cameraMatrix2: Mat,
-    distCoeffs2: Mat,
-    method: RobustEstimationMethod = .ransac,
-    prob: Double = 0.999,
-    threshold: Double = 1.0
-  ) throws(OpenCVError) -> (result: Mat, mask: Mat) {
-    var _out_result = Mat()
-    var _out_mask = Mat()
-    try Self.findEssentialMat(points1, points2, cameraMatrix1: cameraMatrix1, distCoeffs1: distCoeffs1, cameraMatrix2: cameraMatrix2, distCoeffs2: distCoeffs2, method: method, prob: prob, threshold: threshold, into: &_out_result, mask: &_out_mask)
-    return (result: _out_result, mask: _out_mask)
-  }
-
-  /// Calculates an essential matrix from the corresponding points in two images from potentially two different cameras.
-  /// C++: `cv::findEssentialMat`
-  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
-  /// - Parameter mask: Output array of N elements, every element of which is set to 0 for outliers and to 1 for the other points. The array is computed only in the RANSAC and LMedS methods. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
-  public static func findEssentialMat(
-    _ points1: Mat,
-    _ points2: Mat,
-    cameraMatrix1: Mat,
-    distCoeffs1: Mat,
-    cameraMatrix2: Mat,
-    distCoeffs2: Mat,
-    method: RobustEstimationMethod = .ransac,
-    prob: Double = 0.999,
-    threshold: Double = 1.0,
-    into result: inout Mat,
-    mask: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_method = try method.c
-    try points1.withHandle { _arg_points1 throws(OpenCVError) in
-      try points2.withHandle { _arg_points2 throws(OpenCVError) in
-        try cameraMatrix1.withHandle { _arg_cameraMatrix1 throws(OpenCVError) in
-          try distCoeffs1.withHandle { _arg_distCoeffs1 throws(OpenCVError) in
-            try cameraMatrix2.withHandle { _arg_cameraMatrix2 throws(OpenCVError) in
-              try distCoeffs2.withHandle { _arg_distCoeffs2 throws(OpenCVError) in
-                try result.withOutputHandle { _result throws(OpenCVError) in
-                  try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
-                    try unsafe check(lcv_geometry_findEssentialMat_3(_arg_points1, _arg_points2, _arg_cameraMatrix1, _arg_distCoeffs1, _arg_cameraMatrix2, _arg_distCoeffs2, _arg_method, prob, threshold, _arg_mask, _result))
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-extension CV {
-  /// C++: `cv::findEssentialMat`
-  public static func findEssentialMat(
-    _ points1: Mat,
-    _ points2: Mat,
-    cameraMatrix1: Mat,
-    cameraMatrix2: Mat,
-    distCoeff1: Mat,
-    distCoeff2: Mat,
-    params: UsacParams
-  ) throws(OpenCVError) -> (result: Mat, mask: Mat) {
-    var _out_result = Mat()
-    var _out_mask = Mat()
-    try Self.findEssentialMat(points1, points2, cameraMatrix1: cameraMatrix1, cameraMatrix2: cameraMatrix2, distCoeff1: distCoeff1, distCoeff2: distCoeff2, params: params, into: &_out_result, mask: &_out_mask)
-    return (result: _out_result, mask: _out_mask)
-  }
-
-  /// C++: `cv::findEssentialMat`
-  /// - Parameter result: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
-  /// - Parameter mask: The destination matrix. OpenCV can reuse its pixels when they are exclusive and the shape and type fit.
-  public static func findEssentialMat(
-    _ points1: Mat,
-    _ points2: Mat,
-    cameraMatrix1: Mat,
-    cameraMatrix2: Mat,
-    distCoeff1: Mat,
-    distCoeff2: Mat,
-    params: UsacParams,
-    into result: inout Mat,
-    mask: inout Mat
-  ) throws(OpenCVError) {
-    let _arg_params = try params.c
-    try points1.withHandle { _arg_points1 throws(OpenCVError) in
-      try points2.withHandle { _arg_points2 throws(OpenCVError) in
-        try cameraMatrix1.withHandle { _arg_cameraMatrix1 throws(OpenCVError) in
-          try cameraMatrix2.withHandle { _arg_cameraMatrix2 throws(OpenCVError) in
-            try distCoeff1.withHandle { _arg_distCoeff1 throws(OpenCVError) in
-              try distCoeff2.withHandle { _arg_distCoeff2 throws(OpenCVError) in
-                try result.withOutputHandle { _result throws(OpenCVError) in
-                  try mask.withOutputHandle { _arg_mask throws(OpenCVError) in
-                    try unsafe check(lcv_geometry_findEssentialMat_4(_arg_points1, _arg_points2, _arg_cameraMatrix1, _arg_cameraMatrix2, _arg_distCoeff1, _arg_distCoeff2, _arg_mask, _arg_params, _result))
-                  }
-                }
-              }
-            }
           }
         }
       }
