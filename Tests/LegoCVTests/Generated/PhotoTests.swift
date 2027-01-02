@@ -22,6 +22,17 @@ import Testing
                                                    h: 6, hColor: 10, templateWindowSize: 3, searchWindowSize: 7),
                matches: "photo/multiColor")
     try expect(CV.denoise_TVL1(observations, lambda: 0.75, iterations: 8), matches: "photo/tvl1")
+    try expect(CV.fastNlMeansDenoising(source, h: [6]), matches: "photo/channelsDefault")
+    try expect(CV.fastNlMeansDenoisingColored(source), matches: "photo/coloredDefault")
+    try expect(CV.fastNlMeansDenoisingMulti(observations, imgToDenoiseIndex: 1, temporalWindowSize: 3),
+               matches: "photo/multiDefault")
+    try expect(CV.fastNlMeansDenoisingMulti(frames, imgToDenoiseIndex: 1, temporalWindowSize: 3, h: [6]),
+               matches: "photo/multiChannelsDefault")
+    try expect(CV.fastNlMeansDenoisingColoredMulti(frames, imgToDenoiseIndex: 1, temporalWindowSize: 3),
+               matches: "photo/multiColorDefault")
+    var reused = try Mat(rows: source.rows, cols: source.cols, channels: 3)
+    try CV.fastNlMeansDenoisingColored(source, into: &reused)
+    try expect(reused, matches: "photo/coloredDefault")
     #expect(throws: OpenCVError.self) { try CV.fastNlMeansDenoising(source, h: [1, 2]) }
     #expect(throws: OpenCVError.self) {
       try CV.fastNlMeansDenoisingMulti(frames, imgToDenoiseIndex: 0, temporalWindowSize: 3)
@@ -48,6 +59,7 @@ import Testing
     try expect(background, matches: "photo/background")
     let holes = try fixture("photo/holes")
     try expect(CV.inpaint(source, inpaintMask: holes, inpaintRadius: 2.5, flags: .ns), matches: "photo/inpaint")
+    try expect(CV.inpaint(source, inpaintMask: holes, inpaintRadius: 2.5, flags: .telea), matches: "photo/inpaintTelea")
     #expect(throws: OpenCVError.self) { try CV.inpaint(source, inpaintMask: background, inpaintRadius: 1, flags: .ns) }
     #expect(throws: OpenCVError.self) {
       try CV.seamlessClone(source, dst: background, mask: mask, p: Point(), flags: .normalClone)
@@ -135,9 +147,155 @@ import Testing
     #expect(throws: OpenCVError.self) {
       try CV.correctChromaticAberration(src, coefficients: model.coeffMat, imageSize: Size(), calibDegree: 1)
     }
+    for empty in try [Mat(rows: 5, cols: 0, channels: 3), Mat(rows: 0, cols: 5, channels: 3)] {
+      expectError(code: Code.assertion, containing: "empty") {
+        _ = try CV.correctChromaticAberration(empty, coefficients: model.coeffMat, imageSize: Size(width: empty.cols, height: empty.rows),
+                                              calibDegree: model.degree)
+      }
+    }
     #expect(throws: OpenCVError.self) {
       try CV.correctChromaticAberration(src, coefficients: raw, imageSize: model.calibSize, calibDegree: 1)
     }
+  }
+
+  private func image(_ rows: Int, _ cols: Int, _ channels: Int = 3) throws -> Mat {
+    try Mat(rows: rows, cols: cols, channels: channels, elements: [UInt8](repeating: 90, count: rows * cols * channels))
+  }
+
+  private func floats(_ rows: Int, _ cols: Int, _ channels: Int = 3) throws -> Mat {
+    try Mat(rows: rows, cols: cols, channels: channels, elements: [Float](repeating: 0.5, count: rows * cols * channels))
+  }
+
+  /// OpenCV writes three bytes per pixel and keeps two gradients per channel without looking at the type.
+  @Test func editingRequiresThreeChannelsOfBytes() throws {
+    let source = try fixture("photo/input"), mask = try fixture("photo/mask"), point = Point(x: 17, y: 11)
+    let background = try fixture("photo/background")
+    for invalid in try [1, 2, 4].map({ try image(30, 36, $0) }) + [floats(30, 36)] {
+      expectError(code: Code.assertion, containing: "arg_dst") {
+        _ = try CV.seamlessClone(source, dst: invalid, mask: mask, p: point, flags: .mixedClone)
+      }
+    }
+    for invalid in try [1, 2, 4].map({ try image(source.rows, source.cols, $0) }) + [floats(source.rows, source.cols)] {
+      if invalid.channels != 1 {
+        expectError(code: Code.assertion, containing: "arg_src") {
+          _ = try CV.seamlessClone(invalid, dst: background, mask: mask, p: point, flags: .normalClone)
+        }
+      }
+      expectError(code: Code.assertion, containing: "CV_8UC3") { _ = try CV.colorChange(invalid, mask: mask) }
+      expectError(code: Code.assertion, containing: "CV_8UC3") { _ = try CV.illuminationChange(invalid, mask: mask) }
+      expectError(code: Code.assertion, containing: "CV_8UC3") { _ = try CV.textureFlattening(invalid, mask: mask) }
+    }
+    expectError(code: Code.assertion, containing: "arg_flags") {
+      _ = try CV.seamlessClone(source, dst: background, mask: mask, p: point, flags: .other(0))
+    }
+  }
+
+  @Test func inpaintingNeedsTwoRowsAndColumns() throws {
+    for (rows, cols) in [(1, 9), (9, 1)] {
+      let line = try image(rows, cols)
+      var mask = try Mat(rows: rows, cols: cols)
+      for flags in [InpaintMethod.telea, .ns] {
+        // Nothing to fill in leaves the image as it is.
+        #expect(try CV.inpaint(line, inpaintMask: mask, inpaintRadius: 2, flags: flags).elements(as: UInt8.self)
+                == line.elements(as: UInt8.self))
+      }
+      try mask.setElement(UInt8(1), at: [0, 0])
+      for flags in [InpaintMethod.telea, .ns] {
+        expectError(code: Code.assertion, containing: "rows > 1") {
+          _ = try CV.inpaint(line, inpaintMask: mask, inpaintRadius: 2, flags: flags)
+        }
+      }
+    }
+  }
+
+  @Test func denoisingWindowsHaveLimits() throws {
+    let source = try fixture("photo/input"), gray = try fixture("photo/gray")
+    for window in [-5, -3] {
+      for (template, search) in [(3, window), (window, 7)] {
+        expectError(code: Code.assertion, containing: "validWindows") {
+          _ = try CV.fastNlMeansDenoising(gray, templateWindowSize: template, searchWindowSize: search)
+        }
+        expectError(code: Code.assertion, containing: "validWindows") {
+          _ = try CV.fastNlMeansDenoising(source, h: [3], templateWindowSize: template, searchWindowSize: search)
+        }
+        expectError(code: Code.assertion, containing: "validWindows") {
+          _ = try CV.fastNlMeansDenoisingColored(source, templateWindowSize: template, searchWindowSize: search)
+        }
+        expectError(code: Code.assertion, containing: "validWindows") {
+          _ = try CV.fastNlMeansDenoisingMulti([gray, gray, gray], imgToDenoiseIndex: 1, temporalWindowSize: 3,
+                                               templateWindowSize: template, searchWindowSize: search)
+        }
+        expectError(code: Code.assertion, containing: "validWindows") {
+          _ = try CV.fastNlMeansDenoisingMulti([gray, gray, gray], imgToDenoiseIndex: 1, temporalWindowSize: 3, h: [3],
+                                               templateWindowSize: template, searchWindowSize: search)
+        }
+        expectError(code: Code.assertion, containing: "validWindows") {
+          _ = try CV.fastNlMeansDenoisingColoredMulti([source, source, source], imgToDenoiseIndex: 1, temporalWindowSize: 3,
+                                                      templateWindowSize: template, searchWindowSize: search)
+        }
+      }
+      expectError(code: Code.assertion, containing: "temporalWindowSize > 0") {
+        _ = try CV.fastNlMeansDenoisingMulti([gray, gray, gray], imgToDenoiseIndex: 1, temporalWindowSize: window)
+      }
+    }
+    // The largest distance between two windows has to fit in an Int32, which is an index of the weights.
+    let board = try Mat(rows: 8, cols: 8, channels: 4, elements: (0..<256).map { (i: Int) -> UInt8 in
+      (i / 4 + i / 32) % 2 == 0 ? 0 : 255
+    })
+    #expect(try CV.fastNlMeansDenoising(board, templateWindowSize: 89, searchWindowSize: 3).rows == 8)
+    expectError(code: Code.assertion, containing: "validWindows") {
+      _ = try CV.fastNlMeansDenoising(board, templateWindowSize: 91, searchWindowSize: 3)
+    }
+    expectError(code: Code.assertion, containing: "validWindows") {
+      _ = try CV.fastNlMeansDenoisingMulti([board, board, board], imgToDenoiseIndex: 1, temporalWindowSize: 3,
+                                           templateWindowSize: 95, searchWindowSize: 3)
+    }
+  }
+
+  @Test func totalVariationRequiresBytes() throws {
+    let gray = try fixture("photo/gray")
+    for invalid in try [floats(gray.rows, gray.cols, 1), image(gray.rows, gray.cols)] {
+      expectError(code: Code.assertion, containing: "CV_8U") { _ = try CV.denoise_TVL1([invalid, invalid]) }
+      expectError(code: Code.assertion, containing: "CV_8U") { _ = try CV.denoise_TVL1([gray, invalid]) }
+    }
+    expectError(code: Code.assertion, containing: "CV_8U") { _ = try CV.denoise_TVL1([Mat(rows: 5, cols: 0)]) }
+  }
+
+  @Test func edgeAwareFiltersCheckImagesAndScales() throws {
+    let source = try fixture("photo/input")
+    for flags in [EdgePreservingFilter.recursive, .normalizedConvolution] {
+      for invalid in try [image(40, 40, 4), Mat(rows: 5, cols: 0, channels: 3), Mat(rows: 0, cols: 5, channels: 3)] {
+        expectError(code: Code.assertion, containing: "arg_src") { _ = try CV.edgePreservingFilter(invalid, flags: flags) }
+      }
+      for (s, r) in [(60, 0), (60, -0.4), (-60, 0.4), (Float.nan, 0.4)] as [(Float, Float)] {
+        expectError(code: Code.assertion, containing: "sigma") {
+          _ = try CV.edgePreservingFilter(source, flags: flags, sigmaS: s, sigmaR: r)
+        }
+      }
+    }
+    expectError(code: Code.assertion, containing: "arg_src") {
+      _ = try CV.edgePreservingFilter(image(40, 40, 1), flags: .normalizedConvolution)
+    }
+    expectError(code: Code.assertion, containing: "arg_flags") { _ = try CV.edgePreservingFilter(source, flags: .other(9)) }
+    for invalid in try [Mat(rows: 5, cols: 0, channels: 3), Mat(rows: 0, cols: 5, channels: 3)] {
+      expectError(code: Code.assertion, containing: "empty") { _ = try CV.stylization(invalid) }
+      expectError(code: Code.assertion, containing: "empty") { _ = try CV.pencilSketch(invalid) }
+    }
+    for (s, r) in [(60, 0), (60, -0.4), (-60, 0.4), (0, 0.4)] as [(Float, Float)] {
+      expectError(code: Code.assertion, containing: "sigma") { _ = try CV.stylization(source, sigmaS: s, sigmaR: r) }
+      expectError(code: Code.assertion, containing: "sigma") { _ = try CV.pencilSketch(source, sigmaS: s, sigmaR: r) }
+      if s != 0 {
+        expectError(code: Code.assertion, containing: "sigma") { _ = try CV.detailEnhance(source, sigmaS: s, sigmaR: r) }
+      }
+    }
+    // The normalized convolution reads outside of its sums if no pixel of a row is as far as its radius.
+    let flat = try image(50, 50)
+    expectError(code: Code.assertion, containing: "fitsConvolution") {
+      _ = try CV.edgePreservingFilter(flat, flags: .normalizedConvolution)
+    }
+    expectError(code: Code.assertion, containing: "fitsConvolution") { _ = try CV.stylization(flat) }
+    try expect(CV.edgePreservingFilter(flat, flags: .normalizedConvolution, sigmaS: 30), matches: "photo/flat")
+    try expect(CV.edgePreservingFilter(flat), matches: "photo/flat")
   }
 
   @Test func photoChoicesMatchTheHeaders() throws {

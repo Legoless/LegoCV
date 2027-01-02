@@ -15,6 +15,10 @@ void denoise(Fixtures &f, const Mat &src, const Mat &gray) {
   const std::vector<float> strengths{2.f, 8.f, 5.f};
   fastNlMeansDenoising(gray, out);
   f.write("photo/denoise", out);
+  fastNlMeansDenoising(src, out, std::vector<float>{6.f});
+  f.write("photo/channelsDefault", out);
+  fastNlMeansDenoisingColored(src, out);
+  f.write("photo/coloredDefault", out);
   fastNlMeansDenoising(src, out, strengths, 3, 5, NORM_L1);
   f.write("photo/channels", out);
   fastNlMeansDenoisingColored(src, out, 4.f, 9.f, 3, 7);
@@ -28,6 +32,12 @@ void denoise(Fixtures &f, const Mat &src, const Mat &gray) {
   }
   fastNlMeansDenoisingMulti(observations, out, 1, 3, 5.f, 3, 7);
   f.write("photo/multi", out);
+  fastNlMeansDenoisingMulti(observations, out, 1, 3);
+  f.write("photo/multiDefault", out);
+  fastNlMeansDenoisingMulti(frames, out, 1, 3, std::vector<float>{6.f});
+  f.write("photo/multiChannelsDefault", out);
+  fastNlMeansDenoisingColoredMulti(frames, out, 1, 3);
+  f.write("photo/multiColorDefault", out);
   fastNlMeansDenoisingMulti(frames, out, 1, 3, strengths, 3, 5, NORM_L1);
   f.write("photo/multiChannels", out);
   fastNlMeansDenoisingColoredMulti(frames, out, 1, 3, 6.f, 10.f, 3, 7);
@@ -64,6 +74,8 @@ void edits(Fixtures &f, const Mat &src) {
   f.write("photo/holes", holes);
   inpaint(src, holes, out, 2.5, INPAINT_NS);
   f.write("photo/inpaint", out);
+  inpaint(src, holes, out, 2.5, INPAINT_TELEA);
+  f.write("photo/inpaintTelea", out);
   decolor(src, out, color);
   f.write("photo/decolor", out);
   f.write("photo/boost", color);
@@ -74,6 +86,8 @@ void edits(Fixtures &f, const Mat &src) {
   f.write("photo/recursive", out);
   edgePreservingFilter(src, out, NORMCONV_FILTER, 17, 0.32f);
   f.write("photo/edge", out);
+  edgePreservingFilter(Mat(50, 50, CV_8UC3, Scalar::all(90)), out, NORMCONV_FILTER, 30);
+  f.write("photo/flat", out);
   detailEnhance(src, out);
   f.write("photo/detail", out);
   pencilSketch(src, out, color, 11, 0.12f, 0.04f);

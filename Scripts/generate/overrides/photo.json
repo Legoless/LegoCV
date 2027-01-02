@@ -125,26 +125,81 @@
       "lcv::mat(arg_coloredPatchesMask).empty() || (lcv::mat(arg_coloredPatchesMask).type() == CV_8U && lcv::mat(arg_coloredPatchesMask).size() == lcv::mat(arg_src).size())",
       "arg_refColorSpace >= cv::ccm::COLOR_SPACE_SRGB && arg_refColorSpace <= cv::ccm::COLOR_SPACE_LAB_E_10"
     ],
-    "cv.ccm.ColorCorrectionModel.setWeightsList": [
-      "lcv::mat(arg_weightsList).empty() || lcv::mat(arg_weightsList).type() == CV_64F"
-    ],
-    "cv.ccm.ColorCorrectionModel.setColorSpace": [
-      "arg_cs >= cv::ccm::COLOR_SPACE_SRGB && arg_cs <= cv::ccm::COLOR_SPACE_REC_2020_RGB"
-    ],
+    "cv.ccm.ColorCorrectionModel.setWeightsList": ["lcv::mat(arg_weightsList).empty() || lcv::mat(arg_weightsList).type() == CV_64F"],
+    "cv.ccm.ColorCorrectionModel.setColorSpace": ["arg_cs >= cv::ccm::COLOR_SPACE_SRGB && arg_cs <= cv::ccm::COLOR_SPACE_REC_2020_RGB"],
     "cv.segmentation.IntelligentScissorsMB.buildMap": ["instance->bounds.contains(value_sourcePt)"],
     "cv.segmentation.IntelligentScissorsMB.getContour": ["instance->bounds.contains(value_targetPt)"],
     "cv.ccm.ColorCorrectionModel.write": ["!instance->object->getColorCorrectionMatrix().empty()"],
     "cv.ccm.ColorCorrectionModel.getLoss": ["!instance->object->getColorCorrectionMatrix().empty()"],
+    "cv.MergeExposures.process": [
+      "dynamic_cast<cv::MergeMertens *>(instance->object.get()) || lcv::validExposures(value_src, lcv::mat(arg_times))",
+      "!dynamic_cast<cv::MergeDebevec *>(instance->object.get()) || value_src.front().channels() == 3 || !lcv::mat(arg_response).empty()"
+    ],
+    "cv.MergeDebevec.process": [
+      "lcv::validExposures(value_src, lcv::mat(arg_times))",
+      "value_src.front().channels() == 3"
+    ],
+    "cv.MergeRobertson.process": ["lcv::validExposures(value_src, lcv::mat(arg_times))"],
     "cv.CalibrateCRF.process": [
-      "!value_src.empty() && lcv::mat(arg_times).type() == CV_32F",
+      "lcv::validExposures(value_src, lcv::mat(arg_times))",
       "!dynamic_cast<cv::CalibrateRobertson *>(instance->object.get()) || value_src.front().type() == CV_8UC3"
     ],
     "cv.correctChromaticAberration": [
+      "!lcv::mat(arg_input_image).empty()",
       "lcv::mat(arg_input_image).channels() == 3 || lcv::mat(arg_input_image).channels() == 1",
       "lcv::mat(arg_input_image).channels() == 3 || (arg_bayer_pattern && ((*arg_bayer_pattern >= cv::COLOR_BayerBG2BGR && *arg_bayer_pattern <= cv::COLOR_BayerGR2BGR) || (*arg_bayer_pattern >= cv::COLOR_BayerBG2BGR_VNG && *arg_bayer_pattern <= cv::COLOR_BayerGR2BGR_VNG) || (*arg_bayer_pattern >= cv::COLOR_BayerBG2BGR_EA && *arg_bayer_pattern <= cv::COLOR_BayerGR2BGR_EA)))"
     ],
-    "cv.stylization": ["lcv::mat(arg_src).type() == CV_8UC3"],
-    "cv.pencilSketch": ["lcv::mat(arg_src).type() == CV_8UC3"]
+    "cv.stylization": [
+      "lcv::mat(arg_src).type() == CV_8UC3 && !lcv::mat(arg_src).empty()",
+      "arg_sigma_r > 0 && arg_sigma_s > 0",
+      "lcv::fitsConvolution(lcv::mat(arg_src), arg_sigma_s, arg_sigma_r)"
+    ],
+    "cv.pencilSketch": [
+      "lcv::mat(arg_src).type() == CV_8UC3 && !lcv::mat(arg_src).empty()",
+      "arg_sigma_r > 0 && arg_sigma_s > 0"
+    ],
+    "cv.AlignExposures.process": ["value_src.size() < 2 || !dynamic_cast<cv::AlignMTB *>(instance->object.get()) || lcv::validAlignment(value_src.front(), lcv::ref<cv::AlignMTB>(instance).getMaxBits())"],
+    "cv.AlignMTB.process": ["value_src.size() < 2 || lcv::validAlignment(value_src.front(), lcv::ref<cv::AlignMTB>(instance).getMaxBits())"],
+    "cv.AlignMTB.calculateShift": ["lcv::validAlignment(lcv::mat(arg_img0), lcv::ref<cv::AlignMTB>(instance).getMaxBits())"],
+    "cv.AlignMTB.computeBitmaps": ["lcv::mat(arg_img).channels() == 1"],
+    "cv.denoise_TVL1": ["!value_observations.empty() && std::all_of(value_observations.begin(), value_observations.end(), [](const auto &image) { return image.type() == CV_8U && !image.empty(); })"],
+    "cv.fastNlMeansDenoising(src, dst, h, templateWindowSize, searchWindowSize)": ["lcv::validWindows(lcv::mat(arg_src), arg_templateWindowSize, arg_searchWindowSize)"],
+    "cv.fastNlMeansDenoising(src, dst, h, templateWindowSize, searchWindowSize, normType)": ["lcv::validWindows(lcv::mat(arg_src), arg_templateWindowSize, arg_searchWindowSize, arg_normType)"],
+    "cv.fastNlMeansDenoisingColored": ["lcv::validWindows(lcv::mat(arg_src), arg_templateWindowSize, arg_searchWindowSize)"],
+    "cv.fastNlMeansDenoisingMulti(srcImgs, dst, imgToDenoiseIndex, temporalWindowSize, h, templateWindowSize, searchWindowSize)": [
+      "arg_temporalWindowSize > 0 && !value_srcImgs.empty()",
+      "lcv::validWindows(value_srcImgs.front(), arg_templateWindowSize, arg_searchWindowSize)"
+    ],
+    "cv.fastNlMeansDenoisingMulti(srcImgs, dst, imgToDenoiseIndex, temporalWindowSize, h, templateWindowSize, searchWindowSize, normType)": [
+      "arg_temporalWindowSize > 0 && !value_srcImgs.empty()",
+      "lcv::validWindows(value_srcImgs.front(), arg_templateWindowSize, arg_searchWindowSize, arg_normType)"
+    ],
+    "cv.fastNlMeansDenoisingColoredMulti": [
+      "arg_temporalWindowSize > 0 && !value_srcImgs.empty()",
+      "lcv::validWindows(value_srcImgs.front(), arg_templateWindowSize, arg_searchWindowSize)"
+    ],
+    "cv.inpaint": ["(lcv::mat(arg_src).rows > 1 && lcv::mat(arg_src).cols > 1) || lcv::mat(arg_inpaintMask).empty() || size_t(cv::countNonZero(lcv::mat(arg_inpaintMask))) % lcv::mat(arg_inpaintMask).total() == 0"],
+    "cv.seamlessClone": [
+      "lcv::mat(arg_dst).type() == CV_8UC3",
+      "lcv::mat(arg_src).channels() == 1 || lcv::mat(arg_src).channels() == 3 || (lcv::mat(arg_src).channels() == 4 && (arg_flags == cv::MONOCHROME_TRANSFER || arg_flags == cv::MONOCHROME_TRANSFER_WIDE))",
+      "lcv::mat(arg_src).depth() == CV_8U",
+      "(arg_flags >= cv::NORMAL_CLONE && arg_flags <= cv::MONOCHROME_TRANSFER) || (arg_flags >= cv::NORMAL_CLONE_WIDE && arg_flags <= cv::MONOCHROME_TRANSFER_WIDE)"
+    ],
+    "cv.colorChange": ["lcv::mat(arg_src).type() == CV_8UC3"],
+    "cv.illuminationChange": ["lcv::mat(arg_src).type() == CV_8UC3"],
+    "cv.textureFlattening": ["lcv::mat(arg_src).type() == CV_8UC3"],
+    "cv.edgePreservingFilter": [
+      "!lcv::mat(arg_src).empty() && (arg_flags == cv::RECURS_FILTER || arg_flags == cv::NORMCONV_FILTER)",
+      "lcv::mat(arg_src).channels() == 3 || (arg_flags == cv::RECURS_FILTER && lcv::mat(arg_src).channels() < 3)",
+      "arg_sigma_r > 0 && arg_sigma_s >= 0",
+      "arg_flags != cv::NORMCONV_FILTER || (arg_sigma_s > 0 && lcv::fitsConvolution(lcv::mat(arg_src), arg_sigma_s, arg_sigma_r))"
+    ],
+    "cv.detailEnhance": ["arg_sigma_r > 0 && arg_sigma_s >= 0"],
+    "cv.ccm.ColorCorrectionModel.setLinearizationDegree": ["arg_deg >= 0"],
+    "cv.ccm.ColorCorrectionModel.read": [
+      "(int(lcv::ref<cv::FileNode>(arg_node)[\"linear_type\"]) != cv::ccm::LINEARIZATION_COLORPOLYFIT && int(lcv::ref<cv::FileNode>(arg_node)[\"linear_type\"]) != cv::ccm::LINEARIZATION_COLORLOGPOLYFIT) || lcv::validCurve(lcv::ref<cv::FileNode>(arg_node)[\"linear\"], {\"pr\", \"pg\", \"pb\"}, int(lcv::ref<cv::FileNode>(arg_node)[\"linear_type\"]) == cv::ccm::LINEARIZATION_COLORLOGPOLYFIT)",
+      "(int(lcv::ref<cv::FileNode>(arg_node)[\"linear_type\"]) != cv::ccm::LINEARIZATION_GRAYPOLYFIT && int(lcv::ref<cv::FileNode>(arg_node)[\"linear_type\"]) != cv::ccm::LINEARIZATION_GRAYLOGPOLYFIT) || lcv::validCurve(lcv::ref<cv::FileNode>(arg_node)[\"linear\"], {\"p\"}, int(lcv::ref<cv::FileNode>(arg_node)[\"linear_type\"]) == cv::ccm::LINEARIZATION_GRAYLOGPOLYFIT)"
+    ]
   },
   "modes": {
     "cv.denoise_TVL1": {"result": "O"},

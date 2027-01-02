@@ -138,6 +138,10 @@ void exposures(Fixtures &f) {
   // Two terms make the sum independent of worker scheduling.
   mertens->process(std::vector<Mat>{frames[0], frames[2]}, out);
   f.write("photo/fusion", out);
+  // Fusion has the exposure arguments of the other merges and ignores them.
+  Mat same;
+  mertens->process(std::vector<Mat>{frames[0], frames[2]}, same, Mat_<double>({2, 1}, {0.25, 1}), Mat());
+  CV_Assert(norm(out, same, NORM_INF) == 0);
 }
 
 }  // namespace

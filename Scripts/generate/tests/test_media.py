@@ -249,6 +249,14 @@ class MediaTests(unittest.TestCase):
         compose = self.call("stitching", "cv.Stitcher.composePanorama", "pano")
         self.assertIn("instance->hasSeams", cpp.function(compose))
 
+    def test_every_merge_checks_the_exposure_times(self):
+        calls = [c for c in self.api.calls["photo"] if any(p.name == "times" for p in c.params)
+                 and not c.source.name.startswith("cv.Align")]
+        self.assertEqual({c.source.name for c in calls}, {"cv." + name + ".process" for name in (
+            "CalibrateCRF", "MergeExposures", "MergeDebevec", "MergeRobertson")})
+        for call in calls:
+            self.assertIn("lcv::validExposures(value_src, lcv::mat(arg_times))", cpp.function(call), call.c)
+
     def test_decoders_accept_the_bytes_returned_by_encoders(self):
         for name in ("imdecode", "imdecodemulti", "imdecodeanimation", "imdecodeWithMetadata"):
             calls = [c for c in self.api.calls["imgcodecs"] if c.name == name]

@@ -75,6 +75,15 @@ void photoColor(Fixtures &f) {
   restored.read(node);
   restored.correctImage(input, corrected, true);
   f.write("photo/restored", corrected);
+  // A fitted polynomial for each channel. The stored model has to give the same image.
+  for (auto type : {LINEARIZATION_COLORPOLYFIT, LINEARIZATION_COLORLOGPOLYFIT}) {
+    ColorCorrectionModel curve(samples, target, COLOR_SPACE_SRGBL);
+    curve.setLinearization(type);
+    curve.setLinearizationDegree(2);
+    curve.compute();
+    curve.correctImage(input, corrected);
+    f.write(type == LINEARIZATION_COLORPOLYFIT ? "photo/polynomial" : "photo/logPolynomial", corrected);
+  }
   numbers(f, "photo/loss", {chart.getLoss(), simple.getLoss(), weighted.getLoss(), restored.getLoss()});
   numbers(f, "photo/serialized", {node["gamma"].real(), node["deg"].real(), node["shape"].real(),
                                   node["ccm_type"].real(), node["linear_type"].real(), node["distance"].real()});

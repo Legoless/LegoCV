@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import LegoCV
 
@@ -109,6 +110,35 @@ import Testing
       #expect(throws: OpenCVError.self) { try Model().setColorSpace(space) }
     }
     #expect(throws: OpenCVError.self) { try Model().setColorSpace(.linearSrgb) }
+  }
+
+  /// Evaluating a polynomial reads one `Double` more than its degree from the file's matrix.
+  @Test func storedPolynomialsMustMatchTheirDegree() throws {
+    let source = try fixture("photo/samples"), colors = try fixture("photo/target"), input = try fixture("Generated/patch")
+    for (type, name) in [(CV.ccm.LinearizationType.colorPolyFit, "photo/polynomial"), (.colorLogPolyFit, "photo/logPolynomial")] {
+      let model = try Model(src: source, colors: colors, refColorSpace: .linearSrgb)
+      try model.setLinearization(type)
+      try model.setLinearizationDegree(2)
+      try model.compute()
+      let file = try FileStorage(filename: "model.yml", flags: [.write, .memory])
+      try model.write(file)
+      let text = try file.releaseAndGetString()
+      func load(_ text: String) throws -> Model {
+        let stored = try FileStorage(filename: text, flags: [.read, .memory])
+        let model = try Model()
+        try model.read(stored.getNode("ColorCorrectionModel"))
+        return model
+      }
+      try expect(model.correctImage(input), matches: name)
+      try expect(load(text).correctImage(input), matches: name)
+      for (old, new) in [("deg: 2", "deg: 5"), ("deg: 2", "deg: -1"), ("pg:", "px:"), ("dt: d", "dt: f")] {
+        try #require(text.contains(old))
+        expectError(code: Code.assertion, containing: "validCurve") { _ = try load(text.replacingOccurrences(of: old, with: new)) }
+      }
+      for degree in [-1, -2] {
+        expectError(code: Code.assertion, containing: "arg_deg") { try model.setLinearizationDegree(degree) }
+      }
+    }
   }
 
   @Test func emptyModelAndInvalidColorSamples() throws {

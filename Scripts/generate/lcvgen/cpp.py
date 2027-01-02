@@ -350,6 +350,8 @@ def function(call):
     if source.name == "cv.Tracker.init":
         before.append("instance->initialized = instance->hasScore = false;")
     before.extend(f"CV_Assert({check});" for check in call.checks)
+    if source.name == "cv.CalibrateCRF.process":
+        before.append("lcv::removePadding(value_src);")
     if source.name in ("cv.Stitcher.estimateTransform", "cv.Stitcher.stitch"):
         before.append("instance->hasTransform = instance->hasSeams = false;")
     if source.name == "cv.Stitcher.composePanorama":

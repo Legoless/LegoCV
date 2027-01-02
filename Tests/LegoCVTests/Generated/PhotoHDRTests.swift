@@ -109,8 +109,108 @@ import Testing
     try expect(irradiance.process(frames, times: times, response: response), matches: "photo/linearCurveMerge", floating)
     try expect(mertens.process([frames[0], frames[2]]), matches: "photo/fusion", floating)
 
+    // Fusion has the exposure arguments of the other merges and ignores them.
+    let ignored = try Mat(rows: 2, cols: 1, elements: [0.25, 1.0])
+    try expect(mertens.process([frames[0], frames[2]], times: ignored, response: Mat()), matches: "photo/fusion", floating)
+
     #expect(throws: OpenCVError.self) { try robertson.process(gray, times: times) }
     #expect(throws: OpenCVError.self) { try debevec.process(gray, times: frames[0]) }
     #expect(throws: OpenCVError.self) { try logarithmic.process([frames[0]], times: times) }
+  }
+
+  /// The calibrations step through the pixels of an image as if its rows had no padding.
+  @Test func calibrationAcceptsRegions() throws {
+    let frames = try (0..<3).map { try fixture("photo/exposure\($0)") }
+    let regions = try frames.map { frame in
+      try CV.copyMakeBorder(frame, top: 1, bottom: 2, left: 3, right: 1, borderType: .constant, value: Scalar(7, 99, 200))
+        .region(rows: 1..<(1 + frame.rows), cols: 3..<(3 + frame.cols))
+    }
+    #expect(regions[0].bytesPerRow > frames[0].bytesPerRow)
+    let times = try fixture("photo/times")
+    let calibrations = try [CV.createCalibrateDebevec(), CV.createCalibrateRobertson()] as [CalibrateCRF]
+    for calibrate in calibrations {
+      let expected = try calibrate.process(frames, times: times)
+      // The check for kept arguments passes copies without padding.
+      let actual = try Mat.$keptArgumentHandler.withValue(nil) { try calibrate.process(regions, times: times) }
+      // Values that don't occur in the images have no response, which is NaN.
+      let pairs = try zip(expected.elements(as: Float.self), actual.elements(as: Float.self))
+      #expect(pairs.allSatisfy { $0 == $1 || ($0.isNaN && $1.isNaN) })
+      #expect(try expected.elements(as: Float.self).contains { $0 > 0 })
+    }
+  }
+
+  @Test func exposuresNeedPixelsAndThreeChannels() throws {
+    let empty = try [Mat](repeating: Mat(rows: 5, cols: 0, channels: 3), count: 2)
+    let times = try Mat(rows: 2, cols: 1, elements: [Float(1), 2])
+    let logarithmic = try CV.createMergeDebevec()
+    expectError(code: Code.assertion, containing: "validExposures") { _ = try logarithmic.process(empty, times: times) }
+    expectError(code: Code.assertion, containing: "validExposures") {
+      _ = try CV.createCalibrateDebevec(samples: 70, lambda: 10, random: true).process(empty, times: times)
+    }
+    // Without a response OpenCV changes the first three values of the default one, whatever the channels.
+    let gray = try (0..<2).map { try CV.extractChannel(fixture("photo/exposure\($0)"), coi: 0) }
+    expectError(code: Code.assertion, containing: "channels() == 3") { _ = try logarithmic.process(gray, times: times) }
+    expectError(code: Code.assertion, containing: "channels() == 3") {
+      _ = try logarithmic.process(gray, times: times, response: Mat())
+    }
+    expectError(code: Code.assertion, containing: "channels() == 3") {
+      _ = try (logarithmic as MergeExposures).process(gray, times: times, response: Mat())
+    }
+  }
+
+  @Test func alignmentRequiresBytesAndOneHalving() throws {
+    let src = try fixture("photo/input"), gray = try fixture("photo/pivot")
+    let align = try CV.createAlignMTB(), times = try Mat(rows: 2, cols: 1, elements: [Float(1), 2])
+    let deepGray = try Mat(rows: gray.rows, cols: gray.cols, elements: gray.elements(as: UInt8.self).map(Float.init))
+    let deep = try Mat(rows: src.rows, cols: src.cols, channels: 3, elements: src.elements(as: UInt8.self).map(UInt16.init))
+    func reject(_ gray: Mat, _ color: Mat) {
+      expectError(code: Code.assertion, containing: "validAlignment") { _ = try align.calculateShift(gray, img1: gray) }
+      expectError(code: Code.assertion, containing: "validAlignment") { _ = try align.process([color, color]) }
+      expectError(code: Code.assertion, containing: "validAlignment") {
+        _ = try align.process([color, color], times: times, response: Mat())
+      }
+      expectError(code: Code.assertion, containing: "validAlignment") {
+        _ = try (align as AlignExposures).process([color, color], times: times, response: Mat())
+      }
+    }
+    reject(deepGray, deep)
+    try reject(Mat(rows: 1, cols: 1), Mat(rows: 1, cols: 1, channels: 3))
+    try align.setMaxBits(0)
+    reject(gray, src)
+    expectError(code: Code.assertion, containing: "channels() == 1") { _ = try align.computeBitmaps(src) }
+  }
+
+  /// OpenCV reads the times as `Float` without checking, so other values gave a wrong picture.
+  @Test func mergingRequiresOneFloatPerExposure() throws {
+    let frames = try (0..<3).map { try fixture("photo/exposure\($0)") }
+    let values: [Float] = [0.25, 0.5, 1]
+    let logarithmic = try CV.createMergeDebevec(), linear = try CV.createMergeRobertson()
+    let floating = Tolerance(maximum: 1e-6, share: 1)
+    let pairs: [Float] = values.flatMap { [$0, 9] }
+    let column = try Mat(rows: 3, cols: 2, elements: pairs).region(rows: 0..<3, cols: 0..<1)
+    for times in try [Mat(rows: 3, cols: 1, elements: values), Mat(rows: 1, cols: 3, elements: values), column] {
+      try expect(logarithmic.process(frames, times: times), matches: "photo/logMerge")
+      try expect(linear.process(frames, times: times), matches: "photo/linearMerge", floating)
+    }
+    let invalid = try [
+      Mat(rows: 3, cols: 1, elements: values.map(Double.init)), Mat(rows: 3, cols: 1, elements: [Int32(1), 2, 4]),
+      Mat(rows: 3, cols: 1, channels: 2, elements: pairs), Mat(rows: 2, cols: 1, elements: [Float(0.25), 0.5]),
+      Mat(rows: 4, cols: 1, elements: values + [2]), Mat()
+    ]
+    for times in invalid {
+      for merge in [logarithmic, linear] as [MergeExposures] {
+        #expect(throws: OpenCVError.self) { try merge.process(frames, times: times, response: Mat()) }
+      }
+      var output = Mat()
+      #expect(throws: OpenCVError.self) { try logarithmic.process(frames, times: times) }
+      #expect(throws: OpenCVError.self) { try logarithmic.process(frames, times: times, into: &output) }
+      #expect(throws: OpenCVError.self) { try logarithmic.process(frames, times: times, response: Mat(), into: &output) }
+      #expect(throws: OpenCVError.self) { try linear.process(frames, times: times) }
+      #expect(throws: OpenCVError.self) { try linear.process(frames, times: times, into: &output) }
+      #expect(throws: OpenCVError.self) { try linear.process(frames, times: times, response: Mat(), into: &output) }
+      #expect(throws: OpenCVError.self) { try CV.createCalibrateRobertson().process(frames, times: times) }
+      #expect(throws: OpenCVError.self) { try CV.createCalibrateDebevec().process(frames, times: times) }
+      #expect(output.isEmpty)
+    }
   }
 }
