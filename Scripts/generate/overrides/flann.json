@@ -1,5 +1,6 @@
 {
   "checks": {
+    "cv.flann.Index.load": ["lcv::searchable(lcv::in<std::string>(arg_filename))"],
     "cv.flann.Index.knnSearch": [
       "lcv::SearchIndex<cv::flann::Index>::built(*instance->object)",
       "lcv::mat(arg_query).cols == lcv::SearchIndex<cv::flann::Index>::columns(*instance->object)"

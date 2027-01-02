@@ -63,6 +63,7 @@ lcv_status lcv_flann_flann_Index_save(lcv_flann_flann_Index *instance, lcv_array
 
 lcv_status lcv_flann_flann_Index_load(lcv_flann_flann_Index *instance, const lcv_mat *arg_features, lcv_array arg_filename, bool *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::searchable(lcv::in<std::string>(arg_filename)));
     auto returned = lcv::ref<cv::flann::Index>(instance).load(lcv::mat(arg_features), lcv::in<std::string>(arg_filename));
     auto out_result = returned;
     *result = out_result;

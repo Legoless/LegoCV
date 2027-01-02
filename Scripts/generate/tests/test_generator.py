@@ -471,6 +471,20 @@ class GeneratorTests(unittest.TestCase):
             with self.subTest(note), self.assertRaisesRegex(SystemExit, typo):
                 model.Model(self.parsed, overrides, self.pin.modules)
 
+    def test_saved_index_and_matcher_checks(self):
+        matcher = [c for c in self.all.calls["features"] if c.source.owner == "cv.DescriptorMatcher"
+                   and c.name in ("train", "match", "knnMatch", "radiusMatch")]
+        self.assertEqual(len(matcher), 7)
+        for call in matcher:
+            body = cpp.function(call)
+            self.assertIn("::ready(", body)
+            self.assertEqual("masksFit(" in body, call.name == "radiusMatch")
+        for module, name, check in (("features", "cv.ANNIndex.load", "annoyFits("),
+                                    ("features", "cv.ANNIndex.create", "out_result->metric = arg_distType"),
+                                    ("flann", "cv.flann.Index.load", "searchable(")):
+            call, = [c for c in self.all.calls[module] if c.source.name == name]
+            self.assertIn(check, cpp.function(call))
+
     def test_a_struct_default_that_the_headers_do_not_give_stops_generation(self):
         overrides = model.Overrides(HERE / "overrides")
         del overrides.field_defaults["cv.detail.CameraParams"]

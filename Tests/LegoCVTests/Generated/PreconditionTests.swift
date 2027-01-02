@@ -234,6 +234,7 @@ import Testing
     // After a failure or with items OpenCV returns false or true and ends the process later.
     rejected { _ = try index.setOnDiskBuild(file.path + "/missing") }
     #expect(try index.setOnDiskBuild(file.path))
+    rejected { try index.load(file.path + ".missing") }
     try index.addItems(items)
     rejected { _ = try index.setOnDiskBuild(file.path) }
     try index.build(trees: 2)

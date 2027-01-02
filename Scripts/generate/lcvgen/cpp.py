@@ -3,7 +3,11 @@
 from .types import ClassInfo, ValueInfo
 
 # Include module-specific helpers only where they are used.
-_CHECK_HEADERS = {"video": "lcv_video_checks.hpp"}
+_CHECK_HEADERS = {
+    "flann": "lcv_flann_checks.hpp",
+    "features": "lcv_feature_checks.hpp",
+    "video": "lcv_video_checks.hpp",
+}
 
 
 def ordered_values(model):

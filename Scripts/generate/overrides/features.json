@@ -8,7 +8,9 @@
     "cv.Feature2D.detectAndCompute": {"flag": "useProvidedKeypoints", "outputs": ["keypoints"]}
   },
   "state": {
-    "cv.ANNIndex.create": {"after": ["out_result->dimension = arg_dim;"]}
+    "cv.ANNIndex.create": {
+      "after": ["out_result->dimension = arg_dim;", "out_result->metric = arg_distType;"]
+    }
   },
   "checks": {
     "cv.Feature2D.detect(image, keypoints, mask)": [
@@ -21,6 +23,30 @@
     "cv.drawMatches(img1, keypoints1, img2, keypoints2, matches1to2, outImg, matchColor, singlePointColor, matchesMask, flags)": [
       "lcv::matchesFit(value_matches1to2, value_matchesMask, value_keypoints1.size(), value_keypoints2.size())"
     ],
+    "cv.DescriptorMatcher.train": [
+      "lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance))"
+    ],
+    "cv.DescriptorMatcher.match(queryDescriptors, trainDescriptors, matches, mask)": [
+      "lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance), &lcv::mat(arg_trainDescriptors))"
+    ],
+    "cv.DescriptorMatcher.match(queryDescriptors, matches, masks)": [
+      "lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance))"
+    ],
+    "cv.DescriptorMatcher.knnMatch(queryDescriptors, trainDescriptors, matches, k, mask, compactResult)": [
+      "lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance), &lcv::mat(arg_trainDescriptors))"
+    ],
+    "cv.DescriptorMatcher.knnMatch(queryDescriptors, matches, k, masks, compactResult)": [
+      "lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance))"
+    ],
+    "cv.DescriptorMatcher.radiusMatch(queryDescriptors, trainDescriptors, matches, maxDistance, mask, compactResult)": [
+      "lcv::masksFit({lcv::matOrEmpty(arg_mask)}, lcv::mat(arg_queryDescriptors), {lcv::mat(arg_trainDescriptors)})",
+      "lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance), &lcv::mat(arg_trainDescriptors))"
+    ],
+    "cv.DescriptorMatcher.radiusMatch(queryDescriptors, matches, maxDistance, masks, compactResult)": [
+      "lcv::masksFit(value_masks, lcv::mat(arg_queryDescriptors), lcv::ref<cv::DescriptorMatcher>(instance).getTrainDescriptors())",
+      "lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance))"
+    ],
+    "cv.ANNIndex.load": ["lcv::annoyFits(lcv::in<std::string>(arg_filename), instance->dimension, instance->metric)"],
     "cv.ANNIndex.knnSearch": ["lcv::mat(arg_query).cols == instance->dimension"],
     "cv.ANNIndex.setOnDiskBuild": [
       "instance->object->getItemNumber() == 0",

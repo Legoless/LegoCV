@@ -345,6 +345,7 @@ lcv_status lcv_features_DescriptorMatcher_setImagePairInfo(lcv_core_Algorithm *i
 
 lcv_status lcv_features_DescriptorMatcher_train(lcv_core_Algorithm *instance) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance)));
     lcv::ref<cv::DescriptorMatcher>(instance).train();
   });
 }
@@ -352,6 +353,7 @@ lcv_status lcv_features_DescriptorMatcher_train(lcv_core_Algorithm *instance) no
 lcv_status lcv_features_DescriptorMatcher_match(lcv_core_Algorithm *instance, const lcv_mat *arg_queryDescriptors, const lcv_mat *arg_trainDescriptors, lcv_array *arg_matches, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
     std::vector<cv::DMatch> value_matches{};
+    CV_Assert(lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance), &lcv::mat(arg_trainDescriptors)));
     lcv::ref<cv::DescriptorMatcher>(instance).match(lcv::mat(arg_queryDescriptors), lcv::mat(arg_trainDescriptors), value_matches, lcv::matOrEmpty(arg_mask));
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<cv::DMatch>>(results, value_matches);
@@ -363,6 +365,7 @@ lcv_status lcv_features_DescriptorMatcher_match(lcv_core_Algorithm *instance, co
 lcv_status lcv_features_DescriptorMatcher_knnMatch(lcv_core_Algorithm *instance, const lcv_mat *arg_queryDescriptors, const lcv_mat *arg_trainDescriptors, lcv_array *arg_matches, int32_t arg_k, const lcv_mat *arg_mask, bool arg_compactResult) noexcept {
   return lcv::guard([&] {
     std::vector<std::vector<cv::DMatch>> value_matches{};
+    CV_Assert(lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance), &lcv::mat(arg_trainDescriptors)));
     lcv::ref<cv::DescriptorMatcher>(instance).knnMatch(lcv::mat(arg_queryDescriptors), lcv::mat(arg_trainDescriptors), value_matches, arg_k, lcv::matOrEmpty(arg_mask), arg_compactResult);
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<std::vector<cv::DMatch>>>(results, value_matches);
@@ -374,6 +377,8 @@ lcv_status lcv_features_DescriptorMatcher_knnMatch(lcv_core_Algorithm *instance,
 lcv_status lcv_features_DescriptorMatcher_radiusMatch(lcv_core_Algorithm *instance, const lcv_mat *arg_queryDescriptors, const lcv_mat *arg_trainDescriptors, lcv_array *arg_matches, float arg_maxDistance, const lcv_mat *arg_mask, bool arg_compactResult) noexcept {
   return lcv::guard([&] {
     std::vector<std::vector<cv::DMatch>> value_matches{};
+    CV_Assert(lcv::masksFit({lcv::matOrEmpty(arg_mask)}, lcv::mat(arg_queryDescriptors), {lcv::mat(arg_trainDescriptors)}));
+    CV_Assert(lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance), &lcv::mat(arg_trainDescriptors)));
     lcv::ref<cv::DescriptorMatcher>(instance).radiusMatch(lcv::mat(arg_queryDescriptors), lcv::mat(arg_trainDescriptors), value_matches, arg_maxDistance, lcv::matOrEmpty(arg_mask), arg_compactResult);
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<std::vector<cv::DMatch>>>(results, value_matches);
@@ -386,6 +391,7 @@ lcv_status lcv_features_DescriptorMatcher_match_2(lcv_core_Algorithm *instance, 
   return lcv::guard([&] {
     std::vector<cv::DMatch> value_matches{};
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
+    CV_Assert(lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance)));
     lcv::ref<cv::DescriptorMatcher>(instance).match(lcv::mat(arg_queryDescriptors), value_matches, value_masks);
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<cv::DMatch>>(results, value_matches);
@@ -398,6 +404,7 @@ lcv_status lcv_features_DescriptorMatcher_knnMatch_2(lcv_core_Algorithm *instanc
   return lcv::guard([&] {
     std::vector<std::vector<cv::DMatch>> value_matches{};
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
+    CV_Assert(lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance)));
     lcv::ref<cv::DescriptorMatcher>(instance).knnMatch(lcv::mat(arg_queryDescriptors), value_matches, arg_k, value_masks, arg_compactResult);
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<std::vector<cv::DMatch>>>(results, value_matches);
@@ -410,6 +417,8 @@ lcv_status lcv_features_DescriptorMatcher_radiusMatch_2(lcv_core_Algorithm *inst
   return lcv::guard([&] {
     std::vector<std::vector<cv::DMatch>> value_matches{};
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
+    CV_Assert(lcv::masksFit(value_masks, lcv::mat(arg_queryDescriptors), lcv::ref<cv::DescriptorMatcher>(instance).getTrainDescriptors()));
+    CV_Assert(lcv::FlannMatcher::ready(lcv::ref<cv::DescriptorMatcher>(instance)));
     lcv::ref<cv::DescriptorMatcher>(instance).radiusMatch(lcv::mat(arg_queryDescriptors), value_matches, arg_maxDistance, value_masks, arg_compactResult);
     lcv::Results results;
     auto out_arg_matches = lcv::out<std::vector<std::vector<cv::DMatch>>>(results, value_matches);
@@ -633,6 +642,7 @@ lcv_status lcv_features_ANNIndex_save(lcv_features_ANNIndex *instance, lcv_array
 
 lcv_status lcv_features_ANNIndex_load(lcv_features_ANNIndex *instance, lcv_array arg_filename, bool arg_prefault) noexcept {
   return lcv::guard([&] {
+    CV_Assert(lcv::annoyFits(lcv::in<std::string>(arg_filename), instance->dimension, instance->metric));
     lcv::ref<cv::ANNIndex>(instance).load(lcv::in<std::string>(arg_filename), arg_prefault);
   });
 }
@@ -675,6 +685,7 @@ lcv_status lcv_features_ANNIndex_create(int32_t arg_dim, int32_t arg_distType, l
     lcv::Results results;
     auto out_result = lcv::out<cv::Ptr<cv::ANNIndex>>(results, returned);
     out_result->dimension = arg_dim;
+    out_result->metric = arg_distType;
     results.commit();
     *result = out_result;
   });
