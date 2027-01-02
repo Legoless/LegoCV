@@ -39,6 +39,17 @@ extension PreconditionTests {
     #expect(try knn.apply(image, knownForegroundMask: mask, learningRate: 1).shape == image.shape)
     #expect(try knn.getBackgroundImage().shape == image.shape)
 
+    // OpenCV rebuilds the model by itself for a frame of another size or type.
+    let part = try image.region(rows: 0..<image.rows / 2, cols: 0..<image.cols)
+    try knn.setNSamples(9)
+    #expect(try knn.apply(part).shape == part.shape)
+    #expect(try knn.getBackgroundImage().shape == part.shape)
+    try knn.setNSamples(10)
+    #expect(try knn.apply(CV.extractChannel(part, coi: 0)).shape == part.shape)
+    #expect(try knn.getBackgroundImage().channels == 1)
+    try knn.setNSamples(11)
+    rejected { _ = try knn.apply(CV.extractChannel(part, coi: 0)) }
+
     let mog = try CV.createBackgroundSubtractorMOG2()
     rejected { try mog.setNMixtures(0) }
     rejected { try mog.setNMixtures(256) }
@@ -47,6 +58,8 @@ extension PreconditionTests {
     try mog.setNMixtures(5)
     rejected { _ = try mog.apply(image) }
     rejected { _ = try mog.getBackgroundImage() }
+    #expect(try mog.apply(part).shape == part.shape)
+    #expect(try mog.getBackgroundImage().shape == part.shape)
     #expect(try mog.apply(image, learningRate: 1).shape == image.shape)
     #expect(try mog.getBackgroundImage().shape == image.shape)
   }

@@ -435,7 +435,7 @@ The other 33 lack some or all of their behavior. Several depend on the same miss
 - ptcloud — `cv.RgbdNormals.apply` — The cross-product, FALS and SRI methods take four-channel points and return four-channel normals. LINEMOD also accepts a single-channel depth image.
 - ptcloud — `cv.registerDepth` — Choose an output plane at least as wide and as tall as the depth image. To get a smaller result, register first and resize afterward.
 - stitching — `cv.Stitcher.composePanorama` — Composition consumes the stored seam images. Supply replacement images or estimate a new transform before composing again.
-- video — `cv.BackgroundSubtractor.apply` — After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model.
+- video — `cv.BackgroundSubtractor.apply` — After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model. A frame of another size or type rebuilds it as well.
 - video — `cv.DenseOpticalFlow.collectGarbage` — OpenCV 5.1.0 cannot safely clear DIS optical flow buffers. Release the DIS object and create a new one instead.
 - video — `cv.Tracker.init` — TrackerMIL needs a box entirely inside the image and large enough to sample features. For a CGRect, clip it with `box.intersection(imageBounds)` before converting it to `Rect`.
 

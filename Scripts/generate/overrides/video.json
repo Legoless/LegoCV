@@ -4,7 +4,7 @@
       "text": "TrackerMIL needs a box entirely inside the image and large enough to sample features. For a CGRect, clip it with `box.intersection(imageBounds)` before converting it to `Rect`."
     },
     "cv.BackgroundSubtractor.apply": {
-      "text": "After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model."
+      "text": "After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model. A frame of another size or type rebuilds it as well."
     },
     "cv.DenseOpticalFlow.collectGarbage": {
       "text": "OpenCV 5.1.0 cannot safely clear DIS optical flow buffers. Release the DIS object and create a new one instead."
@@ -14,7 +14,7 @@
     "cv.BackgroundSubtractorKNN.setNSamples": ["arg_nN > 0"],
     "cv.BackgroundSubtractorMOG2.setNMixtures": ["arg_nmixtures > 0 && arg_nmixtures <= 255"],
     "cv.BackgroundSubtractor.apply": [
-      "!instance->modelSize || arg_learningRate >= 1 || instance->modelSize == lcv::modelSize(*instance->object)"
+      "!instance->modelSize || arg_learningRate >= 1 || lcv::mat(arg_image).size() != instance->frameSize || lcv::mat(arg_image).type() != instance->frameType || instance->modelSize == lcv::modelSize(*instance->object)"
     ],
     "cv.BackgroundSubtractor.getBackgroundImage": [
       "instance->modelSize ? instance->modelSize == lcv::modelSize(*instance->object) : !std::dynamic_pointer_cast<cv::BackgroundSubtractorKNN>(instance->object)"
@@ -25,7 +25,13 @@
     "cv.findTransformECCMultiScale": ["value_eccParams.nlevels > 0"]
   },
   "state": {
-    "cv.BackgroundSubtractor.apply": {"after": ["instance->modelSize = lcv::modelSize(*instance->object);"]},
+    "cv.BackgroundSubtractor.apply": {
+      "after": [
+        "instance->modelSize = lcv::modelSize(*instance->object);",
+        "instance->frameSize = lcv::mat(arg_image).size();",
+        "instance->frameType = lcv::mat(arg_image).type();"
+      ]
+    },
     "cv.Tracker.init": {
       "before": ["instance->initialized = false;"],
       "after": ["instance->initialized = true;"]
