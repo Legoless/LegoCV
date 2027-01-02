@@ -10,6 +10,7 @@ _CHECK_HEADERS = {
     "imgcodecs": "lcv_imgcodecs_checks.hpp",
     "photo": "lcv_photo_checks.hpp",
     "ptcloud": "lcv_point_cloud.hpp",
+    "stitching": "lcv_stitching_checks.hpp",
     "video": "lcv_video_checks.hpp",
 }
 

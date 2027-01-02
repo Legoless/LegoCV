@@ -191,7 +191,9 @@ class ClassInfo:
             "cv.ANNIndex": {"dimension": "int", "metric": "int"},
             "cv.dnn.Model": {"vocPruneSize": "int"},
             "cv.Octree": {"points": "size_t"},
+            "cv.Stitcher": {"hasTransform": "bool", "hasSeams": "bool"},
             "cv.Tracker": {"initialized": "bool"},
+            "cv.detail.Blender": {"prepared": "cv::Rect"},
         }.get(self.root.source.name, {})
 
     def type(self, pointer=False):

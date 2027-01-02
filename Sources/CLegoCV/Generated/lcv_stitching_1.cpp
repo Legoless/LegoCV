@@ -100,27 +100,35 @@ lcv_status lcv_stitching_detail_Blender_prepare(lcv_stitching_detail_Blender *in
   return lcv::guard([&] {
     auto value_corners = lcv::in<std::vector<cv::Point>>(arg_corners);
     auto value_sizes = lcv::in<std::vector<cv::Size>>(arg_sizes);
+    CV_Assert(!value_corners.empty() && value_corners.size() == value_sizes.size());
     lcv::ref<cv::detail::Blender>(instance).prepare(value_corners, value_sizes);
+    instance->prepared = cv::detail::resultRoi(value_corners, value_sizes);
   });
 }
 
 lcv_status lcv_stitching_detail_Blender_prepare_2(lcv_stitching_detail_Blender *instance, lcv_core_Rect arg_dst_roi) noexcept {
   return lcv::guard([&] {
     auto value_dst_roi = lcv::in<cv::Rect>(arg_dst_roi);
+    CV_Assert(!value_dst_roi.empty());
     lcv::ref<cv::detail::Blender>(instance).prepare(value_dst_roi);
+    instance->prepared = value_dst_roi;
   });
 }
 
 lcv_status lcv_stitching_detail_Blender_feed(lcv_stitching_detail_Blender *instance, const lcv_mat *arg_img, const lcv_mat *arg_mask, lcv_core_Point arg_tl) noexcept {
   return lcv::guard([&] {
     auto value_tl = lcv::in<cv::Point>(arg_tl);
+    CV_Assert(lcv::mat(arg_img).size() == lcv::mat(arg_mask).size() && !lcv::mat(arg_img).empty());
+    CV_Assert((cv::Rect(value_tl, lcv::mat(arg_img).size()) & instance->prepared) == cv::Rect(value_tl, lcv::mat(arg_img).size()));
     lcv::ref<cv::detail::Blender>(instance).feed(lcv::mat(arg_img), lcv::mat(arg_mask), value_tl);
   });
 }
 
 lcv_status lcv_stitching_detail_Blender_blend(lcv_stitching_detail_Blender *instance, lcv_mat *arg_dst, lcv_mat *arg_dst_mask) noexcept {
   return lcv::guard([&] {
+    CV_Assert(!instance->prepared.empty());
     lcv::ref<cv::detail::Blender>(instance).blend(arg_dst->m, arg_dst_mask->m);
+    instance->prepared = {};
   });
 }
 
@@ -206,6 +214,7 @@ lcv_status lcv_stitching_detail_ExposureCompensator_createDefault(int32_t arg_ty
 lcv_status lcv_stitching_detail_ExposureCompensator_apply(lcv_stitching_detail_ExposureCompensator *instance, int32_t arg_index, lcv_core_Point arg_corner, lcv_mat *arg_image, const lcv_mat *arg_mask) noexcept {
   return lcv::guard([&] {
     auto value_corner = lcv::in<cv::Point>(arg_corner);
+    CV_Assert(lcv::compensates(lcv::ref<cv::detail::ExposureCompensator>(instance), arg_index));
     lcv::ref<cv::detail::ExposureCompensator>(instance).apply(arg_index, value_corner, arg_image->m, lcv::mat(arg_mask));
   });
 }
@@ -635,6 +644,7 @@ lcv_status lcv_stitching_detail_BundleAdjusterAffinePartial_new(lcv_stitching_de
 lcv_status lcv_stitching_detail_waveCorrect(lcv_array *arg_rmats, int32_t arg_kind) noexcept {
   return lcv::guard([&] {
     auto value_rmats = lcv::copies(*arg_rmats);
+    CV_Assert(std::all_of(value_rmats.begin(), value_rmats.end(), [](const cv::Mat &m) { return m.size() == cv::Size(3, 3); }));
     cv::detail::waveCorrect(value_rmats, lcv::in<cv::detail::WaveCorrectKind>(arg_kind));
     lcv::Results results;
     auto out_arg_rmats = lcv::take(results, std::move(value_rmats));
@@ -647,6 +657,7 @@ lcv_status lcv_stitching_detail_matchesGraphAsString(lcv_array arg_paths, lcv_ar
   return lcv::guard([&] {
     auto value_paths = lcv::in<std::vector<std::string>>(arg_paths);
     auto value_pairwise_matches = lcv::in<std::vector<cv::detail::MatchesInfo>>(arg_pairwise_matches);
+    CV_Assert(value_pairwise_matches.size() == value_paths.size() * value_paths.size());
     auto returned = cv::detail::matchesGraphAsString(value_paths, value_pairwise_matches, arg_conf_threshold);
     lcv::Results results;
     auto out_result = lcv::out<std::string>(results, returned);

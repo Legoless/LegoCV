@@ -23,8 +23,8 @@ Availability measures the generated surface. It does not measure runtime test co
 | ptcloud | 165 | 11 | 12 | 188 | 18 | 2 | 208 |
 | photo | 120 | 15 | 10 | 145 | 3 | 0 | 148 |
 | video | 148 | 20 | 4 | 172 | 0 | 0 | 172 |
-| stitching | 138 | 39 | 9 | 186 | 0 | 21 | 207 |
-| **Total** | **1799** | **170** | **209** | **2178** | **287** | **40** | **2505** |
+| stitching | 137 | 39 | 9 | 185 | 1 | 21 | 207 |
+| **Total** | **1798** | **170** | **209** | **2177** | **288** | **40** | **2505** |
 
 ## What the parser sees
 
@@ -347,6 +347,7 @@ Each enum counts once in the table above regardless of how many constants it has
 | ptcloud | `cv.viz3d.showPoints(String win_name, String obj_name, Mat points)` | window API that requires highgui. The build omits its source and header on every platform |
 | ptcloud | `cv.viz3d.showRGBD(String win_name, String obj_name, Mat img, Matx33f intrinsics, float scale)` | window API that requires highgui. The build omits its source and header on every platform |
 | ptcloud | `cv.viz3d.showSphere(String win_name, String obj_name, float radius, Vec3f color, RenderMode mode, int divs)` | window API that requires highgui. The build omits its source and header on every platform |
+| stitching | `cv.PyRotationWarper.PyRotationWarper()` | OpenCV 5.1.0 leaves the warper uninitialized. Use PyRotationWarper(type:scale:) to select a projection. |
 | videoio | `cv.<unnamed> (OPEN_CAMERA, …)` | the WinRT window message loop is unavailable on the supported platforms |
 | videoio | `cv.IStreamReader` | a user callback with a writable char buffer. This needs a Swift callback adapter |
 | videoio | `cv.IStreamReader.read(c_string buffer, long long size)` | a user callback with a writable char buffer. This needs a Swift callback adapter |
@@ -430,6 +431,7 @@ The other 33 lack some or all of their behavior. Several depend on the same miss
 - ptcloud — `cv.Octree.insertPoint` — Clearing an octree resets its spatial settings. After `clear()`, create a new tree before inserting points.
 - ptcloud — `cv.RgbdNormals.apply` — The cross-product, FALS and SRI methods take four-channel points and return four-channel normals. LINEMOD also accepts a single-channel depth image.
 - ptcloud — `cv.registerDepth` — Choose an output plane at least as wide and as tall as the depth image. To get a smaller result, register first and resize afterward.
+- stitching — `cv.Stitcher.composePanorama` — Composition consumes the stored seam images. Supply replacement images or estimate a new transform before composing again.
 - video — `cv.BackgroundSubtractor.apply` — After changing the sample or mixture count, pass `learningRate: 1` to rebuild the background model.
 - video — `cv.DenseOpticalFlow.collectGarbage` — OpenCV 5.1.0 cannot safely clear DIS optical flow buffers. Release the DIS object and create a new one instead.
 - video — `cv.Tracker.init` — TrackerMIL needs a box entirely inside the image and large enough to sample features. For a CGRect, clip it with `box.intersection(imageBounds)` before converting it to `Rect`.

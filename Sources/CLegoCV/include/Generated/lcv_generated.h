@@ -2625,7 +2625,6 @@ lcv_status lcv_stitching_detail_stitchingLogLevel(int32_t *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_SphericalProjector_mapForward(lcv_stitching_detail_ProjectorBase *instance, float arg_x, float arg_y, float *arg_u, float *arg_v) LCV_NOEXCEPT;
 lcv_status lcv_stitching_detail_SphericalProjector_mapBackward(lcv_stitching_detail_ProjectorBase *instance, float arg_u, float arg_v, float *arg_x, float *arg_y) LCV_NOEXCEPT;
 lcv_status lcv_stitching_PyRotationWarper_new(lcv_array arg_type, float arg_scale, lcv_stitching_PyRotationWarper **result) LCV_NOEXCEPT;
-lcv_status lcv_stitching_PyRotationWarper_new_2(lcv_stitching_PyRotationWarper **result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_PyRotationWarper_warpPoint(lcv_stitching_PyRotationWarper *instance, lcv_core_Point2f arg_pt, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_core_Point2f *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_PyRotationWarper_warpPointBackward(lcv_stitching_PyRotationWarper *instance, lcv_core_Point2f arg_pt, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_core_Point2f *result) LCV_NOEXCEPT;
 lcv_status lcv_stitching_PyRotationWarper_buildMaps(lcv_stitching_PyRotationWarper *instance, lcv_core_Size arg_src_size, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_mat *arg_xmap, lcv_mat *arg_ymap, lcv_core_Rect *result) LCV_NOEXCEPT;

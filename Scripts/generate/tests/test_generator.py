@@ -548,6 +548,24 @@ class GeneratorTests(unittest.TestCase):
             call, = [c for c in calls if c.source.name == name]
             self.assertIn(">= 2", cpp.function(call))
 
+    def test_stitching_requires_a_transform_and_prepared_buffers(self):
+        calls = self.all.calls["stitching"]
+        create, = [c for c in calls if c.source.name == "cv.PyRotationWarper.PyRotationWarper"]
+        self.assertEqual([p.name for p in create.inputs], ["type", "scale"])
+        for name, part, count in (("cv.Stitcher.estimateTransform", "instance->hasSeams = instance->hasTransform", 1),
+                                  ("cv.Stitcher.stitch", "instance->hasTransform = returned", 2),
+                                  ("cv.Stitcher.composePanorama", "instance->hasSeams = false", 2),
+                                  ("cv.detail.Blender.prepare", "instance->prepared = ", 2),
+                                  ("cv.detail.Blender.feed", "instance->prepared", 1),
+                                  ("cv.detail.Blender.blend", "instance->prepared = {}", 1),
+                                  ("cv.detail.ExposureCompensator.apply", "compensates(", 1),
+                                  ("cv.detail.waveCorrect", "cv::Size(3, 3)", 1),
+                                  ("cv.detail.matchesGraphAsString", "value_paths.size() * value_paths.size()", 1)):
+            methods = [cpp.function(c) for c in calls if c.source.name == name]
+            self.assertEqual(len(methods), count, name)
+            for body in methods:
+                self.assertIn(part, body)
+
     def test_video_guards_cover_each_overload(self):
         for name, check, count in (("cv.Tracker.init", "trackable(", 1), ("cv.Tracker.update", "instance->initialized", 1),
                                    ("cv.BackgroundSubtractor.apply", "instance->modelSize", 2),

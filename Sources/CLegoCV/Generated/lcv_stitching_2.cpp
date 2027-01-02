@@ -84,16 +84,6 @@ lcv_status lcv_stitching_PyRotationWarper_new(lcv_array arg_type, float arg_scal
   });
 }
 
-lcv_status lcv_stitching_PyRotationWarper_new_2(lcv_stitching_PyRotationWarper **result) noexcept {
-  return lcv::guard([&] {
-    auto returned = cv::makePtr<cv::PyRotationWarper>();
-    lcv::Results results;
-    auto out_result = lcv::out<cv::Ptr<cv::PyRotationWarper>>(results, returned);
-    results.commit();
-    *result = out_result;
-  });
-}
-
 lcv_status lcv_stitching_PyRotationWarper_warpPoint(lcv_stitching_PyRotationWarper *instance, lcv_core_Point2f arg_pt, const lcv_mat *arg_K, const lcv_mat *arg_R, lcv_core_Point2f *result) noexcept {
   return lcv::guard([&] {
     auto value_pt = lcv::in<cv::Point2f>(arg_pt);
@@ -269,9 +259,13 @@ lcv_status lcv_stitching_Stitcher_estimateTransform(lcv_stitching_Stitcher *inst
   return lcv::guard([&] {
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
+    CV_Assert(value_masks.empty() || lcv::validMasks(value_images, value_masks));
+    instance->hasTransform = instance->hasSeams = false;
     auto returned = lcv::ref<cv::Stitcher>(instance).estimateTransform(value_images, value_masks);
     lcv::Results results;
     auto out_result = lcv::out<cv::Stitcher::Status>(results, returned);
+    instance->hasTransform = returned == cv::Stitcher::OK;
+    instance->hasSeams = instance->hasTransform;
     results.commit();
     *result = out_result;
   });
@@ -279,6 +273,8 @@ lcv_status lcv_stitching_Stitcher_estimateTransform(lcv_stitching_Stitcher *inst
 
 lcv_status lcv_stitching_Stitcher_composePanorama(lcv_stitching_Stitcher *instance, lcv_mat *arg_pano, int32_t *result) noexcept {
   return lcv::guard([&] {
+    CV_Assert(instance->hasSeams);
+    instance->hasSeams = false;
     auto returned = lcv::ref<cv::Stitcher>(instance).composePanorama(arg_pano->m);
     lcv::Results results;
     auto out_result = lcv::out<cv::Stitcher::Status>(results, returned);
@@ -290,6 +286,9 @@ lcv_status lcv_stitching_Stitcher_composePanorama(lcv_stitching_Stitcher *instan
 lcv_status lcv_stitching_Stitcher_composePanorama_2(lcv_stitching_Stitcher *instance, lcv_array arg_images, lcv_mat *arg_pano, int32_t *result) noexcept {
   return lcv::guard([&] {
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
+    CV_Assert(instance->hasTransform && (!value_images.empty() || instance->hasSeams));
+    CV_Assert(lcv::replacementsFit(*instance->object, value_images));
+    instance->hasSeams = false;
     auto returned = lcv::ref<cv::Stitcher>(instance).composePanorama(value_images, arg_pano->m);
     lcv::Results results;
     auto out_result = lcv::out<cv::Stitcher::Status>(results, returned);
@@ -301,9 +300,11 @@ lcv_status lcv_stitching_Stitcher_composePanorama_2(lcv_stitching_Stitcher *inst
 lcv_status lcv_stitching_Stitcher_stitch(lcv_stitching_Stitcher *instance, lcv_array arg_images, lcv_mat *arg_pano, int32_t *result) noexcept {
   return lcv::guard([&] {
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
+    instance->hasTransform = instance->hasSeams = false;
     auto returned = lcv::ref<cv::Stitcher>(instance).stitch(value_images, arg_pano->m);
     lcv::Results results;
     auto out_result = lcv::out<cv::Stitcher::Status>(results, returned);
+    instance->hasTransform = returned == cv::Stitcher::OK;
     results.commit();
     *result = out_result;
   });
@@ -313,9 +314,12 @@ lcv_status lcv_stitching_Stitcher_stitch_2(lcv_stitching_Stitcher *instance, lcv
   return lcv::guard([&] {
     auto value_images = lcv::in<std::vector<cv::Mat>>(arg_images);
     auto value_masks = lcv::in<std::vector<cv::Mat>>(arg_masks);
+    CV_Assert(value_masks.empty() || lcv::validMasks(value_images, value_masks));
+    instance->hasTransform = instance->hasSeams = false;
     auto returned = lcv::ref<cv::Stitcher>(instance).stitch(value_images, value_masks, arg_pano->m);
     lcv::Results results;
     auto out_result = lcv::out<cv::Stitcher::Status>(results, returned);
+    instance->hasTransform = returned == cv::Stitcher::OK;
     results.commit();
     *result = out_result;
   });
